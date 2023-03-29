@@ -1,10 +1,9 @@
 import {Schema, SchemaItem} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
-import {OutbrainAccount} from '../../../outbrain.account';
+import {OutbrainAccount, OutbrainSubAccount} from '../../../outbrain.account';
 import * as httpErrors from 'http-errors';
 import {readableName, validDBName} from '@pma/shared/utils/snake-to-camel/readable-name';
-import {OutbrainSubAccount} from '@pma/functions/src/connectors/outbrain/outbrain.connector';
 import {outbrainCustomMetrics} from '../constants';
 
 const outbrainPerformanceTypes: string[] = [

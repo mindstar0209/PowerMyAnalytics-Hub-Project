@@ -51,13 +51,17 @@ describe('ShopifyInventoryReport', () => {
   });
 
   describe('build data', () => {
-    it('should have product id field', async () => {
-      const generator = mapGenerator([{id: 'gid://shopify/Product/108828309', tags: []}], (row: any) => row);
+    it('should have product id and tags fields', async () => {
+      const generator = mapGenerator(
+        [{id: 'gid://shopify/Product/108828309', tags: ['tag1', 'tag2']}],
+        (row: any) => row
+      );
       const req = await report.buildData(generator);
       const res: any[] = Array.from(req);
 
       expect(res[0].product_id).toBeDefined();
       expect(res[0].product_id).toEqual('108828309');
+      expect(res[0].tags).toEqual('tag1, tag2');
     });
   });
 

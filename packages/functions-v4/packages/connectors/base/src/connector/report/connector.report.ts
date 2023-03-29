@@ -26,6 +26,8 @@ import {escapeDBString} from '@pma-functions/shared/src/escape-db-string/escape-
 
 const md5 = require('js-md5');
 
+type ConnectorReportType = 'daily' | 'lifetime' | 'invariant';
+
 export interface ConnectorReportJoin {
   keys: string[];
   canUseQuery?: boolean; // get all without using specifics ids
@@ -41,6 +43,8 @@ export abstract class ConnectorReport<
   abstract readonly type: string;
   // readonly title = readableName(this.type); TODO
   readonly title!: string;
+
+  readonly kind: ConnectorReportType = 'daily'; // The type of the report (use instead of instanceof)
 
   readonly dateColumns: string[] = ['date']; // Allowed date columns. The first is default.
 
@@ -287,6 +291,8 @@ export abstract class LifetimeConnectorReport<
   T extends ProviderAccountDocument = ProviderAccountDocument,
   S extends ReportDataConfig = ReportDataConfig
 > extends ConnectorReport<T, S> {
+  kind = 'lifetime' as ConnectorReportType;
+
   readonly snapshotDateColumn: string = 'date'; // The date the data snapshot was captured on
   abstract readonly groupKeys: string[];
   readonly isOnlyLastDay: boolean = false;
@@ -306,6 +312,8 @@ export abstract class LifetimeConnectorReport<
 
 export function dateInvariantDecorator<T extends abstract new (...args: any[]) => object>(constructor: T) {
   abstract class DateInvariantDecorator extends constructor {
+    kind = 'invariant';
+
     maxReportDays = Infinity;
 
     dataAvailabilityDescription = 'Report is invariant to date';

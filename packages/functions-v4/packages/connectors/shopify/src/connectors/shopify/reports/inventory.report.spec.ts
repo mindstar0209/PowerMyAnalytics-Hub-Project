@@ -61,7 +61,7 @@ describe('ShopifyInventoryReport', () => {
 
       expect(res[0].product_id).toBeDefined();
       expect(res[0].product_id).toEqual('108828309');
-      expect(res[0].tags).toEqual('tag1, tag2');
+      expect(res[0].product_tags).toEqual('tag1, tag2');
     });
   });
 

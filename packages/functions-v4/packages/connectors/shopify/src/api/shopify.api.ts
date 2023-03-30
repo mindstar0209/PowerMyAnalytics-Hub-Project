@@ -476,6 +476,7 @@ export class ShopifyAPIClient {
             publishedAt
             title
             status
+            tags
             totalVariants
             totalInventory
             updatedAt`;

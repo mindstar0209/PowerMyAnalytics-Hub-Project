@@ -309,6 +309,16 @@ export class ConnectorScheduler extends Scheduler {
     }));
   }
 
+  async addAccountReportJobs(
+    account: ProviderAccountDocument,
+    report: ConnectorReport,
+    dateRange: DateRange<string>,
+    query: Dictionary
+  ) {
+    const jobs = this.accountReportJobs(account, report, dateRange, query);
+    return this.createTasks(jobs, true);
+  }
+
   static taskDateRange(report: ConnectorReport, timezone?: string): DateRange<string> {
     const days = report.defaultBackfillDays;
 

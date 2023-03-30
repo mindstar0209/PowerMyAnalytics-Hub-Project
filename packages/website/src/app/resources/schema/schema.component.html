@@ -352,7 +352,7 @@
             <!-- Faker edit -->
             <div *ngIf="isEditing && fakerFieldEdit == imp.name" class="faker-form">
               <!-- Faker class -->
-              <mat-form-field appearance="outline" class="filter-input filter-input-xs">
+              <mat-form-field appearance="outline" class="filter-input filter-input-sm">
                 <mat-label>{{ t('columns.faker.class') }}</mat-label>
                 <mat-select [(ngModel)]="fakerClass" (selectionChange)="fakerSetClass()">
                   <mat-option *ngFor="let fakerClass of fakerClasses" [value]="fakerClass">{{ fakerClass }}</mat-option>

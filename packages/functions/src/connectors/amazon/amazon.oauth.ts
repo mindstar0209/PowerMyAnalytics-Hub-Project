@@ -142,7 +142,7 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<
 
     if (!res.ok) {
       console.error('json', json);
-      throw new Error(json.code + ': ' + json.details);
+      throw new Error(json.code ? json.code + ': ' + json.details : json.message);
     }
 
     // pagination

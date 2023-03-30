@@ -99,8 +99,7 @@
     "dataType": "STRING",
     "semantics": {
       "conceptType": "DIMENSION",
-      "semanticGroup": "DATETIME",
-      "semanticType": "HOUR"
+      "semanticType": "TEXT"
     }
   },
   {

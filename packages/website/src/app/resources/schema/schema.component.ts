@@ -9,7 +9,7 @@ import {
 import {BehaviorSubject, combineLatest, Observable} from 'rxjs';
 import {CompetitorInfo, ConnectorStateModel, SchemaInfo} from '@store/connector/connector.state';
 import {MatTableDataSource} from '@angular/material/table';
-import {SchemaItem} from '@pma/shared/types/connector';
+import {DummyValue, SchemaItem} from '@pma/shared/types/connector';
 import {MatSort} from '@angular/material/sort';
 import {MatPaginator} from '@angular/material/paginator';
 import {BaseComponent} from '@shared/components/base/base.component';
@@ -137,6 +137,10 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   isAdmin = false;
   isEditing = false;
 
+  // DEFAULTS && CUSTOMS constants
+  DEFAULT_VALUE = 'DEFAULT';
+  CUSTOM_VALUE = 'CUSTOM';
+
   // Faker for dummy data
   fakerClassesExclude = ['locales', 'locale', 'localeFallback', 'definitions', 'fake', 'unique'];
   fakerClasses: string[] = [];
@@ -147,6 +151,17 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   fakerSubclass: string;
   fakerCustomCsv: string;
   fakerFieldEdit = '';
+
+  // Custom dummy data
+  dummyClasses = [this.DEFAULT_VALUE, this.CUSTOM_VALUE];
+  dummyClass: string;
+  dummyRoundValues = [
+    {value: true, viewValue: 'Yes'},
+    {value: false, viewValue: 'No'},
+  ];
+  dummyMean: number = 0;
+  dummyRound: boolean = false;
+  dummyFieldEdit = '';
 
   // Competitor field mapping
   isCompetitorMapping = false;
@@ -799,6 +814,71 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     }
 
     this.updateSchemaField(item.name, field, value);
+  }
+
+  dummyEdit(field: any) {
+    this.dummyFieldEdit = field.name;
+    this.dummyClass = field?.dummy?.default ? this.CUSTOM_VALUE : this.DEFAULT_VALUE;
+    this.dummyMean = field?.dummy?.mean;
+    this.dummyRound = field?.dummy?.round;
+  }
+
+  dummyCancel() {
+    this.dummyFieldEdit = '';
+  }
+
+  dummySave(field: any) {
+    // If the field is not numeric and has formula, then don't save the dummy field
+    if (field.formula || !['NUMERIC', 'CURRENCY'].includes(field.semantics.semanticGroup || '') || field.collection) {
+      this.dummyFieldEdit = '';
+      return;
+    }
+    // If the dummy field is not defined, then don't save the dummy field
+    if (this.dummyClass === this.DEFAULT_VALUE && !field.dummy) {
+      this.dummyFieldEdit = '';
+      return;
+    }
+    if (typeof this.dummyMean !== 'number') {
+      this.snackBar.open('Provide a numerical mean value', null, {duration: 3000});
+      return;
+    }
+    if (typeof this.dummyRound !== 'boolean') {
+      this.snackBar.open('Provide a boolean round value', null, {duration: 3000});
+      return;
+    }
+
+    let dummyValue: DummyValue;
+
+    if (this.dummyClass === this.DEFAULT_VALUE) {
+      if (!field.dummy.default) {
+        this.dummyFieldEdit = '';
+        return;
+      }
+      dummyValue = {
+        mean: field.dummy.default.mean,
+        round: field.dummy.default.round,
+      };
+    } else if (this.dummyClass === this.CUSTOM_VALUE) {
+      dummyValue = {
+        mean: Number(this.dummyMean),
+        round: Boolean(this.dummyRound),
+      };
+      if (!field.dummy) {
+        dummyValue.default = {mean: 0, round: false};
+      } else if (
+        !field.dummy.default &&
+        !(field.dummy.mean === this.dummyMean && field.dummy.round === this.dummyRound)
+      ) {
+        // If the custom value is not the same as the default, then don't save the custom value
+        dummyValue.default = {mean: field.dummy.mean, round: field.dummy.round};
+      } else if (field.dummy.default) {
+        dummyValue.default = field.dummy.default;
+      }
+    }
+
+    this.updateSchemaField(this.dummyFieldEdit, 'dummy', dummyValue);
+    field.dummy = dummyValue;
+    this.dummyFieldEdit = '';
   }
 
   fakerGetSubclasses() {

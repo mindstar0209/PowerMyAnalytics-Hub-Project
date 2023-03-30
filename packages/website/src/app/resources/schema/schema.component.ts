@@ -137,6 +137,10 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   isAdmin = false;
   isEditing = false;
 
+  // DEFAULTS && CUSTOMS constants
+  DEFAULT_VALUE = 'DEFAULT';
+  CUSTOM_VALUE = 'CUSTOM';
+
   // Faker for dummy data
   fakerClassesExclude = ['locales', 'locale', 'localeFallback', 'definitions', 'fake', 'unique'];
   fakerClasses: string[] = [];
@@ -147,7 +151,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   fakerFieldEdit = '';
 
   // Custom dummy data
-  dummyClasses = ['Default', 'Custom'];
+  dummyClasses = [this.DEFAULT_VALUE, this.CUSTOM_VALUE];
   dummyClass: string;
   dummyRoundValues = [
     {value: true, viewValue: 'Yes'},
@@ -812,7 +816,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   dummyEdit(field: any) {
     this.dummyFieldEdit = field.name;
-    this.dummyClass = field?.dummy?.default ? 'Custom' : 'Default';
+    this.dummyClass = field?.dummy?.default ? this.CUSTOM_VALUE : this.DEFAULT_VALUE;
     this.dummyMean = field?.dummy?.mean;
     this.dummyRound = field?.dummy?.round;
   }
@@ -828,7 +832,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       return;
     }
     // If the dummy field is not defined, then don't save the dummy field
-    if (this.dummyClass === 'Default' && !field.dummy) {
+    if (this.dummyClass === this.DEFAULT_VALUE && !field.dummy) {
       this.dummyFieldEdit = '';
       return;
     }
@@ -843,7 +847,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
     let dummyValue: DummyValue;
 
-    if (this.dummyClass === 'Default') {
+    if (this.dummyClass === this.DEFAULT_VALUE) {
       if (!field.dummy.default) {
         this.dummyFieldEdit = '';
         return;
@@ -852,7 +856,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         mean: field.dummy.default.mean,
         round: field.dummy.default.round,
       };
-    } else if (this.dummyClass === 'Custom') {
+    } else if (this.dummyClass === this.CUSTOM_VALUE) {
       dummyValue = {
         mean: Number(this.dummyMean),
         round: Boolean(this.dummyRound),

@@ -339,7 +339,7 @@
         <ng-container matColumnDef="faker">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.faker') }}</th>
           <td *matCellDef="let imp" mat-cell class="field-padding">
-            <div *ngIf="imp.semantics.conceptType === 'DIMENSION'">
+            <div *ngIf="!imp.semantics || imp.semantics.conceptType === 'DIMENSION'">
               <div *ngIf="fakerFieldEdit !== imp.name" class="flex-row-start-nowrap flex-row-align-center">
                 <button mat-icon-button (click)="fakerEdit(imp)">
                   <mat-icon fontSet="material-icons-outlined" class="color-accent">edit</mat-icon>
@@ -398,7 +398,7 @@
                 </div>
               </div>
             </div>
-            <div *ngIf="imp.semantics.conceptType === 'METRIC'">
+            <div *ngIf="imp.semantics && imp.semantics.conceptType === 'METRIC'">
               <div *ngIf="dummyFieldEdit !== imp.name" class="flex-row-start-nowrap flex-row-align-center">
                 <!-- Don't show edit button for metrics with formulas and for non-numeric metrics -->
                 <button

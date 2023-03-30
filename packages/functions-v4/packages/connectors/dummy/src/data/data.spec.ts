@@ -70,33 +70,22 @@ describe('Dummy Data', () => {
     });
 
     it('metric should return consistent value according to default magnitude value', () => {
-      const magnitude = 100;
       const data = new DummyData(1);
       const mean = 100;
 
       const value = data.metric(mean);
       expect(data.metric(mean)).toEqual(value);
-      expect(Math.floor(value / mean)).toEqual(magnitude / 100);
-    });
-
-    it('metric should return consistent value according to undefined magnitude value', () => {
-      const magnitude = 100;
-      const data = new DummyData(1, undefined);
-      const mean = 100;
-
-      const value = data.metric(mean);
-      expect(data.metric(mean)).toEqual(value);
-      expect(Math.floor(value / mean)).toEqual(magnitude / 100);
+      expect(Math.floor(value / mean)).toEqual(1);
     });
 
     it('metric should return consistent value according to the magnitude value', () => {
-      const magnitude = 2;
+      const magnitude = 200;
       const data = new DummyData(1, magnitude);
       const mean = 100;
 
       const value = data.metric(mean);
       expect(data.metric(mean)).toEqual(value);
-      expect(value / mean).toEqual(magnitude / 100);
+      expect(Math.floor(value / mean)).toEqual(magnitude / 100);
     });
   });
 

@@ -18,6 +18,11 @@ export class DummyConnectorConfig extends ConnectorConfig {
         displayName: 'Magnitude (optional) %',
         helpText: 'To adjust sample size, enter a percentage <100% to reduce or >100% to increase.',
       },
+      {
+        type: 'INFO_LIST',
+        name: 'dummyInstructions',
+        displayName: 'For more information about sample data follow https://www.powermyanalytics.com/sample-data',
+      },
     ];
     return items;
   }

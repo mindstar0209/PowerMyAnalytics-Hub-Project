@@ -1,0 +1,88 @@
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {OutbrainAccount} from '../../../outbrain.account';
+import {OutbrainConnector} from '../outbrain.connector';
+import {OutbrainReportDataConfig} from './_base.report';
+import {OutbrainPerformancePublishersReport} from './performance_publishers.report';
+import {OutbrainAPIClient} from '../../../api/outbrain.api';
+import {OutbrainAuth} from '../../../auth/outbrain.auth';
+import fs from 'fs';
+import path from 'path';
+
+describe('OutbrainPerformancePublishersReport', () => {
+  const account = {id: '123456', marketers: [{id: '98765'}]} as unknown as OutbrainAccount;
+
+  let report: OutbrainPerformancePublishersReport;
+  let dateRange: DateRange;
+  let config: OutbrainReportDataConfig;
+  let data: any[];
+  let reportSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    report = new OutbrainPerformancePublishersReport();
+    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
+    config = {type: 'performance_publishers', marketer_id: '98765', conversion_type: ''};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets/performancePublishersReport.json'))));
+  });
+
+  it('should always get empty queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the correct report queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{marketer_id: '98765', conversion_type: ''}]);
+  });
+
+  function setupMockReport(func: CallableFunction) {
+    class MockOutbrainAPI {
+      async performance(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockOutbrainAPI() as unknown as OutbrainAPIClient;
+    jest.spyOn(OutbrainAuth, 'getClient').mockImplementation(() => api);
+
+    reportSpy = jest.spyOn(api, 'performance');
+    return reportSpy;
+  }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new OutbrainPerformancePublishersReport(),
+    () => setupMockReport(() => new DataResponse(data))
+  );
+
+  it('should get publishers report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const performancePublishers = await report.report(account, dateRange, config);
+
+    expect(performancePublishers.data[0].publisher.id).toEqual('0033126e809141cfce884ba89024dfb691');
+    expect(performancePublishers.data[0].campaign_id).toEqual('0035d1e7f0e48625dc656737fefdb2ac82');
+  });
+
+  it('should pass extras', async () => {
+    const extras = [new PaginationComplexResponse(2000)];
+
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+
+    const res = await report.report(account, dateRange, {...config, page: 1000});
+
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      dateRange,
+      {marketer_id: '98765', page: 1000, type: 'performance_publishers', conversion_type: ''},
+      'publishers',
+      ''
+    );
+    expect(res.extras).toEqual(extras);
+  });
+});

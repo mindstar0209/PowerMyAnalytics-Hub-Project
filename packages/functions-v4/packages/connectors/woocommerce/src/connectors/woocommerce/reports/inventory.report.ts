@@ -13,14 +13,12 @@ export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
   WoocommerceAccount,
   WoocommerceInventoryReportConfig
 > {
-  mainKey = 'siteId';
-
   type = 'inventory';
 
   groupKeys = ['product_id', 'siteId'];
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default;
+  dataAvailabilityDescription = 'We only store the last known inventory value, without any historical changes';
+  dataAvailabilityDays = {start: 0, end: Infinity};
 
   async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceInventoryReportConfig) {
     const client = WoocommerceAuth.getClient(account);
@@ -62,10 +60,10 @@ export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
   }
 
   queries(account: WoocommerceAccount): Dictionary[] {
-    return [];
+    return [{siteId: account.id}];
   }
 
   reportQueries(account: WoocommerceAccount): Dictionary[] {
-    return [{siteId: account.id}];
+    return [];
   }
 }

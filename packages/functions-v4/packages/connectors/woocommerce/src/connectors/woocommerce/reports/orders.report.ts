@@ -8,8 +8,6 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 export type WoocommerceOrdersReportConfig = ReportDataConfig;
 
 export class WoocommerceOrdersReport extends WoocommerceOrdersLineItemsReport {
-  mainKey = 'siteId';
-
   type = 'orders';
 
   dataAvailabilityDescription = ''; // TODO remove if default
@@ -17,19 +15,7 @@ export class WoocommerceOrdersReport extends WoocommerceOrdersLineItemsReport {
 
   isDateRangeExclusive = true;
 
-  joins = {
-    orders_dimensions: {
-      canUseQuery: true,
-      isUnique: true,
-      keys: ['order_id', 'siteId'],
-      extra: {
-        customers: {
-          isUnique: true,
-          keys: ['customer_id', 'siteId'],
-        },
-      },
-    },
-  };
+  joins = {orders_dimensions: {canUseQuery: true, isUnique: true, keys: ['order_id', 'siteId']}};
 
   async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceOrdersReportConfig) {
     const orders = await super.report(account, dateRange, config);
@@ -38,10 +24,10 @@ export class WoocommerceOrdersReport extends WoocommerceOrdersLineItemsReport {
   }
 
   queries(account: WoocommerceAccount): Dictionary[] {
-    return [];
+    return [{siteId: account.id}];
   }
 
   reportQueries(account: WoocommerceAccount): Dictionary[] {
-    return [{siteId: account.id}];
+    return [];
   }
 }

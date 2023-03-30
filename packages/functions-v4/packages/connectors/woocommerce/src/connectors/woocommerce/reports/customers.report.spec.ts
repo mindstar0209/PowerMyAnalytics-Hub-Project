@@ -1,4 +1,4 @@
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -49,7 +49,7 @@ describe('WoocommerceCustomersReport', () => {
     new WoocommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new WoocommerceCustomersReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    'timezone'
   );
 
   it('should get an empty report', async () => {
@@ -65,29 +65,21 @@ describe('WoocommerceCustomersReport', () => {
 
     const customers = await report.report(account, dateRange, config);
 
-    console.log('customers', customers);
-
-    // expect(customers.length).toBeGreaterThan(0);
-    // for (const customer of customers) {
-    //   if((customer.first_name !== '') && (customer.last_name !== '')) {
-    //     expect(customer.customer_full_name).toEqual(`${customer.first_name} ${customer.last_name}`);
-    //   }
-    // }
-    // for(const customer of customers) {
-    //   expect(customer.date).toEqual(customer.date_created);
-    //   expect(customer.customer_id).toBeDefined();
-    // }
+    expect(customers.length).toBeGreaterThan(0);
+    expect(customers.data[3].date).toEqual('2022-10-03T20:44:47');
+    expect(customers.data[3].customer_id).toEqual(231);
+    expect(customers.data[3].customer_full_name).toEqual('ABRAHAM SARRION MARTÍNEZ');
   });
 
-  // fit('should pass extras', async () => {
-  //   const extras = [new PaginationComplexResponse(2000)];
-  //
-  //   const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-  //
-  //   const res = await report.report(account, dateRange, {...config, page: 1000});
-  //
-  //   expect(reportSpyOn).toHaveBeenCalledWith(1000);
-  //
-  //   expect(res).toEqual(new DataResponse([], extras));
-  // });
+  it('should pass extras', async () => {
+    const extras = [new PaginationComplexResponse(2000)];
+
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+
+    const res = await report.report(account, dateRange, {...config, page: 1000});
+
+    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+
+    expect(res).toEqual(new DataResponse([], extras));
+  });
 });

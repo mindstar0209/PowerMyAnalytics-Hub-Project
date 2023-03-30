@@ -9,7 +9,7 @@ export class WoocommerceAPIClient {
   constructor(private account: WoocommerceAccount) {}
 
   apiUrl = '/wp-json/wc/v3/';
-
+  // give more spase to method
   private async request(path: string, otherParams: any = {}) {
     const urlParams = Object.assign(
       {consumer_key: this.account.token.consumerKey, consumer_secret: this.account.token.consumerSecret},
@@ -70,7 +70,7 @@ export class WoocommerceAPIClient {
     // pagination
     const extras = [];
     const totalPages = Number(res.headers.get('x-wp-totalpages'));
-    if ((totalPages && otherParams.page < totalPages) || json.length === otherParams.limit) {
+    if (otherParams.page < totalPages) {
       extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }
 
@@ -85,9 +85,11 @@ export class WoocommerceAPIClient {
 
   private async getReport(path: string, page: number, dateRange?: DateRange) {
     let otherParams: any = {
+      // change to params
       per_page: 100,
       page: page | 1,
-    };
+    }; // ...params
+
     const dateRangeParams = dateRange
       ? {after: dateRange.start.toISOString(), before: dateRange.end.toISOString()}
       : {};

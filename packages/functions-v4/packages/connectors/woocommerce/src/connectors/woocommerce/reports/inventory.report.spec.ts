@@ -1,4 +1,4 @@
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -49,7 +49,7 @@ describe('WoocommerceInventoryReport', () => {
     new WoocommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new WoocommerceInventoryReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    'timezone'
   );
 
   it('should get an empty report', async () => {
@@ -74,15 +74,15 @@ describe('WoocommerceInventoryReport', () => {
     expect(res.data[0].categoriesIds).toBe('245, 255, 15');
   });
 
-  // it('should pass extras', async () => {
-  //   const extras = [new PaginationComplexResponse(2000)];
-  //
-  //   const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-  //
-  //   const res = await report.report(account, dateRange, {...config, page: 1000});
-  //
-  //   expect(reportSpyOn).toHaveBeenCalledWith(1000);
-  //
-  //   expect(res).toEqual(new DataResponse([], extras));
-  // });
+  it('should pass extras', async () => {
+    const extras = [new PaginationComplexResponse(2000)];
+
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+
+    const res = await report.report(account, dateRange, {...config, page: 1000});
+
+    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+
+    expect(res).toEqual(new DataResponse([], extras));
+  });
 });

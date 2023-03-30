@@ -16,7 +16,11 @@ export class WoocommerceCustomersReport extends LifetimeConnectorReport<
   type = 'customers';
 
   isLive = false; // no live report live requests because it crash clients server
-  groupKeys = ['product_id', 'siteId'];
+
+  dataAvailabilityDays = {start: 0, end: Infinity};
+  snapshotDateColumn = 'date';
+  dateColumns = ['date_created'];
+  groupKeys = ['customer_id'];
 
   maxReportDays = Infinity;
 
@@ -47,10 +51,10 @@ export class WoocommerceCustomersReport extends LifetimeConnectorReport<
   }
 
   queries(account: WoocommerceAccount): Dictionary[] {
-    return [];
+    return [{siteId: account.id}];
   }
 
   reportQueries(account: WoocommerceAccount): Dictionary[] {
-    return [{siteId: account.id}];
+    return [];
   }
 }

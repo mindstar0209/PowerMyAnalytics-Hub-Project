@@ -95,6 +95,7 @@
     "tables": ["orders_dimensions"],
     "label": "Age of Order (Hour)",
     "description": "The age of the order",
+    "formula": "DATETIME_DIFF(CURRENT_DATETIME(), createDate, HOUR)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

@@ -9,6 +9,7 @@ export class WoocommerceAPIClient {
   constructor(private account: WoocommerceAccount) {}
 
   apiUrl = '/wp-json/wc/v3/';
+
   // give more spase to method
   private async request(path: string, otherParams: any = {}) {
     const urlParams = Object.assign(
@@ -83,19 +84,20 @@ export class WoocommerceAPIClient {
     return userReq.data;
   }
 
-  private async getReport(path: string, page: number, dateRange?: DateRange) {
-    let otherParams: any = {
+  private async getReport(path: string, page: number, dateRange?: DateRange, otherParams?: any) {
+    let params: any = {
       // change to params
       per_page: 100,
       page: page | 1,
+      ...otherParams,
     }; // ...params
 
     const dateRangeParams = dateRange
       ? {after: dateRange.start.toISOString(), before: dateRange.end.toISOString()}
       : {};
-    otherParams = {...otherParams, ...dateRangeParams};
+    params = {...params, ...dateRangeParams};
 
-    return await this.request(path, otherParams);
+    return await this.request(path, params);
   }
 
   async customersReport(page: number) {

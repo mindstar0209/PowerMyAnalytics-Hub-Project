@@ -1,17 +1,14 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {WoocommerceAccount} from '../../../woocommerce.account';
-import {WoocommerceOrdersLineItemsReport} from './orders_line_items.report';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {WoocommerceOrdersLineItemsReport, WoocommerceOrdersLineItemsReportConfig} from './orders_line_items.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export type WoocommerceOrdersReportConfig = ReportDataConfig;
+export type WoocommerceOrdersReportConfig = WoocommerceOrdersLineItemsReportConfig;
 
 export class WoocommerceOrdersReport extends WoocommerceOrdersLineItemsReport {
   type = 'orders';
-
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
+  isCache = true;
 
   isDateRangeExclusive = true;
 

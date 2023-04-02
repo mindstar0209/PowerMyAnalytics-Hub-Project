@@ -915,7 +915,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         this.fakerSubclasses = this.fakerGetSubclasses().sort((a, b) => (a < b ? -1 : 1));
       }
     } else if (this.fakerClass === this.CUSTOM_VALUE) {
-      this.fakerClass = this.fakerClasses[this.fakerClasses.length - 1];
+      this.fakerClass = this.fakerClasses[1];
       this.fakerCustomCsv = '';
 
       if (this.fakerClass !== this.CUSTOM_VALUE && this.fakerClass !== this.DEFAULT_VALUE) {

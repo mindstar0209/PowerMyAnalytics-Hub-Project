@@ -339,61 +339,131 @@
         <ng-container matColumnDef="faker">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.faker') }}</th>
           <td *matCellDef="let imp" mat-cell class="field-padding">
-            <div *ngIf="fakerFieldEdit !== imp.name" class="flex-row-start-nowrap flex-row-align-center">
-              <button mat-icon-button (click)="fakerEdit(imp)">
-                <mat-icon fontSet="material-icons-outlined" class="color-accent">edit</mat-icon>
-              </button>
+            <div *ngIf="!imp.semantics || imp.semantics.conceptType === 'DIMENSION'">
+              <div *ngIf="fakerFieldEdit !== imp.name" class="flex-row-start-nowrap flex-row-align-center">
+                <button mat-icon-button (click)="fakerEdit(imp)">
+                  <mat-icon fontSet="material-icons-outlined" class="color-accent">edit</mat-icon>
+                </button>
 
-              <span *ngIf="!imp.faker">Default</span>
-              <span *ngIf="imp.faker && !imp.faker.customCsv">{{ imp.faker.class }}: {{ imp.faker.subclass }}</span>
-              <span *ngIf="imp.faker && imp.faker.customCsv">Custom: {{ imp.faker.customCsv }}</span>
-            </div>
+                <span *ngIf="!imp.faker">Default</span>
+                <span *ngIf="imp.faker && !imp.faker.customCsv">{{ imp.faker.class }}: {{ imp.faker.subclass }}</span>
+                <span *ngIf="imp.faker && imp.faker.customCsv">Custom: {{ imp.faker.customCsv }}</span>
+              </div>
 
-            <!-- Faker edit -->
-            <div *ngIf="isEditing && fakerFieldEdit == imp.name" class="faker-form">
-              <!-- Faker class -->
-              <mat-form-field appearance="outline" class="filter-input filter-input-sm">
-                <mat-label>{{ t('columns.faker.class') }}</mat-label>
-                <mat-select [(ngModel)]="fakerClass" (selectionChange)="fakerSetClass()">
-                  <mat-option *ngFor="let fakerClass of fakerClasses" [value]="fakerClass">{{ fakerClass }}</mat-option>
-                </mat-select>
-              </mat-form-field>
-
-              <!-- Faker subclass -->
-              <div
-                *ngIf="fakerClass !== this.CUSTOM_VALUE && fakerClass !== this.DEFAULT_VALUE"
-                class="flex-row-start-nowrap flex-row-align-center">
-                <mat-form-field appearance="outline" class="filter-input filter-input-xs">
-                  <mat-label>{{ t('columns.faker.subclass') }}</mat-label>
-                  <mat-select [(ngModel)]="fakerSubclass">
-                    <mat-option *ngFor="let fakerSubclass of fakerSubclasses" [value]="fakerSubclass">{{
-                      fakerSubclass
+              <!-- Faker edit -->
+              <div *ngIf="isEditing && fakerFieldEdit == imp.name" class="faker-form">
+                <!-- Faker class -->
+                <mat-form-field appearance="outline" class="filter-input filter-input-sm">
+                  <mat-label>{{ t('columns.faker.class') }}</mat-label>
+                  <mat-select [(ngModel)]="fakerClass" (selectionChange)="fakerSetClass()">
+                    <mat-option *ngFor="let fakerClass of fakerClasses" [value]="fakerClass">{{
+                      fakerClass
                     }}</mat-option>
                   </mat-select>
                 </mat-form-field>
 
-                <button mat-icon-button (click)="fakerExample()" class="faker-test">
-                  <mat-icon fontSet="material-icons-outlined" class="color-accent">quiz</mat-icon>
+                <!-- Faker subclass -->
+                <div
+                  *ngIf="fakerClass !== this.CUSTOM_VALUE && fakerClass !== this.DEFAULT_VALUE"
+                  class="flex-row-start-nowrap flex-row-align-center">
+                  <mat-form-field appearance="outline" class="filter-input filter-input-xs">
+                    <mat-label>{{ t('columns.faker.subclass') }}</mat-label>
+                    <mat-select [(ngModel)]="fakerSubclass">
+                      <mat-option *ngFor="let fakerSubclass of fakerSubclasses" [value]="fakerSubclass">{{
+                        fakerSubclass
+                      }}</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+
+                  <button mat-icon-button (click)="fakerExample()" class="faker-test">
+                    <mat-icon fontSet="material-icons-outlined" class="color-accent">quiz</mat-icon>
+                  </button>
+                </div>
+
+                <!-- Faker custom values -->
+                <div *ngIf="fakerClass == this.CUSTOM_VALUE" class="flex-row-start-nowrap flex-row-align-center">
+                  <mat-form-field appearance="outline" class="filter-input filter-input-sm">
+                    <mat-label>{{ t('columns.faker.custom') }}</mat-label>
+                    <input matInput [(ngModel)]="fakerCustomCsv" />
+                  </mat-form-field>
+                </div>
+
+                <!-- Faker form save/cancel -->
+                <div class="flex-row-between flex-row-align-center">
+                  <button mat-flat-button class="button-warn button-large" (click)="fakerCancel()">
+                    {{ t('columns.faker.fakerCancel') }}
+                  </button>
+
+                  <button mat-flat-button class="button-standard button-large" (click)="fakerSave(imp)">
+                    <span>{{ t('columns.faker.fakerSave') }}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="imp.semantics && imp.semantics.conceptType === 'METRIC'">
+              <div *ngIf="dummyFieldEdit !== imp.name" class="flex-row-start-nowrap flex-row-align-center">
+                <!-- Don't show edit button for metrics with formulas and for non-numeric metrics -->
+                <button
+                  mat-icon-button
+                  (click)="dummyEdit(imp)"
+                  *ngIf="
+                    !imp.formula &&
+                    !imp.collection &&
+                    ['NUMERIC', 'CURRENCY'].includes(imp.semantics.semanticGroup || '')
+                  ">
+                  <mat-icon fontSet="material-icons-outlined" class="color-accent">edit</mat-icon>
                 </button>
+
+                <span *ngIf="!imp.dummy || imp.formula || imp.collection">Default</span>
+                <span *ngIf="!imp.dummy && !imp.formula && !imp.isHidden && !imp.collection"
+                  >Default: mean: 0, round: false</span
+                >
+                <span *ngIf="imp.dummy && imp.dummy.hasOwnProperty('mean') && imp.dummy.hasOwnProperty('round')">
+                  {{ imp.dummy.default ? 'Custom' : 'Default' }}: mean: {{ imp.dummy.mean }}, round:
+                  {{ imp.dummy.round }}
+                </span>
               </div>
 
-              <!-- Faker custom values -->
-              <div *ngIf="fakerClass == this.CUSTOM_VALUE" class="flex-row-start-nowrap flex-row-align-center">
-                <mat-form-field appearance="outline" class="filter-input filter-input-sm">
-                  <mat-label>{{ t('columns.faker.custom') }}</mat-label>
-                  <input matInput [(ngModel)]="fakerCustomCsv" />
-                </mat-form-field>
-              </div>
+              <!-- Dummy edit -->
+              <div *ngIf="isEditing && dummyFieldEdit == imp.name" class="dummy-form">
+                <div class="flex-row-start-nowrap flex-row-align-center">
+                  <mat-form-field appearance="outline" class="filter-input filter-input-m">
+                    <mat-label>{{ t('columns.dummy.class') }}</mat-label>
+                    <mat-select [(ngModel)]="dummyClass" value="dummyClass[0]">
+                      <mat-option *ngFor="let dummy of dummyClasses" [value]="dummy">{{ dummy }}</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
 
-              <!-- Faker form save/cancel -->
-              <div class="flex-row-between flex-row-align-center">
-                <button mat-flat-button class="button-warn button-large" (click)="fakerCancel()">
-                  {{ t('columns.faker.fakerCancel') }}
-                </button>
+                <div *ngIf="isEditing && dummyFieldEdit == imp.name && dummyClass === this.CUSTOM_VALUE">
+                  <!-- Dummy mean -->
+                  <div class="flex-row-start-nowrap flex-row-align-center">
+                    <mat-form-field appearance="outline" class="filter-input filter-input-xxs dummy-values">
+                      <mat-label>{{ t('columns.dummy.dummyMean') }}</mat-label>
+                      <input matInput type="number" step=".01" [(ngModel)]="dummyMean" />
+                    </mat-form-field>
 
-                <button mat-flat-button class="button-standard button-large" (click)="fakerSave(imp)">
-                  <span>{{ t('columns.faker.fakerSave') }}</span>
-                </button>
+                    <!-- Dummy round -->
+                    <mat-form-field appearance="outline" class="filter-input filter-input-xxs">
+                      <mat-label>{{ t('columns.dummy.dummyRound') }}</mat-label>
+                      <mat-select [(ngModel)]="dummyRound">
+                        <mat-option *ngFor="let dummyRoundValue of dummyRoundValues" [value]="dummyRoundValue.value">{{
+                          dummyRoundValue.viewValue
+                        }}</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                </div>
+                <!-- Dummy form save/cancel -->
+                <div class="flex-row-between flex-row-align-center">
+                  <button mat-flat-button class="button-warn button-large" (click)="dummyCancel()">
+                    {{ t('columns.dummy.dummyCancel') }}
+                  </button>
+
+                  <button mat-flat-button class="button-standard button-large" (click)="dummySave(imp)">
+                    <span>{{ t('columns.dummy.dummySave') }}</span>
+                  </button>
+                </div>
               </div>
             </div>
           </td>

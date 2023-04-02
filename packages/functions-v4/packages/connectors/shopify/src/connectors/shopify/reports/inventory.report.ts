@@ -24,6 +24,8 @@ export class ShopifyInventoryReport extends ShopifyDateInvariantBaseReport {
       datum.product_id = this.extractId(datum.id);
       delete datum.id;
 
+      datum.product_tags = datum.tags.join(', ');
+
       return datum;
     });
   }

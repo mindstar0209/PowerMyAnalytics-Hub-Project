@@ -433,6 +433,7 @@ export class AmazonAdsConnector extends DataConnector<
           },
           null,
           {
+            count: 5000, // max 5000
             startIndex: config.page || 0,
           }
         );

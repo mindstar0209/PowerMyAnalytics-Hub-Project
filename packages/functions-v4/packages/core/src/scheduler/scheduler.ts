@@ -45,7 +45,7 @@ export abstract class Scheduler {
   static FAILED_TOLERANCE = 50; // Should perhaps get this parameter from the queue object.
 
   schedule: string | null = '0 * * * *'; // Run every hour
-  memory: (typeof VALID_MEMORY_OPTIONS)[number] = '256MB'; // Prefer as little memory as possible!
+  memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB'; // Prefer as little memory as possible!
   protected secrets: string[] = [];
 
   readonly ref: Reference = this.rtdb.ref().child('scheduler');
@@ -409,7 +409,7 @@ export abstract class Scheduler {
       exportedFunctions.periodicJobs = functions
         .runWith({
           timeoutSeconds: MAX_TIMEOUT_SECONDS,
-          memory: '4GB',
+          memory: this.memory,
           maxInstances: 1,
         })
         .pubsub.schedule(this.schedule)

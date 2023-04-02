@@ -52,6 +52,11 @@ export interface FakerType {
 export interface DummyValue {
   mean: number;
   round: boolean;
+  default?: {
+    // Use when editing from the hub
+    mean: number;
+    round: boolean;
+  };
 }
 
 export interface SchemaItem {

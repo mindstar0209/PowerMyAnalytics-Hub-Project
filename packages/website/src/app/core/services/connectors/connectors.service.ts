@@ -82,6 +82,10 @@ export class ConnectorsService extends BaseService {
     return from(this.db.object(`schema/${type}/${lang}/${field}/${key}`).set(value));
   }
 
+  removeSchemaField(type, lang, field, key) {
+    return from(this.db.object(`schema/${type}/${lang}/${field}/${key}`).remove());
+  }
+
   backfill(
     organizationId: string,
     accountId: string,

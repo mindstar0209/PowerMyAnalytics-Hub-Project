@@ -284,11 +284,6 @@ export class ConnectorScheduler extends Scheduler {
       dates.exclusive = false;
     }
 
-    // If every day we have the same number of days, override
-    if (report.defaultBackfillDays) {
-      dates.start = new Date(dates.end.getTime() - report.defaultBackfillDays * dayTime);
-    }
-
     // If the date range doesn't matter, set it to today
     if (report.kind === 'invariant') {
       dates.end = dates.start = new Date();

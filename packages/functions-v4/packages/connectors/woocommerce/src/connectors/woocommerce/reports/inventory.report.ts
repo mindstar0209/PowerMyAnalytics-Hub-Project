@@ -23,7 +23,12 @@ export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
   async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceInventoryReportConfig) {
     const client = WoocommerceAuth.getClient(account);
 
-    const req = await client.inventoryReport(config.page);
+    const otherParams: any = {
+      per_page: 100,
+      page: config.page || 1,
+    };
+
+    const req = await client.inventoryReport(config.page, otherParams);
 
     const report = req.data.map((datum: any) => {
       const productData: any = pick(datum, [

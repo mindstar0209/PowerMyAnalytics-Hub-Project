@@ -100,20 +100,20 @@ export class WoocommerceAPIClient {
     return await this.request(path, params);
   }
 
-  async customersReport(page: number) {
-    const customers = await this.getReport('customers', page);
+  async customersReport(page: number, otherParams?: any) {
+    const customers = await this.getReport('customers', page, otherParams);
 
     return new DataResponse(customers.data);
   }
 
-  async inventoryReport(page: number) {
-    const inventory = await this.getReport('products', page);
+  async inventoryReport(page: number, otherParams?: any) {
+    const inventory = await this.getReport('products', page, otherParams);
 
     return new DataResponse(inventory.data);
   }
 
-  async ordersAndLineItemsReport(dateRange: DateRange, page: number) {
-    const orders = await this.getReport('orders', page, dateRange);
+  async ordersAndLineItemsReport(dateRange: DateRange, page: number, otherParams?: any) {
+    const orders = await this.getReport('orders', page, dateRange, otherParams);
 
     return new DataResponse(orders.data);
   }

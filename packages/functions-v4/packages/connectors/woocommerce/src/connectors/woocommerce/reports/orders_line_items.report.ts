@@ -28,7 +28,12 @@ export class WoocommerceOrdersLineItemsReport extends ConnectorReport<
   ): Promise<DataResponse<{orders: any; orders_dimensions: any; line_items: any}>> {
     const client = WoocommerceAuth.getClient(account);
 
-    const report = await client.ordersAndLineItemsReport(dateRange, config.page);
+    const otherParams: any = {
+      per_page: 100,
+      page: config.page || 1,
+    };
+
+    const report = await client.ordersAndLineItemsReport(dateRange, config.page, otherParams);
 
     const orders: any[] = [];
     const orders_dimensions: any[] = [];

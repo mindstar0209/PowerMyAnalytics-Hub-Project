@@ -27,7 +27,12 @@ export class WoocommerceCustomersReport extends LifetimeConnectorReport<
   async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceCustomersReportConfig) {
     const client = WoocommerceAuth.getClient(account);
 
-    const customers = await client.customersReport(config.page);
+    const otherParams: any = {
+      per_page: 100,
+      page: config.page || 1,
+    };
+
+    const customers = await client.customersReport(config.page, otherParams);
 
     const report = customers.data.map((datum: any) => {
       const customerData: any = pick(datum, [

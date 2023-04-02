@@ -940,6 +940,11 @@ export abstract class DataConnector<
     return mainData;
   }
 
+  // Use in places that already migrated to v4 (disable queries for migrated connectors)
+  migratedQueries(account: T, dateRange?: DateRange) {
+    return this.queries(account, dateRange);
+  }
+
   // What tasks exist for this connector
   queries(account: T, dateRange?: DateRange): TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]> {
     if (this.configMainKey) {
@@ -1037,9 +1042,12 @@ export abstract class DataConnector<
   /**
    * What are the tasks for a given account
    */
-  getAccountTasks(account: T, dateRange: DateRange<string>, isUsage = true): InitialTask[] {
-    const queries = this.queries(account);
-
+  getAccountTasks(
+    account: T,
+    dateRange: DateRange<string>,
+    queries: TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>,
+    isUsage = true
+  ): InitialTask[] {
     // Remove don't fetch types
     this.dontFetch.forEach(type => delete queries[type]);
 
@@ -1166,7 +1174,9 @@ export abstract class DataConnector<
       const dateRange = account.timezone
         ? Tasker.taskDateRange(days, from, this.minTaskDays, account.timezone)
         : defaultDateRange;
-      return this.getAccountTasks(account, dateRange, isUsage);
+
+      const queries = this.migratedQueries(account);
+      return this.getAccountTasks(account, dateRange, queries, isUsage);
     });
     const reportTasks = allTasks.reduce((a, b) => a.concat(b), []);
     if (timeOffset !== null && timeOffset in this.taskTimes) {
@@ -1292,8 +1302,7 @@ export abstract class MigratedDataConnector<
     return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  // TODO uncomment when exposing the scheduler
-  // queries(account: T, dateRange?: DateRange) {
-  //   return {};
-  // }
+  migratedQueries(account: T, dateRange?: DateRange) {
+    return {};
+  }
 }

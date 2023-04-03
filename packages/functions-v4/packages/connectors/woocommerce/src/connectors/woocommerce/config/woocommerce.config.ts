@@ -24,7 +24,7 @@ export class WoocommerceConnectorConfig extends ConnectorConfig {
       'trash',
     ];
 
-    const stores = await client.user();
+    const stores = await client.userSettings();
     await accountsService.update(accountsService.id(account), {stores});
 
     return [

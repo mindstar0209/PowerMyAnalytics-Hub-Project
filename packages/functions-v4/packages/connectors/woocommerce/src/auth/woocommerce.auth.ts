@@ -51,6 +51,14 @@ export class WoocommerceAuth extends ClientCredentialsAuth<WoocommerceAccount> {
     super('woocommerce', {tokenHost: 'https://host', tokenPath: '-'});
   }
 
+  static getClient(account: Partial<WoocommerceAccount>) {
+    if (!account.token) {
+      throw new Error('Missing account token');
+    }
+
+    return new WoocommerceAPIClient(account as WoocommerceAccount);
+  }
+
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
     console.info('siteAddress', code.siteAddress);
     console.info('consumerKey', code.consumerKey);
@@ -77,20 +85,14 @@ export class WoocommerceAuth extends ClientCredentialsAuth<WoocommerceAccount> {
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  static getClient(account: Partial<WoocommerceAccount>) {
-    if (!account.token) {
-      throw new Error('Missing account token');
-    }
-
-    return new WoocommerceAPIClient(account as WoocommerceAccount);
-  }
-
   async account(token: Token) {
-    const client = WoocommerceAuth.getClient({token});
-    const user = await client.user();
+    // const client = WoocommerceAuth.getClient({token});
+    // // ask for dummy report to validate keys
+    // await client.user();
+
     return {
-      id: user.siteAddress,
-      name: user.siteAddress,
+      id: token.siteAddress,
+      name: token.siteAddress,
       email: null,
       photoURL: null,
     };

@@ -19,11 +19,10 @@ describe('Woocommerce API', () => {
   });
 
   it('should get user settings from endpoint', async () => {
-    const userSettings = await client.user();
+    const userSettings = await client.userSettings();
 
-    for (const settings of userSettings) {
-      expect(settings.id).toBeDefined();
-    }
+    console.log('logging user settings', userSettings);
+    expect(userSettings.length).toBeGreaterThan(0);
   });
 
   it('should get customers report', async () => {

@@ -118,7 +118,7 @@ export class WoocommerceAPIClient {
     return new DataResponse(json, extras);
   }
 
-  async user() {
+  async userSettings() {
     // ask for dummy report to validate keys
     const userReq = await this.request('settings/account', this.account.token);
     return userReq.data;

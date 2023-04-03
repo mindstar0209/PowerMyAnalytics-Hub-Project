@@ -52,7 +52,7 @@ export class WoocommerceCustomersReport extends LifetimeConnectorReport<
       return customerData;
     });
 
-    return new DataResponse(report);
+    return new DataResponse(report, customers.extras, account.timezone);
   }
 
   queries(account: WoocommerceAccount): Dictionary[] {

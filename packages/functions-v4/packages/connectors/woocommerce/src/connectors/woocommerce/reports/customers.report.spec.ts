@@ -78,7 +78,7 @@ describe('WoocommerceCustomersReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith(1000, {page: 1000, per_page: 100});
 
     expect(res).toEqual(new DataResponse([], extras));
   });

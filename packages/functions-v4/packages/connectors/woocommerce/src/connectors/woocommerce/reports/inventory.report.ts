@@ -28,9 +28,9 @@ export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
       page: config.page || 1,
     };
 
-    const req = await client.inventoryReport(config.page, otherParams);
+    const inventory = await client.inventoryReport(config.page, otherParams);
 
-    const report = req.data.map((datum: any) => {
+    const report = inventory.data.map((datum: any) => {
       const productData: any = pick(datum, [
         'slug',
         'permalink',
@@ -61,7 +61,7 @@ export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
       }
       return productData;
     });
-    return new DataResponse(report, req.extras, account.timezone);
+    return new DataResponse(report, inventory.extras, account.timezone);
   }
 
   queries(account: WoocommerceAccount): Dictionary[] {

@@ -156,6 +156,9 @@ export class ConnectorScheduler extends Scheduler {
 
   async runConfigTask(task: ConnectorReportTask, account: ProviderAccountDocument) {
     try {
+      // check account keys (basically for accounts that ar not making http requests during config)
+      await this.connector.provider.auth.account(account.token);
+
       await this.connector.config.get(account, true);
     } catch (e) {
       // If authorization error in config, don't run any future tasks until user re-authenticates
@@ -165,6 +168,7 @@ export class ConnectorScheduler extends Scheduler {
         throw e;
       }
     }
+
     return [];
   }
 

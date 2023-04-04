@@ -39,6 +39,10 @@ export class BingConnector extends Connector<MicrosoftAccount> {
   secrets = ['BING_CLIENT_SECRET', 'BING_DEVELOPER_TOKEN'];
 
   reports = [
+    new BingAdGroupsDimensionsReport(),
+    new BingKeywordsDimensionsReport(),
+    new BingAdsDimensionsReport(),
+    new BingCampaignsDimensionsReport(),
     new BingAccountReport(),
     new BingCampaignsReport(),
     new BingAdGroupsReport(),
@@ -53,10 +57,6 @@ export class BingConnector extends Connector<MicrosoftAccount> {
     new BingDemographicsProfessionalReport(),
     new BingGeographicReport(),
     new BingCompetitionReport(),
-    new BingAdGroupsDimensionsReport(),
-    new BingKeywordsDimensionsReport(),
-    new BingAdsDimensionsReport(),
-    new BingCampaignsDimensionsReport(),
   ];
 
   dataStudioConfig = {

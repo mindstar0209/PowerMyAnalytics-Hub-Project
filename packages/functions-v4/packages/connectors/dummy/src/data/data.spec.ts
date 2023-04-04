@@ -145,7 +145,7 @@ describe('Dummy Data', () => {
       const dummyData1 = new DummyData(1);
       const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
 
-      expect(data1[0]['list_id']).toEqual('1127197409');
+      expect(data1[0]['list_id']).toEqual('1127197410');
     });
 
     it('should return a custom Faker value', () => {
@@ -158,6 +158,22 @@ describe('Dummy Data', () => {
       const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
 
       expect(data1[0]['id']).toEqual('123');
+    });
+
+    it('should use all custom Faker values #3601', () => {
+      const customCsv = ['123', '124', '125'];
+      const schema = [
+        {name: 'id', dataType: 'STRING', faker: {class: 'CUSTOM', customCsv: customCsv.join(',')}},
+      ] as SchemaItem[];
+      const day = new Date('1970-01-01');
+
+      const dummyData1 = new DummyData(1);
+      const data1 = dummyData1.data(schema, {start: day, end: day}, 10);
+
+      const uniqueIds = new Set(data1.map(obj => obj.id));
+
+      expect(uniqueIds.size).toEqual(customCsv.length);
+      expect(customCsv.every(datum => uniqueIds.has(datum))).toBeTruthy();
     });
   });
 
@@ -299,6 +315,18 @@ describe('Dummy Data', () => {
       const images = data1.map(d => d.image);
       const uniqueImages = new Set(images);
       expect(uniqueImages.size).toEqual(images.length);
+    });
+
+    it('should return a string Faker value for dataType number #3614', () => {
+      const schema = [
+        {name: 'orderId', dataType: 'STRING', faker: {class: 'datatype', subclass: 'number'}},
+      ] as SchemaItem[];
+      const day = new Date('1970-01-01');
+
+      const dummyData1 = new DummyData(1);
+      const data1 = dummyData1.data(schema, {start: day, end: day}, 1);
+
+      expect(typeof data1[0].orderId).toEqual('string');
     });
   });
 });

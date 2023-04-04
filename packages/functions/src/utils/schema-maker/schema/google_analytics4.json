@@ -63,5 +63,18 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "DURATION"
     }
+  },
+  {
+    "name": "engagementRate",
+    "tables": ["insights", "geo_insights"],
+    "label": "Engagement Rate",
+    "description": "The percentage of engaged sessions (Engaged sessions divided by Sessions).",
+    "formula": "SUM(engagedSessions)/SUM(sessions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

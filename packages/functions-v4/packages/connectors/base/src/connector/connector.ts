@@ -23,6 +23,7 @@ import * as httpErrors from 'http-errors';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
+import {MAX_TIMEOUT_SECONDS} from 'firebase-functions';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -68,7 +69,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     }
 
     if (!this.schema) {
-      this.schema = new this.schemaClass(this.type, this.database, this.customSchema);
+      const dates = this.reportsDateColumns();
+      this.schema = new this.schemaClass(this.type, this.database, this.customSchema, dates);
     }
   }
 
@@ -78,6 +80,10 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   async formatReportData(data: Dictionary[], account?: T, config?: any): Promise<Dictionary[]> {
     return data;
+  }
+
+  private reportsDateColumns(): Set<string> {
+    return new Set(this.reports.filter(r => r.dateColumns.length > 0).map(r => r.dateColumns[0]));
   }
 
   reqConfig(req: express.Request) {
@@ -166,20 +172,18 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     return joins;
   }
 
-  async getSchema(config: Dictionary, hideFields = true, lang?: string, account?: T): Promise<SchemaItem[]> {
-    const dbColumns = await this.schema.columns();
-    let schemaItems = this.schema.columnsSchemaItems(dbColumns);
-
-    // Add schema date columns
-    const dates = new Set(this.reports.filter(r => r.dateColumns.length > 0).map(r => r.dateColumns[0]));
-    for (const date of dates) {
-      schemaItems.push(...this.schema.dateSchemaItems(schemaItems, date));
-    }
-    schemaItems = await this.schema.internationalize(schemaItems, lang, hideFields);
-    // TODO cache up to here
+  async getSchema(
+    config: Dictionary,
+    hideFields = true,
+    isCached = true,
+    lang?: string,
+    account?: T
+  ): Promise<SchemaItem[]> {
+    let schemaItems = await this.schema.getCachedConstantSchema(hideFields, isCached, lang);
 
     schemaItems = await this.schema.customize(schemaItems as Schema, config, account);
 
+    this.schema.applyFaker(schemaItems);
     this.schema.applyCurrency(schemaItems, config, account);
     this.schema.applyJoins(schemaItems, this.joinPaths());
 
@@ -191,7 +195,9 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     const isAdmin = req && res.locals.userSnapshot ? Boolean(res.locals.userSnapshot.get('isAdmin')) : false;
     const config = this.optionalReqConfig(req);
     const account = res.locals.accountSnapshot ? res.locals.accountSnapshot.data() : undefined;
-    const schema = await this.getSchema(config, !isAdmin, lang, account);
+
+    const isCache = !req || !req.query.nocache;
+    const schema = await this.getSchema(config, !isAdmin, isCache, lang, account);
     res.json(schema);
   }
 
@@ -306,9 +312,10 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     app.use(errorMiddleware);
 
     const opts: functions.RuntimeOptions = {
-      timeoutSeconds: 60,
-      memory: '1GB',
+      timeoutSeconds: MAX_TIMEOUT_SECONDS,
+      memory: '4GB',
       secrets: this.secrets,
+      invoker: 'public',
     };
     return functions.runWith(opts).https.onRequest(app as any);
   }

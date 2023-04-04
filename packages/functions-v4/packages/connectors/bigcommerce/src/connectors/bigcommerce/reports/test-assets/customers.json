@@ -1,0 +1,1002 @@
+[
+  {
+    "id": 1,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Don McCann",
+    "customer_group_id": 3,
+    "email": "don.mccann@nuvoh2o.com",
+    "first_name": "Don",
+    "last_name": "McCann",
+    "notes": "",
+    "phone": "9142810317",
+    "registration_ip_address": "174.244.178.173",
+    "tax_exempt_category": "",
+    "date_created": "2020-10-17T17:39:19Z",
+    "date_modified": "2023-02-06T21:58:53Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 2,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Kelly Larsen",
+    "customer_group_id": 3,
+    "email": "klarsen.mkllc@gmail.com",
+    "first_name": "Kelly",
+    "last_name": "Larsen",
+    "notes": "",
+    "phone": "8019075573",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2020-10-28T16:15:01Z",
+    "date_modified": "2023-01-23T20:51:04Z",
+    "accepts_product_review_abandoned_cart_emails": true,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 3,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "ramanan manokaran",
+    "customer_group_id": 1,
+    "email": "ram@beapartof.com",
+    "first_name": "ramanan",
+    "last_name": "manokaran",
+    "notes": "",
+    "phone": "6477021414",
+    "registration_ip_address": "76.68.124.19",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-18T18:29:05Z",
+    "date_modified": "2022-05-26T13:41:27Z",
+    "accepts_product_review_abandoned_cart_emails": true,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 4,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Ferguson-Merced Ferguson-Merced",
+    "customer_group_id": 8,
+    "email": "kelly.rodriguez@ferguson.com",
+    "first_name": "Ferguson-Merced",
+    "last_name": "Ferguson-Merced",
+    "notes": "",
+    "phone": "(209) 383-7260",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:27:06Z",
+    "date_modified": "2023-01-30T00:08:10Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 5,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Valley Plumbing and Drain Cleaning-West Jordan",
+    "customer_group_id": 2,
+    "email": "brett@valleyplumbing.com",
+    "first_name": "Valley",
+    "last_name": "Plumbing and Drain Cleaning-West Jordan",
+    "notes": "",
+    "phone": "(801) 418-9283",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:27:09Z",
+    "date_modified": "2021-05-10T13:54:50Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 6,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Home Depot-Lindon #4407 Home Depot-Lindon #4407",
+    "customer_group_id": 18,
+    "email": "customer+100019@nuvoh2o.com",
+    "first_name": "Home Depot-Lindon #4407",
+    "last_name": "Home Depot-Lindon #4407",
+    "notes": "",
+    "phone": "(801) 226-2353",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:27:12Z",
+    "date_modified": "2023-02-06T20:22:24Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 7,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Maintain A House Llc",
+    "customer_group_id": 2,
+    "email": "patricapetown1@gmail.com",
+    "first_name": "Maintain",
+    "last_name": "A House Llc",
+    "notes": "",
+    "phone": "(908) 295-2258",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:27:16Z",
+    "date_modified": "2021-05-10T13:54:55Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 8,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Home Depot-Centerville #4408",
+    "customer_group_id": 18,
+    "email": "customer+100039@nuvoh2o.com",
+    "first_name": "Home",
+    "last_name": "Depot-Centerville #4408",
+    "notes": "",
+    "phone": "(801) 292-0238",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:27:18Z",
+    "date_modified": "2023-02-06T20:22:28Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 9,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Keller Supply-Missoula",
+    "customer_group_id": 8,
+    "email": "lswitzer@kellersupply.com",
+    "first_name": "Keller",
+    "last_name": "Supply-Missoula",
+    "notes": "",
+    "phone": "(406) 721-4411",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:28:37Z",
+    "date_modified": "2023-01-30T00:29:16Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 10,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Action Plumbing Supply",
+    "customer_group_id": 8,
+    "email": "donnies@actionplumbingsupply.com",
+    "first_name": "Action",
+    "last_name": "Plumbing Supply",
+    "notes": "",
+    "phone": "(713) 466-1966",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:28:39Z",
+    "date_modified": "2023-01-29T23:26:06Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 11,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "RAPID CITY WINSUPPLY CO-709",
+    "customer_group_id": 8,
+    "email": "bkmatti@winsupplyinc.com",
+    "first_name": "RAPID CITY",
+    "last_name": "WINSUPPLY CO-709",
+    "notes": "",
+    "phone": "(605) 341-0400",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:28:42Z",
+    "date_modified": "2023-01-30T16:26:11Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 12,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Montgomery Plumbing Supply/Bi-Lo Supply-State College",
+    "customer_group_id": 8,
+    "email": "JLittle@bilosupply.com",
+    "first_name": "Montgomery",
+    "last_name": "Plumbing Supply/Bi-Lo Supply-State College",
+    "notes": "",
+    "phone": "(814) 234-2922",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:28:45Z",
+    "date_modified": "2023-02-06T20:22:48Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 13,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Express Pipe & Supply - 2002 Whittier",
+    "customer_group_id": 8,
+    "email": "jcromero@morsco.com",
+    "first_name": "Express",
+    "last_name": "Pipe & Supply - 2002 Whittier",
+    "notes": "",
+    "phone": "(562) 698-7774",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:28:47Z",
+    "date_modified": "2023-01-29T23:27:45Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 14,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Jerrys Plumbing",
+    "customer_group_id": 2,
+    "email": "jerrysplumbing5924@gmail.com",
+    "first_name": "Jerrys",
+    "last_name": "Plumbing",
+    "notes": "",
+    "phone": "(831) 210-5924",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:28:49Z",
+    "date_modified": "2021-05-10T13:55:06Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 15,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "R.K. Knight Plumbing",
+    "customer_group_id": 2,
+    "email": "customer+100175@nuvoh2o.com",
+    "first_name": "R.K. Knight Plumbing",
+    "last_name": "R.K. Knight Plumbing",
+    "notes": "",
+    "phone": "(562) 947-5588",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:28:52Z",
+    "date_modified": "2021-05-10T13:55:11Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 16,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Todd Pipe - Hawthorne",
+    "customer_group_id": 8,
+    "email": "jfriend@toddpipe.com",
+    "first_name": "Todd",
+    "last_name": "Pipe - Hawthorne",
+    "notes": "",
+    "phone": "(310) 349-5100",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:28:55Z",
+    "date_modified": "2023-01-29T23:27:48Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 17,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Ferguson - El Paso #653",
+    "customer_group_id": 8,
+    "email": "michael.reeves@ferguson.com",
+    "first_name": "Ferguson",
+    "last_name": "- El Paso #653",
+    "notes": "",
+    "phone": "(915) 779-3388",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:28:57Z",
+    "date_modified": "2023-02-01T19:31:19Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 18,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Canyon Pipe and Supply Canyon Pipe and Supply - Phoenix",
+    "customer_group_id": 8,
+    "email": "cezell@canyonpipe.com",
+    "first_name": "Canyon Pipe and Supply",
+    "last_name": "Canyon Pipe and Supply - Phoenix",
+    "notes": "",
+    "phone": "(602) 269-6994",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:28:59Z",
+    "date_modified": "2023-02-06T20:22:53Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 19,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Standard Plumbing-South Salt Lake",
+    "customer_group_id": 8,
+    "email": "so@standardplumbing.com",
+    "first_name": "Standard",
+    "last_name": "Plumbing-South Salt Lake",
+    "notes": "",
+    "phone": "(801) 485-2304",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:02Z",
+    "date_modified": "2023-02-06T20:22:57Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 20,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Standard Plumbing -Tooele",
+    "customer_group_id": 8,
+    "email": "purchasing+tooele@standardplumbing.com",
+    "first_name": "Standard Plumbing",
+    "last_name": "-Tooele",
+    "notes": "",
+    "phone": "(435) 882-2181",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:29:04Z",
+    "date_modified": "2023-02-06T20:23:03Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 21,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "FERGUSON - TULSA,OK #88",
+    "customer_group_id": 8,
+    "email": "tanner.durant@ferguson.com",
+    "first_name": "FERGUSON",
+    "last_name": "- TULSA,OK #88",
+    "notes": "",
+    "phone": "(918) 628-1500",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:07Z",
+    "date_modified": "2023-02-03T21:12:35Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 22,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Ferguson - Cheyenne #3173",
+    "customer_group_id": 8,
+    "email": "customer+100208@nuvoh2o.com",
+    "first_name": "Ferguson",
+    "last_name": "- Cheyenne #3173",
+    "notes": "",
+    "phone": "(307) 634-3100",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:09Z",
+    "date_modified": "2023-02-03T21:12:38Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 23,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Ferguson-Laramie #3173",
+    "customer_group_id": 8,
+    "email": "douglas.wade@ferguson.com",
+    "first_name": "Ferguson-Laramie",
+    "last_name": "#3173",
+    "notes": "",
+    "phone": "(307) 742-6623",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:29:11Z",
+    "date_modified": "2023-02-03T21:12:41Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 24,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Kyle's Plumbing Kyle's Plumbing",
+    "customer_group_id": 2,
+    "email": "customer+100227@nuvoh2o.com",
+    "first_name": "Kyle's Plumbing",
+    "last_name": "Kyle's Plumbing",
+    "notes": "",
+    "phone": "(602) 405-0388",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:14Z",
+    "date_modified": "2022-09-01T20:04:45Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 25,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Plumbing Perfections LLC",
+    "customer_group_id": 2,
+    "email": "kyle.plumbingperfections@gmail.com",
+    "first_name": "Plumbing",
+    "last_name": "Perfections LLC",
+    "notes": "",
+    "phone": "(520) 661-2420",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:16Z",
+    "date_modified": "2021-05-10T13:55:43Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 26,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Workman Tri-City Plumbing",
+    "customer_group_id": 2,
+    "email": "wtcplumbing@yahoo.com",
+    "first_name": "Workman",
+    "last_name": "Tri-City Plumbing",
+    "notes": "",
+    "phone": "(480) 969-1406",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:18Z",
+    "date_modified": "2021-05-10T13:55:43Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 27,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Plumbing Design and Installation",
+    "customer_group_id": 2,
+    "email": "pdi@midconetwork.com",
+    "first_name": "Plumbing",
+    "last_name": "Design and Installation",
+    "notes": "",
+    "phone": "(605) 787-7473",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:21Z",
+    "date_modified": "2021-05-10T13:55:45Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 28,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Ace Hardware -Mesquite Lumber & Supply",
+    "customer_group_id": 22,
+    "email": "customer+100329@nuvoh2o.com",
+    "first_name": "ACE-Mesquite",
+    "last_name": "Lumber & Supply",
+    "notes": "",
+    "phone": "(702) 346-5277",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:23Z",
+    "date_modified": "2023-02-03T21:12:44Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 29,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Tomasi Plumbing",
+    "customer_group_id": 2,
+    "email": "customer+100361@nuvoh2o.com",
+    "first_name": "Tomasi Plumbing",
+    "last_name": "Tomasi Plumbing",
+    "notes": "",
+    "phone": "(530) 888-8919",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:26Z",
+    "date_modified": "2021-05-10T13:55:48Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 30,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Central Arizona Supply-Mesa",
+    "customer_group_id": 8,
+    "email": "customer+100366@nuvoh2o.com",
+    "first_name": "Central",
+    "last_name": "Arizona Supply-Mesa",
+    "notes": "",
+    "phone": "(480) 834-5817",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:28Z",
+    "date_modified": "2023-02-01T18:15:26Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 31,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Hughes Supply-Cottonwood, AZ #512",
+    "customer_group_id": 8,
+    "email": "daniel.oneil@hajoca.com",
+    "first_name": "Hughes",
+    "last_name": "Supply-Cottonwood, AZ #512",
+    "notes": "",
+    "phone": "(928) 639-0577",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:29:31Z",
+    "date_modified": "2023-02-06T20:23:07Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 32,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Hughes Supply-Surprise #731",
+    "customer_group_id": 8,
+    "email": "ryan.norris@hajoca.com",
+    "first_name": "Hughes",
+    "last_name": "Supply-Surprise #731",
+    "notes": "",
+    "phone": "(623) 792-8635",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:29:33Z",
+    "date_modified": "2023-02-06T20:23:12Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 33,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Van Marke - Mesa - Southern",
+    "customer_group_id": 8,
+    "email": "customer+100382@nuvoh2o.com",
+    "first_name": "Van",
+    "last_name": "Marke - Mesa - Southern",
+    "notes": "",
+    "phone": "(480) 325-1240",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:36Z",
+    "date_modified": "2023-02-01T18:17:24Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 34,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Standard Plumbing-Peoria",
+    "customer_group_id": 8,
+    "email": "customer+100385@nuvoh2o.com",
+    "first_name": "Standard",
+    "last_name": "Plumbing-Peoria",
+    "notes": "",
+    "phone": "(480) 526-7735",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:38Z",
+    "date_modified": "2023-02-01T18:17:40Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 35,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "FEL SACRAMENTO #1101",
+    "customer_group_id": 8,
+    "email": "blake.schweiger@ferguson.com",
+    "first_name": "FEL",
+    "last_name": "SACRAMENTO #1101",
+    "notes": "",
+    "phone": "(916) 348-3300",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:29:42Z",
+    "date_modified": "2023-01-29T23:29:02Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 36,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "ACC Plumbing(A Campagna Company) - Las Vegas",
+    "customer_group_id": 2,
+    "email": "gino@accplumbing.com",
+    "first_name": "ACC",
+    "last_name": "Plumbing(A Campagna Company) - Las Vegas",
+    "notes": "",
+    "phone": "(702) 516-5055",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:45Z",
+    "date_modified": "2021-05-10T13:56:01Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 37,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "RepCor RepCor",
+    "customer_group_id": 8,
+    "email": "rex@repcor1.com",
+    "first_name": "RepCor",
+    "last_name": "RepCor",
+    "notes": "",
+    "phone": "(925) 413-5537",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:48Z",
+    "date_modified": "2023-01-29T23:29:06Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 38,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Water Works",
+    "customer_group_id": 8,
+    "email": "wwjolson77@gmail.com",
+    "first_name": "Water",
+    "last_name": "Works",
+    "notes": "",
+    "phone": "(800) 749-2837",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:29:50Z",
+    "date_modified": "2023-01-29T23:29:10Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 39,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Hajoca (Dahl)-Albuquerque 183",
+    "customer_group_id": 8,
+    "email": "progers@dahlplumbing.com",
+    "first_name": "Hajoca",
+    "last_name": "(Dahl)-Albuquerque 183",
+    "notes": "",
+    "phone": "(505) 345-8587",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:29:53Z",
+    "date_modified": "2023-02-06T20:23:17Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 40,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "PERRY SUPPLY - ALBUQUERQUE",
+    "customer_group_id": 8,
+    "email": "dlb@perrysupply.net",
+    "first_name": "PERRY",
+    "last_name": "SUPPLY - ALBUQUERQUE",
+    "notes": "",
+    "phone": "(505) 884-6972",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:29:55Z",
+    "date_modified": "2023-02-06T23:43:44Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 41,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Perry Supply -Taos",
+    "customer_group_id": 8,
+    "email": "Rkb@perrysupply.com",
+    "first_name": "Perry",
+    "last_name": "Supply -Taos",
+    "notes": "",
+    "phone": "(575) 758-7987",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:29:58Z",
+    "date_modified": "2023-01-29T23:29:24Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 42,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Ferguson-Logan Ferguson-Logan",
+    "customer_group_id": 8,
+    "email": "colby.fuller@ferguson.com",
+    "first_name": "Ferguson-Logan",
+    "last_name": "Ferguson-Logan",
+    "notes": "",
+    "phone": "(435) 752-2832",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:30:00Z",
+    "date_modified": "2023-01-29T23:29:27Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 43,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Ferguson-Orem Ferguson-Orem",
+    "customer_group_id": 8,
+    "email": "adam.medina@ferguson.com",
+    "first_name": "Ferguson-Orem",
+    "last_name": "Ferguson-Orem",
+    "notes": "",
+    "phone": "(801) 224-1100",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:30:03Z",
+    "date_modified": "2023-01-29T23:29:32Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 44,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Ferguson - Salt Lake City (300 W) #1817",
+    "customer_group_id": 8,
+    "email": "michael.reeves+1817@ferguson.com",
+    "first_name": "Ferguson",
+    "last_name": "- Salt Lake City (300 W) #1817",
+    "notes": "",
+    "phone": "(801) 487-7800",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:30:05Z",
+    "date_modified": "2023-01-29T23:29:36Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 45,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Theron x",
+    "customer_group_id": 8,
+    "email": "cd@standardplumbing.com",
+    "first_name": "Theron",
+    "last_name": "x",
+    "notes": "",
+    "phone": "(435) 586-2161",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:30:09Z",
+    "date_modified": "2023-02-06T20:23:30Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 46,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Standard Plumbing-North Logan",
+    "customer_group_id": 8,
+    "email": "nl@standardplumbing.com",
+    "first_name": "Standard",
+    "last_name": "Plumbing-North Logan",
+    "notes": "",
+    "phone": "(435) 752-2600",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:30:12Z",
+    "date_modified": "2023-02-06T20:23:34Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 47,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Standard Plumbing-St. George",
+    "customer_group_id": 8,
+    "email": "sg@standardplumbing.com",
+    "first_name": "Standard",
+    "last_name": "Plumbing-St. George",
+    "notes": "",
+    "phone": "(435) 652-1420",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:30:14Z",
+    "date_modified": "2023-02-06T20:23:39Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 48,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "HARRISONVILLE WINNELSON CO-276",
+    "customer_group_id": 8,
+    "email": "jskintz@winnelson.com",
+    "first_name": "HARRISONVILLE",
+    "last_name": "WINNELSON CO-276",
+    "notes": "",
+    "phone": "(816) 884-1801",
+    "registration_ip_address": "",
+    "tax_exempt_category": "G",
+    "date_created": "2021-02-27T00:30:17Z",
+    "date_modified": "2023-01-30T00:38:29Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 49,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Ciccarello & Son",
+    "customer_group_id": 2,
+    "email": "soneal@ciccarelloandson.com",
+    "first_name": "Ciccarello",
+    "last_name": "& Son",
+    "notes": "",
+    "phone": "(813) 933-5512",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:30:19Z",
+    "date_modified": "2021-05-10T13:56:24Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  },
+  {
+    "id": 50,
+    "authentication": {
+      "force_password_reset": false
+    },
+    "company": "Dag Plumbing",
+    "customer_group_id": 2,
+    "email": "info@dagplumbing.com",
+    "first_name": "Dag",
+    "last_name": "Plumbing",
+    "notes": "",
+    "phone": "(561) 999-9065",
+    "registration_ip_address": "",
+    "tax_exempt_category": "",
+    "date_created": "2021-02-27T00:30:21Z",
+    "date_modified": "2021-05-10T13:56:26Z",
+    "accepts_product_review_abandoned_cart_emails": false,
+    "origin_channel_id": 1,
+    "channel_ids": null
+  }
+]

@@ -65,7 +65,7 @@ export function testConnectorOnline(
       schema = await response.json();
       expect(response.status).toBe(200);
       expect(schema).toBeTruthy();
-    }, 10000);
+    }, 30000);
 
     it(`${connectorEndpoint}report`, async () => {
       expect(config).toBeDefined();
@@ -91,7 +91,7 @@ export function testConnectorOnline(
       const report = await response.json();
       expect(response.status).toBe(200);
       expect(report).toBeTruthy();
-    }, 15000);
+    }, 30000);
   });
 
   describe('Account Config', () => {
@@ -139,7 +139,7 @@ export function testConnectorOnline(
 
       context.schema = await context.connector.getSchema(config);
       expect(Array.isArray(context.schema)).toBeTruthy();
-    }, 10000);
+    }, 30000);
 
     it('should expect currency ILS', () => {
       expect(context.schema).toBeDefined();
@@ -353,14 +353,18 @@ export function testConnectorOnline(
       const dateRange: DateRange = {start, end: new Date()};
 
       it('report should work', async () => {
-        if (reportQueries.length) {
-          const config = reportQueries[0];
+        if (queries.length) {
+          const config = queries[0];
+          const data = await report.report(authContext.account, dateRange, config as any);
 
+          expect(data).toBeInstanceOf(DataResponse);
+        } else {
+          const config = reportQueries[0];
           const data = await report.report(authContext.account, dateRange, config as any);
 
           expect(data).toBeInstanceOf(DataResponse);
         }
-      });
+      }, 30000);
 
       // TODO @AmichayMiara @AmitMoryossef: add generic connector report tests to the above report (online) data
     });

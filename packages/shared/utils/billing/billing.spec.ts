@@ -10,7 +10,7 @@ function deepCopy<T>(obj: T): T {
 }
 
 describe('Billing', () => {
-  const jsonFile = require('../billing/0vE0pTHcceAimLXFmbUK.json');
+  const jsonFile = require('../../../../local scripts/0vE0pTHcceAimLXFmbUK.json');
   // if (jsonFile) {
   //   console.log('jsonFile', jsonFile);
   //   const collection = json.billing;
@@ -44,7 +44,10 @@ describe('Billing', () => {
     },
   } as Partial<OrganizationDocument> as OrganizationDocument;
 
-  const pricing: {addons: SubscriptionPlan[]; plans: SubscriptionPlan[]} = require('./pricing_2023_03_20.json');
+  const pricing: {
+    addons: SubscriptionPlan[];
+    plans: SubscriptionPlan[];
+  } = require('../../../../local scripts/pricing_2023_03_20.json');
 
   it(`should get no data sources for empty organization`, () => {
     const newOrganization = deepCopy(organization);

@@ -96,7 +96,7 @@ export function calculateBilling(
   dataSourceBreakdownData.sort((a, b) => (a.accounts > b.accounts ? -1 : 1));
 
   dataSourceBreakdownData.forEach((connectorUsage, i) => {
-    if (planLimits.dataSources === -1 || i < planLimits.dataSources) {
+    if (planLimits.dataSources === -1 || i < totalDataSources) {
       connectorUsage.accountsAllowed = planLimits.accounts;
       // connectorUsage.dataSourcesAllowed = planLimits.dataSources;
 
@@ -132,7 +132,7 @@ export function calculateBilling(
   if (organization.billing.coupon) {
     totalCost = totalCost - organization.billing.coupon.discountAmount;
   }
-
+  console.log('datascourcebreakdown', dataSourceBreakdownData);
   // Return data
   return {
     planCode: planCode,

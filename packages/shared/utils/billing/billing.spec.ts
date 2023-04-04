@@ -1,7 +1,9 @@
 import {OrganizationDocument, SubscriptionPlan} from '../../types/organization';
 import {calculateAddonPrice, calculateBilling, calculateUsageBreakdown} from './billing';
-import {expect} from 'expect';
 // import * as json from '../billing/0vE0pTHcceAimLXFmbUK.json';
+// import { Organization, Pricing } from './types';
+import expect from 'expect';
+import 'jest';
 // TODO import lodash
 function deepCopy<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));

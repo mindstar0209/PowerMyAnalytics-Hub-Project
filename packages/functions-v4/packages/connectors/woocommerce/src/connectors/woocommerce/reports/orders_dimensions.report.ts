@@ -7,9 +7,9 @@ import {WoocommerceOrdersLineItemsReport, WoocommerceOrdersLineItemsReportConfig
 export type WoocommerceOrdersDimensionsReportConfig = WoocommerceOrdersLineItemsReportConfig;
 
 export class WoocommerceOrdersDimensionsReport extends WoocommerceOrdersLineItemsReport {
-  isCache = true;
-
   type = 'orders_dimensions';
+
+  isCache = true;
 
   isDateRangeExclusive = true;
 

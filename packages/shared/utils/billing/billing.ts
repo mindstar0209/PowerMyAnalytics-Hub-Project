@@ -132,7 +132,7 @@ export function calculateBilling(
   if (organization.billing.coupon) {
     totalCost = totalCost - organization.billing.coupon.discountAmount;
   }
-  console.log('datascourcebreakdown', dataSourceBreakdownData);
+
   // Return data
   return {
     planCode: planCode,
@@ -220,7 +220,6 @@ export function calculateUsageBreakdown(org: Organization<any>, useOldUsage: boo
   });
 
   // Data Sources Count
-
   const connectorCount: Set<string> = new Set();
   connectorUsage.forEach(u => {
     if (u.connector && u.usageIsActive) {

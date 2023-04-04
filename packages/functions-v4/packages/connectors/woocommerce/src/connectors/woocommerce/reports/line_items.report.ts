@@ -3,8 +3,11 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {WoocommerceAccount} from '../../../woocommerce.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {WoocommerceOrdersLineItemsReport, WoocommerceOrdersLineItemsReportConfig} from './orders_line_items.report';
+import {statusReportFilter} from '../config/woocommerce.config';
 
-export type WoocommerceLineItemsReportConfig = WoocommerceOrdersLineItemsReportConfig;
+export interface WoocommerceLineItemsReportConfig extends WoocommerceOrdersLineItemsReportConfig {
+  status?: string | string[];
+}
 
 export class WoocommerceLineItemsReport extends WoocommerceOrdersLineItemsReport {
   isCache = true;
@@ -43,5 +46,9 @@ export class WoocommerceLineItemsReport extends WoocommerceOrdersLineItemsReport
 
   reportQueries(account: WoocommerceAccount): Dictionary[] {
     return [{siteId: account.id}];
+  }
+
+  filters(config: WoocommerceLineItemsReportConfig) {
+    return statusReportFilter(config.status!);
   }
 }

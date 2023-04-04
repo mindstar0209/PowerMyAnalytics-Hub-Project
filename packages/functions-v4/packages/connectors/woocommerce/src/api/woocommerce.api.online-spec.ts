@@ -14,6 +14,7 @@ describe('Woocommerce API', () => {
 
   let client: WoocommerceAPIClient;
   let dateRange: DateRange;
+
   beforeEach(() => {
     client = new WoocommerceAPIClient(account);
   });

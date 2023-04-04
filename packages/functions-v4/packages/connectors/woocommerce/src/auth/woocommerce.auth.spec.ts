@@ -1,7 +1,6 @@
 import {WoocommerceAuth} from './woocommerce.auth';
 
 describe('WoocommerceAuth', () => {
-  // let api: WoocommerceAPIClient;
   let auth: WoocommerceAuth;
 
   beforeEach(() => {

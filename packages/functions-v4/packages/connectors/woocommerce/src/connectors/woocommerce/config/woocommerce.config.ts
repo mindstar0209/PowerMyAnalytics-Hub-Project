@@ -6,23 +6,23 @@ import {ConfigItem} from '@pma/shared/types/connector';
 import {WoocommerceAPIClient} from '../../../api/woocommerce.api';
 import {ReportFilters} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
+const wooCommerceOrderStatuses = [
+  'completed',
+  'pending',
+  'processing',
+  'on-hold',
+  'cancelled',
+  'refunded',
+  'failed',
+  'trash',
+];
+
 export class WoocommerceConnectorConfig extends ConnectorConfig {
   mainKey = 'siteId';
   isCurrencySupported = true;
 
   async config(account: WoocommerceAccount) {
     const client = new WoocommerceAPIClient(account);
-
-    const wooCommerceOrderStatuses = [
-      'completed',
-      'pending',
-      'processing',
-      'on-hold',
-      'cancelled',
-      'refunded',
-      'failed',
-      'trash',
-    ];
 
     const stores = await client.userSettings();
     await accountsService.update(accountsService.id(account), {stores});
@@ -46,9 +46,9 @@ export class WoocommerceConnectorConfig extends ConnectorConfig {
   }
 }
 
-export function orderStatusReportFilter(orderStatus: string | string[]): ReportFilters | undefined {
+export function statusReportFilter(orderLineItemStatus: string | string[]): ReportFilters | undefined {
   // config could be an array (Sheets) or a string (DS)
-  const status = Array.isArray(orderStatus) ? orderStatus.join(',') : orderStatus;
+  const status = Array.isArray(orderLineItemStatus) ? orderLineItemStatus.join(',') : orderLineItemStatus;
   if (!status) {
     return undefined;
   }

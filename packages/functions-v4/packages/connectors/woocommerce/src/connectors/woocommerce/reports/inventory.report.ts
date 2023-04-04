@@ -15,10 +15,10 @@ export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
 > {
   type = 'inventory';
 
-  groupKeys = ['product_id', 'siteId'];
-
   dataAvailabilityDescription = 'We only store the last known inventory value, without any historical changes';
   dataAvailabilityDays = {start: 0, end: Infinity};
+
+  groupKeys = ['product_id', 'siteId'];
 
   async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceInventoryReportConfig) {
     const client = WoocommerceAuth.getClient(account);

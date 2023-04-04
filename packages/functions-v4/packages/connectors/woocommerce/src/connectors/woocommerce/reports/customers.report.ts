@@ -18,14 +18,11 @@ export class WoocommerceCustomersReport extends LifetimeConnectorReport<
   isLive = false; // no live report live requests because it crash clients server
 
   dataAvailabilityDays = {start: 0, end: Infinity};
+  maxReportDays = Infinity;
 
   snapshotDateColumn = 'date';
-
   dateColumns = ['date_created'];
-
   groupKeys = ['customer_id'];
-
-  maxReportDays = Infinity;
 
   async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceCustomersReportConfig) {
     const client = WoocommerceAuth.getClient(account);

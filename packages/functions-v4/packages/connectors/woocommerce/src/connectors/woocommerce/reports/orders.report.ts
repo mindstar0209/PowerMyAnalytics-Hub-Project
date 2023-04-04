@@ -3,11 +3,15 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {WoocommerceAccount} from '../../../woocommerce.account';
 import {WoocommerceOrdersLineItemsReport, WoocommerceOrdersLineItemsReportConfig} from './orders_line_items.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {statusReportFilter} from '../config/woocommerce.config';
 
-export type WoocommerceOrdersReportConfig = WoocommerceOrdersLineItemsReportConfig;
+export interface WoocommerceOrdersReportConfig extends WoocommerceOrdersLineItemsReportConfig {
+  status?: string | string[];
+}
 
 export class WoocommerceOrdersReport extends WoocommerceOrdersLineItemsReport {
   type = 'orders';
+
   isCache = true;
 
   isDateRangeExclusive = true;
@@ -26,5 +30,9 @@ export class WoocommerceOrdersReport extends WoocommerceOrdersLineItemsReport {
 
   reportQueries(account: WoocommerceAccount): Dictionary[] {
     return [{siteId: account.id}];
+  }
+
+  filters(config: WoocommerceOrdersReportConfig) {
+    return statusReportFilter(config.status!);
   }
 }

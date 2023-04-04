@@ -57,7 +57,6 @@ export class WoocommerceAPIClient {
     }
   }
 
-  // give more spase to method
   private async request(path: string, otherParams: any = {}) {
     const urlParams = Object.assign(
       {consumer_key: this.account.token.consumerKey, consumer_secret: this.account.token.consumerSecret},
@@ -75,6 +74,7 @@ export class WoocommerceAPIClient {
     if (!res.ok) {
       await this.handleRequestError(res);
     }
+
     const json = await res.json();
 
     // pagination
@@ -90,6 +90,7 @@ export class WoocommerceAPIClient {
   async userSettings() {
     // ask for dummy report to validate keys
     const userReq = await this.request('settings/account', this.account.token);
+
     return userReq.data;
   }
 
@@ -98,7 +99,7 @@ export class WoocommerceAPIClient {
       per_page: 100,
       page: page | 1,
       ...otherParams,
-    }; // ...params
+    };
 
     const dateRangeParams = dateRange
       ? {after: dateRange.start.toISOString(), before: dateRange.end.toISOString()}

@@ -5,5 +5,3 @@ export interface WoocommerceAccount extends ProviderAccountDocument {
   siteAddress?: string;
   timezone?: string;
 }
-
-// export type WoocommerceAccount = ProviderAccountDocument;

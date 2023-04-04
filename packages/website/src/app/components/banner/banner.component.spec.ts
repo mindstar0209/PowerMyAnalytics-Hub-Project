@@ -1,5 +1,5 @@
 import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
-
+import {expect} from 'chai';
 import {BannerComponent} from './banner.component';
 
 describe('BannerComponent', () => {

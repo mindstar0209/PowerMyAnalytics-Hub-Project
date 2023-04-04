@@ -1,5 +1,5 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-
+import {expect} from 'chai';
 import {UsageHistoryDialogComponent} from './usage-history-dialog.component';
 
 describe('UsageHistoryDialogComponent', () => {

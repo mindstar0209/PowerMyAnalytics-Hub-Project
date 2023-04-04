@@ -1,5 +1,6 @@
 import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 import {UsageHistoryGapsComponent} from '@shared/components/usage-history-dialog/usage-history-gaps/usage-history-gaps.component';
+import {expect} from 'chai';
 
 describe('LogsTableComponent', () => {
   let component: UsageHistoryGapsComponent;

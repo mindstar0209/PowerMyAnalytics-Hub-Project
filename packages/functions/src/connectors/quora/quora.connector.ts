@@ -210,19 +210,14 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
         fields = subsetFields(quoraMetrics, config.fields, quoraRequiredFields);
 
-        req = await this.provider.request(
-          config.page || `accounts/${config.account_id}`,
-          account.token,
-          'campaigns',
-          {
-            level: 'ACCOUNT',
-            fields: fields.join(','),
-            attributionWindows,
-            conversionTypes: quoraConversionTypes.join(','),
-            ...otherParams,
-          },
-          Boolean(config.page)
-        );
+        req = await this.provider.request(`accounts/${config.account_id}`, account.token, 'campaigns', {
+          level: 'ACCOUNT',
+          fields: fields.join(','),
+          attributionWindows,
+          conversionTypes: quoraConversionTypes.join(','),
+          ...otherParams,
+          offset: config.page || 0,
+        });
         res = req.data.data;
 
         report = res.map((datum: any) => {
@@ -243,19 +238,14 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
           quoraRequiredFields
         );
 
-        req = await this.provider.request(
-          config.page || `accounts/${config.account_id}`,
-          account.token,
-          'campaigns',
-          {
-            level: this.reportLevel(fields),
-            fields: fields.join(','),
-            attributionWindows,
-            conversionTypes: quoraConversionTypes.join(','),
-            ...otherParams,
-          },
-          Boolean(config.page)
-        );
+        req = await this.provider.request(`accounts/${config.account_id}`, account.token, 'campaigns', {
+          level: this.reportLevel(fields),
+          fields: fields.join(','),
+          attributionWindows,
+          conversionTypes: quoraConversionTypes.join(','),
+          ...otherParams,
+          offset: config.page || 0,
+        });
         res = req.data.data;
 
         report = res.map((datum: any) => {

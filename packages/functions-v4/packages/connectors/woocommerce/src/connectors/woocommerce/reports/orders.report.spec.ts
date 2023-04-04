@@ -28,7 +28,13 @@ describe('WoocommerceOrdersReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{siteId: '123456'}]);
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the correct report queries', async () => {
+    const reportQueries = report.reportQueries(account as any);
+
+    expect(reportQueries).toEqual([{siteId: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {

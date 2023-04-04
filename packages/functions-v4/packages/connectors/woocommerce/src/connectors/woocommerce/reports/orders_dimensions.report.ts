@@ -7,7 +7,6 @@ import {WoocommerceOrdersLineItemsReport, WoocommerceOrdersLineItemsReportConfig
 export type WoocommerceOrdersDimensionsReportConfig = WoocommerceOrdersLineItemsReportConfig;
 
 export class WoocommerceOrdersDimensionsReport extends WoocommerceOrdersLineItemsReport {
-  mainKey = 'siteId';
   isCache = true;
 
   type = 'orders_dimensions';
@@ -28,6 +27,10 @@ export class WoocommerceOrdersDimensionsReport extends WoocommerceOrdersLineItem
   }
 
   queries(account: WoocommerceAccount): Dictionary[] {
+    return [];
+  }
+
+  reportQueries(account: WoocommerceAccount): Dictionary[] {
     return [{siteId: account.id}];
   }
 }

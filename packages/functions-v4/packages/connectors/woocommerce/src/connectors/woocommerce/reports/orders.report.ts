@@ -21,10 +21,10 @@ export class WoocommerceOrdersReport extends WoocommerceOrdersLineItemsReport {
   }
 
   queries(account: WoocommerceAccount): Dictionary[] {
-    return [{siteId: account.id}];
+    return [];
   }
 
   reportQueries(account: WoocommerceAccount): Dictionary[] {
-    return [];
+    return [{siteId: account.id}];
   }
 }

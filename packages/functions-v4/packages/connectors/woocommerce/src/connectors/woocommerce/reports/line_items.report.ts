@@ -7,7 +7,6 @@ import {WoocommerceOrdersLineItemsReport, WoocommerceOrdersLineItemsReportConfig
 export type WoocommerceLineItemsReportConfig = WoocommerceOrdersLineItemsReportConfig;
 
 export class WoocommerceLineItemsReport extends WoocommerceOrdersLineItemsReport {
-  mainKey = 'siteId';
   isCache = true;
 
   type = 'line_items';
@@ -39,6 +38,10 @@ export class WoocommerceLineItemsReport extends WoocommerceOrdersLineItemsReport
   }
 
   queries(account: WoocommerceAccount): Dictionary[] {
+    return [];
+  }
+
+  reportQueries(account: WoocommerceAccount): Dictionary[] {
     return [{siteId: account.id}];
   }
 }

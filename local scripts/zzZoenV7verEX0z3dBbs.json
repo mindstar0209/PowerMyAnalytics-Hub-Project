@@ -1,0 +1,268 @@
+{
+  "id": "zzZoenV7verEX0z3dBbs",
+  "createdAt": {
+    "_seconds": 1670873132,
+    "_nanoseconds": 825000000
+  },
+  "users": {
+    "nBUHss5orHWlPEXR5BPPPH7DMS53": "owner"
+  },
+  "usersData": [
+    {
+      "photoURL": "https://lh3.googleusercontent.com/a/AEdFTp6U9a34OITGNE_GPToX4ODWX8ru1-npn2m7PZ9mHA=s96-c",
+      "uid": "nBUHss5orHWlPEXR5BPPPH7DMS53",
+      "displayName": "F. P. Chi (Forward Progress)",
+      "email": "forwardprogresschi@gmail.com"
+    }
+  ],
+  "updatedAt": {
+    "_seconds": 1670873133,
+    "_nanoseconds": 245000000
+  },
+  "name": "Phoenix Capital Group Hub",
+  "details": {
+    "zip": "60606",
+    "country": "U.S.A",
+    "customerDisplayName": "ForwardProgress",
+    "phoneNumber": "2193639514",
+    "city": "Chicago",
+    "streetAddress": "20 N Upper Wacker",
+    "companyName": "Forward Progress",
+    "VAT": null,
+    "state": "IL"
+  },
+  "trackers": {
+    "ga": {
+      "initialClientId": "707246126.1680186820",
+      "latestClientId": "707246126.1680186820"
+    }
+  },
+  "usage": {
+    "hubspot": {
+      "hubspot-6792469": {
+        "6792469": {
+          "date": "2023-03-29",
+          "name": null,
+          "isActive": true
+        }
+      }
+    },
+    "facebook_ads": {
+      "facebook-10160011212026187": {
+        "act_1974898556013988": {
+          "date": "2023-03-29",
+          "name": "Forward Progress Business Manager - CEP Multifamily",
+          "isActive": true
+        },
+        "act_243607534379384": {
+          "date": "2023-03-31",
+          "name": "Phoenix Capital Group - Phoenix Capital Group",
+          "isActive": true
+        }
+      }
+    },
+    "bing": {
+      "bing-134115533": {
+        "176118823": {
+          "date": "2023-03-31",
+          "name": "Phoenix Capital Group - Expert (F145QWAG)",
+          "isActive": true
+        }
+      }
+    },
+    "taboola": {
+      "taboola-adpros-phoenixcapital-sc": {
+        "adpros-phoenixcapital-sc": {
+          "date": "2023-03-31",
+          "name": "adpros-phoenixcapital-sc",
+          "isActive": true
+        }
+      }
+    }
+  },
+  "connections": {
+    "hubspot-6792469": {
+      "createdAt": {
+        "_seconds": 1679689982,
+        "_nanoseconds": 916000000
+      },
+      "ref": {
+        "_firestore": {
+          "projectId": "power-my-analytics"
+        },
+        "_path": {
+          "segments": ["accounts", "hubspot-6792469"]
+        },
+        "_converter": {}
+      },
+      "data": {
+        "photoURL": "https://www.gravatar.com/avatar/6593e3f77f5008bde5ce12c7f8484cd8",
+        "displayName": "Andy Angelos - cepmultifamily.com",
+        "timezone": "America/Los_Angeles",
+        "isTokenValid": true,
+        "email": "andy@forwardprogress.net"
+      },
+      "type": "hubspot",
+      "usage": {
+        "hubspot": {
+          "6792469": "2023-03-29"
+        }
+      }
+    },
+    "facebook-10160011212026187": {
+      "createdAt": {
+        "_seconds": 1670873266,
+        "_nanoseconds": 861000000
+      },
+      "ref": {
+        "_firestore": {
+          "projectId": "power-my-analytics"
+        },
+        "_path": {
+          "segments": ["accounts", "facebook-10160011212026187"]
+        },
+        "_converter": {}
+      },
+      "data": {
+        "photoURL": "https://graph.facebook.com/10160011212026187/picture?type=small",
+        "displayName": "Andrew John Angelos",
+        "timezone": "America/Los_Angeles",
+        "isTokenValid": true,
+        "email": "andy.angelos@gmail.com"
+      },
+      "type": "facebook",
+      "usageNames": {
+        "facebook_ads": {
+          "act_243607534379384": "Phoenix Capital Group - Phoenix Capital Group",
+          "act_1974898556013988": "Forward Progress Business Manager - CEP Multifamily"
+        }
+      },
+      "usage": {
+        "facebook_ads": {
+          "act_1974898556013988": "2023-03-29",
+          "act_243607534379384": "2023-03-31"
+        }
+      }
+    },
+    "bing-134115533": {
+      "createdAt": {
+        "_seconds": 1675114591,
+        "_nanoseconds": 738000000
+      },
+      "ref": {
+        "_firestore": {
+          "projectId": "power-my-analytics"
+        },
+        "_path": {
+          "segments": ["accounts", "bing-134115533"]
+        },
+        "_converter": {}
+      },
+      "data": {
+        "photoURL": "https://www.gravatar.com/avatar/6593e3f77f5008bde5ce12c7f8484cd8",
+        "displayName": "Phoenix Capital Group - Andy Angelos",
+        "timezone": null,
+        "isTokenValid": true,
+        "email": "andy@forwardprogress.net"
+      },
+      "type": "bing",
+      "usageNames": {
+        "bing": {
+          "176118823": "Phoenix Capital Group - Expert (F145QWAG)"
+        }
+      },
+      "usage": {
+        "bing": {
+          "176118823": "2023-03-31"
+        }
+      }
+    },
+    "taboola-adpros-phoenixcapital-sc": {
+      "createdAt": {
+        "_seconds": 1675629862,
+        "_nanoseconds": 47000000
+      },
+      "ref": {
+        "_firestore": {
+          "projectId": "power-my-analytics"
+        },
+        "_path": {
+          "segments": ["accounts", "taboola-adpros-phoenixcapital-sc"]
+        },
+        "_converter": {}
+      },
+      "data": {
+        "photoURL": "https://www.gravatar.com/avatar/6593e3f77f5008bde5ce12c7f8484cd8",
+        "timezone": null,
+        "displayName": "Andy",
+        "isTokenValid": true,
+        "email": "andy@forwardprogress.net"
+      },
+      "type": "taboola",
+      "usageNames": {
+        "taboola": {
+          "adpros-phoenixcapital-sc": "adpros-phoenixcapital-sc"
+        }
+      },
+      "usage": {
+        "taboola": {
+          "adpros-phoenixcapital-sc": "2023-03-31"
+        }
+      }
+    }
+  },
+  "billing": {
+    "currentBilling": {
+      "date": null,
+      "amount": 99.95
+    },
+    "trialExtendedCount": 0,
+    "provider": "zoho",
+    "lastBilling": {
+      "date": {
+        "_seconds": 1680048000,
+        "_nanoseconds": 0
+      },
+      "amount": 0
+    },
+    "customerId": "165442000056903064",
+    "paymentMethod": {
+      "id": "165442000057457887",
+      "type": "creditCard"
+    },
+    "subscriptionId": "165442000056903062",
+    "users": ["nBUHss5orHWlPEXR5BPPPH7DMS53"],
+    "status": "live",
+    "warning": {
+      "isWarn": false
+    },
+    "planCode": "BIZ23",
+    "addons": {
+      "accountEnt": 0,
+      "accountAgen": 0,
+      "connectorVolume23": 0,
+      "locationPro23": 0,
+      "spreadsheets": 0,
+      "accountAgency": 0,
+      "connectorBiz23": 0,
+      "accountVolume23": 0,
+      "locationBiz23": 0,
+      "accountCart": 0,
+      "accountBiz23": 1,
+      "member": 0,
+      "accountPro23": 0,
+      "location": 0,
+      "accountBiz": 0,
+      "locationVolume23": 0,
+      "accountPro": 0,
+      "account": 0
+    },
+    "nextBilling": {
+      "date": {
+        "_seconds": 1682467200,
+        "_nanoseconds": 0
+      },
+      "amount": 44.9
+    }
+  }
+}

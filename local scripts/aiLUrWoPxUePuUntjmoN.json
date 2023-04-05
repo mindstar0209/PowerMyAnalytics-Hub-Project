@@ -1,0 +1,403 @@
+{
+  "id": "aiLUrWoPxUePuUntjmoN",
+  "users": {
+    "0XTV6X8llHeFKWhX3XgutxD99Pn1": "owner"
+  },
+  "createdAt": {
+    "_seconds": 1638265154,
+    "_nanoseconds": 524000000
+  },
+  "usersData": [
+    {
+      "displayName": "Pubblimarket2 Udine",
+      "photoURL": "https://lh3.googleusercontent.com/a/AATXAJyIVUZ3EDi2kOcpAbgq0omLDeo2DeS2ugDUMGMJ=s96-c",
+      "uid": "0XTV6X8llHeFKWhX3XgutxD99Pn1",
+      "email": "pubblimarket2@gmail.com"
+    }
+  ],
+  "name": "Pubblimarket2 Udine's Hub",
+  "details": {
+    "zip": "33100",
+    "country": "Italy",
+    "customerDisplayName": "Pubblimarket 2 Srl",
+    "city": "Udine",
+    "companyName": "Pubblimarket 2 Srl",
+    "VAT": "IT01442590301",
+    "phoneNumber": "0432886618",
+    "streetAddress": "Via Marco Volpe, 43",
+    "state": "Italy"
+  },
+  "updatedAt": {
+    "_seconds": 1638265214,
+    "_nanoseconds": 785000000
+  },
+  "usage": {
+    "woocommerce": {
+      "woocommerce-www-620passi-it": {
+        "www-620passi-it": {
+          "date": "2022-07-21",
+          "name": null,
+          "isActive": true
+        }
+      }
+    },
+    "shopify": {
+      "shopify-55026614468": {
+        "55026614468": {
+          "date": "2022-07-21",
+          "name": "birrificio-620-passi-sq",
+          "isActive": true
+        }
+      }
+    },
+    "linkedin_companies": {
+      "linkedin-jO7DM2b9j0": {
+        "urn:li:organization:9405463": {
+          "date": "2022-08-03",
+          "name": "CHIURLO (organization - 9405463)",
+          "isActive": true
+        },
+        "urn:li:organization:10402467": {
+          "date": "2022-08-04",
+          "name": "Doimo Cucine (organization - 10402467)",
+          "isActive": true
+        }
+      }
+    },
+    "pinterest_lifetime": {
+      "pinterest-477452135403922579": {
+        "477452135403922579": {
+          "date": "2022-08-04",
+          "name": null,
+          "isActive": true
+        }
+      }
+    },
+    "facebook_pages": {
+      "facebook-242848717940249": {
+        "111333861547037": {
+          "date": "2022-07-28",
+          "name": "Giovanna Biasioli",
+          "isActive": true
+        },
+        "102096289149627": {
+          "date": "2022-07-28",
+          "name": "Gruppo Zaffiro",
+          "isActive": true
+        },
+        "1390547737919008": {
+          "date": "2022-08-31",
+          "name": "Chiurlo",
+          "isActive": true
+        },
+        "104583889675438": {
+          "date": "2022-09-15",
+          "name": "Doimo Cucine Srl",
+          "isActive": true
+        }
+      }
+    },
+    "facebook_ads": {
+      "facebook-242848717940249": {
+        "act_713159626062376": {
+          "date": "2022-02-24",
+          "isActive": true,
+          "name": "Birrificio 620 Passi - Birrificio_2"
+        },
+        "act_346751720883543": {
+          "date": "2022-07-28",
+          "name": "Giovanna Biasioli - Giovanna Biasioli",
+          "isActive": true
+        },
+        "act_765546631099546": {
+          "date": "2022-07-28",
+          "name": "Gruppo Zaffiro - Gruppo Zaffiro",
+          "isActive": true
+        },
+        "act_366967968422401": {
+          "date": "2022-07-28",
+          "name": "Regionmarketing Carinthia - Regionmarketing Carinthia IT",
+          "isActive": true
+        },
+        "act_1374936576114749": {
+          "date": "2022-08-04",
+          "name": "F.lli Campagnolo - CMP",
+          "isActive": true
+        },
+        "act_355090626623738": {
+          "date": "2022-09-15",
+          "name": "doimocucine - Doimo Cucine",
+          "isActive": true
+        },
+        "act_467240931680414": {
+          "date": "2022-09-15",
+          "name": "Chiurlo - Chiurlo",
+          "isActive": true
+        },
+        "act_441781963175546": {
+          "date": "2022-09-23",
+          "name": "Birrificio 620 Passi - Birrificio",
+          "isActive": true
+        },
+        "act_1366421753800236": {
+          "date": "2022-09-26",
+          "name": "Germaine de Capuccini - Germaine de Capuccini - IT",
+          "isActive": true
+        },
+        "act_102692683149160": {
+          "date": "2023-02-07",
+          "name": "Blu Wom - Adria (Ex Blu Wom)",
+          "isActive": true
+        }
+      }
+    }
+  },
+  "connections": {
+    "woocommerce-www-620passi-it": {
+      "data": {
+        "displayName": "www.620passi.it",
+        "photoURL": null,
+        "isTokenValid": true,
+        "email": null
+      },
+      "type": "woocommerce",
+      "createdAt": {
+        "_seconds": 1646758300,
+        "_nanoseconds": 741000000
+      },
+      "ref": {
+        "_firestore": {
+          "projectId": "power-my-analytics"
+        },
+        "_path": {
+          "segments": ["accounts", "woocommerce-www-620passi-it"]
+        },
+        "_converter": {}
+      },
+      "usage": {
+        "woocommerce": {
+          "www-620passi-it": "2022-07-21"
+        }
+      }
+    },
+    "shopify-55026614468": {
+      "type": "shopify",
+      "createdAt": {
+        "_seconds": 1644571029,
+        "_nanoseconds": 99000000
+      },
+      "ref": {
+        "_firestore": {
+          "projectId": "power-my-analytics"
+        },
+        "_path": {
+          "segments": ["accounts", "shopify-55026614468"]
+        },
+        "_converter": {}
+      },
+      "usageNames": {
+        "shopify": {
+          "55026614468": "birrificio-620-passi-sq"
+        }
+      },
+      "data": {
+        "displayName": "Birrificio 620 Passi srl",
+        "photoURL": "https://www.gravatar.com/avatar/ac0c39a3c597e5a85f2b706dfb2dc35d",
+        "isTokenValid": true,
+        "email": "info@620passi.com",
+        "timezone": "Europe/Rome"
+      },
+      "usage": {
+        "shopify": {
+          "55026614468": "2022-07-21"
+        }
+      }
+    },
+    "linkedin-jO7DM2b9j0": {
+      "createdAt": {
+        "_seconds": 1659350042,
+        "_nanoseconds": 482000000
+      },
+      "ref": {
+        "_firestore": {
+          "projectId": "power-my-analytics"
+        },
+        "_path": {
+          "segments": ["accounts", "linkedin-jO7DM2b9j0"]
+        },
+        "_converter": {}
+      },
+      "data": {
+        "photoURL": "https://firebasestorage.googleapis.com/v0/b/power-my-analytics-cache/o/linkedin%2Faccounts%2FjO7DM2b9j0.jpeg?alt=media",
+        "timezone": null,
+        "displayName": "Greta Ottomeni",
+        "isTokenValid": true,
+        "email": "gretotto@diotto.it"
+      },
+      "type": "linkedin",
+      "usageNames": {
+        "linkedin_companies": {
+          "urn:li:organization:9405463": "CHIURLO (organization - 9405463)",
+          "urn:li:organization:10402467": "Doimo Cucine (organization - 10402467)"
+        }
+      },
+      "usage": {
+        "linkedin_companies": {
+          "urn:li:organization:9405463": "2022-08-03",
+          "urn:li:organization:10402467": "2022-08-04"
+        }
+      }
+    },
+    "pinterest-477452135403922579": {
+      "createdAt": {
+        "_seconds": 1659530749,
+        "_nanoseconds": 677000000
+      },
+      "ref": {
+        "_firestore": {
+          "projectId": "power-my-analytics"
+        },
+        "_path": {
+          "segments": ["accounts", "pinterest-477452135403922579"]
+        },
+        "_converter": {}
+      },
+      "data": {
+        "photoURL": "https://i.pinimg.com/60x60_RS/34/16/2c/34162c4ed736a383f7abecc704382490.jpg",
+        "timezone": null,
+        "displayName": "Doimo Cucine",
+        "isTokenValid": true,
+        "email": null
+      },
+      "type": "pinterest",
+      "usage": {
+        "pinterest_lifetime": {
+          "477452135403922579": "2022-08-04"
+        }
+      }
+    },
+    "facebook-242848717940249": {
+      "type": "facebook",
+      "createdAt": {
+        "_seconds": 1644585676,
+        "_nanoseconds": 267000000
+      },
+      "ref": {
+        "_firestore": {
+          "projectId": "power-my-analytics"
+        },
+        "_path": {
+          "segments": ["accounts", "facebook-242848717940249"]
+        },
+        "_converter": {}
+      },
+      "data": {
+        "displayName": "Giacomo Miranda",
+        "photoURL": "https://graph.facebook.com/242848717940249/picture?type=small",
+        "isTokenValid": true,
+        "email": "bluwom@gmail.com",
+        "timezone": "America/Los_Angeles"
+      },
+      "usageNames": {
+        "facebook_pages": {
+          "111333861547037": "Giovanna Biasioli",
+          "102096289149627": "Gruppo Zaffiro",
+          "1390547737919008": "Chiurlo",
+          "104583889675438": "Doimo Cucine Srl"
+        },
+        "facebook_ads": {
+          "act_441781963175546": "Birrificio 620 Passi - Birrificio",
+          "act_102692683149160": "Blu Wom - Adria (Ex Blu Wom)",
+          "act_713159626062376": "Birrificio 620 Passi - Birrificio_2",
+          "act_467240931680414": "Chiurlo - Chiurlo",
+          "act_346751720883543": "Giovanna Biasioli - Giovanna Biasioli",
+          "act_765546631099546": "Gruppo Zaffiro - Gruppo Zaffiro",
+          "act_366967968422401": "Regionmarketing Carinthia - Regionmarketing Carinthia IT",
+          "act_1374936576114749": "F.lli Campagnolo - CMP",
+          "act_355090626623738": "doimocucine - Doimo Cucine",
+          "act_1366421753800236": "Germaine de Capuccini - Germaine de Capuccini - IT"
+        }
+      },
+      "usage": {
+        "facebook_pages": {
+          "111333861547037": "2022-07-28",
+          "102096289149627": "2022-07-28",
+          "1390547737919008": "2022-08-31",
+          "104583889675438": "2022-09-15"
+        },
+        "facebook_ads": {
+          "act_713159626062376": "2022-02-24",
+          "act_346751720883543": "2022-07-28",
+          "act_765546631099546": "2022-07-28",
+          "act_366967968422401": "2022-07-28",
+          "act_1374936576114749": "2022-08-04",
+          "act_355090626623738": "2022-09-15",
+          "act_467240931680414": "2022-09-15",
+          "act_441781963175546": "2022-09-23",
+          "act_1366421753800236": "2022-09-26",
+          "act_102692683149160": "2023-02-07"
+        }
+      }
+    }
+  },
+  "billing": {
+    "currentBilling": {
+      "date": null,
+      "amount": 1218
+    },
+    "trialExtendedCount": 1,
+    "provider": "zoho",
+    "lastBilling": {
+      "date": {
+        "_seconds": 1671062400,
+        "_nanoseconds": 0
+      },
+      "amount": 0
+    },
+    "customerId": "165442000041539585",
+    "paymentMethod": {
+      "id": "165442000042060342",
+      "type": "creditCard"
+    },
+    "subscriptionId": "165442000041539583",
+    "users": ["0XTV6X8llHeFKWhX3XgutxD99Pn1"],
+    "status": "live",
+    "warning": {
+      "isWarn": false
+    },
+    "planCode": "BIZ23-YRLY",
+    "addons": {
+      "accountEnt": 0,
+      "accountAgen": 0,
+      "connectorVolume23": 0,
+      "locationPro23": 0,
+      "spreadsheets": 0,
+      "accountAgency": 0,
+      "connectorBiz23": 1,
+      "accountVolume23": 0,
+      "locationBiz23": 0,
+      "accountCart": 0,
+      "accountBiz23": 10,
+      "member": 0,
+      "accountPro23": 0,
+      "location": 0,
+      "accountBiz": 0,
+      "locationVolume23": 0,
+      "accountPro": 0,
+      "account": 0
+    },
+    "nextBilling": {
+      "date": {
+        "_seconds": 1702598400,
+        "_nanoseconds": 0
+      },
+      "amount": 974
+    }
+  },
+  "trackers": {
+    "ga": {
+      "initialClientId": "396295537.1638180857",
+      "latestClientId": "707246126.1680186820"
+    }
+  }
+}

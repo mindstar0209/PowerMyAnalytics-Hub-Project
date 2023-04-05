@@ -1,0 +1,210 @@
+{
+  "id": "0vE0pTHcceAimLXFmbUK",
+  "createdAt": {
+    "_seconds": 1677428596,
+    "_nanoseconds": 354000000
+  },
+  "users": {
+    "5JI2vYEOYPT9iNyhLVmFjJ1cQaL2": "owner"
+  },
+  "usersData": [
+    {
+      "photoURL": "https://lh3.googleusercontent.com/a/AGNmyxblAVIIGy4pnSjmYxIf1eGBFkHlL2eTdtn6yqs5=s96-c",
+      "uid": "5JI2vYEOYPT9iNyhLVmFjJ1cQaL2",
+      "displayName": "אליהו ברוריה",
+      "email": "elibruria22@gmail.com"
+    }
+  ],
+  "updatedAt": {
+    "_seconds": 1677428597,
+    "_nanoseconds": 740000000
+  },
+  "name": "assaf test hub",
+  "usage": {
+    "google_ads": {
+      "google-102973140046701183762": {
+        "5932023681": {
+          "date": "2023-03-06",
+          "name": "5932023681",
+          "isActive": true
+        }
+      }
+    },
+    "facebook_ads": {
+      "facebook-10229807918045558": {
+        "act_10202061400719966": {
+          "date": "2023-03-06",
+          "name": " - Asaf Bokobza",
+          "isActive": true
+        }
+      },
+      "facebook-145545730534381": {
+        "act_288758928974718": {
+          "date": "2023-03-06",
+          "name": " - Chris Araldi",
+          "isActive": true
+        }
+      }
+    }
+  },
+  "connections": {
+    "facebook-10229807918045558": {
+      "createdAt": {
+        "_seconds": 1678117861,
+        "_nanoseconds": 237000000
+      },
+      "ref": {
+        "_firestore": {
+          "projectId": "power-my-analytics"
+        },
+        "_path": {
+          "segments": ["accounts", "facebook-10229807918045558"]
+        },
+        "_converter": {}
+      },
+      "data": {
+        "photoURL": "https://graph.facebook.com/10229807918045558/picture?type=small",
+        "timezone": "America/Los_Angeles",
+        "displayName": "Asaf Bokobza",
+        "isTokenValid": true,
+        "email": "asafbo3@msn.com"
+      },
+      "type": "facebook",
+      "usageNames": {
+        "facebook_ads": {
+          "act_10202061400719966": " - Asaf Bokobza"
+        }
+      },
+      "usage": {
+        "facebook_ads": {
+          "act_10202061400719966": "2023-03-06"
+        }
+      }
+    },
+    "google-102973140046701183762": {
+      "createdAt": {
+        "_seconds": 1677584075,
+        "_nanoseconds": 717000000
+      },
+      "ref": {
+        "_firestore": {
+          "projectId": "power-my-analytics"
+        },
+        "_path": {
+          "segments": ["accounts", "google-102973140046701183762"]
+        },
+        "_converter": {}
+      },
+      "data": {
+        "photoURL": "https://lh3.googleusercontent.com/a/AGNmyxYFClUHcHo0tzELdc73xt0JHDMxNnEjrXU1D1HkmQ=s96-c",
+        "timezone": "America/Los_Angeles",
+        "displayName": "Asaf Bokobza",
+        "isTokenValid": true,
+        "email": "asafbo3@gmail.com"
+      },
+      "type": "google",
+      "usageNames": {
+        "google_ads": {
+          "5932023681": "5932023681"
+        }
+      },
+      "usage": {
+        "google_ads": {
+          "5932023681": "2023-03-06"
+        }
+      }
+    },
+    "facebook-145545730534381": {
+      "createdAt": {
+        "_seconds": 1678120071,
+        "_nanoseconds": 527000000
+      },
+      "ref": {
+        "_firestore": {
+          "projectId": "power-my-analytics"
+        },
+        "_path": {
+          "segments": ["accounts", "facebook-145545730534381"]
+        },
+        "_converter": {}
+      },
+      "data": {
+        "photoURL": "https://graph.facebook.com/145545730534381/picture?type=small",
+        "displayName": "Chris Araldi",
+        "timezone": "America/Los_Angeles",
+        "isTokenValid": true,
+        "email": "chris.araldi@powermyanalytics.com"
+      },
+      "type": "facebook",
+      "usageNames": {
+        "facebook_ads": {
+          "act_288758928974718": " - Chris Araldi"
+        }
+      },
+      "usage": {
+        "facebook_ads": {
+          "act_288758928974718": "2023-03-06"
+        }
+      }
+    }
+  },
+  "billing": {
+    "currentBilling": {
+      "date": null,
+      "amount": 24.85
+    },
+    "trialExtendedCount": 100,
+    "provider": "zoho",
+    "lastBilling": {
+      "date": {
+        "_seconds": 1677428596,
+        "_nanoseconds": 353000000
+      },
+      "amount": 0
+    },
+    "customerId": "165442000060474032",
+    "paymentMethod": {
+      "id": "165442000061553603",
+      "type": "creditCard"
+    },
+    "subscriptionId": "165442000060474030",
+    "planCode": "SNGL23",
+    "users": ["5JI2vYEOYPT9iNyhLVmFjJ1cQaL2"],
+    "status": "trial",
+    "nextBilling": {
+      "date": {
+        "_seconds": 1687219200,
+        "_nanoseconds": 0
+      },
+      "amount": 24.85
+    },
+    "addons": {
+      "accountEnt": 0,
+      "accountAgen": 0,
+      "connectorVolume23": 100,
+      "locationPro23": 0,
+      "spreadsheets": 0,
+      "accountAgency": 0,
+      "connectorBiz23": 0,
+      "accountVolume23": 100,
+      "locationBiz23": 0,
+      "accountCart": 0,
+      "accountBiz23": 0,
+      "member": 0,
+      "accountPro23": 0,
+      "location": 0,
+      "accountBiz": 0,
+      "locationVolume23": 0,
+      "accountPro": 0,
+      "account": 0,
+      "accountA": 100,
+      "accountB": 100
+    }
+  },
+  "trackers": {
+    "ga": {
+      "initialClientId": "1575744928.1677428375",
+      "latestClientId": "851408423.1678098501"
+    }
+  }
+}

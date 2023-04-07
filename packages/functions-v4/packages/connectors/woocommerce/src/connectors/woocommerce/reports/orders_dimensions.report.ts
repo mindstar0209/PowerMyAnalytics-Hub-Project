@@ -13,12 +13,7 @@ export class WoocommerceOrdersDimensionsReport extends WoocommerceOrdersLineItem
 
   isDateRangeExclusive = true;
 
-  joins = {
-    customers: {
-      isUnique: true,
-      keys: ['customer_id', 'siteId'],
-    },
-  };
+  joins = {customers: {isUnique: true, keys: ['customer_id', 'siteId']}};
 
   async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceOrdersDimensionsReportConfig) {
     const orders_dimensions = await super.report(account, dateRange, config);

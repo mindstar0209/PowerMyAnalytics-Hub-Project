@@ -139,7 +139,8 @@ export class APIDataState {
   ) {
     patchState({accounts: null});
     const accounts = await this.pmaService.getOrganizationAccounts(organizationId, connector.split('_')[0]);
-    // console.log('Accounts:', JSON.stringify(accounts));
+    // console.log('Accounts:', accounts, typeof accounts);
+    accounts.push({displayName: 'Sample Account', isTokenValid: true, id: 'DUMMY_ACCOUNT_ID'});
     patchState({accounts});
   }
 

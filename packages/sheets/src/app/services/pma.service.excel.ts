@@ -10,6 +10,8 @@ interface StringHash {
   [key: string]: any;
 }
 
+const DUMMY_ACCOUNT_ID = 'DUMMY_ACCOUNT_ID';
+
 // Implement PMA Service for Microsoft Excel
 
 @Injectable({
@@ -287,10 +289,10 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Get connector config for the given connector-type, organization and provider account
 
     const url =
-      'connectors-' +
-      connectorApiType.replace('_', '-') +
-      '-config?' +
-      'organizationId=' +
+      (accountId === DUMMY_ACCOUNT_ID
+        ? 'connectors-dummy-dummy-http/config'
+        : 'connectors-' + connectorApiType.replace('_', '-') + '-config') +
+      '?organizationId=' +
       organizationId +
       '&accountId=' +
       encodeURIComponent(accountId);
@@ -302,13 +304,17 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Get connector schema
 
     const url =
-      'connectors-' +
-      connectorApiType.replace('_', '-') +
-      '-schema?' +
-      'organizationId=' +
+      (accountId === DUMMY_ACCOUNT_ID
+        ? 'connectors-dummy-dummy-http/schema'
+        : 'connectors-' + connectorApiType.replace('_', '-') + '-schema') +
+      '?organizationId=' +
       organizationId +
       '&accountId=' +
       encodeURIComponent(accountId);
+
+    if (accountId === DUMMY_ACCOUNT_ID) {
+      config.connector = connector;
+    }
 
     const configPost = {config};
     return this.makeRequest(url, 'post', configPost);
@@ -338,10 +344,10 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     // Use POST request (with config and filters in request body)
     const url =
-      'connectors-' +
-      connectorApiType.replace('_', '-') +
-      '-report?' +
-      'organizationId=' +
+      (accountId === DUMMY_ACCOUNT_ID
+        ? 'connectors-dummy-dummy-http/report'
+        : 'connectors-' + connectorApiType.replace('_', '-') + '-report') +
+      '?organizationId=' +
       organizationId +
       '&accountId=' +
       encodeURIComponent(accountId) +
@@ -354,6 +360,10 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       '&fields=' +
       fields.join(',') +
       '&aggregate=1';
+
+    if (accountId === DUMMY_ACCOUNT_ID) {
+      config.connector = connector;
+    }
 
     const body = {config, filters: filtersSimple};
     return this.makeRequest(url, 'post', body);

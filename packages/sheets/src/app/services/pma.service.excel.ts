@@ -11,6 +11,7 @@ interface StringHash {
 }
 
 const DUMMY_ACCOUNT_ID = 'DUMMY_ACCOUNT_ID';
+const DUMMY_FUNCTION_NAME = 'connectors-dummy-dummy-http';
 
 // Implement PMA Service for Microsoft Excel
 
@@ -290,7 +291,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     const url =
       (accountId === DUMMY_ACCOUNT_ID
-        ? 'connectors-dummy-dummy-http/config'
+        ? DUMMY_FUNCTION_NAME + '/config'
         : 'connectors-' + connectorApiType.replace('_', '-') + '-config') +
       '?organizationId=' +
       organizationId +
@@ -305,7 +306,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     const url =
       (accountId === DUMMY_ACCOUNT_ID
-        ? 'connectors-dummy-dummy-http/schema'
+        ? DUMMY_FUNCTION_NAME + '/schema'
         : 'connectors-' + connectorApiType.replace('_', '-') + '-schema') +
       '?organizationId=' +
       organizationId +
@@ -345,7 +346,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Use POST request (with config and filters in request body)
     const url =
       (accountId === DUMMY_ACCOUNT_ID
-        ? 'connectors-dummy-dummy-http/report'
+        ? DUMMY_FUNCTION_NAME + '/report'
         : 'connectors-' + connectorApiType.replace('_', '-') + '-report') +
       '?organizationId=' +
       organizationId +

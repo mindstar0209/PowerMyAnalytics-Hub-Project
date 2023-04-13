@@ -1,23 +1,13 @@
 import {OrganizationDocument, SubscriptionPlan} from '../../types/organization';
 import {calculateAddonPrice, calculateBilling, calculateUsageBreakdown} from './billing';
-// import * as json from '../billing/0vE0pTHcceAimLXFmbUK.json';
-// import { Organization, Pricing } from './types';
 import expect from 'expect';
 import 'jest';
-// TODO import lodash
+import 'lodash';
 function deepCopy<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));
 }
 
 describe('Billing', () => {
-  const jsonFile = require('../../../../local scripts/0vE0pTHcceAimLXFmbUK.json');
-  // if (jsonFile) {
-  //   console.log('jsonFile', jsonFile);
-  //   const collection = json.billing;
-  //   console.log('collection', collection);
-  // }
-  // const organization: OrganizationDocument = require('../billing/0vE0pTHcceAimLXFmbUK.json') as OrganizationDocument;
-  //
   const organization: OrganizationDocument = {
     connections: new Map(),
     billing: {
@@ -35,13 +25,7 @@ describe('Billing', () => {
       },
       users: [],
     },
-    integrations: {
-      // sheets: {
-      //   usedFirst: Timestamp.now(),
-      //   usedLast: Timestamp.now(),
-      //   status: "live",
-      // },
-    },
+    integrations: {},
   } as Partial<OrganizationDocument> as OrganizationDocument;
 
   const pricing: {
@@ -168,8 +152,6 @@ describe('Billing', () => {
             const billedDataSources = dataSources - plan.dataSources;
             const estimatedDataSourcesPrice =
               billedDataSources * calculateAddonPrice(billedDataSources, dataSourceAddon, isYearly);
-            // const billedAccounts = dataSources - plan.accounts;
-            // const estimatedAccountsPrice = billedAccounts * calculateAddonPrice(billedAccounts, accountAddon, isYearly);
             const estimatedPrice = plan.dataSources ? price + estimatedDataSourcesPrice : price;
 
             expect(result.totalCost).toEqual(estimatedPrice);

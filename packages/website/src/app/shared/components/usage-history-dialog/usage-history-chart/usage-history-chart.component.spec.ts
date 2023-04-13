@@ -1,6 +1,5 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {expect} from 'chai';
-
+import expect from 'expect';
 import {UsageHistoryChartComponent} from './usage-history-chart.component';
 
 describe('UsageHistoryChartComponent', () => {

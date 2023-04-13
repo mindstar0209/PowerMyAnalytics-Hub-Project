@@ -19,6 +19,9 @@ interface ReportOptions {
   showReadableDates: boolean;
 }
 
+const DUMMY_ACCOUNT_ID = 'DUMMY_ACCOUNT_ID';
+const DUMMY_FUNCTION_NAME = 'connectors-dummy-dummy-http';
+
 class OAuth {
   readonly backend = 'https://us-central1-power-my-analytics.cloudfunctions.net/';
 
@@ -662,7 +665,10 @@ class API extends OAuth {
     let filtersSimple = this.getFiltersSimplified(filters);
     console.log('Filters simple:', filtersSimple);
 
-    let url = 'connectors-' + connectorApiType.replace('_', '-') + '-report';
+    let url =
+      accountId === DUMMY_ACCOUNT_ID
+        ? DUMMY_FUNCTION_NAME + '/report'
+        : 'connectors-' + connectorApiType.replace('_', '-') + '-report';
     url += '?organizationId=' + organizationId;
     url += '&accountId=' + encodeURIComponent(accountId);
     url += '&options=' + encodeURIComponent(JSON.stringify(optionsBasic));
@@ -670,6 +676,10 @@ class API extends OAuth {
       '&start=' + encodeURIComponent(String(dateRange.start)) + '&end=' + encodeURIComponent(String(dateRange.end));
     url += '&fields=' + fields.join(',');
     url += '&aggregate';
+
+    if (accountId === DUMMY_ACCOUNT_ID) {
+      config.connector = connector;
+    }
 
     const body = {config: config, filters: filtersSimple};
     return this.makeRequest(url, tokenOverride, 'post', body);
@@ -1455,7 +1465,10 @@ function getConfig(
   accountId: string,
   tokenOverride: string
 ) {
-  let url = 'connectors-' + connectorApiType.replace('_', '-') + '-config';
+  let url =
+    accountId === DUMMY_ACCOUNT_ID
+      ? DUMMY_FUNCTION_NAME + '/config'
+      : 'connectors-' + connectorApiType.replace('_', '-') + '-config';
   url += '?organizationId=' + organizationId;
   url += '&accountId=' + encodeURIComponent(accountId);
 
@@ -1471,10 +1484,17 @@ function getSchema(
   config: any,
   tokenOverride: string
 ) {
-  let url = 'connectors-' + connectorApiType.replace('_', '-') + '-schema';
+  let url =
+    accountId === DUMMY_ACCOUNT_ID
+      ? DUMMY_FUNCTION_NAME + '/schema'
+      : 'connectors-' + connectorApiType.replace('_', '-') + '-schema';
   url += '?organizationId=' + organizationId;
   url += '&accountId=' + encodeURIComponent(accountId);
   url += '&lang=' + SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetLocale();
+
+  if (accountId === DUMMY_ACCOUNT_ID) {
+    config.connector = connector;
+  }
 
   const configPost = {config: config};
   return api.makeRequest(url, tokenOverride, 'post', configPost);

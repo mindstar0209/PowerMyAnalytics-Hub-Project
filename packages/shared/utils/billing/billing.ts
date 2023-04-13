@@ -98,25 +98,19 @@ export function calculateBilling(
   dataSourceBreakdownData.forEach((connectorUsage, i) => {
     if (planLimits.dataSources === -1 || i < totalDataSources) {
       connectorUsage.accountsAllowed = planLimits.accounts;
-      // connectorUsage.dataSourcesAllowed = planLimits.dataSources;
 
       // SNGL23, PRO23 and BIZ23 subscriptions only charge for account overages for the single most-used data source
       if (plan.accountsOverageMax && i > 0) {
         connectorUsage.accountsAddon = 0;
-        // connectorUsage.dataSourcesAllowed = 0;
       } else {
         connectorUsage.accountsAddon = Math.max(0, connectorUsage.accounts - planLimits.accounts);
-        // connectorUsage.dataSourcesAllowed = Math.max(0, connectorUsage.dataSources - planLimits.dataSources);
       }
     } else {
       connectorUsage.accountsAllowed = 0;
-      // connectorUsage.dataSourcesAllowed = 0;
       connectorUsage.accountsAddon = connectorUsage.accounts;
-      // connectorUsage.dataSourcesAddon = connectorUsage.dataSources;
     }
 
     planAddons.accounts += connectorUsage.accountsAddon;
-    // planAddons.dataSources = connectorUsage.dataSourcesAddon;
   });
 
   // Data source addons
@@ -212,10 +206,6 @@ export function calculateUsageBreakdown(org: Organization<any>, useOldUsage: boo
       } else {
         data[u.connector].businessLocations++;
       }
-
-      // if (data[u.connector].dataSources > 1) {
-      //   data[u.connector].dataSources = 1;
-      // }
     }
   });
 

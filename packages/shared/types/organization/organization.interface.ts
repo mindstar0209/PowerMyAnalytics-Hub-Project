@@ -27,10 +27,13 @@ export interface SubscriptionPlan {
   businessLocations?: number;
   spreadsheets: number;
   monthlyPrice: number;
+  monthlyPriceVolume?: Dictionary<number>;
   yearlyPrice: number;
-  volumePricing?: number | Dictionary<number>;
+  yearlyPriceVolume?: Dictionary<number>;
   accountAddonId: string;
   locationAddonId?: string;
+  dataSourceAddonId: string;
+  accountsOverageMax: boolean;
   hidden?: boolean;
 }
 

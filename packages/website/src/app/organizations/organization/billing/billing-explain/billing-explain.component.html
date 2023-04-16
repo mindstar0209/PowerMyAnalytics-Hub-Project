@@ -90,11 +90,11 @@
 
             <!-- Data source breakdown (when there are some datasources) -->
             <br /><br />
-            <div *ngIf="dataSourceBreadkdownData.length > 0">
+            <div *ngIf="dataSourceBreakdownData.length > 0">
               <h3 class="text-secondary">{{ t('titleDataSourcesBreakdown') }}</h3>
             </div>
             <table
-              *ngIf="dataSourceBreadkdownData.length > 0 && connectors$ | async as connectors"
+              *ngIf="dataSourceBreakdownData.length > 0 && connectors$ | async as connectors"
               [dataSource]="dataSourceBreakdown"
               mat-table>
               <ng-container matColumnDef="connector">
@@ -212,20 +212,30 @@
               </ng-container>
 
               <ng-container matColumnDef="accounts">
-                <th *matHeaderCellDef class="td-padding-left" mat-header-cell>{{ t('columnCostAddons') }}</th>
-                <td *matCellDef="let data" [class.td-totals]="data.rowType == 'total'" class="td-border-left" mat-cell>
-                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'"
-                    >{{ 'currency.USD' | transloco }}{{ data.accounts.toFixed(2) }}</span
+                <th *matHeaderCellDef mat-header-cell>{{ t('columnCostAddons') }}</th>
+                <td *matCellDef="let data" [class.td-totals]="data.rowType == 'total'" mat-cell>
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'">
+                    {{ 'currency.USD' | transloco }}{{ data.accounts.toFixed(2) }}</span
                   >
                   <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{ data.accounts }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="connectors">
+                <th *matHeaderCellDef mat-header-cell></th>
+                <td *matCellDef="let data" [class.td-totals]="data.rowType == 'total'" mat-cell>
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'">
+                    {{ 'currency.USD' | transloco }}{{ data.dataSources.toFixed(2) }}</span
+                  >
+                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{ data.dataSources }}</span>
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="locations">
                 <th *matHeaderCellDef mat-header-cell></th>
                 <td *matCellDef="let data" [class.td-totals]="data.rowType == 'total'" mat-cell>
-                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'"
-                    >{{ 'currency.USD' | transloco }}{{ data.locations.toFixed(2) }}</span
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'">
+                    {{ 'currency.USD' | transloco }}{{ data.locations.toFixed(2) }}</span
                   >
                   <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{ data.locations }}</span>
                 </td>

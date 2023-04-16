@@ -20,6 +20,7 @@ import {ReportFilterDocument} from '../../types/report.types';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatSpinner} from '@angular/material/progress-spinner';
+import {DUMMY_ACCOUNT_ID} from '@pma/shared/utils/url/url';
 
 export interface APIDataModel {
   connectors: any[];
@@ -140,7 +141,7 @@ export class APIDataState {
     patchState({accounts: null});
     const accounts = await this.pmaService.getOrganizationAccounts(organizationId, connector.split('_')[0]);
     // console.log('Accounts:', accounts, typeof accounts);
-    accounts.push({displayName: 'Sample Account', isTokenValid: true, id: 'DUMMY_ACCOUNT_ID'});
+    accounts.push({displayName: 'Sample Account', isTokenValid: true, id: DUMMY_ACCOUNT_ID});
     patchState({accounts});
   }
 

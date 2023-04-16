@@ -1,4 +1,5 @@
 import {ReportFilter} from './Filter';
+import {DUMMY_ACCOUNT_ID, getConnectorUrlSuffix} from './Url';
 
 interface DateRange {
   start: string | Date;
@@ -18,9 +19,6 @@ interface ReportOptions {
   showGridLines: boolean;
   showReadableDates: boolean;
 }
-
-const DUMMY_ACCOUNT_ID = 'DUMMY_ACCOUNT_ID';
-const DUMMY_FUNCTION_NAME = 'connectors-dummy-dummy-http';
 
 class OAuth {
   readonly backend = 'https://us-central1-power-my-analytics.cloudfunctions.net/';
@@ -665,10 +663,7 @@ class API extends OAuth {
     let filtersSimple = this.getFiltersSimplified(filters);
     console.log('Filters simple:', filtersSimple);
 
-    let url =
-      accountId === DUMMY_ACCOUNT_ID
-        ? DUMMY_FUNCTION_NAME + '/report'
-        : 'connectors-' + connectorApiType.replace('_', '-') + '-report';
+    let url = getConnectorUrlSuffix('report', connectorApiType, accountId);
     url += '?organizationId=' + organizationId;
     url += '&accountId=' + encodeURIComponent(accountId);
     url += '&options=' + encodeURIComponent(JSON.stringify(optionsBasic));
@@ -1465,10 +1460,7 @@ function getConfig(
   accountId: string,
   tokenOverride: string
 ) {
-  let url =
-    accountId === DUMMY_ACCOUNT_ID
-      ? DUMMY_FUNCTION_NAME + '/config'
-      : 'connectors-' + connectorApiType.replace('_', '-') + '-config';
+  let url = getConnectorUrlSuffix('config', connectorApiType, accountId);
   url += '?organizationId=' + organizationId;
   url += '&accountId=' + encodeURIComponent(accountId);
 
@@ -1484,10 +1476,7 @@ function getSchema(
   config: any,
   tokenOverride: string
 ) {
-  let url =
-    accountId === DUMMY_ACCOUNT_ID
-      ? DUMMY_FUNCTION_NAME + '/schema'
-      : 'connectors-' + connectorApiType.replace('_', '-') + '-schema';
+  let url = getConnectorUrlSuffix('schema', connectorApiType, accountId);
   url += '?organizationId=' + organizationId;
   url += '&accountId=' + encodeURIComponent(accountId);
   url += '&lang=' + SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetLocale();

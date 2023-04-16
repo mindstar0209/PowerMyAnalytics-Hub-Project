@@ -11,8 +11,6 @@ const bigCommerceConnectorScheduler = new ConnectorScheduler(bigCommerceConnecto
 export const bigcommerce = {
   auth: providerAuth.exports(),
 
-  bigcommerce: {
-    http: bigCommerceConnector.exports(),
-    scheduler: bigCommerceConnectorScheduler.exports(),
-  },
+  http: bigCommerceConnector.exports(),
+  scheduler: bigCommerceConnectorScheduler.exports(),
 };

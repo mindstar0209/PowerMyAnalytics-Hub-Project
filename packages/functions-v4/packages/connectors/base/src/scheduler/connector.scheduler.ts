@@ -37,10 +37,8 @@ export class ConnectorScheduler extends Scheduler {
   secrets = this.connector.secrets;
 
   constructor(private connector: Connector, rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
-    const providerType = connector.provider.type.replace(/_/g, '-');
     const connectorType = connector.type.replace(/_/g, '-');
-
-    super(`connectors-${providerType}-${connectorType}-scheduler`, rtdb, firestore, storage);
+    super(`connectors-${connectorType}-scheduler`, rtdb, firestore, storage);
   }
 
   async canRun(task: ConnectorReportTask, manageRef: admin.database.Reference) {

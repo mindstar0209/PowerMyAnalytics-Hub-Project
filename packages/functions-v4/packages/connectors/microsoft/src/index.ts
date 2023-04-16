@@ -11,8 +11,6 @@ const bingConnectorScheduler = new ConnectorScheduler(bingConnector, database(),
 export const microsoft = {
   auth: providerAuth.exports(),
 
-  bing: {
-    http: bingConnector.exports(),
-    scheduler: bingConnectorScheduler.exports(),
-  },
+  http: bingConnector.exports(),
+  scheduler: bingConnectorScheduler.exports(),
 };

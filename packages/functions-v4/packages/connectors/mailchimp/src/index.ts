@@ -16,8 +16,6 @@ const mailchimpConnectorScheduler = new MailchimpConnectorScheduler(
 export const mailchimp = {
   auth: providerAuth.exports(),
 
-  mailchimp: {
-    http: mailchimpConnector.exports(),
-    scheduler: mailchimpConnectorScheduler.exports(),
-  },
+  http: mailchimpConnector.exports(),
+  scheduler: mailchimpConnectorScheduler.exports(),
 };

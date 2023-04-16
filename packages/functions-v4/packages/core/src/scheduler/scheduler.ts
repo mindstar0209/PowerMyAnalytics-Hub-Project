@@ -1,6 +1,6 @@
 import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {currentTotalMemory} from '@pma/shared/utils/inspect/memory';
-import {mysqlDate} from '@pma/shared/utils/date/date';
+import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
 import * as functions from 'firebase-functions';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
@@ -119,14 +119,20 @@ export abstract class Scheduler {
     // Log task info
     const dates = task.dates ?? {start: null, end: null};
     const startTime = Date.now();
+    const auxiliary: Dictionary = {}; // Preserve v3 auxiliary field
+    if (task.page) {
+      auxiliary.page = task.page;
+    }
+    if (task.async) {
+      auxiliary.async = task.async;
+    }
     const log = await SystemLogsService.log('jobs_tasks', {
       jobId: task.jobId || null,
       date: mysqlDate(new Date(startTime)),
       type: task.type,
-      start: dates.start,
-      end: dates.end,
-      page: JSON.stringify(task.page),
-      async: JSON.stringify(task.async),
+      start: dates.start ? toShortISO(dates.start) : undefined,
+      end: dates.end ? toShortISO(dates.end) : undefined,
+      auxiliary: JSON.stringify(auxiliary),
     });
 
     const snapshot = await this.getTaskEntity(task);

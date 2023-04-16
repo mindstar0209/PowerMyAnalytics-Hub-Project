@@ -274,7 +274,7 @@
                 form.get('schedule.schedulePeriod').value !== 'hour' &&
                 (form.get('schedule.schedulePeriod').value == 'day' || form.get('schedule.schedulePeriodValue').value)
               ">
-              <mat-label>Refresh at hour</mat-label>
+              <mat-label>Hour in Timezone:&nbsp;{{ timezoneName }}</mat-label>
               <mat-select formControlName="schedulePeriodHour">
                 <mat-option *ngFor="let hour of scheduleHours" [value]="hour.id">{{ hour.name }}</mat-option>
               </mat-select>
@@ -283,11 +283,6 @@
             <mat-hint *ngIf="form.get('schedule.schedulePeriod').value && !isScheduleValid()" class="mat-error">{{
               t('form.scheduleInvalid')
             }}</mat-hint>
-
-            <div class="form-margin-top">
-              <span class="timezone-label">Timezone:&nbsp;</span>
-              <span>{{ timezoneName }}</span>
-            </div>
           </mat-step>
         </mat-vertical-stepper>
       </form>

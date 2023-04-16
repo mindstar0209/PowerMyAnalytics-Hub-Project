@@ -620,6 +620,13 @@ export const utmVariableMappingFromInsights = {
 };
 
 // For facebook pages
+
+// Preserve legacy fields names -> API new names
+export const facebookPagesFieldsLegacyToAPI: Dictionary<string> = {
+  page_impressions_organic: 'page_impressions_organic_v2',
+  page_impressions_organic_unique: 'page_impressions_organic_unique_v2',
+};
+
 export const pageMetrics: TypedDictionary<FacebookPagesType, string[]> = {
   pages: [
     'page_content_activity_by_action_type_unique',
@@ -633,8 +640,8 @@ export const pageMetrics: TypedDictionary<FacebookPagesType, string[]> = {
     'page_impressions_unique',
     'page_impressions_paid',
     'page_impressions_paid_unique',
-    'page_impressions_organic',
-    'page_impressions_organic_unique',
+    'page_impressions_organic_v2',
+    'page_impressions_organic_unique_v2',
     'page_impressions_viral',
     'page_impressions_viral_unique',
     'page_impressions_nonviral',

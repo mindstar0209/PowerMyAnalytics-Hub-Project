@@ -11,10 +11,11 @@ import {
   LinkedInApiProtocolVersionHeaders,
   LinkedInApiVersionHeaders,
   LinkedInCompaniesFollower,
+  LinkedInCompaniesFollowerLegacyKeys,
   LinkedInCompaniesPage,
   LinkedInCompaniesVideoMetrics,
 } from './linkedin.config';
-import {cachedMethod} from '../../utils/cached-method/cached-method';
+import {cachedMethod} from '../../../../shared/utils/cached-method/cached-method';
 import fetch from 'node-fetch';
 import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
@@ -410,7 +411,12 @@ export class LinkedInCompaniesConnector extends DataConnector<
                 const {name, map} = LinkedInCompaniesFollower[type];
                 if (type in res) {
                   entitiesDictionary = await cachedMethod(map, () => this.provider.dictionary(account.token, map));
-                  data[type] = this.buildFollowerData(res[type], name, entitiesDictionary);
+
+                  data[LinkedInCompaniesFollowerLegacyKeys[type] || type] = this.buildFollowerData(
+                    res[type],
+                    name,
+                    entitiesDictionary
+                  );
                 }
               })
             );

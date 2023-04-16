@@ -1,19 +1,20 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-
+import {AppModule} from '../../app.module';
+import {expect, describe, beforeEach, it} from '@jest/globals';
 import {ProgressComponent} from './progress.component';
 
-describe('ProgressComponent', () => {
-  let component: ProgressComponent;
-  let fixture: ComponentFixture<ProgressComponent>;
+describe('AppModule', () => {
+  let component: AppModule;
+  let fixture: ComponentFixture<AppModule>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ProgressComponent],
+      declarations: [AppModule],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ProgressComponent);
+    fixture = TestBed.createComponent(AppModule);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

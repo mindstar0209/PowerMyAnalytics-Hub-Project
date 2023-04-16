@@ -152,7 +152,7 @@ export class DatabaseService {
   async *streamQuery(sql: string, log = true, options: Partial<QueryOptions> = {}): AsyncGenerator<any> {
     const currentDate = Date.now();
     const query = this.db.query({...options, sql: sql});
-    const recordStream = query.stream({highWaterMark: 100});
+    const recordStream = query.stream({highWaterMark: 1000});
     let recordsNumber = 0;
 
     recordStream

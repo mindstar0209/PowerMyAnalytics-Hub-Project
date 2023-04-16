@@ -6,5 +6,12 @@
     "deploy": "cp ../../shared/types/filter/filter.ts ./src/Filter.ts && clasp push",
     "copy:linux": "cp ../../shared/types/filter/filter.ts ./src/Filter.ts",
     "copy:powershell": "copy ../../shared/types/filter/filter.ts ./src/Filter.ts"
+  },
+  "devDependencies": {
+    "@types/google-apps-script": "^1.0.59",
+    "@types/google-apps-script-oauth2": "^38.0.0"
+  },
+  "dependencies": {
+    "clasp": "^1.0.0"
   }
 }

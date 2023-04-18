@@ -1,5 +1,5 @@
 export const DUMMY_ACCOUNT_ID = 'DUMMY_ACCOUNT_ID';
-const DUMMY_FUNCTION_NAME = 'connectors-dummy-dummy-http';
+const DUMMY_FUNCTION_NAME = 'connectors-dummy-http';
 
 export function getConnectorUrlSuffix(
   urlType: 'config' | 'schema' | 'report',

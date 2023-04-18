@@ -62,7 +62,7 @@ export class DummyData {
     }
 
     // Return a number between 80% and 120%
-    const value = (mean * 0.8 + this.random() * (mean * 0.4)) * (this.magnitude / 100);
+    const value = mean * 0.8 + this.random() * (mean * 0.4);
 
     if (round) {
       return Math.round(value);
@@ -86,12 +86,12 @@ export class DummyData {
     return result;
   }
 
-  data(items: SchemaItem[], dateRange: DateRange, rowsPerDay = 10): any[] {
+  data(items: SchemaItem[], dateRange: DateRange, rowsPerDay = 100): any[] {
     const rows: any[] = [];
     // Create rows for each day
     for (const {start} of splitDateRange(dateRange, 1)) {
       // create $rowsPerDay rows for each day
-      for (let i = 0; i < rowsPerDay; i++) {
+      for (let i = 0; i < rowsPerDay * (this.magnitude / 100); i++) {
         const row: any = {};
         for (const item of items) {
           // Set seed

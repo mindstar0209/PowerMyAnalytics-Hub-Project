@@ -51,6 +51,7 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
         reportData.request
           .then(async res => {
             // Upload report
+            console.log('Uploading', reportId);
             await client.uploadFrom(JSON.stringify(res), reportId + '.json');
             return '';
           })

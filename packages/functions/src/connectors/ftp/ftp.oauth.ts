@@ -30,7 +30,9 @@ class SFTPClient {
     }
   }
 
-  async clearWorkingDir() {}
+  async clearWorkingDir() {
+    // do nothing.
+  }
 
   async uploadFrom(data: string, dest: string) {
     try {

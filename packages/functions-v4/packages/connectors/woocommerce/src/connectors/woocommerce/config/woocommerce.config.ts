@@ -5,7 +5,6 @@ import {ConfigItem} from '@pma/shared/types/connector';
 import {ReportFilters} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
 export class WooCommerceConnectorConfig extends ConnectorConfig {
-  mainKeys = ['siteId'];
   isCurrencySupported = true;
 
   async config(account: WooCommerceAccount) {

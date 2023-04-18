@@ -3,9 +3,9 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import * as httpErrors from 'http-errors';
 import * as https from 'https';
 import {WooCommerceAccount} from '../woocommerce.account';
-import {DateRange} from '@pma/shared/interfaces/date-range';
 
 export class WooCommerceAPIClient {
+  // https://woocommerce.github.io/woocommerce-rest-api-docs/#index
   apiUrl = '/wp-json/wc/v3/';
 
   constructor(private account: WooCommerceAccount) {}
@@ -61,7 +61,11 @@ export class WooCommerceAPIClient {
 
   private async request(path: string, otherParams: any = {}) {
     const token = this.account.token;
-    const urlParams = {consumer_key: token.consumerKey, consumer_secret: token.consumerSecret, ...otherParams};
+    const urlParams = {
+      consumer_key: token.consumerKey,
+      consumer_secret: token.consumerSecret,
+      ...otherParams,
+    };
 
     const url = `https://${token.siteAddress}${this.apiUrl}${path}?${new URLSearchParams(urlParams)}`;
 
@@ -89,42 +93,27 @@ export class WooCommerceAPIClient {
   }
 
   async userSettings() {
-    // ask for dummy report to validate keys
-    const requestedSettings = await this.request('settings/account', this.account.token);
-
-    return requestedSettings.data;
+    // https://woocommerce.github.io/woocommerce-rest-api-docs/#settings
+    await this.request('settings', this.account.token);
   }
 
-  private async getReport(path: string, config?: any) {
-    return await this.request(path, config);
-  }
-
-  async customersReport(config: any) {
-    const customers = await this.getReport('customers', config);
+  async customersReport(params: any) {
+    // https://woocommerce.github.io/woocommerce-rest-api-docs/#customers
+    const customers = await this.request('customers', params);
 
     return new DataResponse(customers.data, customers.extras);
   }
 
-  async inventoryReport(config: any) {
-    const inventory = await this.getReport('products', config);
+  async inventoryReport(params: any) {
+    // https://woocommerce.github.io/woocommerce-rest-api-docs/#products
+    const inventory = await this.request('products', params);
 
     return new DataResponse(inventory.data, inventory.extras);
   }
 
-  async ordersAndLineItemsReport(dateRange: DateRange, otherParams: any) {
-    // todo:
-    //  when iv`e tried to assemble otherParams with dateRangeParams in the report
-    //  it caused creation of large object which was not persistent in it`s structure,
-    //  and cussed the error in pagination tests
-    const dateRangeParams = dateRange
-      ? {after: dateRange.start.toISOString(), before: dateRange.end.toISOString()}
-      : {};
-
-    otherParams = {...otherParams, ...dateRangeParams};
+  async ordersAndLineItemsReport(otherParams: any) {
     // https://woocommerce.github.io/woocommerce-rest-api-docs/#orders
-    const orders = await this.getReport('orders', otherParams);
-
-    console.log('orders', orders);
+    const orders = await this.request('orders', otherParams);
 
     return new DataResponse(orders.data, orders.extras);
   }

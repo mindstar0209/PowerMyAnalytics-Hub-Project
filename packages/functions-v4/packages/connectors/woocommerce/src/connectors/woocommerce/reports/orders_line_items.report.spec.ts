@@ -146,13 +146,12 @@ describe('WooCommerceOrdersLineItemsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      {start: dateRange.start, end: dateRange.end},
-      {
-        page: 1000,
-        per_page: 100,
-      }
-    );
+    expect(reportSpyOn).toHaveBeenCalledWith({
+      after: dateRange.start,
+      before: dateRange.end,
+      page: 1000,
+      per_page: 100,
+    });
 
     expect(res).toEqual(new DataResponse({orders: [], orders_dimensions: [], line_items: []}, extras));
   });

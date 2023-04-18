@@ -38,8 +38,8 @@ describe('WooCommerce API', () => {
   });
 
   it('should get orders and line items report', async () => {
-    dateRange = dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    const ordersAndLineItems = await client.ordersAndLineItemsReport(dateRange, 1);
+    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
+    const ordersAndLineItems = await client.ordersAndLineItemsReport({...dateRange, per_page: 100, page: 1});
 
     console.log(ordersAndLineItems);
 

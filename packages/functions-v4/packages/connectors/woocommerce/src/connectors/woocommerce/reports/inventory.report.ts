@@ -46,19 +46,24 @@ export class WooCommerceInventoryReport extends DateInvariantConnectorReport<
         'stock_quantity',
         'stock_status',
       ]);
+
       productData.product_id = datum.id;
       productData.product_name = datum.name;
       productData.product_status = datum.status;
+
       if (datum.images.length > 0) {
         productData.image = datum.images[0].src;
       }
+
       if (datum.tags.length > 0) {
         productData.tags = datum.tags.map((tag: any) => tag.name).join(', ');
       }
+
       if (datum.categories.length > 0) {
         productData.categories = datum.categories.map((category: any) => category.name).join(', ');
         productData.categoriesIds = datum.categories.map((category: any) => category.id).join(', ');
       }
+
       return productData;
     });
     return new DataResponse(report, inventory.extras, account.timezone);

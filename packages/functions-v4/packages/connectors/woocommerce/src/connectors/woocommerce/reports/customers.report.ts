@@ -17,8 +17,6 @@ export class WooCommerceCustomersReport extends LifetimeConnectorReport<
 
   isLive = false; // no live report requests because it crashes clients server
 
-  dataAvailabilityDays = {start: 0, end: Infinity};
-
   dateColumns = ['date_created'];
   groupKeys = ['customer_id', 'siteId'];
 

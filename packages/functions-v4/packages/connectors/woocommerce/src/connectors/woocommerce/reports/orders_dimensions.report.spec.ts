@@ -1,4 +1,4 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -74,23 +74,5 @@ describe('WoocommerceOrdersDimensionsReport', () => {
     expect(orders_dimensions).toBeInstanceOf(DataResponse);
     expect(orders_dimensions.data).toBeDefined();
     expect(orders_dimensions.data.length).toBeGreaterThan(0);
-  });
-
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      {start: dateRange.start, end: dateRange.end},
-      {
-        page: 1000,
-        per_page: 100,
-      }
-    );
-
-    expect(res).toEqual(new DataResponse([], extras));
   });
 });

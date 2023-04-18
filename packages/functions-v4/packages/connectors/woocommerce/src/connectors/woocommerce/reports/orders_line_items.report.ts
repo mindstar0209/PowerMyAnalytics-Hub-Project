@@ -33,13 +33,18 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
       page: config.page || 1,
     };
 
-    const report = await client.ordersAndLineItemsReport(dateRange, otherParams);
+    const report = await client.ordersAndLineItemsReport({
+      after: dateRange.start.toISOString(),
+      before: dateRange.end.toISOString(),
+      ...otherParams,
+    });
 
     const orders: any[] = [];
     const orders_dimensions: any[] = [];
     const line_items: any[] = [];
 
     for (const datum of report.data) {
+      //  TODO: build as in shareasale progress report e.g without seperated methods
       orders.push(this.buildDataOrders(datum));
 
       orders_dimensions.push(this.buildDataOrdersDimensions(datum));
@@ -135,8 +140,8 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
         country: datum.shipping.country,
       };
     }
-    const numberOfCoupons = datum.coupon_lines.length;
 
+    const numberOfCoupons = datum.coupon_lines.length;
     if (numberOfCoupons > 0) {
       orderDimensionsData.coupon = datum.coupon_lines.map((coupon: any) => coupon.code).join(', ');
       orderDimensionsData.number_of_coupons = numberOfCoupons;
@@ -163,6 +168,7 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
       ]);
       itemData.date = date;
       itemData.order_id = order_id;
+
       itemData.line_item_id = line_item.id;
       itemData.line_item_name = line_item.name;
       itemData.line_item_total = line_item.total;

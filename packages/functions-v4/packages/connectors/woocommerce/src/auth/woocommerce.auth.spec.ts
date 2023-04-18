@@ -2,6 +2,7 @@ import {WooCommerceAuth} from './woocommerce.auth';
 import {WooCommerceAPIClient} from '../api/woocommerce.api';
 
 class MockWooCommerceAPI {
+  // unique use case for this connector, method in API actually not returning any value
   async userSettings() {
     return {
       consumerKey: 'ck_f54ec89dcbde1bc097ef5aaa47091e0eefd01b34',

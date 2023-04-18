@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "deploy": "cp ../../shared/types/filter/filter.ts ./src/Filter.ts && cp ../../shared/utils/url/url.ts ./src/Url.ts && clasp push",
-    "copy:linux": "cp ../../shared/types/filter/filter.ts ./src/Filter.ts && cp ../../shared/utils/url/url.ts ./src/Url.ts",
-    "copy:powershell": "copy ../../shared/types/filter/filter.ts ./src/Filter.ts && copy ../../shared/utils/url/url.ts ./src/Url.ts"
+    "deploy": "cp ../../shared/types/filter/filter.ts ./src/Filter.ts && clasp push",
+    "copy:linux": "cp ../../shared/types/filter/filter.ts ./src/Filter.ts",
+    "copy:powershell": "copy ../../shared/types/filter/filter.ts ./src/Filter.ts"
   },
   "devDependencies": {
     "@types/google-apps-script": "^1.0.59",

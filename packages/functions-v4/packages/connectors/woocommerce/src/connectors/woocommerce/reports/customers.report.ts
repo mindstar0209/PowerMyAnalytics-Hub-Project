@@ -1,38 +1,36 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {WoocommerceAccount} from '../../../woocommerce.account';
-import {WoocommerceAuth} from '../../../auth/woocommerce.auth';
+import {WooCommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceAuth} from '../../../auth/woocommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export type WoocommerceCustomersReportConfig = ReportDataConfig;
+export type WooCommerceCustomersReportConfig = ReportDataConfig;
 
-export class WoocommerceCustomersReport extends LifetimeConnectorReport<
-  WoocommerceAccount,
-  WoocommerceCustomersReportConfig
+export class WooCommerceCustomersReport extends LifetimeConnectorReport<
+  WooCommerceAccount,
+  WooCommerceCustomersReportConfig
 > {
   type = 'customers';
 
-  isLive = false; // no live report live requests because it crash clients server
+  isLive = false; // no live report requests because it crashes clients server
 
   dataAvailabilityDays = {start: 0, end: Infinity};
-  maxReportDays = Infinity;
 
-  snapshotDateColumn = 'date';
   dateColumns = ['date_created'];
-  groupKeys = ['customer_id'];
+  groupKeys = ['customer_id', 'siteId'];
 
-  async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceCustomersReportConfig) {
-    const client = WoocommerceAuth.getClient(account);
+  async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceCustomersReportConfig) {
+    const client = WooCommerceAuth.getClient(account);
 
     const otherParams: any = {
       per_page: 100,
       page: config.page || 1,
     };
 
-    const customers = await client.customersReport(config.page, otherParams);
+    const customers = await client.customersReport(otherParams);
 
     const report = customers.data.map((datum: any) => {
       const customerData: any = pick(datum, [
@@ -55,11 +53,11 @@ export class WoocommerceCustomersReport extends LifetimeConnectorReport<
     return new DataResponse(report, customers.extras, account.timezone);
   }
 
-  queries(account: WoocommerceAccount): Dictionary[] {
+  queries(account: WooCommerceAccount): Dictionary[] {
     return [{siteId: account.id}];
   }
-
-  reportQueries(account: WoocommerceAccount): Dictionary[] {
-    return [];
-  }
+  // TODO: ASK Amichay if it needed
+  // reportQueries(account: WooCommerceAccount): Dictionary[] {
+  //   return [];
+  // }
 }

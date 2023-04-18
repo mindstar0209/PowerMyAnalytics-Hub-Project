@@ -1,8 +1,8 @@
-import {WoocommerceAPIClient} from './woocommerce.api';
-import {WoocommerceAccount} from '../woocommerce.account';
+import {WooCommerceAPIClient} from './woocommerce.api';
+import {WooCommerceAccount} from '../woocommerce.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 
-describe('Woocommerce API', () => {
+describe('WooCommerce API', () => {
   const account = {
     // woocommerce-realconservera-com
     token: {
@@ -10,19 +10,18 @@ describe('Woocommerce API', () => {
       consumerSecret: 'cs_84d10b7fbed4ef4a5bd8e35f58087ee869ccf7c2',
       siteAddress: 'realconservera.com',
     },
-  } as unknown as WoocommerceAccount;
+  } as unknown as WooCommerceAccount;
 
-  let client: WoocommerceAPIClient;
+  let client: WooCommerceAPIClient;
   let dateRange: DateRange;
 
   beforeEach(() => {
-    client = new WoocommerceAPIClient(account);
+    client = new WooCommerceAPIClient(account);
   });
 
   it('should get user settings from endpoint', async () => {
     const userSettings = await client.userSettings();
 
-    console.log('logging user settings', userSettings);
     expect(userSettings.length).toBeGreaterThan(0);
   });
 

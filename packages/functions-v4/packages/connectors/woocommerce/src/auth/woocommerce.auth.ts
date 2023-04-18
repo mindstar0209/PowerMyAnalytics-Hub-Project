@@ -1,13 +1,13 @@
 import {AuthDetails, ClientCredentialsAuth} from '@pma-functions/connectors-base/src/auth/client-credentials.auth';
 import {Token} from '@pma-functions/connectors-base/src/account.document';
-import {WoocommerceAccount} from '../woocommerce.account';
-import {WoocommerceAPIClient} from '../api/woocommerce.api';
+import {WooCommerceAccount} from '../woocommerce.account';
+import {WooCommerceAPIClient} from '../api/woocommerce.api';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import * as oauth2 from 'simple-oauth2';
 import * as httpErrors from 'http-errors';
 
-const woocommerceCredentialFields: ConfigItem[] = [
+const wooCommerceCredentialFields: ConfigItem[] = [
   {
     type: 'INFO_LIST',
     name: 'woocommerceInstructions',
@@ -44,19 +44,20 @@ const woocommerceCredentialFields: ConfigItem[] = [
   },
 ];
 
-export class WoocommerceAuth extends ClientCredentialsAuth<WoocommerceAccount> {
-  authDetails: AuthDetails = new AuthDetails(this.type, woocommerceCredentialFields);
+export class WooCommerceAuth extends ClientCredentialsAuth<WooCommerceAccount> {
+  authDetails: AuthDetails = new AuthDetails(this.type, wooCommerceCredentialFields);
 
   constructor() {
     super('woocommerce', {tokenHost: 'https://host', tokenPath: '-'});
+    // super('woocommerce', {tokenHost: 'https://host', tokenPath: '-', apiUrl: '/wp-json/wc/v3/'});
   }
 
-  static getClient(account: Partial<WoocommerceAccount>) {
+  static getClient(account: Partial<WooCommerceAccount>) {
     if (!account.token) {
       throw new Error('Missing account token');
     }
 
-    return new WoocommerceAPIClient(account as WoocommerceAccount);
+    return new WooCommerceAPIClient(account as WooCommerceAccount);
   }
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
@@ -73,7 +74,7 @@ export class WoocommerceAuth extends ClientCredentialsAuth<WoocommerceAccount> {
     }
 
     if (url.protocol === 'http:') {
-      throw new httpErrors.HTTPVersionNotSupported('The connector support only secure (https) WooCommerce sites');
+      throw new httpErrors.BadRequest('The connector support only secure (https) WooCommerce sites');
     }
 
     const token = {
@@ -86,9 +87,12 @@ export class WoocommerceAuth extends ClientCredentialsAuth<WoocommerceAccount> {
   }
 
   async account(token: Token) {
+    const client = WooCommerceAuth.getClient({token});
+    const settings = await client.userSettings();
+
     return {
-      id: token.siteAddress,
-      name: token.siteAddress,
+      id: settings.siteAddress,
+      name: settings.siteAddress,
       email: null,
       photoURL: null,
     };

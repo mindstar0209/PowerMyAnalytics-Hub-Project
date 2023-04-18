@@ -2,16 +2,16 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {WoocommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceAccount} from '../../../woocommerce.account';
 import {pick} from 'lodash';
-import {WoocommerceAuth} from '../../../auth/woocommerce.auth';
+import {WooCommerceAuth} from '../../../auth/woocommerce.auth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export type WoocommerceInventoryReportConfig = ReportDataConfig;
+export type WooCommerceInventoryReportConfig = ReportDataConfig;
 
-export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
-  WoocommerceAccount,
-  WoocommerceInventoryReportConfig
+export class WooCommerceInventoryReport extends DateInvariantConnectorReport<
+  WooCommerceAccount,
+  WooCommerceInventoryReportConfig
 > {
   type = 'inventory';
 
@@ -20,15 +20,15 @@ export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
 
   groupKeys = ['product_id', 'siteId'];
 
-  async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceInventoryReportConfig) {
-    const client = WoocommerceAuth.getClient(account);
+  async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceInventoryReportConfig) {
+    const client = WooCommerceAuth.getClient(account);
 
     const otherParams: any = {
       per_page: 100,
       page: config.page || 1,
     };
 
-    const inventory = await client.inventoryReport(config.page, otherParams);
+    const inventory = await client.inventoryReport(otherParams);
 
     const report = inventory.data.map((datum: any) => {
       const productData: any = pick(datum, [
@@ -64,11 +64,11 @@ export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
     return new DataResponse(report, inventory.extras, account.timezone);
   }
 
-  queries(account: WoocommerceAccount): Dictionary[] {
+  queries(account: WooCommerceAccount): Dictionary[] {
     return [{siteId: account.id}];
   }
 
-  reportQueries(account: WoocommerceAccount): Dictionary[] {
+  reportQueries(account: WooCommerceAccount): Dictionary[] {
     return [];
   }
 }

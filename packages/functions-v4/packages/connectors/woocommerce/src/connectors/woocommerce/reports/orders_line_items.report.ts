@@ -2,16 +2,16 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {WoocommerceAccount} from '../../../woocommerce.account';
-import {WoocommerceAuth} from '../../../auth/woocommerce.auth';
+import {WooCommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceAuth} from '../../../auth/woocommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export type WoocommerceOrdersLineItemsReportConfig = ReportDataConfig;
+export type WooCommerceOrdersLineItemsReportConfig = ReportDataConfig;
 
-export class WoocommerceOrdersLineItemsReport extends ConnectorReport<
-  WoocommerceAccount,
-  WoocommerceOrdersLineItemsReportConfig
+export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
+  WooCommerceAccount,
+  WooCommerceOrdersLineItemsReportConfig
 > {
   type = 'orders_line_items';
 
@@ -22,18 +22,18 @@ export class WoocommerceOrdersLineItemsReport extends ConnectorReport<
   isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
 
   async report(
-    account: WoocommerceAccount,
+    account: WooCommerceAccount,
     dateRange: DateRange,
-    config: WoocommerceOrdersLineItemsReportConfig
+    config: WooCommerceOrdersLineItemsReportConfig
   ): Promise<DataResponse<{orders: any; orders_dimensions: any; line_items: any}>> {
-    const client = WoocommerceAuth.getClient(account);
+    const client = WooCommerceAuth.getClient(account);
 
     const otherParams: any = {
       per_page: 100,
       page: config.page || 1,
     };
 
-    const report = await client.ordersAndLineItemsReport(dateRange, config.page, otherParams);
+    const report = await client.ordersAndLineItemsReport(dateRange, otherParams);
 
     const orders: any[] = [];
     const orders_dimensions: any[] = [];
@@ -173,11 +173,11 @@ export class WoocommerceOrdersLineItemsReport extends ConnectorReport<
     return lineItems;
   }
 
-  queries(account: WoocommerceAccount): Dictionary[] {
+  queries(account: WooCommerceAccount): Dictionary[] {
     return [{siteId: account.id}];
   }
 
-  reportQueries(account: WoocommerceAccount): Dictionary[] {
+  reportQueries(account: WooCommerceAccount): Dictionary[] {
     return [];
   }
 }

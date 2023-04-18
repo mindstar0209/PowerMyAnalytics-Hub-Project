@@ -2,24 +2,24 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {WoocommerceAccount} from '../../../woocommerce.account';
-import {WoocommerceConnector} from '../woocommerce.connector';
-import {WoocommerceOrdersDimensionsReport, WoocommerceOrdersDimensionsReportConfig} from './orders_dimensions.report';
+import {WooCommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceConnector} from '../woocommerce.connector';
+import {WooCommerceOrdersDimensionsReport, WooCommerceOrdersDimensionsReportConfig} from './orders_dimensions.report';
 import fs from 'fs';
 import path from 'path';
-import {WoocommerceAPIClient} from '../../../api/woocommerce.api';
-import {WoocommerceAuth} from '../../../auth/woocommerce.auth';
+import {WooCommerceAPIClient} from '../../../api/woocommerce.api';
+import {WooCommerceAuth} from '../../../auth/woocommerce.auth';
 
 describe('WoocommerceOrdersDimensionsReport', () => {
-  const account = {id: '123456'} as unknown as WoocommerceAccount;
+  const account = {id: '123456'} as unknown as WooCommerceAccount;
 
-  let report: WoocommerceOrdersDimensionsReport;
+  let report: WooCommerceOrdersDimensionsReport;
   let dateRange: DateRange;
-  let config: WoocommerceOrdersDimensionsReportConfig;
+  let config: WooCommerceOrdersDimensionsReportConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new WoocommerceOrdersDimensionsReport();
+    report = new WooCommerceOrdersDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'orders_dimensions'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders_line_items.json'))));
@@ -38,22 +38,22 @@ describe('WoocommerceOrdersDimensionsReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    class MockWoocommerceAPI {
+    class MockWooCommerceAPI {
       async ordersAndLineItemsReport(...args: any[]) {
         return func(...args);
       }
     }
 
-    const api = new MockWoocommerceAPI() as unknown as WoocommerceAPIClient;
-    jest.spyOn(WoocommerceAuth, 'getClient').mockImplementation(() => api);
+    const api = new MockWooCommerceAPI() as unknown as WooCommerceAPIClient;
+    jest.spyOn(WooCommerceAuth, 'getClient').mockImplementation(() => api);
     return jest.spyOn(api, 'ordersAndLineItemsReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new WoocommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new WoocommerceOrdersDimensionsReport(),
+    new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new WooCommerceOrdersDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'timezone'
   );
@@ -83,10 +83,13 @@ describe('WoocommerceOrdersDimensionsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith({start: dateRange.start, end: dateRange.end}, 1000, {
-      page: 1000,
-      per_page: 100,
-    });
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      {start: dateRange.start, end: dateRange.end},
+      {
+        page: 1000,
+        per_page: 100,
+      }
+    );
 
     expect(res).toEqual(new DataResponse([], extras));
   });

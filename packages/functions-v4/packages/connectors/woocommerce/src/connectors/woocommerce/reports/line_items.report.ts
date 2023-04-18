@@ -1,15 +1,15 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {WoocommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceAccount} from '../../../woocommerce.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {WoocommerceOrdersLineItemsReport, WoocommerceOrdersLineItemsReportConfig} from './orders_line_items.report';
+import {WooCommerceOrdersLineItemsReport, WooCommerceOrdersLineItemsReportConfig} from './orders_line_items.report';
 import {statusReportFilter} from '../config/woocommerce.config';
 
-export interface WoocommerceLineItemsReportConfig extends WoocommerceOrdersLineItemsReportConfig {
+export interface WooCommerceLineItemsReportConfig extends WooCommerceOrdersLineItemsReportConfig {
   status?: string | string[];
 }
 
-export class WoocommerceLineItemsReport extends WoocommerceOrdersLineItemsReport {
+export class WooCommerceLineItemsReport extends WooCommerceOrdersLineItemsReport {
   isCache = true;
 
   type = 'line_items';
@@ -34,21 +34,21 @@ export class WoocommerceLineItemsReport extends WoocommerceOrdersLineItemsReport
     },
   };
 
-  async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceLineItemsReportConfig) {
+  async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceLineItemsReportConfig) {
     const line_items = await super.report(account, dateRange, config);
 
     return new DataResponse(line_items.data.line_items, line_items.extras);
   }
 
-  queries(account: WoocommerceAccount): Dictionary[] {
+  queries(account: WooCommerceAccount): Dictionary[] {
     return [];
   }
 
-  reportQueries(account: WoocommerceAccount): Dictionary[] {
+  reportQueries(account: WooCommerceAccount): Dictionary[] {
     return [{siteId: account.id}];
   }
 
-  filters(config: WoocommerceLineItemsReportConfig) {
+  filters(config: WooCommerceLineItemsReportConfig) {
     return statusReportFilter(config.status!);
   }
 }

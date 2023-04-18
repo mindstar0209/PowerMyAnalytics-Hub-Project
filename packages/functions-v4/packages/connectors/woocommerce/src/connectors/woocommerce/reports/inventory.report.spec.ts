@@ -2,24 +2,24 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {WoocommerceAccount} from '../../../woocommerce.account';
-import {WoocommerceConnector} from '../woocommerce.connector';
-import {WoocommerceInventoryReport, WoocommerceInventoryReportConfig} from './inventory.report';
+import {WooCommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceConnector} from '../woocommerce.connector';
+import {WooCommerceInventoryReport, WooCommerceInventoryReportConfig} from './inventory.report';
 import * as fs from 'fs';
 import path from 'path';
-import {WoocommerceAPIClient} from '../../../api/woocommerce.api';
-import {WoocommerceAuth} from '../../../auth/woocommerce.auth';
+import {WooCommerceAPIClient} from '../../../api/woocommerce.api';
+import {WooCommerceAuth} from '../../../auth/woocommerce.auth';
 
-describe('WoocommerceInventoryReport', () => {
-  const account = {id: '123456'} as unknown as WoocommerceAccount;
+describe('WooCommerceInventoryReport', () => {
+  const account = {id: '123456'} as unknown as WooCommerceAccount;
 
-  let report: WoocommerceInventoryReport;
+  let report: WooCommerceInventoryReport;
   let dateRange: DateRange;
-  let config: WoocommerceInventoryReportConfig;
+  let config: WooCommerceInventoryReportConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new WoocommerceInventoryReport();
+    report = new WooCommerceInventoryReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'inventory'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'inventory.json'))));
@@ -32,22 +32,22 @@ describe('WoocommerceInventoryReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    class MockWoocommerceAPI {
+    class MockWooCommerceAPI {
       async inventoryReport(...args: any[]) {
         return func(...args);
       }
     }
 
-    const api = new MockWoocommerceAPI() as unknown as WoocommerceAPIClient;
-    jest.spyOn(WoocommerceAuth, 'getClient').mockImplementation(() => api);
+    const api = new MockWooCommerceAPI() as unknown as WooCommerceAPIClient;
+    jest.spyOn(WooCommerceAuth, 'getClient').mockImplementation(() => api);
     return jest.spyOn(api, 'inventoryReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new WoocommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new WoocommerceInventoryReport(),
+    new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new WooCommerceInventoryReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'timezone'
   );
@@ -81,7 +81,10 @@ describe('WoocommerceInventoryReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000, {page: 1000, per_page: 100});
+    expect(reportSpyOn).toHaveBeenCalledWith({
+      page: 1000,
+      per_page: 100,
+    });
 
     expect(res).toEqual(new DataResponse([], extras));
   });

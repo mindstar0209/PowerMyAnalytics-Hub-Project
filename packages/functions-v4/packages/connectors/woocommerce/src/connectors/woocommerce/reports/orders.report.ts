@@ -1,15 +1,15 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {WoocommerceAccount} from '../../../woocommerce.account';
-import {WoocommerceOrdersLineItemsReport, WoocommerceOrdersLineItemsReportConfig} from './orders_line_items.report';
+import {WooCommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceOrdersLineItemsReport, WooCommerceOrdersLineItemsReportConfig} from './orders_line_items.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {statusReportFilter} from '../config/woocommerce.config';
 
-export interface WoocommerceOrdersReportConfig extends WoocommerceOrdersLineItemsReportConfig {
+export interface WooCommerceOrdersReportConfig extends WooCommerceOrdersLineItemsReportConfig {
   status?: string | string[];
 }
 
-export class WoocommerceOrdersReport extends WoocommerceOrdersLineItemsReport {
+export class WooCommerceOrdersReport extends WooCommerceOrdersLineItemsReport {
   type = 'orders';
 
   isCache = true;
@@ -30,21 +30,21 @@ export class WoocommerceOrdersReport extends WoocommerceOrdersLineItemsReport {
     },
   };
 
-  async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceOrdersReportConfig) {
+  async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceOrdersReportConfig) {
     const orders = await super.report(account, dateRange, config);
 
     return new DataResponse(orders.data.orders, orders.extras);
   }
 
-  queries(account: WoocommerceAccount): Dictionary[] {
+  queries(account: WooCommerceAccount): Dictionary[] {
     return [];
   }
 
-  reportQueries(account: WoocommerceAccount): Dictionary[] {
+  reportQueries(account: WooCommerceAccount): Dictionary[] {
     return [{siteId: account.id}];
   }
 
-  filters(config: WoocommerceOrdersReportConfig) {
+  filters(config: WooCommerceOrdersReportConfig) {
     return statusReportFilter(config.status!);
   }
 }

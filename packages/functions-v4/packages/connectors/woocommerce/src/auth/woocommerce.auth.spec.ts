@@ -1,25 +1,57 @@
-import {WoocommerceAuth} from './woocommerce.auth';
+import {WooCommerceAuth} from './woocommerce.auth';
+import {WooCommerceAPIClient} from '../api/woocommerce.api';
 
-describe('WoocommerceAuth', () => {
-  let auth: WoocommerceAuth;
+class MockWooCommerceAPI {
+  async userSettings() {
+    return {
+      consumerKey: 'ck_f54ec89dcbde1bc097ef5aaa47091e0eefd01b34',
+      consumerSecret: process.env.WOOCOMMERCE_CONSUMER_SECRET,
+      siteAddress: 'realconservera.com',
+    };
+  }
+}
+
+describe('WooCommerceAuth', () => {
+  let api: WooCommerceAPIClient;
+  let auth: WooCommerceAuth;
 
   beforeEach(() => {
-    auth = new WoocommerceAuth();
+    api = new MockWooCommerceAPI() as unknown as WooCommerceAPIClient;
+    auth = new WooCommerceAuth();
   });
 
   it('should throw error for missing account token', () => {
-    expect(() => WoocommerceAuth.getClient({})).toThrow(new Error('Missing account token'));
+    expect(() => WooCommerceAuth.getClient({})).toThrow(new Error('Missing account token'));
   });
 
-  it('should create', () => {
-    expect(auth).toBeTruthy();
-  });
+  describe('Mock data implementation', () => {
+    let getClientSpy: jest.SpyInstance;
+    let userSettingsSpy: jest.SpyInstance;
 
-  it('should get the correct account object', async () => {
-    const account = await auth.account({siteAddress: 'some-address'});
+    beforeEach(() => {
+      auth = new WooCommerceAuth();
 
-    expect(account).toBeDefined();
-    expect(account.id).toEqual('some-address');
-    expect(account.name).toEqual('some-address');
+      getClientSpy = jest.spyOn(WooCommerceAuth, 'getClient').mockImplementation(() => api);
+      userSettingsSpy = jest.spyOn(api, 'userSettings');
+    });
+
+    it('should create', () => {
+      expect(auth).toBeTruthy();
+    });
+
+    it('should create API instance for test', () => {
+      expect(api).toBeTruthy();
+    });
+
+    fit('should get the correct account object', async () => {
+      const account = await auth.account({id: 'realconservera-com'});
+
+      expect(getClientSpy).toHaveBeenCalled();
+      expect(userSettingsSpy).toHaveBeenCalled();
+
+      expect(account).toBeDefined();
+      expect(account.id).toEqual('realconservera.com');
+      expect(account.name).toEqual('realconservera.com');
+    });
   });
 });

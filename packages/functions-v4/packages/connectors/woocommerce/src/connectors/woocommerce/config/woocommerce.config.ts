@@ -1,31 +1,24 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
-import {accountsService} from '@pma-functions/core/src/services';
-import {WoocommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceAccount} from '../../../woocommerce.account';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {ConfigItem} from '@pma/shared/types/connector';
-import {WoocommerceAPIClient} from '../../../api/woocommerce.api';
 import {ReportFilters} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
-const wooCommerceOrderStatuses = [
-  'completed',
-  'pending',
-  'processing',
-  'on-hold',
-  'cancelled',
-  'refunded',
-  'failed',
-  'trash',
-];
-
-export class WoocommerceConnectorConfig extends ConnectorConfig {
-  mainKey = 'siteId';
+export class WooCommerceConnectorConfig extends ConnectorConfig {
+  mainKeys = ['siteId'];
   isCurrencySupported = true;
 
-  async config(account: WoocommerceAccount) {
-    const client = new WoocommerceAPIClient(account);
-
-    const stores = await client.userSettings();
-    await accountsService.update(accountsService.id(account), {stores});
+  async config(account: WooCommerceAccount) {
+    const wooCommerceOrderStatuses = [
+      'completed',
+      'pending',
+      'processing',
+      'on-hold',
+      'cancelled',
+      'refunded',
+      'failed',
+      'trash',
+    ];
 
     return [
       {
@@ -44,11 +37,15 @@ export class WoocommerceConnectorConfig extends ConnectorConfig {
       } as ConfigItem,
     ];
   }
+
+  getName(account: WooCommerceAccount, config: any) {
+    return account.token.name;
+  }
 }
 
-export function statusReportFilter(orderLineItemStatus: string | string[]): ReportFilters | undefined {
+export function statusReportFilter(orderStatus: string | string[]): ReportFilters | undefined {
   // config could be an array (Sheets) or a string (DS)
-  const status = Array.isArray(orderLineItemStatus) ? orderLineItemStatus.join(',') : orderLineItemStatus;
+  const status = Array.isArray(orderStatus) ? orderStatus.join(',') : orderStatus;
   if (!status) {
     return undefined;
   }

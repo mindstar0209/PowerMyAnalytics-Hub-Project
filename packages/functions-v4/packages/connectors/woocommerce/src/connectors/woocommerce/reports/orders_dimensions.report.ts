@@ -1,12 +1,12 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {WoocommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceAccount} from '../../../woocommerce.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {WoocommerceOrdersLineItemsReport, WoocommerceOrdersLineItemsReportConfig} from './orders_line_items.report';
+import {WooCommerceOrdersLineItemsReport, WooCommerceOrdersLineItemsReportConfig} from './orders_line_items.report';
 
-export type WoocommerceOrdersDimensionsReportConfig = WoocommerceOrdersLineItemsReportConfig;
+export type WooCommerceOrdersDimensionsReportConfig = WooCommerceOrdersLineItemsReportConfig;
 
-export class WoocommerceOrdersDimensionsReport extends WoocommerceOrdersLineItemsReport {
+export class WooCommerceOrdersDimensionsReport extends WooCommerceOrdersLineItemsReport {
   type = 'orders_dimensions';
 
   isCache = true;
@@ -15,17 +15,17 @@ export class WoocommerceOrdersDimensionsReport extends WoocommerceOrdersLineItem
 
   joins = {customers: {isUnique: true, keys: ['customer_id', 'siteId']}};
 
-  async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceOrdersDimensionsReportConfig) {
+  async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceOrdersDimensionsReportConfig) {
     const orders_dimensions = await super.report(account, dateRange, config);
 
     return new DataResponse(orders_dimensions.data.orders_dimensions, orders_dimensions.extras);
   }
 
-  queries(account: WoocommerceAccount): Dictionary[] {
+  queries(account: WooCommerceAccount): Dictionary[] {
     return [];
   }
 
-  reportQueries(account: WoocommerceAccount): Dictionary[] {
+  reportQueries(account: WooCommerceAccount): Dictionary[] {
     return [{siteId: account.id}];
   }
 }

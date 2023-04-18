@@ -1,18 +1,18 @@
 import {auth, database, firestore, storage} from '@pma-functions/core/src/firebase';
-import {WoocommerceConnector} from './connectors/woocommerce/woocommerce.connector';
+import {WooCommerceAuth} from './auth/woocommerce.auth';
 import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
-import {WoocommerceAuth} from './auth/woocommerce.auth';
+import {WooCommerceConnector} from './connectors/woocommerce/woocommerce.connector';
 
-const providerAuth = new WoocommerceAuth();
+const providerAuth = new WooCommerceAuth();
 
-const woocommerceConnector = new WoocommerceConnector(database(), firestore(), auth());
-const woocommerceConnectorScheduler = new ConnectorScheduler(woocommerceConnector, database(), firestore(), storage());
+const wooCommerceConnector = new WooCommerceConnector(database(), firestore(), auth());
+const wooCommerceConnectorScheduler = new ConnectorScheduler(wooCommerceConnector, database(), firestore(), storage());
 
 export const woocommerce = {
   auth: providerAuth.exports(),
 
   woocommerce: {
-    http: woocommerceConnector.exports(),
-    scheduler: woocommerceConnectorScheduler.exports(),
+    http: wooCommerceConnector.exports(),
+    scheduler: wooCommerceConnectorScheduler.exports(),
   },
 };

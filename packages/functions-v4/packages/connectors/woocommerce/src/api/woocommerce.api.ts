@@ -2,13 +2,13 @@ import fetch, {Response} from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import * as https from 'https';
-import {WoocommerceAccount} from '../woocommerce.account';
+import {WooCommerceAccount} from '../woocommerce.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 
-export class WoocommerceAPIClient {
-  constructor(private account: WoocommerceAccount) {}
-
+export class WooCommerceAPIClient {
   apiUrl = '/wp-json/wc/v3/';
+
+  constructor(private account: WooCommerceAccount) {}
 
   private async handleRequestError(res: Response) {
     let text = await res.text();
@@ -33,17 +33,17 @@ export class WoocommerceAPIClient {
       throw new Error(error);
     }
 
-    const status = json.data.status;
-    const message = `${status} - ${json.message}`;
-
     if (json.length === 0 && Number(res.headers.get('x-wp-total'))) {
-      throw new httpErrors.UnprocessableEntity(
+      throw new httpErrors.BadRequest(
         'It look like that your site uses an IP blocker, and because of it we cannot fetch your data.\n' +
           'Please check for IP blockers in your site and remove them.'
       );
     }
 
     if (json.data) {
+      const status = json.data.status;
+      const message = `${status} - ${json.message}`;
+
       if (status === 401) {
         throw new httpErrors.Unauthorized(message);
       }
@@ -54,18 +54,18 @@ export class WoocommerceAPIClient {
           'Insufficient permissions for the user. Please try to recreate the API keys for user with Shop Manager role'
         );
       }
+      console.error(json);
+      throw new Error(message);
     }
   }
 
   private async request(path: string, otherParams: any = {}) {
-    const urlParams = Object.assign(
-      {consumer_key: this.account.token.consumerKey, consumer_secret: this.account.token.consumerSecret},
-      otherParams
-    );
+    const token = this.account.token;
+    const urlParams = {consumer_key: token.consumerKey, consumer_secret: token.consumerSecret, ...otherParams};
 
-    const url = `https://${this.account.token.siteAddress}${this.apiUrl}${path}?${new URLSearchParams(urlParams)}`;
+    const url = `https://${token.siteAddress}${this.apiUrl}${path}?${new URLSearchParams(urlParams)}`;
 
-    console.info('requesting WooCommerce', url, otherParams);
+    console.info('requesting WooCommerce', url, otherParams, token);
 
     const agent = new https.Agent({rejectUnauthorized: false});
 
@@ -80,6 +80,7 @@ export class WoocommerceAPIClient {
     // pagination
     const extras = [];
     const totalPages = Number(res.headers.get('x-wp-totalpages'));
+
     if (otherParams.page < totalPages) {
       extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }
@@ -89,41 +90,42 @@ export class WoocommerceAPIClient {
 
   async userSettings() {
     // ask for dummy report to validate keys
-    const userReq = await this.request('settings/account', this.account.token);
+    const requestedSettings = await this.request('settings/account', this.account.token);
 
-    return userReq.data;
+    return requestedSettings.data;
   }
 
-  private async getReport(path: string, page: number, dateRange?: DateRange, otherParams?: any) {
-    let params: any = {
-      per_page: 100,
-      page: page | 1,
-      ...otherParams,
-    };
+  private async getReport(path: string, config?: any) {
+    return await this.request(path, config);
+  }
 
+  async customersReport(config: any) {
+    const customers = await this.getReport('customers', config);
+
+    return new DataResponse(customers.data, customers.extras);
+  }
+
+  async inventoryReport(config: any) {
+    const inventory = await this.getReport('products', config);
+
+    return new DataResponse(inventory.data, inventory.extras);
+  }
+
+  async ordersAndLineItemsReport(dateRange: DateRange, otherParams: any) {
+    // todo:
+    //  when iv`e tried to assemble otherParams with dateRangeParams in the report
+    //  it caused creation of large object which was not persistent in it`s structure,
+    //  and cussed the error in pagination tests
     const dateRangeParams = dateRange
       ? {after: dateRange.start.toISOString(), before: dateRange.end.toISOString()}
       : {};
-    params = {...params, ...dateRangeParams};
 
-    return await this.request(path, params);
-  }
+    otherParams = {...otherParams, ...dateRangeParams};
+    // https://woocommerce.github.io/woocommerce-rest-api-docs/#orders
+    const orders = await this.getReport('orders', otherParams);
 
-  async customersReport(page: number, otherParams?: any) {
-    const customers = await this.getReport('customers', page, otherParams);
+    console.log('orders', orders);
 
-    return new DataResponse(customers.data);
-  }
-
-  async inventoryReport(page: number, otherParams?: any) {
-    const inventory = await this.getReport('products', page, otherParams);
-
-    return new DataResponse(inventory.data);
-  }
-
-  async ordersAndLineItemsReport(dateRange: DateRange, page: number, otherParams?: any) {
-    const orders = await this.getReport('orders', page, dateRange, otherParams);
-
-    return new DataResponse(orders.data);
+    return new DataResponse(orders.data, orders.extras);
   }
 }

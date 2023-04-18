@@ -129,14 +129,16 @@ describe('WooCommerceOrdersLineItemsReport', () => {
 
     const line_items = await report.report(account, dateRange, config);
 
-    expect(line_items.data.line_items.length).toBe(100); // check the first line items array
+    expect(line_items.data.line_items.length).toBe(384); // check the first line items array
 
     expect(line_items.data.line_items[0].date).toEqual('2022-04-26T20:01:29');
     expect(line_items.data.line_items[0].order_id).toEqual(3856);
-    expect(line_items.data.line_items[0].line_item_id).toEqual(2103);
-    expect(line_items.data.line_items[0].line_item_name).toEqual('Anchoas del Cantábrico en Aceite de Oliva (RR-45)');
-    expect(line_items.data.line_items[0].line_item_total).toEqual('6.05');
-    expect(line_items.data.line_items[0].line_item_total_tax).toEqual('0.61');
+    expect(line_items.data.line_items[0].line_item_id).toEqual(2101);
+    expect(line_items.data.line_items[0].line_item_name).toEqual(
+      'Ventresca de Bonito "Empaque Vasco" en Aceite de Oliva'
+    );
+    expect(line_items.data.line_items[0].line_item_total).toEqual('22.04');
+    expect(line_items.data.line_items[0].line_item_total_tax).toEqual('2.20');
   });
 
   it('should pass extras', async () => {
@@ -147,8 +149,8 @@ describe('WooCommerceOrdersLineItemsReport', () => {
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith({
-      after: dateRange.start,
-      before: dateRange.end,
+      after: dateRange.start.toISOString(),
+      before: dateRange.end.toISOString(),
       page: 1000,
       per_page: 100,
     });

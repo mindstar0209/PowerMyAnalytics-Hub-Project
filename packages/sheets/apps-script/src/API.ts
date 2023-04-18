@@ -1449,7 +1449,9 @@ function getOrganizations(tokenOverride: string) {
 
 // Utility function to list all user's organization accounts
 function getOrganizationAccounts(organizationId: string, connector: string, tokenOverride: string) {
-  return api.makeRequest(`http-organizations/${organizationId}/accounts/${connector}`, tokenOverride, 'get');
+  const accounts = api.makeRequest(`http-organizations/${organizationId}/accounts/${connector}`, tokenOverride, 'get');
+  accounts.push({displayName: 'Sample Account', id: DUMMY_ACCOUNT_ID});
+  return accounts;
 }
 
 // Utility function to get config for a connector

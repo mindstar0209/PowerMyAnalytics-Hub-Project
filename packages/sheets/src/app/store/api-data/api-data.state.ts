@@ -141,7 +141,6 @@ export class APIDataState {
     patchState({accounts: null});
     const accounts = await this.pmaService.getOrganizationAccounts(organizationId, connector.split('_')[0]);
     // console.log('Accounts:', accounts, typeof accounts);
-    accounts.push({displayName: 'Sample Account', id: DUMMY_ACCOUNT_ID});
     patchState({accounts});
   }
 

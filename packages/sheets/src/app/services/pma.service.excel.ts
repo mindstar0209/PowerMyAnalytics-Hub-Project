@@ -281,7 +281,9 @@ export class PMAServiceMicrsoftExcel extends PMAService {
   }
 
   async getOrganizationAccounts(organizationId: string, connector: string) {
-    return this.makeRequest(`http-organizations/${organizationId}/accounts/${connector}`, 'get');
+    const accounts = await this.makeRequest(`http-organizations/${organizationId}/accounts/${connector}`, 'get');
+    accounts.push({displayName: 'Sample Account', id: DUMMY_ACCOUNT_ID});
+    return accounts;
   }
 
   async getConfig(connector: string, connectorApiType: string, organizationId: string, accountId: string) {

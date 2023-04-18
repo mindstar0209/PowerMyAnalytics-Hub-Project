@@ -39,7 +39,7 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
       await client.ensureDir(remoteDir); // Create remote directory
       await client.clearWorkingDir(); // Make sure it's empty, it should be anyway
     } catch (e) {
-      const message = 'Verifying FTP access: ' + e.message;
+      const message = '!Verifying FTP access: ' + e.message;
       throw new ExportError([message]);
     }
 
@@ -51,7 +51,6 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
         reportData.request
           .then(async res => {
             // Upload report
-            console.log('Uploading', reportId);
             await client.uploadFrom(JSON.stringify(res), reportId + '.json');
             return '';
           })

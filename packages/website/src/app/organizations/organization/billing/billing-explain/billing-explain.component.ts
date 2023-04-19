@@ -47,7 +47,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
   // Datasource breakdown
 
   dataSources: string[] = [];
-  dataSourceBreadkdownData: any[] = [];
+  dataSourceBreakdownData: any[] = [];
   dataSourceBreakdown: MatTableDataSource<any>;
   dataSourceBreakdownColumns: string[] = ['connector', 'accounts', 'businessLocations'];
 
@@ -58,7 +58,15 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
   totalAddons = 0;
   costBreakdownData: any[] = [];
   costBreakdown: MatTableDataSource<any>;
-  costBreakdownColumns: string[] = ['rowLabel', 'plan', 'accounts', 'locations', 'users', 'spreadsheets'];
+  costBreakdownColumns: string[] = [
+    'rowLabel',
+    'plan',
+    'dataSources',
+    'accounts',
+    'locations',
+    'users',
+    'spreadsheets',
+  ];
 
   constructor(private store: Store, private transloco: TranslocoService) {
     super();
@@ -71,6 +79,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
 
   hasAddons(): boolean {
     if (
+      this.planAddons.dataSources > 0 ||
       this.planAddons.accounts > 0 ||
       this.planAddons.businessLocations > 0 ||
       this.planAddons.members > 0 ||
@@ -89,7 +98,6 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
         tap(([pricing, organization]) => {
           // Get all data for the page
           const allData = calculateBilling(organization, pricing);
-
           // Set plan info
           this.planInfo = {
             plan: allData.plan,
@@ -101,18 +109,21 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
           this.planLimits = allData.limits;
           this.planAddons = allData.addons;
 
-          // Set dataSources and dataSourceBreadkdown, sorting connectors by name
-          this.dataSourceBreadkdownData = allData.dataSourceBreadkdownData;
-          this.dataSourceBreadkdownData = this.dataSourceBreadkdownData.sort((a, b) =>
+          // Set dataSources and dataSourceBreakdown, sorting connectors by name
+          this.dataSourceBreakdownData = allData.dataSourceBreakdownData;
+          this.dataSourceBreakdownData = this.dataSourceBreakdownData.sort((a, b) =>
             a.connector < b.connector ? -1 : 1
           );
-          this.dataSourceBreakdown = new MatTableDataSource(this.dataSourceBreadkdownData);
+          this.dataSourceBreakdown = new MatTableDataSource(this.dataSourceBreakdownData);
           this.dataSources = Object.keys(allData.dataSources).sort((a, b) => (a < b ? -1 : 1));
 
           // Set costBreakdown, adding translations
           this.costBreakdownData = allData.costBreakDown.costBreakdownData;
           this.costBreakdownData[0].accounts = this.transloco.translate(
             this.translationPath + this.costBreakdownData[0].accounts
+          );
+          this.costBreakdownData[0].dataSources = this.transloco.translate(
+            this.translationPath + this.costBreakdownData[0].dataSources
           );
           this.costBreakdownData[0].locations = this.transloco.translate(
             this.translationPath + this.costBreakdownData[0].locations
@@ -134,10 +145,8 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
           this.costBreakdownData[3].rowLabel = this.transloco.translate(
             this.translationPath + this.costBreakdownData[3].rowLabel
           );
-
-          // Don't show cost breakdown columns for 'user' and 'spreadsheet' when they are umlimited
-          this.costBreakdownColumns = ['rowLabel', 'plan', 'accounts', 'locations'];
-
+          // Don't show cost breakdown columns for 'user' and 'spreadsheet' when they are unlimited
+          this.costBreakdownColumns = ['rowLabel', 'plan', 'accounts', 'connectors', 'locations'];
           if (this.planInfo.plan.members) {
             this.costBreakdownColumns.push('users');
           }
@@ -154,9 +163,10 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
           this.totalGrand = allData.costBreakDown.totals.totalGrand;
 
           // Include addon pricing in datasource breakdown
-          this.dataSourceBreadkdownData.forEach(data => {
+          this.dataSourceBreakdownData.forEach(data => {
             data.accountsCost = allData.costBreakDown.addonAccountPrice;
             data.businessLocationsCost = allData.costBreakDown.addonLocationPrice;
+            data.dataSourcesCost = allData.costBreakDown.addonDataSourcesPrice;
           });
         }),
         takeUntil(this.ngUnsubscribe)

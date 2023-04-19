@@ -6,6 +6,7 @@ import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {
+  facebookPagesFieldsLegacyToAPI,
   pageMetrics,
   postFields,
   postInsightsReactions,
@@ -21,6 +22,7 @@ import {DataResponse} from '../base/data-response/data-response';
 import {FacebookInstagramType} from './facebook_instagram.connector';
 import {accountsService} from '../../services';
 import * as express from 'express';
+import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 const moment = require('moment-timezone');
 
@@ -88,6 +90,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   };
 
   reportTypes: FacebookPagesType[] | FacebookInstagramType[] = ['page', 'pages', 'pages_lifetime', 'posts', 'videos'];
+
+  fieldsMapper = new FieldsMapper(facebookPagesFieldsLegacyToAPI);
 
   constructor(type = 'facebook_pages') {
     super(type, new FacebookOAuthProvider());
@@ -207,7 +211,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         const fakeEnd = new Date(end);
         fakeEnd.setDate(fakeEnd.getDate() + 2);
 
-        metrics = subsetFields(pageMetrics[config.type] as string[], config.fields);
+        metrics = subsetFields(pageMetrics[config.type] as string[], this.fieldsMapper.translate(config.fields || []));
         if (metrics.length === 0) {
           return new DataResponse([{page_id: config.page_id, date: toShortISO(end)}]);
         }
@@ -480,7 +484,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
               .reduce((a, b) => a + b, 0);
           }
 
-          dates[date][metric.name + '_' + period] = typeof value === 'object' ? JSON.stringify(value) : value;
+          dates[date][(this.fieldsMapper.reverseDictionary[metric.name] || metric.name) + '_' + period] =
+            typeof value === 'object' ? JSON.stringify(value) : value;
         });
     });
 

@@ -23,13 +23,8 @@ export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(undefined);
     let data: any[] = [];
     while (pagination) {
-      const response: DataResponse = await this.request(
-        pagination.page || path,
-        token,
-        type,
-        otherParams,
-        Boolean(pagination.page)
-      );
+      otherParams.offset = pagination.page || 0;
+      const response: DataResponse = await this.request(path, token, type, otherParams);
       data = data.concat(response.data.data);
 
       pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
@@ -38,14 +33,8 @@ export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount
     return data;
   }
 
-  async request(
-    path: string,
-    token: Token,
-    type: string,
-    otherParams: any = {},
-    isPaging = false
-  ): Promise<DataResponse> {
-    const reqUrl = isPaging ? path : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+  async request(path: string, token: Token, type: string, otherParams: any = {}): Promise<DataResponse> {
+    const reqUrl = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('Requesting Quora', reqUrl, token, type, otherParams);
 
@@ -66,7 +55,7 @@ export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount
     const extras = [];
     if (json.paging && json.paging.next) {
       console.log('in pagination');
-      extras.push(new PaginationComplexResponse(json.paging.next));
+      extras.push(new PaginationComplexResponse(otherParams.offset + json.data.length));
     }
 
     return new DataResponse(json, extras);

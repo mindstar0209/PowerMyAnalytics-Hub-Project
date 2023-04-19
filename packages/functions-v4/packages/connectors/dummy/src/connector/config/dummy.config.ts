@@ -15,8 +15,8 @@ export class DummyConnectorConfig extends ConnectorConfig {
       {
         type: 'TEXTINPUT',
         name: 'magnitude',
-        displayName: 'Magnitude (optional) %',
-        helpText: 'To adjust sample size, enter a percentage <100% to reduce or >100% to increase.',
+        displayName: 'Magnitude (optional)',
+        helpText: 'To adjust sample size, enter a percentage <100 to reduce or >100 to increase.',
       },
     ];
     return items;

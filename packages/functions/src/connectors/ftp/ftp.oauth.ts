@@ -70,7 +70,7 @@ export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccou
       type: 'SELECT_SINGLE',
       name: 'ftpType',
       displayName: 'FTP Type',
-      helpText: 'What is the type of your FTP Server?',
+      helpText: 'Select the type of the FTP Server',
       options: [
         {
           label: `FTP`,

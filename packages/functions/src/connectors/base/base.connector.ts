@@ -1191,7 +1191,7 @@ export abstract class DataConnector<
     return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  exportSchema(runTimeOpts: functions.RuntimeOptions) {
+  exportSchemaApp() {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(optionalMiddleware(anyAuthMiddleware)); // Add authorization if exists
@@ -1201,7 +1201,12 @@ export abstract class DataConnector<
     app.get('/', this.schemaRequest.bind(this));
     app.post('/', this.schemaRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.runWith(runTimeOpts).https.onRequest(app);
+
+    return app;
+  }
+
+  exportSchema(runTimeOpts: functions.RuntimeOptions) {
+    return functions.runWith(runTimeOpts).https.onRequest(this.exportSchemaApp());
   }
 
   exportReportApp() {

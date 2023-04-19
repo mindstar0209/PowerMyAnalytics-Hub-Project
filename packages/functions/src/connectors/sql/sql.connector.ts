@@ -10,6 +10,7 @@ import {buildPostColumns, buildPreColumns, DBColumn} from '../../utils/schema-ma
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {accountsService} from '../../services';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import * as functions from 'firebase-functions';
 
 type SQLType = 'data';
 
@@ -192,5 +193,14 @@ export class SQLConnector extends DataConnector<SQLAccount, SQLOAuthProvider, SQ
     this.reportTypes.forEach(t => (tasks[t] = configs));
 
     return tasks;
+  }
+
+  exportSchema(runTimeOpts: functions.RuntimeOptions) {
+    const opts: functions.RuntimeOptions = {
+      ...runTimeOpts,
+      memory: '4GB', // because it runs report in order to build the schema
+    };
+
+    return functions.runWith(opts).https.onRequest(this.exportSchemaApp());
   }
 }

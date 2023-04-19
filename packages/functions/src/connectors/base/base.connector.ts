@@ -1279,7 +1279,7 @@ export abstract class MigratedDataConnector<
     return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  exportReport(runTimeOpts: functions.RuntimeOptions) {
+  exportReportApp() {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.get('/', (req, res) => {
@@ -1289,7 +1289,18 @@ export abstract class MigratedDataConnector<
       this.handleRequest(req, res, 'report');
     });
     app.use(errorMiddleware); // Handle errors
-    return functions.runWith(runTimeOpts).https.onRequest(app);
+
+    return app;
+  }
+
+  exportReport(runTimeOpts: functions.RuntimeOptions) {
+    const opts: functions.RuntimeOptions = {
+      ...runTimeOpts,
+      timeoutSeconds: 60,
+      memory: '256MB',
+    };
+
+    return functions.runWith(opts).https.onRequest(this.exportReportApp());
   }
 
   // TODO uncomment when exposing the scheduler

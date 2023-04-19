@@ -87,9 +87,6 @@ class OAuth {
 }
 
 class API extends OAuth {
-  DUMMY_ACCOUNT_ID = 'DUMMY_ACCOUNT_ID';
-  DUMMY_FUNCTION_NAME = 'connectors-dummy-http';
-
   isAdminUser() {
     try {
       const email: string = Session.getEffectiveUser().getEmail();
@@ -643,15 +640,6 @@ class API extends OAuth {
     );
   }
 
-  getConnectorUrlSuffix(urlType: 'config' | 'schema' | 'report', connectorApiType: string, accountId: string): string {
-    const url =
-      accountId === this.DUMMY_ACCOUNT_ID
-        ? `${this.DUMMY_FUNCTION_NAME}/${urlType}`
-        : `connectors-${connectorApiType.replace('_', '-')}-${urlType}`;
-    // console.log('getConnectorUrl', url);
-    return url;
-  }
-
   getData(
     connector: string,
     connectorApiType: string,
@@ -674,7 +662,7 @@ class API extends OAuth {
     let filtersSimple = this.getFiltersSimplified(filters);
     console.log('Filters simple:', filtersSimple);
 
-    let url = this.getConnectorUrlSuffix('report', connectorApiType, accountId);
+    let url = getConnectorUrlSuffix('report', connectorApiType, accountId);
     url += '?organizationId=' + organizationId;
     url += '&accountId=' + encodeURIComponent(accountId);
     url += '&options=' + encodeURIComponent(JSON.stringify(optionsBasic));
@@ -683,7 +671,7 @@ class API extends OAuth {
     url += '&fields=' + fields.join(',');
     url += '&aggregate';
 
-    if (accountId === this.DUMMY_ACCOUNT_ID) {
+    if (accountId === DUMMY_ACCOUNT_ID) {
       config.connector = connector;
     }
 
@@ -1461,7 +1449,7 @@ function getOrganizations(tokenOverride: string) {
 // Utility function to list all user's organization accounts
 function getOrganizationAccounts(organizationId: string, connector: string, tokenOverride: string) {
   const accounts = api.makeRequest(`http-organizations/${organizationId}/accounts/${connector}`, tokenOverride, 'get');
-  accounts.push({displayName: 'Sample Account', id: api.DUMMY_ACCOUNT_ID});
+  accounts.push({displayName: 'Sample Account', id: DUMMY_ACCOUNT_ID});
   return accounts;
 }
 
@@ -1473,7 +1461,7 @@ function getConfig(
   accountId: string,
   tokenOverride: string
 ) {
-  let url = api.getConnectorUrlSuffix('config', connectorApiType, accountId);
+  let url = getConnectorUrlSuffix('config', connectorApiType, accountId);
   url += '?organizationId=' + organizationId;
   url += '&accountId=' + encodeURIComponent(accountId);
 
@@ -1489,12 +1477,12 @@ function getSchema(
   config: any,
   tokenOverride: string
 ) {
-  let url = api.getConnectorUrlSuffix('schema', connectorApiType, accountId);
+  let url = getConnectorUrlSuffix('schema', connectorApiType, accountId);
   url += '?organizationId=' + organizationId;
   url += '&accountId=' + encodeURIComponent(accountId);
   url += '&lang=' + SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetLocale();
 
-  if (accountId === api.DUMMY_ACCOUNT_ID) {
+  if (accountId === DUMMY_ACCOUNT_ID) {
     config.connector = connector;
   }
 

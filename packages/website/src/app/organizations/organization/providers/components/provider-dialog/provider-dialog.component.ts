@@ -78,6 +78,19 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
     this.providersService.addAccount(this.data.type);
   }
 
+  async sampleData() {
+    this.route.queryParams
+      .pipe(
+        first(),
+        filter(params => params.redirect_uri && params.state && params.scope),
+        switchMap(params => {
+          return this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state));
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
+  }
+
   close() {
     return this.dialogRef.close();
   }

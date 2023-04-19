@@ -1027,6 +1027,7 @@ export const GA4Fields: Dictionary = {
     'visible',
     'week',
     'year',
+    'unifiedPagePathScreen',
   ],
   metrics: [
     'active1DayUsers',
@@ -1096,12 +1097,17 @@ export const GA4CachedFields: Dictionary = {
   },
   events_insights: {
     dimensions: ['date', 'eventName'],
-    metrics: ['conversions', 'eventCount', 'totalRevenue', 'eventCountPerUser'],
+    metrics: ['conversions', 'eventCount', 'totalRevenue', 'eventCountPerUser', 'sessions'],
     datesDimensions: ['date'],
   },
   geo_insights: {
     dimensions: ['date', 'country', 'countryID', 'region'],
     metrics: ['engagedSessions', 'eventCount', 'conversions', 'totalRevenue', 'userEngagementDuration', 'sessions'],
+    datesDimensions: ['date'],
+  },
+  pages_insights: {
+    dimensions: ['date', 'unifiedPagePathScreen', 'unifiedScreenClass', 'unifiedScreenName', 'contentGroup'],
+    metrics: ['screenPageViews', 'eventCount', 'conversions', 'totalRevenue'],
     datesDimensions: ['date'],
   },
 };

@@ -3,8 +3,15 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "deploy": "cp ../../shared/types/filter/filter.ts ./src/Filter.ts && clasp push",
-    "copy:linux": "cp ../../shared/types/filter/filter.ts ./src/Filter.ts",
-    "copy:powershell": "copy ../../shared/types/filter/filter.ts ./src/Filter.ts"
+    "deploy": "node copy-shared.js && clasp push",
+    "copy:linux": "node copy-shared.js",
+    "copy:powershell": "node copy-shared.js"
+  },
+  "devDependencies": {
+    "@types/google-apps-script": "^1.0.59",
+    "@types/google-apps-script-oauth2": "^38.0.0"
+  },
+  "dependencies": {
+    "clasp": "^1.0.0"
   }
 }

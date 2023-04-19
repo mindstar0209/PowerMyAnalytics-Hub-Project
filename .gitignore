@@ -1,6 +1,5 @@
 node_modules
 .idea/
-.vscode/
 *.csv
 .firebase/
 .yarn/cache
@@ -12,4 +11,5 @@ node_modules
 **/*-debug.log
 **/.DS_Store
 **/playground
+/packages/sheets/apps-script/dist/
 **/local scripts

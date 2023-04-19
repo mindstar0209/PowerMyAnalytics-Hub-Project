@@ -18,6 +18,8 @@ class SFTPClient {
     this.client = _client;
   }
 
+  // The current implementation of this method delete and creates the remote directory.
+  // ensure that this behaviour is acceptable for your use case;
   async ensureDir(remoteDir: string) {
     try {
       this.wd = remoteDir;
@@ -27,6 +29,7 @@ class SFTPClient {
       return this.client.mkdir(remoteDir, true);
     } catch (e) {
       console.error(e);
+      throw e;
     }
   }
 
@@ -41,13 +44,14 @@ class SFTPClient {
         const stream = this.client.createWriteStream(`${this.wd}/${dest}`);
         stream.on('close', () => {
           console.log('upload complete');
-          resolve('OK');
+          resolve(true);
         });
         stream.write(data);
         stream.end();
       });
     } catch (e) {
       console.error(e);
+      throw e;
     }
   }
 }
@@ -117,28 +121,31 @@ export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccou
 
   async connect(token: oauth2.Token) {
     if (token.ftpType === 'sftp') {
-      const sftp = await this.connectSftp(token);
-      return new SFTPClient(sftp);
+      return this.connectSftp(token);
     } else {
       return this.connectFtp(token);
     }
   }
+
   async connectSftp(token: oauth2.Token) {
     const client = new Sftp();
     console.log('SFTP connect:', token.host, token.user);
     const [host, port] = token.host.split(':');
+    const password = decrypt(token.password);
     try {
-      const password = decrypt(token.password);
-      return await client.connect({
+      const connection = await client.connect({
         host: host,
         port: port ?? '22',
         username: token.user,
         password,
       });
+      return new SFTPClient(connection);
     } catch (e) {
       console.log('SFTP connect error:', e);
+      throw e;
     }
   }
+
   async connectFtp(token: oauth2.Token) {
     const client = new ftp.Client();
     // client.ftp.verbose = true

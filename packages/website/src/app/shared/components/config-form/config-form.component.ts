@@ -3,7 +3,7 @@ import {ConfigItem} from '@pma/shared/types/connector';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {distinctUntilChanged, filter, tap} from 'rxjs/operators';
 import {ActivatedRoute} from '@angular/router';
-
+import {debounceTime} from 'rxjs/operators';
 @Component({
   selector: 'app-config-form',
   templateUrl: './config-form.component.html',
@@ -15,12 +15,14 @@ export class ConfigFormComponent implements OnInit {
   @Input() integration: string = null;
   @Input() isStyleFill = false;
   @Output() submitForm = new EventEmitter<void>();
-
+  filteredOptions: any[];
   accounts: string[] = []; // Selected accounts
-
+  searchControl = new FormControl();
   constructor(private route: ActivatedRoute) {}
 
   ngOnInit() {
+    this.filteredOptions = this.fields.find(field => field.type === 'SELECT_SINGLE')?.options || [];
+    this.setupSearchFilter();
     // Remove existing form controls
     const controlNames = Object.keys(this.form.controls);
     controlNames.forEach(controlName => this.form.removeControl(controlName));
@@ -50,6 +52,34 @@ export class ConfigFormComponent implements OnInit {
     // Submit form immediately if all fields are auto-populated
     if (allFieldsPopulated) {
       this.submitForm.emit();
+    }
+  }
+
+  setupSearchFilter(): void {
+    this.searchControl.valueChanges.pipe(debounceTime(300), distinctUntilChanged()).subscribe(searchValue => {
+      if (searchValue) {
+        this.filteredOptions = this.filterOptions(searchValue);
+      } else {
+        this.filteredOptions = this.fields.find(field => field.type === 'SELECT_SINGLE')?.options || [];
+      }
+    });
+  }
+
+  private filterOptions(searchValue: any): any[] {
+    const searchLowerCase = searchValue.toLowerCase();
+    const options = this.fields.find(field => field.type === 'SELECT_SINGLE')?.options || [];
+
+    // Filter the options based on the search value
+    const filtered = options.filter(option => option.label.toLowerCase().includes(searchLowerCase));
+    return filtered;
+  }
+
+  onSearch(event: Event): void {
+    const searchValue = (event.target as HTMLInputElement).value;
+    if (searchValue) {
+      this.filteredOptions = this.filterOptions(searchValue);
+    } else {
+      this.filteredOptions = this.fields.find(field => field.type === 'SELECT_SINGLE')?.options || [];
     }
   }
 

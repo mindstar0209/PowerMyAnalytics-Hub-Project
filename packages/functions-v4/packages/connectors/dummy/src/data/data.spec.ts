@@ -68,6 +68,25 @@ describe('Dummy Data', () => {
       const res = data.metric(100, false);
       expect(Number.isInteger(res)).toBeFalsy();
     });
+
+    it('metric should return consistent value according to default magnitude value', () => {
+      const data = new DummyData(1);
+      const mean = 100;
+
+      const value = data.metric(mean);
+      expect(data.metric(mean)).toEqual(value);
+      expect(Math.floor(value / mean)).toEqual(1);
+    });
+
+    it('metric should return consistent value according to the magnitude value', () => {
+      const magnitude = 200;
+      const data = new DummyData(1, magnitude);
+      const mean = 100;
+
+      const value = data.metric(mean);
+      expect(data.metric(mean)).toEqual(value);
+      expect(Math.floor(value / mean)).toEqual(magnitude / 100);
+    });
   });
 
   describe('dimension', () => {

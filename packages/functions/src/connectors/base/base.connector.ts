@@ -1249,7 +1249,7 @@ export abstract class MigratedDataConnector<
   handleRequest(req: express.Request, res: express.Response, type: string) {
     console.warn('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
 
-    const baseUrl = `${functionsURL}connectors-${this.provider.type}-${this.type}-http/`;
+    const baseUrl = `${functionsURL}connectors-${this.type}-http/`;
     const redirectUrl = `${baseUrl}${type}?${new URLSearchParams(req.query as any)}`;
     console.log('redirecting to', redirectUrl);
 

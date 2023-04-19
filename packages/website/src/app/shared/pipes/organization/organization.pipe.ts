@@ -10,7 +10,7 @@ export class OrganizationPipe extends DocumentPipe<OrganizationDocument, Organiz
   transform(doc: WithId<OrganizationDocument>, ...args: any[]): OrganizationModel {
     doc.connections = new Map(Object.entries(doc.connections));
     doc.connections.forEach((connection: any) => {
-      connection.id = connection.ref.id;
+      connection.id = connection.ref?.id;
       delete connection.ref;
     });
 

@@ -623,8 +623,8 @@ export const utmVariableMappingFromInsights = {
 
 // Preserve legacy fields names -> API new names
 export const facebookPagesFieldsLegacyToAPI: Dictionary<string> = {
-  page_impressions_organic: 'page_impressions_organic_v2',
-  page_impressions_organic_unique: 'page_impressions_organic_unique_v2',
+  page_impressions_organic_day: 'page_impressions_organic_v2',
+  page_impressions_organic_unique_day: 'page_impressions_organic_unique_v2',
 };
 
 export const pageMetrics: TypedDictionary<FacebookPagesType, string[]> = {

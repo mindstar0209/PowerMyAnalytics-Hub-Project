@@ -69,7 +69,7 @@ describe('WooCommerceOrdersLineItemsReport', () => {
     expect(ordersData.length).toBeGreaterThan(0);
     expect(ordersData[0].date).toEqual('2022-04-26T20:01:29');
     expect(ordersData[0].order_id).toEqual(3856);
-    expect(ordersData[0].total_refunds).toEqual(0); // TODO: test again
+    expect(ordersData[0].total_refunds).toEqual(0);
 
     if (data[0].line_items.length === 8) {
       expect(ordersData[0].quantity).toEqual(8);

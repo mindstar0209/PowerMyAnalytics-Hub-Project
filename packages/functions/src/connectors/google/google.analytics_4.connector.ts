@@ -12,7 +12,13 @@ import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
 
-export type GA4Type = 'insights' | 'items_insights' | 'events_insights' | 'geo_insights' | 'pages_insights';
+export type GA4Type =
+  | 'insights'
+  | 'items_insights'
+  | 'events_insights'
+  | 'geo_insights'
+  | 'pages_insights'
+  | 'event_by_device_insights';
 
 export interface GA4ReportDataConfig extends ReportDataConfig {
   type: GA4Type;
@@ -38,11 +44,31 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     templateId: 'c178f93b-032f-4905-aad0-14f1f5f71083',
   };
 
-  forcedCache = new Set<GA4Type>(['items_insights', 'events_insights', 'geo_insights', 'pages_insights']);
+  forcedCache = new Set<GA4Type>([
+    'items_insights',
+    'events_insights',
+    'geo_insights',
+    'pages_insights',
+    'event_by_device_insights',
+  ]);
 
-  tablesPriority = ['items_insights', 'events_insights', 'geo_insights', 'pages_insights', 'insights'];
+  tablesPriority = [
+    'items_insights',
+    'events_insights',
+    'geo_insights',
+    'pages_insights',
+    'event_by_device_insights',
+    'insights',
+  ];
 
-  reportTypes: GA4Type[] = ['insights', 'items_insights', 'events_insights', 'geo_insights', 'pages_insights'];
+  reportTypes: GA4Type[] = [
+    'insights',
+    'items_insights',
+    'events_insights',
+    'geo_insights',
+    'pages_insights',
+    'event_by_device_insights',
+  ];
 
   constructor() {
     super('google_analytics4', new GoogleOAuthProvider());
@@ -115,6 +141,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
       case 'events_insights':
       case 'geo_insights':
       case 'pages_insights':
+      case 'event_by_device_insights':
         let requestDimensions: string[] = [];
         let requestMetrics: string[] = [];
         let datesDimensions: string[] = [];

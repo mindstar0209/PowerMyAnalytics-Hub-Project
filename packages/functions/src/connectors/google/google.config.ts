@@ -1110,6 +1110,11 @@ export const GA4CachedFields: Dictionary = {
     metrics: ['screenPageViews', 'eventCount', 'conversions', 'totalRevenue'],
     datesDimensions: ['date'],
   },
+  event_by_device_insights: {
+    dimensions: ['date', 'deviceCategory', 'eventName'],
+    metrics: ['sessions'],
+    datesDimensions: ['date'],
+  },
 };
 
 export const GA4Datetime: Dictionary = {

@@ -28,15 +28,11 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
   ): Promise<DataResponse<{orders: any; orders_dimensions: any; line_items: any}>> {
     const client = WooCommerceAuth.getClient(account);
 
-    const otherParams: any = {
-      per_page: 100,
-      page: config.page || 1,
-    };
-
     const report = await client.ordersAndLineItemsReport({
       after: dateRange.start.toISOString(),
       before: dateRange.end.toISOString(),
-      ...otherParams,
+      per_page: 100,
+      page: config.page || 1,
     });
 
     const orders: any[] = [];
@@ -84,6 +80,7 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
       ]);
       orderDimensionsData.date = datum.date_created;
       orderDimensionsData.order_id = datum.id;
+
       if (datum.billing) {
         orderDimensionsData.billing = {
           first_name: datum.billing.first_name,
@@ -99,9 +96,11 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
           phone: datum.billing.phone,
         };
       }
+
       if (datum.shipping_lines.length) {
         orderDimensionsData.shipping_method = datum.shipping_lines[0].method_title;
       }
+
       if (datum.shipping) {
         orderDimensionsData.shipping = {
           first_name: datum.shipping.first_name,
@@ -115,12 +114,15 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
           country: datum.shipping.country,
         };
       }
+
       const numberOfCoupons = datum.coupon_lines.length;
       if (numberOfCoupons > 0) {
         orderDimensionsData.coupon = datum.coupon_lines.map((coupon: any) => coupon.code).join(', ');
         orderDimensionsData.number_of_coupons = numberOfCoupons;
       }
+
       orderDimensionsData.ordered_by = datum.customer_id ? 'Customer' : 'Guest';
+
       orders_dimensions.push(orderDimensionsData);
 
       const date = datum.date_created;

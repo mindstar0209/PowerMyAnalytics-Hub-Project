@@ -31,7 +31,7 @@ describe('WoocommerceOrdersDimensionsReport', () => {
     expect(queries).toEqual([]);
   });
 
-  it('should get the correct report queries', async () => {
+  it('should get the correct reportQueries', async () => {
     const reportQueries = report.reportQueries(account as any);
 
     expect(reportQueries).toEqual([{siteId: '123456'}]);
@@ -66,7 +66,7 @@ describe('WoocommerceOrdersDimensionsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('shuold get orders dimensions report', async () => {
+  it('should get orders dimensions report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const orders_dimensions = await report.report(account, dateRange, config);

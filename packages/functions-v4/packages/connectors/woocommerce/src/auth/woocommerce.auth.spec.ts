@@ -44,15 +44,15 @@ describe('WooCommerceAuth', () => {
       expect(api).toBeTruthy();
     });
 
-    fit('should get the correct account object', async () => {
-      const account = await auth.account({id: 'realconservera-com'});
+    it('should get the correct account object', async () => {
+      const account = await auth.account({siteAddress: 'realconservera-com'});
 
       expect(getClientSpy).toHaveBeenCalled();
       expect(userSettingsSpy).toHaveBeenCalled();
 
       expect(account).toBeDefined();
-      // expect(account.id).toEqual('realconservera.com');
-      // expect(account.name).toEqual('realconservera.com');
+      expect(account.id).toEqual('realconservera-com');
+      expect(account.name).toEqual('realconservera-com');
     });
   });
 });

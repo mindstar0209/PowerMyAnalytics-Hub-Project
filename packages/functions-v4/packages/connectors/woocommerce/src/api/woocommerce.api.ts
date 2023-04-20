@@ -5,7 +5,6 @@ import * as https from 'https';
 import {WooCommerceAccount} from '../woocommerce.account';
 
 export class WooCommerceAPIClient {
-  // https://woocommerce.github.io/woocommerce-rest-api-docs/#index
   apiUrl = '/wp-json/wc/v3/';
 
   constructor(private account: WooCommerceAccount) {}
@@ -82,6 +81,8 @@ export class WooCommerceAPIClient {
     const json = await res.json();
 
     // pagination
+    // TODO: use offset instead of page?
+    // https://woocommerce.github.io/woocommerce-rest-api-docs/#pagination
     const extras = [];
     const totalPages = Number(res.headers.get('x-wp-totalpages'));
 
@@ -111,9 +112,9 @@ export class WooCommerceAPIClient {
     return new DataResponse(inventory.data, inventory.extras);
   }
 
-  async ordersAndLineItemsReport(otherParams: any) {
+  async ordersAndLineItemsReport(params: any) {
     // https://woocommerce.github.io/woocommerce-rest-api-docs/#orders
-    const orders = await this.request('orders', otherParams);
+    const orders = await this.request('orders', params);
 
     return new DataResponse(orders.data, orders.extras);
   }

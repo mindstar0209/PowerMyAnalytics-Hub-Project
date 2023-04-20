@@ -31,6 +31,12 @@ describe('WooCommerceInventoryReport', () => {
     expect(queries).toEqual([{siteId: '123456'}]);
   });
 
+  it('should get the correct reportQueries', async () => {
+    const reportQueries = report.reportQueries(account as any);
+
+    expect(reportQueries).toEqual([]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockWooCommerceAPI {
       async inventoryReport(...args: any[]) {
@@ -49,7 +55,7 @@ describe('WooCommerceInventoryReport', () => {
     new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new WooCommerceInventoryReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'timezone'
+    'date_created'
   );
 
   it('should get an empty report', async () => {
@@ -65,10 +71,11 @@ describe('WooCommerceInventoryReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data.length).toBeGreaterThan(0);
+    expect(res.data[0].type).toEqual('simple');
+
     expect(res.data[0].product_id).toEqual(4896);
-    expect(res.data[0].product_name).toEqual('Agujas en Aceite de Oliva');
-    expect(res.data[0].product_status).toEqual('publish');
+    expect(res.data[0].product_name).toEqual(data[0].name);
+    expect(res.data[0].product_status).toEqual(data[0].status);
     expect(res.data[0].image).toBe('https://realconservera.com/wp-content/uploads/2022/05/3394.png');
     expect(res.data[0].categories).toBe('Agujas, Novedades, Real Conservera');
     expect(res.data[0].categoriesIds).toBe('245, 255, 15');

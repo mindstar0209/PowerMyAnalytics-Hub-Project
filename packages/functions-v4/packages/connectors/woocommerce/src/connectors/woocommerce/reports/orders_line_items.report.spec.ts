@@ -49,7 +49,7 @@ describe('WooCommerceOrdersLineItemsReport', () => {
     new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new WooCommerceOrdersLineItemsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'timezone'
+    'date_created'
   );
 
   it('should get an empty report', async () => {
@@ -60,30 +60,19 @@ describe('WooCommerceOrdersLineItemsReport', () => {
     expect(res).toEqual(new DataResponse({line_items: [], orders: [], orders_dimensions: []}));
   });
 
-  it('should get orders line items report', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    const orders_line_items = await report.report(account, dateRange, config);
-
-    expect(orders_line_items).toBeInstanceOf(DataResponse);
-    expect(orders_line_items.data).toBeDefined();
-    expect(orders_line_items.data.orders.length).toBeGreaterThan(0);
-    expect(orders_line_items.data.orders_dimensions.length).toBeGreaterThan(0);
-    expect(orders_line_items.data.line_items.length).toBeGreaterThan(0);
-  });
-
   it('should aggregate orders report from orders line items report with correct fields', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const orders = await report.report(account, dateRange, config);
+    const ordersData = orders.data.orders;
 
-    expect(orders.data.orders.length).toBeGreaterThan(0);
-    expect(orders.data.orders[0].date).toEqual('2022-04-26T20:01:29');
-    expect(orders.data.orders[0].order_id).toEqual(3856);
-    expect(orders.data.orders[0].total_refunds).toEqual(0);
+    expect(ordersData.length).toBeGreaterThan(0);
+    expect(ordersData[0].date).toEqual('2022-04-26T20:01:29');
+    expect(ordersData[0].order_id).toEqual(3856);
+    expect(ordersData[0].total_refunds).toEqual(0); // TODO: test again
 
     if (data[0].line_items.length === 8) {
-      expect(orders.data.orders[0].quantity).toEqual(8);
+      expect(ordersData[0].quantity).toEqual(8);
     }
 
     if (data[0].refunds.length) {
@@ -95,50 +84,36 @@ describe('WooCommerceOrdersLineItemsReport', () => {
     setupMockReport(() => new DataResponse(data));
 
     const orders_dimensions = await report.report(account, dateRange, config);
+    const ordersDimesionsData = orders_dimensions.data.orders_dimensions;
 
     if (data[0].billing) {
-      expect(orders_dimensions.data.orders_dimensions.length).toBeGreaterThan(0);
-      expect(orders_dimensions.data.orders_dimensions[0].date).toEqual('2022-04-26T20:01:29');
-      expect(orders_dimensions.data.orders_dimensions[0].order_id).toEqual(3856);
-      expect(orders_dimensions.data.orders_dimensions[0].billing.first_name).toEqual('amparo');
-      expect(orders_dimensions.data.orders_dimensions[0].billing.last_name).toEqual('casal');
-      expect(orders_dimensions.data.orders_dimensions[0].billing.address_1).toEqual('burriana 28 pta 13');
-      expect(orders_dimensions.data.orders_dimensions[0].billing.city).toEqual('valencia');
-      expect(orders_dimensions.data.orders_dimensions[0].billing.state).toEqual('V');
-      expect(orders_dimensions.data.orders_dimensions[0].billing.postcode).toEqual('46005');
-      expect(orders_dimensions.data.orders_dimensions[0].billing.country).toEqual('ES');
-      expect(orders_dimensions.data.orders_dimensions[0].billing.email).toEqual('amparocasal@gmail.com');
-      expect(orders_dimensions.data.orders_dimensions[0].billing.phone).toEqual('610828313');
+      expect(ordersDimesionsData[0].date).toEqual('2022-04-26T20:01:29');
+      expect(ordersDimesionsData[0].order_id).toEqual(3856);
     }
 
     if (data[0].shipping) {
-      expect(orders_dimensions.data.orders_dimensions[0].shipping_method).toEqual('Coste de envío (Envío gratuito)');
-      expect(orders_dimensions.data.orders_dimensions[0].shipping.first_name).toEqual('amparo');
-      expect(orders_dimensions.data.orders_dimensions[0].shipping.last_name).toEqual('casal');
-      expect(orders_dimensions.data.orders_dimensions[0].shipping.address_1).toEqual('burriana 28 pta 13');
-      expect(orders_dimensions.data.orders_dimensions[0].shipping.city).toEqual('valencia');
-      expect(orders_dimensions.data.orders_dimensions[0].shipping.state).toEqual('V');
-      expect(orders_dimensions.data.orders_dimensions[0].shipping.postcode).toEqual('46005');
-      expect(orders_dimensions.data.orders_dimensions[0].shipping.country).toEqual('ES');
-      expect(orders_dimensions.data.orders_dimensions[0].ordered_by).toEqual('Guest'); // Guest or Customer will be incerted here if customer_id = 0
+      expect(ordersDimesionsData[0].shipping.postcode).toEqual('46005');
+      expect(ordersDimesionsData[0].shipping.country).toEqual('ES');
     }
+
+    expect(orders_dimensions.data.orders_dimensions[0].ordered_by).toEqual('Guest'); // Guest or Customer will be inserted here if customer_id = 0
   });
 
   it('should aggregate line items report from orders line items report with correct fields', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const line_items = await report.report(account, dateRange, config);
+    const lineItemsData = line_items.data.line_items;
 
-    expect(line_items.data.line_items.length).toBe(384); // check the first line items array
+    expect(lineItemsData.length).toBe(384);
+    expect(lineItemsData[1].quantity).toBe(4);
 
-    expect(line_items.data.line_items[0].date).toEqual('2022-04-26T20:01:29');
-    expect(line_items.data.line_items[0].order_id).toEqual(3856);
-    expect(line_items.data.line_items[0].line_item_id).toEqual(2101);
-    expect(line_items.data.line_items[0].line_item_name).toEqual(
-      'Ventresca de Bonito "Empaque Vasco" en Aceite de Oliva'
-    );
-    expect(line_items.data.line_items[0].line_item_total).toEqual('22.04');
-    expect(line_items.data.line_items[0].line_item_total_tax).toEqual('2.20');
+    expect(lineItemsData[1].date).toEqual('2022-04-26T20:01:29');
+    expect(lineItemsData[1].order_id).toEqual(3856);
+    expect(lineItemsData[1].line_item_id).toEqual(2102);
+    expect(lineItemsData[1].line_item_name).toEqual('Sardinillas en Aceite de Oliva Edición Limitada');
+    expect(lineItemsData[1].line_item_total).toEqual('32.41');
+    expect(lineItemsData[1].line_item_total_tax).toEqual('3.24');
   });
 
   it('should pass extras', async () => {

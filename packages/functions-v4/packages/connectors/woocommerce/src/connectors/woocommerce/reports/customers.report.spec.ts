@@ -31,10 +31,15 @@ describe('WooCommerceCustomersReport', () => {
     expect(queries).toEqual([{siteId: '123456'}]);
   });
 
+  it('should get the correct reportQueries', async () => {
+    const reportQueries = report.reportQueries(account as any);
+
+    expect(reportQueries).toEqual([]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockWooCommerceAPI {
       async customersReport(...args: any[]) {
-        // TODO: test with request method to truly test pagination in action
         return func(...args);
       }
     }
@@ -50,7 +55,7 @@ describe('WooCommerceCustomersReport', () => {
     new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new WooCommerceCustomersReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'timezone'
+    'date_created'
   );
 
   it('should get an empty report', async () => {
@@ -61,14 +66,15 @@ describe('WooCommerceCustomersReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('shuold get customers report', async () => {
+  it('should get customers report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const customers = await report.report(account, dateRange, config);
 
-    expect(customers.length).toBeGreaterThan(0);
-    expect(customers.data[3].date).toEqual('2022-10-03T20:44:47');
-    expect(customers.data[3].customer_id).toEqual(231);
+    expect(customers.data[3].username).toEqual('abraham.sarrion martinez');
+
+    expect(customers.data[3].date).toEqual(data[3].date_created);
+    expect(customers.data[3].customer_id).toEqual(data[3].id);
     expect(customers.data[3].customer_full_name).toEqual('ABRAHAM SARRION MARTÍNEZ');
   });
 

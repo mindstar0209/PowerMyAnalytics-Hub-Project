@@ -55,7 +55,7 @@ export class WooCommerceCustomersReport extends LifetimeConnectorReport<
     return [{siteId: account.id}];
   }
   // TODO: ASK Amichay if it needed
-  // reportQueries(account: WooCommerceAccount): Dictionary[] {
-  //   return [];
-  // }
+  reportQueries(account: WooCommerceAccount): Dictionary[] {
+    return [];
+  }
 }

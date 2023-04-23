@@ -36,6 +36,34 @@ describe('ConnectorScheduler', () => {
     expect(lock.count).toEqual(0);
   });
 
+  it('should update accountParallelCounter lock using firebase transaction', async () => {
+    const refId = 'mailchimp-33369841';
+
+    let snapshot, lock;
+
+    // load the lock
+    const canRunPromises = [];
+    for (let i = 0; i < scheduler.accountParallelCounter!; i++) {
+      canRunPromises.push(scheduler.canRun({refId} as ConnectorReportTask, scheduler.manageRef));
+    }
+    await Promise.all(canRunPromises);
+
+    snapshot = await scheduler.manageRef.child(refId).once('value');
+    lock = snapshot.val();
+    expect(lock.count).toEqual(scheduler.accountParallelCounter);
+
+    // empty the lock
+    const postRunPromises = [];
+    for (let i = 0; i < scheduler.accountParallelCounter!; i++) {
+      postRunPromises.push(scheduler.postRun({refId} as ConnectorReportTask, null, scheduler.manageRef));
+    }
+    await Promise.all(postRunPromises);
+
+    snapshot = await scheduler.manageRef.child(refId).once('value');
+    lock = snapshot.val();
+    expect(lock.count).toEqual(0);
+  });
+
   it('should not run base on accountParallelCounter lock', async () => {
     const refId = 'mailchimp-33369841';
 

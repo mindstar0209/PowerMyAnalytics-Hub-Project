@@ -11,8 +11,6 @@ const shopifyConnectorScheduler = new ConnectorScheduler(shopifyConnector, datab
 export const shopify = {
   auth: providerAuth.exports(),
 
-  shopify: {
-    http: shopifyConnector.exports(),
-    scheduler: shopifyConnectorScheduler.exports(),
-  },
+  http: shopifyConnector.exports(),
+  scheduler: shopifyConnectorScheduler.exports(),
 };

@@ -574,6 +574,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
 
         report = this.buildData(res.campaignResults, config.type, start);
         return new DataResponse(report, req.extras);
+      // https://amplifyv01.docs.apiary.io/#reference/performance-reporting/promoted-content/retrieve-promoted-content-links-performance-statistics-for-a-marketer
       case 'performance_content':
         req = await this.provider.request(
           `reports/marketers/${config.marketer_id}/promotedContent`,

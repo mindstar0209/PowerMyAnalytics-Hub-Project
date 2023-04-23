@@ -16,9 +16,9 @@ export class WooCommerceOrdersDimensionsReport extends WooCommerceOrdersLineItem
   joins = {customers: {isUnique: true, keys: ['customer_id', 'siteId']}};
 
   async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceOrdersDimensionsReportConfig) {
-    const orders_dimensions = await super.report(account, dateRange, config);
+    const report = await super.report(account, dateRange, config);
 
-    return new DataResponse(orders_dimensions.data.orders_dimensions, orders_dimensions.extras);
+    return new DataResponse(report.data.orders_dimensions, report.extras);
   }
 
   queries(account: WooCommerceAccount): Dictionary[] {

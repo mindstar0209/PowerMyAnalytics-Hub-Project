@@ -75,7 +75,7 @@ describe('WooCommerceCustomersReport', () => {
 
     expect(customers.data[3].date).toEqual(data[3].date_created);
     expect(customers.data[3].customer_id).toEqual(data[3].id);
-    expect(customers.data[3].customer_full_name).toEqual('ABRAHAM SARRION MARTÍNEZ');
+    expect(customers.data[3].customer_full_name).toEqual(`${data[3].first_name} ${data[3].last_name}`);
   });
 
   it('should pass extras', async () => {

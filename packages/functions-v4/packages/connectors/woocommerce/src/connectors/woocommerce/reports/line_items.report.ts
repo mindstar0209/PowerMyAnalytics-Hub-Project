@@ -3,7 +3,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {WooCommerceAccount} from '../../../woocommerce.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {WooCommerceOrdersLineItemsReport, WooCommerceOrdersLineItemsReportConfig} from './orders_line_items.report';
-import {statusReportFilter} from '../config/woocommerce.config';
+import {orderStatusReportFilter} from '../config/woocommerce.config';
 
 export interface WooCommerceLineItemsReportConfig extends WooCommerceOrdersLineItemsReportConfig {
   status?: string | string[];
@@ -35,9 +35,9 @@ export class WooCommerceLineItemsReport extends WooCommerceOrdersLineItemsReport
   };
 
   async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceLineItemsReportConfig) {
-    const line_items = await super.report(account, dateRange, config);
+    const report = await super.report(account, dateRange, config);
 
-    return new DataResponse(line_items.data.line_items, line_items.extras);
+    return new DataResponse(report.data.line_items, report.extras);
   }
 
   queries(account: WooCommerceAccount): Dictionary[] {
@@ -49,6 +49,6 @@ export class WooCommerceLineItemsReport extends WooCommerceOrdersLineItemsReport
   }
 
   filters(config: WooCommerceLineItemsReportConfig) {
-    return statusReportFilter(config.status!);
+    return orderStatusReportFilter(config.status!);
   }
 }

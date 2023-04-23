@@ -42,7 +42,7 @@ export class WooCommerceConnectorConfig extends ConnectorConfig {
   }
 }
 
-export function statusReportFilter(orderStatus: string | string[]): ReportFilters | undefined {
+export function orderStatusReportFilter(orderStatus: string | string[]): ReportFilters | undefined {
   // config could be an array (Sheets) or a string (DS)
   const status = Array.isArray(orderStatus) ? orderStatus.join(',') : orderStatus;
   if (!status) {

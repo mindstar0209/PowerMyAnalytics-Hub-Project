@@ -72,8 +72,4 @@ export class WooCommerceInventoryReport extends DateInvariantConnectorReport<
   queries(account: WooCommerceAccount): Dictionary[] {
     return [{siteId: account.id}];
   }
-
-  reportQueries(account: WooCommerceAccount): Dictionary[] {
-    return [];
-  }
 }

@@ -81,7 +81,6 @@ export class WooCommerceAPIClient {
     const json = await res.json();
 
     // pagination
-    // TODO: use offset instead of page?
     // https://woocommerce.github.io/woocommerce-rest-api-docs/#pagination
     const extras = [];
     const totalPages = Number(res.headers.get('x-wp-totalpages'));

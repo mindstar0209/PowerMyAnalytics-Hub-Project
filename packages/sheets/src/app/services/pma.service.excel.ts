@@ -5,6 +5,7 @@ import {DateRange, ReportOptions} from '../types/report.types';
 import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {Authenticator} from '@microsoft/office-js-helpers';
 import {MatSnackBarVerticalPosition} from '@angular/material/snack-bar';
+import {DUMMY_ACCOUNT_ID, getConnectorUrlSuffix} from '@pma/shared/utils/url/url';
 
 interface StringHash {
   [key: string]: any;
@@ -280,17 +281,17 @@ export class PMAServiceMicrsoftExcel extends PMAService {
   }
 
   async getOrganizationAccounts(organizationId: string, connector: string) {
-    return this.makeRequest(`http-organizations/${organizationId}/accounts/${connector}`, 'get');
+    const accounts = await this.makeRequest(`http-organizations/${organizationId}/accounts/${connector}`, 'get');
+    accounts.push({displayName: 'Sample Account', id: DUMMY_ACCOUNT_ID});
+    return accounts;
   }
 
   async getConfig(connector: string, connectorApiType: string, organizationId: string, accountId: string) {
     // Get connector config for the given connector-type, organization and provider account
 
     const url =
-      'connectors-' +
-      connectorApiType.replace('_', '-') +
-      '-config?' +
-      'organizationId=' +
+      getConnectorUrlSuffix('config', connectorApiType, accountId) +
+      '?organizationId=' +
       organizationId +
       '&accountId=' +
       encodeURIComponent(accountId);
@@ -302,13 +303,15 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Get connector schema
 
     const url =
-      'connectors-' +
-      connectorApiType.replace('_', '-') +
-      '-schema?' +
-      'organizationId=' +
+      getConnectorUrlSuffix('schema', connectorApiType, accountId) +
+      '?organizationId=' +
       organizationId +
       '&accountId=' +
       encodeURIComponent(accountId);
+
+    if (accountId === DUMMY_ACCOUNT_ID) {
+      config.connector = connector;
+    }
 
     const configPost = {config};
     return this.makeRequest(url, 'post', configPost);
@@ -338,10 +341,8 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     // Use POST request (with config and filters in request body)
     const url =
-      'connectors-' +
-      connectorApiType.replace('_', '-') +
-      '-report?' +
-      'organizationId=' +
+      getConnectorUrlSuffix('report', connectorApiType, accountId) +
+      '?organizationId=' +
       organizationId +
       '&accountId=' +
       encodeURIComponent(accountId) +
@@ -354,6 +355,10 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       '&fields=' +
       fields.join(',') +
       '&aggregate=1';
+
+    if (accountId === DUMMY_ACCOUNT_ID) {
+      config.connector = connector;
+    }
 
     const body = {config, filters: filtersSimple};
     return this.makeRequest(url, 'post', body);

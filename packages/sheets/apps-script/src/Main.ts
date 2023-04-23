@@ -22,7 +22,7 @@ function showSidebar() {
   // Show a 300px sidebar
 
   const html = HtmlService.createTemplateFromFile('index_authorized'); // PRODUCTION: Uncomment this
-  //const html = HtmlService.createTemplateFromFile('index_authorized_dev'); // TEST
+  // const html = HtmlService.createTemplateFromFile('index_authorized_dev'); // TEST
   SpreadsheetApp.getUi().showSidebar(html.evaluate().setTitle('Sheets Data Connector'));
 
   // Create installable triggers, using elevated permissions that are not available in onOpen()

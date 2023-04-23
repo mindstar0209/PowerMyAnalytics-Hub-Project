@@ -484,7 +484,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
               .reduce((a, b) => a + b, 0);
           }
 
-          dates[date][(this.fieldsMapper.reverseDictionary[metric.name] || metric.name) + '_' + period] =
+          dates[date][this.fieldsMapper.reverseDictionary[metric.name] || metric.name + '_' + period] =
             typeof value === 'object' ? JSON.stringify(value) : value;
         });
     });

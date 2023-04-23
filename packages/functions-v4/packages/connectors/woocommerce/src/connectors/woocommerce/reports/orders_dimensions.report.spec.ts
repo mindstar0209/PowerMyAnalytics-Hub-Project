@@ -55,7 +55,7 @@ describe('WoocommerceOrdersDimensionsReport', () => {
     new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new WooCommerceOrdersDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'timezone'
+    'date_created'
   );
 
   it('should get an empty report', async () => {

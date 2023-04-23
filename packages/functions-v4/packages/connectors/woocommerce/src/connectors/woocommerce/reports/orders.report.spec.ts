@@ -61,7 +61,7 @@ describe('WoocommerceOrdersReport', () => {
     new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new WooCommerceOrdersReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'timezone'
+    'date_created'
   );
 
   it('should get an empty report', async () => {

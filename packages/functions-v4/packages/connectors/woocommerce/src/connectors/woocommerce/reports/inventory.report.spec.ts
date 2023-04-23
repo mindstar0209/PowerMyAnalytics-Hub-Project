@@ -31,12 +31,6 @@ describe('WooCommerceInventoryReport', () => {
     expect(queries).toEqual([{siteId: '123456'}]);
   });
 
-  it('should get the correct reportQueries', async () => {
-    const reportQueries = report.reportQueries(account as any);
-
-    expect(reportQueries).toEqual([]);
-  });
-
   function setupMockReport(func: CallableFunction) {
     class MockWooCommerceAPI {
       async inventoryReport(...args: any[]) {

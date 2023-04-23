@@ -13,11 +13,6 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 
 export interface DbTaskParams {
   table: string;
-  /*
-  none: report.isOverrideDb = false
-  all: report instanceof DateInvariantConnectorReport
-  dates: otherwise
-   */
   override: 'all' | 'dates' | 'none';
   dateColumn: string;
 }

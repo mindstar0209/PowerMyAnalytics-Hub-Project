@@ -257,6 +257,7 @@ export class ConnectorScheduler extends Scheduler {
       return flatArrayList(
         dbs.map(db =>
           children.map(c => {
+            // create db task for the child table using the relevant tracker
             const fakeTask = {...task, type: c.type, tracker: `${task.tracker}/${c.type}`};
             return dbTask(fakeTask, db);
           })
@@ -306,6 +307,7 @@ export class ConnectorScheduler extends Scheduler {
     }));
   }
 
+  // Helper function for creating tasks using playground
   async addAccountReportJobs(
     account: ProviderAccountDocument,
     report: ConnectorReport,

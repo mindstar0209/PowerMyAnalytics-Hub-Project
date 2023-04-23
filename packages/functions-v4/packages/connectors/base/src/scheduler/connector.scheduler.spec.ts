@@ -39,10 +39,14 @@ describe('ConnectorScheduler', () => {
   it('should not run base on accountParallelCounter lock', async () => {
     const refId = 'mailchimp-33369841';
 
+    const promises = [];
+
     // load the lock
     for (let i = 0; i < scheduler.accountParallelCounter!; i++) {
-      await scheduler.canRun({refId} as ConnectorReportTask, scheduler.manageRef);
+      promises.push(scheduler.canRun({refId} as ConnectorReportTask, scheduler.manageRef));
     }
+
+    await Promise.all(promises);
 
     const canRun = await scheduler.canRun({refId} as ConnectorReportTask, scheduler.manageRef);
     expect(canRun).toBeFalsy();

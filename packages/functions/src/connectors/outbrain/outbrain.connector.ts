@@ -447,6 +447,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
               date: startDate,
               promoted_link: datum.metadata,
               campaign_id: datum.metadata.campaignId,
+              text: datum.metadata.title,
               ...datum.metrics,
             };
           })
@@ -575,7 +576,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         return new DataResponse(report, req.extras);
       case 'performance_content':
         req = await this.provider.request(
-          `reports/marketers/${config.marketer_id}/content`,
+          `reports/marketers/${config.marketer_id}/promotedContent`,
           account.token,
           'report_content',
           otherParams

@@ -447,7 +447,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
               date: startDate,
               promoted_link: datum.metadata,
               campaign_id: datum.metadata.campaignId,
-              text: datum.metadata.title,
+              promoted_link_text: datum.metadata.title,
               ...datum.metrics,
             };
           })

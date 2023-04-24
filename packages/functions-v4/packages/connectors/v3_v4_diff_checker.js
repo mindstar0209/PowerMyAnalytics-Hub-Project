@@ -1,5 +1,6 @@
 const fetch = require('node-fetch');
 const _ = require('lodash');
+const diff = require('deep-object-diff').diff;
 
 const connectorType = 'bigcommerce';
 const connectorEndpoint = 'report';
@@ -39,32 +40,16 @@ Promise.all([
         const response1Schema = jsonResponses[0].schema;
         const response2Schema = jsonResponses[1].schema;
 
-        const dataDifferences = _.reduce(response1Data, (result, value, key) => {
-            if (!_.isEqual(value, response2Data[key])) {
-                result[key] = {
-                    responseUrlV3: value,
-                    responseUrlV4: response2Data[key]
-                };
-            }
-            return result;
-        }, {});
-        if (!_.isEmpty(dataDifferences)) {
+        const dataDifferences = diff(response1Data, response2Data);
+        if (dataDifferences) {
             console.log('Data fields do not match.');
             console.log(dataDifferences);
         } else {
             console.log('Data fields match!');
         }
 
-        const schemaDifferences = _.reduce(response1Schema, (result, value, key) => {
-            if (!_.isEqual(value, response2Schema[key])) {
-                result[key] = {
-                    responseUrlV3: value,
-                    responseUrlV4: response2Schema[key]
-                };
-            }
-            return result;
-        }, {});
-        if (!_.isEmpty(schemaDifferences)) {
+        const schemaDifferences = diff(response1Schema, response2Schema);
+        if (schemaDifferences) {
             console.log('Schema fields do not match.');
             console.log(schemaDifferences);
         } else {

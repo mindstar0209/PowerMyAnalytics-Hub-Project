@@ -16,13 +16,12 @@ describe('WooCommerceCustomersReport', () => {
   let report: WooCommerceCustomersReport;
   let dateRange: DateRange;
   let config: WooCommerceCustomersReportConfig;
-  let data: any[];
+  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'customers.json'))));
 
   beforeEach(() => {
     report = new WooCommerceCustomersReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'customers'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'customers.json'))));
   });
 
   it('should get the correct queries', async () => {
@@ -63,13 +62,13 @@ describe('WooCommerceCustomersReport', () => {
   it('should get customers report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const customers = await report.report(account, dateRange, config);
+    const customersData = (await report.report(account, dateRange, config)).data;
 
-    expect(customers.data[3].username).toEqual('abraham.sarrion martinez');
+    expect(customersData[3].username).toEqual('abraham.sarrion martinez');
 
-    expect(customers.data[3].date).toEqual(data[3].date_created);
-    expect(customers.data[3].customer_id).toEqual(data[3].id);
-    expect(customers.data[3].customer_full_name).toEqual(`${data[3].first_name} ${data[3].last_name}`);
+    expect(customersData[3].date).toEqual(data[3].date_created);
+    expect(customersData[3].customer_id).toEqual(data[3].id);
+    expect(customersData[3].customer_full_name).toEqual(`${data[3].first_name} ${data[3].last_name}`);
   });
 
   it('should pass extras', async () => {

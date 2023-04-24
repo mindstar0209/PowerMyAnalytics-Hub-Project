@@ -6,15 +6,13 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {orderStatusReportFilter} from '../config/woocommerce.config';
 
 export interface WooCommerceOrdersReportConfig extends WooCommerceOrdersLineItemsReportConfig {
-  status?: string | string[];
+  orderStatus?: string | string[];
 }
 
 export class WooCommerceOrdersReport extends WooCommerceOrdersLineItemsReport {
   type = 'orders';
 
   isCache = true;
-
-  isDateRangeExclusive = true;
 
   joins = {
     orders_dimensions: {
@@ -45,6 +43,6 @@ export class WooCommerceOrdersReport extends WooCommerceOrdersLineItemsReport {
   }
 
   filters(config: WooCommerceOrdersReportConfig) {
-    return orderStatusReportFilter(config.status!);
+    return orderStatusReportFilter(config.orderStatus!);
   }
 }

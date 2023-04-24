@@ -36,10 +36,6 @@ export class WooCommerceConnectorConfig extends ConnectorConfig {
       } as ConfigItem,
     ];
   }
-
-  getName(account: WooCommerceAccount, config: any) {
-    return account.token.name;
-  }
 }
 
 export function orderStatusReportFilter(orderStatus: string | string[]): ReportFilters | undefined {

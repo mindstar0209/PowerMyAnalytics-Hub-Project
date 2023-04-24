@@ -139,8 +139,10 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
         ]);
         itemData.date = date;
         itemData.order_id = order_id;
+
         itemData.line_item_id = line_item.id;
         itemData.line_item_name = line_item.name;
+
         itemData.line_item_total = line_item.total;
         itemData.line_item_total_tax = line_item.total_tax;
 
@@ -154,7 +156,8 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
         orders_dimensions,
         line_items,
       },
-      report.extras
+      report.extras,
+      account.timezone
     );
   }
 

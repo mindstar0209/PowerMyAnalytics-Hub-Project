@@ -86,6 +86,7 @@ export function testConnectorOnline(
           body.config[item.name] = item.options![0].value;
         }
       }
+      console.log('Requesting report', {params, body});
 
       const response = await request('report', 'POST', params, body);
       const report = await response.json();

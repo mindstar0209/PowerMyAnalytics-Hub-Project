@@ -5,9 +5,9 @@ import * as https from 'https';
 import {WooCommerceAccount} from '../woocommerce.account';
 
 export class WooCommerceAPIClient {
-  apiUrl = '/wp-json/wc/v3/';
-
   constructor(private account: WooCommerceAccount) {}
+
+  apiUrl = '/wp-json/wc/v3/';
 
   private async handleRequestError(res: Response) {
     let text = await res.text();
@@ -53,6 +53,7 @@ export class WooCommerceAPIClient {
           'Insufficient permissions for the user. Please try to recreate the API keys for user with Shop Manager role'
         );
       }
+
       console.error(json);
       throw new Error(message);
     }
@@ -81,10 +82,8 @@ export class WooCommerceAPIClient {
     const json = await res.json();
 
     // pagination
-    // https://woocommerce.github.io/woocommerce-rest-api-docs/#pagination
     const extras = [];
     const totalPages = Number(res.headers.get('x-wp-totalpages'));
-
     if (otherParams.page < totalPages) {
       extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }

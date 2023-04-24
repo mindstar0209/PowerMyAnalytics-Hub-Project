@@ -6,15 +6,13 @@ import {WooCommerceOrdersLineItemsReport, WooCommerceOrdersLineItemsReportConfig
 import {orderStatusReportFilter} from '../config/woocommerce.config';
 
 export interface WooCommerceLineItemsReportConfig extends WooCommerceOrdersLineItemsReportConfig {
-  status?: string | string[];
+  orderStatus?: string | string[];
 }
 
 export class WooCommerceLineItemsReport extends WooCommerceOrdersLineItemsReport {
-  isCache = true;
-
   type = 'line_items';
 
-  isDateRangeExclusive = true;
+  isCache = true;
 
   joins = {
     orders_dimensions: {
@@ -49,6 +47,6 @@ export class WooCommerceLineItemsReport extends WooCommerceOrdersLineItemsReport
   }
 
   filters(config: WooCommerceLineItemsReportConfig) {
-    return orderStatusReportFilter(config.status!);
+    return orderStatusReportFilter(config.orderStatus!);
   }
 }

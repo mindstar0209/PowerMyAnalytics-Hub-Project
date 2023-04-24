@@ -11,8 +11,6 @@ export class WooCommerceOrdersDimensionsReport extends WooCommerceOrdersLineItem
 
   isCache = true;
 
-  isDateRangeExclusive = true;
-
   joins = {customers: {isUnique: true, keys: ['customer_id', 'siteId']}};
 
   async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceOrdersDimensionsReportConfig) {

@@ -16,19 +16,22 @@ describe('WooCommerceOrdersLineItemsReport', () => {
   let report: WooCommerceOrdersLineItemsReport;
   let dateRange: DateRange;
   let config: WooCommerceOrdersLineItemsReportConfig;
-  let data: any[];
+  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders_line_items.json'))));
 
   beforeEach(() => {
     report = new WooCommerceOrdersLineItemsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'orders_line_items'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders_line_items.json'))));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([{siteId: '123456'}]);
+  });
+
+  it('should get empty report queries', async () => {
+    expect(report.reportQueries(account as any)).toEqual([]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -60,60 +63,65 @@ describe('WooCommerceOrdersLineItemsReport', () => {
     expect(res).toEqual(new DataResponse({line_items: [], orders: [], orders_dimensions: []}));
   });
 
-  it('should aggregate orders report from orders line items report with correct fields', async () => {
+  it('should get all orders and line items reports data', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const orders = await report.report(account, dateRange, config);
-    const ordersData = orders.data.orders;
+    const reports = (await report.report(account, dateRange, config)).data;
 
-    expect(ordersData.length).toBeGreaterThan(0);
-    expect(ordersData[0].date).toEqual('2022-04-26T20:01:29');
-    expect(ordersData[0].order_id).toEqual(3856);
-    expect(ordersData[0].total_refunds).toEqual(0);
-
-    if (data[0].line_items.length === 8) {
-      expect(ordersData[0].quantity).toEqual(8);
-    }
-
-    if (data[0].refunds.length) {
-      expect(orders.data.orders[0].total_refunds).toBeGreaterThan(0);
-    }
+    expect(reports.orders).toBeDefined();
+    expect(reports.orders_dimensions).toBeDefined();
+    expect(reports.line_items).toBeDefined();
   });
 
-  it('should aggregate orders dimensions report from orders line items report with correct fields', async () => {
+  it('should aggregate the orders report with correct fields', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const orders_dimensions = await report.report(account, dateRange, config);
-    const ordersDimesionsData = orders_dimensions.data.orders_dimensions;
+    const ordersData = (await report.report(account, dateRange, config)).data.orders;
+
+    expect(ordersData[0].date).toEqual(data[0].date_created);
+    expect(ordersData[0].order_id).toEqual(data[0].id);
+
+    expect(ordersData[0].total_refunds).toEqual(0);
+    expect(ordersData[0].quantity).toEqual(8);
+  });
+
+  it('should aggregate the orders dimensions report with correct fields', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const ordersDimensionsData = (await report.report(account, dateRange, config)).data.orders_dimensions;
+
+    expect(ordersDimensionsData[0].date).toEqual(data[0].date_created);
+    expect(ordersDimensionsData[0].order_id).toEqual(data[0].id);
 
     if (data[0].billing) {
-      expect(ordersDimesionsData[0].date).toEqual('2022-04-26T20:01:29');
-      expect(ordersDimesionsData[0].order_id).toEqual(3856);
+      expect(ordersDimensionsData[0].billing.last_name).toEqual(data[0].billing.last_name);
+      expect(ordersDimensionsData[0].billing.postcode).toEqual(data[0].billing.postcode);
     }
 
     if (data[0].shipping) {
-      expect(ordersDimesionsData[0].shipping.postcode).toEqual('46005');
-      expect(ordersDimesionsData[0].shipping.country).toEqual('ES');
+      expect(ordersDimensionsData[0].shipping.first_name).toEqual(data[0].shipping.first_name);
+      expect(ordersDimensionsData[0].shipping.city).toEqual(data[0].shipping.city);
     }
 
-    expect(orders_dimensions.data.orders_dimensions[0].ordered_by).toEqual('Guest'); // Guest or Customer will be inserted here if customer_id = 0
+    expect(ordersDimensionsData[0].ordered_by).toEqual('Guest'); // Guest or Customer will be inserted here if customer_id = 0
   });
 
-  it('should aggregate line items report from orders line items report with correct fields', async () => {
+  it('should aggregate the line items report with correct fields', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const line_items = await report.report(account, dateRange, config);
-    const lineItemsData = line_items.data.line_items;
+    const lineItemsData = (await report.report(account, dateRange, config)).data.line_items;
 
-    expect(lineItemsData.length).toBe(384);
-    expect(lineItemsData[1].quantity).toBe(4);
+    expect(lineItemsData[0].date).toEqual(data[0].date_created);
+    expect(lineItemsData[0].order_id).toEqual(data[0].id);
 
-    expect(lineItemsData[1].date).toEqual('2022-04-26T20:01:29');
-    expect(lineItemsData[1].order_id).toEqual(3856);
-    expect(lineItemsData[1].line_item_id).toEqual(2102);
-    expect(lineItemsData[1].line_item_name).toEqual('Sardinillas en Aceite de Oliva Edición Limitada');
-    expect(lineItemsData[1].line_item_total).toEqual('32.41');
-    expect(lineItemsData[1].line_item_total_tax).toEqual('3.24');
+    const lineItem = data[0].line_items[0];
+
+    expect(lineItemsData[0].line_item_id).toEqual(lineItem.id);
+    expect(lineItemsData[0].line_item_name).toEqual(lineItem.name);
+    expect(lineItemsData[0].product_id).toBe(lineItem.product_id);
+    expect(lineItemsData[0].quantity).toBe(lineItem.quantity);
+    expect(lineItemsData[0].line_item_total).toEqual(lineItem.total);
+    expect(lineItemsData[0].line_item_total_tax).toEqual(lineItem.total_tax);
   });
 
   it('should pass extras', async () => {

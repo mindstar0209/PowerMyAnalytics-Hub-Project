@@ -109,6 +109,8 @@ export abstract class DataConnector<
   S extends ReportDataConfig = ReportDataConfig
 > implements TaskManager
 {
+  readonly isV4Migrated: boolean = false;
+
   // Connector Metadata
   readonly title: string = this.provider.title; // Title of the connector (e.g. Facebook Ads)
   readonly wwwConnectorId: string = this.type; // Id for link to www website
@@ -1259,7 +1261,7 @@ export abstract class MigratedDataConnector<
   R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>,
   S extends ReportDataConfig = ReportDataConfig
 > extends DataConnector<T, R, S> {
-  isMigrated = true;
+  isV4Migrated = true;
 
   handleRequest(req: express.Request, res: express.Response, type: string) {
     console.warn('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');

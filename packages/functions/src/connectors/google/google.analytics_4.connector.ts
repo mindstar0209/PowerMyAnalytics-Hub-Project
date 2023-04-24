@@ -21,7 +21,7 @@ export type GA4Type =
   | 'event_by_device_insights'
   | 'traffics_insights'
   | 'landing_pages_insights'
-  | 'hostname_insights'
+  | 'event_by_hostname_insights'
   | 'campaigns_insights';
 
 export interface GA4ReportDataConfig extends ReportDataConfig {
@@ -56,7 +56,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     'event_by_device_insights',
     'traffics_insights',
     'landing_pages_insights',
-    'hostname_insights',
+    'event_by_hostname_insights',
     'campaigns_insights',
   ]);
 
@@ -68,7 +68,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     'event_by_device_insights',
     'traffics_insights',
     'landing_pages_insights',
-    'hostname_insights',
+    'event_by_hostname_insights',
     'campaigns_insights',
     'insights',
   ];
@@ -82,7 +82,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     'event_by_device_insights',
     'traffics_insights',
     'landing_pages_insights',
-    'hostname_insights',
+    'event_by_hostname_insights',
     'campaigns_insights',
   ];
 
@@ -160,7 +160,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
       case 'event_by_device_insights':
       case 'traffics_insights':
       case 'landing_pages_insights':
-      case 'hostname_insights':
+      case 'event_by_hostname_insights':
       case 'campaigns_insights':
         let requestDimensions: string[] = [];
         let requestMetrics: string[] = [];

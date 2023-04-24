@@ -72,7 +72,7 @@
       "event_by_device_insights",
       "traffics_insights",
       "landing_pages_insights",
-      "hostname_insights",
+      "event_by_hostname_insights",
       "campaigns_insights"
     ],
     "label": "Engagement Rate",

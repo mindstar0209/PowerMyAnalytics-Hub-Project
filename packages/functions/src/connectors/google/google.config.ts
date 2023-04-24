@@ -1145,9 +1145,17 @@ export const GA4CachedFields: Dictionary = {
     metrics: ['sessions', 'totalRevenue', 'conversions', 'screenPageViews', 'engagedSessions', 'eventCount'],
     datesDimensions: ['date'],
   },
-  hostname_insights: {
+  event_by_hostname_insights: {
     dimensions: ['date', 'hostName', 'eventName'],
-    metrics: ['sessions', 'screenPageViews', 'conversions', 'eventCount', 'engagedSessions', 'transactions'],
+    metrics: [
+      'sessions',
+      'screenPageViews',
+      'conversions',
+      'eventCount',
+      'engagedSessions',
+      'transactions',
+      'totalRevenue',
+    ],
     datesDimensions: ['date'],
   },
   campaigns_insights: {

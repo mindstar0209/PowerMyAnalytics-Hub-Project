@@ -1141,7 +1141,7 @@ export const GA4CachedFields: Dictionary = {
     datesDimensions: ['date'],
   },
   landing_pages_insights: {
-    dimensions: ['date', 'landingPage', 'sessionSourceMedium'],
+    dimensions: ['date', 'landingPage'],
     metrics: ['sessions', 'totalRevenue', 'conversions', 'screenPageViews', 'engagedSessions', 'eventCount'],
     datesDimensions: ['date'],
   },

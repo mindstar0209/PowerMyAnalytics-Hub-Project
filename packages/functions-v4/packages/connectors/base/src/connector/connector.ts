@@ -224,8 +224,10 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
       );
     }
 
+    const account = await this.getAccount(res);
+
     const config = this.reqConfig(req);
-    const schema = await this.getSchema(config, false);
+    const schema = await this.getSchema(config, false, true, undefined, account);
     const params = ConnectorReporter.reportRequestParams(req, config);
     const reqParams = {
       uid: res.locals.uid,
@@ -234,7 +236,6 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     };
 
     const organization = res.locals.organizationSnapshot;
-    const account = await this.getAccount(res);
 
     const report = new ConnectorReporter(this, organization, account, params, reqParams, schema);
     await report.log();

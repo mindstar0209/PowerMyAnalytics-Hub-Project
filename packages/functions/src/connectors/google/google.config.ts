@@ -1114,7 +1114,7 @@ export const GA4CachedFields: Dictionary = {
   },
   event_by_device_insights: {
     dimensions: ['date', 'deviceCategory', 'eventName'],
-    metrics: ['sessions'],
+    metrics: ['sessions', 'eventCount', 'engagedSessions', 'conversions', 'screenPageViews'],
     datesDimensions: ['date'],
   },
   traffics_insights: {

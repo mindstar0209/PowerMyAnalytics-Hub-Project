@@ -70,7 +70,14 @@ export class BigCommerceAuth extends ClientCredentialsAuth<BigCommerceAccount> {
 
   async account(token: Token) {
     const client = BigCommerceAuth.getClient({token});
-    const store = await client.store();
+
+    let store;
+    try {
+      store = await client.store();
+    } catch (e) {
+      console.error(e);
+      throw new httpErrors.Unauthorized('Invalid Store Info');
+    }
 
     return {
       id: store.id,

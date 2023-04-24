@@ -8,11 +8,9 @@ const providerAuth = new MicrosoftAuth();
 const bingConnector = new BingConnector(database(), firestore(), auth());
 const bingConnectorScheduler = new ConnectorScheduler(bingConnector, database(), firestore(), storage());
 
-export const microsoft = {
+export const bing = {
   auth: providerAuth.exports(),
 
-  bing: {
-    http: bingConnector.exports(),
-    scheduler: bingConnectorScheduler.exports(),
-  },
+  http: bingConnector.exports(),
+  scheduler: bingConnectorScheduler.exports(),
 };

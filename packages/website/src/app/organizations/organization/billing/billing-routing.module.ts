@@ -14,6 +14,7 @@ const routes: Routes = [
       {
         path: '',
         redirectTo: 'details',
+        pathMatch: 'full',
       },
       {
         path: 'details',

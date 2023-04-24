@@ -39,7 +39,13 @@ export class DatabaseService {
   }
 
   private manageOpenConnections() {
-    process.on('exit', () => this.db.end());
+    process.on('exit', () => {
+      try {
+        this.db.end();
+      } catch (err) {
+        console.warn('Connection pool is already closed');
+      }
+    });
   }
 
   static async getOrganizationDatabase(organizationId: string) {
@@ -410,7 +416,12 @@ export class DatabaseService {
   }
 
   async destroy(isConnected = true) {
-    this.db.end();
+    try {
+      this.db.end();
+    } catch (err) {
+      console.warn('Connection pool is already closed');
+    }
+
     if (this.destructor) {
       await this.destructor(isConnected);
     }

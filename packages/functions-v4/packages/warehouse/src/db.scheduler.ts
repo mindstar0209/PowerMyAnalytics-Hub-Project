@@ -1,8 +1,6 @@
 import {Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {File} from '@google-cloud/storage';
-
-import {Storage} from '@google-cloud/storage';
+import {File, Storage} from '@google-cloud/storage';
 import {CodedError, TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
@@ -15,11 +13,6 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 
 export interface DbTaskParams {
   table: string;
-  /*
-  none: runner.noOverride.has(query.subType)
-  all: runner.dateRangeInvariant.has(query.subType)
-  dates: otherwise
-   */
   override: 'all' | 'dates' | 'none';
   dateColumn: string;
 }
@@ -138,6 +131,9 @@ export class DbScheduler extends Scheduler {
     }
 
     const params = task.query?.params as DbTaskParams;
+    if (!params) {
+      throw new UnrecoverableError('Database task created, but no params supplied');
+    }
 
     const trackerFiles = await this.getTrackerFiles(tracker);
     console.log('Files found', trackerFiles.length);
@@ -148,6 +144,7 @@ export class DbScheduler extends Scheduler {
     const filesMetadata = await this.getFilesMetadata(trackerFiles);
 
     const db = await this.getDatabase(task);
+
     if (params.override !== 'none') {
       await this.deleteExistingData(db, params, filesMetadata, dataTask.query || {});
     }

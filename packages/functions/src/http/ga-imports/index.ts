@@ -22,9 +22,11 @@ app.get('/backfill', async (req: express.Request, res: express.Response) => {
     throw new BadRequestError('Must send `importId`, `start`, `end` parameters');
   }
 
+  const account = {id: importId} as GoogleAccount;
   const dateRange = {start, end};
+  const queries = importer.queries(account);
 
-  const tasks = await importer.getAccountTasks({id: importId} as GoogleAccount, dateRange, false);
+  const tasks = importer.getAccountTasks(account, dateRange, queries, false);
   console.log('GA import tasks:', tasks);
   await tasker.create(tasks);
 

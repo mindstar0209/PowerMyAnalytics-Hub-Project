@@ -11,8 +11,6 @@ const shareasaleConnectorScheduler = new ConnectorScheduler(shareasaleConnector,
 export const shareasale = {
   auth: providerAuth.exports(),
 
-  shareasale: {
-    http: shareasaleConnector.exports(),
-    scheduler: shareasaleConnectorScheduler.exports(),
-  },
+  http: shareasaleConnector.exports(),
+  scheduler: shareasaleConnectorScheduler.exports(),
 };

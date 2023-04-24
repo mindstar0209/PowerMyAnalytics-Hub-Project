@@ -6,7 +6,7 @@
 
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} from '../report/connector.report';
+import {ConnectorReport, LifetimeConnectorReport} from '../report/connector.report';
 import {Schema} from '@pma/shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {ProviderAccountDocument} from '../../account.document';
@@ -206,7 +206,7 @@ export class ConnectorReporter {
     this.lifetimeReporting = !isDateSegmented && this.report instanceof LifetimeConnectorReport;
     this.forcedLive = (this.params.options && this.params.options.live) || this.schema.reportSchema.some(c => c.live);
     this.forcedCache = !this.report.isLive;
-    this.isDateInvariant = this.report instanceof DateInvariantConnectorReport;
+    this.isDateInvariant = this.report.kind === 'invariant';
 
     // Init coverage for all queries
     // TODO (in the future!) group by instead of independent queries

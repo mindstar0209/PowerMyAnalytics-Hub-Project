@@ -18,7 +18,11 @@ export type GA4Type =
   | 'events_insights'
   | 'geo_insights'
   | 'pages_insights'
-  | 'event_by_device_insights';
+  | 'event_by_device_insights'
+  | 'traffics_insights'
+  | 'landing_pages_insights'
+  | 'hostname_insights'
+  | 'campaigns_insights';
 
 export interface GA4ReportDataConfig extends ReportDataConfig {
   type: GA4Type;
@@ -50,6 +54,10 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     'geo_insights',
     'pages_insights',
     'event_by_device_insights',
+    'traffics_insights',
+    'landing_pages_insights',
+    'hostname_insights',
+    'campaigns_insights',
   ]);
 
   tablesPriority = [
@@ -58,6 +66,10 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     'geo_insights',
     'pages_insights',
     'event_by_device_insights',
+    'traffics_insights',
+    'landing_pages_insights',
+    'hostname_insights',
+    'campaigns_insights',
     'insights',
   ];
 
@@ -68,6 +80,10 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     'geo_insights',
     'pages_insights',
     'event_by_device_insights',
+    'traffics_insights',
+    'landing_pages_insights',
+    'hostname_insights',
+    'campaigns_insights',
   ];
 
   constructor() {
@@ -142,6 +158,10 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
       case 'geo_insights':
       case 'pages_insights':
       case 'event_by_device_insights':
+      case 'traffics_insights':
+      case 'landing_pages_insights':
+      case 'hostname_insights':
+      case 'campaigns_insights':
         let requestDimensions: string[] = [];
         let requestMetrics: string[] = [];
         let datesDimensions: string[] = [];

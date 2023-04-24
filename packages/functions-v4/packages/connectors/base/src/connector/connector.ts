@@ -284,6 +284,30 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     // app.get('/poll-report', pollMiddleware, this.pollReportRequest.bind(this));
   }
 
+  /** Queries **/
+  async queriesRequest(req: express.Request, res: express.Response) {
+    const account = await this.getAccount(res);
+
+    const queries: Dictionary = {};
+
+    for (const report of this.reports) {
+      queries[report.type] = report.queries(account);
+    }
+
+    res.json(queries);
+  }
+
+  exportQueriesEndpoint(app: core.Express): void {
+    const middleware = [
+      optionalMiddleware(anyAuthMiddleware(this.firestore!, this.auth!)),
+      optionalMiddleware(organizationMiddleware),
+      optionalMiddleware(accountMiddleware(this.firestore!)),
+      pageViewMiddleware(this.type, 'queries', 'Queries ' + this.metadata.title),
+    ];
+    app.get('/queries', middleware, this.queriesRequest.bind(this));
+    app.post('/queries', middleware, this.queriesRequest.bind(this));
+  }
+
   exportIndexEndpoint(app: core.Express): void {
     app.get('/', (req, res) => {
       res.json({
@@ -293,7 +317,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
           color: this.metadata.color,
           logo: this.metadata.logo,
         },
-        endpoints: ['/config', '/schema', '/report'],
+        endpoints: ['/config', '/schema', '/report', '/queries'],
       });
     });
   }
@@ -303,6 +327,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     this.exportConfigEndpoint(app);
     this.exportSchemaEndpoint(app);
     this.exportReportEndpoint(app);
+    this.exportQueriesEndpoint(app);
   }
 
   exports(): functions.HttpsFunction {
@@ -322,10 +347,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 }
 
 //   readonly queriesGroupKeys?: string[]; // used to group different queries TODO
-//
-//   readonly childTables: TypedDictionary<S['type'], S['type'][]> = {};
 
-//   protected readonly tasksManagementParallelCounter: number | null = null;
 //   protected readonly minTaskDays: number = 2;
 //   protected readonly taskTimes: Dictionary<null | Set<string>> = {0: null};
 //   protected readonly tasksCollection: string = 'accounts';

@@ -25,7 +25,7 @@ export class OutbrainPerformanceContentReport extends ConnectorReport<OutbrainAc
           date: startDate,
           promoted_link: campaign.metadata,
           campaign_id: campaign.metadata.campaignId,
-          text: campaign.metadata.title,
+          promoted_link_text: campaign.metadata.title,
           ...campaign.metrics,
         };
       })

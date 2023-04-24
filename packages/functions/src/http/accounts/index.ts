@@ -43,8 +43,10 @@ app.post('/backfill', async (req: express.Request, res: express.Response) => {
     account.usage = {[connector]: {[usageKey]: toShortISO(new Date())}};
   }
 
+  const queries = connectorObj.queries(account);
+
   const configTask: InitialTask = connectorObj.getConfigTask(account, true);
-  const accountTasks: InitialTask[] = await connectorObj.getAccountTasks(account, dateRange);
+  const accountTasks: InitialTask[] = connectorObj.getAccountTasks(account, dateRange, queries);
   let tasks = [...accountTasks, configTask];
 
   // Filter out tasks we don't want to run on backfill

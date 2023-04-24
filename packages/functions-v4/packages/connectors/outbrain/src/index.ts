@@ -11,8 +11,6 @@ const outbrainConnectorScheduler = new ConnectorScheduler(outbrainConnector, dat
 export const outbrain = {
   auth: providerAuth.exports(),
 
-  outbrain: {
-    http: outbrainConnector.exports(),
-    scheduler: outbrainConnectorScheduler.exports(),
-  },
+  http: outbrainConnector.exports(),
+  scheduler: outbrainConnectorScheduler.exports(),
 };

@@ -11,8 +11,6 @@ const adrollConnectorScheduler = new ConnectorScheduler(adrollConnector, databas
 export const adroll = {
   auth: providerAuth.exports(),
 
-  adroll: {
-    http: adrollConnector.exports(),
-    scheduler: adrollConnectorScheduler.exports(),
-  },
+  http: adrollConnector.exports(),
+  scheduler: adrollConnectorScheduler.exports(),
 };

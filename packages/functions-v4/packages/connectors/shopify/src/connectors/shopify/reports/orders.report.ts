@@ -11,6 +11,8 @@ export class ShopifyOrdersReport extends ShopifyOrdersAndDimensionsReport {
 
   joins = {orders_dimensions: {isUnique: true, keys: ['order_id']}};
 
+  parent = new ShopifyOrdersAndDimensionsReport();
+
   async asyncReportData(
     account: ShopifyAccount,
     dateRange: DateRange,

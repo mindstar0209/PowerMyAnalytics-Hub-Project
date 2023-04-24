@@ -11,8 +11,6 @@ const criteoConnectorScheduler = new ConnectorScheduler(criteoConnector, databas
 export const criteo = {
   auth: providerAuth.exports(),
 
-  criteo: {
-    http: criteoConnector.exports(),
-    scheduler: criteoConnectorScheduler.exports(),
-  },
+  http: criteoConnector.exports(),
+  scheduler: criteoConnectorScheduler.exports(),
 };

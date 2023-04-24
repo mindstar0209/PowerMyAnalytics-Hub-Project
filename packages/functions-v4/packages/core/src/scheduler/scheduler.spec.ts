@@ -68,7 +68,7 @@ describe('Scheduler', () => {
 
   it('canRun should stop tasks from running if false', async () => {
     class MockScheduler extends MockSchedulerBase {
-      canRun(task: Task) {
+      async canRun(task: Task) {
         return false;
       }
     }
@@ -85,7 +85,7 @@ describe('Scheduler', () => {
     const task: Task = {refId: '123', dates: MOCK_DATES, tracker: '123-tracker'} as any;
     await scheduler.trackTasks([task], true);
 
-    const trackerRef = scheduler.trackerRef.child(task.tracker!);
+    const trackerRef = scheduler.ref.child(task.tracker!);
     const trackerSnap1 = await trackerRef.get();
     expect(trackerSnap1.val()).toEqual(1);
 

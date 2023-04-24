@@ -9,6 +9,8 @@ export class ShopifyOrdersDimensionsReport extends ShopifyOrdersAndDimensionsRep
   type = 'orders_dimensions';
   isCache = true;
 
+  parent = new ShopifyOrdersAndDimensionsReport();
+
   async asyncReportData(
     account: ShopifyAccount,
     dateRange: DateRange,

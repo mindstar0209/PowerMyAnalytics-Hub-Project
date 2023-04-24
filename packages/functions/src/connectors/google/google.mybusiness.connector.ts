@@ -21,7 +21,7 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 const moment = require('moment-timezone');
 
-type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
+type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews' | 'search';
 
 export interface GoogleMyBusinessReportDataConfig extends ReportDataConfig {
   type: GoogleMyBusinessType;
@@ -73,7 +73,7 @@ export class GoogleMybusinessConnector extends DataConnector<
   configMainKey = 'location_id';
   configSecondaryKey = 'account_id';
 
-  dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations']);
+  dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations', 'search']);
 
   tablesJoin = {
     insights: {
@@ -97,7 +97,7 @@ export class GoogleMybusinessConnector extends DataConnector<
     templateId: 'c7a937f4-bc0c-4d1a-b716-6c1eae6ce19d',
   };
 
-  reportTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews'];
+  reportTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews', 'search'];
 
   client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.main);
   accountsClient = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.accounts);
@@ -451,6 +451,11 @@ export class GoogleMybusinessConnector extends DataConnector<
         );
 
         return new DataResponse(report);
+      case 'search':
+        // TODO extract the months from the date range
+        // TODO pagination
+        // TODO report is an array of objects {keyword: 'greek market', value: '6' / '<15'`}
+        return new DataResponse([]);
       case 'reviews':
         // no live report live requests because of the calls limit
         if (config.fields) {
@@ -494,6 +499,7 @@ export class GoogleMybusinessConnector extends DataConnector<
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => (tasks[t] = configs));
     tasks.insights = this.locationsConfigs(accounts);
+    tasks.search = this.locationsConfigs(accounts);
     tasks.reviews = this.locationsConfigs(accounts);
 
     return tasks;

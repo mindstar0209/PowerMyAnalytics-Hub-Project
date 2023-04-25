@@ -441,14 +441,14 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         this.buildConversionMetrics(res);
         report = res
           .map((datum: any) => {
-            const promoted_link_url = datum.metadata.imageMetadata.requestedImageUrl;
+            const promoted_link_cachedImageUrl = datum.metadata.imageMetadata.requestedImageUrl;
             delete datum.metadata.imageMetadata;
             return {
               date: startDate,
               promoted_link: datum.metadata,
               campaign_id: datum.metadata.campaignId,
               promoted_link_text: datum.metadata.title,
-              promoted_link_url,
+              promoted_link_cachedImageUrl,
               ...datum.metrics,
             };
           })

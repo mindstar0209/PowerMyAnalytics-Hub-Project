@@ -76,7 +76,7 @@ describe('OutbrainPerformanceContentReport', () => {
 
     expect(performanceContent.data[0].promoted_link).not.toHaveProperty('imageMetadata');
     expect(performanceContent.data[0]).not.toHaveProperty('conversionMetrics');
-    expect(performanceContent.data[0]).toHaveProperty('text');
+    expect(performanceContent.data[0]).toHaveProperty('promoted_link_text');
     expect(performanceContent.data[0]['custom']).not.toBe('');
     expect(performanceContent.data[0].campaign_id).toEqual('00feb2b2ea3f64b287eb9fb67017453fd3');
   });

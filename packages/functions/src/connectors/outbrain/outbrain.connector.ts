@@ -439,10 +439,12 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         break;
       case 'performance_content':
         this.buildConversionMetrics(res);
+
         report = res
           .map((datum: any) => {
             const promoted_link_cachedImageUrl = datum.metadata.imageMetadata.requestedImageUrl;
             delete datum.metadata.imageMetadata;
+
             return {
               date: startDate,
               promoted_link: datum.metadata,
@@ -584,6 +586,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
           otherParams
         );
         res = req.data;
+
         report = this.buildData(res.results, config.type, start);
         return new DataResponse(report, req.extras);
       default:

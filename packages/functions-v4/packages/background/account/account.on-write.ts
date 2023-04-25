@@ -1,20 +1,19 @@
 import * as functions from 'firebase-functions';
 import {DocumentSnapshot} from 'firebase-functions/lib/v1/providers/firestore';
 import {OnWriteDocument} from '../on-write.documennt';
-import {ProviderAccountDocument} from '../../connectors/base/account.document';
-import {ServerError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {InitialTask} from '../tasker/tasker';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {DataConnector} from '../../connectors/base/base.connector';
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
-import {ConnectorsList, tasker} from '../../connectors';
+import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
+import {Connector} from '@pma-functions/connectors-base/src/connector/connector';
+import fetch from 'node-fetch';
+import {functionsURL} from '@pma-functions/core/src/constants';
+import * as httpErrors from 'http-errors';
 
 export class OnWriteAccount extends OnWriteDocument {
   entity = 'Account';
 
-  initialDateRange(connector: DataConnector): DateRange<string> {
+  initialDateRange(connector: Connector): DateRange<string> {
     return {
       start: toShortISO(new Date(Date.now() - connector.firstCronDays * dayTime)),
       end: toShortISO(new Date()),
@@ -24,7 +23,9 @@ export class OnWriteAccount extends OnWriteDocument {
   async onCreate(): Promise<any> {
     const account: ProviderAccountDocument = this.snapshot.after.data() as ProviderAccountDocument;
 
-    const connectors = this.getAccountConnectors(account);
+    const connectors = await this.getAccountConnectors(account);
+
+    // TODO add b scheduler backfill endpoint that can backfill config and reports
     let tasks = connectors.map(c => c.getConfigTask(account, true));
 
     // Add account tasks for accounts with no config
@@ -104,10 +105,14 @@ export class OnWriteAccount extends OnWriteDocument {
   // async onPublicMetadataChange()
   // async onTokenValidityChange()
 
-  private getAccountConnectors(account: ProviderAccountDocument) {
-    const connectors = ConnectorsList.filter(p => p.provider.type === account.type);
+  private async getAccountConnectors(account: ProviderAccountDocument) {
+    // TODO for now it call v3 http-connectors endpoint, change when done with connectors migration
+    const ConnectorsListReq = await fetch(`${functionsURL}http-connectors`);
+    const ConnectorsList: any[] = await ConnectorsListReq.json();
+
+    const connectors = ConnectorsList.filter(p => p.provider === account.type);
     if (connectors.length === 0) {
-      throw new ServerError(`Missing connectors with provider for account type '${account.type}'`);
+      throw new httpErrors.InternalServerError(`Missing connectors with provider for account type '${account.type}'`);
     }
     return connectors;
   }

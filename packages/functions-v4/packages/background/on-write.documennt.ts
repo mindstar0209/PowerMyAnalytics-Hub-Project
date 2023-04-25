@@ -3,7 +3,7 @@ import {Change, EventContext} from 'firebase-functions';
 import {DocumentSnapshot} from 'firebase-functions/lib/v1/providers/firestore';
 import {isEqual, omit, pick} from 'lodash';
 import {events} from '../services/events/events';
-import {admin} from '../firebase';
+import {database} from '@pma-functions/core/src/firebase';
 import {wait} from '../../../shared/utils/wait/wait';
 
 interface UpdateTrigger {
@@ -101,7 +101,7 @@ export abstract class OnWriteDocument {
     const eventId = this.context.eventId;
     let isLatestUpdate = true;
 
-    const eventRef = admin.database().ref().child(`events/${this.entity}/${eventType}/${documentId}`);
+    const eventRef = database().ref().child(`events/${this.entity}/${eventType}/${documentId}`);
     await eventRef.set(eventId);
     await wait(2000);
 

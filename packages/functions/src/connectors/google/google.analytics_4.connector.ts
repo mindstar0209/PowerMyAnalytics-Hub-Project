@@ -61,13 +61,13 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   ]);
 
   tablesPriority = [
+    'landing_pages_insights',
     'items_insights',
     'events_insights',
     'geo_insights',
     'pages_insights',
     'event_by_device_insights',
     'traffics_insights',
-    'landing_pages_insights',
     'event_by_hostname_insights',
     'campaigns_insights',
     'insights',

@@ -28,11 +28,11 @@ export class DummyData {
     return this.hashTable[str];
   }
 
-  generateIdValues() {
+  generateIdValues(length = 100) {
     // Generate fixed values for ID fields
     let id = 1127197401;
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < length; i++) {
       this.idValues.push((id++).toString());
     }
   }

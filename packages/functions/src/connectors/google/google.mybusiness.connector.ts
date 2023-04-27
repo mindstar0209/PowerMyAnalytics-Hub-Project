@@ -453,7 +453,10 @@ export class GoogleMybusinessConnector extends DataConnector<
         return new DataResponse(report);
       case 'search':
         // TODO extract the months from the date range
+        // const startMonth = dateRange.start.getMonth() + 1;
+        // const endMonth = dateRange.end.getMonth() + 1;
         // TODO pagination
+
         // TODO report is an array of objects {keyword: 'greek market', value: '6' / '<15'`}
         return new DataResponse([]);
       case 'reviews':

@@ -20,12 +20,15 @@ export class OutbrainPerformanceContentReport extends ConnectorReport<OutbrainAc
 
     const report = performanceContent
       .map((campaign: any) => {
+        const promoted_link_cachedImageUrl = campaign.metadata.imageMetadata.requestedImageUrl;
         delete campaign.metadata.imageMetadata;
+
         return {
           date: startDate,
           promoted_link: campaign.metadata,
           campaign_id: campaign.metadata.campaignId,
-          text: campaign.metadata.title,
+          promoted_link_text: campaign.metadata.title,
+          promoted_link_cachedImageUrl,
           ...campaign.metrics,
         };
       })

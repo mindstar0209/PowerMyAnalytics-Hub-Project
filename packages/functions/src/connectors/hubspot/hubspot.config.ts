@@ -94,6 +94,7 @@ export const HubSpotDefaultProperties: TypedDictionary<HubSpotType, string[]> = 
     'notes_last_contacted',
     'hs_latest_source',
     'annualrevenue',
+    'salesforceopportunitystage',
   ],
   companies: [
     'hs_object_id',

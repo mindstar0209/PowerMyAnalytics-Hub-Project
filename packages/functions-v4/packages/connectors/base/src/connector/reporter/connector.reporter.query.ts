@@ -267,7 +267,7 @@ export class ReportQuery {
     }
 
     extra.dataSource = this.reporter.connector.metadata.title;
-    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.reporter.connector.metadata.logo}.svg`;
+    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.reporter.connector.metadata.logo}.png`;
 
     // Filter out extra fields that weren't requested
     const reportFields = new Set(this.reporter.schema.reportSchema.map(s => s.name));

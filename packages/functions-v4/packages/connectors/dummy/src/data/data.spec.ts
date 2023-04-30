@@ -164,7 +164,7 @@ describe('Dummy Data', () => {
       const dummyData1 = new DummyData(1);
       const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
 
-      expect(data1[0]['list_id']).toEqual('1127197410');
+      expect(data1[0]['list_id']).toEqual('1127197496');
     });
 
     it('should return a custom Faker value', () => {

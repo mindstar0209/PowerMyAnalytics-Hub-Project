@@ -20,6 +20,16 @@ import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-d
 import moment from 'moment-timezone';
 import {DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
 import {admin} from '@pma-functions/core/src/firebase';
+import * as functions from 'firebase-functions';
+import {MAX_TIMEOUT_SECONDS} from 'firebase-functions';
+import express from 'express';
+import cors from 'cors';
+import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
+import * as core from 'express-serve-static-core';
+import {anyAuthMiddleware} from '@pma-functions/http/src/auth.middleware';
+import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
+import {accountMiddleware} from '@pma-functions/http/src/account.middleware';
+import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
 
 export interface ConnectorReportJob extends Job {
   params: DbTaskParams;
@@ -368,5 +378,57 @@ export class ConnectorScheduler extends Scheduler {
     }
 
     return jobs;
+  }
+
+  /** Backfill **/
+  async backfillRequest(req: express.Request, res: express.Response) {
+    const account = await this.connector.getAccount(res);
+    console.log('account', account);
+
+    // TODO backfill
+
+    res.json({});
+  }
+
+  exportBackfillEndpoint(app: core.Express): void {
+    const middleware = [
+      anyAuthMiddleware(this.firestore!, this.connector.auth!),
+      organizationMiddleware,
+      accountMiddleware(this.firestore!),
+      pageViewMiddleware(this.connector.type, 'backfill', 'Backfill ' + this.connector.metadata.title),
+    ];
+    app.post('/backfill', middleware, this.backfillRequest.bind(this));
+  }
+
+  exportIndexEndpoint(app: core.Express): void {
+    app.get('/', (req, res) => {
+      res.json({
+        endpoints: ['/backfill'],
+      });
+    });
+  }
+
+  exportEndpoints(app: core.Express): void {
+    this.exportIndexEndpoint(app);
+    this.exportBackfillEndpoint(app);
+  }
+
+  exports() {
+    const exportedFunctions = super.exports();
+
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    this.exportEndpoints(app);
+    app.use(errorMiddleware);
+
+    const opts: functions.RuntimeOptions = {
+      timeoutSeconds: MAX_TIMEOUT_SECONDS,
+      memory: '256MB',
+      secrets: this.secrets,
+      invoker: 'public',
+    };
+    exportedFunctions.http = functions.runWith(opts).https.onRequest(app as any);
+
+    return exportedFunctions;
   }
 }

@@ -300,9 +300,9 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   exportQueriesEndpoint(app: core.Express): void {
     const middleware = [
-      optionalMiddleware(anyAuthMiddleware(this.firestore!, this.auth!)),
-      optionalMiddleware(organizationMiddleware),
-      optionalMiddleware(accountMiddleware(this.firestore!)),
+      anyAuthMiddleware(this.firestore!, this.auth!),
+      organizationMiddleware,
+      accountMiddleware(this.firestore!),
       pageViewMiddleware(this.type, 'queries', 'Queries ' + this.metadata.title),
     ];
     app.get('/queries', middleware, this.queriesRequest.bind(this));

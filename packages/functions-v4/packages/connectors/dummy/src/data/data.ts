@@ -11,7 +11,11 @@ export class DummyData {
 
   private idValues: string[] = [];
 
-  constructor(private initialSeed: number = 42, private magnitude: number = 100) {
+  constructor(
+    private initialSeed: number = 42,
+    private magnitude: number = 100,
+    private dataSourceLogo: string = 'dataSourceLogo'
+  ) {
     this.generateIdValues();
   }
 
@@ -96,7 +100,6 @@ export class DummyData {
         for (const item of items) {
           // Set seed
           this.seed(rows.length + 1, item.name, start);
-
           // Default values
           if (item.name === 'Trial') {
             row[item.name] = 'Active';
@@ -104,6 +107,8 @@ export class DummyData {
             row[item.name] = '111111111';
           } else if (item.name === 'Payment') {
             row[item.name] = 'https://www.powermyanalytics.com/';
+          } else if (item.name === 'dataSourceLogo') {
+            row[item.name] = this.dataSourceLogo;
           } else if (
             item.semantics?.semanticGroup &&
             item.semantics?.semanticGroup === 'DATETIME' &&

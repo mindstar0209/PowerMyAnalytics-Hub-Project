@@ -8,7 +8,6 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
 
@@ -91,19 +90,47 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     this.init();
   }
 
+  async getCustomDimensions(token: Token, propertyId: number) {
+    const client = new GoogleAPIClient(googleAuthenticationConfig.api.GA4.report);
+
+    const dimensionsFields = (await client.request(`${propertyId}/metadata`, token)).dimensions;
+    return dimensionsFields.filter((f: any) => f.customDefinition);
+  }
+
   async accounts(token: Token): Promise<Dictionary<string>> {
     const client = new GoogleAPIClient(googleAuthenticationConfig.api.GA4.main);
     const data = await client.request('accountSummaries?pageSize=200', token);
 
-    const accounts: Dictionary<string> = {};
-    (data.accountSummaries || []).forEach((account: any) => {
-      (account.propertySummaries || []).forEach((property: any) => {
-        const propertyId = property.property.split('/')[1];
-        accounts[propertyId] = `${account.displayName} -> ${property.displayName}`;
-      });
-    });
+    const properties = (data.accountSummaries || [])
+      .map((account: any) => {
+        return (account.propertySummaries || [])
+          .map((property: any) => {
+            const propertyId = property.property.split('/')[1];
+            return {
+              id: propertyId,
+              name: `${account.displayName} -> ${property.displayName}`,
+            };
+          })
+          .reduce((a: any, b: any) => a.concat(b), []);
+      })
+      .reduce((a: any, b: any) => a.concat(b), []);
 
-    return accounts;
+    await Promise.all(
+      properties.map(
+        async (p: any) =>
+          (p['customDimensions'] = (
+            await this.getCustomDimensions(token, p.id)
+          ).map((cd: any) => ({
+            apiName: cd.apiName,
+            uiName: cd.uiName,
+            description: cd.description,
+            type: cd.type ?? null,
+            category: cd.category,
+          })))
+      )
+    );
+
+    return properties;
   }
 
   getConfigName(account: GoogleAccount, config: any) {
@@ -123,9 +150,9 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
     const accounts = await this.accounts(account.token);
 
-    if (Object.keys(accounts).length > 0) {
-      await accountsService.update(this.provider.id(account), {GA4Accounts: accounts});
-    }
+    // if (Object.keys(accounts).length > 0) {
+    //   await accountsService.update(this.provider.id(account), {GA4Accounts: accounts});
+    // }
 
     return [
       {

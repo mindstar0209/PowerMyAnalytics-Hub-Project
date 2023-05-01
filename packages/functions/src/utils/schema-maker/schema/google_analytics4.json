@@ -68,6 +68,7 @@
     "name": "engagementRate",
     "tables": [
       "insights",
+      "daily_insights",
       "geo_insights",
       "event_by_device_insights",
       "traffics_insights",

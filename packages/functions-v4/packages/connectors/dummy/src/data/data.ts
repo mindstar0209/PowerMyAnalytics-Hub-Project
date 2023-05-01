@@ -28,11 +28,11 @@ export class DummyData {
     return this.hashTable[str];
   }
 
-  generateIdValues() {
+  generateIdValues(length = 100) {
     // Generate fixed values for ID fields
     let id = 1127197401;
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < length; i++) {
       this.idValues.push((id++).toString());
     }
   }
@@ -124,7 +124,7 @@ export class DummyData {
           } else if (item.name.toLowerCase().endsWith('_id')) {
             // ID fields use values from a fixed set
             row[item.name] = this.randomItem(this.idValues);
-          } else if (item.dataType === 'NUMBER') {
+          } else if (item.dataType === 'NUMBER' && item.semantics?.conceptType === 'METRIC') {
             row[item.name] = this.metric(item.dummy?.mean, item.dummy?.round ?? true);
           } else {
             // Dimension

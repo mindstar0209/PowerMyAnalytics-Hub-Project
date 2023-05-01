@@ -19,7 +19,8 @@
     "serve:functions-5100": "firebase serve -p 5100 --only=functions",
     "deploy:functions:tasker": "firebase deploy --only=functions:tasker",
     "deploy:functions:tasker:onRun": "firebase deploy --only=functions:tasker.onRun",
-    "deploy": "firebase deploy --except=functions"
+    "deploy": "firebase deploy --except=functions",
+    "gcp-build": ""
   },
   "engines": {
     "node": "14",

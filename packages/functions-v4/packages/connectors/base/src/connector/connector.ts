@@ -306,7 +306,6 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
       pageViewMiddleware(this.type, 'queries', 'Queries ' + this.metadata.title),
     ];
     app.get('/queries', middleware, this.queriesRequest.bind(this));
-    app.post('/queries', middleware, this.queriesRequest.bind(this));
   }
 
   exportIndexEndpoint(app: core.Express): void {

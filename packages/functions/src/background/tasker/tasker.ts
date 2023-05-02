@@ -26,8 +26,19 @@ import {wait} from '../../../../shared/utils/wait/wait';
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
 
+// Tasker is using different project in order to relax the Realtime Database usage
+const PROJECT_ID = 'pma-auth';
+const app = admin.initializeApp(
+  {
+    projectId: PROJECT_ID,
+    databaseURL: `https://${PROJECT_ID}.firebaseio.com`,
+    storageBucket: `${PROJECT_ID}.appspot.com`,
+  },
+  'tasker'
+);
+
 export class TaskerLock {
-  ref: admin.database.Reference = admin.database().ref().child('tasks').child('lock');
+  ref: admin.database.Reference = admin.database(app).ref().child('tasks').child('lock');
 
   memoryLockTime = 0;
 
@@ -121,7 +132,7 @@ export interface TaskManager {
 
 export class Tasker {
   lock: TaskerLock = new TaskerLock();
-  readonly tasksRef: admin.database.Reference = admin.database().ref().child('tasks');
+  readonly tasksRef: admin.database.Reference = admin.database(app).ref().child('tasks');
   readonly counterRef: admin.database.Reference = this.tasksRef.child('counter');
   readonly trackerRef: admin.database.Reference = this.tasksRef.child('tracker');
   readonly manageRef: admin.database.Reference = this.tasksRef.child('management');

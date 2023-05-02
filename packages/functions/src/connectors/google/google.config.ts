@@ -1078,7 +1078,7 @@ export const GA4Fields: Dictionary = {
 };
 
 export const GA4CachedFields: Dictionary = {
-  insights: {
+  daily_insights: {
     dimensions: ['date'],
     metrics: [
       'totalRevenue',

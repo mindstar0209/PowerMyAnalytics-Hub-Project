@@ -14,6 +14,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 
 export type GA4Type =
   | 'insights'
+  | 'daily_insights'
   | 'items_insights'
   | 'events_insights'
   | 'geo_insights'
@@ -49,6 +50,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   };
 
   forcedCache = new Set<GA4Type>([
+    'daily_insights',
     'items_insights',
     'events_insights',
     'geo_insights',
@@ -61,6 +63,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   ]);
 
   tablesPriority = [
+    'daily_insights',
     'landing_pages_insights',
     'items_insights',
     'events_insights',
@@ -68,6 +71,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     'pages_insights',
     'event_by_device_insights',
     'traffics_insights',
+    'landing_pages_insights',
     'event_by_hostname_insights',
     'campaigns_insights',
     'insights',
@@ -75,6 +79,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
   reportTypes: GA4Type[] = [
     'insights',
+    'daily_insights',
     'items_insights',
     'events_insights',
     'geo_insights',
@@ -153,6 +158,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
     switch (config.type) {
       case 'insights':
+      case 'daily_insights':
       case 'items_insights':
       case 'events_insights':
       case 'geo_insights':

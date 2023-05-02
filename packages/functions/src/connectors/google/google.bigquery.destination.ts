@@ -189,7 +189,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     const tableNamePrefix = tableNameMatches && tableNameMatches?.length > 0 ? tableNameMatches[1] : ''; // Table name without the date suffix
     const tableDatasetPrefix = projectId + ':' + datasetId + '.';
 
-    // The report is sharded into monthly tables if all table names end with day '01'
+    // The report is sharded into monthly tables if all table names end with day "01"
     const isShardMonthly = tableNames.length > 1 && tableNames.findIndex(t => t.match(regexIsMonthly) === null) === -1;
     console.log('Table cleanup, is sharded monthly:', isShardMonthly, tableDatasetPrefix, tableNamePrefix);
 
@@ -556,7 +556,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     // FLOAT64     Approximate numeric values with fractional components
     // NUMERIC     Exact numeric values with fractional components
     // BIGNUMERIC  Exact numeric values with fractional components
-    // BOOL        TRUE or FALSE (case insensitive)
+    // BOOL        TRUE or FALSE (case-insensitive)
     // STRING      Variable-length character (Unicode) data
     // BYTES       Variable-length binary data
     // DATE        A logical calendar date

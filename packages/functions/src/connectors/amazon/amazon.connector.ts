@@ -362,7 +362,7 @@ export class AmazonAdsConnector extends DataConnector<
   buildCampaignsData(data: any[], type: 'seller' | 'vendor'): any[] {
     return data.map(datum => {
       datum.campaignName = datum.name;
-      datum.campaignTargetingType = datum.targetingType;
+      datum.campaignTargetingType = datum.targetingType; // required  because issue number 3527
       delete datum.targetingType;
       delete datum.name;
       delete datum.bidding;

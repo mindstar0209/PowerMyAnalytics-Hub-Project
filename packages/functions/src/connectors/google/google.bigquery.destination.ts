@@ -479,7 +479,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     // Define table(s) to contain the report data
     const tables: Dictionary<any> = {};
     const dateFields: Set<string> = new Set(['date', 'date_actual']);
-    // loop through the connector list. add to a set with the field dates. (connectorsList)
+
     ConnectorsList.forEach(connector => {
       dateFields.add(connector.dateColumn);
     });

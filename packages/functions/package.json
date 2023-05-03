@@ -4,7 +4,7 @@
   "scripts": {
     "lint": "eslint src",
     "lint!": "eslint src --fix",
-    "build": "tsc",
+    "build:v3": "tsc",
     "build:watch": "tsc --project tsconfig.json -w",
     "test:connectors": "ts-mocha -p tsconfig.json 'src/connectors/**/*.spec.ts' --exit",
     "test:others": "ts-mocha -p tsconfig.json 'src/**/*.spec.ts' --exclude 'src/connectors/connectors.spec.ts' --exit",
@@ -19,8 +19,7 @@
     "serve:functions-5100": "firebase serve -p 5100 --only=functions",
     "deploy:functions:tasker": "firebase deploy --only=functions:tasker",
     "deploy:functions:tasker:onRun": "firebase deploy --only=functions:tasker.onRun",
-    "deploy": "firebase deploy --except=functions",
-    "gcp-build": ""
+    "deploy": "firebase deploy --except=functions"
   },
   "engines": {
     "node": "14",

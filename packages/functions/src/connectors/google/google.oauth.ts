@@ -10,6 +10,7 @@ import {YouTubeChannel} from './google.youtube.connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {BadRequestError} from '../../utils/errors/errors';
 import {googleOauthScopes} from './google.oauth_scopes';
+import {GA4Property} from './google.analytics_4.connector';
 
 export interface GoogleAccount extends ProviderAccountDocument {
   metadata: any;
@@ -17,7 +18,7 @@ export interface GoogleAccount extends ProviderAccountDocument {
   myBusinessAccounts?: GoogleMyBusinessSubAccount[];
   adsAccounts?: GoogleAdsSubAccount[];
   analyticsAccounts?: GoogleAnalyticsViews[];
-  GA4Accounts?: Dictionary<string>;
+  GA4Accounts?: GA4Property[];
   searchConsoleSites?: string[];
   youTubeAccounts?: YouTubeChannel[];
 

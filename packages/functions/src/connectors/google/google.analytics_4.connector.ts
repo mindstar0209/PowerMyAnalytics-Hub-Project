@@ -5,11 +5,14 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '@pma/shared/types/connector';
+import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import {accountsService} from '../../services';
+import {Request} from 'express';
+import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 
 export type GA4Type =
   | 'insights'
@@ -21,11 +24,18 @@ export type GA4Type =
   | 'traffics_insights'
   | 'landing_pages_insights'
   | 'event_by_hostname_insights'
-  | 'campaigns_insights';
+  | 'campaigns_insights'
+  | 'events_custom_dimensions';
 
 export interface GA4ReportDataConfig extends ReportDataConfig {
   type: GA4Type;
   property_id: string;
+}
+
+export interface GA4Property {
+  id: string;
+  name: string;
+  customDimensions: any[];
 }
 
 export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GA4ReportDataConfig> {
@@ -57,6 +67,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     'landing_pages_insights',
     'event_by_hostname_insights',
     'campaigns_insights',
+    'events_custom_dimensions',
   ]);
 
   tablesPriority = [
@@ -69,6 +80,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     'traffics_insights',
     'event_by_hostname_insights',
     'campaigns_insights',
+    'events_custom_dimensions',
     'insights',
   ];
 
@@ -83,11 +95,44 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     'landing_pages_insights',
     'event_by_hostname_insights',
     'campaigns_insights',
+    'events_custom_dimensions',
   ];
 
   constructor() {
     super('google_analytics4', new GoogleOAuthProvider());
     this.init();
+  }
+
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
+
+    if (req && 'accountSnapshot' in req) {
+      const customDimensions: any[] = (req as any).accountSnapshot.get('customproperties') || [];
+
+      // Custom properties
+      (customDimensions || []).forEach(dim => {
+        const semantics = {
+          dataType: 'STRING',
+          semantics: {
+            conceptType: 'DIMENSION',
+            semanticType: 'TEXT',
+          },
+        };
+
+        schema.push({
+          name: dim.uiName,
+          tables: ['events_custom_dimensions'],
+          label: readableName(dim.uiName),
+          description: dim.description,
+          requestColumn: dim.uiName,
+          customSql: `TRIM('"' FROM JSON_EXTRACT(\`${this.type}_events_custom_dimensions\`.\`custom\`, '$.${dim.uiName}')) AS ${dim.uiName}`,
+          dataType: semantics.dataType,
+          semantics: semantics.semantics as any,
+        });
+      });
+    }
+
+    return schema;
   }
 
   async getCustomDimensions(token: Token, propertyId: number) {
@@ -97,7 +142,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     return dimensionsFields.filter((f: any) => f.customDefinition);
   }
 
-  async accounts(token: Token): Promise<Dictionary<string>> {
+  async accounts(token: Token): Promise<GA4Property[]> {
     const client = new GoogleAPIClient(googleAuthenticationConfig.api.GA4.main);
     const data = await client.request('accountSummaries?pageSize=200', token);
 
@@ -129,20 +174,18 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           })))
       )
     );
-
     return properties;
   }
 
   getConfigName(account: GoogleAccount, config: any) {
-    const accounts = account.GA4Accounts || {};
+    const accounts = account.GA4Accounts ?? [];
 
-    const accountId = config[this.configMainKey];
-    const accountName = accounts[accountId];
-    if (!accountName) {
+    const GA4Account = accounts.find(a => a.id === config[this.configMainKey]);
+    if (!GA4Account) {
       return super.getConfigName(account, config);
     }
 
-    return `${accountName} (${accountId})`;
+    return `${GA4Account.name} (${GA4Account.id})`;
   }
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
@@ -150,9 +193,9 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
     const accounts = await this.accounts(account.token);
 
-    // if (Object.keys(accounts).length > 0) {
-    //   await accountsService.update(this.provider.id(account), {GA4Accounts: accounts});
-    // }
+    if (Object.keys(accounts).length > 0) {
+      await accountsService.update(this.provider.id(account), {GA4Accounts: accounts});
+    }
 
     return [
       {
@@ -160,7 +203,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
         name: this.configMainKey,
         displayName: 'Account',
         helpText: 'Select the account you want to report on',
-        options: Object.entries(accounts).map(([key, value]) => ({label: value, value: key})),
+        options: accounts.map(a => ({label: a.name, value: a.id})),
       },
     ];
   }
@@ -170,7 +213,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
       throw new BadRequestError('Account has no Google Analytics 4 accounts. Please reconnect. | ');
     }
 
-    const GA4Account = account.GA4Accounts[config.property_id];
+    const GA4Account = account.GA4Accounts.find((a: any) => a.id === config.property_id);
     if (!GA4Account) {
       throw new BadRequestError('Account not found');
     }
@@ -189,6 +232,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
       case 'landing_pages_insights':
       case 'event_by_hostname_insights':
       case 'campaigns_insights':
+      case 'events_custom_dimensions':
         let requestDimensions: string[] = [];
         let requestMetrics: string[] = [];
         let datesDimensions: string[] = [];
@@ -201,6 +245,18 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           requestMetrics = subsetFields(GA4Fields['metrics'], config.fields, ['sessions']);
           datesDimensions = subsetFields(GA4Fields['datesDimensions'], config.fields);
         }
+
+        let customEventsNames: string[] = [];
+        if (config.type === 'events_custom_dimensions') {
+          if (GA4Account.customDimensions.length) {
+            const customEventsFields = GA4Account.customDimensions.filter(
+              (cd: any) => cd.category === 'Event-scoped Custom Dimension'
+            ); // TODO check if it's the category value fpr other clients
+            customEventsNames = customEventsFields.map((cef: any) => cef.apiName);
+            requestDimensions = requestDimensions.concat(customEventsNames);
+          }
+        }
+
         const query = {
           limit: 100000,
           dateRanges: [{startDate: `${start}`, endDate: `${end}`}],
@@ -219,6 +275,18 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           const fixed: Dictionary = {};
           responseDimensions.forEach((d: any, i: any) => (fixed[d] = datum.dimensionValues[i].value));
           responseMetrics.forEach((m: any, i: any) => (fixed[m] = datum.metricValues[i].value));
+
+          if (config.type === 'events_custom_dimensions') {
+            const custom: any = {};
+            for (const [key, value] of Object.entries(fixed)) {
+              if (key.includes('customEvent:')) {
+                const newKey = key.split('customEvent:')[1];
+                custom[newKey] = value;
+                delete fixed[key];
+              }
+            }
+            fixed.custom = JSON.stringify(custom);
+          }
 
           datesDimensions.map(d => {
             fixed[d] = client.dateFormatting(fixed[d]);
@@ -242,9 +310,8 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   }
 
   queries(account: GoogleAccount) {
-    const accounts = account.GA4Accounts || {};
-
-    const configs = Object.keys(accounts).map(a => ({property_id: a}));
+    const accounts = account.GA4Accounts ?? [];
+    const configs = accounts.map((a: any) => ({property_id: a.id}));
 
     const tasks: Dictionary<Omit<GA4ReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => (tasks[t] = configs));

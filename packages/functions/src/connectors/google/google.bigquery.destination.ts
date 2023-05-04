@@ -520,7 +520,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         }
       });
     } else {
-      // Define a single table without a date in the table name
+      // Define a single table without a date in the table name.
       const tableName = this.cleanReportName(tableNamePrefix) + '_' + this.cleanReportName(report.name);
       tables[tableName] = data;
     }

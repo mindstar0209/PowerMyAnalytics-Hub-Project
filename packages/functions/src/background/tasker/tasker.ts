@@ -910,7 +910,7 @@ export class Tasker {
   exports() {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
-      memory: '2GB',
+      memory: '4GB',
       maxInstances: 150,
     };
 

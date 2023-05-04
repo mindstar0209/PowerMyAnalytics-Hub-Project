@@ -13,6 +13,7 @@ import {uniq} from 'lodash';
 import * as fs from 'fs';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {ReportResponse} from '../base/report/base.report';
+import {ConnectorsList} from '../index';
 
 const os = require('os');
 const {BigQuery} = require('@google-cloud/bigquery');
@@ -188,7 +189,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     const tableNamePrefix = tableNameMatches && tableNameMatches?.length > 0 ? tableNameMatches[1] : ''; // Table name without the date suffix
     const tableDatasetPrefix = projectId + ':' + datasetId + '.';
 
-    // The report is sharded into monthly tables if all table names end with day '01'
+    // The report is sharded into monthly tables if all table names end with day "01"
     const isShardMonthly = tableNames.length > 1 && tableNames.findIndex(t => t.match(regexIsMonthly) === null) === -1;
     console.log('Table cleanup, is sharded monthly:', isShardMonthly, tableDatasetPrefix, tableNamePrefix);
 
@@ -477,8 +478,11 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
   chunkDataIntoTables(schema: any[], data: any[], report: any, tableNamePrefix: string): Dictionary<any> {
     // Define table(s) to contain the report data
     const tables: Dictionary<any> = {};
-    const dateFields = ['date', 'date_actual'];
+    const dateFields: Set<string> = new Set(['date', 'date_actual']);
 
+    ConnectorsList.forEach(connector => {
+      dateFields.add(connector.dateColumn);
+    });
     // Ensure dates have a hyphenated format for BigQuery
     if (data.length > 0) {
       schema.forEach((field: any) => {
@@ -494,8 +498,8 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       });
     }
 
-    // If report includes a date field then chunk data into multiple tables by date. Otherwise export data in 1 table.
-    const reportDateFields = report.fields.filter((field: string) => dateFields.includes(field));
+    // If report includes a date field then chunk data into multiple tables by date. Otherwise, export data in 1 table.
+    const reportDateFields = report.fields.filter((field: string) => dateFields.has(field));
     const reportDateFieldFirst = reportDateFields.length > 0 ? reportDateFields[0] : null;
     const reportTime = new Date(report.dateRange.dateEnd).getTime() - new Date(report.dateRange.dateStart).getTime();
     console.log('Report data range:', report.dateRange.dateStart, report.dateRange.dateEnd, reportTime / dayTime);
@@ -552,7 +556,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     // FLOAT64     Approximate numeric values with fractional components
     // NUMERIC     Exact numeric values with fractional components
     // BIGNUMERIC  Exact numeric values with fractional components
-    // BOOL        TRUE or FALSE (case insensitive)
+    // BOOL        TRUE or FALSE (case-insensitive)
     // STRING      Variable-length character (Unicode) data
     // BYTES       Variable-length binary data
     // DATE        A logical calendar date

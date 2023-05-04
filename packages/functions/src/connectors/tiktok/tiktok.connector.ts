@@ -311,7 +311,9 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     const end = toShortISO(dateRange.end);
 
     let req: DataResponse, res: any, report: any[], otherParams: any;
-    switch (config.type) {
+    switch (
+      config.type // https://ads.tiktok.com/marketing_api/docs?id=1735713875563521
+    ) {
       case 'ads':
       case 'ads_age_gender':
       case 'ads_country_code':
@@ -363,12 +365,17 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           ...config.page,
         };
 
-        req = await this.provider.request('reports/integrated/get/', account.token, otherParams);
+        req = await this.provider.request('report/integrated/get/', account.token, otherParams);
         res = req.data.list;
 
         report = res.map((datum: any) => {
           datum.dimensions.date = datum.dimensions.stat_time_day || start;
           delete datum.dimensions.stat_time_day;
+
+          if (config.type === 'ads_placement') {
+            datum.dimensions.placement_id = datum.dimensions.placement; // Preserve the original names metrics
+            delete datum.placement;
+          }
 
           datum.metrics.real_time_result =
             datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
@@ -391,7 +398,6 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             }
           });
         }
-
         // generate null rows for dates that not in the report
         if (!config.page) {
           // padding only on first page with start and end date
@@ -412,15 +418,15 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         report = res.map((datum: any) => {
           delete datum.advertiser_id;
 
-          datum.status = tiktokStatus[config.type][datum.status];
-          datum.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
-          datum.opt_status = tiktokOnOffStatus[datum.opt_status];
+          datum.status = tiktokStatus[config.type][datum.secondary_status];
+          datum.budget_mode = readableName(datum.budget_mode.substring(12)); // enum BUDGET_MODE_XXXXX
+          datum.opt_status = tiktokOnOffStatus[datum.operation_status];
 
           return datum;
         });
         return new DataResponse(report, req.extras);
 
-      case 'adsgroups_dimensions':
+      case 'adsgroups_dimensions': // https://ads.tiktok.com/marketing_api/docs?id=1739314558673922
         otherParams = {
           advertiser_id: config.account_id,
           page_size: 1000,
@@ -444,11 +450,11 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             'conversion_bid',
             'budget',
             'budget_mode',
-            'bid',
-            'optimize_goal',
           ]);
 
-          adGroupData.adgroup_status = tiktokStatus[config.type][datum.status];
+          adGroupData.optimize_goal = datum.optimization_goal;
+          adGroupData.bid = datum.bid_price;
+          adGroupData.adgroup_status = tiktokStatus[config.type][datum.secondary_status];
           adGroupData.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
 
           return adGroupData;
@@ -456,7 +462,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
         return new DataResponse(report, req.extras);
 
-      case 'ads_dimensions':
+      case 'ads_dimensions': // https://ads.tiktok.com/marketing_api/docs?id=1735735588640770
         otherParams = {
           advertiser_id: config.account_id,
           filtering: JSON.stringify({primary_status: 'STATUS_ALL'}), // get also deleted ads
@@ -479,7 +485,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             'call_to_action',
           ]);
 
-          adData.ad_status = tiktokStatus[config.type][datum.status];
+          adData.ad_status = tiktokStatus[config.type][datum.secondary_status];
 
           // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
           // TODO: http://p0.ipstatp.com/origin/${image_id}

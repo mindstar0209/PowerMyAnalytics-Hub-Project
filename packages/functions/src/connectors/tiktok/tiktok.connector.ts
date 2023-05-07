@@ -311,9 +311,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     const end = toShortISO(dateRange.end);
 
     let req: DataResponse, res: any, report: any[], otherParams: any;
-    switch (
-      config.type // https://ads.tiktok.com/marketing_api/docs?id=1735713875563521
-    ) {
+    switch (config.type) {
       case 'ads':
       case 'ads_age_gender':
       case 'ads_country_code':
@@ -365,6 +363,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           ...config.page,
         };
 
+        // https://ads.tiktok.com/marketing_api/docs?id=1735713875563521
         req = await this.provider.request('report/integrated/get/', account.token, otherParams);
         res = req.data.list;
 
@@ -426,13 +425,14 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         });
         return new DataResponse(report, req.extras);
 
-      case 'adsgroups_dimensions': // https://ads.tiktok.com/marketing_api/docs?id=1739314558673922
+      case 'adsgroups_dimensions':
         otherParams = {
           advertiser_id: config.account_id,
           page_size: 1000,
           ...config.page,
         };
 
+        // https://ads.tiktok.com/marketing_api/docs?id=1739314558673922
         req = await this.provider.request('adgroup/get/', account.token, otherParams);
         res = req.data.list;
 
@@ -455,20 +455,22 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           adGroupData.optimize_goal = datum.optimization_goal;
           adGroupData.bid = datum.bid_price;
           adGroupData.adgroup_status = tiktokStatus[config.type][datum.secondary_status];
-          adGroupData.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
+          adGroupData.budget_mode = readableName(datum.budget_mode.substring(12)); // enum BUDGET_MODE_XXXXX
 
           return adGroupData;
         });
 
         return new DataResponse(report, req.extras);
 
-      case 'ads_dimensions': // https://ads.tiktok.com/marketing_api/docs?id=1735735588640770
+      case 'ads_dimensions':
         otherParams = {
           advertiser_id: config.account_id,
           filtering: JSON.stringify({primary_status: 'STATUS_ALL'}), // get also deleted ads
           page_size: 1000,
           ...config.page,
         };
+
+        // https://ads.tiktok.com/marketing_api/docs?id=1735735588640770
         req = await this.provider.request('ad/get/', account.token, otherParams);
         res = req.data.list;
 

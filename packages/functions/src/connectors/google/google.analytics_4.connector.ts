@@ -49,6 +49,8 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     templateId: 'c178f93b-032f-4905-aad0-14f1f5f71083',
   };
 
+  dontFetch = new Set<GA4Type>(['insights']);
+
   forcedCache = new Set<GA4Type>([
     'daily_insights',
     'items_insights',
@@ -171,7 +173,8 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
         let requestDimensions: string[] = [];
         let requestMetrics: string[] = [];
         let datesDimensions: string[] = [];
-        if (!config.fields) {
+        if (config.type !== 'insights') {
+          // insights is the only report that can obtain live data
           requestDimensions = GA4CachedFields[config.type]['dimensions'];
           requestMetrics = GA4CachedFields[config.type]['metrics'];
           datesDimensions = GA4CachedFields[config.type]['datesDimensions'];

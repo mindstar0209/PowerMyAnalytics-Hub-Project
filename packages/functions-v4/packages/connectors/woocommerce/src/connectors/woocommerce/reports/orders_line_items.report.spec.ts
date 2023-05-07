@@ -16,12 +16,13 @@ describe('WooCommerceOrdersLineItemsReport', () => {
   let report: WooCommerceOrdersLineItemsReport;
   let dateRange: DateRange;
   let config: WooCommerceOrdersLineItemsReportConfig;
-  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders_line_items.json'))));
+  let data: any[];
 
   beforeEach(() => {
     report = new WooCommerceOrdersLineItemsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'orders_line_items'};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders_line_items.json'))));
   });
 
   it('should get the correct queries', async () => {
@@ -63,7 +64,7 @@ describe('WooCommerceOrdersLineItemsReport', () => {
     expect(res).toEqual(new DataResponse({line_items: [], orders: [], orders_dimensions: []}));
   });
 
-  it('should get all orders and line items reports data', async () => {
+  it('should report orders', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const reports = (await report.report(account, dateRange, config)).data;
@@ -73,55 +74,55 @@ describe('WooCommerceOrdersLineItemsReport', () => {
     expect(reports.line_items).toBeDefined();
   });
 
-  it('should aggregate the orders report with correct fields', async () => {
+  it('should get orders report with correct fields', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const ordersData = (await report.report(account, dateRange, config)).data.orders;
+    const orders = (await report.report(account, dateRange, config)).data.orders;
 
-    expect(ordersData[0].date).toEqual(data[0].date_created);
-    expect(ordersData[0].order_id).toEqual(data[0].id);
+    expect(orders[0].date).toEqual(data[0].date_created);
+    expect(orders[0].order_id).toEqual(data[0].id);
 
-    expect(ordersData[0].total_refunds).toEqual(0);
-    expect(ordersData[0].quantity).toEqual(8);
+    expect(orders[0].total_refunds).toEqual(0);
+    expect(orders[0].quantity).toEqual(8);
   });
 
-  it('should aggregate the orders dimensions report with correct fields', async () => {
+  it('should get orders dimensions report with correct fields', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const ordersDimensionsData = (await report.report(account, dateRange, config)).data.orders_dimensions;
+    const ordersDimensions = (await report.report(account, dateRange, config)).data.orders_dimensions;
 
-    expect(ordersDimensionsData[0].date).toEqual(data[0].date_created);
-    expect(ordersDimensionsData[0].order_id).toEqual(data[0].id);
+    expect(ordersDimensions[0].date).toEqual(data[0].date_created);
+    expect(ordersDimensions[0].order_id).toEqual(data[0].id);
 
     if (data[0].billing) {
-      expect(ordersDimensionsData[0].billing.last_name).toEqual(data[0].billing.last_name);
-      expect(ordersDimensionsData[0].billing.postcode).toEqual(data[0].billing.postcode);
+      expect(ordersDimensions[0].billing.last_name).toEqual(data[0].billing.last_name);
+      expect(ordersDimensions[0].billing.postcode).toEqual(data[0].billing.postcode);
     }
 
     if (data[0].shipping) {
-      expect(ordersDimensionsData[0].shipping.first_name).toEqual(data[0].shipping.first_name);
-      expect(ordersDimensionsData[0].shipping.city).toEqual(data[0].shipping.city);
+      expect(ordersDimensions[0].shipping.first_name).toEqual(data[0].shipping.first_name);
+      expect(ordersDimensions[0].shipping.city).toEqual(data[0].shipping.city);
     }
 
-    expect(ordersDimensionsData[0].ordered_by).toEqual('Guest'); // Guest or Customer will be inserted here if customer_id = 0
+    expect(ordersDimensions[0].ordered_by).toEqual('Guest'); // Guest or Customer, if customer_id = 0 will be Guest
   });
 
-  it('should aggregate the line items report with correct fields', async () => {
+  it('should get line items report with correct fields', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const lineItemsData = (await report.report(account, dateRange, config)).data.line_items;
+    const lineItems = (await report.report(account, dateRange, config)).data.line_items;
 
-    expect(lineItemsData[0].date).toEqual(data[0].date_created);
-    expect(lineItemsData[0].order_id).toEqual(data[0].id);
+    expect(lineItems[0].date).toEqual(data[0].date_created);
+    expect(lineItems[0].order_id).toEqual(data[0].id);
 
     const lineItem = data[0].line_items[0];
 
-    expect(lineItemsData[0].line_item_id).toEqual(lineItem.id);
-    expect(lineItemsData[0].line_item_name).toEqual(lineItem.name);
-    expect(lineItemsData[0].product_id).toBe(lineItem.product_id);
-    expect(lineItemsData[0].quantity).toBe(lineItem.quantity);
-    expect(lineItemsData[0].line_item_total).toEqual(lineItem.total);
-    expect(lineItemsData[0].line_item_total_tax).toEqual(lineItem.total_tax);
+    expect(lineItems[0].line_item_id).toEqual(lineItem.id);
+    expect(lineItems[0].line_item_name).toEqual(lineItem.name);
+    expect(lineItems[0].product_id).toBe(lineItem.product_id);
+    expect(lineItems[0].quantity).toBe(lineItem.quantity);
+    expect(lineItems[0].line_item_total).toEqual(lineItem.total);
+    expect(lineItems[0].line_item_total_tax).toEqual(lineItem.total_tax);
   });
 
   it('should pass extras', async () => {

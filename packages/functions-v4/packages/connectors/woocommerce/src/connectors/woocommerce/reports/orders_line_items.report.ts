@@ -19,7 +19,6 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
 
   isCache = false;
   isLive = false; // no live report live requests because it crash clients server
-  isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
 
   async report(
     account: WooCommerceAccount,
@@ -51,6 +50,7 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
         'total_tax',
         'prices_include_tax',
       ]);
+
       orderData.date = datum.date_created;
       orderData.order_id = datum.id;
 
@@ -156,9 +156,8 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
         orders_dimensions,
         line_items,
       },
-      report.extras,
-      account.timezone
-    );
+      report.extras
+    ).tz(account.timezone);
   }
 
   queries(account: WooCommerceAccount): Dictionary[] {

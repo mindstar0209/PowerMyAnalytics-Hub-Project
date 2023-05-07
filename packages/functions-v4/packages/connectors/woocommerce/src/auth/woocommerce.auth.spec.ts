@@ -6,7 +6,7 @@ class MockWooCommerceAPI {
   async userSettings() {
     return {
       consumerKey: 'ck_f54ec89dcbde1bc097ef5aaa47091e0eefd01b34',
-      consumerSecret: process.env.WOOCOMMERCE_CONSUMER_SECRET,
+      consumerSecret: 'cs_84d10b7fbed4ef4a5bd8e35f58087ee869ccf7c2',
       siteAddress: 'realconservera.com',
     };
   }

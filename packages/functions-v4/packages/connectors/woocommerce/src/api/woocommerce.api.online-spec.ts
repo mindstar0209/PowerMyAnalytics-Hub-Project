@@ -13,11 +13,26 @@ describe('WooCommerce API', () => {
   } as unknown as WooCommerceAccount;
 
   let client: WooCommerceAPIClient;
-  let dateRange: DateRange;
+
+  const dateRange: DateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
   const params = {per_page: 100, page: 1};
 
   beforeEach(() => {
     client = new WooCommerceAPIClient(account);
+  });
+
+  describe('userSettings testing', () => {
+    let userSettingsSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      userSettingsSpy = jest.spyOn(client, 'userSettings');
+    });
+
+    it('should call userSettings', async () => {
+      await client.userSettings();
+
+      expect(userSettingsSpy).toHaveBeenCalled();
+    });
   });
 
   it('should get customers report', async () => {
@@ -33,7 +48,6 @@ describe('WooCommerce API', () => {
   });
 
   it('should get orders and line items report', async () => {
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     const ordersAndLineItems = await client.ordersAndLineItemsReport({...dateRange, ...params});
 
     expect(ordersAndLineItems.data.length).toBeGreaterThan(0);

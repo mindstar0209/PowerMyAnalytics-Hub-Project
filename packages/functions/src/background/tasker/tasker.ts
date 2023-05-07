@@ -910,8 +910,14 @@ export class Tasker {
   exports() {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
-      memory: '8GB',
+      memory: '4GB',
       maxInstances: 150,
+    };
+
+    const cronOpts: functions.RuntimeOptions = {
+      timeoutSeconds: 540,
+      memory: '4GB',
+      maxInstances: 1,
     };
 
     const runFromQueueOpts: functions.RuntimeOptions = {
@@ -943,7 +949,7 @@ export class Tasker {
       onRunsFinish: functions.database.instance(RTDBInstance).ref('tasks/run').onDelete(runTasks),
 
       cron: functions
-        .runWith(opts)
+        .runWith(cronOpts)
         .pubsub.schedule('*/10 * * * *')
         .timeZone('Europe/London')
         .onRun(() => this.cronCreateTasks()),

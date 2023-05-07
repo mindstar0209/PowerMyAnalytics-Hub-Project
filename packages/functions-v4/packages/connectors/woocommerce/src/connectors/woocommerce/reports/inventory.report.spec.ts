@@ -16,12 +16,13 @@ describe('WooCommerceInventoryReport', () => {
   let report: WooCommerceInventoryReport;
   let dateRange: DateRange;
   let config: WooCommerceInventoryReportConfig;
-  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'inventory.json'))));
+  let data: any[];
 
   beforeEach(() => {
     report = new WooCommerceInventoryReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'inventory'};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'inventory.json'))));
   });
 
   it('should get the correct queries', async () => {
@@ -62,16 +63,16 @@ describe('WooCommerceInventoryReport', () => {
   it('should get inventory report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const inventoryData = (await report.report(account, dateRange, config)).data;
+    const inventory = (await report.report(account, dateRange, config)).data;
 
-    expect(inventoryData[0].type).toEqual('simple');
+    expect(inventory[0].type).toEqual('simple');
 
-    expect(inventoryData[0].product_id).toEqual(data[0].id);
-    expect(inventoryData[0].product_name).toEqual(data[0].name);
-    expect(inventoryData[0].product_status).toEqual(data[0].status);
-    expect(inventoryData[0].image).toBe('https://realconservera.com/wp-content/uploads/2022/05/3394.png');
-    expect(inventoryData[0].categories).toBe('Agujas, Novedades, Real Conservera');
-    expect(inventoryData[0].categoriesIds).toBe('245, 255, 15');
+    expect(inventory[0].product_id).toEqual(4896);
+    expect(inventory[0].product_name).toEqual('Agujas en Aceite de Oliva');
+    expect(inventory[0].product_status).toEqual('publish');
+    expect(inventory[0].image).toBe('https://realconservera.com/wp-content/uploads/2022/05/3394.png');
+    expect(inventory[0].categories).toBe('Agujas, Novedades, Real Conservera');
+    expect(inventory[0].categoriesIds).toBe('245, 255, 15');
   });
 
   it('should pass extras', async () => {

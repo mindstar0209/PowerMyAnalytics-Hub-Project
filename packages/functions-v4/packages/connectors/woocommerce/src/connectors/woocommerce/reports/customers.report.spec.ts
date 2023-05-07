@@ -16,7 +16,7 @@ describe('WooCommerceCustomersReport', () => {
   let report: WooCommerceCustomersReport;
   let dateRange: DateRange;
   let config: WooCommerceCustomersReportConfig;
-  let data: any[] = [];
+  let data: any[];
 
   beforeEach(() => {
     report = new WooCommerceCustomersReport();
@@ -63,13 +63,13 @@ describe('WooCommerceCustomersReport', () => {
   it('should get customers report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const customersData = (await report.report(account, dateRange, config)).data;
+    const customers = (await report.report(account, dateRange, config)).data;
 
-    expect(customersData[0].username).toEqual('abraham.sarrion martinez');
+    expect(customers[0].username).toEqual('abraham.sarrion martinez');
 
-    expect(customersData[0].date).toEqual('2022-10-03T20:44:47');
-    expect(customersData[0].customer_id).toEqual(231);
-    expect(customersData[0].customer_full_name).toEqual('ABRAHAM SARRION MARTÍNEZ');
+    expect(customers[0].date).toEqual('2022-10-03T20:44:47');
+    expect(customers[0].customer_id).toEqual(231);
+    expect(customers[0].customer_full_name).toEqual('ABRAHAM SARRION MARTÍNEZ');
   });
 
   it('should pass extras', async () => {

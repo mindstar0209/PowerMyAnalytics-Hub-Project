@@ -372,7 +372,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           delete datum.dimensions.stat_time_day;
 
           if (config.type === 'ads_placement') {
-            datum.dimensions.placement_id = datum.dimensions.placement; // Preserve the original fields names
+            datum.dimensions.placement_id = datum.dimensions.placement; // Preserve the original field name
             delete datum.placement;
           }
 

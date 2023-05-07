@@ -93,7 +93,7 @@ export class WooCommerceAPIClient {
 
   async userSettings() {
     // https://woocommerce.github.io/woocommerce-rest-api-docs/#settings
-    await this.request('settings', this.account.token);
+    await this.request('settings');
   }
 
   async customersReport(params: any) {

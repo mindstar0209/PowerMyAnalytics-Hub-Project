@@ -16,12 +16,13 @@ describe('WooCommerceCustomersReport', () => {
   let report: WooCommerceCustomersReport;
   let dateRange: DateRange;
   let config: WooCommerceCustomersReportConfig;
-  const data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'customers.json'))));
+  let data: any[] = [];
 
   beforeEach(() => {
     report = new WooCommerceCustomersReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'customers'};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'customers.json'))));
   });
 
   it('should get the correct queries', async () => {
@@ -64,11 +65,11 @@ describe('WooCommerceCustomersReport', () => {
 
     const customersData = (await report.report(account, dateRange, config)).data;
 
-    expect(customersData[3].username).toEqual('abraham.sarrion martinez');
+    expect(customersData[0].username).toEqual('abraham.sarrion martinez');
 
-    expect(customersData[3].date).toEqual(data[3].date_created);
-    expect(customersData[3].customer_id).toEqual(data[3].id);
-    expect(customersData[3].customer_full_name).toEqual(`${data[3].first_name} ${data[3].last_name}`);
+    expect(customersData[0].date).toEqual('2022-10-03T20:44:47');
+    expect(customersData[0].customer_id).toEqual(231);
+    expect(customersData[0].customer_full_name).toEqual('ABRAHAM SARRION MARTÍNEZ');
   });
 
   it('should pass extras', async () => {

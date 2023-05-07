@@ -5,7 +5,6 @@ import {WooCommerceAccount} from '../../../woocommerce.account';
 import {WooCommerceAuth} from '../../../auth/woocommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export type WooCommerceCustomersReportConfig = ReportDataConfig;
 
@@ -23,32 +22,32 @@ export class WooCommerceCustomersReport extends LifetimeConnectorReport<
   async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceCustomersReportConfig) {
     const client = WooCommerceAuth.getClient(account);
 
-    const otherParams: any = {
+    const params: any = {
       per_page: 100,
       page: config.page || 1,
     };
 
-    const report = await client.customersReport(otherParams);
+    const report = await client.customersReport(params);
 
-    const customersData = report.data.map((datum: any) => {
-      const customerData: any = pick(datum, [
-        'date_created',
-        'date_modified',
-        'email',
-        'first_name',
-        'last_name',
-        'username',
-        'is_paying_customer',
-      ]);
-      customerData.date = customerData.date_created;
-      customerData.customer_id = datum.id;
+    return report
+      .map((datum: any) => {
+        const customerData: any = pick(datum, [
+          'date_created',
+          'date_modified',
+          'email',
+          'first_name',
+          'last_name',
+          'username',
+          'is_paying_customer',
+        ]);
+        customerData.date = customerData.date_created;
+        customerData.customer_id = datum.id;
 
-      customerData.customer_full_name = `${datum.first_name} ${datum.last_name}`;
+        customerData.customer_full_name = `${datum.first_name} ${datum.last_name}`;
 
-      return customerData;
-    });
-
-    return new DataResponse(customersData, report.extras, account.timezone);
+        return customerData;
+      })
+      .tz(account.timezone);
   }
 
   queries(account: WooCommerceAccount): Dictionary[] {

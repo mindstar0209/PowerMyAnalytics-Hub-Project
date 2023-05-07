@@ -102,22 +102,16 @@ export class WooCommerceAPIClient {
 
   async customersReport(params: any) {
     // https://woocommerce.github.io/woocommerce-rest-api-docs/#customers
-    const customers = await this.request('customers', params);
-
-    return new DataResponse(customers.data, customers.extras);
+    return await this.request('customers', params);
   }
 
   async inventoryReport(params: any) {
     // https://woocommerce.github.io/woocommerce-rest-api-docs/#products
-    const inventory = await this.request('products', params);
-
-    return new DataResponse(inventory.data, inventory.extras);
+    return await this.request('products', params);
   }
 
   async ordersAndLineItemsReport(params: any) {
     // https://woocommerce.github.io/woocommerce-rest-api-docs/#orders
-    const orders = await this.request('orders', params);
-
-    return new DataResponse(orders.data, orders.extras);
+    return await this.request('orders', params);
   }
 }

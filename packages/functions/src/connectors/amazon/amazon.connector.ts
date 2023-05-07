@@ -363,6 +363,10 @@ export class AmazonAdsConnector extends DataConnector<
     return data.map(datum => {
       datum.campaignName = datum.name;
       delete datum.name;
+
+      datum.campaignTargetingType = datum.targetingType; // #3527
+      delete datum.targetingType;
+
       delete datum.bidding;
       delete datum.creative;
 

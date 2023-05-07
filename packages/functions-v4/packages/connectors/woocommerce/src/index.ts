@@ -11,8 +11,6 @@ const wooCommerceConnectorScheduler = new ConnectorScheduler(wooCommerceConnecto
 export const woocommerce = {
   auth: providerAuth.exports(),
 
-  woocommerce: {
-    http: wooCommerceConnector.exports(),
-    scheduler: wooCommerceConnectorScheduler.exports(),
-  },
+  http: wooCommerceConnector.exports(),
+  scheduler: wooCommerceConnectorScheduler.exports(),
 };

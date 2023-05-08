@@ -17,21 +17,8 @@ export class WooCommerceLineItemsReport extends WooCommerceOrdersLineItemsReport
   parent = new WooCommerceOrdersLineItemsReport();
 
   joins = {
-    orders_dimensions: {
-      canUseQuery: true,
-      isUnique: true,
-      keys: ['order_id', 'siteId'],
-      extra: {
-        customers: {
-          isUnique: true,
-          keys: ['customer_id', 'siteId'],
-        },
-      },
-    },
-    inventory: {
-      isUnique: true,
-      keys: ['product_id', 'siteId'],
-    },
+    orders_dimensions: {canUseQuery: true, isUnique: true, keys: ['order_id', 'siteId']},
+    inventory: {isUnique: true, keys: ['product_id', 'siteId']},
   };
 
   async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceLineItemsReportConfig) {

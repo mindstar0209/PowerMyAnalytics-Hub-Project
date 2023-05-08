@@ -10,7 +10,7 @@ describe('WoocommerceOrdersReport', () => {
     report = new WooCommerceOrdersReport();
   });
 
-  it('should get the correct queries', async () => {
+  it('should get empty queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([]);

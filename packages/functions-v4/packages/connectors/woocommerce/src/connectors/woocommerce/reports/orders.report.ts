@@ -6,7 +6,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {orderStatusReportFilter} from '../config/woocommerce.config';
 
 export interface WooCommerceOrdersReportConfig extends WooCommerceOrdersLineItemsReportConfig {
-  orderStatus?: string | string[];
+  status?: string | string[];
 }
 
 export class WooCommerceOrdersReport extends WooCommerceOrdersLineItemsReport {
@@ -43,6 +43,6 @@ export class WooCommerceOrdersReport extends WooCommerceOrdersLineItemsReport {
   }
 
   filters(config: WooCommerceOrdersReportConfig) {
-    return orderStatusReportFilter(config.orderStatus!);
+    return orderStatusReportFilter(config.status!);
   }
 }

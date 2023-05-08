@@ -6,7 +6,7 @@ import {WooCommerceOrdersLineItemsReport, WooCommerceOrdersLineItemsReportConfig
 import {orderStatusReportFilter} from '../config/woocommerce.config';
 
 export interface WooCommerceLineItemsReportConfig extends WooCommerceOrdersLineItemsReportConfig {
-  orderStatus?: string | string[];
+  status?: string | string[];
 }
 
 export class WooCommerceLineItemsReport extends WooCommerceOrdersLineItemsReport {
@@ -47,6 +47,6 @@ export class WooCommerceLineItemsReport extends WooCommerceOrdersLineItemsReport
   }
 
   filters(config: WooCommerceLineItemsReportConfig) {
-    return orderStatusReportFilter(config.orderStatus!);
+    return orderStatusReportFilter(config.status!);
   }
 }

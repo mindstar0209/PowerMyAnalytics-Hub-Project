@@ -1080,21 +1080,22 @@ export abstract class DataConnector<
       };
     }
 
-    const tasks: InitialTask[] = Object.entries(queries)
+    const tasks: InitialTask[][] = Object.entries(queries)
       .map(([key, values]): [S['type'], Omit<S, keyof ReportDataConfig>[]] => [
         key,
         (values as any[]).filter(isQueryUsed),
       ])
-      .map(([key, values]) => values.map(value => this.getSingleTask(account, dateRange, key, value)))
-      .reduce((a, b) => a.concat(b), []);
+      .map(([key, values]) => values.map(value => this.getSingleTask(account, dateRange, key, value)));
+
+    const flatTasks = flatArrayList(tasks);
 
     if (!this.dateRangeSensitive) {
-      return tasks;
+      return flatTasks;
     }
 
     // Split tasks by their maximum date sensitivity
     const splitTasks: InitialTask[] = [];
-    tasks.forEach(task => {
+    flatTasks.forEach(task => {
       splitDateRange(task.dates, this.dateRangeSensitive, task.subType).forEach(dates =>
         splitTasks.push({...task, dates})
       );
@@ -1192,11 +1193,11 @@ export abstract class DataConnector<
       return this.getAccountTasks(account, dateRange, queries, isUsage);
     });
 
-    console.log('4.1', currentTotalMemory(), JSON.stringify(allTasks).length);
+    console.log('4.1', currentTotalMemory());
 
-    const reportTasks = allTasks.reduce((a, b) => a.concat(b), []);
+    const reportTasks = flatArrayList(allTasks);
 
-    console.log('4.2', currentTotalMemory(), JSON.stringify(reportTasks).length);
+    console.log('4.2', currentTotalMemory());
 
     if (timeOffset !== null && timeOffset in this.taskTimes) {
       const taskTypes = this.taskTimes[timeOffset];

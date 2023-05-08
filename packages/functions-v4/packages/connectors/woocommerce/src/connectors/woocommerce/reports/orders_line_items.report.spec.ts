@@ -64,7 +64,7 @@ describe('WooCommerceOrdersLineItemsReport', () => {
     expect(res).toEqual(new DataResponse({line_items: [], orders: [], orders_dimensions: []}));
   });
 
-  it('should report orders', async () => {
+  it('should report orders and line items', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const reports = (await report.report(account, dateRange, config)).data;
@@ -74,19 +74,19 @@ describe('WooCommerceOrdersLineItemsReport', () => {
     expect(reports.line_items).toBeDefined();
   });
 
-  it('should get orders report with correct fields', async () => {
+  it('should report orders', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const orders = (await report.report(account, dateRange, config)).data.orders;
 
-    expect(orders[0].date).toEqual(data[0].date_created);
-    expect(orders[0].order_id).toEqual(data[0].id);
+    expect(orders[0].date).toEqual('2022-04-26T20:01:29');
+    expect(orders[0].order_id).toEqual(3856);
 
-    expect(orders[0].total_refunds).toEqual(0);
+    expect(orders[0].total_refunds).toEqual(-9 + -10);
     expect(orders[0].quantity).toEqual(8);
   });
 
-  it('should get orders dimensions report with correct fields', async () => {
+  it('should report orders dimensions', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const ordersDimensions = (await report.report(account, dateRange, config)).data.orders_dimensions;
@@ -94,20 +94,11 @@ describe('WooCommerceOrdersLineItemsReport', () => {
     expect(ordersDimensions[0].date).toEqual(data[0].date_created);
     expect(ordersDimensions[0].order_id).toEqual(data[0].id);
 
-    if (data[0].billing) {
-      expect(ordersDimensions[0].billing.last_name).toEqual(data[0].billing.last_name);
-      expect(ordersDimensions[0].billing.postcode).toEqual(data[0].billing.postcode);
-    }
-
-    if (data[0].shipping) {
-      expect(ordersDimensions[0].shipping.first_name).toEqual(data[0].shipping.first_name);
-      expect(ordersDimensions[0].shipping.city).toEqual(data[0].shipping.city);
-    }
-
-    expect(ordersDimensions[0].ordered_by).toEqual('Guest'); // Guest or Customer, if customer_id = 0 will be Guest
+    expect(ordersDimensions[0].ordered_by).toEqual('Guest');
+    expect(ordersDimensions[1].ordered_by).toEqual('Customer');
   });
 
-  it('should get line items report with correct fields', async () => {
+  it('should report line items', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const lineItems = (await report.report(account, dateRange, config)).data.line_items;

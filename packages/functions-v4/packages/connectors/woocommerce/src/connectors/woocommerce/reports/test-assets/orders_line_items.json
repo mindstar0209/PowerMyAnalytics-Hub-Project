@@ -880,7 +880,18 @@
     ],
     "fee_lines": [],
     "coupon_lines": [],
-    "refunds": [],
+    "refunds": [
+      {
+        "id": 726,
+        "refund": "",
+        "total": "-10.00"
+      },
+      {
+        "id": 724,
+        "refund": "",
+        "total": "-9.00"
+      }
+    ],
     "payment_url": "https://realconservera.com/finalizar-compra/order-pay/3856/?pay_for_order=true&key=wc_order_aYKDh45nOaYpD",
     "is_editable": false,
     "needs_payment": false,

@@ -17,6 +17,7 @@ const routes: Routes = [
   {
     path: 'schema',
     redirectTo: 'schema/facebook_ads',
+    pathMatch: 'full',
   },
   {
     path: 'templates',

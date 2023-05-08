@@ -11,8 +11,6 @@ const ebayConnectorScheduler = new ConnectorScheduler(ebayConnector, database(),
 export const ebay = {
   auth: providerAuth.exports(),
 
-  ebay: {
-    http: ebayConnector.exports(),
-    scheduler: ebayConnectorScheduler.exports(),
-  },
+  http: ebayConnector.exports(),
+  scheduler: ebayConnectorScheduler.exports(),
 };

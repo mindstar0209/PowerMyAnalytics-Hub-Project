@@ -10,6 +10,8 @@ export class ShareASaleProgressDailyReport extends ShareASaleProgressReport {
   type = 'progress_daily';
   isCache = true;
 
+  parent = new ShareASaleProgressReport();
+
   async report(account: ShareASaleAccount, dateRange: DateRange, config: ShareASaleProgressDailyReportConfig) {
     const report = await super.report(account, dateRange, config);
     return new DataResponse(report.data.progress_daily);

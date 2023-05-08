@@ -10,6 +10,7 @@ const routes: Routes = [
       {
         path: '',
         redirectTo: 'google-data-studio',
+        pathMatch: 'full',
       },
       {
         path: 'google-data-studio',

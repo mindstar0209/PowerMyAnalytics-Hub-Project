@@ -41,7 +41,7 @@ import {
 } from './data-response/data-response';
 import {v4 as uuid} from 'uuid';
 import {cloneDeep} from 'lodash';
-import {admin, tasksBucket} from '../../firebase';
+import {admin, functionsURL, tasksBucket} from '../../firebase';
 import {DataConnectorTemplateTester} from './base.connector.template-tester';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
@@ -109,6 +109,8 @@ export abstract class DataConnector<
   S extends ReportDataConfig = ReportDataConfig
 > implements TaskManager
 {
+  readonly isV4Migrated: boolean = false;
+
   // Connector Metadata
   readonly title: string = this.provider.title; // Title of the connector (e.g. Facebook Ads)
   readonly wwwConnectorId: string = this.type; // Id for link to www website
@@ -940,6 +942,11 @@ export abstract class DataConnector<
     return mainData;
   }
 
+  // Use in places that already migrated to v4 (disable queries for migrated connectors)
+  migratedQueries(account: T, dateRange?: DateRange) {
+    return this.queries(account, dateRange);
+  }
+
   // What tasks exist for this connector
   queries(account: T, dateRange?: DateRange): TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]> {
     if (this.configMainKey) {
@@ -1037,9 +1044,12 @@ export abstract class DataConnector<
   /**
    * What are the tasks for a given account
    */
-  getAccountTasks(account: T, dateRange: DateRange<string>, isUsage = true): InitialTask[] {
-    const queries = this.queries(account);
-
+  getAccountTasks(
+    account: T,
+    dateRange: DateRange<string>,
+    queries: TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>,
+    isUsage = true
+  ): InitialTask[] {
     // Remove don't fetch types
     this.dontFetch.forEach(type => delete queries[type]);
 
@@ -1166,7 +1176,9 @@ export abstract class DataConnector<
       const dateRange = account.timezone
         ? Tasker.taskDateRange(days, from, this.minTaskDays, account.timezone)
         : defaultDateRange;
-      return this.getAccountTasks(account, dateRange, isUsage);
+
+      const queries = this.migratedQueries(account);
+      return this.getAccountTasks(account, dateRange, queries, isUsage);
     });
     const reportTasks = allTasks.reduce((a, b) => a.concat(b), []);
     if (timeOffset !== null && timeOffset in this.taskTimes) {
@@ -1191,7 +1203,7 @@ export abstract class DataConnector<
     return functions.runWith(runTimeOpts).https.onRequest(app);
   }
 
-  exportSchema(runTimeOpts: functions.RuntimeOptions) {
+  exportSchemaApp() {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(optionalMiddleware(anyAuthMiddleware)); // Add authorization if exists
@@ -1201,7 +1213,12 @@ export abstract class DataConnector<
     app.get('/', this.schemaRequest.bind(this));
     app.post('/', this.schemaRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.runWith(runTimeOpts).https.onRequest(app);
+
+    return app;
+  }
+
+  exportSchema(runTimeOpts: functions.RuntimeOptions) {
+    return functions.runWith(runTimeOpts).https.onRequest(this.exportSchemaApp());
   }
 
   exportReportApp() {
@@ -1236,5 +1253,74 @@ export abstract class DataConnector<
       report: this.exportReport(runTimeOpts),
       template: this.templateTester.exports(runTimeOpts),
     };
+  }
+}
+
+export abstract class MigratedDataConnector<
+  T extends ProviderAccountDocument = ProviderAccountDocument,
+  R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>,
+  S extends ReportDataConfig = ReportDataConfig
+> extends DataConnector<T, R, S> {
+  isV4Migrated = true;
+
+  handleRequest(req: express.Request, res: express.Response, type: string) {
+    console.warn('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
+
+    const baseUrl = `${functionsURL}connectors-${this.type}-http/`;
+    const redirectUrl = `${baseUrl}${type}?${new URLSearchParams(req.query as any)}`;
+    console.log('redirecting to', redirectUrl);
+
+    res.redirect(307, redirectUrl); // must be 307 to preserve the body
+  }
+
+  exportConfig(runTimeOpts: functions.RuntimeOptions) {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.get('/', (req, res) => {
+      this.handleRequest(req, res, 'config');
+    });
+    app.use(errorMiddleware); // Handle errors
+    return functions.runWith(runTimeOpts).https.onRequest(app);
+  }
+
+  exportSchema(runTimeOpts: functions.RuntimeOptions) {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.get('/', (req, res) => {
+      this.handleRequest(req, res, 'schema');
+    });
+    app.post('/', (req, res) => {
+      this.handleRequest(req, res, 'schema');
+    });
+    app.use(errorMiddleware); // Handle errors
+    return functions.runWith(runTimeOpts).https.onRequest(app);
+  }
+
+  exportReportApp() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.get('/', (req, res) => {
+      this.handleRequest(req, res, 'report');
+    });
+    app.post('/', (req, res) => {
+      this.handleRequest(req, res, 'report');
+    });
+    app.use(errorMiddleware); // Handle errors
+
+    return app;
+  }
+
+  exportReport(runTimeOpts: functions.RuntimeOptions) {
+    const opts: functions.RuntimeOptions = {
+      ...runTimeOpts,
+      timeoutSeconds: 60,
+      memory: '256MB',
+    };
+
+    return functions.runWith(opts).https.onRequest(this.exportReportApp());
+  }
+
+  migratedQueries(account: T, dateRange?: DateRange) {
+    return {};
   }
 }

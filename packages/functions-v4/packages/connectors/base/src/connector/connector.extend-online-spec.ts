@@ -3,7 +3,7 @@ import {testAuthAccountOnline} from '../auth/auth.extend-online-spec';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConfigItem, Schema, SchemaItem} from '@pma/shared/types/connector';
 import {calcFormula} from '@pma-functions/shared/src/sum-objects/sum-objects';
-import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} from './report/connector.report';
+import {ConnectorReport, LifetimeConnectorReport} from './report/connector.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../data-response/data-response';
 import {accountsService, sql} from '@pma-functions/core/src/services';
@@ -24,9 +24,8 @@ export function testConnectorOnline(
   const authContext: any = {auth: context.connector.provider.auth, accountId: context.accountId};
   testAuthAccountOnline(authContext);
 
-  const providerType = context.connector.provider.type.replace(/_/g, '-');
   const connectorType = context.connector.type.replace(/_/g, '-');
-  const connectorEndpoint = `connectors-${providerType}-${connectorType}-http/`;
+  const connectorEndpoint = `connectors-${connectorType}-http/`;
   describe('Connector HTTP Endpoints', () => {
     function request(path: string, method?: string, params?: any, body?: any) {
       const options: any = {
@@ -65,7 +64,7 @@ export function testConnectorOnline(
       schema = await response.json();
       expect(response.status).toBe(200);
       expect(schema).toBeTruthy();
-    }, 10000);
+    }, 30000);
 
     it(`${connectorEndpoint}report`, async () => {
       expect(config).toBeDefined();
@@ -91,7 +90,7 @@ export function testConnectorOnline(
       const report = await response.json();
       expect(response.status).toBe(200);
       expect(report).toBeTruthy();
-    }, 15000);
+    }, 30000);
   });
 
   describe('Account Config', () => {
@@ -139,7 +138,7 @@ export function testConnectorOnline(
 
       context.schema = await context.connector.getSchema(config);
       expect(Array.isArray(context.schema)).toBeTruthy();
-    }, 10000);
+    }, 30000);
 
     it('should expect currency ILS', () => {
       expect(context.schema).toBeDefined();
@@ -308,7 +307,7 @@ export function testConnectorOnline(
           dates = new Set([...dates, ...report.dateColumns]);
         }
 
-        if (!(report instanceof DateInvariantConnectorReport)) {
+        if (!(report.kind === 'invariant')) {
           for (const d of dates) {
             it(`should include index of query fields + ${d}`, () => {
               if (fields) {
@@ -353,14 +352,18 @@ export function testConnectorOnline(
       const dateRange: DateRange = {start, end: new Date()};
 
       it('report should work', async () => {
-        if (reportQueries.length) {
-          const config = reportQueries[0];
+        if (queries.length) {
+          const config = queries[0];
+          const data = await report.report(authContext.account, dateRange, config as any);
 
+          expect(data).toBeInstanceOf(DataResponse);
+        } else {
+          const config = reportQueries[0];
           const data = await report.report(authContext.account, dateRange, config as any);
 
           expect(data).toBeInstanceOf(DataResponse);
         }
-      });
+      }, 30000);
 
       // TODO @AmichayMiara @AmitMoryossef: add generic connector report tests to the above report (online) data
     });

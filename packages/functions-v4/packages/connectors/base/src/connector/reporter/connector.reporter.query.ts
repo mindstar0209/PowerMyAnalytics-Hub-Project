@@ -8,12 +8,7 @@ import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-d
 import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {ConnectorReporter} from './connector.reporter';
 import * as httpErrors from 'http-errors';
-import {
-  ConnectorReport,
-  ConnectorReportJoin,
-  DateInvariantConnectorReport,
-  LifetimeConnectorReport,
-} from '../report/connector.report';
+import {ConnectorReport, ConnectorReportJoin, LifetimeConnectorReport} from '../report/connector.report';
 
 interface CachedDataQuery {
   select: string;
@@ -126,7 +121,7 @@ export class ReportQuery {
   }
 
   dateWhere(col: string, all = false, table = 'a') {
-    if (this.reporter.report instanceof DateInvariantConnectorReport) {
+    if (this.reporter.report.kind === 'invariant') {
       return '1 = 1';
     }
 
@@ -272,7 +267,7 @@ export class ReportQuery {
     }
 
     extra.dataSource = this.reporter.connector.metadata.title;
-    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.reporter.connector.metadata.logo}.svg`;
+    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.reporter.connector.metadata.logo}.png`;
 
     // Filter out extra fields that weren't requested
     const reportFields = new Set(this.reporter.schema.reportSchema.map(s => s.name));
@@ -384,9 +379,7 @@ export class ReportQuery {
           const table = `${this.reporter.connector.type}_${t}`;
           const tReport = this.reporter.connector.reports.find(r => r.type === t) as ConnectorReport;
           const additionalDateWhere =
-            tReport instanceof DateInvariantConnectorReport
-              ? ''
-              : ' AND ' + this.dateWhere(this.reporter.dateColumn, true, table);
+            tReport.kind === 'invariant' ? '' : ' AND ' + this.dateWhere(this.reporter.dateColumn, true, table);
 
           const tablesJoin = this.tablesJoin[t];
 

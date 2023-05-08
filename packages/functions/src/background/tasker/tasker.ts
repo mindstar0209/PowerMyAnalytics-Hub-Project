@@ -26,8 +26,19 @@ import {wait} from '../../../../shared/utils/wait/wait';
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
 
+// Tasker is using different Realtime Database instance in order to relax the default Realtime Database usage
+const PROJECT_ID = 'power-my-analytics';
+const RTDBInstance = 'power-my-analytics-tasker';
+export const taskerApp = admin.initializeApp(
+  {
+    projectId: PROJECT_ID,
+    databaseURL: `https://${RTDBInstance}.firebaseio.com`,
+  },
+  RTDBInstance
+);
+
 export class TaskerLock {
-  ref: admin.database.Reference = admin.database().ref().child('tasks').child('lock');
+  ref: admin.database.Reference = admin.database(taskerApp).ref().child('tasks').child('lock');
 
   memoryLockTime = 0;
 
@@ -121,7 +132,7 @@ export interface TaskManager {
 
 export class Tasker {
   lock: TaskerLock = new TaskerLock();
-  readonly tasksRef: admin.database.Reference = admin.database().ref().child('tasks');
+  readonly tasksRef: admin.database.Reference = admin.database(taskerApp).ref().child('tasks');
   readonly counterRef: admin.database.Reference = this.tasksRef.child('counter');
   readonly trackerRef: admin.database.Reference = this.tasksRef.child('tracker');
   readonly manageRef: admin.database.Reference = this.tasksRef.child('management');
@@ -899,14 +910,24 @@ export class Tasker {
   exports() {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
-      memory: '2GB',
+      memory: '4GB',
       maxInstances: 150,
+    };
+
+    const cronOpts: functions.RuntimeOptions = {
+      timeoutSeconds: 540,
+      memory: '4GB',
+      maxInstances: 1,
     };
 
     const runFromQueueOpts: functions.RuntimeOptions = {
       timeoutSeconds: 60,
       memory: '4GB',
       maxInstances: 1,
+    };
+
+    const onRunFinishOpts: functions.RuntimeOptions = {
+      memory: '2GB',
     };
 
     const runTasks = () => this.addRunsFromQueue();
@@ -919,23 +940,31 @@ export class Tasker {
         .timeZone('Europe/London')
         .onRun(this.removeTimedoutRuns.bind(this)),
 
-      onQueueCreate: functions.database.ref('tasks/queue').onCreate(runTasks),
+      onQueueCreate: functions.database.instance(RTDBInstance).ref('tasks/queue').onCreate(runTasks),
       cronRunFromQueue: functions
         .runWith(runFromQueueOpts)
         .pubsub.schedule('* * * * *')
         .timeZone('Europe/London')
         .onRun(() => this.addRunsForever()),
-      onRunsFinish: functions.database.ref('tasks/run').onDelete(runTasks),
+      onRunsFinish: functions.database.instance(RTDBInstance).ref('tasks/run').onDelete(runTasks),
 
       cron: functions
-        .runWith(opts)
+        .runWith(cronOpts)
         .pubsub.schedule('*/10 * * * *')
         .timeZone('Europe/London')
         .onRun(() => this.cronCreateTasks()),
       manualCreate: functions.runWith(opts).https.onRequest(this.exportManualCreateApp()),
 
-      onRun: functions.runWith(opts).database.ref('tasks/run/{taskId}').onCreate(this.onRun.bind(this)),
-      onRunFinish: functions.database.ref('tasks/run/{taskId}').onDelete(this.onRunFinished.bind(this)),
+      onRun: functions
+        .runWith(opts)
+        .database.instance(RTDBInstance)
+        .ref('tasks/run/{taskId}')
+        .onCreate(this.onRun.bind(this)),
+      onRunFinish: functions
+        .runWith(onRunFinishOpts)
+        .database.instance(RTDBInstance)
+        .ref('tasks/run/{taskId}')
+        .onDelete(this.onRunFinished.bind(this)),
     };
   }
 

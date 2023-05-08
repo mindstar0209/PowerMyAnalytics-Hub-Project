@@ -18,13 +18,15 @@ import {
   TryAgainSoonError,
   TryAgainSoonResetAuxiliaryError,
 } from '@pma-functions/shared/src/errors';
-import {dayTime, timezoneDate} from '@pma/shared/utils/date/date';
+import {timezoneDate} from '@pma/shared/utils/date/date';
 import {ReportParams} from '../reporter/connector.reporter.schema';
 import * as httpErrors from 'http-errors';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {escapeDBString} from '@pma-functions/shared/src/escape-db-string/escape-db-string';
 
 const md5 = require('js-md5');
+
+type ConnectorReportType = 'daily' | 'lifetime' | 'invariant';
 
 export interface ConnectorReportJoin {
   keys: string[];
@@ -41,6 +43,8 @@ export abstract class ConnectorReport<
   abstract readonly type: string;
   // readonly title = readableName(this.type); TODO
   readonly title!: string;
+
+  readonly kind: ConnectorReportType = 'daily'; // The type of the report (use instead of instanceof)
 
   readonly dateColumns: string[] = ['date']; // Allowed date columns. The first is default.
 
@@ -63,7 +67,8 @@ export abstract class ConnectorReport<
   readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
 
   readonly joins: Dictionary<ConnectorReportJoin> = {}; // Which other reports this joins to. Must connect Acyclically.
-  children: string[] | undefined;
+
+  parent: ConnectorReport | undefined; // The parent report is the one that this report is using to get data into the database
 
   dataAvailabilityDescription = 'Date dependent report';
   dataAvailabilityDays: DateRange<number> = {
@@ -176,12 +181,11 @@ export abstract class ConnectorReport<
     throw new NotImplementedError();
   }
 
-  protected isQueryUsed(account: T, query: Dictionary, mainKeys: string[]): boolean {
+  protected isQueryUsed(account: T, usage: Dictionary, query: Dictionary, mainKeys: string[]): boolean {
     if (!account.organizations) {
       return false;
     }
 
-    const usage: Dictionary<string> = account.usage && this.type in account.usage ? account.usage[this.type] : {};
     if (Object.keys(usage).length === 0) {
       return false;
     }
@@ -200,7 +204,7 @@ export abstract class ConnectorReport<
     return false;
   }
 
-  periodicQueries(account: T, mainKeys: string[]) {
+  periodicQueries(account: T, usage: Dictionary, mainKeys: string[]) {
     const queries: any[] = [];
 
     for (const query of this.queries(account)) {
@@ -210,7 +214,7 @@ export abstract class ConnectorReport<
         continue;
       }
 
-      if (!this.isQueryUsed(account, query, mainKeys)) {
+      if (!this.isQueryUsed(account, usage, query, mainKeys)) {
         continue;
       }
 
@@ -235,15 +239,6 @@ export abstract class ConnectorReport<
 
   chunkId(chunk: Dictionary[]): string {
     return md5(JSON.stringify(chunk));
-  }
-
-  chunkDateRange(chunk: Dictionary[]): DateRange {
-    const [dateColumn] = this.dateColumns;
-    const dates = chunk.map(d => new Date(d[dateColumn]).getTime());
-    return {
-      start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
-      end: new Date(dates.reduce((a, b) => Math.max(a, b), -Infinity)), // Max date - Math.max causes call stack exceeded
-    };
   }
 
   /** For data requests **/
@@ -296,6 +291,8 @@ export abstract class LifetimeConnectorReport<
   T extends ProviderAccountDocument = ProviderAccountDocument,
   S extends ReportDataConfig = ReportDataConfig
 > extends ConnectorReport<T, S> {
+  kind = 'lifetime' as ConnectorReportType;
+
   readonly snapshotDateColumn: string = 'date'; // The date the data snapshot was captured on
   abstract readonly groupKeys: string[];
   readonly isOnlyLastDay: boolean = false;
@@ -313,18 +310,17 @@ export abstract class LifetimeConnectorReport<
   }
 }
 
-export function dateInvariantDecorator(constructor: any) {
-  constructor.maxReportDays = Infinity;
+export function dateInvariantDecorator<T extends abstract new (...args: any[]) => object>(constructor: T) {
+  abstract class DateInvariantDecorator extends constructor {
+    kind = 'invariant';
 
-  constructor.dataAvailabilityDescription = 'Report is invariant to date';
-  constructor.dataAvailabilityDays = {start: 0, end: Infinity};
+    maxReportDays = Infinity;
 
-  constructor.chunkDateRange = function (chunk: Dictionary[]): DateRange {
-    return {
-      start: new Date(0),
-      end: new Date(Date.now() + dayTime),
-    };
-  };
+    dataAvailabilityDescription = 'Report is invariant to date';
+    dataAvailabilityDays = {start: 0, end: Infinity};
+  }
+
+  return DateInvariantDecorator;
 }
 
 @dateInvariantDecorator

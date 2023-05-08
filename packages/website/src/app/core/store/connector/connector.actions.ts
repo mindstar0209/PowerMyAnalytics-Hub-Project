@@ -21,3 +21,9 @@ export class UpdateSchemaField {
 
   constructor(public type: string, public lang: string, public field: string, public key: string, public value: any) {}
 }
+
+export class RemoveSchemaField {
+  static readonly type = '[Connector] Remove Schema Field';
+
+  constructor(public type: string, public lang: string, public field: string, public key: string) {}
+}

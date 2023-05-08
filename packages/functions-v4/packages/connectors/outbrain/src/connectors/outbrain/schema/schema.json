@@ -1,0 +1,40 @@
+[
+  {
+    "name": "ctr",
+    "tables": [
+      "performance",
+      "performance_geo",
+      "performance_platforms",
+      "performance_publishers",
+      "performance_content"
+    ],
+    "label": "CTR",
+    "description": "The average CTR (Click Through Rate)",
+    "formula": "SUM(clicks)/SUM(impressions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "ecpc",
+    "tables": [
+      "performance",
+      "performance_geo",
+      "performance_platforms",
+      "performance_publishers",
+      "performance_content"
+    ],
+    "label": "ECPC",
+    "description": "The effective (calculated) average CPC (Cost Per Click)",
+    "formula": "SUM(spend)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  }
+]

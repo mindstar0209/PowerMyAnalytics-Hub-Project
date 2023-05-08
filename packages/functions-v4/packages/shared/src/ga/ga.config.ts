@@ -1,3 +1,5 @@
+import * as functions from 'firebase-functions';
+
 const GoogleAnalyticsConfigProduction = {
   visitorOptions: {
     tid: 'UA-18249409-10',
@@ -18,4 +20,4 @@ const GoogleAnalyticsConfigStaging = {
   },
 };
 export const GoogleAnalyticsConfig =
-  process.env.NODE_ENV === 'production' ? GoogleAnalyticsConfigProduction : GoogleAnalyticsConfigStaging;
+  functions.config()?.runtime?.env === 'production' ? GoogleAnalyticsConfigProduction : GoogleAnalyticsConfigStaging;

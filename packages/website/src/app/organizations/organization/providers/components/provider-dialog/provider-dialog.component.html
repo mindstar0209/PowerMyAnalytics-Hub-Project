@@ -23,12 +23,18 @@
       </div>
 
       <!-- Add account -->
-      <div id="subtitle-choose">{{ t('choose') }}</div>
-      <div id="subtitle-pma" class="text-secondary">{{ t('pmaAcess') }}</div>
-      <button mat-flat-button class="button-standard button-large" (click)="addAccount()">
-        <mat-icon class="button-icon">add</mat-icon>
-        {{ t('new') }}
-      </button>
+      <div id="add-account">
+        <button mat-flat-button class="button-standard button-large" (click)="addAccount()">
+          <mat-icon class="button-icon">add</mat-icon>
+          {{ t('new') }}
+        </button>
+      </div>
+      <!-- Sample data -->
+      <div id="sample-data">
+        <button mat-flat-button class="button-standard button-large" (click)="sampleData()">
+          {{ t('sampleData') }}
+        </button>
+      </div>
     </div>
   </ng-container>
 </ng-container>

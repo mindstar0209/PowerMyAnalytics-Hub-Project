@@ -54,7 +54,9 @@ export class OnWriteAccount extends OnWriteDocument {
         .filter(c => !c.configMainKey)
         .map(async c => {
           const defaultDateRange = this.initialDateRange(c);
-          tasks = tasks.concat(await c.getAccountTasks(account, defaultDateRange, false));
+
+          const queries = c.queries(account);
+          tasks = tasks.concat(c.getAccountTasks(account, defaultDateRange, queries, false));
         })
     );
 

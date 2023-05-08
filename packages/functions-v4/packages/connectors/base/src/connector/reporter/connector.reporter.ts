@@ -6,7 +6,7 @@
 
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} from '../report/connector.report';
+import {ConnectorReport, LifetimeConnectorReport} from '../report/connector.report';
 import {Schema} from '@pma/shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {ProviderAccountDocument} from '../../account.document';
@@ -206,7 +206,7 @@ export class ConnectorReporter {
     this.lifetimeReporting = !isDateSegmented && this.report instanceof LifetimeConnectorReport;
     this.forcedLive = (this.params.options && this.params.options.live) || this.schema.reportSchema.some(c => c.live);
     this.forcedCache = !this.report.isLive;
-    this.isDateInvariant = this.report instanceof DateInvariantConnectorReport;
+    this.isDateInvariant = this.report.kind === 'invariant';
 
     // Init coverage for all queries
     // TODO (in the future!) group by instead of independent queries
@@ -242,7 +242,11 @@ export class ConnectorReporter {
         return reportType;
       }
     }
-    throw new Error('No type could satisfy the desired tables combination');
+
+    // No type could satisfy the desired tables combination
+    throw new httpErrors.BadRequest(
+      "Can't mix and match fields from different tables | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
+    );
   }
 
   async initQueries(): Promise<ReportQuery[]> {
@@ -425,7 +429,7 @@ export class ConnectorReporter {
 
     const billing = this.organization.get('billing') as OrganizationDocumentBilling;
     extra.Subscription = billing.subscriptionId.slice(-8);
-    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.connector.metadata.logo}.svg`;
+    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.connector.metadata.logo}.png`;
 
     // TODO SubscriptionsService
     // extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';

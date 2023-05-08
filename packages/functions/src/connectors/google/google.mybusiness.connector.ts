@@ -248,12 +248,16 @@ export class GoogleMybusinessConnector extends DataConnector<
   }
 
   // Arrange report by days (not by metrics)
-  buildLocationMetrics(dailyMetrics: {metric: string; dailyInsights: {date: any; value?: string}[]}[]): any[] {
+  buildLocationMetrics(
+    dailyInsights: {dailyMetric: string; timeSeries: {datedValues: {date: any; value?: string}[]}}[]
+  ): any[] {
     const dates: any = {}; // start with empty dates object
 
-    dailyMetrics.forEach(({metric, dailyInsights}) => {
+    dailyInsights.forEach(dailyByMetric => {
+      const metric = this.fieldsMapper.reverseDictionary[dailyByMetric.dailyMetric] || dailyByMetric.dailyMetric; // preserve legacy (v4.9 API) metric names
+
       // forEach metric
-      dailyInsights.forEach(daily => {
+      dailyByMetric.timeSeries.datedValues.forEach((daily: any) => {
         // forEach date
         const date = `${daily.date.year}-${daily.date.month}-${daily.date.day}`;
 
@@ -405,52 +409,46 @@ export class GoogleMybusinessConnector extends DataConnector<
           return new DataResponse([]);
         }
 
-        const dailyMetrics = await Promise.all(
-          metrics.map(async metric => {
-            const insights = await this.insightsClient.request(
-              `locations/${
-                config.location_id
-              }:getDailyMetricsTimeSeries?dailyMetric=${metric}&dailyRange.start_date.year=${dateRange.start.getFullYear()}&dailyRange.start_date.month=${
-                dateRange.start.getMonth() + 1
-              }&dailyRange.start_date.day=${dateRange.start.getDate()}&dailyRange.end_date.year=${dateRange.end.getFullYear()}&dailyRange.end_date.month=${
-                dateRange.end.getMonth() + 1
-              }&dailyRange.end_date.day=${dateRange.end.getDate()}`,
-              account.token
-            );
-
-            return {
-              metric: this.fieldsMapper.reverseDictionary[metric] || metric, // preserve legacy (v4.9 API) metric names
-              dailyInsights: insights.timeSeries.datedValues,
-            };
-          })
+        const insights = await this.insightsClient.request(
+          `locations/${config.location_id}:fetchMultiDailyMetricsTimeSeries?${metrics
+            .map(metric => `dailyMetrics=${metric}`)
+            .join('&')}&dailyRange.start_date.year=${dateRange.start.getFullYear()}&dailyRange.start_date.month=${
+            dateRange.start.getMonth() + 1
+          }&dailyRange.start_date.day=${dateRange.start.getDate()}&dailyRange.end_date.year=${dateRange.end.getFullYear()}&dailyRange.end_date.month=${
+            dateRange.end.getMonth() + 1
+          }&dailyRange.end_date.day=${dateRange.end.getDate()}`,
+          account.token
         );
 
-        report = this.buildLocationMetrics(dailyMetrics).map((datum: any) => {
-          const viewsMaps =
-            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_MAPS || 0) + Number(datum.BUSINESS_IMPRESSIONS_MOBILE_MAPS || 0);
-          const viewsSearch =
-            Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_SEARCH || 0) +
-            Number(datum.BUSINESS_IMPRESSIONS_MOBILE_SEARCH || 0);
+        report = this.buildLocationMetrics(insights.multiDailyMetricTimeSeries[0].dailyMetricTimeSeries).map(
+          (datum: any) => {
+            const viewsMaps =
+              Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_MAPS || 0) +
+              Number(datum.BUSINESS_IMPRESSIONS_MOBILE_MAPS || 0);
+            const viewsSearch =
+              Number(datum.BUSINESS_IMPRESSIONS_DESKTOP_SEARCH || 0) +
+              Number(datum.BUSINESS_IMPRESSIONS_MOBILE_SEARCH || 0);
 
-          return {
-            ...datum,
+            return {
+              ...datum,
 
-            // legacy metrics
-            VIEWS_MAPS: viewsMaps,
-            VIEWS_SEARCH: viewsSearch,
+              // legacy metrics
+              VIEWS_MAPS: viewsMaps,
+              VIEWS_SEARCH: viewsSearch,
 
-            // collections
-            customerAction: JSON.stringify({
-              'Actions: Website': datum.ACTIONS_WEBSITE || 0,
-              'Actions: Phone': datum.ACTIONS_PHONE || 0,
-              'Actions: Driving Directions': datum.ACTIONS_DRIVING_DIRECTIONS || 0,
-            }),
-            listingSource: JSON.stringify({
-              'Views: Maps': viewsMaps || 0,
-              'Views: Search': viewsSearch || 0,
-            }),
-          };
-        });
+              // collections
+              customerAction: JSON.stringify({
+                'Actions: Website': datum.ACTIONS_WEBSITE || 0,
+                'Actions: Phone': datum.ACTIONS_PHONE || 0,
+                'Actions: Driving Directions': datum.ACTIONS_DRIVING_DIRECTIONS || 0,
+              }),
+              listingSource: JSON.stringify({
+                'Views: Maps': viewsMaps || 0,
+                'Views: Search': viewsSearch || 0,
+              }),
+            };
+          }
+        );
 
         return new DataResponse(report);
       case 'reviews':

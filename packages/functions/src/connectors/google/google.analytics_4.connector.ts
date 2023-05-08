@@ -12,7 +12,18 @@ import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
 
-export type GA4Type = 'insights' | 'items_insights' | 'events_insights';
+export type GA4Type =
+  | 'insights'
+  | 'daily_insights'
+  | 'items_insights'
+  | 'events_insights'
+  | 'geo_insights'
+  | 'pages_insights'
+  | 'event_by_device_insights'
+  | 'traffics_insights'
+  | 'landing_pages_insights'
+  | 'event_by_hostname_insights'
+  | 'campaigns_insights';
 
 export interface GA4ReportDataConfig extends ReportDataConfig {
   type: GA4Type;
@@ -38,11 +49,49 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     templateId: 'c178f93b-032f-4905-aad0-14f1f5f71083',
   };
 
-  forcedCache = new Set<GA4Type>(['items_insights', 'events_insights']);
+  dontFetch = new Set<GA4Type>(['insights']);
 
-  tablesPriority = ['items_insights', 'events_insights', 'insights'];
+  forcedCache = new Set<GA4Type>([
+    'daily_insights',
+    'items_insights',
+    'events_insights',
+    'geo_insights',
+    'pages_insights',
+    'event_by_device_insights',
+    'traffics_insights',
+    'landing_pages_insights',
+    'event_by_hostname_insights',
+    'campaigns_insights',
+  ]);
 
-  reportTypes: GA4Type[] = ['insights', 'items_insights', 'events_insights'];
+  tablesPriority = [
+    'daily_insights',
+    'landing_pages_insights',
+    'items_insights',
+    'events_insights',
+    'geo_insights',
+    'pages_insights',
+    'event_by_device_insights',
+    'traffics_insights',
+    'landing_pages_insights',
+    'event_by_hostname_insights',
+    'campaigns_insights',
+    'insights',
+  ];
+
+  reportTypes: GA4Type[] = [
+    'insights',
+    'daily_insights',
+    'items_insights',
+    'events_insights',
+    'geo_insights',
+    'pages_insights',
+    'event_by_device_insights',
+    'traffics_insights',
+    'landing_pages_insights',
+    'event_by_hostname_insights',
+    'campaigns_insights',
+  ];
 
   constructor() {
     super('google_analytics4', new GoogleOAuthProvider());
@@ -111,12 +160,21 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
     switch (config.type) {
       case 'insights':
+      case 'daily_insights':
       case 'items_insights':
       case 'events_insights':
+      case 'geo_insights':
+      case 'pages_insights':
+      case 'event_by_device_insights':
+      case 'traffics_insights':
+      case 'landing_pages_insights':
+      case 'event_by_hostname_insights':
+      case 'campaigns_insights':
         let requestDimensions: string[] = [];
         let requestMetrics: string[] = [];
         let datesDimensions: string[] = [];
-        if (!config.fields) {
+        if (config.type !== 'insights') {
+          // insights is the only report that can obtain live data
           requestDimensions = GA4CachedFields[config.type]['dimensions'];
           requestMetrics = GA4CachedFields[config.type]['metrics'];
           datesDimensions = GA4CachedFields[config.type]['datesDimensions'];

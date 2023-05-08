@@ -4,7 +4,7 @@
   "scripts": {
     "lint": "eslint src",
     "lint!": "eslint src --fix",
-    "build": "tsc",
+    "build:v3": "tsc",
     "build:watch": "tsc --project tsconfig.json -w",
     "test:connectors": "ts-mocha -p tsconfig.json 'src/connectors/**/*.spec.ts' --exit",
     "test:others": "ts-mocha -p tsconfig.json 'src/**/*.spec.ts' --exclude 'src/connectors/connectors.spec.ts' --exit",
@@ -87,6 +87,7 @@
     "sanitize-html": "^2.10.0",
     "simple-oauth2": "^3.4.0",
     "soap": "^0.30.0",
+    "ssh2-sftp-client": "^9.0.4",
     "stripe": "^8.118.0",
     "twitter-ads": "^0.2.1",
     "twitter-lite": "git+https://github.com/draftbit/twitter-lite.git#8c016a3f9a09a447b92a7d7fb271dc097963c47b",

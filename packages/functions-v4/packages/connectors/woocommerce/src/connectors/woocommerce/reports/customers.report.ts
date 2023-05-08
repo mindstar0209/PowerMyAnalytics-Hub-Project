@@ -15,7 +15,7 @@ export class WooCommerceCustomersReport extends LifetimeConnectorReport<
   type = 'customers';
 
   dateColumns = ['date_created'];
-  groupKeys = ['customer_id', 'siteId'];
+  groupKeys = ['customer_id'];
 
   async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceCustomersReportConfig) {
     const client = WooCommerceAuth.getClient(account);

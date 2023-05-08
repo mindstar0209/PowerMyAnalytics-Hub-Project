@@ -39,6 +39,8 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
     const line_items: any[] = [];
 
     for (const datum of report.data) {
+      const date = datum.date_created;
+
       const orderData: any = pick(datum, [
         'date_created',
         'discount_total',
@@ -51,7 +53,7 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
         'prices_include_tax',
       ]);
 
-      orderData.date = datum.date_created;
+      orderData.date = date;
       orderData.order_id = datum.id;
 
       orderData.total_refunds = datum.refunds
@@ -125,9 +127,9 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
 
       orders_dimensions.push(orderDimensionsData);
 
-      const date = datum.date_created;
       const order_id = datum.id;
-      datum.line_items.map((line_item: any) => {
+
+      for (const line_item of datum.line_items) {
         const itemData: any = pick(line_item, [
           'product_id',
           'variation_id',
@@ -147,7 +149,7 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
         itemData.line_item_total_tax = line_item.total_tax;
 
         line_items.push(itemData);
-      });
+      }
     }
 
     return new DataResponse(

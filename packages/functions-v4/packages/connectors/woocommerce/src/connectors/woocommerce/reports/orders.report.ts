@@ -14,6 +14,8 @@ export class WooCommerceOrdersReport extends WooCommerceOrdersLineItemsReport {
 
   isCache = true;
 
+  parent = new WooCommerceOrdersLineItemsReport();
+
   joins = {
     orders_dimensions: {
       canUseQuery: true,

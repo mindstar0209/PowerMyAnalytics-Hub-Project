@@ -240,13 +240,12 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   }
 
   async accounts(token: Token): Promise<TikTokSubAccount[]> {
-    const res = await fetch(
-      `${this.provider.config.tokenHost}open_api/v1.2/oauth2/advertiser/get?access_token=${token.access_token}&secret=${this.provider.config.clientSecret}&app_id=${this.provider.config.clientId}`
-    );
-    const text = this.provider.fixIds(await res.text());
-    const json = JSON.parse(text);
+    // https://ads.tiktok.com/marketing_api/docs?id=1738455508553729
+    const url = `${this.provider.config.tokenHost}open_api/v1.3/oauth2/advertiser/get?access_token=${token.access_token}&secret=${this.provider.config.clientSecret}&app_id=${this.provider.config.clientId}`;
+    const res = await fetch(url, {headers: {'Access-Token': token.access_token}});
+    const response = await res.json();
 
-    const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
+    const ids = response.data.list.map((advertiser: any) => advertiser.advertiser_id);
     let advertisers: any[] = [];
     if (ids.length) {
       await Promise.all(

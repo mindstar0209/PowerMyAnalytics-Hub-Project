@@ -17,9 +17,6 @@ export class DummyData {
     private dataSourceLogo: string = 'logo-horizontal-cb'
   ) {
     this.generateIdValues();
-    if (!dataSourceLogo) {
-      dataSourceLogo = 'logo-horizontal-cb';
-    }
   }
 
   private hashTable: Dictionary<number> = {};

@@ -14,9 +14,12 @@ export class DummyData {
   constructor(
     private initialSeed: number = 42,
     private magnitude: number = 100,
-    private dataSourceLogo: string = 'dataSourceLogo'
+    private dataSourceLogo: string = 'logo-horizontal-cb'
   ) {
     this.generateIdValues();
+    if (!dataSourceLogo) {
+      dataSourceLogo = 'logo-horizontal-cb';
+    }
   }
 
   private hashTable: Dictionary<number> = {};
@@ -100,6 +103,7 @@ export class DummyData {
         for (const item of items) {
           // Set seed
           this.seed(rows.length + 1, item.name, start);
+
           // Default values
           if (item.name === 'Trial') {
             row[item.name] = 'Active';
@@ -108,7 +112,7 @@ export class DummyData {
           } else if (item.name === 'Payment') {
             row[item.name] = 'https://www.powermyanalytics.com/';
           } else if (item.name === 'dataSourceLogo') {
-            row[item.name] = this.dataSourceLogo;
+            row[item.name] = `https://hub.powermyanalytics.com/assets/images/providers/${this.dataSourceLogo}.png`;
           } else if (
             item.semantics?.semanticGroup &&
             item.semantics?.semanticGroup === 'DATETIME' &&

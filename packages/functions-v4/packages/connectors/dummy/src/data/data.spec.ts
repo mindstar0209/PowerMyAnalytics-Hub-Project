@@ -121,7 +121,7 @@ describe('Dummy Data', () => {
       const schema = [{name: 'Subscription'}, {name: 'Trial'}, {name: 'Payment'}] as SchemaItem[];
       const day = new Date('1970-01-01');
 
-      const dummyData1 = new DummyData(1, 100);
+      const dummyData1 = new DummyData(1);
       const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
 
       expect(data1[0]['Subscription']).toEqual('111111111');
@@ -132,9 +132,9 @@ describe('Dummy Data', () => {
     it('should return connector logo value for dataSourceLogo field #3695', () => {
       const schema = [{name: 'dataSourceLogo'}] as SchemaItem[];
       const day = new Date('1970-01-01');
-      const dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/dataSourceLogo.png`;
+      const dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/logo-horizontal-cb.png`;
 
-      const dummyData1 = new DummyData(1, 100, dataSourceLogo);
+      const dummyData1 = new DummyData();
       const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
 
       expect(data1[0]['dataSourceLogo']).toEqual(dataSourceLogo);

@@ -1168,17 +1168,10 @@ export abstract class DataConnector<
     const configTasks = configAccounts.map(account => this.getConfigTask(account));
     const coverageTasks = coverageAccounts.map(account => this.getCoverageTask(account));
 
-    console.log('1', currentTotalMemory());
-
     // Filter out accounts that have no usage, for no config tasks
     reportAccounts = reportAccounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);
 
-    console.log('2', currentTotalMemory());
-
     const defaultDateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
-
-    console.log('3', currentTotalMemory());
-
     const allTasks: InitialTask[][] = reportAccounts.map((account, index) => {
       const dateRange = account.timezone
         ? Tasker.taskDateRange(days, from, this.minTaskDays, account.timezone)
@@ -1193,12 +1186,7 @@ export abstract class DataConnector<
       return this.getAccountTasks(account, dateRange, queries, isUsage);
     });
 
-    console.log('4.1', currentTotalMemory());
-
     const reportTasks = flatArrayList(allTasks);
-
-    console.log('4.2', currentTotalMemory());
-
     if (timeOffset !== null && timeOffset in this.taskTimes) {
       const taskTypes = this.taskTimes[timeOffset];
       if (taskTypes !== null) {
@@ -1206,13 +1194,7 @@ export abstract class DataConnector<
       }
     }
 
-    console.log('5', currentTotalMemory());
-
-    const returnTasks = reportTasks.concat(configTasks).concat(coverageTasks);
-
-    console.log('6', currentTotalMemory());
-
-    return returnTasks;
+    return reportTasks.concat(configTasks).concat(coverageTasks);
   }
 
   exportConfig(runTimeOpts: functions.RuntimeOptions) {

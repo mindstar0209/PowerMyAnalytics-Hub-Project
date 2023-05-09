@@ -128,10 +128,11 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
   }
 
   async account(token: oauth2.Token) {
+    // https://ads.tiktok.com/marketing_api/docs?id=1739665513181185
     const accountReq = await this.request('user/info/', token, 'profile');
     const account = accountReq.data;
     return {
-      id: account.id,
+      id: account.core_user_id,
       name: account.display_name,
       email: account.email,
       photoURL: null,

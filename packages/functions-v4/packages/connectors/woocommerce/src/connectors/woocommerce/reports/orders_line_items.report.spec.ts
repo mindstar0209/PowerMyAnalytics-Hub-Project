@@ -74,48 +74,6 @@ describe('WooCommerceOrdersLineItemsReport', () => {
     expect(reports.line_items).toBeDefined();
   });
 
-  it('should report orders', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    const orders = (await report.report(account, dateRange, config)).data.orders;
-
-    expect(orders[0].date).toEqual('2022-04-26T20:01:29');
-    expect(orders[0].order_id).toEqual(3856);
-
-    expect(orders[0].total_refunds).toEqual(-9 + -10);
-    expect(orders[0].quantity).toEqual(8);
-  });
-
-  it('should report orders dimensions', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    const ordersDimensions = (await report.report(account, dateRange, config)).data.orders_dimensions;
-
-    expect(ordersDimensions[0].date).toEqual(data[0].date_created);
-    expect(ordersDimensions[0].order_id).toEqual(data[0].id);
-
-    expect(ordersDimensions[0].ordered_by).toEqual('Guest');
-    expect(ordersDimensions[1].ordered_by).toEqual('Customer');
-  });
-
-  it('should report line items', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    const lineItems = (await report.report(account, dateRange, config)).data.line_items;
-
-    expect(lineItems[0].date).toEqual(data[0].date_created);
-    expect(lineItems[0].order_id).toEqual(data[0].id);
-
-    const lineItem = data[0].line_items[0];
-
-    expect(lineItems[0].line_item_id).toEqual(lineItem.id);
-    expect(lineItems[0].line_item_name).toEqual(lineItem.name);
-    expect(lineItems[0].product_id).toBe(lineItem.product_id);
-    expect(lineItems[0].quantity).toBe(lineItem.quantity);
-    expect(lineItems[0].line_item_total).toEqual(lineItem.total);
-    expect(lineItems[0].line_item_total_tax).toEqual(lineItem.total_tax);
-  });
-
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 

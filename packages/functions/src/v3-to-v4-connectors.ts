@@ -409,7 +409,7 @@ class ConnectorGenerator {
   }
 }
 
-async function main(connectorType = 'woocommerce', connectorName = 'WooCommerce', providerName = 'WooCommerce') {
+async function main(connectorType = 'shareasale', connectorName = 'Shareasale', providerName = 'Shareasale') {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 
   const generator = new ConnectorGenerator(connector, connectorName, providerName);

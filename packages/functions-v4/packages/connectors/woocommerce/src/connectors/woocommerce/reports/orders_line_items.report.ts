@@ -40,6 +40,7 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
 
     for (const datum of report.data) {
       const date = datum.date_created;
+      const order_id = datum.id;
 
       const orderData: any = pick(datum, [
         'date_created',
@@ -54,7 +55,7 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
       ]);
 
       orderData.date = date;
-      orderData.order_id = datum.id;
+      orderData.order_id = order_id;
 
       orderData.total_refunds = datum.refunds
         .map((r: any) => r.total)
@@ -80,8 +81,8 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
         'date_paid',
         'date_completed',
       ]);
-      orderDimensionsData.date = datum.date_created;
-      orderDimensionsData.order_id = datum.id;
+      orderDimensionsData.date = date;
+      orderDimensionsData.order_id = order_id;
 
       if (datum.billing) {
         orderDimensionsData.billing = {
@@ -126,8 +127,6 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
       orderDimensionsData.ordered_by = datum.customer_id ? 'Customer' : 'Guest';
 
       orders_dimensions.push(orderDimensionsData);
-
-      const order_id = datum.id;
 
       for (const line_item of datum.line_items) {
         const itemData: any = pick(line_item, [

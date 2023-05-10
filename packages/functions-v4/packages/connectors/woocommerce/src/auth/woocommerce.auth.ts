@@ -88,7 +88,7 @@ export class WooCommerceAuth extends ClientCredentialsAuth<WooCommerceAccount> {
   async account(token: Token) {
     // ask for dummy report to validate keys
     const client = WooCommerceAuth.getClient({token});
-    await client.userSettings();
+    await client.settings();
 
     return {
       id: token.siteAddress,

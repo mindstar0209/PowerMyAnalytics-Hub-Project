@@ -3,7 +3,7 @@ import {WooCommerceAPIClient} from '../api/woocommerce.api';
 
 class MockWooCommerceAPI {
   // unique use case for this connector, method in API actually not returning any value
-  async userSettings(): Promise<void> {
+  async settings() {
     return;
   }
 }
@@ -22,13 +22,13 @@ describe('WooCommerceAuth', () => {
 
   describe('Mock data implementation', () => {
     let getClientSpy: jest.SpyInstance;
-    let userSettingsSpy: jest.SpyInstance;
+    let settingsSpy: jest.SpyInstance;
 
     beforeEach(() => {
       auth = new WooCommerceAuth();
 
       getClientSpy = jest.spyOn(WooCommerceAuth, 'getClient').mockImplementation(() => api);
-      userSettingsSpy = jest.spyOn(api, 'userSettings');
+      settingsSpy = jest.spyOn(api, 'settings');
     });
 
     it('should create', () => {
@@ -36,13 +36,13 @@ describe('WooCommerceAuth', () => {
     });
 
     it('should get the correct account object', async () => {
-      const account = await auth.account({siteAddress: 'realconservera-com'});
+      const account = await auth.account({siteAddress: 'www.caffelab.it'});
 
       expect(getClientSpy).toHaveBeenCalled();
-      expect(userSettingsSpy).toHaveBeenCalled();
+      expect(settingsSpy).toHaveBeenCalled();
 
-      expect(account.id).toEqual('realconservera-com');
-      expect(account.name).toEqual('realconservera-com');
+      expect(account.id).toEqual('www.caffelab.it');
+      expect(account.name).toEqual('www.caffelab.it');
     });
   });
 });

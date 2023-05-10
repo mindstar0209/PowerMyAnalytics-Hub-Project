@@ -4,11 +4,11 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 
 describe('WooCommerce API', () => {
   const account = {
-    // woocommerce-realconservera-com
+    // woocommerce-www-caffelab-it
     token: {
-      consumerKey: 'ck_f54ec89dcbde1bc097ef5aaa47091e0eefd01b34',
-      consumerSecret: 'cs_84d10b7fbed4ef4a5bd8e35f58087ee869ccf7c2',
-      siteAddress: 'realconservera.com',
+      consumerKey: 'ck_5352f2cf5298cb8bed1ad06bf366fdf598964c43',
+      consumerSecret: 'cs_568642aa8cb88d7e0d6b49d86c7a0b68468bdd01',
+      siteAddress: 'www.caffelab.it',
     },
   } as unknown as WooCommerceAccount;
 
@@ -16,23 +16,17 @@ describe('WooCommerce API', () => {
 
   const dateRange: DateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
   const params = {per_page: 100, page: 1};
+  let settingsSpy: jest.SpyInstance;
 
   beforeEach(() => {
     client = new WooCommerceAPIClient(account);
+    settingsSpy = jest.spyOn(client, 'settings');
   });
 
-  describe('userSettings testing', () => {
-    let userSettingsSpy: jest.SpyInstance;
+  it('should call settings', async () => {
+    await client.settings();
 
-    beforeEach(() => {
-      userSettingsSpy = jest.spyOn(client, 'userSettings');
-    });
-
-    it('should call userSettings', async () => {
-      await client.userSettings();
-
-      expect(userSettingsSpy).toHaveBeenCalled();
-    });
+    expect(settingsSpy).toHaveBeenCalled();
   });
 
   it('should get customers report', async () => {

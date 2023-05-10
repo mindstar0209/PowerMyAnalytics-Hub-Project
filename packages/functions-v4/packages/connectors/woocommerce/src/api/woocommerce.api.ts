@@ -3,6 +3,7 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import * as httpErrors from 'http-errors';
 import * as https from 'https';
 import {WooCommerceAccount} from '../woocommerce.account';
+import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 
 export class WooCommerceAPIClient {
   constructor(private account: WooCommerceAccount) {}
@@ -24,7 +25,6 @@ export class WooCommerceAPIClient {
     const agent = new https.Agent({rejectUnauthorized: false});
 
     let res;
-
     try {
       res = await fetch(url, {agent});
     } catch (e) {
@@ -57,7 +57,7 @@ export class WooCommerceAPIClient {
     }
 
     if (json.length === 0 && Number(res.headers.get('x-wp-total'))) {
-      throw new httpErrors.BadRequest(
+      throw new UnrecoverableError(
         'It look like that your site uses an IP blocker, and because of it we cannot fetch your data.\n' +
           'Please check for IP blockers in your site and remove them.'
       );
@@ -74,9 +74,7 @@ export class WooCommerceAPIClient {
 
         if (status === 403 && json.code === 'woocommerce_rest_cannot_view') {
           // we don't know for sure it's solve the error #1638
-          throw new httpErrors.Forbidden(
-            'Insufficient permissions for the user. Please try to recreate the API keys for user with Shop Manager role'
-          );
+          throw new httpErrors.Unauthorized(message);
         }
       }
 
@@ -95,7 +93,7 @@ export class WooCommerceAPIClient {
     return new DataResponse(json, extras);
   }
 
-  async userSettings() {
+  async settings() {
     // https://woocommerce.github.io/woocommerce-rest-api-docs/#settings
     await this.request('settings');
   }

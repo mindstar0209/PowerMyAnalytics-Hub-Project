@@ -1,13 +1,12 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {WooCommerceAccount} from '../../../woocommerce.account';
-import {WooCommerceOrdersLineItemsReport, WooCommerceOrdersLineItemsReportConfig} from './orders_line_items.report';
+import {WooCommerceOrdersLineItemsReport} from './orders_line_items.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {orderStatusReportFilter} from '../config/woocommerce.config';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
-export interface WooCommerceOrdersReportConfig extends WooCommerceOrdersLineItemsReportConfig {
-  status?: string | string[];
-}
+export type WooCommerceOrdersReportConfig = ReportDataConfig;
 
 export class WooCommerceOrdersReport extends WooCommerceOrdersLineItemsReport {
   type = 'orders';
@@ -32,7 +31,7 @@ export class WooCommerceOrdersReport extends WooCommerceOrdersLineItemsReport {
     return [{siteId: account.id}];
   }
 
-  filters(config: WooCommerceOrdersReportConfig) {
+  filters(config: any) {
     return orderStatusReportFilter(config.status!);
   }
 }

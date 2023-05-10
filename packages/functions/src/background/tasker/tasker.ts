@@ -947,7 +947,11 @@ export class Tasker {
         .pubsub.schedule('* * * * *')
         .timeZone('Europe/London')
         .onRun(() => this.addRunsForever()),
-      onRunsFinish: functions.database.instance(RTDBInstance).ref('tasks/run').onDelete(runTasks),
+      onRunsFinish: functions
+        .runWith(onRunFinishOpts)
+        .database.instance(RTDBInstance)
+        .ref('tasks/run')
+        .onDelete(runTasks),
 
       cron: functions
         .runWith(cronOpts)

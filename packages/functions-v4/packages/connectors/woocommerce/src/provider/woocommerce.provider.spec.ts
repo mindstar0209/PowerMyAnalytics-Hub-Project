@@ -1,6 +1,6 @@
 import {WooCommerceProvider} from './woocommerce.provider';
 
-describe('WooCommerce Provider', () => {
+describe('Woocommerce Provider', () => {
   let provider: WooCommerceProvider;
 
   beforeEach(() => {

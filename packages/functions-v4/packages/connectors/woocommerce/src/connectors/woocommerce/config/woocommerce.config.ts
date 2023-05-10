@@ -1,9 +1,24 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
 import {WooCommerceAccount} from '../../../woocommerce.account';
+import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
+import {ConfigItem} from '@pma/shared/types/connector';
+import {ReportFilters} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
 export class WooCommerceConnectorConfig extends ConnectorConfig {
+  isCurrencySupported = true;
+
   async config(account: WooCommerceAccount) {
-    // TODO: Add config
+    const wooCommerceOrderStatuses = [
+      'completed',
+      'pending',
+      'processing',
+      'on-hold',
+      'cancelled',
+      'refunded',
+      'failed',
+      'trash',
+    ];
+
     return [
       {
         type: 'SELECT_MULTIPLE',
@@ -13,12 +28,33 @@ export class WooCommerceConnectorConfig extends ConnectorConfig {
         options: [
           {label: '>> Completed, Pending and Processing (Recommended)', value: 'completed,pending,processing'},
         ].concat(
-          woocommerce_config_1.wooCommerceOrderStatuses.map(s => ({
-            label: (0, readable_name_1.readableName)(s),
+          wooCommerceOrderStatuses.map(s => ({
+            label: readableName(s),
             value: s,
           }))
         ),
-      },
+      } as ConfigItem,
     ];
   }
+}
+
+export function orderStatusReportFilter(orderStatus: string | string[]): ReportFilters | undefined {
+  // config could be an array (Sheets) or a string (DS)
+  const status = Array.isArray(orderStatus) ? orderStatus.join(',') : orderStatus;
+  if (!status) {
+    return undefined;
+  }
+
+  const statuses = new Set(status.split(','));
+  return {
+    behaviorIncludeExclude: 'include',
+    behaviorAndOr: 'and',
+    conditions: [
+      {
+        field: 'status',
+        operator: 'in',
+        value: [...statuses],
+      },
+    ],
+  };
 }

@@ -1,10 +1,10 @@
-import {WoocommerceProvider} from './woocommerce.provider';
+import {WooCommerceProvider} from './woocommerce.provider';
 
-describe('Woocommerce Provider', () => {
-  let provider: WoocommerceProvider;
+describe('WooCommerce Provider', () => {
+  let provider: WooCommerceProvider;
 
   beforeEach(() => {
-    provider = new WoocommerceProvider();
+    provider = new WooCommerceProvider();
   });
 
   it('should create', () => {

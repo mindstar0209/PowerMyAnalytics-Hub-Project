@@ -1,12 +1,12 @@
-import {WoocommerceAPIClient} from './woocommerce.api';
-import {WoocommerceAccount} from '../woocommerce.account';
+import {WooCommerceAPIClient} from './woocommerce.api';
+import {WooCommerceAccount} from '../woocommerce.account';
 
-describe('Woocommerce API', () => {
-  const account = {} as WoocommerceAccount;
+describe('WooCommerce API', () => {
+  const account = {} as WooCommerceAccount;
 
-  let client: WoocommerceAPIClient;
+  let client: WooCommerceAPIClient;
   beforeEach(() => {
-    client = new WoocommerceAPIClient(account);
+    client = new WooCommerceAPIClient(account);
   });
 
   // TODO: test API methods

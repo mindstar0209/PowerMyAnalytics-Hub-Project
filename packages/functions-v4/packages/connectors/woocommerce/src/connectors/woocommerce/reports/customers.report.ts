@@ -2,14 +2,14 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {WoocommerceAccount} from '../../../woocommerce.account';
-import {WoocommerceAuth} from '../../../auth/woocommerce.auth';
+import {WooCommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceAuth} from '../../../auth/woocommerce.auth';
 
-export type WoocommerceCustomersReportConfig = ReportDataConfig;
+export type WooCommerceCustomersReportConfig = ReportDataConfig;
 
-export class WoocommerceCustomersReport extends LifetimeConnectorReport<
-  WoocommerceAccount,
-  WoocommerceCustomersReportConfig
+export class WooCommerceCustomersReport extends LifetimeConnectorReport<
+  WooCommerceAccount,
+  WooCommerceCustomersReportConfig
 > {
   type = 'customers';
 
@@ -21,8 +21,8 @@ export class WoocommerceCustomersReport extends LifetimeConnectorReport<
 
   maxReportDays = Infinity;
 
-  async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceCustomersReportConfig) {
-    // const client = WoocommerceAuth.getClient(account);
+  async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceCustomersReportConfig) {
+    // const client = WooCommerceAuth.getClient(account);
 
     // TODO
     /*
@@ -207,7 +207,7 @@ export class WoocommerceCustomersReport extends LifetimeConnectorReport<
     return new DataResponse([], []).tz(account.timezone);
   }
 
-  queries(account: WoocommerceAccount) {
+  queries(account: WooCommerceAccount) {
     // TODO
     /*
             if (this.configMainKey) {

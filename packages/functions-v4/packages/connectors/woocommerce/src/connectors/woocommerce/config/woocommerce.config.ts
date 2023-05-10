@@ -1,8 +1,8 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
-import {WoocommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceAccount} from '../../../woocommerce.account';
 
-export class WoocommerceConnectorConfig extends ConnectorConfig {
-  async config(account: WoocommerceAccount) {
+export class WooCommerceConnectorConfig extends ConnectorConfig {
+  async config(account: WooCommerceAccount) {
     // TODO: Add config
     return [
       {

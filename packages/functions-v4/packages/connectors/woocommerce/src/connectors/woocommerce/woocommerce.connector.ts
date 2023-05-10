@@ -3,34 +3,34 @@ import {Metadata} from '@pma-functions/connectors-base/src/metadata/metadata';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {WoocommerceProvider} from '../../provider/woocommerce.provider';
-import {WoocommerceConnectorConfig} from './config/woocommerce.config';
+import {WooCommerceProvider} from '../../provider/woocommerce.provider';
+import {WooCommerceConnectorConfig} from './config/woocommerce.config';
 
-import {WoocommerceAccount} from '../../woocommerce.account';
-import {WoocommerceOrdersReport} from './reports/orders.report';
-import {WoocommerceOrdersLineItemsReport} from './reports/orders_line_items.report';
-import {WoocommerceOrdersDimensionsReport} from './reports/orders_dimensions.report';
-import {WoocommerceLineItemsReport} from './reports/line_items.report';
-import {WoocommerceCustomersReport} from './reports/customers.report';
-import {WoocommerceInventoryReport} from './reports/inventory.report';
+import {WooCommerceAccount} from '../../woocommerce.account';
+import {WooCommerceOrdersReport} from './reports/orders.report';
+import {WooCommerceOrdersLineItemsReport} from './reports/orders_line_items.report';
+import {WooCommerceOrdersDimensionsReport} from './reports/orders_dimensions.report';
+import {WooCommerceLineItemsReport} from './reports/line_items.report';
+import {WooCommerceCustomersReport} from './reports/customers.report';
+import {WooCommerceInventoryReport} from './reports/inventory.report';
 
-export class WoocommerceConnector extends Connector<WoocommerceAccount> {
+export class WooCommerceConnector extends Connector<WooCommerceAccount> {
   type = 'woocommerce';
 
-  provider = new WoocommerceProvider();
+  provider = new WooCommerceProvider();
   metadata = new Metadata(this.type, 'WooCommerce');
 
-  config = new WoocommerceConnectorConfig();
+  config = new WooCommerceConnectorConfig();
 
   customSchema = require('./schema/schema.json');
 
   reports = [
-    new WoocommerceOrdersReport(),
-    new WoocommerceOrdersLineItemsReport(),
-    new WoocommerceOrdersDimensionsReport(),
-    new WoocommerceLineItemsReport(),
-    new WoocommerceCustomersReport(),
-    new WoocommerceInventoryReport(),
+    new WooCommerceOrdersReport(),
+    new WooCommerceOrdersLineItemsReport(),
+    new WooCommerceOrdersDimensionsReport(),
+    new WooCommerceLineItemsReport(),
+    new WooCommerceCustomersReport(),
+    new WooCommerceInventoryReport(),
   ];
 
   dataStudioConfig = {

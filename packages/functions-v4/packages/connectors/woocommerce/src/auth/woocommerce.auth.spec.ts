@@ -1,10 +1,10 @@
-import {WoocommerceAuth} from './woocommerce.auth';
+import {WooCommerceAuth} from './woocommerce.auth';
 
-describe('WoocommerceAuth', () => {
-  let auth: WoocommerceAuth;
+describe('WooCommerceAuth', () => {
+  let auth: WooCommerceAuth;
 
   beforeEach(() => {
-    auth = new WoocommerceAuth();
+    auth = new WooCommerceAuth();
   });
 
   it('should create', () => {
@@ -12,7 +12,7 @@ describe('WoocommerceAuth', () => {
   });
 
   it('should throw error for missing account token', () => {
-    expect(() => WoocommerceAuth.getClient({})).toThrow(new Error('Missing account token'));
+    expect(() => WooCommerceAuth.getClient({})).toThrow(new Error('Missing account token'));
   });
 
   it('should get the correct account object', async () => {

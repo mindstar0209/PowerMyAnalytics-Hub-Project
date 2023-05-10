@@ -2,20 +2,20 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {WoocommerceAccount} from '../../../woocommerce.account';
-import {WoocommerceConnector} from '../woocommerce.connector';
-import {WoocommerceOrdersLineItemsReport, WoocommerceOrdersLineItemsReportConfig} from './orders_line_items.report';
+import {WooCommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceConnector} from '../woocommerce.connector';
+import {WooCommerceOrdersLineItemsReport, WooCommerceOrdersLineItemsReportConfig} from './orders_line_items.report';
 
-describe('WoocommerceOrdersLineItemsReport', () => {
-  const account = {id: '123456'} as unknown as WoocommerceAccount;
+describe('WooCommerceOrdersLineItemsReport', () => {
+  const account = {id: '123456'} as unknown as WooCommerceAccount;
 
-  let report: WoocommerceOrdersLineItemsReport;
+  let report: WooCommerceOrdersLineItemsReport;
   let dateRange: DateRange;
-  let config: WoocommerceOrdersLineItemsReportConfig;
+  let config: WooCommerceOrdersLineItemsReportConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new WoocommerceOrdersLineItemsReport();
+    report = new WooCommerceOrdersLineItemsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'orders_line_items'};
     data = []; // TODO automate
@@ -34,8 +34,8 @@ describe('WoocommerceOrdersLineItemsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new WoocommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new WoocommerceOrdersLineItemsReport(),
+    new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new WooCommerceOrdersLineItemsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'some_date_field_affected_by_timezone' // TODO
   );

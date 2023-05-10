@@ -2,22 +2,22 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {WoocommerceAccount} from '../../../woocommerce.account';
-import {WoocommerceAuth} from '../../../auth/woocommerce.auth';
+import {WooCommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceAuth} from '../../../auth/woocommerce.auth';
 
-export type WoocommerceInventoryReportConfig = ReportDataConfig;
+export type WooCommerceInventoryReportConfig = ReportDataConfig;
 
-export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
-  WoocommerceAccount,
-  WoocommerceInventoryReportConfig
+export class WooCommerceInventoryReport extends DateInvariantConnectorReport<
+  WooCommerceAccount,
+  WooCommerceInventoryReportConfig
 > {
   type = 'inventory';
 
   dataAvailabilityDescription = ''; // TODO remove if default
   dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default;
 
-  async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceInventoryReportConfig) {
-    // const client = WoocommerceAuth.getClient(account);
+  async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceInventoryReportConfig) {
+    // const client = WooCommerceAuth.getClient(account);
 
     // TODO
     /*
@@ -202,7 +202,7 @@ export class WoocommerceInventoryReport extends DateInvariantConnectorReport<
     return new DataResponse([], []).tz(account.timezone);
   }
 
-  queries(account: WoocommerceAccount) {
+  queries(account: WooCommerceAccount) {
     // TODO
     /*
             if (this.configMainKey) {

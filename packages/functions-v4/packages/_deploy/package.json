@@ -22,7 +22,6 @@
     "@pma-functions/connectors-shipstation": "file:../connectors/shipstation",
     "@pma-functions/connectors-bigcommerce": "file:../connectors/bigcommerce",
     "@pma-functions/connectors-outbrain": "file:../connectors/outbrain",
-    "@pma-functions/connectors-shipstation": "file:../connectors/shipstation",
     "@pma-functions/connectors-woocommerce": "file:../connectors/woocommerce"
   }
 }

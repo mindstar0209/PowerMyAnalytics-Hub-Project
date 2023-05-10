@@ -2,20 +2,20 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {WoocommerceAccount} from '../../../woocommerce.account';
-import {WoocommerceConnector} from '../woocommerce.connector';
-import {WoocommerceLineItemsReport, WoocommerceLineItemsReportConfig} from './line_items.report';
+import {WooCommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceConnector} from '../woocommerce.connector';
+import {WooCommerceLineItemsReport, WooCommerceLineItemsReportConfig} from './line_items.report';
 
-describe('WoocommerceLineItemsReport', () => {
-  const account = {id: '123456'} as unknown as WoocommerceAccount;
+describe('WooCommerceLineItemsReport', () => {
+  const account = {id: '123456'} as unknown as WooCommerceAccount;
 
-  let report: WoocommerceLineItemsReport;
+  let report: WooCommerceLineItemsReport;
   let dateRange: DateRange;
-  let config: WoocommerceLineItemsReportConfig;
+  let config: WooCommerceLineItemsReportConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new WoocommerceLineItemsReport();
+    report = new WooCommerceLineItemsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'line_items'};
     data = []; // TODO automate
@@ -34,8 +34,8 @@ describe('WoocommerceLineItemsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new WoocommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new WoocommerceLineItemsReport(),
+    new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new WooCommerceLineItemsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'some_date_field_affected_by_timezone' // TODO
   );

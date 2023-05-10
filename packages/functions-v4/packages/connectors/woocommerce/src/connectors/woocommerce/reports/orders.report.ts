@@ -2,12 +2,12 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {WoocommerceAccount} from '../../../woocommerce.account';
-import {WoocommerceAuth} from '../../../auth/woocommerce.auth';
+import {WooCommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceAuth} from '../../../auth/woocommerce.auth';
 
-export type WoocommerceOrdersReportConfig = ReportDataConfig;
+export type WooCommerceOrdersReportConfig = ReportDataConfig;
 
-export class WoocommerceOrdersReport extends ConnectorReport<WoocommerceAccount, WoocommerceOrdersReportConfig> {
+export class WooCommerceOrdersReport extends ConnectorReport<WooCommerceAccount, WooCommerceOrdersReportConfig> {
   type = 'orders';
 
   dataAvailabilityDescription = ''; // TODO remove if default
@@ -17,8 +17,8 @@ export class WoocommerceOrdersReport extends ConnectorReport<WoocommerceAccount,
 
   joins = {orders_dimensions: {canUseQuery: true, isUnique: true, keys: ['order_id', 'siteId']}};
 
-  async report(account: WoocommerceAccount, dateRange: DateRange, config: WoocommerceOrdersReportConfig) {
-    // const client = WoocommerceAuth.getClient(account);
+  async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceOrdersReportConfig) {
+    // const client = WooCommerceAuth.getClient(account);
 
     // TODO
     /*
@@ -203,7 +203,7 @@ export class WoocommerceOrdersReport extends ConnectorReport<WoocommerceAccount,
     return new DataResponse([], []).tz(account.timezone);
   }
 
-  queries(account: WoocommerceAccount) {
+  queries(account: WooCommerceAccount) {
     // TODO
     /*
             if (this.configMainKey) {

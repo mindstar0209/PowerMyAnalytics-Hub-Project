@@ -1,10 +1,10 @@
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
-import {WoocommerceAccount} from '../woocommerce.account';
+import {WooCommerceAccount} from '../woocommerce.account';
 
-export class WoocommerceAPIClient {
-  constructor(private account: WoocommerceAccount) {}
+export class WooCommerceAPIClient {
+  constructor(private account: WooCommerceAccount) {}
 
   // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
 

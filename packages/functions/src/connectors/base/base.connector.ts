@@ -1080,21 +1080,22 @@ export abstract class DataConnector<
       };
     }
 
-    const tasks: InitialTask[] = Object.entries(queries)
+    const tasks: InitialTask[][] = Object.entries(queries)
       .map(([key, values]): [S['type'], Omit<S, keyof ReportDataConfig>[]] => [
         key,
         (values as any[]).filter(isQueryUsed),
       ])
-      .map(([key, values]) => values.map(value => this.getSingleTask(account, dateRange, key, value)))
-      .reduce((a, b) => a.concat(b), []);
+      .map(([key, values]) => values.map(value => this.getSingleTask(account, dateRange, key, value)));
+
+    const flatTasks = flatArrayList(tasks);
 
     if (!this.dateRangeSensitive) {
-      return tasks;
+      return flatTasks;
     }
 
     // Split tasks by their maximum date sensitivity
     const splitTasks: InitialTask[] = [];
-    tasks.forEach(task => {
+    flatTasks.forEach(task => {
       splitDateRange(task.dates, this.dateRangeSensitive, task.subType).forEach(dates =>
         splitTasks.push({...task, dates})
       );
@@ -1171,16 +1172,21 @@ export abstract class DataConnector<
     reportAccounts = reportAccounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);
 
     const defaultDateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
-
-    const allTasks: InitialTask[][] = reportAccounts.map(account => {
+    const allTasks: InitialTask[][] = reportAccounts.map((account, index) => {
       const dateRange = account.timezone
         ? Tasker.taskDateRange(days, from, this.minTaskDays, account.timezone)
         : defaultDateRange;
 
       const queries = this.migratedQueries(account);
+
+      if (index % 500 === 0) {
+        console.log('getAccountTasks', currentTotalMemory());
+      }
+
       return this.getAccountTasks(account, dateRange, queries, isUsage);
     });
-    const reportTasks = allTasks.reduce((a, b) => a.concat(b), []);
+
+    const reportTasks = flatArrayList(allTasks);
     if (timeOffset !== null && timeOffset in this.taskTimes) {
       const taskTypes = this.taskTimes[timeOffset];
       if (taskTypes !== null) {

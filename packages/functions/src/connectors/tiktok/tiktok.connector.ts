@@ -243,9 +243,9 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     // https://ads.tiktok.com/marketing_api/docs?id=1738455508553729
     const url = `${this.provider.config.tokenHost}open_api/v1.3/oauth2/advertiser/get?secret=${this.provider.config.clientSecret}&app_id=${this.provider.config.clientId}`;
     const res = await fetch(url, {headers: {'Access-Token': token.access_token}});
-    const response = await res.json();
+    const json = await res.json();
 
-    const ids = response.data.list.map((advertiser: any) => advertiser.advertiser_id);
+    const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
     let advertisers: any[] = [];
     if (ids.length) {
       await Promise.all(
@@ -363,7 +363,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           ...config.page,
         };
 
-        // https://ads.tiktok.com/marketing_api/docs?id=1735713875563521
+        // https://ads.tiktok.com/marketing_api/docs?id=1740302848100353
         req = await this.provider.request('report/integrated/get/', account.token, otherParams);
         res = req.data.list;
 

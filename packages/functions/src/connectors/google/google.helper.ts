@@ -111,7 +111,7 @@ export class GoogleAPIClient {
       }
     }
 
-    if ('totalResults' in json && json.totalResults === 0) {
+    if (('totalResults' in json && json.totalResults === 0) || ('totalItems' in json && json.totalItems === 0)) {
       // No need paginating over an empty result set.
       return json;
     }
@@ -120,7 +120,20 @@ export class GoogleAPIClient {
     // TODO make complex pagination
     if ('nextPageToken' in json) {
       console.log('in pagination nextPageToken');
-      const contentType = 'tables' in json ? 'tables' : Object.keys(json)[0];
+      let contentType;
+      if (url.includes('bigquery')) {
+        if (path.includes('tables')) {
+          contentType = 'tables';
+        } else if (path.includes('projects')) {
+          contentType = 'projects';
+        } else if (path.includes('datasets')) {
+          contentType = 'datasets';
+        } else {
+          contentType = Object.keys(json)[0];
+        }
+      } else {
+        contentType = Object.keys(json)[0];
+      }
 
       const parsedUrl: any = queryString.parseUrl(url);
       parsedUrl.query.pageToken = json.nextPageToken;
@@ -128,7 +141,9 @@ export class GoogleAPIClient {
 
       const next = await this.request(url, token);
       // const next = await this.request(path.split('?')[0] + '?' + 'pageToken=' + json.nextPageToken, token);
-      json[contentType] = json[contentType].concat(next[contentType]);
+      if (contentType in next) {
+        json[contentType] = json[contentType].concat(next[contentType]);
+      }
     }
 
     if ('nextLink' in json) {
@@ -167,6 +182,8 @@ export class GoogleAPIClient {
       }
       json[paginationType] = rows;
     }
+
+    console.log('json', json);
 
     return json;
   }

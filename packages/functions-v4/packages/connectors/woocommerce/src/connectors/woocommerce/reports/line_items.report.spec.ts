@@ -54,7 +54,8 @@ describe('WooCommerceLineItemsReport', () => {
     account,
     new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new WooCommerceLineItemsReport(),
-    () => setupMockReport(() => new DataResponse(data))
+    () => setupMockReport(() => new DataResponse(data)),
+    'timezone'
   );
 
   it('should get an empty report', async () => {

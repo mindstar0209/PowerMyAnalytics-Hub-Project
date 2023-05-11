@@ -102,9 +102,7 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
     console.info('requesting TikTok', url, token, otherParams);
 
     const res = await fetch(url, {headers: {'Access-Token': token.access_token}});
-    const text = this.fixIds(await res.text());
-
-    const json = JSON.parse(text);
+    const json = await res.json();
 
     if (!res.ok) {
       console.error('json', json);

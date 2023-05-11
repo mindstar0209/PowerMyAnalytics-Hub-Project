@@ -124,10 +124,10 @@ export class GoogleAPIClient {
       if (url.includes('bigquery')) {
         if (path.includes('tables')) {
           contentType = 'tables';
-        } else if (path.includes('projects')) {
-          contentType = 'projects';
         } else if (path.includes('datasets')) {
           contentType = 'datasets';
+        } else if (path.includes('projects')) {
+          contentType = 'projects';
         } else {
           contentType = Object.keys(json)[0];
         }

@@ -183,8 +183,6 @@ export class GoogleAPIClient {
       json[paginationType] = rows;
     }
 
-    console.log('json', json);
-
     return json;
   }
 

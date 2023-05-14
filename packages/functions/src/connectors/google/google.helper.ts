@@ -111,7 +111,7 @@ export class GoogleAPIClient {
       }
     }
 
-    if (('totalResults' in json && json.totalResults === 0) || ('totalItems' in json && json.totalItems === 0)) {
+    if ('totalResults' in json && json.totalResults === 0) {
       // No need paginating over an empty result set.
       return json;
     }
@@ -142,7 +142,11 @@ export class GoogleAPIClient {
       const next = await this.request(url, token);
       // const next = await this.request(path.split('?')[0] + '?' + 'pageToken=' + json.nextPageToken, token);
       if (contentType in next) {
-        json[contentType] = json[contentType].concat(next[contentType]);
+        if (contentType in json) {
+          json[contentType] = json[contentType].concat(next[contentType]);
+        } else {
+          json[contentType] = next[contentType];
+        }
       }
     }
 

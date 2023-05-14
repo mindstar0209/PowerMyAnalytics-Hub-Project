@@ -854,13 +854,11 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         customProperties = account.customproperties
           ? account.customproperties[config.type].map((p: any) => p.name)
           : [];
-        const contactsString = customProperties.join('');
-        const contactsLength = contactsString.length;
+        properties = HubSpotDefaultProperties[config.type] as string[];
 
-        if (contactsLength <= 13515) {
+        const customPropertiesLength = customProperties.join(',').length;
+        if (customPropertiesLength <= 14087) {
           properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
-        } else {
-          properties = HubSpotDefaultProperties[config.type] as string[];
         }
 
         req = await this.provider.request('crm/v3/objects/contacts', account.token, 'contacts', {

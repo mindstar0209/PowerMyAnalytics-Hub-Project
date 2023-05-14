@@ -13,7 +13,7 @@ export interface AmazonMWSAuthenticationConfig extends GrantAuthenticationConfig
 // https://sellercentral.amazon.com/sellingpartner/developerconsole/ref=xx_DevCon_dnav_xx (under contactus@powermyanalytics.com login)
 export const amazonmwsAuthenticationConfig: AmazonMWSAuthenticationConfig = {
   clientId: 'amzn1.application-oa2-client.6ab03c81472c47f691f0f56b3eeb032e',
-  clientSecret: 'b67335a2eb6f74887ade99fb04bfbeada341df260010e143bcb8c2a932fd37d8',
+  clientSecret: 'amzn1.oa2-cs.v1.7c02d1add665e77bec43973e8435ab7223024a757d51bb45902c37c69c36e763',
   tokenHost: 'https://api.amazon.com',
   tokenPath: '/auth/o2/token',
   authorizationHost: 'https://sellercentral.amazon.com',

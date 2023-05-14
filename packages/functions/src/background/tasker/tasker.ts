@@ -22,6 +22,7 @@ import {SystemLogEntry, SystemLogsService} from '../../services/system-logs/syst
 import {cloneDeep} from 'lodash';
 import {organizationsService, sql} from '../../services';
 import {wait} from '../../../../shared/utils/wait/wait';
+import {flatArrayList} from '../../utils/flat-array/flat-array';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -853,7 +854,7 @@ export class Tasker {
       console.log(runner.type, (Date.now() - now) / 1000, runnerTasks.length, currentTotalMemory());
     }
 
-    const allTasks = groupedTasks.reduce((a, b) => a.concat(b), []);
+    const allTasks = flatArrayList(groupedTasks);
     let tasks = allTasks.filter(task => !subType || task.subType === subType);
     if (allTasks.length > 0 && tasks.length === 0) {
       throw new ServerError('No tasks with this subType exists');
@@ -946,7 +947,11 @@ export class Tasker {
         .pubsub.schedule('* * * * *')
         .timeZone('Europe/London')
         .onRun(() => this.addRunsForever()),
-      onRunsFinish: functions.database.instance(RTDBInstance).ref('tasks/run').onDelete(runTasks),
+      onRunsFinish: functions
+        .runWith(onRunFinishOpts)
+        .database.instance(RTDBInstance)
+        .ref('tasks/run')
+        .onDelete(runTasks),
 
       cron: functions
         .runWith(cronOpts)

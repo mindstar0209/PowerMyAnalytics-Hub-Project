@@ -1089,6 +1089,7 @@ export const GA4CachedFields: Dictionary = {
       'engagedSessions',
       'conversions',
       'screenPageViews',
+      'purchaseRevenue',
     ],
     datesDimensions: ['date'],
   },

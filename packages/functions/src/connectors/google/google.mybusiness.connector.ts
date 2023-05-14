@@ -451,14 +451,36 @@ export class GoogleMybusinessConnector extends DataConnector<
         );
 
         return new DataResponse(report);
-      case 'search':
-        // TODO extract the months from the date range
-        // const startMonth = dateRange.start.getMonth() + 1;
-        // const endMonth = dateRange.end.getMonth() + 1;
-        // TODO pagination
 
-        // TODO report is an array of objects {keyword: 'greek market', value: '6' / '<15'`}
-        return new DataResponse([]);
+      case 'search':
+        const startMonth = dateRange.start.getMonth() + 1;
+        const endMonth = dateRange.end.getMonth() + 1;
+
+        if (dateRange.start > dateRange.end) {
+          return new DataResponse([]);
+        }
+        //pagination in google helper
+        // TODO find a way to use dedicated client, for now working straight from request,
+        //      when used insights client with pagination pagination did not work as expected and extra url was added which caused error
+        const searchKeywords = await this.client.request(
+          `https://businessprofileperformance.googleapis.com/v1/locations/${
+            config.location_id
+          }/searchkeywords/impressions/monthly?monthlyRange.start_month.year=${dateRange.start.getFullYear()}&monthlyRange.start_month.month=${startMonth}&monthlyRange.end_month.year=${dateRange.end.getFullYear()}&monthlyRange.end_month.month=${endMonth}&pageSize=50`,
+          account.token
+        );
+
+        report = searchKeywords.searchKeywordsCounts.map((datum: any) => {
+          return {
+            searchKeyword: datum.searchKeyword,
+            insightsValue: {
+              value: datum.insightsValue.value ?? '',
+              threshold: datum.insightsValue.threshold ?? '',
+            },
+          };
+        });
+
+        return new DataResponse(report);
+
       case 'reviews':
         // no live report live requests because of the calls limit
         if (config.fields) {

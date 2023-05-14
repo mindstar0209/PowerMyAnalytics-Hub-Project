@@ -6,6 +6,7 @@ import {FTPAccount, FTPOAuthProvider} from './ftp.oauth';
 import {ReportResponse} from '../base/report/base.report';
 
 const path = require('path');
+const moment = require('moment');
 
 export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
   title = 'FTP';
@@ -32,6 +33,7 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
   ): Promise<void> {
     const now = new Date();
     const remoteDir = path.join(exportData.destinationConfig.path, now.toISOString().split('.')[0]).toString();
+    console.log(remoteDir);
     let client: any;
 
     try {
@@ -44,15 +46,20 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
     }
 
     const promises = [];
-    for (const [reportId, reportData] of Object.entries(reportsData)) {
+    for (const [_, reportData] of Object.entries(reportsData)) {
       const errorPrefix = `Report '${reportData.report.name}': `;
+      const now = new Date();
+      const formattedDate = moment(now).format('YYYYMMDDhhmmss');
+      const fileName = `${reportData.report.name.replace(/\s/g, '_').replace(/\./g, '_')}_${formattedDate}.json`;
+
+      console.log('Requesting', reportData.report.name);
 
       promises.push(
         reportData.request
           .then(async res => {
             // Upload report
-            console.log('Uploading', reportId);
-            await client.uploadFrom(JSON.stringify(res), reportId + '.json');
+            console.log('Uploading', fileName);
+            await client.uploadFrom(JSON.stringify(res), `${fileName}.json`);
             return '';
           })
           .catch(e => {

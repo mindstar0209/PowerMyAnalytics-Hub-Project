@@ -463,16 +463,20 @@ export class GoogleMybusinessConnector extends DataConnector<
         const searchKeywords = await this.insightsClient.request(
           `locations/${
             config.location_id
-          }/searchkeywords/impressions/monthly?monthlyRange.start_month.year=${dateRange.start.getFullYear()}&monthlyRange.start_month.month=${startMonth}&monthlyRange.end_month.year=${dateRange.end.getFullYear()}&monthlyRange.end_month.month=${endMonth}&pageSize=50`,
+          }/searchkeywords/impressions/monthly?monthlyRange.start_month.year=${dateRange.start.getFullYear()}&monthlyRange.start_month.month=${startMonth}&monthlyRange.end_month.year=${dateRange.end.getFullYear()}&monthlyRange.end_month.month=${endMonth}&pageSize=100`,
           account.token
         );
 
         report = searchKeywords.searchKeywordsCounts.map((datum: any) => {
+          const value = datum.insightsValue.value || null;
+          const threshold = datum.insightsValue.threshold ? `< ${datum.insightsValue.threshold}` : null;
+
           return {
             searchKeyword: datum.searchKeyword,
             insightsValue: {
-              value: datum.insightsValue.value || '',
-              threshold: datum.insightsValue.threshold !== undefined ? '< ' + datum.insightsValue.threshold : '',
+              value,
+              threshold,
+              consolidated: value || threshold,
             },
           };
         });

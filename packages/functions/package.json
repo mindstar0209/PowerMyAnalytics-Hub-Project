@@ -19,7 +19,7 @@
     "serve:functions-5100": "firebase serve -p 5100 --only=functions",
     "deploy:functions:tasker": "firebase deploy --only=functions:tasker",
     "deploy:functions:tasker:onRun": "firebase deploy --only=functions:tasker.onRun",
-    "deploy:functions:tasker:deps": "firebase deploy --only=functions:tasker,functions:http.exports,functions:http.organizations,functions:http.gaImports,functions:http.accounts",
+    "deploy:functions:tasker:deps": "firebase deploy --only=functions:tasker,functions:http.exports,functions:http.organizations,functions:http.gaImports,functions:http.accounts,functions:account.onWrite",
     "deploy": "firebase deploy --except=functions"
   },
   "engines": {

@@ -465,7 +465,7 @@ export class GoogleMybusinessConnector extends DataConnector<
           account.token
         );
 
-        report = searchKeywords.searchKeywordsCounts.map((datum: any) => {
+        report = (searchKeywords.searchKeywordsCounts || []).map((datum: any) => {
           const value = datum.insightsValue.value || null;
           const threshold = datum.insightsValue.threshold ? `< ${datum.insightsValue.threshold}` : null;
 
@@ -480,7 +480,6 @@ export class GoogleMybusinessConnector extends DataConnector<
         });
 
         return new DataResponse(report);
-
       case 'reviews':
         // no live report live requests because of the calls limit
         if (config.fields) {

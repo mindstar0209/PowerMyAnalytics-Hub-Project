@@ -473,8 +473,8 @@ export class GoogleMybusinessConnector extends DataConnector<
           return {
             searchKeyword: datum.searchKeyword,
             insightsValue: {
-              value: datum.insightsValue.value ?? '',
-              threshold: datum.insightsValue.threshold ?? '',
+              value: datum.insightsValue.value || '',
+              threshold: datum.insightsValue.threshold !== undefined ? '< ' + datum.insightsValue.threshold : '',
             },
           };
         });

@@ -158,7 +158,7 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
         line_items,
       },
       report.extras
-    );
+    ).tz(account.timezone);
   }
 
   queries(account: WooCommerceAccount): Dictionary[] {

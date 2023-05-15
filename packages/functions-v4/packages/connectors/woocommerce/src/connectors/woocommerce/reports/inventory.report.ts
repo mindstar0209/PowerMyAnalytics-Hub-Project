@@ -26,42 +26,44 @@ export class WooCommerceInventoryReport extends DateInvariantConnectorReport<
 
     const report = await client.inventoryReport(params);
 
-    return report.map((datum: any) => {
-      const productData: any = pick(datum, [
-        'slug',
-        'permalink',
-        'date_created',
-        'date_modified',
-        'type',
-        'short_description',
-        'sku',
-        'price',
-        'regular_price',
-        'sale_price',
-        'total_sales',
-        'stock_quantity',
-        'stock_status',
-      ]);
+    return report
+      .map((datum: any) => {
+        const productData: any = pick(datum, [
+          'slug',
+          'permalink',
+          'date_created',
+          'date_modified',
+          'type',
+          'short_description',
+          'sku',
+          'price',
+          'regular_price',
+          'sale_price',
+          'total_sales',
+          'stock_quantity',
+          'stock_status',
+        ]);
 
-      productData.product_id = datum.id;
-      productData.product_name = datum.name;
-      productData.product_status = datum.status;
+        productData.product_id = datum.id;
+        productData.product_name = datum.name;
+        productData.product_status = datum.status;
 
-      if (datum.images.length > 0) {
-        productData.image = datum.images[0].src;
-      }
+        if (datum.images.length > 0) {
+          productData.image = datum.images[0].src;
+        }
 
-      if (datum.tags.length > 0) {
-        productData.tags = datum.tags.map((tag: any) => tag.name).join(', ');
-      }
+        if (datum.tags.length > 0) {
+          productData.tags = datum.tags.map((tag: any) => tag.name).join(', ');
+        }
 
-      if (datum.categories.length > 0) {
-        productData.categories = datum.categories.map((category: any) => category.name).join(', ');
-        productData.categoriesIds = datum.categories.map((category: any) => category.id).join(', ');
-      }
+        if (datum.categories.length > 0) {
+          productData.categories = datum.categories.map((category: any) => category.name).join(', ');
+          productData.categoriesIds = datum.categories.map((category: any) => category.id).join(', ');
+        }
 
-      return productData;
-    });
+        return productData;
+      })
+      .tz(account.timezone);
   }
 
   queries(account: WooCommerceAccount): Dictionary[] {

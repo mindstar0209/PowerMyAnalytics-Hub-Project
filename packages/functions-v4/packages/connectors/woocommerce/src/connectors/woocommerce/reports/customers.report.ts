@@ -27,23 +27,25 @@ export class WooCommerceCustomersReport extends LifetimeConnectorReport<
 
     const report = await client.customersReport(params);
 
-    return report.map((datum: any) => {
-      const customerData: any = pick(datum, [
-        'date_created',
-        'date_modified',
-        'email',
-        'first_name',
-        'last_name',
-        'username',
-        'is_paying_customer',
-      ]);
-      customerData.date = customerData.date_created;
-      customerData.customer_id = datum.id;
+    return report
+      .map((datum: any) => {
+        const customerData: any = pick(datum, [
+          'date_created',
+          'date_modified',
+          'email',
+          'first_name',
+          'last_name',
+          'username',
+          'is_paying_customer',
+        ]);
+        customerData.date = customerData.date_created;
+        customerData.customer_id = datum.id;
 
-      customerData.customer_full_name = `${datum.first_name} ${datum.last_name}`;
+        customerData.customer_full_name = `${datum.first_name} ${datum.last_name}`;
 
-      return customerData;
-    });
+        return customerData;
+      })
+      .tz(account.timezone);
   }
 
   queries(account: WooCommerceAccount): Dictionary[] {

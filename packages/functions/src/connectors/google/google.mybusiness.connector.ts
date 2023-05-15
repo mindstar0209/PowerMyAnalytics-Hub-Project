@@ -452,7 +452,6 @@ export class GoogleMybusinessConnector extends DataConnector<
         );
 
         return new DataResponse(report);
-
       case 'search':
         const searchKeywords = await this.insightsClient.request(
           `locations/${

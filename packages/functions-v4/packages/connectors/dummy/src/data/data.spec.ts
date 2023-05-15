@@ -129,6 +129,17 @@ describe('Dummy Data', () => {
       expect(data1[0]['Payment']).toEqual('https://www.powermyanalytics.com/');
     });
 
+    it('should return connector logo value for dataSourceLogo field #3695', () => {
+      const schema = [{name: 'dataSourceLogo'}] as SchemaItem[];
+      const day = new Date('1970-01-01');
+      const dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/pma-logo.png`;
+
+      const dummyData1 = new DummyData();
+      const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
+
+      expect(data1[0]['dataSourceLogo']).toEqual(dataSourceLogo);
+    });
+
     it('should return dates in appropriate format', () => {
       const schema = [
         {

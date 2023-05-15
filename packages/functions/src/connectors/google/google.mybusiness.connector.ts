@@ -73,6 +73,7 @@ export class GoogleMybusinessConnector extends DataConnector<
   configMainKey = 'location_id';
   configSecondaryKey = 'account_id';
 
+  dontFetch: Set<GoogleMyBusinessType> = new Set(['search']);
   dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations', 'search']);
 
   tablesJoin = {
@@ -523,7 +524,6 @@ export class GoogleMybusinessConnector extends DataConnector<
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => (tasks[t] = configs));
     tasks.insights = this.locationsConfigs(accounts);
-    tasks.search = this.locationsConfigs(accounts);
     tasks.reviews = this.locationsConfigs(accounts);
 
     return tasks;

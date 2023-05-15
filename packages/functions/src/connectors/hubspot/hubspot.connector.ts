@@ -856,7 +856,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           : [];
         properties = HubSpotDefaultProperties[config.type] as string[];
 
-        // #3727 getting "Request-URI Too Large" error.
+        // getting "Request-URI Too Large" error, do not ask for custom properties for accounts that have a lot of them #3727
         const customPropertiesLength = customProperties.join(',').length;
         if (customPropertiesLength <= 14087) {
           properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);

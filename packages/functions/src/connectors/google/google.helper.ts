@@ -16,7 +16,7 @@ export class GoogleAPIClient {
     paginationType?: string,
     startIndex?: number
   ): Promise<any> {
-    let url = path.startsWith('http') || path.includes(this.apiUrl) ? path : this.apiUrl + path;
+    let url = path.startsWith('http') ? path : this.apiUrl + path;
     if (startIndex) {
       const delimiter = url.indexOf('?') > -1 ? '&' : '?';
       url = url + delimiter + 'start-index=' + startIndex;

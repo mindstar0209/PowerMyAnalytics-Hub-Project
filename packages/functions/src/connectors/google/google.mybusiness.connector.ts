@@ -460,10 +460,8 @@ export class GoogleMybusinessConnector extends DataConnector<
           return new DataResponse([]);
         }
         //pagination in google helper
-        // TODO find a way to use dedicated client, for now working straight from request,
-        //      when used insights client with pagination pagination did not work as expected and extra url was added which caused error
-        const searchKeywords = await this.client.request(
-          `https://businessprofileperformance.googleapis.com/v1/locations/${
+        const searchKeywords = await this.insightsClient.request(
+          `locations/${
             config.location_id
           }/searchkeywords/impressions/monthly?monthlyRange.start_month.year=${dateRange.start.getFullYear()}&monthlyRange.start_month.month=${startMonth}&monthlyRange.end_month.year=${dateRange.end.getFullYear()}&monthlyRange.end_month.month=${endMonth}&pageSize=50`,
           account.token

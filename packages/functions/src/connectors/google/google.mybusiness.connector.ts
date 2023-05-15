@@ -453,17 +453,14 @@ export class GoogleMybusinessConnector extends DataConnector<
         return new DataResponse(report);
 
       case 'search':
-        const startMonth = dateRange.start.getMonth() + 1;
-        const endMonth = dateRange.end.getMonth() + 1;
-
-        if (dateRange.start > dateRange.end) {
-          return new DataResponse([]);
-        }
-        //pagination in google helper
         const searchKeywords = await this.insightsClient.request(
           `locations/${
             config.location_id
-          }/searchkeywords/impressions/monthly?monthlyRange.start_month.year=${dateRange.start.getFullYear()}&monthlyRange.start_month.month=${startMonth}&monthlyRange.end_month.year=${dateRange.end.getFullYear()}&monthlyRange.end_month.month=${endMonth}&pageSize=100`,
+          }/searchkeywords/impressions/monthly?monthlyRange.start_month.year=${dateRange.start.getFullYear()}&monthlyRange.start_month.month=${
+            dateRange.start.getMonth() + 1
+          }&monthlyRange.end_month.year=${dateRange.end.getFullYear()}&monthlyRange.end_month.month=${
+            dateRange.end.getMonth() + 1
+          }&pageSize=100`,
           account.token
         );
 

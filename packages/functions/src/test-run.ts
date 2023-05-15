@@ -1,7 +1,8 @@
 import {admin} from './firebase';
+import {taskerApp} from './background/tasker/tasker';
 
 async function main() {
-  const ref = admin.database().ref().child('tasks/queue');
+  const ref = admin.database(taskerApp).ref().child('tasks/queue');
   await ref.once('value');
 }
 

@@ -854,7 +854,13 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         customProperties = account.customproperties
           ? account.customproperties[config.type].map((p: any) => p.name)
           : [];
-        properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
+        properties = HubSpotDefaultProperties[config.type] as string[];
+
+        // getting "Request-URI Too Large" error, do not ask for custom properties for accounts that have a lot of them #3727
+        const customPropertiesLength = customProperties.join(',').length;
+        if (customPropertiesLength <= 14087) {
+          properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
+        }
 
         req = await this.provider.request('crm/v3/objects/contacts', account.token, 'contacts', {
           properties: properties.join(','),

@@ -7,7 +7,7 @@
     "indexes": "firestore.indexes.json"
   },
   "functions": {
-    "predeploy": ["cd packages/functions && npm run lint!", "cd packages/functions && npm run build"],
+    "predeploy": ["cd packages/functions && npm run lint!", "cd packages/functions && npm run build:v3"],
     "source": "packages/functions"
   },
   "hosting": {

@@ -223,9 +223,11 @@ export class ConnectorReporter {
 
     let table: string;
     try {
-      table = this.sharedTables(this.schema.requestSchema.map(f => f.tables));
+      const reqSchemaTables = this.schema.requestSchema.map(f => f.tables);
+      table = this.sharedTables(reqSchemaTables);
     } catch (e) {
-      table = this.sharedTables(this.schema.requestSchema.map(f => f.tables.concat(f.join || [])));
+      const reqSchemaJoins = this.schema.requestSchema.map(f => f.join ?? []);
+      table = this.sharedTables(reqSchemaJoins, true);
     }
     const report = this.connector.reports.find(r => r.type === table);
     if (!report) {
@@ -234,10 +236,11 @@ export class ConnectorReporter {
     return report;
   }
 
-  sharedTables(tables: string[][]) {
+  sharedTables(tables: string[][], isJoin = false) {
     const paths = this.connector.joinPaths();
     for (const [reportType, path] of Object.entries(paths)) {
-      const isPossible = tables.every(ts => intersect(path, ts).length > 0);
+      const pathTables = isJoin ? path : [path[0]];
+      const isPossible = tables.every(ts => intersect(pathTables, ts).length > 0);
       if (isPossible) {
         return reportType;
       }

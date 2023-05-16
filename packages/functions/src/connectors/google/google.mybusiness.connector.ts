@@ -10,7 +10,7 @@ import {
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {BadRequestError} from '../../utils/errors/errors';
-import {dayTime} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
@@ -74,7 +74,11 @@ export class GoogleMybusinessConnector extends DataConnector<
   configSecondaryKey = 'account_id';
 
   dontFetch: Set<GoogleMyBusinessType> = new Set(['search_insights']);
-  dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations', 'search_insights']);
+
+  dateRangeSensitive = {
+    search_insights: Infinity,
+  };
+  dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations']);
 
   tablesJoin = {
     insights: {
@@ -469,6 +473,8 @@ export class GoogleMybusinessConnector extends DataConnector<
           const threshold = datum.insightsValue.threshold ? `< ${datum.insightsValue.threshold}` : null;
 
           return {
+            date: toShortISO(dateRange.start),
+
             searchKeyword: datum.searchKeyword,
             insightsValue: {
               value,

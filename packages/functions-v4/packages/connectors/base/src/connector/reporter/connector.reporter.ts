@@ -223,12 +223,11 @@ export class ConnectorReporter {
 
     let table: string;
     try {
-      table = this.sharedTables(this.schema.requestSchema.map(f => f.tables));
+      const reqSchemaTables = this.schema.requestSchema.map(f => f.tables);
+      table = this.sharedTables(reqSchemaTables);
     } catch (e) {
-      table = this.sharedTables(
-        this.schema.requestSchema.map(f => f.tables.concat(f.join || [])),
-        true
-      );
+      const reqSchemaJoins = this.schema.requestSchema.map(f => f.join ?? []);
+      table = this.sharedTables(reqSchemaJoins, true);
     }
     const report = this.connector.reports.find(r => r.type === table);
     if (!report) {

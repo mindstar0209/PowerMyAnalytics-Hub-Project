@@ -450,7 +450,7 @@ class ConnectorGenerator {
   }
 }
 
-async function main(connectorType = 'bigcommerce', connectorName = 'BigCommerce', providerName = 'BigCommerce') {
+async function main(connectorType = 'tiktok', connectorName = 'TikTok', providerName = 'TikTok') {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 
   const generator = new ConnectorGenerator(connector, connectorName, providerName);

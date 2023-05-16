@@ -21,7 +21,7 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 const moment = require('moment-timezone');
 
-type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews' | 'search';
+type GoogleMyBusinessType = 'locations' | 'insights' | 'search_insights' | 'reviews';
 
 export interface GoogleMyBusinessReportDataConfig extends ReportDataConfig {
   type: GoogleMyBusinessType;
@@ -73,8 +73,8 @@ export class GoogleMybusinessConnector extends DataConnector<
   configMainKey = 'location_id';
   configSecondaryKey = 'account_id';
 
-  dontFetch: Set<GoogleMyBusinessType> = new Set(['search']);
-  dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations', 'search']);
+  dontFetch: Set<GoogleMyBusinessType> = new Set(['search_insights']);
+  dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations', 'search_insights']);
 
   tablesJoin = {
     insights: {
@@ -98,7 +98,7 @@ export class GoogleMybusinessConnector extends DataConnector<
     templateId: 'c7a937f4-bc0c-4d1a-b716-6c1eae6ce19d',
   };
 
-  reportTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews', 'search'];
+  reportTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews', 'search_insights'];
 
   client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.main);
   accountsClient = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.accounts);
@@ -452,7 +452,7 @@ export class GoogleMybusinessConnector extends DataConnector<
         );
 
         return new DataResponse(report);
-      case 'search':
+      case 'search_insights':
         const searchKeywords = await this.insightsClient.request(
           `locations/${
             config.location_id

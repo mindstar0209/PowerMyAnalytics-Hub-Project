@@ -71,7 +71,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   };
 
   forcedCache = new Set<GA4Type>(GA4CachedTypes);
-  dontFetch = new Set<GA4Type>(['insights']);
+  dontFetch = new Set<GA4Type>(GA4LiveTypes);
 
   tablesPriority = [
     'daily_insights',

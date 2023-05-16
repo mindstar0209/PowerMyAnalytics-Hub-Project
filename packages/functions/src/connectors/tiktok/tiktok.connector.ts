@@ -240,11 +240,10 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   }
 
   async accounts(token: Token): Promise<TikTokSubAccount[]> {
-    const res = await fetch(
-      `${this.provider.config.tokenHost}open_api/v1.2/oauth2/advertiser/get?access_token=${token.access_token}&secret=${this.provider.config.clientSecret}&app_id=${this.provider.config.clientId}`
-    );
-    const text = this.provider.fixIds(await res.text());
-    const json = JSON.parse(text);
+    // https://ads.tiktok.com/marketing_api/docs?id=1738455508553729
+    const url = `${this.provider.config.tokenHost}open_api/v1.3/oauth2/advertiser/get?secret=${this.provider.config.clientSecret}&app_id=${this.provider.config.clientId}`;
+    const res = await fetch(url, {headers: {'Access-Token': token.access_token}});
+    const json = await res.json();
 
     const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
     let advertisers: any[] = [];
@@ -252,18 +251,19 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       await Promise.all(
         chunkArray(ids, 100).map(async advertisersIdsChunk => {
           // the amount of advertiser ids per request limit to 100
+          // https://ads.tiktok.com/marketing_api/docs?id=1739593083610113
           const advertisersChunkReq = await this.provider.request('advertiser/info/', token, {
             advertiser_ids: this.arrayToString(advertisersIdsChunk),
           });
 
-          const advertisersChunk = advertisersChunkReq.data;
+          const advertisersChunk = advertisersChunkReq.data.list;
           advertisers = advertisers.concat(advertisersChunk);
         })
       );
     }
 
     return advertisers.map((a: any) => ({
-      id: a.id,
+      id: a.advertiser_id,
       name: a.name,
       currency: a.currency,
       timezone: a.timezone,
@@ -363,12 +363,18 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           ...config.page,
         };
 
-        req = await this.provider.request('reports/integrated/get/', account.token, otherParams);
+        // https://ads.tiktok.com/marketing_api/docs?id=1740302848100353
+        req = await this.provider.request('report/integrated/get/', account.token, otherParams);
         res = req.data.list;
 
         report = res.map((datum: any) => {
           datum.dimensions.date = datum.dimensions.stat_time_day || start;
           delete datum.dimensions.stat_time_day;
+
+          if (config.type === 'ads_placement') {
+            datum.dimensions.placement_id = datum.dimensions.placement; // Preserve the original field name
+            delete datum.placement;
+          }
 
           datum.metrics.real_time_result =
             datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
@@ -391,7 +397,6 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             }
           });
         }
-
         // generate null rows for dates that not in the report
         if (!config.page) {
           // padding only on first page with start and end date
@@ -412,9 +417,9 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         report = res.map((datum: any) => {
           delete datum.advertiser_id;
 
-          datum.status = tiktokStatus[config.type][datum.status];
-          datum.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
-          datum.opt_status = tiktokOnOffStatus[datum.opt_status];
+          datum.status = tiktokStatus[config.type][datum.secondary_status];
+          datum.budget_mode = readableName(datum.budget_mode.substring(12)); // enum BUDGET_MODE_XXXXX
+          datum.opt_status = tiktokOnOffStatus[datum.operation_status];
 
           return datum;
         });
@@ -427,6 +432,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           ...config.page,
         };
 
+        // https://ads.tiktok.com/marketing_api/docs?id=1739314558673922
         req = await this.provider.request('adgroup/get/', account.token, otherParams);
         res = req.data.list;
 
@@ -444,12 +450,12 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             'conversion_bid',
             'budget',
             'budget_mode',
-            'bid',
-            'optimize_goal',
           ]);
 
-          adGroupData.adgroup_status = tiktokStatus[config.type][datum.status];
-          adGroupData.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
+          adGroupData.optimize_goal = datum.optimization_goal;
+          adGroupData.bid = datum.bid_price;
+          adGroupData.adgroup_status = tiktokStatus[config.type][datum.secondary_status];
+          adGroupData.budget_mode = readableName(datum.budget_mode.substring(12)); // enum BUDGET_MODE_XXXXX
 
           return adGroupData;
         });
@@ -463,6 +469,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           page_size: 1000,
           ...config.page,
         };
+
+        // https://ads.tiktok.com/marketing_api/docs?id=1735735588640770
         req = await this.provider.request('ad/get/', account.token, otherParams);
         res = req.data.list;
 
@@ -479,7 +487,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             'call_to_action',
           ]);
 
-          adData.ad_status = tiktokStatus[config.type][datum.status];
+          adData.ad_status = tiktokStatus[config.type][datum.secondary_status];
 
           // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
           // TODO: http://p0.ipstatp.com/origin/${image_id}

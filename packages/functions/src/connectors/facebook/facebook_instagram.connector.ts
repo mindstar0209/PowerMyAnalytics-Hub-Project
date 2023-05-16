@@ -6,7 +6,7 @@ import {BadRequestError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {instagramFields, instagramMetrics, instagramRequiredFields} from './facebook.config';
 import {dayTime, toShortISO, yearTime} from '../../../../shared/utils/date/date';
-import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
 import {DataResponse} from '../base/data-response/data-response';
 import {cacheImage, Environment, environment} from '../../firebase';
@@ -330,16 +330,6 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         const dailyData = this.buildMetricsResponse(insights.data, config.page_id, 'day', false);
         return new DataResponse(dailyData, insights.extras);
     }
-  }
-
-  async reportQueries(
-    account: FacebookAccount,
-    dateRange?: DateRange<Date>
-  ): Promise<TypedDictionary<ReportDataConfig['type'], Omit<ReportDataConfig, keyof ReportDataConfig>[]>> {
-    const tasks: any = await super.reportQueries(account, dateRange);
-    delete tasks.page;
-
-    return tasks;
   }
 
   queries(account: FacebookAccount): Dictionary<any[]> {

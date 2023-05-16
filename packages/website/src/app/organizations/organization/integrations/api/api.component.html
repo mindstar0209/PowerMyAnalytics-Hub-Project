@@ -11,7 +11,7 @@
     </div>
 
     <!-- User API key -->
-    <div *ngIf="userState$ | async as user">
+    <div *ngIf="userState$ | async as user" [hidden]="!isPlanEnterprise">
       <h2 class="text-center">{{ t('yourKey') }}</h2>
       <h1 class="text-center text-secondary">{{ user.apiToken }}</h1>
     </div>

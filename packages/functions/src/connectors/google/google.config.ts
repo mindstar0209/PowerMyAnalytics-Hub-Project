@@ -68,7 +68,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       main: 'https://mybusiness.googleapis.com/v4/',
       accounts: 'https://mybusinessaccountmanagement.googleapis.com/v1/',
       locations: 'https://mybusinessbusinessinformation.googleapis.com/v1/',
-      insights: ' https://businessprofileperformance.googleapis.com/v1/',
+      insights: 'https://businessprofileperformance.googleapis.com/v1/',
     },
     ads: 'https://googleads.googleapis.com/v12/',
     analytics: {
@@ -1078,7 +1078,7 @@ export const GA4Fields: Dictionary = {
 };
 
 export const GA4CachedFields: Dictionary = {
-  insights: {
+  daily_insights: {
     dimensions: ['date'],
     metrics: [
       'totalRevenue',
@@ -1089,6 +1089,7 @@ export const GA4CachedFields: Dictionary = {
       'engagedSessions',
       'conversions',
       'screenPageViews',
+      'purchaseRevenue',
     ],
     datesDimensions: ['date'],
   },

@@ -129,6 +129,17 @@ describe('Dummy Data', () => {
       expect(data1[0]['Payment']).toEqual('https://www.powermyanalytics.com/');
     });
 
+    it('should return connector logo value for dataSourceLogo field #3695', () => {
+      const schema = [{name: 'dataSourceLogo'}] as SchemaItem[];
+      const day = new Date('1970-01-01');
+      const dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/pma-logo.png`;
+
+      const dummyData1 = new DummyData();
+      const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
+
+      expect(data1[0]['dataSourceLogo']).toEqual(dataSourceLogo);
+    });
+
     it('should return dates in appropriate format', () => {
       const schema = [
         {
@@ -164,7 +175,7 @@ describe('Dummy Data', () => {
       const dummyData1 = new DummyData(1);
       const data1 = dummyData1.data(schema, {start: day, end: day}, 5);
 
-      expect(data1[0]['list_id']).toEqual('1127197410');
+      expect(data1[0]['list_id']).toEqual('1127197496');
     });
 
     it('should return a custom Faker value', () => {
@@ -199,7 +210,7 @@ describe('Dummy Data', () => {
   describe('data', () => {
     it('should return 0 metric if no mean', () => {
       const dummyData = new DummyData();
-      const schema = [{name: 'test', dataType: 'NUMBER'}] as SchemaItem[];
+      const schema = [{name: 'test', dataType: 'NUMBER', semantics: {conceptType: 'METRIC'}}] as SchemaItem[];
       const day = new Date('1970-01-01');
       const data = dummyData.data(schema, {start: day, end: day}, 1);
       expect(data.length).toEqual(1);
@@ -241,7 +252,9 @@ describe('Dummy Data', () => {
 
     it('should return a specific metric for seed', () => {
       const dummyData = new DummyData();
-      const schema = [{name: 'test', dataType: 'NUMBER', dummy: {mean: 100}}] as SchemaItem[];
+      const schema = [
+        {name: 'test', dataType: 'NUMBER', semantics: {conceptType: 'METRIC'}, dummy: {mean: 100}},
+      ] as SchemaItem[];
       const day = new Date('1970-01-01');
       const data = dummyData.data(schema, {start: day, end: day}, 1);
       expect(data.length).toEqual(1);
@@ -250,7 +263,9 @@ describe('Dummy Data', () => {
 
     it('should not round a metric if flagged false', () => {
       const dummyData = new DummyData();
-      const schema = [{name: 'test', dataType: 'NUMBER', dummy: {mean: 100, round: false}}] as SchemaItem[];
+      const schema = [
+        {name: 'test', dataType: 'NUMBER', semantics: {conceptType: 'METRIC'}, dummy: {mean: 100, round: false}},
+      ] as SchemaItem[];
       const day = new Date('1970-01-01');
       const data = dummyData.data(schema, {start: day, end: day}, 1);
       expect(data.length).toEqual(1);

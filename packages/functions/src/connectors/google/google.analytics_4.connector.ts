@@ -8,14 +8,15 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {accountsService} from '../../services';
 import {Request} from 'express';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 
 export type GA4Type =
   | 'insights'
+  | 'daily_insights'
   | 'items_insights'
   | 'events_insights'
   | 'geo_insights'
@@ -70,15 +71,17 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   };
 
   forcedCache = new Set<GA4Type>(GA4CachedTypes);
+  dontFetch = new Set<GA4Type>(['insights']);
 
   tablesPriority = [
-    'landing_pages_insights',
+    'daily_insights',
     'items_insights',
     'events_insights',
     'geo_insights',
     'pages_insights',
     'event_by_device_insights',
     'traffics_insights',
+    'landing_pages_insights',
     'event_by_hostname_insights',
     'campaigns_insights',
     'insights',
@@ -230,6 +233,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
     switch (config.type) {
       case 'insights':
+      case 'daily_insights':
       case 'items_insights':
       case 'events_insights':
       case 'geo_insights':

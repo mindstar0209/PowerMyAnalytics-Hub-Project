@@ -24,8 +24,20 @@ export type GA4Type =
   | 'traffics_insights'
   | 'landing_pages_insights'
   | 'event_by_hostname_insights'
-  | 'campaigns_insights'
-  | 'events_custom_dimensions';
+  | 'campaigns_insights';
+
+const GA4CachedTypes: GA4Type[] = [
+  'items_insights',
+  'events_insights',
+  'geo_insights',
+  'pages_insights',
+  'event_by_device_insights',
+  'traffics_insights',
+  'landing_pages_insights',
+  'event_by_hostname_insights',
+  'campaigns_insights',
+];
+const GA4LiveTypes: GA4Type[] = ['insights'];
 
 export interface GA4ReportDataConfig extends ReportDataConfig {
   type: GA4Type;
@@ -57,18 +69,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     templateId: 'c178f93b-032f-4905-aad0-14f1f5f71083',
   };
 
-  forcedCache = new Set<GA4Type>([
-    'items_insights',
-    'events_insights',
-    'geo_insights',
-    'pages_insights',
-    'event_by_device_insights',
-    'traffics_insights',
-    'landing_pages_insights',
-    'event_by_hostname_insights',
-    'campaigns_insights',
-    'events_custom_dimensions',
-  ]);
+  forcedCache = new Set<GA4Type>(GA4CachedTypes);
 
   tablesPriority = [
     'landing_pages_insights',
@@ -80,23 +81,10 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     'traffics_insights',
     'event_by_hostname_insights',
     'campaigns_insights',
-    'events_custom_dimensions',
     'insights',
   ];
 
-  reportTypes: GA4Type[] = [
-    'insights',
-    'items_insights',
-    'events_insights',
-    'geo_insights',
-    'pages_insights',
-    'event_by_device_insights',
-    'traffics_insights',
-    'landing_pages_insights',
-    'event_by_hostname_insights',
-    'campaigns_insights',
-    'events_custom_dimensions',
-  ];
+  reportTypes: GA4Type[] = GA4CachedTypes.concat(GA4LiveTypes);
 
   constructor() {
     super('google_analytics4', new GoogleOAuthProvider());
@@ -107,27 +95,41 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     const schema = await super.schema(req, forceAdmin);
 
     if (req && 'accountSnapshot' in req) {
-      const customDimensions: any[] = (req as any).accountSnapshot.get('customproperties') || [];
+      const config = this.getReqConfig(req);
+      const relevantPropertyIds = config[this.configMainKey] as Set<string>;
 
-      // Custom properties
-      (customDimensions || []).forEach(dim => {
-        const semantics = {
+      const allProperties = (req as any).accountSnapshot.get('GA4Accounts') || [];
+      const requestedProperties = allProperties.filter(({id}: any) => relevantPropertyIds.has(id));
+
+      const customDimensionsSet = new Set();
+      requestedProperties.forEach((p: GA4Property) => {
+        if (p.customDimensions.length) {
+          p.customDimensions.forEach(cd => {
+            customDimensionsSet.add(JSON.stringify(cd));
+          });
+        }
+      });
+
+      const allCustomDimensions: any = [];
+      Array.from(customDimensionsSet).forEach((cd: any) => {
+        allCustomDimensions.push(JSON.parse(cd));
+      });
+
+      allCustomDimensions.forEach((cd: any) => {
+        const colName = cd.apiName.split('customEvent:')[1];
+        schema.push({
+          name: colName,
+          tables: ['insights'],
+          label: readableName(cd.uiName),
+          description: cd.description,
+          requestColumn: cd.uiName,
+          customSql: `TRIM('"' FROM JSON_EXTRACT(\`${this.type}_insights\`.\`custom\`, '$.${colName}')) AS custom_dimension_${cd.uiName}`,
           dataType: 'STRING',
+          live: true,
           semantics: {
             conceptType: 'DIMENSION',
             semanticType: 'TEXT',
           },
-        };
-
-        schema.push({
-          name: dim.uiName,
-          tables: ['events_custom_dimensions'],
-          label: readableName(dim.uiName),
-          description: dim.description,
-          requestColumn: dim.uiName,
-          customSql: `TRIM('"' FROM JSON_EXTRACT(\`${this.type}_events_custom_dimensions\`.\`custom\`, '$.${dim.uiName}')) AS ${dim.uiName}`,
-          dataType: semantics.dataType,
-          semantics: semantics.semantics as any,
         });
       });
     }
@@ -169,7 +171,6 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
             apiName: cd.apiName,
             uiName: cd.uiName,
             description: cd.description,
-            type: cd.type ?? null,
             category: cd.category,
           })))
       )
@@ -208,14 +209,20 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     ];
   }
 
+  private getCustomEvents(customDimensions: any[]) {
+    const customEventsFields = customDimensions.filter((cd: any) => cd.category === 'Event-scoped Custom Dimension');
+
+    return customEventsFields.map((cef: any) => cef.apiName);
+  }
+
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GA4ReportDataConfig): Promise<DataResponse> {
     if (!account.GA4Accounts) {
       throw new BadRequestError('Account has no Google Analytics 4 accounts. Please reconnect. | ');
     }
 
-    const GA4Account = account.GA4Accounts.find((a: any) => a.id === config.property_id);
-    if (!GA4Account) {
-      throw new BadRequestError('Account not found');
+    const GA4Property = account.GA4Accounts.find((a: any) => a.id === config.property_id);
+    if (!GA4Property) {
+      throw new BadRequestError('Property not found');
     }
 
     const start = toShortISO(dateRange.start);
@@ -232,29 +239,22 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
       case 'landing_pages_insights':
       case 'event_by_hostname_insights':
       case 'campaigns_insights':
-      case 'events_custom_dimensions':
         let requestDimensions: string[] = [];
         let requestMetrics: string[] = [];
         let datesDimensions: string[] = [];
-        if (!config.fields) {
+        let customEventsNames: string[] = [];
+
+        if (!config.fields && GA4CachedTypes.includes(config.type)) {
           requestDimensions = GA4CachedFields[config.type]['dimensions'];
           requestMetrics = GA4CachedFields[config.type]['metrics'];
           datesDimensions = GA4CachedFields[config.type]['datesDimensions'];
         } else {
-          requestDimensions = subsetFields(GA4Fields['dimensions'], config.fields);
+          if (GA4Property.customDimensions.length) {
+            customEventsNames = this.getCustomEvents(GA4Property.customDimensions);
+          }
+          requestDimensions = subsetFields(GA4Fields['dimensions'], config.fields).concat(customEventsNames);
           requestMetrics = subsetFields(GA4Fields['metrics'], config.fields, ['sessions']);
           datesDimensions = subsetFields(GA4Fields['datesDimensions'], config.fields);
-        }
-
-        let customEventsNames: string[] = [];
-        if (config.type === 'events_custom_dimensions') {
-          if (GA4Account.customDimensions.length) {
-            const customEventsFields = GA4Account.customDimensions.filter(
-              (cd: any) => cd.category === 'Event-scoped Custom Dimension'
-            ); // TODO check if it's the category value fpr other clients
-            customEventsNames = customEventsFields.map((cef: any) => cef.apiName);
-            requestDimensions = requestDimensions.concat(customEventsNames);
-          }
         }
 
         const query = {
@@ -276,7 +276,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           responseDimensions.forEach((d: any, i: any) => (fixed[d] = datum.dimensionValues[i].value));
           responseMetrics.forEach((m: any, i: any) => (fixed[m] = datum.metricValues[i].value));
 
-          if (config.type === 'events_custom_dimensions') {
+          if (config.type === 'insights' && customEventsNames.length) {
             const custom: any = {};
             for (const [key, value] of Object.entries(fixed)) {
               if (key.includes('customEvent:')) {

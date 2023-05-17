@@ -258,7 +258,12 @@ export class ConnectorScheduler extends Scheduler {
         dbs.map(db =>
           children.map(c => {
             // create db task for the child table using the relevant tracker
-            const fakeTask = {...task, type: c.type, tracker: `${task.tracker}/${c.type}`};
+            const fakeTask = {
+              ...task,
+              type: c.type,
+              params: this.buildJobParams(c),
+              tracker: `${task.tracker}/${c.type}`,
+            };
             return dbTask(fakeTask, db);
           })
         )
@@ -266,6 +271,14 @@ export class ConnectorScheduler extends Scheduler {
     }
 
     return dbs.map(db => dbTask(task, db));
+  }
+
+  private buildJobParams(report: ConnectorReport): DbTaskParams {
+    return {
+      table: `${this.connector.type}_${report.type}`,
+      dateColumn: report instanceof LifetimeConnectorReport ? report.snapshotDateColumn : report.dateColumns[0],
+      override: !report.isOverrideDb ? 'none' : report.kind === 'invariant' ? 'all' : 'dates',
+    };
   }
 
   private accountReportJobs(
@@ -298,11 +311,7 @@ export class ConnectorScheduler extends Scheduler {
       collection: 'accounts',
       query,
       dates: datesSplit,
-      params: {
-        table: `${this.connector.type}_${report.type}`,
-        dateColumn: report instanceof LifetimeConnectorReport ? report.snapshotDateColumn : report.dateColumns[0],
-        override: !report.isOverrideDb ? 'none' : report.kind === 'invariant' ? 'all' : 'dates',
-      },
+      params: this.buildJobParams(report),
       tracker: `${this.path}/tracker/${report.type}/${uuid()}`,
     }));
   }

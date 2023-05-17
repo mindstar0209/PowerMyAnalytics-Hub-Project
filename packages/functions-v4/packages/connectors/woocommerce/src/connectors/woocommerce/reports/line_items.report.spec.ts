@@ -1,10 +1,14 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {WooCommerceAccount} from '../../../woocommerce.account';
 import {WooCommerceConnector} from '../woocommerce.connector';
 import {WooCommerceLineItemsReport, WooCommerceLineItemsReportConfig} from './line_items.report';
+import fs from 'fs';
+import path from 'path';
+import {WooCommerceAPIClient} from '../../../api/woocommerce.api';
+import {WooCommerceAuth} from '../../../auth/woocommerce.auth';
 
 describe('WooCommerceLineItemsReport', () => {
   const account = {id: '123456'} as unknown as WooCommerceAccount;
@@ -18,17 +22,31 @@ describe('WooCommerceLineItemsReport', () => {
     report = new WooCommerceLineItemsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'line_items'};
-    data = []; // TODO automate
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'orders_line_items.json'))));
   });
 
-  it('should get the correct queries', async () => {
+  it('should get empty queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the correct report queries', async () => {
+    const reportQueries = report.reportQueries(account as any);
+
+    expect(reportQueries).toEqual([{siteId: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockWooCommerceAPI {
+      async ordersAndLineItemsReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockWooCommerceAPI() as unknown as WooCommerceAPIClient;
+    jest.spyOn(WooCommerceAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'ordersAndLineItemsReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -37,7 +55,7 @@ describe('WooCommerceLineItemsReport', () => {
     new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new WooCommerceLineItemsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    'date'
   );
 
   it('should get an empty report', async () => {
@@ -48,15 +66,21 @@ describe('WooCommerceLineItemsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should report line items', async () => {
+    setupMockReport(() => new DataResponse(data));
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const lineItems = (await report.report(account, dateRange, config)).data;
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    expect(lineItems[0].date).toEqual(data[0].date_created);
+    expect(lineItems[0].order_id).toEqual(data[0].id);
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    const lineItem = data[0].line_items[0];
 
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(lineItems[0].line_item_id).toEqual(lineItem.id);
+    expect(lineItems[0].line_item_name).toEqual(lineItem.name);
+    expect(lineItems[0].product_id).toBe(lineItem.product_id);
+    expect(lineItems[0].quantity).toBe(lineItem.quantity);
+    expect(lineItems[0].line_item_total).toEqual(lineItem.total);
+    expect(lineItems[0].line_item_total_tax).toEqual(lineItem.total_tax);
   });
 });

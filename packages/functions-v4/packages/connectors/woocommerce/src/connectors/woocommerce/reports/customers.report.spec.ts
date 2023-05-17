@@ -5,6 +5,10 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {WooCommerceAccount} from '../../../woocommerce.account';
 import {WooCommerceConnector} from '../woocommerce.connector';
 import {WooCommerceCustomersReport, WooCommerceCustomersReportConfig} from './customers.report';
+import * as fs from 'fs';
+import path from 'path';
+import {WooCommerceAPIClient} from '../../../api/woocommerce.api';
+import {WooCommerceAuth} from '../../../auth/woocommerce.auth';
 
 describe('WooCommerceCustomersReport', () => {
   const account = {id: '123456'} as unknown as WooCommerceAccount;
@@ -18,17 +22,25 @@ describe('WooCommerceCustomersReport', () => {
     report = new WooCommerceCustomersReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'customers'};
-    data = []; // TODO automate
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'customers.json'))));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{siteId: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockWooCommerceAPI {
+      async customersReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockWooCommerceAPI() as unknown as WooCommerceAPIClient;
+    jest.spyOn(WooCommerceAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'customersReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -37,7 +49,7 @@ describe('WooCommerceCustomersReport', () => {
     new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new WooCommerceCustomersReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    'date_created'
   );
 
   it('should get an empty report', async () => {
@@ -48,6 +60,18 @@ describe('WooCommerceCustomersReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
+  it('should get customers report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const customers = (await report.report(account, dateRange, config)).data;
+
+    expect(customers[0].username).toEqual('abraham.sarrion martinez');
+
+    expect(customers[0].date).toEqual('2022-10-03T20:44:47');
+    expect(customers[0].customer_id).toEqual(231);
+    expect(customers[0].customer_full_name).toEqual('ABRAHAM SARRION MARTÍNEZ');
+  });
+
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
@@ -55,7 +79,10 @@ describe('WooCommerceCustomersReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith({
+      page: 1000,
+      per_page: 100,
+    });
 
     expect(res).toEqual(new DataResponse([], extras));
   });

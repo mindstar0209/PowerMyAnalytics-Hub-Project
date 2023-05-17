@@ -5,7 +5,6 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {WooCommerceProvider} from '../../provider/woocommerce.provider';
 import {WooCommerceConnectorConfig} from './config/woocommerce.config';
-
 import {WooCommerceAccount} from '../../woocommerce.account';
 import {WooCommerceOrdersReport} from './reports/orders.report';
 import {WooCommerceOrdersLineItemsReport} from './reports/orders_line_items.report';

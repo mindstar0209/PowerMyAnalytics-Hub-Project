@@ -1,24 +1,48 @@
 import {WooCommerceAuth} from './woocommerce.auth';
+import {WooCommerceAPIClient} from '../api/woocommerce.api';
+
+class MockWooCommerceAPI {
+  // unique use case for this connector, method in API actually not returning any value
+  async settings() {
+    return;
+  }
+}
 
 describe('WooCommerceAuth', () => {
+  let api: WooCommerceAPIClient;
   let auth: WooCommerceAuth;
 
   beforeEach(() => {
-    auth = new WooCommerceAuth();
-  });
-
-  it('should create', () => {
-    expect(auth).toBeTruthy();
+    api = new MockWooCommerceAPI() as unknown as WooCommerceAPIClient;
   });
 
   it('should throw error for missing account token', () => {
     expect(() => WooCommerceAuth.getClient({})).toThrow(new Error('Missing account token'));
   });
 
-  it('should get the correct account object', async () => {
-    const account = await auth.account({});
+  describe('Mock data implementation', () => {
+    let getClientSpy: jest.SpyInstance;
+    let settingsSpy: jest.SpyInstance;
 
-    // TODO spy on the api and check the correct values are returned
-    expect(account).toEqual({});
+    beforeEach(() => {
+      auth = new WooCommerceAuth();
+
+      getClientSpy = jest.spyOn(WooCommerceAuth, 'getClient').mockImplementation(() => api);
+      settingsSpy = jest.spyOn(api, 'settings');
+    });
+
+    it('should create', () => {
+      expect(auth).toBeTruthy();
+    });
+
+    it('should get the correct account object', async () => {
+      const account = await auth.account({siteAddress: 'www.caffelab.it'});
+
+      expect(getClientSpy).toHaveBeenCalled();
+      expect(settingsSpy).toHaveBeenCalled();
+
+      expect(account.id).toEqual('www.caffelab.it');
+      expect(account.name).toEqual('www.caffelab.it');
+    });
   });
 });

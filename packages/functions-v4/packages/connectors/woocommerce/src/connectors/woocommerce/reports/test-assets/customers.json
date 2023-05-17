@@ -1,0 +1,748 @@
+[
+  {
+    "id": 231,
+    "date_created": "2022-10-03T20:44:47",
+    "date_created_gmt": "2022-10-03T18:44:47",
+    "date_modified": "2022-10-03T20:47:04",
+    "date_modified_gmt": "2022-10-03T18:47:04",
+    "email": "asarrion@gruposarrion.es",
+    "first_name": "ABRAHAM",
+    "last_name": "SARRION MARTÍNEZ",
+    "role": "customer",
+    "username": "abraham.sarrion martinez",
+    "billing": {
+      "first_name": "ABRAHAM",
+      "last_name": "SARRION MARTÍNEZ",
+      "company": "",
+      "address_1": "Urbanización las Pernalosas, 36",
+      "address_2": "",
+      "city": "Villar de Olallla",
+      "postcode": "16196",
+      "country": "ES",
+      "state": "CU",
+      "email": "asarrion@gruposarrion.es",
+      "phone": "+34618657300"
+    },
+    "shipping": {
+      "first_name": "ABRAHAM",
+      "last_name": "SARRION MARTÍNEZ",
+      "company": "",
+      "address_1": "Urbanización las Pernalosas, 36",
+      "address_2": "",
+      "city": "Villar de Olallla",
+      "postcode": "16196",
+      "country": "ES",
+      "state": "CU",
+      "phone": ""
+    },
+    "is_paying_customer": true,
+    "avatar_url": "https://secure.gravatar.com/avatar/af6eb29584fbaa5c0314f33f269f053e?s=96&d=mm&r=g",
+    "meta_data": [
+      {
+        "id": 13277,
+        "key": "mailchimp_woocommerce_is_subscribed",
+        "value": "1"
+      },
+      {
+        "id": 13278,
+        "key": "_yoast_wpseo_profile_updated",
+        "value": "1664822687"
+      },
+      {
+        "id": 13279,
+        "key": "icl_admin_language",
+        "value": "es"
+      },
+      {
+        "id": 13298,
+        "key": "shipping_method",
+        "value": ["flexible_shipping_single:42"]
+      },
+      {
+        "id": 13299,
+        "key": "billing_dni",
+        "value": "73.652.833W"
+      },
+      {
+        "id": 13300,
+        "key": "wc_last_active",
+        "value": "1664755200"
+      },
+      {
+        "id": 13301,
+        "key": "_accept_haders",
+        "value": "application/json, text/javascript, */*; q=0.01"
+      },
+      {
+        "id": 13302,
+        "key": "_billing_agente_navegador_field",
+        "value": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1"
+      },
+      {
+        "id": 13303,
+        "key": "_billing_idioma_navegador_field",
+        "value": "es-ES"
+      },
+      {
+        "id": 13304,
+        "key": "_billing_altura_pantalla_field",
+        "value": "812"
+      },
+      {
+        "id": 13305,
+        "key": "_billing_anchura_pantalla_field",
+        "value": "375"
+      },
+      {
+        "id": 13306,
+        "key": "_billing_profundidad_color_field",
+        "value": "32"
+      },
+      {
+        "id": 13307,
+        "key": "_billing_diferencia_horaria_field",
+        "value": "-120"
+      },
+      {
+        "id": 13308,
+        "key": "_billing_tz_horaria_field",
+        "value": "-120"
+      },
+      {
+        "id": 13309,
+        "key": "_billing_js_enabled_navegador_field",
+        "value": "false"
+      },
+      {
+        "id": 13312,
+        "key": "ecs_instalation",
+        "value": "1664822692"
+      },
+      {
+        "id": 13317,
+        "key": "ecs_notification_verification",
+        "value": "2022-10-03"
+      },
+      {
+        "id": 13318,
+        "key": "icl_admin_language_migrated_to_wp47",
+        "value": "1"
+      }
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/231"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers"
+        }
+      ]
+    }
+  },
+  {
+    "id": 323,
+    "date_created": "2022-12-30T15:48:39",
+    "date_created_gmt": "2022-12-30T14:48:39",
+    "date_modified": "2022-12-30T15:48:39",
+    "date_modified_gmt": "2022-12-30T14:48:39",
+    "email": "admin@admin.com",
+    "first_name": "",
+    "last_name": "",
+    "role": "customer",
+    "username": "adminadmin",
+    "billing": {
+      "first_name": "",
+      "last_name": "",
+      "company": "",
+      "address_1": "",
+      "address_2": "",
+      "city": "",
+      "postcode": "",
+      "country": "",
+      "state": "",
+      "email": "",
+      "phone": ""
+    },
+    "shipping": {
+      "first_name": "",
+      "last_name": "",
+      "company": "",
+      "address_1": "",
+      "address_2": "",
+      "city": "",
+      "postcode": "",
+      "country": "",
+      "state": "",
+      "phone": ""
+    },
+    "is_paying_customer": false,
+    "avatar_url": "https://secure.gravatar.com/avatar/64e1b8d34f425d19e1ee2ea7236d3028?s=96&d=mm&r=g",
+    "meta_data": [
+      {
+        "id": 18631,
+        "key": "acfw_store_credit_balance",
+        "value": "0"
+      },
+      {
+        "id": 18632,
+        "key": "mailchimp_woocommerce_is_subscribed",
+        "value": "1"
+      },
+      {
+        "id": 18633,
+        "key": "_yoast_wpseo_profile_updated",
+        "value": "1672411719"
+      },
+      {
+        "id": 18634,
+        "key": "icl_admin_language",
+        "value": "es"
+      },
+      {
+        "id": 18637,
+        "key": "wc_last_active",
+        "value": "1672358400"
+      },
+      {
+        "id": 18640,
+        "key": "ecs_instalation",
+        "value": "1672411721"
+      }
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/323"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers"
+        }
+      ]
+    }
+  },
+  {
+    "id": 66,
+    "date_created": "2021-12-03T13:16:19",
+    "date_created_gmt": "2021-12-03T12:16:19",
+    "date_modified": "2021-12-03T13:16:41",
+    "date_modified_gmt": "2021-12-03T12:16:41",
+    "email": "adrianms87@gmail.com",
+    "first_name": "Adrian",
+    "last_name": "Martin Saiz",
+    "role": "customer",
+    "username": "adrian.martin saiz",
+    "billing": {
+      "first_name": "Adrian",
+      "last_name": "Martin Saiz",
+      "company": "",
+      "address_1": "Calle Periodista Julian Sesmero Ruiz Nª9 1ªA",
+      "address_2": "",
+      "city": "Alhaurin de la Torre",
+      "postcode": "29130",
+      "country": "ES",
+      "state": "MA",
+      "email": "adrianms87@gmail.com",
+      "phone": "651407323"
+    },
+    "shipping": {
+      "first_name": "Adrian",
+      "last_name": "Martin Saiz",
+      "company": "",
+      "address_1": "Calle Periodista Julian Sesmero Ruiz Nª9 1ªA",
+      "address_2": "",
+      "city": "Alhaurin de la Torre",
+      "postcode": "29130",
+      "country": "ES",
+      "state": "MA",
+      "phone": ""
+    },
+    "is_paying_customer": true,
+    "avatar_url": "https://secure.gravatar.com/avatar/b236c8fde9f73319a061c72fbde26a43?s=96&d=mm&r=g",
+    "meta_data": [
+      {
+        "id": 3308,
+        "key": "_yoast_wpseo_profile_updated",
+        "value": "1638533779"
+      },
+      {
+        "id": 3310,
+        "key": "icl_admin_language",
+        "value": "es"
+      },
+      {
+        "id": 3328,
+        "key": "shipping_method",
+        "value": ["flexible_shipping_single:42"]
+      },
+      {
+        "id": 3329,
+        "key": "billing_dni",
+        "value": "74893617m"
+      },
+      {
+        "id": 3330,
+        "key": "wc_last_active",
+        "value": "1639008000"
+      },
+      {
+        "id": 3331,
+        "key": "_accept_haders",
+        "value": "application/json, text/javascript, */*; q=0.01"
+      },
+      {
+        "id": 3332,
+        "key": "_billing_agente_navegador_field",
+        "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36"
+      },
+      {
+        "id": 3333,
+        "key": "_billing_idioma_navegador_field",
+        "value": "es-ES"
+      },
+      {
+        "id": 3334,
+        "key": "_billing_altura_pantalla_field",
+        "value": "720"
+      },
+      {
+        "id": 3335,
+        "key": "_billing_anchura_pantalla_field",
+        "value": "1280"
+      },
+      {
+        "id": 3336,
+        "key": "_billing_profundidad_color_field",
+        "value": "24"
+      },
+      {
+        "id": 3337,
+        "key": "_billing_diferencia_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 3338,
+        "key": "_billing_tz_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 3339,
+        "key": "_billing_js_enabled_navegador_field",
+        "value": "false"
+      },
+      {
+        "id": 3340,
+        "key": "ecs_instalation",
+        "value": "1638533782"
+      },
+      {
+        "id": 3370,
+        "key": "wfls-last-login",
+        "value": "1638618665"
+      }
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/66"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers"
+        }
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "date_created": "2021-10-19T18:57:46",
+    "date_created_gmt": "2021-10-19T16:57:46",
+    "date_modified": "2022-12-16T15:51:32",
+    "date_modified_gmt": "2022-12-16T14:51:32",
+    "email": "afvalledor@hotmail.com",
+    "first_name": "Alejandra",
+    "last_name": "Valledor",
+    "role": "customer",
+    "username": "afvalledor",
+    "billing": {
+      "first_name": "Alejandra",
+      "last_name": "Valledor",
+      "company": "",
+      "address_1": "Avda. Campo de Calatrava 17",
+      "address_2": "Portal 9, piso 5, puerta 2",
+      "city": "Madrid",
+      "postcode": "28034",
+      "country": "ES",
+      "state": "M",
+      "email": "afvalledor@hotmail.com",
+      "phone": "619991170"
+    },
+    "shipping": {
+      "first_name": "Alejandra",
+      "last_name": "Valledor",
+      "company": "",
+      "address_1": "Avda. Campo de Calatrava 17",
+      "address_2": "Portal 9, piso 5, puerta 2",
+      "city": "Madrid",
+      "postcode": "28034",
+      "country": "ES",
+      "state": "M",
+      "phone": ""
+    },
+    "is_paying_customer": true,
+    "avatar_url": "https://secure.gravatar.com/avatar/ec8ab53e8dd0bb44480bc61c61d33cf1?s=96&d=mm&r=g",
+    "meta_data": [
+      {
+        "id": 433,
+        "key": "_yoast_wpseo_profile_updated",
+        "value": "1634662666"
+      },
+      {
+        "id": 435,
+        "key": "wc_last_active",
+        "value": "1671148800"
+      },
+      {
+        "id": 436,
+        "key": "ecs_instalation",
+        "value": "1634662667"
+      },
+      {
+        "id": 439,
+        "key": "wfls-last-login",
+        "value": "1671201765"
+      },
+      {
+        "id": 4819,
+        "key": "icl_admin_language",
+        "value": "es"
+      },
+      {
+        "id": 4839,
+        "key": "shipping_method",
+        "value": ["flexible_shipping_single:42"]
+      },
+      {
+        "id": 4840,
+        "key": "billing_dni",
+        "value": "09423444E"
+      },
+      {
+        "id": 4841,
+        "key": "_accept_haders",
+        "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9"
+      },
+      {
+        "id": 4842,
+        "key": "_billing_agente_navegador_field",
+        "value": "Mozilla/5.0 (Linux; Android 12; SAMSUNG SM-A536B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/19.0 Chrome/102.0.5005.125 Mobile Safari/537.36"
+      },
+      {
+        "id": 4843,
+        "key": "_billing_idioma_navegador_field",
+        "value": "es-ES"
+      },
+      {
+        "id": 4844,
+        "key": "_billing_altura_pantalla_field",
+        "value": "854"
+      },
+      {
+        "id": 4845,
+        "key": "_billing_anchura_pantalla_field",
+        "value": "384"
+      },
+      {
+        "id": 4846,
+        "key": "_billing_profundidad_color_field",
+        "value": "24"
+      },
+      {
+        "id": 4847,
+        "key": "_billing_diferencia_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 4848,
+        "key": "_billing_tz_horaria_field",
+        "value": "-60"
+      },
+      {
+        "id": 4849,
+        "key": "_billing_js_enabled_navegador_field",
+        "value": "false"
+      },
+      {
+        "id": 17657,
+        "key": "acfw_store_credit_balance",
+        "value": "0"
+      },
+      {
+        "id": 17660,
+        "key": "ecs_notification_verification",
+        "value": "2022-12-16"
+      },
+      {
+        "id": 17661,
+        "key": "icl_admin_language_migrated_to_wp47",
+        "value": "1"
+      },
+      {
+        "id": 17662,
+        "key": "mailchimp_woocommerce_is_subscribed",
+        "value": "1"
+      }
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/8"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers"
+        }
+      ]
+    }
+  },
+  {
+    "id": 112,
+    "date_created": "2022-02-04T09:39:23",
+    "date_created_gmt": "2022-02-04T08:39:23",
+    "date_modified": null,
+    "date_modified_gmt": null,
+    "email": "agemventas@grupo-agem.com",
+    "first_name": "",
+    "last_name": "",
+    "role": "customer",
+    "username": "agemventas",
+    "billing": {
+      "first_name": "",
+      "last_name": "",
+      "company": "",
+      "address_1": "",
+      "address_2": "",
+      "city": "",
+      "postcode": "",
+      "country": "",
+      "state": "",
+      "email": "",
+      "phone": ""
+    },
+    "shipping": {
+      "first_name": "",
+      "last_name": "",
+      "company": "",
+      "address_1": "",
+      "address_2": "",
+      "city": "",
+      "postcode": "",
+      "country": "",
+      "state": "",
+      "phone": ""
+    },
+    "is_paying_customer": false,
+    "avatar_url": "https://secure.gravatar.com/avatar/05d4eca5a587d884b61ef35e985a3356?s=96&d=mm&r=g",
+    "meta_data": [
+      {
+        "id": 5915,
+        "key": "_yoast_wpseo_profile_updated",
+        "value": "1643963963"
+      },
+      {
+        "id": 5917,
+        "key": "wc_last_active",
+        "value": "1655769600"
+      },
+      {
+        "id": 5918,
+        "key": "ecs_instalation",
+        "value": "1643963964"
+      },
+      {
+        "id": 7322,
+        "key": "wfls-last-login",
+        "value": "1655807651"
+      },
+      {
+        "id": 10196,
+        "key": "ecs_notification_verification",
+        "value": "2022-06-21"
+      },
+      {
+        "id": 10197,
+        "key": "icl_admin_language_migrated_to_wp47",
+        "value": "1"
+      }
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/112"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers"
+        }
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "date_created": "2021-10-22T19:53:16",
+    "date_created_gmt": "2021-10-22T17:53:16",
+    "date_modified": null,
+    "date_modified_gmt": null,
+    "email": "agustin@alinmu.es",
+    "first_name": "",
+    "last_name": "",
+    "role": "customer",
+    "username": "agustin",
+    "billing": {
+      "first_name": "",
+      "last_name": "",
+      "company": "",
+      "address_1": "",
+      "address_2": "",
+      "city": "",
+      "postcode": "",
+      "country": "",
+      "state": "",
+      "email": "",
+      "phone": ""
+    },
+    "shipping": {
+      "first_name": "",
+      "last_name": "",
+      "company": "",
+      "address_1": "",
+      "address_2": "",
+      "city": "",
+      "postcode": "",
+      "country": "",
+      "state": "",
+      "phone": ""
+    },
+    "is_paying_customer": false,
+    "avatar_url": "https://secure.gravatar.com/avatar/b4614f930fd72d12f9857339dc1e6f4d?s=96&d=mm&r=g",
+    "meta_data": [
+      {
+        "id": 511,
+        "key": "_yoast_wpseo_profile_updated",
+        "value": "1634925196"
+      },
+      {
+        "id": 513,
+        "key": "wc_last_active",
+        "value": "1634860800"
+      },
+      {
+        "id": 516,
+        "key": "ecs_instalation",
+        "value": "1634925198"
+      }
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/9"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers"
+        }
+      ]
+    }
+  },
+  {
+    "id": 58,
+    "date_created": "2021-11-28T20:44:42",
+    "date_created_gmt": "2021-11-28T19:44:42",
+    "date_modified": "2021-11-28T20:48:07",
+    "date_modified_gmt": "2021-11-28T19:48:07",
+    "email": "amsegura@ujaen.es",
+    "first_name": "Agustina",
+    "last_name": "Moya Segura",
+    "role": "customer",
+    "username": "agustina.moya segura",
+    "billing": {
+      "first_name": "Agustina",
+      "last_name": "Moya Segura",
+      "company": "Particular",
+      "address_1": "Vandelvira número 3",
+      "address_2": "3 E",
+      "city": "Jaen",
+      "postcode": "23001",
+      "country": "ES",
+      "state": "J",
+      "email": "amsegura@ujaen.es",
+      "phone": "652573631"
+    },
+    "shipping": {
+      "first_name": "Agustina",
+      "last_name": "Moya Segura",
+      "company": "Particular",
+      "address_1": "Vandelvira número 3",
+      "address_2": "3 E",
+      "city": "Jaen",
+      "postcode": "23001",
+      "country": "ES",
+      "state": "J",
+      "phone": ""
+    },
+    "is_paying_customer": true,
+    "avatar_url": "https://secure.gravatar.com/avatar/eff97269a76df2573037589561a7773f?s=96&d=mm&r=g",
+    "meta_data": [
+      {
+        "id": 2930,
+        "key": "_yoast_wpseo_profile_updated",
+        "value": "1638128682"
+      },
+      {
+        "id": 2932,
+        "key": "icl_admin_language",
+        "value": "es"
+      },
+      {
+        "id": 2954,
+        "key": "shipping_method",
+        "value": ["flexible_shipping_single:42"]
+      },
+      {
+        "id": 2955,
+        "key": "billing_dni",
+        "value": "25985130Y"
+      },
+      {
+        "id": 2956,
+        "key": "wc_last_active",
+        "value": "1638057600"
+      },
+      {
+        "id": 2957,
+        "key": "ecs_instalation",
+        "value": "1638128686"
+      }
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers/58"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/customers"
+        }
+      ]
+    }
+  }
+]

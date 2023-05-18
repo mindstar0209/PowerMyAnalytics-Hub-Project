@@ -48,6 +48,7 @@ export class WooCommerceAPIClient {
         error = match[1];
       }
       console.error(text);
+      console.log('logging json', json);
 
       if (error.includes('406 security incident detected')) {
         throw new httpErrors.Unauthorized('406: Please contact WooCommerce support for further assistance');
@@ -79,6 +80,10 @@ export class WooCommerceAPIClient {
 
         if (status === 403 && json.code === 'woocommerce_rest_cannot_view') {
           // we don't know for sure it's solve the error #1638
+          throw new httpErrors.Unauthorized(message);
+        }
+
+        if (status === 404) {
           throw new httpErrors.Unauthorized(message);
         }
       }

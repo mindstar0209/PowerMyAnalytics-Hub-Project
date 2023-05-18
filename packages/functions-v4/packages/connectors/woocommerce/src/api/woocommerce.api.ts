@@ -50,7 +50,12 @@ export class WooCommerceAPIClient {
       console.error(text);
 
       if (error.includes('406 security incident detected')) {
-        throw new httpErrors.NotAcceptable('406: Please contact WooCommerce support for further assistance');
+        throw new httpErrors.Unauthorized('406: Please contact WooCommerce support for further assistance');
+      }
+
+      if (error.includes('not found')) {
+        // The requested URL was not found on this server.
+        throw new httpErrors.Unauthorized('404: Please contact WooCommerce support for further assistance');
       }
 
       throw new Error(error);

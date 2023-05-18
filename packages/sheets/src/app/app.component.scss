@@ -263,7 +263,7 @@ $color-iron-background: #dee1e21a;
 
 /* Progress spinner */
 
-::ng-deep .mat-progress-spinner circle,
-.mat-spinner circle {
+::ng-deep .mat-mdc-progress-spinner circle,
+.mat-mdc-spinner circle {
   stroke: $color-accent;
 }

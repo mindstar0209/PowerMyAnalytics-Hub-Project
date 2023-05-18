@@ -53,7 +53,7 @@ export class WooCommerceAPIClient {
         throw new httpErrors.Unauthorized('406: Please contact WooCommerce support for further assistance');
       }
 
-      if (error.includes('not found') || error.includes('404')) {
+      if (error.includes('not found') || error.includes('404') || error.includes('access-denied')) {
         // The requested URL was not found on this server.
         throw new httpErrors.Unauthorized('404: Please contact WooCommerce support for further assistance');
       }

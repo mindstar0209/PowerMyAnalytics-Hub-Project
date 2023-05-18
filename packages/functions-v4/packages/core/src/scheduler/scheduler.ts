@@ -144,6 +144,9 @@ export abstract class Scheduler {
       const tasks = await this.run(task, snapshot);
       updatePayload.extraTasks = tasks.length;
       await this.createTasks(tasks); // Create future tasks
+
+      const postRunTasks = await this.wrapPostRun(task, this.manageRef); // Post run, check additional tasks
+      await this.createTasks(postRunTasks); // Create post run tasks
     } catch (e) {
       console.error(e);
 
@@ -168,8 +171,8 @@ export abstract class Scheduler {
       } else {
         rethrow = e;
       }
-    } finally {
-      await this.wrapPostRun(task, this.manageRef); // Post run, check additional tasks
+
+      await this.wrapPostRun(task, this.manageRef); // Post run, update management, do not create post run tasks
     }
 
     updatePayload.executionTime = (Date.now() - startTime) / 1000;
@@ -240,7 +243,7 @@ export abstract class Scheduler {
       });
     }
 
-    return this.createTasks(tasks);
+    return tasks;
   }
 
   /** Base implementation **/

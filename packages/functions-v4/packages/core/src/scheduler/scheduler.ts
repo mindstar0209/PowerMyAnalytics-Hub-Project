@@ -162,6 +162,7 @@ export abstract class Scheduler {
       if ((errorCount >= Scheduler.FAILED_TOLERANCE && !e.temporary) || e.permanent) {
         await this.updateTaskJob(task, {
           finishDate: mysqlDate(new Date()),
+          status: 'failed',
           error: e.message || 'Unknown',
         });
       } else {
@@ -233,7 +234,10 @@ export abstract class Scheduler {
 
     // If tracker is empty, and no more tasks are needed, the job is complete
     if (!tracker && tasks.length === 0) {
-      await this.updateTaskJob(task, {finishDate: mysqlDate(new Date())});
+      await this.updateTaskJob(task, {
+        finishDate: mysqlDate(new Date()),
+        status: 'succeeded',
+      });
     }
 
     return this.createTasks(tasks);

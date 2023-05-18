@@ -3,7 +3,7 @@ import {setupFirebaseTestEnvironment} from '../firebase.extend-spec';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {Storage} from '@google-cloud/storage';
-import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
+import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 
 const MOCK_DATES = {start: new Date(), end: new Date(), exclusive: false};
 
@@ -92,6 +92,32 @@ describe('Scheduler', () => {
     const spy = jest.spyOn(scheduler, 'wrapPostRun');
     await scheduler.wrapRun(task);
     expect(spy).toHaveBeenCalled();
+
+    const trackerSnap2 = await trackerRef.get();
+    expect(trackerSnap2.exists()).toEqual(false);
+  });
+
+  it('Finished with error task should not create post run task', async () => {
+    const scheduler = new MockSchedulerBase();
+
+    const task: Task = {refId: '123', dates: MOCK_DATES, tracker: '123-tracker'} as any;
+    await scheduler.trackTasks([task], true);
+
+    const trackerRef = scheduler.ref.child(task.tracker!);
+    const trackerSnap1 = await trackerRef.get();
+    expect(trackerSnap1.val()).toEqual(1);
+
+    const runSpy = jest.spyOn(scheduler, 'run').mockImplementation(() => {
+      throw new UnrecoverableError();
+    });
+    const wrapPostRunSpy = jest.spyOn(scheduler, 'wrapPostRun');
+    const createTasksSpy = jest.spyOn(scheduler, 'createTasks');
+
+    await scheduler.wrapRun(task);
+
+    expect(runSpy).toHaveBeenCalled();
+    expect(wrapPostRunSpy).toHaveBeenCalled();
+    expect(createTasksSpy).not.toHaveBeenCalled();
 
     const trackerSnap2 = await trackerRef.get();
     expect(trackerSnap2.exists()).toEqual(false);

@@ -1,23 +1,48 @@
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import * as httpErrors from 'http-errors';
-import {TikTokAccount} from '../tiktok.account';
+import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
+import {TikTokAccount, TikTokSubAccount} from '../tiktok.account';
+import {arrayToString, TikTokParams} from '../connectors/tiktok/constants';
+import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
+import {clientId, tokenHost} from '../auth/tiktok.auth';
 
 export class TikTokAPIClient {
+  apiUrl = 'https://business-api.tiktok.com/open_api/v1.3/';
+  // ref: admin.database.Reference = admin.database().ref().child('requests').child('tiktok');
   constructor(private account: TikTokAccount) {}
 
   // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
+  // async APILockRetryTime(): Promise<number> {
+  //   // Exact limit is not known, 10 works experimentally
+  //   return new Promise<number>(async (resolve, reject) => {
+  //     await this.ref.transaction(lock => {
+  //       const currentSec = Math.floor(Date.now() / 1000);
+  //       if (lock) {
+  //         if (currentSec === lock.sec) {
+  //           if (lock.count < 10) {
+  //             return {sec: lock.sec, count: ++lock.count};
+  //           } else {
+  //             resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
+  //             return; // Abort transaction
+  //           }
+  //         }
+  //       }
+  //       return {sec: currentSec, count: 1};
+  //     });
+  //     resolve(0);
+  //   });
+  // }
 
-  async request(path, token, otherParams = {}) {
+  async request(path: string, otherParams = {}) {
     // Limit request rate
-    let timeToWait;
-    do {
-      timeToWait = await this.APILockRetryTime();
-      await (0, wait_1.wait)(timeToWait);
-    } while (timeToWait);
-    const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
-    console.info('requesting TikTok', url, token, otherParams);
-    const res = await fetch(url, {headers: {'Access-Token': token.access_token}});
+    // let timeToWait;
+    // do {
+    //   timeToWait = await this.APILockRetryTime();
+    //   await wait(timeToWait);
+    // } while (timeToWait);
+    const url = this.apiUrl + path + '?' + new URLSearchParams(otherParams);
+    console.info('requesting TikTok', url, this.account.token, otherParams);
+    const res = await fetch(url, {headers: {'Access-Token': this.account.token.access_token}});
     const json = await res.json();
     if (!res.ok) {
       console.error('json', json);
@@ -36,5 +61,63 @@ export class TikTokAPIClient {
       extras.push(new PaginationComplexResponse({page: pageInfo.page + 1}));
     }
     return new DataResponse(json.data, extras);
+  }
+
+  async accounts(): Promise<TikTokSubAccount[]> {
+    // https://ads.tiktok.com/marketing_api/docs?id=1738455508553729
+    const url = `${tokenHost}open_api/v1.3/oauth2/advertiser/get?secret=${process.env
+      .TIKTOK_CLIENT_SECRET!}&app_id=${clientId}`;
+    const res = await fetch(url, {headers: {'Access-Token': this.account.token.access_token}});
+    const json = await res.json();
+
+    const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
+    let advertisers: any[] = [];
+    if (ids.length) {
+      await Promise.all(
+        chunkArray(ids, 100).map(async advertisersIdsChunk => {
+          // the amount of advertiser ids per request limit to 100
+          // https://ads.tiktok.com/marketing_api/docs?id=1739593083610113
+          const advertisersChunkReq = await this.request('advertiser/info/', {
+            advertiser_ids: arrayToString(advertisersIdsChunk),
+          });
+
+          const advertisersChunk = advertisersChunkReq.data.list;
+          advertisers = advertisers.concat(advertisersChunk);
+        })
+      );
+    }
+
+    return advertisers.map((a: any) => ({
+      id: a.advertiser_id,
+      name: a.name,
+      currency: a.currency,
+      timezone: a.timezone,
+      balance: a.balance,
+    }));
+  }
+
+  async integrated(params: TikTokParams) {
+    const req = await this.request('report/integrated/get/', params);
+    //fs.writeFileSync('./src/connectors/tiktok/reports/test-assets/adsReport.json',JSON.stringify(req.data.list));
+    return new DataResponse(req.data.list, req.extras);
+  }
+
+  async campaigns(params: any) {
+    const req = await this.request('campaign/get/', params);
+    return new DataResponse(req.data.list, req.extras);
+  }
+
+  async adsgroups(params: any) {
+    const req = await this.request('adgroup/get/', params);
+    return new DataResponse(req.data.list, req.extras);
+  }
+
+  async ads(params: any) {
+    const req = await this.request('ad/get/', params);
+    return new DataResponse(req.data.list, req.extras);
+  }
+
+  async me() {
+    return await this.request('user/info/', 'profile');
   }
 }

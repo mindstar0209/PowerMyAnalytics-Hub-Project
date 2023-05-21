@@ -1,7 +1,13 @@
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
 
-/* TODO Add account fields
-export interface TikTokAccount extends ProviderAccountDocument {
+export interface TikTokSubAccount {
+  id: string;
+  name: string;
+  currency: string;
+  timezone: string;
+  balance: number;
 }
-*/
-export type TikTokAccount = ProviderAccountDocument;
+
+export interface TikTokAccount extends ProviderAccountDocument {
+  advertisers?: TikTokSubAccount[];
+}

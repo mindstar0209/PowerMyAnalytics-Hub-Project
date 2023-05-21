@@ -3,7 +3,6 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {TikTokAccount} from '../../../tiktok.account';
-import {TikTokAuth} from '../../../auth/tiktok.auth';
 
 export type TikTokAdsgroupsDimensionsReportConfig = ReportDataConfig;
 

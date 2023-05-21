@@ -2,43 +2,58 @@ import {Schema} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
 import {TikTokAccount} from '../../../tiktok.account';
+import * as httpErrors from 'http-errors';
+import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
+
+const tiktokInAppEventMetrics: string[] = [
+  'subscribe',
+  'login',
+  'launch_app',
+  'add_to_wishlist',
+  'view_content',
+  'checkout',
+  'registration',
+  'purchase',
+  'ratings',
+];
+
+const tiktokInAppEventTotalValueMetrics: string[] = [
+  'subscribe',
+  'add_to_wishlist',
+  'view_content',
+  'checkout',
+  'purchase',
+  'ratings',
+];
 
 export class TikTokConnectorSchema extends ConnectorSchema {
-  getCurrency(config?: Dictionary<string>, account?: TikTokAccount): string | null {
-    // TODO: Add account / subaccount currency
-    return config?.currency ?? account?.currency ?? null;
+  getCurrency(config?: Dictionary<string>, account?: TikTokAccount): string | null | string[] {
+    if (account && config) {
+      const relevantAccountIds = config.account_id as unknown as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
+
+      const allAccounts = account.advertisers ?? [];
+      const accounts = allAccounts.filter(({id}) => relevantAccountIds.has(id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new httpErrors.BadRequest('Can not access one or more of these TikTok marketers');
+      }
+      return accounts.map((a: any) => a.currency);
+    }
+    return null;
   }
 
   async customize(schema: Schema, config?: Dictionary<string>, account?: TikTokAccount) {
-    // TODO fix schema if needed
-    const schema = await super.schema(req, forceAdmin);
-    if (req && 'accountSnapshot' in req) {
-      const config = this.getReqConfig(req);
-      const relevantAccountIds = config[this.configMainKey];
-      console.log('relevantAccountIds', relevantAccountIds);
-      const allAccounts = req.accountSnapshot.get('advertisers') || [];
-      const accounts = allAccounts.filter(({id}) => relevantAccountIds.has(id));
-      if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('Can not access one or more of these tiktok advertisers');
-      }
-      this.accountSchemaCurrency(
-        schema,
-        accounts.map(a => a.currency)
-      );
-    }
-    // Add extraction formulas
-    const totalMetrics = tiktok_config_1.tiktokInAppEventMetrics.map(m => 'total_' + m); // there are two type of metrics - the total counts and the unique times, of actions
-    for (const metric of Array.from(tiktok_config_1.tiktokInAppEventMetrics).concat(totalMetrics)) {
+    const totalMetrics = tiktokInAppEventMetrics.map(m => 'total_' + m); // there are two type of metrics - the total counts and the unique times, of actions
+    for (const metric of Array.from(tiktokInAppEventMetrics).concat(totalMetrics)) {
       let label, description;
       if (metric.startsWith('total_')) {
-        label = 'Cost per ' + (0, readable_name_1.readableName)(metric.replace('total_', ''));
+        label = 'Cost per ' + readableName(metric.replace('total_', ''));
         description = label;
       } else {
-        label = 'Cost per Unique ' + (0, readable_name_1.readableName)(metric);
-        description = `The average cost for each unique ${(0, readable_name_1.readableName)(
-          metric
-        )} event that is attributed to your ads.`;
+        label = 'Cost per Unique ' + readableName(metric);
+        description = `The average cost for each unique ${readableName(metric)} event that is attributed to your ads.`;
       }
+
       schema.push({
         name: `cost_per_${metric}`,
         tables: ['ads'],
@@ -53,14 +68,13 @@ export class TikTokConnectorSchema extends ConnectorSchema {
         },
       });
     }
-    for (const metric of tiktok_config_1.tiktokInAppEventMetrics) {
+
+    for (const metric of tiktokInAppEventMetrics) {
       schema.push({
         name: `${metric}_rate`,
         tables: ['ads'],
-        label: `Unique ${(0, readable_name_1.readableName)(metric)} Rate`,
-        description: `The percentage of unique ${(0, readable_name_1.readableName)(
-          metric
-        )} events out of all app install events.`,
+        label: `Unique ${readableName(metric)} Rate`,
+        description: `The percentage of unique ${readableName(metric)} events out of all app install events.`,
         dataType: 'NUMBER',
         formula: `SUM(${metric})/SUM(app_install) / 100`,
         semantics: {
@@ -70,12 +84,13 @@ export class TikTokConnectorSchema extends ConnectorSchema {
         },
       });
     }
-    for (const metric of tiktok_config_1.tiktokInAppEventTotalValueMetrics) {
+
+    for (const metric of tiktokInAppEventTotalValueMetrics) {
       schema.push({
         name: `value_per_total_${metric}`,
         tables: ['ads'],
-        label: `Value per ${(0, readable_name_1.readableName)(metric)}`,
-        description: `Value per ${(0, readable_name_1.readableName)(metric)}`,
+        label: `Value per ${readableName(metric)}`,
+        description: `Value per ${readableName(metric)}`,
         dataType: 'NUMBER',
         formula: `SUM(total_${metric}_value)/SUM(total_${metric})`,
         semantics: {

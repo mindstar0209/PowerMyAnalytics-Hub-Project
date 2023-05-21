@@ -145,7 +145,7 @@ export abstract class Scheduler {
       updatePayload.extraTasks = tasks.length;
       await this.createTasks(tasks); // Create future tasks
 
-      const postRunTasks = await this.wrapPostRun(task, this.manageRef); // Post run, check additional tasks
+      const postRunTasks = await this.wrapPostRun(task, this.manageRef, 'succeeded'); // Post run, check additional tasks
       await this.createTasks(postRunTasks); // Create post run tasks
     } catch (e) {
       console.error(e);
@@ -172,7 +172,7 @@ export abstract class Scheduler {
         rethrow = e;
       }
 
-      await this.wrapPostRun(task, this.manageRef); // Post run, update management, do not create post run tasks
+      await this.wrapPostRun(task, this.manageRef, 'failed'); // Post run, update management, do not create post run tasks
     }
 
     updatePayload.executionTime = (Date.now() - startTime) / 1000;
@@ -218,7 +218,7 @@ export abstract class Scheduler {
     return jobLogEntry.update(update);
   }
 
-  async wrapPostRun(task: Task, manageRef?: admin.database.Reference) {
+  async wrapPostRun(task: Task, manageRef: admin.database.Reference, status: 'succeeded' | 'failed') {
     console.log('Done', task);
 
     let tracker;
@@ -239,7 +239,7 @@ export abstract class Scheduler {
     if (!tracker && tasks.length === 0) {
       await this.updateTaskJob(task, {
         finishDate: mysqlDate(new Date()),
-        status: 'succeeded',
+        status,
       });
     }
 

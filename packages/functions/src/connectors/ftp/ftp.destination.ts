@@ -5,7 +5,6 @@ import {DataImporter} from '../base/base.importer';
 import {FTPAccount, FTPOAuthProvider} from './ftp.oauth';
 import {ReportResponse} from '../base/report/base.report';
 
-const path = require('path');
 const moment = require('moment');
 
 export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
@@ -31,15 +30,11 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
     exportData: any,
     reportsData: Dictionary<{report: any; request: Promise<ReportResponse>}>
   ): Promise<void> {
-    const now = new Date();
-    const remoteDir = path.join(exportData.destinationConfig.path, now.toISOString().split('.')[0]).toString();
-    console.log(remoteDir);
     let client: any;
 
     try {
       client = await this.provider.connect(account.token);
-      await client.ensureDir(remoteDir); // Create remote directory
-      await client.clearWorkingDir(); // Make sure it's empty, it should be anyway
+      await client.ensureDir(exportData.destinationConfig.path); // Create remote directory
     } catch (e) {
       const message = 'Verifying FTP access: ' + e.message;
       throw new ExportError([message]);
@@ -50,7 +45,7 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
       const errorPrefix = `Report '${reportData.report.name}': `;
       const now = new Date();
       const formattedDate = moment(now).format('YYYYMMDDhhmmss');
-      const fileName = `${reportData.report.name.replace(/\s/g, '_').replace(/\./g, '_')}_${formattedDate}.json`;
+      const fileName = `${reportData.report.name.replace(/\s/g, '_').replace(/\./g, '_')}_${formattedDate}`;
 
       console.log('Requesting', reportData.report.name);
 

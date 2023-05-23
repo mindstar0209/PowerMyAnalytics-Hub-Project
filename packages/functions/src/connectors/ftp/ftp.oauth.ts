@@ -18,14 +18,11 @@ class SFTPClient {
     this.client = _client;
   }
 
-  // The current implementation of this method delete and creates the remote directory.
+  // The current implementation of this method recreates the remote directory.
   // ensure that this behaviour is acceptable for your use case;
   async ensureDir(remoteDir: string) {
     try {
       this.wd = remoteDir;
-      try {
-        await this.client.rmdir(remoteDir, true);
-      } catch (e) {}
       return this.client.mkdir(remoteDir, true);
     } catch (e) {
       console.error(e);

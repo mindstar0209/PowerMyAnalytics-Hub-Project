@@ -172,7 +172,7 @@ export abstract class Scheduler {
         rethrow = e;
       }
 
-      await this.failurePostRun(task, this.manageRef); // Post run, update management, do not create post run tasks
+      await this.failurePostRun(task, this.manageRef); // Post run
     }
 
     updatePayload.executionTime = (Date.now() - startTime) / 1000;
@@ -249,6 +249,7 @@ export abstract class Scheduler {
   async failurePostRun(task: Task, manageRef: admin.database.Reference) {
     let tracker;
     if (task.tracker) {
+      // should get tracker but not update it
       const snapshot = await this.ref.child(task.tracker).get();
       tracker = snapshot.val();
     }

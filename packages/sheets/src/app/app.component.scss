@@ -246,7 +246,7 @@ $color-iron-background: #dee1e21a;
 }
 
 ::ng-deep .mat-pseudo-checkbox-checked {
-  background-color: $color-accent !important;
+  display: none;
 }
 
 /* Chips */

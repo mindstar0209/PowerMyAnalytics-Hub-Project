@@ -4,8 +4,9 @@
 }
 
 .connector-search {
-  margin: -12px 0 12px 24px;
-  width: 80%;
+  display: flex;
+  align-content: center;
+  width: 100%;
 }
 
 .connector-search-none {

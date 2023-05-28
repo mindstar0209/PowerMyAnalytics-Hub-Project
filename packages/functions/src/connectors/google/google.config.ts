@@ -1073,6 +1073,8 @@ export const GA4Fields: Dictionary = {
     'totalUsers',
     'transactions',
     'userEngagementDuration',
+    'itemsAddedToCart',
+    'itemsViewed',
   ],
   datesDimensions: ['date', 'firstSessionDate', 'dateHour'],
 };

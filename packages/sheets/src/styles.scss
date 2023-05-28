@@ -48,6 +48,7 @@ body {
 .mat-mdc-raised-button {
   padding: 0px !important;
   min-width: 36px !important;
+  // display: contents ; // enable to fix the button's width. fixed when used in devtools. needs further inspection
 }
 
 .mat-mdc-menu-content:not(:empty) {

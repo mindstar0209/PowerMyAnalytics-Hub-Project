@@ -175,6 +175,8 @@ export abstract class Scheduler {
       await this.failurePostRun(task, this.manageRef); // Post run
     }
 
+    // Warning: Do not add code that throw errors after this point, as it will not be caught by the try/catch block (for example, with pagination task, next page task already created, then with the error, the task will re-try and create the next page task again)
+
     updatePayload.executionTime = (Date.now() - startTime) / 1000;
     await log.update(updatePayload);
 

@@ -5,7 +5,7 @@ import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 describe('TikTok Connector', () => {
   const context: any = {
     connector: new TikTokConnector(database(), firestore(), auth()),
-    accountId: 'tiktok-', // TODO: Add testing account
+    accountId: 'tiktok-6822982777303794693',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

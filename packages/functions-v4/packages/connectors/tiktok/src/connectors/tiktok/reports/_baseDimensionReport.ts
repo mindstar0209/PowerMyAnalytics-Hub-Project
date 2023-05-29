@@ -5,74 +5,54 @@ import {TikTokAccount} from '../../../tiktok.account';
 import {TikTokAuth} from '../../../auth/tiktok.auth';
 import {
   arrayToString,
-  tiktokAdsMetrics,
   tiktokAudience,
   tiktokAudienceMetrics,
   tiktokDimensions,
-  tiktokLevels,
   TikTokParams,
   TikTokReportDataConfig,
 } from '../constants';
-import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
-
-function buildData(data: DataResponse, type: string, start: string): DataResponse {
-  return data.map((datum: any) => {
-    datum.dimensions.date = datum.dimensions.stat_time_day || start;
-    delete datum.dimensions.stat_time_day;
-
-    if (type === 'ads_placement') {
-      datum.dimensions.placement_id = datum.dimensions.placement; // Preserve the original field name
-      delete datum.placement;
-    }
-
-    datum.metrics.real_time_result = datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
-
-    const allFields = {...datum.metrics, ...datum.dimensions};
-    const array = ['gender', 'age', 'country_code', 'platform', 'placement'];
-
-    array.forEach(f => (allFields[f] === 'None' ? (allFields[f] = null) : allFields[f]));
-
-    return allFields;
-  });
-}
+import * as httpErrors from 'http-errors';
 
 export abstract class TikTokBaseDimensionsReport extends DateInvariantConnectorReport<TikTokAccount> {
-  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
-    const client = TikTokAuth.getClient(account);
-    let reportType = 'AUDIENCE';
-    let level = 'AUCTION_ADVERTISER';
-    let dimensions: string[] = [];
-    let granularity: string | null = 'stat_time_day';
-    let metrics: string[];
-    if (config.type === 'ads') {
-      reportType = 'BASIC';
-      level = 'AUCTION_AD';
-      metrics = tiktokAdsMetrics.concat(['campaign_id', 'adgroup_id']);
-      dimensions.push('ad_id');
-      if (config.fields && config.fields.includes('reach')) {
-        granularity = config.fields.includes('date') ? 'stat_time_day' : null;
-        const possibleLevels = subsetFields(tiktokDimensions['ads'], config.fields);
-        const levelDimension = possibleLevels.length > 0 ? possibleLevels[0] : 'advertiser_id'; // allow for the use field as a scorecard on advertiser level
-        level = tiktokLevels[levelDimension];
-        dimensions = [levelDimension];
-        const metricsDimensions = possibleLevels.slice(1); // dimensions which can only be requested as metrics
-        const metricsFields = subsetFields(tiktokAdsMetrics, config.fields);
-        metrics = metricsDimensions.concat(metricsFields);
-      }
-    } else {
-      // Audience breakdowns
-      metrics = tiktokAudienceMetrics;
-      dimensions.push('advertiser_id');
-      dimensions = dimensions.concat(tiktokDimensions[config.type]);
-    }
+  abstract buildParams(config: TikTokReportDataConfig, dateRange: DateRange): TikTokParams;
+  abstract buildData(data: DataResponse, start: string, dimensions?: any): DataResponse;
 
-    if (granularity) {
-      dimensions.push(granularity);
-    }
+  buildDimension(data: DataResponse, dimensions: any) {
+    data.forEach(datum => {
+      Object.keys(tiktokAudience).forEach(d => {
+        if (dimensions.includes(d.split('_')[0])) {
+          // placement is actually placement_id
+          datum[d] = tiktokAudience[d][datum[d]] || readableName(datum[d]);
+        }
+      });
+    });
+  }
 
-    const params: TikTokParams = {
+  defaultBuildData(data: DataResponse, start: string): DataResponse {
+    return data.map((datum: any) => {
+      datum.dimensions.date = datum.dimensions.stat_time_day || start;
+      delete datum.dimensions.stat_time_day;
+
+      datum.metrics.real_time_result = datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
+
+      const allFields = {...datum.metrics, ...datum.dimensions};
+      const array = ['gender', 'age', 'country_code', 'platform', 'placement'];
+
+      array.forEach(f => (allFields[f] === 'None' ? (allFields[f] = null) : allFields[f]));
+      return allFields;
+    });
+  }
+
+  defaultBuildParams(config: TikTokReportDataConfig, dateRange: DateRange): TikTokParams {
+    const reportType = 'AUDIENCE';
+    const level = 'AUCTION_ADVERTISER';
+    const metrics = tiktokAudienceMetrics;
+    let dimensions = ['advertiser_id', 'stat_time_day'];
+    dimensions = dimensions.concat(tiktokDimensions[this.type]);
+
+    return {
       advertiser_id: config.account_id,
       report_type: reportType,
       data_level: level,
@@ -83,25 +63,27 @@ export abstract class TikTokBaseDimensionsReport extends DateInvariantConnectorR
       page_size: 1000,
       ...config.page,
     };
+  }
 
-    let res = await client.integrated(params);
-
-    buildData(res, this.type, toShortISO(dateRange.start));
-
-    if (reportType === 'AUDIENCE') {
-      Object.keys(tiktokAudience).forEach(d => {
-        if (dimensions.includes(d.split('_')[0])) {
-          // placement is actually placement_id
-          res.forEach(datum => {
-            datum[d] = tiktokAudience[d][datum[d]] || readableName(datum[d]);
-          });
-        }
-      });
+  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
+    const adAccount = (account.advertisers || []).find(a => a.id === config.account_id);
+    if (!adAccount) {
+      throw new httpErrors.BadRequest('Ad account not found');
     }
+    const client = TikTokAuth.getClient(account);
+
+    const params = this.buildParams(config, dateRange);
+
+    let res = await client.insightReport(params);
+
+    const dimensions = params.dimensions;
+
+    res = this.buildData(res, toShortISO(dateRange.start), dimensions);
+
     // generate null rows for dates that not in the report
     if (!config.page) {
       // padding only on first page with start and end date
-      res = res.concat([{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}]);
+      return res.concat([{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}]);
     }
 
     return res;

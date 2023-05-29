@@ -1,62 +1,38 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {TikTokAccount} from '../../../tiktok.account';
-import {TikTokConnector} from '../tiktok.connector';
-import {TikTokBalanceReport, TikTokBalanceReportConfig} from './balance.report';
+import {TikTokBalanceReport} from './balance.report';
+import {TikTokReportDataConfig} from '../constants';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('TikTokBalanceReport', () => {
-  const account = {id: '123456'} as unknown as TikTokAccount;
+  const account = {id: '123456', advertisers: [{id: '123', balance: 1117.47}, {id: '456'}]} as unknown as TikTokAccount;
 
   let report: TikTokBalanceReport;
   let dateRange: DateRange;
-  let config: TikTokBalanceReportConfig;
-  let data: any[];
+  let config: TikTokReportDataConfig;
 
   beforeEach(() => {
     report = new TikTokBalanceReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'balance'};
-    data = []; // TODO automate
+    config = {type: 'balance', account_id: '123', page: 1};
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{account_id: '123'}, {account_id: '456'}]);
   });
 
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
-
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new TikTokConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new TikTokBalanceReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
-
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    const account = {id: '123', advertisers: [{id: '456'}, {id: '789'}]} as unknown as TikTokAccount;
 
     const res = await report.report(account, dateRange, config);
-
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+  it('should get an balance', async () => {
+    const balance = await report.report(account, dateRange, config);
+    expect(balance.data).toEqual([{balance: 1117.47, date: toShortISO(new Date())}]);
   });
 });

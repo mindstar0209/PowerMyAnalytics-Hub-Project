@@ -6,7 +6,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {TikTokProvider} from '../../provider/tiktok.provider';
 import {TikTokConnectorConfig} from './config/tiktok.config';
 import {TikTokConnectorSchema} from './schema/tiktok.schema';
-
 import {TikTokAccount} from '../../tiktok.account';
 import {TikTokCampaignsDimensionsReport} from './reports/campaigns_dimensions.report';
 import {TikTokAdsgroupsDimensionsReport} from './reports/adsgroups_dimensions.report';
@@ -41,6 +40,17 @@ export class TikTokConnector extends Connector<TikTokAccount> {
     new TikTokAdsPlacementReport(),
     new TikTokBalanceReport(),
   ];
+
+  // TODO implement
+  // googleAnalyticsConfig = {
+  //   date: [this.dateColumn],
+  //   source: [],
+  //   medium: [],
+  //   campaign: ['campaign_name'],
+  //   adCost: ['spend'],
+  //   adClicks: ['clicks'],
+  //   impressions: ['impressions'],
+  // };
 
   dataStudioConfig = {
     appsScriptId: '1EdqKC4cyTwel2LrOioaaUW-CWp-HhvKYdr9asfMIM2Rqhs2SXm93-gCY',

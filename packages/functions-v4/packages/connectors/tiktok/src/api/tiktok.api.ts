@@ -8,10 +8,9 @@ import {clientId, tokenHost} from '../auth/tiktok.auth';
 
 export class TikTokAPIClient {
   apiUrl = 'https://business-api.tiktok.com/open_api/v1.3/';
-  // ref: admin.database.Reference = admin.database().ref().child('requests').child('tiktok');
+  //ref: admin.database.Reference = admin.database().ref().child('requests').child('tiktok');
   constructor(private account: TikTokAccount) {}
 
-  // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
   // async APILockRetryTime(): Promise<number> {
   //   // Exact limit is not known, 10 works experimentally
   //   return new Promise<number>(async (resolve, reject) => {
@@ -34,7 +33,7 @@ export class TikTokAPIClient {
   // }
 
   async request(path: string, otherParams = {}) {
-    // Limit request rate
+    // // Limit request rate
     // let timeToWait;
     // do {
     //   timeToWait = await this.APILockRetryTime();
@@ -96,9 +95,10 @@ export class TikTokAPIClient {
     }));
   }
 
-  async integrated(params: TikTokParams) {
+  async insightReport(params: TikTokParams) {
+    // https://ads.tiktok.com/marketing_api/docs?id=1740302848100353
     const req = await this.request('report/integrated/get/', params);
-    //fs.writeFileSync('./src/connectors/tiktok/reports/test-assets/adsReport.json',JSON.stringify(req.data.list));
+    //fs.writeFileSync('./src/connectors/tiktok/reports/test-assets/ads_placementReport.json',JSON.stringify(req.data.list));
     return new DataResponse(req.data.list, req.extras);
   }
 
@@ -108,11 +108,13 @@ export class TikTokAPIClient {
   }
 
   async adsgroups(params: any) {
+    // https://ads.tiktok.com/marketing_api/docs?id=1739314558673922
     const req = await this.request('adgroup/get/', params);
     return new DataResponse(req.data.list, req.extras);
   }
 
   async ads(params: any) {
+    // https://ads.tiktok.com/marketing_api/docs?id=1735735588640770
     const req = await this.request('ad/get/', params);
     return new DataResponse(req.data.list, req.extras);
   }

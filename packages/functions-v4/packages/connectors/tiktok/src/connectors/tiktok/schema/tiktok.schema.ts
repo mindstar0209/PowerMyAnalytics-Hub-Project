@@ -1,10 +1,11 @@
 import {Schema} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
-import {TikTokAccount} from '../../../tiktok.account';
+import {TikTokAccount, TikTokSubAccount} from '../../../tiktok.account';
 import * as httpErrors from 'http-errors';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 
+// build formulas fields in schema
 const tiktokInAppEventMetrics: string[] = [
   'subscribe',
   'login',
@@ -16,7 +17,6 @@ const tiktokInAppEventMetrics: string[] = [
   'purchase',
   'ratings',
 ];
-
 const tiktokInAppEventTotalValueMetrics: string[] = [
   'subscribe',
   'add_to_wishlist',
@@ -28,6 +28,10 @@ const tiktokInAppEventTotalValueMetrics: string[] = [
 
 export class TikTokConnectorSchema extends ConnectorSchema {
   getCurrency(config?: Dictionary<string>, account?: TikTokAccount): string | null | string[] {
+    if (config?.currency) {
+      return config.currency;
+    }
+
     if (account && config) {
       const relevantAccountIds = config.account_id as unknown as Set<string>;
       console.log('relevantAccountIds', relevantAccountIds);
@@ -37,7 +41,7 @@ export class TikTokConnectorSchema extends ConnectorSchema {
       if (accounts.length < relevantAccountIds.size) {
         throw new httpErrors.BadRequest('Can not access one or more of these TikTok marketers');
       }
-      return accounts.map((a: any) => a.currency);
+      return accounts.map((a: TikTokSubAccount) => a.currency);
     }
     return null;
   }

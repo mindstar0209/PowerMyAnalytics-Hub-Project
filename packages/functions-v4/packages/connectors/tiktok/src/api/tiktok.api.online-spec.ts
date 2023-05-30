@@ -2,7 +2,7 @@ import {TikTokAPIClient} from './tiktok.api';
 import {TikTokAccount} from '../tiktok.account';
 import {TikTokAuth} from '../auth/tiktok.auth';
 import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
-import {firestore} from '@pma-functions/core/src/firebase';
+import {database, firestore} from '@pma-functions/core/src/firebase';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {
   arrayToString,
@@ -28,6 +28,8 @@ describe('TikTok API', () => {
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
+    TikTokAPIClient.rtdb = database();
+
     const accountSnapshot = await accountsService.get('tiktok-7091196871386137601');
     account = await auth.getAccount(accountSnapshot);
     dateRange = {start: new Date('2023-01-20'), end: new Date('2023-04-21')};

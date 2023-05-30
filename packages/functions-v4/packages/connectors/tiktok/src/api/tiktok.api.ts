@@ -5,40 +5,49 @@ import {TikTokAccount, TikTokSubAccount} from '../tiktok.account';
 import {arrayToString, TikTokParams} from '../connectors/tiktok/constants';
 import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 import {clientId, tokenHost} from '../auth/tiktok.auth';
+import {wait} from '@pma/shared/utils/wait/wait';
+import {admin} from '@pma-functions/core/src/firebase';
+import {FirebaseDatabase} from '@firebase/database-types';
 
 export class TikTokAPIClient {
   apiUrl = 'https://business-api.tiktok.com/open_api/v1.3/';
-  //ref: admin.database.Reference = admin.database().ref().child('requests').child('tiktok');
+
+  static rtdb: FirebaseDatabase;
+
+  ref: admin.database.Reference = TikTokAPIClient.rtdb.ref().child('requests').child('tiktok');
+
   constructor(private account: TikTokAccount) {}
 
-  // async APILockRetryTime(): Promise<number> {
-  //   // Exact limit is not known, 10 works experimentally
-  //   return new Promise<number>(async (resolve, reject) => {
-  //     await this.ref.transaction(lock => {
-  //       const currentSec = Math.floor(Date.now() / 1000);
-  //       if (lock) {
-  //         if (currentSec === lock.sec) {
-  //           if (lock.count < 10) {
-  //             return {sec: lock.sec, count: ++lock.count};
-  //           } else {
-  //             resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
-  //             return; // Abort transaction
-  //           }
-  //         }
-  //       }
-  //       return {sec: currentSec, count: 1};
-  //     });
-  //     resolve(0);
-  //   });
-  // }
+  async APILockRetryTime(): Promise<number> {
+    console.log('AMIT', this.ref);
+
+    // Exact limit is not known, 10 works experimentally
+    return new Promise<number>(async (resolve, reject) => {
+      await this.ref.transaction(lock => {
+        const currentSec = Math.floor(Date.now() / 1000);
+        if (lock) {
+          if (currentSec === lock.sec) {
+            if (lock.count < 10) {
+              return {sec: lock.sec, count: ++lock.count};
+            } else {
+              resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
+              return; // Abort transaction
+            }
+          }
+        }
+        return {sec: currentSec, count: 1};
+      });
+      resolve(0);
+    });
+  }
 
   async request(path: string, otherParams = {}) {
-    // // Limit request rate
-    // let timeToWait;
-    // do {
-    //   timeToWait = await this.APILockRetryTime();
-    //   await wait(timeToWait);
-    // } while (timeToWait);
+    // Limit request rate
+    let timeToWait;
+    do {
+      timeToWait = await this.APILockRetryTime();
+      await wait(timeToWait);
+    } while (timeToWait);
     const url = this.apiUrl + path + '?' + new URLSearchParams(otherParams);
     console.info('requesting TikTok', url, this.account.token, otherParams);
     const res = await fetch(url, {headers: {'Access-Token': this.account.token.access_token}});

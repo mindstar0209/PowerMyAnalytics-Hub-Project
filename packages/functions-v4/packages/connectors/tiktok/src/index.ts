@@ -2,6 +2,9 @@ import {TikTokConnector} from './connectors/tiktok/tiktok.connector';
 import {auth, database, firestore, storage} from '@pma-functions/core/src/firebase';
 import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
 import {TikTokAuth} from './auth/tiktok.auth';
+import {TikTokAPIClient} from './api/tiktok.api';
+
+TikTokAPIClient.rtdb = database();
 
 const providerAuth = new TikTokAuth();
 

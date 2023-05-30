@@ -46,6 +46,7 @@ export abstract class Scheduler {
 
   schedule: string | null = '0 * * * *'; // Run every hour
   memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB'; // Prefer as little memory as possible!
+  retries = 3; // Retry 3 times, override with 50 for connectors that throw TryAgainSoonError
   protected secrets: string[] = [];
 
   readonly ref: Reference = this.rtdb.ref().child('scheduler');
@@ -414,7 +415,7 @@ export abstract class Scheduler {
         })
         .tasks.taskQueue({
           retryConfig: {
-            maxAttempts: 50,
+            maxAttempts: this.retries,
             minBackoffSeconds: 60,
           },
           rateLimits: {

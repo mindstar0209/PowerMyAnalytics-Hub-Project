@@ -875,7 +875,7 @@ export class Tasker {
 
     console.log('Creating', taskTypes);
 
-    return this.create([], true);
+    return this.create(tasks, true);
   }
 
   async manualCronCreateTasks(req: express.Request, res: express.Response) {

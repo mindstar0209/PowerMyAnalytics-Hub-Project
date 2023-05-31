@@ -19,8 +19,6 @@ export class TikTokAPIClient {
   constructor(private account: TikTokAccount) {}
 
   async APILockRetryTime(): Promise<number> {
-    console.log('AMIT', this.ref);
-
     // Exact limit is not known, 10 works experimentally
     return new Promise<number>(async (resolve, reject) => {
       await this.ref.transaction(lock => {

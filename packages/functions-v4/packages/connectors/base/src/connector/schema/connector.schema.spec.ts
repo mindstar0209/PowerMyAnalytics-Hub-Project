@@ -74,7 +74,7 @@ describe('ConnectorSchema', () => {
 
       const dateActual = columns.find(c => c.name === 'date_actual');
       expect(dateActual).toBeDefined();
-      expect(dateActual!.label === 'Date (Date)').toBeTruthy();
+      expect(dateActual!.label === 'Date').toBeTruthy();
 
       const yearQuarter = columns.find(c => c.name === 'year_quarter');
       expect(yearQuarter).toBeDefined();

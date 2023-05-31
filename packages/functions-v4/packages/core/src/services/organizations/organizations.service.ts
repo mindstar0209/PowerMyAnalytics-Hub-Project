@@ -4,6 +4,7 @@ import {toShortISO} from '@pma/shared/utils/date/date';
 import {DocumentSnapshot} from '@firebase/firestore-types';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
+import * as httpErrors from 'http-errors';
 
 export class OrganizationsService extends CollectionService<OrganizationDocument> {
   constructor() {
@@ -50,5 +51,19 @@ export class OrganizationsService extends CollectionService<OrganizationDocument
       this.update(id, updateObj),
       LogsService.log(ref, 'organization.usageUpdated', {type, accountId, obj, date, isActive: true}),
     ]);
+  }
+
+  async listActive(): Promise<DocumentSnapshot<OrganizationDocument>[]> {
+    const query = await this.collection.where('billing.status', 'in', ['live', 'trial']).get();
+
+    if (query.docs.length === 0) {
+      throw new httpErrors.NotFound("Couldn't find any active organization");
+    }
+
+    return query.docs;
+  }
+
+  async listActiveIds(): Promise<string[]> {
+    return (await this.listActive()).map(d => d.id);
   }
 }

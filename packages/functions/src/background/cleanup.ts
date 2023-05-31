@@ -163,14 +163,14 @@ export class CleanupCron {
       const isFirebaseLongQuery =
         connection.Command !== 'Sleep' &&
         connection.State !== 'Waiting for table metadata lock' &&
-        !connection.Info.startsWith('ALTER TABLE') &&
+        !connection.Info?.startsWith('ALTER TABLE') &&
         connection.User == 'firebase' &&
         Number(connection.Time) > 600;
 
       const isMetaTableLock =
         connection.State === 'Waiting for table metadata lock' &&
-        !connection.Info.startsWith('ALTER TABLE') &&
-        connection.Info.includes('pma-meta') &&
+        !connection.Info?.startsWith('ALTER TABLE') &&
+        connection.Info?.includes('pma-meta') &&
         Number(connection.Time) > 5;
 
       if (isFirebaseLongQuery) {

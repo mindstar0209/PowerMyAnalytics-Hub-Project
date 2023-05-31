@@ -11,7 +11,11 @@ export class DummyData {
 
   private idValues: string[] = [];
 
-  constructor(private initialSeed: number = 42, private magnitude: number = 100) {
+  constructor(
+    private initialSeed: number = 42,
+    private magnitude: number = 100,
+    private dataSourceLogo: string = 'pma-logo'
+  ) {
     this.generateIdValues();
   }
 
@@ -104,6 +108,8 @@ export class DummyData {
             row[item.name] = '111111111';
           } else if (item.name === 'Payment') {
             row[item.name] = 'https://www.powermyanalytics.com/';
+          } else if (item.name === 'dataSourceLogo') {
+            row[item.name] = `https://hub.powermyanalytics.com/assets/images/${this.dataSourceLogo}.png`;
           } else if (
             item.semantics?.semanticGroup &&
             item.semantics?.semanticGroup === 'DATETIME' &&

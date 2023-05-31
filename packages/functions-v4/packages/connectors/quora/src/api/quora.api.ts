@@ -59,7 +59,7 @@ export class QuoraAPIClient {
     return res.map((c: any) => ({id: c.campaignId, name: c.campaignName}));
   }
 
-  async accounts(token: any) {
+  async accounts() {
     // https://www.quora.com/ads/api9169a6d6e9b42452d500a61717d87d15d5fa49ec5b53030741178130#/paths/~1accounts~1/get
     const accountsReq = await this.request('accounts/', 'accounts');
     const accounts = accountsReq.data.data;

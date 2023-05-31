@@ -25,7 +25,7 @@ export class QuoraConnectorConfig extends ConnectorConfig {
   async accountsConfig(account: QuoraAccount): Promise<ConfigItem> {
     const client = new QuoraAPIClient(account);
 
-    const accounts = await client.accounts(account.token);
+    const accounts = await client.accounts();
     // await accountsService.update(this.provider.id(account), {accounts});
     // await accountsService.update(accountsService.id(account), {accounts});
 

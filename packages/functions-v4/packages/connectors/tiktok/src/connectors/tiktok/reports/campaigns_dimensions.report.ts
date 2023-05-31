@@ -5,8 +5,6 @@ import {TikTokAuth} from '../../../auth/tiktok.auth';
 import {buildParams, tiktokOnOffStatus, TikTokReportDataConfig, tiktokStatus} from '../constants';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import * as httpErrors from 'http-errors';
-import {TikTokAPIClient} from '../../../api/tiktok.api';
-import {database} from '@pma-functions/core/src/firebase';
 
 export class TikTokCampaignsDimensionsReport extends DateInvariantConnectorReport<TikTokAccount> {
   type = 'campaigns_dimensions';
@@ -15,8 +13,6 @@ export class TikTokCampaignsDimensionsReport extends DateInvariantConnectorRepor
   dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default;
 
   async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
-    TikTokAPIClient.rtdb = database();
-
     const adAccount = (account.advertisers || []).find(a => a.id === config.account_id);
     if (!adAccount) {
       throw new httpErrors.BadRequest('Ad account not found');

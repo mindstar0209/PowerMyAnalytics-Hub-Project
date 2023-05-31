@@ -3,8 +3,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import moment from 'moment-timezone';
-
-const faker = require('faker');
+import {faker} from '@faker-js/faker';
 
 export class DummyData {
   _seed = this.initialSeed;

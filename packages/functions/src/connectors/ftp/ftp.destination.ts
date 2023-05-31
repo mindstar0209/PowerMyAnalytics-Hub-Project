@@ -1,11 +1,10 @@
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {ConfigItem} from '@pma/shared/types/connector';
 import {ExportError} from '../../utils/errors/errors';
 import {DataImporter} from '../base/base.importer';
 import {FTPAccount, FTPOAuthProvider} from './ftp.oauth';
 import {ReportResponse} from '../base/report/base.report';
-
-const moment = require('moment');
+import {DateTime} from 'luxon';
 
 export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
   title = 'FTP';
@@ -43,8 +42,7 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
     const promises = [];
     for (const [_, reportData] of Object.entries(reportsData)) {
       const errorPrefix = `Report '${reportData.report.name}': `;
-      const now = new Date();
-      const formattedDate = moment(now).format('YYYYMMDDhhmmss');
+      const formattedDate = DateTime.now().toFormat('yyyyMMddHHmmss');
       const fileName = `${reportData.report.name.replace(/\s/g, '_').replace(/\./g, '_')}_${formattedDate}`;
 
       console.log('Requesting', reportData.report.name);

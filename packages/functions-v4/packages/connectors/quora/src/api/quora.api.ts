@@ -2,7 +2,6 @@ import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import {QuoraAccount, QuoraAccountsCampaign, QuoraSubAccount} from '../quora.account';
-import {Token} from 'simple-oauth2';
 
 export class QuoraAPIClient {
   apiUrl: 'https://api.quora.com/ads/v0/' | undefined;
@@ -45,12 +44,12 @@ export class QuoraAPIClient {
     return data;
   }
 
-  async me(token: any) {
+  async me() {
     // https://www.quora.com/ads/api9169a6d6e9b42452d500a61717d87d15d5fa49ec5b53030741178130#/paths/~1me/get
     return await this.request('me', 'profile');
   }
 
-  async getCampaigns(account_id: string, token: Token): Promise<QuoraAccountsCampaign[]> {
+  async getCampaigns(account_id: string): Promise<QuoraAccountsCampaign[]> {
     // https://www.quora.com/ads/api9169a6d6e9b42452d500a61717d87d15d5fa49ec5b53030741178130#/paths/~1campaigns~1{campaign-id}/get
     const res = await this.requestSync(`accounts/${account_id}`, 'campaigns', {
       level: 'CAMPAIGN',
@@ -60,9 +59,9 @@ export class QuoraAPIClient {
     return res.map((c: any) => ({id: c.campaignId, name: c.campaignName}));
   }
 
-  async accounts(token: any) {
+  async accounts() {
     // https://www.quora.com/ads/api9169a6d6e9b42452d500a61717d87d15d5fa49ec5b53030741178130#/paths/~1accounts~1/get
-    const accountsReq = await this.request('accounts/', token, 'accounts');
+    const accountsReq = await this.request('accounts/', 'accounts');
     const accounts = accountsReq.data.data;
 
     // export to dedicated method ?
@@ -74,7 +73,7 @@ export class QuoraAPIClient {
         });
         const currency = currencyReq[0].accountCurrency;
 
-        const campaigns = await this.getCampaigns(account.accountId, token);
+        const campaigns = await this.getCampaigns(account.accountId);
 
         return {
           id: String(account.accountId),

@@ -18,7 +18,7 @@ class SFTPClient {
     this.client = _client;
   }
 
-  // The current implementation of this method recreates the remote directory.
+  // This method will create the folder in the remote directory if it doesn't exist, will do nothing if exists.
   // ensure that this behaviour is acceptable for your use case;
   async ensureDir(remoteDir: string) {
     try {

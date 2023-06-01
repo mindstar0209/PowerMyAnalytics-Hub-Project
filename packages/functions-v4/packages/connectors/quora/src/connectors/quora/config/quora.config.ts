@@ -30,10 +30,10 @@ export class QuoraConnectorConfig extends ConnectorConfig {
     // await accountsService.update(accountsService.id(account), {accounts});
 
     return {
-      type: 'SELECT_MULTIPLE',
-      name: 'advertiser_id',
-      displayName: 'accounts',
-      helpText: 'Select the advertiser you want to report on',
+      type: 'SELECT_SINGLE',
+      name: 'account_id',
+      displayName: 'Accounts',
+      helpText: 'Select the account you want to report on',
       options: accounts.map((a: any) => ({
         label: a.name,
         value: a.id,
@@ -61,8 +61,6 @@ export class QuoraConnectorConfig extends ConnectorConfig {
   }
 
   getName(account: QuoraAccount, config: any) {
-    // TODO
-
     const accounts = account.accounts || [];
     const adAccount = accounts.find(a => a.id === config.id);
     if (!adAccount) {

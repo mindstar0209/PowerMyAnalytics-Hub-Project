@@ -32,7 +32,7 @@ export class QuoraAuth extends UserGrantAuth<QuoraAccount> {
 
   async account(token: Token) {
     const client = QuoraAuth.getClient({token});
-    const accountReq = await client.me(token);
+    const accountReq = await client.me();
     const account = accountReq.data.data;
 
     return {

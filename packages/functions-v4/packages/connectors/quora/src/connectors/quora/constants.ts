@@ -1,4 +1,5 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {QuoraAccount} from '../../quora.account';
 
 export const quoraRequiredFields = ['conversions']; // must be conversions because we always ask for conversionTypes and need it for the formulas
 
@@ -42,4 +43,10 @@ export function reportLevel(fields: string[]): string {
     }
   }
   return 'ACCOUNT';
+}
+
+export function getAdAccountsCurrency(account: QuoraAccount, id: string) {
+  const adAccounts = account.accounts ?? [];
+  const adAccount = adAccounts.find(a => a.id === id);
+  return adAccount?.currency ?? 'USD';
 }

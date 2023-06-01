@@ -4,11 +4,11 @@ import * as httpErrors from 'http-errors';
 import {QuoraAccount, QuoraAccountsCampaign, QuoraSubAccount} from '../quora.account';
 
 export class QuoraAPIClient {
-  apiUrl: 'https://api.quora.com/ads/v0/' | undefined;
+  apiUrl = 'https://api.quora.com/ads/v0/';
 
   constructor(private account: QuoraAccount) {}
 
-  async request(path: string, type: string, otherParams: any = {}) {
+  private async request(path: string, type: string, otherParams: any = {}) {
     const reqUrl = `${this.apiUrl}${path}'?'${new URLSearchParams(otherParams)}`;
     const token = this.account.token;
     console.info('Requesting Quora', reqUrl, token, type, otherParams);
@@ -85,5 +85,12 @@ export class QuoraAPIClient {
     );
 
     return accountsDetails as QuoraSubAccount[];
+  }
+
+  async requestReport(accountId: string, params: any) {
+    // https://www.quora.com/ads/api9169a6d6e9b42452d500a61717d87d15d5fa49ec5b53030741178130#/paths/~1accounts~1{account-id}/get
+    const request = await this.request(`accounts/${accountId}`, 'campaigns', params);
+
+    return request.data.data;
   }
 }

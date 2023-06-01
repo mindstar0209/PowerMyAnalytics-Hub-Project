@@ -48,7 +48,6 @@ export interface GA4ReportDataConfig extends ReportDataConfig {
 export interface GA4Property {
   id: string;
   name: string;
-  customDimensions: Dictionary<string>;
 }
 
 export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GA4ReportDataConfig> {

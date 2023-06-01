@@ -48,7 +48,6 @@ const initTunnel = async (dstAddr: string, dstPort: any) => {
 class Tunnel {
   private serverKey = (dstAddr: string, dstPort: any) => `${dstAddr}:${dstPort}`;
   private static tunnels: any = {};
-  constructor() {}
 
   public async getTunnel(dstAddr: string, dstPort: any) {
     const key = this.serverKey(dstAddr, dstPort);

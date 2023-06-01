@@ -115,13 +115,15 @@ export class SQLDatabaseService {
       flagsQuery += "SET sql_mode = 'STRICT_TRANS_TABLES';";
     }
 
-    try {
-      await db.query(flagsQuery);
-    } catch (e) {
-      await db.destroy(false);
-      e.message += `
+    if (flagsQuery) {
+      try {
+        await db.query(flagsQuery);
+      } catch (e) {
+        await db.destroy(false);
+        e.message += `
       Please ensure that the database has the following flags enabled: ${flagsQuery} and try again`;
-      throw e;
+        throw e;
+      }
     }
 
     return db;

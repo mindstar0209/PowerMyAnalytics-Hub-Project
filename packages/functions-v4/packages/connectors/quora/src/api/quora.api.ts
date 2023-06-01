@@ -8,8 +8,8 @@ export class QuoraAPIClient {
 
   constructor(private account: QuoraAccount) {}
 
-  private async request(path: string, type: string, otherParams: any = {}) {
-    const reqUrl = `${this.apiUrl}${path}'?'${new URLSearchParams(otherParams)}`;
+  private async request(path: string, type: string, otherParams?: any) {
+    const reqUrl = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
     const token = this.account.token;
     console.info('Requesting Quora', reqUrl, token, type, otherParams);
     const res = await fetch(reqUrl, {headers: {authorization: 'Bearer ' + token.access_token}});

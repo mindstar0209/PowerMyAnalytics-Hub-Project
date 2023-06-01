@@ -1,3 +1,4 @@
+require('dotenv').config();
 export interface DatabaseServiceConfigModel {
   host: string;
   database: string;

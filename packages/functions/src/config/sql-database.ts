@@ -12,11 +12,16 @@ export interface DatabaseServiceConfigModel {
     cert: string;
   };
 }
+
+const getKey = (key: string) => {
+  const value = process.env[key];
+  return value?.replace(/\\n/g, '\n') ?? '';
+};
 const ssl = process.env.SERVER_CERT
   ? {
-      ca: process.env.SERVER_CERT?.replace(/\\n/g, '\n') ?? '', // The server certificate
-      key: process.env.CLIENT_KEY?.replace(/\\n/g, '\n') ?? '', // The private key
-      cert: process.env.CLIENT_CERT?.replace(/\\n/g, '\n') ?? '',
+      ca: getKey('SERVER_CERT'), // The server certificate
+      key: getKey('CLIENT_KEY'), // The private key
+      cert: getKey('CLIENT_CERT'), // The public key certificate
     }
   : undefined;
 export const DatabaseServiceConfig: DatabaseServiceConfigModel = {

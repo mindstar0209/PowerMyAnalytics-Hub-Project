@@ -103,7 +103,7 @@ export class SQLDatabaseService {
       true
     );
 
-    let flagsQuery = 'select 1;'; // "SET sql_mode = 'STRICT_TRANS_TABLES';";
+    let flagsQuery = '';
 
     const maxPacketRows = await db.query('SHOW GLOBAL VARIABLES LIKE "max_allowed_packet"');
     const maxPacket = maxPacketRows.length > 0 ? Number(maxPacketRows[0].Value) : 0;
@@ -111,8 +111,7 @@ export class SQLDatabaseService {
       flagsQuery += 'SET GLOBAL max_allowed_packet = 536870912;';
     }
     const sqlMode = await db.query('SELECT @@GLOBAL.sql_mode AS sql_mode');
-    const modes = sqlMode[0].sql_mode.split(',');
-    if (!modes.includes('STRICT_TRANS_TABLES') && modes.length > 1) {
+    if (!sqlMode.length || sqlMode[0] !== 'STRICT_TRANS_TABLES') {
       flagsQuery += "SET sql_mode = 'STRICT_TRANS_TABLES';";
     }
 

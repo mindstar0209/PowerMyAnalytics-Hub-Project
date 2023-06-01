@@ -48,7 +48,7 @@ export class SQLDatabaseService {
         process.on('exit', () => pool.end());
         resolve(pool);
       } catch (err) {
-        console.log(err);
+        console.error(err);
         reject(err);
       }
     });

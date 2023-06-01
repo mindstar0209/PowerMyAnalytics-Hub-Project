@@ -22,16 +22,18 @@ export class QuoraDailyReport extends ConnectorReport<QuoraAccount, QuoraDailyRe
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraDailyReportConfig) {
     const client = QuoraAuth.getClient(account);
 
+    const fields = subsetFields(quoraMetrics, config.fields, quoraRequiredFields);
+
     const params: any = {
+      level: 'ACCOUNT',
       page: config.page || 0,
       offset: config.page || 0,
-      level: 'ACCOUNT',
-      fields: subsetFields(quoraMetrics, config.fields, quoraRequiredFields).join(','),
-      granularity: this === undefined ? 'TOTAL' : 'DAY',
-      conversionTypes: quoraConversionTypes.join(','),
+      fields: fields.join(','),
       attributionWindows: config.attribution_windows === '' ? 'CLICK_28_DAY,VIEW_1_DAY' : config.attribution_windows,
+      conversionTypes: quoraConversionTypes.join(','),
       startDate: toShortISO(dateRange.start),
       endDate: toShortISO(dateRange.end),
+      granularity: this === undefined ? 'TOTAL' : 'DAY',
     };
 
     const request = await client.requestReport(account.id, params);

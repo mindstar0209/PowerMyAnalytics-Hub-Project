@@ -4,6 +4,7 @@ import {QuoraAuth} from '../auth/quora.auth';
 import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
 import {firestore} from '@pma-functions/core/src/firebase';
 import * as httpErrors from 'http-errors';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('Quora API', () => {
   let account: QuoraAccount;
@@ -63,17 +64,17 @@ describe('Quora API', () => {
   });
 
   it('requestReport should work', async () => {
-    const report = await client.requestReport(adAccount.id, {
+    const report = await client.requestReport('527765582092854', {
+      endDate: toShortISO(new Date('2021-05-31')),
+      fields: 'conversions,conversionRate,clicks,spend,impressions,leadsGenerated,formCompletionRate',
+      granularity: 'DAY',
       level: 'ACCOUNT',
-      fields: 'clicks,conversions,impressions,spend,leadsGenerated,formCompletionRate',
-      attribution_windows: 'CLICK_28_DAY,VIEW_1_DAY',
+      startDate: toShortISO(new Date('2021-05-01')),
       conversionTypes:
         'Generic,AppInstall,Purchase,GenerateLead,CompleteRegistration,AddPaymentInfo,AddToCart,AddToWishlist,InitiateCheckout,Search',
-      start_date: '2023-01-01',
-      end_date: '2023-01-02',
-      granularity: 'DAY',
-      offset: 0,
     });
+
     expect(report).toBeDefined();
+    expect(report.length).toBeGreaterThan(0);
   });
 });

@@ -9,9 +9,6 @@ import * as httpErrors from 'http-errors';
 export class TikTokCampaignsDimensionsReport extends DateInvariantConnectorReport<TikTokAccount> {
   type = 'campaigns_dimensions';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default;
-
   async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
     const adAccount = (account.advertisers || []).find(a => a.id === config.account_id);
     if (!adAccount) {

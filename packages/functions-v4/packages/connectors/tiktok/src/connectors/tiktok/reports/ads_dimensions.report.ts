@@ -9,7 +9,6 @@ import * as httpErrors from 'http-errors';
 export class TikTokAdsDimensionsReport extends DateInvariantConnectorReport<TikTokAccount> {
   type = 'ads_dimensions';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
   dataAvailabilityDays = {start: 0, end: Infinity};
 
   joins = {

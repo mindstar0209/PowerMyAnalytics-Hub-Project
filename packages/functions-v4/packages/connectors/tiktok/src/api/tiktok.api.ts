@@ -46,7 +46,7 @@ export class TikTokAPIClient {
       timeToWait = await this.APILockRetryTime();
       await wait(timeToWait);
     } while (timeToWait);
-    const url = this.apiUrl + path + '?' + new URLSearchParams(otherParams);
+    const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
     console.info('requesting TikTok', url, this.account.token, otherParams);
     const res = await fetch(url, {headers: {'Access-Token': this.account.token.access_token}});
     const json = await res.json();

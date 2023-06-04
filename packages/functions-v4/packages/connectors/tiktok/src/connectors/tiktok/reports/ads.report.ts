@@ -15,8 +15,6 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 export class TikTokAdsReport extends TikTokBaseDimensionsReport {
   type = 'ads';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-
   maxReportDays = 30;
 
   joins = {
@@ -57,11 +55,5 @@ export class TikTokAdsReport extends TikTokBaseDimensionsReport {
 
   buildData(data: DataResponse<any>, start: string): DataResponse<any> {
     return super.defaultBuildData(data, start);
-  }
-
-  queries(account: TikTokAccount) {
-    const accounts = account.advertisers || [];
-
-    return accounts.map(a => ({account_id: a.id}));
   }
 }

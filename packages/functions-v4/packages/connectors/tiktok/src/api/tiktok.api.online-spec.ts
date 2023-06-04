@@ -119,7 +119,7 @@ describe('TikTok API', () => {
     expect(res.data).toBeDefined();
   });
 
-  describe('TikTok ads_age_gender ads_country_code ads_platform ads_placement', () => {
+  describe('TikTok ads, age gender, ads country code, ads platform, ads placement', () => {
     beforeAll(async () => {
       dimensions.push('advertiser_id');
       params.metrics = arrayToString(tiktokAudienceMetrics);
@@ -127,28 +127,28 @@ describe('TikTok API', () => {
       params.report_type = 'AUDIENCE';
     });
 
-    it('should get ads_age_gender information', async () => {
+    it('should get ads age gender information', async () => {
       params.dimensions = arrayToString(dimensions.concat(tiktokDimensions['ads_age_gender']));
       const res = await client.insightReport(params);
 
       expect(res.data).toBeDefined();
     });
 
-    it('should get ads_country_code information', async () => {
+    it('should get ads country code information', async () => {
       params.dimensions = arrayToString(dimensions.concat(tiktokDimensions['ads_country_code']));
       const res = await client.insightReport(params);
 
       expect(res.data).toBeDefined();
     });
 
-    it('should get ads_platform information', async () => {
+    it('should get ads platform information', async () => {
       params.dimensions = arrayToString(dimensions.concat(tiktokDimensions['ads_platform']));
       const res = await client.insightReport(params);
 
       expect(res.data).toBeDefined();
     });
 
-    it('should get ads_placement information', async () => {
+    it('should get ads placement information', async () => {
       params.dimensions = arrayToString(dimensions.concat(tiktokDimensions['ads_placement']));
       const res = await client.insightReport(params);
 

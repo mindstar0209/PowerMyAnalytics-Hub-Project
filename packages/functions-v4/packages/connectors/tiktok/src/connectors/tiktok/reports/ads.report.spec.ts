@@ -27,12 +27,6 @@ describe('TikTokAdsReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/adsReport.json'))));
   });
 
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123'}, {account_id: '456'}]);
-  });
-
   function setupMockReport(func: CallableFunction) {
     class MockTikTokAPI {
       async insightReport(...args: any[]) {

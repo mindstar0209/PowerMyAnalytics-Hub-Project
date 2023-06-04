@@ -19,32 +19,6 @@ export abstract class TikTokBaseDimensionsReport extends DateInvariantConnectorR
   abstract buildParams(config: TikTokReportDataConfig, dateRange: DateRange): TikTokParams;
   abstract buildData(data: DataResponse, start: string, dimensions?: any): DataResponse;
 
-  buildDimension(data: DataResponse, dimensions: any) {
-    data.forEach(datum => {
-      Object.keys(tiktokAudience).forEach(d => {
-        if (dimensions.includes(d.split('_')[0])) {
-          // placement is actually placement_id
-          datum[d] = tiktokAudience[d][datum[d]] || readableName(datum[d]);
-        }
-      });
-    });
-  }
-
-  defaultBuildData(data: DataResponse, start: string): DataResponse {
-    return data.map((datum: any) => {
-      datum.dimensions.date = datum.dimensions.stat_time_day || start;
-      delete datum.dimensions.stat_time_day;
-
-      datum.metrics.real_time_result = datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
-
-      const allFields = {...datum.metrics, ...datum.dimensions};
-      const array = ['gender', 'age', 'country_code', 'platform', 'placement'];
-
-      array.forEach(f => (allFields[f] === 'None' ? (allFields[f] = null) : allFields[f]));
-      return allFields;
-    });
-  }
-
   defaultBuildParams(config: TikTokReportDataConfig, dateRange: DateRange): TikTokParams {
     const reportType = 'AUDIENCE';
     const level = 'AUCTION_ADVERTISER';
@@ -63,6 +37,32 @@ export abstract class TikTokBaseDimensionsReport extends DateInvariantConnectorR
       page_size: 1000,
       ...config.page,
     };
+  }
+
+  defaultBuildData(data: DataResponse, start: string): DataResponse {
+    return data.map((datum: any) => {
+      datum.dimensions.date = datum.dimensions.stat_time_day || start;
+      delete datum.dimensions.stat_time_day;
+
+      datum.metrics.real_time_result = datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
+
+      const allFields = {...datum.metrics, ...datum.dimensions};
+      const array = ['gender', 'age', 'country_code', 'platform', 'placement'];
+
+      array.forEach(f => (allFields[f] === 'None' ? (allFields[f] = null) : allFields[f]));
+      return allFields;
+    });
+  }
+
+  buildDimension(data: DataResponse, dimensions: any) {
+    data.forEach(datum => {
+      Object.keys(tiktokAudience).forEach(d => {
+        if (dimensions.includes(d.split('_')[0])) {
+          // placement is actually placement_id
+          datum[d] = tiktokAudience[d][datum[d]] || readableName(datum[d]);
+        }
+      });
+    });
   }
 
   async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
@@ -87,5 +87,11 @@ export abstract class TikTokBaseDimensionsReport extends DateInvariantConnectorR
     }
 
     return res;
+  }
+
+  queries(account: TikTokAccount) {
+    const accounts = account.advertisers || [];
+
+    return accounts.map(a => ({account_id: a.id}));
   }
 }

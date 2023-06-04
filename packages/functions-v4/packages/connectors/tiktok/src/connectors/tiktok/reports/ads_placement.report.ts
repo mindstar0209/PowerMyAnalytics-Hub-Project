@@ -7,12 +7,14 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 export class TikTokAdsPlacementReport extends TikTokBaseDimensionsReport {
   type = 'ads_placement';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-
   maxReportDays = 30;
 
   async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
     return await super.report(account, dateRange, config);
+  }
+
+  buildParams(config: any, dateRange: any): TikTokParams {
+    return super.defaultBuildParams(config, dateRange);
   }
 
   buildData(data: DataResponse, start: string, dimensions: any): DataResponse {
@@ -27,15 +29,5 @@ export class TikTokAdsPlacementReport extends TikTokBaseDimensionsReport {
 
     super.buildDimension(report, dimensions);
     return report;
-  }
-
-  buildParams(config: any, dateRange: any): TikTokParams {
-    return super.defaultBuildParams(config, dateRange);
-  }
-
-  queries(account: TikTokAccount) {
-    const accounts = account.advertisers || [];
-
-    return accounts.map(a => ({account_id: a.id}));
   }
 }

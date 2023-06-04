@@ -8,10 +8,6 @@ import {toShortISO} from '@pma/shared/utils/date/date';
 export class TikTokBalanceReport extends LifetimeConnectorReport<TikTokAccount> {
   type = 'balance';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-  snapshotDateColumn = 'date'; // TODO remove if default
-  dateColumns = ['date']; // TODO remove if default
   groupKeys = ['account_id'];
 
   maxReportDays = Infinity;

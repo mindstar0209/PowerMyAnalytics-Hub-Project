@@ -7,8 +7,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 export class TikTokAdsPlatformReport extends TikTokBaseDimensionsReport {
   type = 'ads_platform';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
+  dataAvailabilityDays = {start: 0, end: Infinity};
 
   maxReportDays = 30;
 
@@ -25,11 +24,5 @@ export class TikTokAdsPlatformReport extends TikTokBaseDimensionsReport {
     super.buildDimension(report, dimensions);
 
     return report;
-  }
-
-  queries(account: TikTokAccount) {
-    const accounts = account.advertisers || [];
-
-    return accounts.map(a => ({account_id: a.id}));
   }
 }

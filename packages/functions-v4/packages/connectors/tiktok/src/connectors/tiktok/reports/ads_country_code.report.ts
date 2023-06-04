@@ -7,9 +7,6 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 export class TikTokAdsCountryCodeReport extends TikTokBaseDimensionsReport {
   type = 'ads_country_code';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-
   maxReportDays = 30;
 
   async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
@@ -25,11 +22,5 @@ export class TikTokAdsCountryCodeReport extends TikTokBaseDimensionsReport {
     super.buildDimension(report, dimensions);
 
     return report;
-  }
-
-  queries(account: TikTokAccount) {
-    const accounts = account.advertisers || [];
-
-    return accounts.map(a => ({account_id: a.id}));
   }
 }

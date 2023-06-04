@@ -46,9 +46,7 @@ export class QuoraAPIClient {
 
   async me() {
     // https://www.quora.com/ads/api9169a6d6e9b42452d500a61717d87d15d5fa49ec5b53030741178130#/paths/~1me/get
-    const me = await this.request('me');
-
-    return me.data.data;
+    return (await this.request('me')).data.data;
   }
 
   async campaigns(account_id: string): Promise<QuoraAccountsCampaign[]> {
@@ -63,8 +61,7 @@ export class QuoraAPIClient {
 
   async accounts() {
     // https://www.quora.com/ads/api9169a6d6e9b42452d500a61717d87d15d5fa49ec5b53030741178130#/paths/~1accounts~1/get
-    const accountsReq = await this.request('accounts/');
-    const accounts = accountsReq.data.data;
+    const accounts = (await this.request('accounts/')).data.data;
 
     // export to dedicated method ?
     const accountsDetails = await Promise.all(
@@ -91,8 +88,6 @@ export class QuoraAPIClient {
 
   async requestReport(accountId: string, params: any) {
     // https://www.quora.com/ads/api9169a6d6e9b42452d500a61717d87d15d5fa49ec5b53030741178130#/paths/~1accounts~1{account-id}/get
-    const request = await this.request(`accounts/${accountId}`, params);
-
-    return request.data.data;
+    return (await this.request(`accounts/${accountId}`, params)).data.data;
   }
 }

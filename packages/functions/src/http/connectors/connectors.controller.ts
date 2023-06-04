@@ -22,6 +22,7 @@ export class ConnectorsController {
           googleAnalytics: Boolean(c.googleAnalyticsConfig),
           googleSheets: true,
         },
+        isV4Migrated: c.isV4Migrated,
       }))
     );
   }

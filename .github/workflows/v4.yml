@@ -39,7 +39,7 @@ jobs:
 
       - name: Build code
         working-directory: packages/functions-v4
-        run: npm run build
+        run: npm run build:v4
 
       - name: Check for type errors
         working-directory: packages/functions-v4

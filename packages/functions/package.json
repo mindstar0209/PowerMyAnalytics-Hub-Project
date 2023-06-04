@@ -4,7 +4,7 @@
   "scripts": {
     "lint": "eslint src",
     "lint!": "eslint src --fix",
-    "build": "tsc",
+    "build:v3": "tsc",
     "build:watch": "tsc --project tsconfig.json -w",
     "test:connectors": "ts-mocha -p tsconfig.json 'src/connectors/**/*.spec.ts' --exit",
     "test:others": "ts-mocha -p tsconfig.json 'src/**/*.spec.ts' --exclude 'src/connectors/connectors.spec.ts' --exit",
@@ -19,6 +19,7 @@
     "serve:functions-5100": "firebase serve -p 5100 --only=functions",
     "deploy:functions:tasker": "firebase deploy --only=functions:tasker",
     "deploy:functions:tasker:onRun": "firebase deploy --only=functions:tasker.onRun",
+    "deploy:functions:tasker:deps": "firebase deploy --only=functions:tasker,functions:http.exports,functions:http.organizations,functions:http.gaImports,functions:http.accounts,functions:account.onWrite",
     "deploy": "firebase deploy --except=functions"
   },
   "engines": {
@@ -33,6 +34,7 @@
     "@google-cloud/firestore": "^6.2.0",
     "@google-cloud/logging": "^10.1.10",
     "@google-cloud/storage": "^6.5.0",
+    "@types/luxon": "^3.3.0",
     "@types/util.promisify": "^1.0.4",
     "@xmldom/xmldom": "^0.8.6",
     "amazon-mws": "0.0.27",
@@ -63,6 +65,7 @@
     "json2csv": "^5.0.7",
     "jsonwebtoken": "^8.5.1",
     "lodash": "^4.17.21",
+    "luxon": "^3.3.0",
     "mailchimp-api-v3": "^1.15.0",
     "mandrill-api": "^1.0.45",
     "mock-express-request": "^0.2.2",

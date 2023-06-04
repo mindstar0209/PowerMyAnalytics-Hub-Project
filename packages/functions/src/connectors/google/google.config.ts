@@ -68,7 +68,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       main: 'https://mybusiness.googleapis.com/v4/',
       accounts: 'https://mybusinessaccountmanagement.googleapis.com/v1/',
       locations: 'https://mybusinessbusinessinformation.googleapis.com/v1/',
-      insights: ' https://businessprofileperformance.googleapis.com/v1/',
+      insights: 'https://businessprofileperformance.googleapis.com/v1/',
     },
     ads: 'https://googleads.googleapis.com/v12/',
     analytics: {
@@ -1008,6 +1008,8 @@ export const GA4Fields: Dictionary = {
     'sessionGoogleAdsQuery',
     'sessionMedium',
     'sessionSource',
+    'sessionSourcePlatform',
+    'sessionSourceMedium',
     'sessionTrafficOrigin',
     'signedInWithUserId',
     'source',
@@ -1071,22 +1073,25 @@ export const GA4Fields: Dictionary = {
     'totalUsers',
     'transactions',
     'userEngagementDuration',
+    'itemsAddedToCart',
+    'itemsViewed',
   ],
   datesDimensions: ['date', 'firstSessionDate', 'dateHour'],
 };
 
 export const GA4CachedFields: Dictionary = {
-  insights: {
+  daily_insights: {
     dimensions: ['date'],
     metrics: [
-      'totalUsers',
       'totalRevenue',
       'sessions',
-      'newUsers',
-      'activeUsers',
       'eventCount',
       'userEngagementDuration',
       'transactions',
+      'engagedSessions',
+      'conversions',
+      'screenPageViews',
+      'purchaseRevenue',
     ],
     datesDimensions: ['date'],
   },
@@ -1097,7 +1102,7 @@ export const GA4CachedFields: Dictionary = {
   },
   events_insights: {
     dimensions: ['date', 'eventName'],
-    metrics: ['conversions', 'eventCount', 'totalRevenue', 'eventCountPerUser', 'sessions'],
+    metrics: ['conversions', 'eventCount', 'totalRevenue', 'sessions'],
     datesDimensions: ['date'],
   },
   geo_insights: {
@@ -1108,6 +1113,57 @@ export const GA4CachedFields: Dictionary = {
   pages_insights: {
     dimensions: ['date', 'unifiedPagePathScreen', 'unifiedScreenClass', 'unifiedScreenName', 'contentGroup'],
     metrics: ['screenPageViews', 'eventCount', 'conversions', 'totalRevenue'],
+    datesDimensions: ['date'],
+  },
+  event_by_device_insights: {
+    dimensions: ['date', 'deviceCategory', 'eventName'],
+    metrics: ['sessions', 'eventCount', 'engagedSessions', 'conversions', 'screenPageViews'],
+    datesDimensions: ['date'],
+  },
+  traffics_insights: {
+    dimensions: [
+      'date',
+      'sessionDefaultChannelGrouping',
+      'sessionSourceMedium',
+      'sessionMedium',
+      'sessionSource',
+      'sessionSourcePlatform',
+      'sessionCampaignName',
+    ],
+    metrics: [
+      'sessions',
+      'screenPageViews',
+      'totalRevenue',
+      'conversions',
+      'addToCarts',
+      'transactions',
+      'eventCount',
+      'engagedSessions',
+      'ecommercePurchases',
+    ],
+    datesDimensions: ['date'],
+  },
+  landing_pages_insights: {
+    dimensions: ['date', 'landingPage'],
+    metrics: ['sessions', 'totalRevenue', 'conversions', 'screenPageViews', 'engagedSessions', 'eventCount'],
+    datesDimensions: ['date'],
+  },
+  event_by_hostname_insights: {
+    dimensions: ['date', 'hostName', 'eventName'],
+    metrics: [
+      'sessions',
+      'screenPageViews',
+      'conversions',
+      'eventCount',
+      'engagedSessions',
+      'transactions',
+      'totalRevenue',
+    ],
+    datesDimensions: ['date'],
+  },
+  campaigns_insights: {
+    dimensions: ['date', 'campaignName', 'campaignId'],
+    metrics: ['sessions', 'conversions', 'engagedSessions', 'totalRevenue', 'purchaseRevenue'],
     datesDimensions: ['date'],
   },
 };

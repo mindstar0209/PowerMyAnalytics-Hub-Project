@@ -14,7 +14,7 @@ const currencyConfigItem: ConfigItem = {
     label: `${key || 'USD'} - ${currencies[key].name} (${currencies[key].symbol})`,
     value: key,
   })),
-  parameterControl: {allowOverride: true},
+  parameterControl: {allowOverride: false},
   integrations: {ga: false},
 };
 

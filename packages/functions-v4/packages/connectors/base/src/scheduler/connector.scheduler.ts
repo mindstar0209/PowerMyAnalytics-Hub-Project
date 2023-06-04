@@ -1,7 +1,7 @@
 import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {Connector} from '../connector/connector';
 import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
-import {accountsService} from '@pma-functions/core/src/services';
+import {accountsService, organizationsService} from '@pma-functions/core/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArrayList, isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ProviderAccountDocument} from '../account.document';
@@ -268,7 +268,12 @@ export class ConnectorScheduler extends Scheduler {
         dbs.map(db =>
           children.map(c => {
             // create db task for the child table using the relevant tracker
-            const fakeTask = {...task, type: c.type, tracker: `${task.tracker}/${c.type}`};
+            const fakeTask = {
+              ...task,
+              type: c.type,
+              params: this.buildJobParams(c),
+              tracker: `${task.tracker}/${c.type}`,
+            };
             return dbTask(fakeTask, db);
           })
         )
@@ -276,6 +281,14 @@ export class ConnectorScheduler extends Scheduler {
     }
 
     return dbs.map(db => dbTask(task, db));
+  }
+
+  private buildJobParams(report: ConnectorReport): DbTaskParams {
+    return {
+      table: `${this.connector.type}_${report.type}`,
+      dateColumn: report instanceof LifetimeConnectorReport ? report.snapshotDateColumn : report.dateColumns[0],
+      override: !report.isOverrideDb ? 'none' : report.kind === 'invariant' ? 'all' : 'dates',
+    };
   }
 
   private accountReportJobs(
@@ -308,11 +321,7 @@ export class ConnectorScheduler extends Scheduler {
       collection: 'accounts',
       query,
       dates: datesSplit,
-      params: {
-        table: `${this.connector.type}_${report.type}`,
-        dateColumn: report instanceof LifetimeConnectorReport ? report.snapshotDateColumn : report.dateColumns[0],
-        override: !report.isOverrideDb ? 'none' : report.kind === 'invariant' ? 'all' : 'dates',
-      },
+      params: this.buildJobParams(report),
       tracker: `${this.path}/tracker/${report.type}/${uuid()}`,
     }));
   }
@@ -346,7 +355,17 @@ export class ConnectorScheduler extends Scheduler {
   }
 
   async periodicJobs() {
-    let accounts = await accountsService.listBy('type', this.connector.provider.type);
+    let accounts: ProviderAccountDocument[] = await accountsService.listBy('type', this.connector.provider.type);
+
+    // Filter out accounts not belonging to any active organization
+    const activateOrganizations = new Set(await organizationsService.listActiveIds());
+    accounts = accounts.filter(
+      a =>
+        a.organizations &&
+        a.organizations.length > 0 &&
+        a.organizations.map(org => org.id).some(id => activateOrganizations.has(id))
+    );
+
     accounts = accounts.filter(account => !account.token.invalid);
 
     const jobs: Job[] = [];

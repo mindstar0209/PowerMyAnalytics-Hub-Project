@@ -10,7 +10,7 @@ import {
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {BadRequestError} from '../../utils/errors/errors';
-import {dayTime} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
@@ -21,7 +21,7 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 const moment = require('moment-timezone');
 
-type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
+type GoogleMyBusinessType = 'locations' | 'insights' | 'search_insights' | 'reviews';
 
 export interface GoogleMyBusinessReportDataConfig extends ReportDataConfig {
   type: GoogleMyBusinessType;
@@ -73,6 +73,11 @@ export class GoogleMybusinessConnector extends DataConnector<
   configMainKey = 'location_id';
   configSecondaryKey = 'account_id';
 
+  dontFetch: Set<GoogleMyBusinessType> = new Set(['search_insights']);
+
+  dateRangeSensitive = {
+    search_insights: Infinity,
+  };
   dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations']);
 
   tablesJoin = {
@@ -97,7 +102,7 @@ export class GoogleMybusinessConnector extends DataConnector<
     templateId: 'c7a937f4-bc0c-4d1a-b716-6c1eae6ce19d',
   };
 
-  reportTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews'];
+  reportTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews', 'search_insights'];
 
   client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.main);
   accountsClient = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness.accounts);
@@ -449,6 +454,35 @@ export class GoogleMybusinessConnector extends DataConnector<
             };
           }
         );
+
+        return new DataResponse(report);
+      case 'search_insights':
+        const searchKeywords = await this.insightsClient.request(
+          `locations/${
+            config.location_id
+          }/searchkeywords/impressions/monthly?monthlyRange.start_month.year=${dateRange.start.getFullYear()}&monthlyRange.start_month.month=${
+            dateRange.start.getMonth() + 1
+          }&monthlyRange.end_month.year=${dateRange.end.getFullYear()}&monthlyRange.end_month.month=${
+            dateRange.end.getMonth() + 1
+          }&pageSize=100`,
+          account.token
+        );
+
+        report = (searchKeywords.searchKeywordsCounts || []).map((datum: any) => {
+          const value = datum.insightsValue.value || null;
+          const threshold = datum.insightsValue.threshold ? `< ${datum.insightsValue.threshold}` : null;
+
+          return {
+            date: toShortISO(dateRange.start),
+
+            searchKeyword: datum.searchKeyword,
+            insightsValue: {
+              value,
+              threshold,
+              consolidated: value || threshold,
+            },
+          };
+        });
 
         return new DataResponse(report);
       case 'reviews':

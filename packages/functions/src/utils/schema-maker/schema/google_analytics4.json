@@ -66,7 +66,16 @@
   },
   {
     "name": "engagementRate",
-    "tables": ["insights", "geo_insights"],
+    "tables": [
+      "insights",
+      "daily_insights",
+      "geo_insights",
+      "event_by_device_insights",
+      "traffics_insights",
+      "landing_pages_insights",
+      "event_by_hostname_insights",
+      "campaigns_insights"
+    ],
     "label": "Engagement Rate",
     "description": "The percentage of engaged sessions (Engaged sessions divided by Sessions).",
     "formula": "SUM(engagedSessions)/SUM(sessions)",

@@ -11,9 +11,9 @@ export const clientId = '1665910255785989';
 
 export class TikTokAuth extends UserGrantAuth<TikTokAccount> {
   /***
-   * Authentication App: TODO url for app management
-   * Admin Users: TODO admin user name and login email address
-   * Can emulate redirect: no
+   * Authentication App: https://ads.tiktok.com/marketing_api/apps/1665910255785989
+   * Admin Users: morgan.jones@powermyanalytics.com
+   * Can emulate redirect: No
    */
   //https://ads.tiktok.com/marketing_api/apps/1665910255785989?rid=w74wpx0i71
   constructor() {

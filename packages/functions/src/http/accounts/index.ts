@@ -10,6 +10,7 @@ import {ConnectorsList, tasker} from '../../connectors';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {InitialTask} from '../../background/tasker/tasker';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import {functionsURL} from '../../firebase';
 
 const app = express();
 
@@ -22,6 +23,22 @@ app.post('/backfill', async (req: express.Request, res: express.Response) => {
   console.info({url: req.url, authorization: req.headers.authorization});
 
   const connector = req.body.connector as string;
+  const connectorObj = ConnectorsList.find(c => c.type === connector);
+  if (!connectorObj) {
+    throw new EntityNotFoundError('connector');
+  }
+
+  if (connectorObj.isV4Migrated) {
+    // TODO redirect to v4 backfill endpoint
+    console.warn('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
+
+    const baseUrl = `${functionsURL}connectors-${connector.replace(/_/g, '-')}-scheduler/`;
+    const redirectUrl = `${baseUrl}/backfill?${new URLSearchParams(req.query as any)}`;
+    console.log('redirecting to', redirectUrl);
+
+    res.redirect(307, redirectUrl); // must be 307 to preserve the body
+  }
+
   const usageKey = req.body.usageKey as string;
   const reportTypes = req.body.reportTypes as string[];
   const start = req.body.start as string;
@@ -29,11 +46,6 @@ app.post('/backfill', async (req: express.Request, res: express.Response) => {
 
   if (!connector || !usageKey || !start || !end) {
     throw new BadRequestError('Must send `connector`, `usageKey`, `start`, `end` parameters');
-  }
-
-  const connectorObj = ConnectorsList.find(c => c.type === connector);
-  if (!connectorObj) {
-    throw new EntityNotFoundError('connector');
   }
 
   const dateRange = {start, end};

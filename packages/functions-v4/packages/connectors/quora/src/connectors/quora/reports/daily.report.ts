@@ -39,7 +39,7 @@ export class QuoraDailyReport extends ConnectorReport<QuoraAccount, QuoraDailyRe
     const request = await client.requestReport(account.id, params);
 
     const report = request.map((datum: any) => {
-      datum.date = datum.startDate || params.startDate;
+      datum.date = datum.startDate ?? params.startDate;
       delete datum.startDate;
       delete datum.endDate;
 
@@ -48,7 +48,7 @@ export class QuoraDailyReport extends ConnectorReport<QuoraAccount, QuoraDailyRe
       return datum;
     });
 
-    return new DataResponse(report, request.extras);
+    return new DataResponse(report.data, request.extras);
   }
 
   queries(account: QuoraAccount) {

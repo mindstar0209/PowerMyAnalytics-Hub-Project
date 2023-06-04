@@ -10,7 +10,7 @@ export class QuoraConnectorSchema extends ConnectorSchema {
     }
 
     if (account && config) {
-      const relevantAccountIds = config.advertiser_id as unknown as Set<string>;
+      const relevantAccountIds = config.account_id as unknown as Set<string>;
 
       const allAccounts = account.accounts ?? [];
       const accounts = allAccounts.filter(({id}) => relevantAccountIds.has(id));
@@ -18,7 +18,8 @@ export class QuoraConnectorSchema extends ConnectorSchema {
         throw new httpErrors.BadRequest('Can not access one or more of these quora accounts. Please reconnect. | ');
       }
 
-      return accounts.map(a => a.currency);
+      // changed from default - to normalize return value not to be single entity array as returned value
+      return accounts.length < 2 ? accounts[0].currency : accounts.map(a => a.currency);
     }
 
     return null;

@@ -61,8 +61,8 @@ export class QuoraConnectorConfig extends ConnectorConfig {
   }
 
   getName(account: QuoraAccount, config: any) {
-    const accounts = account.accounts || [];
-    const adAccount = accounts.find(a => a.id === config.id);
+    const accounts = account.accounts ?? [];
+    const adAccount = accounts.find(a => a.id === config.account_id);
     if (!adAccount) {
       return super.getName(account, config);
     }

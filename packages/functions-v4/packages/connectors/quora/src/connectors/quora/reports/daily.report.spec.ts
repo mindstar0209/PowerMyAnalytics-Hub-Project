@@ -5,6 +5,8 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {QuoraAccount} from '../../../quora.account';
 import {QuoraConnector} from '../quora.connector';
 import {QuoraDailyReport, QuoraDailyReportConfig} from './daily.report';
+import {QuoraAPIClient} from '../../../api/quora.api';
+import {QuoraAuth} from '../../../auth/quora.auth';
 
 describe('QuoraDailyReport', () => {
   const account = {id: '123456'} as unknown as QuoraAccount;
@@ -16,7 +18,7 @@ describe('QuoraDailyReport', () => {
 
   beforeEach(() => {
     report = new QuoraDailyReport();
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
+    dateRange = {start: new Date('2023-05-17'), end: new Date('2023-05-27')};
     config = {type: 'daily'};
     data = []; // TODO automate
   });
@@ -28,7 +30,15 @@ describe('QuoraDailyReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockQuoraAPI {
+      async requestReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockQuoraAPI() as unknown as QuoraAPIClient;
+    jest.spyOn(QuoraAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'requestReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -37,7 +47,7 @@ describe('QuoraDailyReport', () => {
     new QuoraConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new QuoraDailyReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    'date'
   );
 
   it('should get an empty report', async () => {
@@ -46,6 +56,14 @@ describe('QuoraDailyReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should get daily report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res).toEqual(new DataResponse(data));
   });
 
   it('should pass extras', async () => {

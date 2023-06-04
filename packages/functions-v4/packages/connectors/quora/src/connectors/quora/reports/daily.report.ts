@@ -7,6 +7,7 @@ import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-field
 import {fixCurrencyFields, quoraConversionTypes, quoraMetrics, quoraRequiredFields} from '../constants';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {QuoraAuth} from '../../../auth/quora.auth';
+import fs from 'fs';
 
 export interface QuoraDailyReportConfig extends ReportDataConfig {
   attribution_windows?: string;
@@ -38,8 +39,10 @@ export class QuoraDailyReport extends ConnectorReport<QuoraAccount, QuoraDailyRe
 
     const request = await client.requestReport(account.id, params);
 
+    fs.writeFileSync('./src/connectors/quora/reports/test-assets/dailyReport.json', JSON.stringify(request));
+
     const report = request.map((datum: any) => {
-      datum.date = datum.startDate || params.startDate; // use start when non-daily
+      datum.date = datum.startDate || params.startDate;
       delete datum.startDate;
       delete datum.endDate;
 

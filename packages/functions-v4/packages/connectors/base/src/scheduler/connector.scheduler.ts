@@ -30,6 +30,8 @@ import {anyAuthMiddleware} from '@pma-functions/http/src/auth.middleware';
 import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
 import {accountMiddleware} from '@pma-functions/http/src/account.middleware';
 import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
+import fetch from 'node-fetch';
+import {functionsURL} from '@pma-functions/core/src/constants';
 
 export interface ConnectorReportJob extends Job {
   params: DbTaskParams;
@@ -402,11 +404,45 @@ export class ConnectorScheduler extends Scheduler {
   /** Backfill **/
   async backfillRequest(req: express.Request, res: express.Response) {
     const account = await this.connector.getAccount(res);
-    console.log('account', account);
 
     // TODO backfill
+    const usageKey = req.body.usageKey as string;
+    // const reportTypes = req.body.reportTypes as string[];
+    const start = req.body.start as string;
+    const end = req.body.end as string;
 
-    res.json({});
+    if (!usageKey || !start || !end) {
+      throw new httpErrors.BadRequest('Must send `connector`, `usageKey`, `start`, `end` parameters');
+    }
+
+    // const dateRange = {start, end};
+
+    if (usageKey !== 'allUsage') {
+      account.usage = {[this.connector.type]: {[usageKey]: toShortISO(new Date())}};
+    }
+
+    // get account queries
+    const baseUrl = `${functionsURL}connectors-${this.connector.type.replace(/_/g, '-')}-http`;
+    const params = {
+      ...req.query,
+      accountId: req.body.accountId,
+    };
+    const authorization = req.headers.authorization as string;
+
+    const queriesReq = await fetch(`${baseUrl}/queries?${new URLSearchParams(params)}`, {
+      headers: {
+        authorization,
+      },
+    });
+    const queriesRes: any = await queriesReq.json();
+    if (!queriesReq.ok) {
+      throw new httpErrors.BadRequest(queriesRes.message);
+    }
+
+    const tasks = [];
+    res.status(201).json({
+      message: `Successfully created ${tasks.length} backfill tasks`,
+    });
   }
 
   exportBackfillEndpoint(app: core.Express): void {

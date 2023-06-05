@@ -112,6 +112,9 @@ export class SQLDatabaseService {
     }
     const sqlMode = await db.query('SELECT @@GLOBAL.sql_mode AS sql_mode');
     if (!sqlMode.length || sqlMode[0].sql_mode !== 'STRICT_TRANS_TABLES') {
+      // make sure that the database is in strict mode and only this mode is active
+      // as other modes might not be compatible with the application
+      // for example ONLY_FULL_GROUP_BY is not compatible with the application.
       flagsQuery += "SET sql_mode = 'STRICT_TRANS_TABLES';";
     }
 

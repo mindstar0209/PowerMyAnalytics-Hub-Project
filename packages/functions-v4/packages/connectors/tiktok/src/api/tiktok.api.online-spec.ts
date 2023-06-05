@@ -87,7 +87,7 @@ describe('TikTok API', () => {
     expect(accounts).toBeDefined();
   }, 10000);
 
-  it('should get information', async () => {
+  it('should get account information', async () => {
     const me = await client.me();
     const res = me.data;
 
@@ -100,7 +100,7 @@ describe('TikTok API', () => {
 
   it('should get ads information', async () => {
     params.dimensions = arrayToString(['ad_id']);
-    const res = await client.insightReport(params);
+    const res = await client.insightsReports(params);
     expect(res.data).toBeDefined();
   });
 
@@ -114,7 +114,7 @@ describe('TikTok API', () => {
     const metricsFields = subsetFields(tiktokAdsMetrics, ['reach']);
     params.metrics = arrayToString(metricsDimensions.concat(metricsFields));
 
-    const res = await client.insightReport(params);
+    const res = await client.insightsReports(params);
 
     expect(res.data).toBeDefined();
   });
@@ -129,28 +129,28 @@ describe('TikTok API', () => {
 
     it('should get ads age gender information', async () => {
       params.dimensions = arrayToString(dimensions.concat(tiktokDimensions['ads_age_gender']));
-      const res = await client.insightReport(params);
+      const res = await client.insightsReports(params);
 
       expect(res.data).toBeDefined();
     });
 
     it('should get ads country code information', async () => {
       params.dimensions = arrayToString(dimensions.concat(tiktokDimensions['ads_country_code']));
-      const res = await client.insightReport(params);
+      const res = await client.insightsReports(params);
 
       expect(res.data).toBeDefined();
     });
 
     it('should get ads platform information', async () => {
       params.dimensions = arrayToString(dimensions.concat(tiktokDimensions['ads_platform']));
-      const res = await client.insightReport(params);
+      const res = await client.insightsReports(params);
 
       expect(res.data).toBeDefined();
     });
 
     it('should get ads placement information', async () => {
       params.dimensions = arrayToString(dimensions.concat(tiktokDimensions['ads_placement']));
-      const res = await client.insightReport(params);
+      const res = await client.insightsReports(params);
 
       expect(res.data).toBeDefined();
     });

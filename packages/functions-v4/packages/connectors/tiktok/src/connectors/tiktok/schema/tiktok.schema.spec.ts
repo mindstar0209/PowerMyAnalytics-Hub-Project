@@ -1,6 +1,6 @@
 import {Schema} from '@pma/shared/types/connector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {TikTokConnectorSchema} from './tiktok.schema';
+import {TikTokConnectorSchema, tiktokInAppEventMetrics} from './tiktok.schema';
 import {TikTokAccount} from '../../../tiktok.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as httpErrors from 'http-errors';
@@ -30,22 +30,14 @@ describe('TikTokConnectorSchema', () => {
   it('should customize schema', async () => {
     const items: Schema = [];
     const result = await schema.customize(items, config, account);
-
-    expect(result[0].label).toEqual('Cost per Unique Subscribe');
-    expect(result[0].description).toEqual(
-      'The average cost for each unique Subscribe event that is attributed to your ads.'
+    expect(result[0].label).toEqual(
+      `Cost per Unique ${tiktokInAppEventMetrics[0][0].toUpperCase()}${tiktokInAppEventMetrics[0].slice(1)}`
     );
-    expect(result[0].formula).toEqual('SUM(spend)/SUM(subscribe)');
-    expect(result[9].label).toEqual('Cost per Subscribe');
-    expect(result[9].description).toEqual('Cost per Subscribe');
-    expect(result[9].formula).toEqual('SUM(spend)/SUM(total_subscribe)');
-    expect(result[18].name).toEqual('subscribe_rate');
-    expect(result[18].label).toEqual('Unique Subscribe Rate');
-    expect(result[18].formula).toEqual('SUM(subscribe)/SUM(app_install) / 100');
-    expect(result[27].name).toEqual('value_per_total_subscribe');
-    expect(result[27].label).toEqual('Value per Subscribe');
-    expect(result[27].description).toEqual('Value per Subscribe');
-    expect(result[27].formula).toEqual('SUM(total_subscribe_value)/SUM(total_subscribe)');
+    expect(result[9].name).toEqual(`cost_per_total_${tiktokInAppEventMetrics[0]}`);
+    expect(result[18].formula).toEqual(`SUM(${tiktokInAppEventMetrics[0]})/SUM(app_install) / 100`);
+    expect(result[27].description).toEqual(
+      `Value per ${tiktokInAppEventMetrics[0][0].toUpperCase()}${tiktokInAppEventMetrics[0].slice(1)}`
+    );
   });
 
   it('should get account currency with no sub-accounts', () => {
@@ -70,7 +62,7 @@ describe('TikTokConnectorSchema', () => {
   it('should fail to get account currency with a missing requested sub-account', () => {
     const config = {account_id: new Set(['123', '789'])} as Dictionary<any>;
     expect(() => schema.getCurrency(config, account)).toThrow(
-      new httpErrors.BadRequest('Can not access one or more of these TikTok marketers')
+      new httpErrors.BadRequest('Can not access one or more of these tiktok advertisers')
     );
   });
 

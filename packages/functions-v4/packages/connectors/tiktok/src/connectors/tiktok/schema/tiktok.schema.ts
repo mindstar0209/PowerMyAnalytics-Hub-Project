@@ -6,7 +6,7 @@ import * as httpErrors from 'http-errors';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 
 // build formulas fields in schema
-const tiktokInAppEventMetrics: string[] = [
+export const tiktokInAppEventMetrics: string[] = [
   'subscribe',
   'login',
   'launch_app',
@@ -39,7 +39,7 @@ export class TikTokConnectorSchema extends ConnectorSchema {
       const allAccounts = account.advertisers ?? [];
       const accounts = allAccounts.filter(({id}) => relevantAccountIds.has(id));
       if (accounts.length < relevantAccountIds.size) {
-        throw new httpErrors.BadRequest('Can not access one or more of these TikTok marketers');
+        throw new httpErrors.BadRequest('Can not access one or more of these tiktok advertisers');
       }
       return accounts.map((a: TikTokSubAccount) => a.currency);
     }

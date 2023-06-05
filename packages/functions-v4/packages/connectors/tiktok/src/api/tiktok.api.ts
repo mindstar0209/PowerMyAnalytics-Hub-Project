@@ -47,9 +47,11 @@ export class TikTokAPIClient {
       await wait(timeToWait);
     } while (timeToWait);
     const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
+
     console.info('requesting TikTok', url, this.account.token, otherParams);
     const res = await fetch(url, {headers: {'Access-Token': this.account.token.access_token}});
     const json = await res.json();
+
     if (!res.ok) {
       console.error('json', json);
       throw new Error(JSON.stringify(json));
@@ -61,11 +63,13 @@ export class TikTokAPIClient {
       }
       throw new Error(`${json.code}: ${json.message}`);
     }
+
     const extras = [];
     const pageInfo = json.data.page_info;
     if (pageInfo && pageInfo.page < pageInfo.total_page) {
       extras.push(new PaginationComplexResponse({page: pageInfo.page + 1}));
     }
+
     return new DataResponse(json.data, extras);
   }
 
@@ -102,14 +106,14 @@ export class TikTokAPIClient {
     }));
   }
 
-  async insightReport(params: TikTokParams) {
+  async insightsReports(params: TikTokParams) {
     // https://ads.tiktok.com/marketing_api/docs?id=1740302848100353
     const req = await this.request('report/integrated/get/', params);
-    //fs.writeFileSync('./src/connectors/tiktok/reports/test-assets/ads_placementReport.json',JSON.stringify(req.data.list));
     return new DataResponse(req.data.list, req.extras);
   }
 
   async campaigns(params: any) {
+    // https://ads.tiktok.com/marketing_api/docs?id=1739315828649986
     const req = await this.request('campaign/get/', params);
     return new DataResponse(req.data.list, req.extras);
   }

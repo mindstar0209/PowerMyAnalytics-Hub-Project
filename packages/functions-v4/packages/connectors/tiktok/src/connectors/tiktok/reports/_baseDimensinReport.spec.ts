@@ -45,7 +45,7 @@ describe('Base Performance Report', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockTikTokAPI {
-      async insightReport(...args: any[]) {
+      async insightsReports(...args: any[]) {
         return func(...args);
       }
     }
@@ -53,7 +53,7 @@ describe('Base Performance Report', () => {
     const api = new MockTikTokAPI() as unknown as TikTokAPIClient;
     jest.spyOn(TikTokAuth, 'getClient').mockImplementation(() => api);
 
-    reportSpy = jest.spyOn(api, 'insightReport');
+    reportSpy = jest.spyOn(api, 'insightsReports');
     return reportSpy;
   }
 

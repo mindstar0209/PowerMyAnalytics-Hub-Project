@@ -74,7 +74,7 @@ export abstract class TikTokBaseDimensionsReport extends DateInvariantConnectorR
 
     const params = this.buildParams(config, dateRange);
 
-    let res = await client.insightReport(params);
+    let res = await client.insightsReports(params);
 
     const dimensions = params.dimensions;
 

@@ -29,14 +29,13 @@ app.post('/backfill', async (req: express.Request, res: express.Response) => {
   }
 
   if (connectorObj.isV4Migrated) {
-    // TODO redirect to v4 backfill endpoint
-    console.warn('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
-
-    const baseUrl = `${functionsURL}connectors-${connector.replace(/_/g, '-')}-scheduler/`;
+    // redirect to v4 connector scheduler backfill endpoint
+    const baseUrl = `${functionsURL}connectors-${connector.replace(/_/g, '-')}-scheduler-http`;
     const redirectUrl = `${baseUrl}/backfill?${new URLSearchParams(req.query as any)}`;
     console.log('redirecting to', redirectUrl);
 
     res.redirect(307, redirectUrl); // must be 307 to preserve the body
+    return;
   }
 
   const usageKey = req.body.usageKey as string;

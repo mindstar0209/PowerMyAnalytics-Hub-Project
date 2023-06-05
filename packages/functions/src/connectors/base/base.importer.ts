@@ -29,7 +29,7 @@ import * as functions from 'firebase-functions';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {ReportResponse} from './report/base.report';
 import DocumentReference = firestore.DocumentReference;
-import {getConnectorUrlSuffix} from '../../../../shared/utils/url/url';
+import {getEndpointSuffix} from '../../../../shared/utils/url/url';
 
 export type DataImporterTypes = 'imports';
 
@@ -185,7 +185,7 @@ export abstract class DataImporter<
 
     // Make request
     const connector = report.connector === 'facebook_instagram_ads' ? 'facebook_ads' : report.connector;
-    const url = functionsURL + getConnectorUrlSuffix('report', connector, report.accountId);
+    const url = functionsURL + getEndpointSuffix('report', connector, report.accountId);
 
     return this.getReportData(url, urlParams, body, accessToken);
   }

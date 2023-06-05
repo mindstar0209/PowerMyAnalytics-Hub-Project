@@ -1,0 +1,16 @@
+[
+  {
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  }
+]

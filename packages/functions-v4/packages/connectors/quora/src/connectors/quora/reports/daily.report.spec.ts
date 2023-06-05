@@ -32,7 +32,7 @@ describe('QuoraDailyReport', () => {
     report = new QuoraDailyReport();
     dateRange = {start: new Date('2023-05-17'), end: new Date('2023-05-27')};
     config = {type: 'daily'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'daily.json'))));
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'dailyAccount.json'))));
   });
 
   it('should get the correct queries', async () => {

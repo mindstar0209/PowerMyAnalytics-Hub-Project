@@ -29,7 +29,10 @@ export class QuoraDailyReport extends ConnectorReport<QuoraAccount, QuoraDailyRe
       page: config.page || 0,
       offset: config.page || 0,
       fields: fields.join(','),
-      attributionWindows: config.attribution_windows === '' ? 'CLICK_28_DAY,VIEW_1_DAY' : config.attribution_windows,
+      attributionWindows:
+        config.attribution_windows === undefined || config.attribution_windows === ''
+          ? 'CLICK_28_DAY,VIEW_1_DAY'
+          : config.attribution_windows,
       conversionTypes: quoraConversionTypes.join(','),
       startDate: toShortISO(dateRange.start),
       endDate: toShortISO(dateRange.end),

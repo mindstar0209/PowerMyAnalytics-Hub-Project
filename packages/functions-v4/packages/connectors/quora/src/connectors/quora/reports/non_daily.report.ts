@@ -14,7 +14,6 @@ import {
   reportLevel,
 } from '../constants';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
-
 import {toShortISO} from '@pma/shared/utils/date/date';
 import url from 'url';
 
@@ -39,13 +38,16 @@ export class QuoraNonDailyReport extends ConnectorReport<QuoraAccount, QuoraNonD
 
     const params: any = {
       level: reportLevel(fields),
+      page: config.page || 0,
+      offset: config.page || 0,
       fields: fields.join(','),
-      attributionWindows: config.attribution_windows === '' ? 'CLICK_28_DAY,VIEW_1_DAY' : config.attribution_windows,
+      attributionWindows:
+        config.attribution_windows === undefined || config.attribution_windows === ''
+          ? 'CLICK_28_DAY,VIEW_1_DAY'
+          : config.attribution_windows,
       conversionTypes: quoraConversionTypes.join(','),
       startDate: toShortISO(dateRange.start),
       endDate: toShortISO(dateRange.end),
-      page: config.page || 0,
-      offset: config.page || 0,
     };
 
     const request = await client.requestReport(account.id, params);
@@ -73,7 +75,7 @@ export class QuoraNonDailyReport extends ConnectorReport<QuoraAccount, QuoraNonD
       };
     });
 
-    return new DataResponse(report, request.extras);
+    return new DataResponse(report.data, request.extras);
   }
 
   queries(account: QuoraAccount) {

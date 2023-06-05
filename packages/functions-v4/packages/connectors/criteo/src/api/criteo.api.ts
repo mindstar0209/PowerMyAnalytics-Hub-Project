@@ -74,7 +74,8 @@ export class CriteoAPIClient {
   }
 
   async advertisers(): Promise<CriteoSubAccount[]> {
-    const advertisers: any[] = (await this.request('2022-07/advertisers/me', 'advertisers')).data;
+    // https://developers.criteo.com/marketing-solutions/reference/apiportfolioget
+    const advertisers: any[] = (await this.request('2023-04/advertisers/me', 'advertisers')).data;
 
     return advertisers.map(a => ({
       id: a.id,
@@ -83,7 +84,8 @@ export class CriteoAPIClient {
   }
 
   async campaignsReport(body: CriteoCampaignsReportBody): Promise<DataResponse> {
-    const res = await this.request('2021-10/statistics/report', 'report', 'POST', body);
+    // https://developers.criteo.com/marketing-solutions/reference/getadsetreport
+    const res = await this.request('2023-04/statistics/report', 'report', 'POST', body);
 
     return new DataResponse(res.Rows);
   }

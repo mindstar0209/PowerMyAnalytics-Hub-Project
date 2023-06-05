@@ -111,7 +111,7 @@ export class SQLDatabaseService {
       flagsQuery += 'SET GLOBAL max_allowed_packet = 536870912;';
     }
     const sqlMode = await db.query('SELECT @@GLOBAL.sql_mode AS sql_mode');
-    if (!sqlMode.length || sqlMode[0] !== 'STRICT_TRANS_TABLES') {
+    if (!sqlMode.length || sqlMode[0].sql_mode !== 'STRICT_TRANS_TABLES') {
       flagsQuery += "SET sql_mode = 'STRICT_TRANS_TABLES';";
     }
 

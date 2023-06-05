@@ -77,13 +77,11 @@ export class DummyData {
     faker.seed(this._seed);
 
     const fakerType = type || 'lorem.words';
-    let func = faker;
+    let func: any = faker;
     for (const k of fakerType.split('.')) {
-      // @ts-ignore
       func = func[k]; // faker.lorem.words();
     }
 
-    // @ts-ignore
     let result = func();
     if (type?.startsWith('image')) {
       result += '?cache_breaker=' + this._seed;

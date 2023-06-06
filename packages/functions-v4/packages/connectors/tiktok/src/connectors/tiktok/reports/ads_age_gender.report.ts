@@ -17,8 +17,8 @@ export class TikTokAdsAgeGenderReport extends TikTokBaseInsightsReports {
   }
 
   buildData(data: DataResponse, start: string, dimensions: any[]): void {
-    const report = super.defaultBuildData(data, start);
-    super.buildAudienceDimensions(report, dimensions);
+    super.buildBaseData(data, start);
+    super.buildAudienceDimensions(data, dimensions);
   }
 
   queries(account: TikTokAccount): {account_id: string}[] {

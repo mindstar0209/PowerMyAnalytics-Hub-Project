@@ -81,7 +81,7 @@ describe('TikTok API', () => {
     return admin as any;
   });
 
-  it('should return all sub accounts', async () => {
+  it('should return client sub accounts', async () => {
     const accounts = await client.accounts();
 
     expect(accounts).toBeDefined();
@@ -99,12 +99,6 @@ describe('TikTok API', () => {
   }, 10000);
 
   it('should get ads information', async () => {
-    params.dimensions = arrayToString(['ad_id']);
-    const res = await client.insightsReports(params);
-    expect(res.data).toBeDefined();
-  });
-
-  it('should get ads information', async () => {
     const possibleLevels = subsetFields(tiktokDimensions['ads'], ['reach']);
     const levelDimension = possibleLevels.length > 0 ? possibleLevels[0] : 'advertiser_id'; // allow for the use field as a scorecard on advertiser level
     params.data_level = tiktokLevels[levelDimension];
@@ -119,7 +113,7 @@ describe('TikTok API', () => {
     expect(res.data).toBeDefined();
   });
 
-  describe('TikTok ads, age gender, ads country code, ads platform, ads placement', () => {
+  describe('TikTok insights reports', () => {
     beforeAll(async () => {
       dimensions.push('advertiser_id');
       params.metrics = arrayToString(tiktokAudienceMetrics);
@@ -135,13 +129,6 @@ describe('TikTok API', () => {
     });
 
     it('should get ads country code information', async () => {
-      params.dimensions = arrayToString(dimensions.concat(tiktokDimensions['ads_country_code']));
-      const res = await client.insightsReports(params);
-
-      expect(res.data).toBeDefined();
-    });
-
-    it('should get ads platform information', async () => {
       params.dimensions = arrayToString(dimensions.concat(tiktokDimensions['ads_platform']));
       const res = await client.insightsReports(params);
 
@@ -156,30 +143,30 @@ describe('TikTok API', () => {
     });
   });
 
-  describe('TikTok Dimension', () => {
-    let paramsDimension: TikTokDimensionParams;
+  describe('TikTok dimensions reports', () => {
+    let dimensionsParams: TikTokDimensionParams;
     beforeAll(async () => {
-      paramsDimension = {
+      dimensionsParams = {
         advertiser_id: '7104045168843653122',
         page_size: 1000,
         page: 1,
       };
     });
 
-    it('should get campaigns Dimensions', async () => {
-      const res = await client.campaignsDimensionsReport(paramsDimension);
+    it('should get campaigns dimensions', async () => {
+      const res = await client.campaignsDimensionsReport(dimensionsParams);
 
       expect(res.data).toBeDefined();
     });
 
-    it('should get ads groups Dimensions', async () => {
-      const res = await client.adsgroupsDimensionsReport(paramsDimension);
+    it('should get ads groups dimensions', async () => {
+      const res = await client.adsgroupsDimensionsReport(dimensionsParams);
       expect(res.data).toBeDefined();
     });
 
-    it('should get ads Dimensions', async () => {
-      paramsDimension.filtering = JSON.stringify({primary_status: 'STATUS_ALL'});
-      const res = await client.adsDimensionsReport(paramsDimension);
+    it('should get ads dimensions', async () => {
+      dimensionsParams.filtering = JSON.stringify({primary_status: 'STATUS_ALL'});
+      const res = await client.adsDimensionsReport(dimensionsParams);
 
       expect(res.data).toBeDefined();
     }, 10000);

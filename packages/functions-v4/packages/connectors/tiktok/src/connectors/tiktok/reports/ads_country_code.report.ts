@@ -17,7 +17,7 @@ export class TikTokAdsCountryCodeReport extends TikTokBaseInsightsReports {
   }
 
   buildData(data: DataResponse, start: string, dimensions: any[]): void {
-    super.defaultBuildData(data, start);
+    super.buildBaseData(data, start);
   }
 
   queries(account: TikTokAccount): {account_id: string}[] {

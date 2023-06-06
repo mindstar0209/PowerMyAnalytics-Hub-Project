@@ -17,7 +17,7 @@ export class TikTokAdsPlatformReport extends TikTokBaseInsightsReports {
   }
 
   buildData(data: DataResponse, start: string, dimensions: any[]): void {
-    super.defaultBuildData(data, start);
+    super.buildBaseData(data, start);
     super.buildAudienceDimensions(data, dimensions);
   }
 

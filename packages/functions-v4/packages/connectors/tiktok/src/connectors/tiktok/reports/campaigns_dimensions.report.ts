@@ -32,7 +32,7 @@ export class TikTokCampaignsDimensionsReport extends DateInvariantConnectorRepor
   }
 
   queries(account: TikTokAccount) {
-    const accounts = account.advertisers || [];
+    const accounts = account.advertisers ?? [];
 
     return accounts.map(a => ({account_id: a.id}));
   }

@@ -17,7 +17,7 @@ export class TikTokAdsPlacementReport extends TikTokBaseInsightsReports {
   }
 
   buildData(data: DataResponse, start: string, dimensions: any): void {
-    super.defaultBuildData(data, start);
+    super.buildBaseData(data, start);
     data.forEach((datum: any) => {
       datum.placement_id = datum.placement; // Preserve the original field name
       delete datum.placement;

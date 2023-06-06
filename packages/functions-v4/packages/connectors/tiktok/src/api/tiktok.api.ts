@@ -39,7 +39,7 @@ export class TikTokAPIClient {
     });
   }
 
-  async request(path: string, otherParams = {}) {
+  private async request(path: string, otherParams = {}) {
     // Limit request rate
     let timeToWait;
     do {

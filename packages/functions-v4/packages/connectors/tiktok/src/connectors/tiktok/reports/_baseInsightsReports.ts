@@ -39,7 +39,7 @@ export abstract class TikTokBaseInsightsReports extends ConnectorReport<TikTokAc
     };
   }
 
-  defaultBuildData(data: DataResponse, start: string): DataResponse {
+  buildBaseData(data: DataResponse, start: string): DataResponse {
     return data.map((datum: any) => {
       datum.dimensions.date = datum.dimensions.stat_time_day || start;
       delete datum.dimensions.stat_time_day;
@@ -89,7 +89,7 @@ export abstract class TikTokBaseInsightsReports extends ConnectorReport<TikTokAc
   }
 
   queries(account: TikTokAccount) {
-    const accounts = account.advertisers || [];
+    const accounts = account.advertisers ?? [];
 
     return accounts.map(a => ({account_id: a.id}));
   }

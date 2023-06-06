@@ -24,7 +24,7 @@ class MockTikTokDimensionsBaseReport extends TikTokBaseInsightsReports {
   recordType = 'mock';
 
   buildData(data: DataResponse, start: string): void {
-    super.defaultBuildData(data, start);
+    super.buildBaseData(data, start);
   }
 
   buildParams(config: TikTokReportDataConfig, dateRange: DateRange): insightsReportsParams {

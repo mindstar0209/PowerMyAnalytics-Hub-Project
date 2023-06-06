@@ -55,7 +55,7 @@ export class TikTokAdsReport extends TikTokBaseInsightsReports {
   }
 
   buildData(data: DataResponse, start: string) {
-    super.defaultBuildData(data, start);
+    super.buildBaseData(data, start);
   }
 
   queries(account: TikTokAccount): {account_id: string}[] {

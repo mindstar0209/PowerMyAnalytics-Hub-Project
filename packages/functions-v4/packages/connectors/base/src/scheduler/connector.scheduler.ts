@@ -30,8 +30,6 @@ import {anyAuthMiddleware} from '@pma-functions/http/src/auth.middleware';
 import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
 import {accountMiddleware} from '@pma-functions/http/src/account.middleware';
 import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
-import fetch from 'node-fetch';
-import {functionsURL} from '@pma-functions/core/src/constants';
 
 export interface ConnectorReportJob extends Job {
   params: DbTaskParams;
@@ -293,12 +291,25 @@ export class ConnectorScheduler extends Scheduler {
     };
   }
 
+  private accountConfigJob(account: ProviderAccountDocument): Job {
+    return {
+      type: 'config',
+      refId: accountsService.id(account),
+      collection: 'accounts',
+    };
+  }
+
   private accountReportJobs(
     account: ProviderAccountDocument,
     report: ConnectorReport,
     dateRange: DateRange<string>,
     query: Dictionary
   ): ConnectorReportJob[] {
+    // clean query from timezone (we do not want timezone field for all our db tables)
+    if (query.timezone) {
+      delete query.timezone;
+    }
+
     // dateRange should be immutable
     const dates: DateRange = {
       start: new Date(dateRange.start),
@@ -356,6 +367,10 @@ export class ConnectorScheduler extends Scheduler {
     };
   }
 
+  usage(account: ProviderAccountDocument): Dictionary<string> {
+    return account.usage && this.connector.type in account.usage ? account.usage[this.connector.type] : {};
+  }
+
   async periodicJobs() {
     let accounts: ProviderAccountDocument[] = await accountsService.listBy('type', this.connector.provider.type);
 
@@ -376,18 +391,12 @@ export class ConnectorScheduler extends Scheduler {
       const accountHours = timezoneDate(account.timezone ?? 'UTC').getHours();
       if (accountHours === 22) {
         // Should run before other tasks to validate account credentials
-        jobs.push({
-          type: 'config',
-          refId: accountsService.id(account),
-          collection: 'accounts',
-        });
+        jobs.push(this.accountConfigJob(account));
       }
 
       // TODO support coverage tasks
 
-      const usage: Dictionary<string> =
-        account.usage && this.connector.type in account.usage ? account.usage[this.connector.type] : {};
-
+      const usage = this.usage(account);
       for (const report of this.connector.reports) {
         const dates = ConnectorScheduler.taskDateRange(report, account.timezone);
 
@@ -405,9 +414,8 @@ export class ConnectorScheduler extends Scheduler {
   async backfillRequest(req: express.Request, res: express.Response) {
     const account = await this.connector.getAccount(res);
 
-    // TODO backfill
     const usageKey = req.body.usageKey as string;
-    // const reportTypes = req.body.reportTypes as string[];
+    const reportTypes = req.body.reportTypes as string[];
     const start = req.body.start as string;
     const end = req.body.end as string;
 
@@ -415,33 +423,49 @@ export class ConnectorScheduler extends Scheduler {
       throw new httpErrors.BadRequest('Must send `connector`, `usageKey`, `start`, `end` parameters');
     }
 
-    // const dateRange = {start, end};
-
-    if (usageKey !== 'allUsage') {
+    if (usageKey !== 'allUsage' && usageKey !== 'all') {
       account.usage = {[this.connector.type]: {[usageKey]: toShortISO(new Date())}};
     }
+    const usage = this.usage(account);
 
-    // get account queries
-    const baseUrl = `${functionsURL}connectors-${this.connector.type.replace(/_/g, '-')}-http`;
-    const params = {
-      ...req.query,
-      accountId: req.body.accountId,
-    };
-    const authorization = req.headers.authorization as string;
+    const jobs: Job[] = [];
+    jobs.push(this.accountConfigJob(account));
 
-    const queriesReq = await fetch(`${baseUrl}/queries?${new URLSearchParams(params)}`, {
-      headers: {
-        authorization,
-      },
-    });
-    const queriesRes: any = await queriesReq.json();
-    if (!queriesReq.ok) {
-      throw new httpErrors.BadRequest(queriesRes.message);
+    const dates = {start, end};
+    for (const report of this.connector.reports) {
+      // Create jobs only for reports that allow backfill
+      if (!report.isBackfill) {
+        continue;
+      }
+
+      // Create jobs only for requested report types
+      if (reportTypes && reportTypes.length) {
+        const childTables = this.getChildren(report).map(child => child.type);
+        const isReportTypesIncludesReportChildTables = reportTypes.some(type => childTables.includes(type));
+
+        const isReportTypesIncludesReport = reportTypes.includes(report.type);
+        if (!isReportTypesIncludesReport && !isReportTypesIncludesReportChildTables) {
+          continue;
+        }
+      }
+
+      let queries;
+      if (usageKey === 'all') {
+        // Backfill all the account, regardless of usage
+        queries = report.queries(account);
+      } else {
+        queries = report.usageQueries(account, usage, this.connector.config.mainKeys);
+      }
+
+      for (const query of queries) {
+        jobs.push(...this.accountReportJobs(account, report, dates, query));
+      }
     }
 
-    const tasks = [];
+    // await this.createTasks(jobs, true);
+
     res.status(201).json({
-      message: `Successfully created ${tasks.length} backfill tasks`,
+      message: `Successfully created ${jobs.length} backfill jobs`,
     });
   }
 

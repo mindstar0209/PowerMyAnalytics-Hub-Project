@@ -204,23 +204,30 @@ export abstract class ConnectorReport<
     return false;
   }
 
-  periodicQueries(account: T, usage: Dictionary, mainKeys: string[]) {
+  usageQueries(account: T, usage: Dictionary, mainKeys: string[]) {
     const queries: any[] = [];
 
     for (const query of this.queries(account)) {
+      if (!this.isQueryUsed(account, usage, query, mainKeys)) {
+        continue;
+      }
+
+      queries.push(query);
+    }
+
+    return queries;
+  }
+
+  periodicQueries(account: T, usage: Dictionary, mainKeys: string[]) {
+    const queries: any[] = [];
+
+    for (const query of this.usageQueries(account, usage, mainKeys)) {
       const timezone = query.timezone ?? account.timezone ?? 'UTC';
       const hour = timezoneDate(timezone).getHours();
       if (!this.taskTimes.has(hour)) {
         continue;
       }
 
-      if (!this.isQueryUsed(account, usage, query, mainKeys)) {
-        continue;
-      }
-
-      if (query.timezone) {
-        delete query.timezone;
-      }
       queries.push(query);
     }
 

@@ -11,7 +11,7 @@ import {
   TikTokDimensionParams,
   tiktokDimensions,
   tiktokLevels,
-  TikTokParams,
+  insightsReportsParams,
 } from '../connectors/tiktok/constants';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
@@ -22,7 +22,7 @@ describe('TikTok API', () => {
   let client: TikTokAPIClient;
   const auth = new TikTokAuth();
   let dateRange: DateRange;
-  let params: TikTokParams;
+  let params: insightsReportsParams;
   let metrics: string[];
   const dimensions: string[] = [];
 
@@ -167,19 +167,19 @@ describe('TikTok API', () => {
     });
 
     it('should get campaigns Dimensions', async () => {
-      const res = await client.campaigns(paramsDimension);
+      const res = await client.campaignsDimensionsReport(paramsDimension);
 
       expect(res.data).toBeDefined();
     });
 
     it('should get ads groups Dimensions', async () => {
-      const res = await client.adsgroups(paramsDimension);
+      const res = await client.adsgroupsDimensionsReport(paramsDimension);
       expect(res.data).toBeDefined();
     });
 
     it('should get ads Dimensions', async () => {
       paramsDimension.filtering = JSON.stringify({primary_status: 'STATUS_ALL'});
-      const res = await client.ads(paramsDimension);
+      const res = await client.adsDimensionsReport(paramsDimension);
 
       expect(res.data).toBeDefined();
     }, 10000);

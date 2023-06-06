@@ -10,18 +10,17 @@ import * as httpErrors from 'http-errors';
 export class TikTokAdsgroupsDimensionsReport extends DateInvariantConnectorReport<TikTokAccount> {
   type = 'adsgroups_dimensions';
 
-  dataAvailabilityDays = {start: 0, end: Infinity};
-
   joins = {campaigns_dimensions: {isUnique: true, keys: ['campaign_id']}};
 
   async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
-    const client = TikTokAuth.getClient(account);
     const adAccount = (account.advertisers || []).find(a => a.id === config.account_id);
     if (!adAccount) {
       throw new httpErrors.BadRequest('Ad account not found');
     }
+
+    const client = TikTokAuth.getClient(account);
     const params = buildParams(config.account_id, config.page);
-    const adsgroupsDimensions = await client.adsgroups(params);
+    const adsgroupsDimensions = await client.adsgroupsDimensionsReport(params);
     return adsgroupsDimensions.map((datum: any) => {
       const adGroupData: any = pick(datum, [
         'create_time',

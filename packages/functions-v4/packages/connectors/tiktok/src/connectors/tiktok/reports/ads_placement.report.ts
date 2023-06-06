@@ -1,33 +1,38 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {TikTokAccount} from '../../../tiktok.account';
-import {TikTokParams, TikTokReportDataConfig} from '../constants';
-import {TikTokBaseDimensionsReport} from './_baseDimensionReport';
+import {insightsReportsParams, TikTokReportDataConfig} from '../constants';
+import {TikTokBaseInsightsReports} from './_baseInsightsReports';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export class TikTokAdsPlacementReport extends TikTokBaseDimensionsReport {
+export class TikTokAdsPlacementReport extends TikTokBaseInsightsReports {
   type = 'ads_placement';
-
-  maxReportDays = 30;
 
   async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
     return await super.report(account, dateRange, config);
   }
 
-  buildParams(config: any, dateRange: any): TikTokParams {
+  buildParams(config: any, dateRange: any): insightsReportsParams {
     return super.defaultBuildParams(config, dateRange);
   }
 
-  buildData(data: DataResponse, start: string, dimensions: any): DataResponse {
-    const report = super.defaultBuildData(data, start);
-
-    report.forEach((datum: any) => {
+  buildData(data: DataResponse, start: string, dimensions: any): void {
+    super.defaultBuildData(data, start);
+    data.forEach((datum: any) => {
       datum.placement_id = datum.placement; // Preserve the original field name
       delete datum.placement;
 
       datum.real_time_result = datum.real_time_result === '-' ? null : datum.real_time_result;
     });
 
-    super.buildDimension(report, dimensions);
-    return report;
+    super.buildAudienceDimensions(data, dimensions);
+  }
+
+  queries(account: TikTokAccount): {account_id: string}[] {
+    return [];
+  }
+
+  reportQueries(account: TikTokAccount): Dictionary[] {
+    return super.queries(account);
   }
 }

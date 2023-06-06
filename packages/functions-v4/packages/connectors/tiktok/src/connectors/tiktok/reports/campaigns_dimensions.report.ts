@@ -14,10 +14,11 @@ export class TikTokCampaignsDimensionsReport extends DateInvariantConnectorRepor
     if (!adAccount) {
       throw new httpErrors.BadRequest('Ad account not found');
     }
+
     const client = TikTokAuth.getClient(account);
     const params = buildParams(config.account_id, config.page);
 
-    const campaignsReport = await client.campaigns(params);
+    const campaignsReport = await client.campaignsDimensionsReport(params);
 
     return campaignsReport.map((datum: any) => {
       delete datum.advertiser_id;

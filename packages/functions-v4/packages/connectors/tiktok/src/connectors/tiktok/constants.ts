@@ -32,7 +32,7 @@ export const tiktokLevels: Dictionary<string> = {
   ad_id: 'AUCTION_AD',
 };
 
-export interface TikTokParams {
+export interface insightsReportsParams {
   advertiser_id: string;
   report_type: string;
   data_level: string;

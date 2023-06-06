@@ -28,7 +28,7 @@ export class TikTokConnectorConfig extends ConnectorConfig {
   }
 
   getName(account: TikTokAccount, config: any) {
-    const accounts = account.advertisers || [];
+    const accounts = account.advertisers ?? [];
     const adAccount = accounts.find(a => a.id === config['account_id']);
     if (!adAccount) {
       return super.getName(account, config);

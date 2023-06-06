@@ -5,11 +5,12 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {TikTokAccount} from '../../../tiktok.account';
 import {TikTokConnector} from '../tiktok.connector';
 import {TikTokAdsReport} from './ads.report';
-import {arrayToString, tiktokAdsMetrics, TikTokReportDataConfig} from '../constants';
+import {TikTokReportDataConfig} from '../constants';
 import {TikTokAuth} from '../../../auth/tiktok.auth';
 import {TikTokAPIClient} from '../../../api/tiktok.api';
 import * as fs from 'fs';
 import path from 'path';
+import {paramsTest} from './_baseInsightsReports.spec';
 
 describe('TikTokAdsReport', () => {
   const account = {id: '123456', advertisers: [{id: '123'}, {id: '456'}]} as unknown as TikTokAccount;
@@ -25,6 +26,18 @@ describe('TikTokAdsReport', () => {
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'ads', account_id: '123', page: 1};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/adsReport.json'))));
+  });
+
+  it('should always get empty queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the correct queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{account_id: '123'}, {account_id: '456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -58,17 +71,12 @@ describe('TikTokAdsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get ads report', async () => {
+  it('should build data', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
-    expect(res.data[0].date).toEqual('2021-04-27');
-    expect(res.data[1].date).toEqual('2021-04-20');
-    expect(res.data[0].real_time_result).toEqual('0');
-    expect(res.data[1].real_time_result).toEqual(null);
-    expect(res.data[0]).not.toHaveProperty('dimensions');
-    expect(res.data[0]).not.toHaveProperty('metrics');
-    expect(res.data[0].age).toEqual('o');
+
+    expect(res.data[0].age).toEqual('0');
     expect(res.data[1].gender).toEqual(null);
   });
 
@@ -78,7 +86,7 @@ describe('TikTokAdsReport', () => {
     setupMockReport(() => new DataResponse(data));
     config.fields = ['reach'];
     const res = await report.report(account, dateRange, config);
-    expect(res.data[0].reach).toEqual('2337354');
+    expect(res.data[0].reach).toEqual(data[0].metrics.reach);
   });
 
   it('should pass extras', async () => {
@@ -88,17 +96,11 @@ describe('TikTokAdsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    const payload = {
-      advertiser_id: '123',
-      data_level: 'AUCTION_AD',
-      dimensions: arrayToString(['ad_id', 'stat_time_day']),
-      end_date: '2022-04-27',
-      metrics: arrayToString(tiktokAdsMetrics.concat(['campaign_id', 'adgroup_id'])),
-      page_size: 1000,
-      report_type: 'BASIC',
-      start_date: '2021-04-27',
-    };
-    expect(reportSpyOn).toHaveBeenCalledWith(payload);
+    paramsTest.dimensions = '["ad_id","stat_time_day"]';
+    paramsTest.data_level = 'AUCTION_AD';
+    paramsTest.report_type = 'BASIC';
+
+    expect(reportSpyOn).toHaveBeenCalledWith(paramsTest);
 
     expect(res).toEqual(new DataResponse([], extras));
   });

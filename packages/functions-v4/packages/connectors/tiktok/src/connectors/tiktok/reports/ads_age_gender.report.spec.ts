@@ -7,9 +7,10 @@ import {TikTokConnector} from '../tiktok.connector';
 import {TikTokAdsAgeGenderReport} from './ads_age_gender.report';
 import {TikTokAPIClient} from '../../../api/tiktok.api';
 import {TikTokAuth} from '../../../auth/tiktok.auth';
-import {arrayToString, TikTokReportDataConfig} from '../constants';
+import {TikTokReportDataConfig} from '../constants';
 import fs from 'fs';
 import path from 'path';
+import {paramsTest} from './_baseInsightsReports.spec';
 
 describe('TikTokAdsAgeGenderReport', () => {
   const account = {id: '123456', advertisers: [{id: '123'}, {id: '456'}]} as unknown as TikTokAccount;
@@ -25,6 +26,18 @@ describe('TikTokAdsAgeGenderReport', () => {
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'ads_age_gender', account_id: '123', page: 1};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ads_age_genderReport.json'))));
+  });
+
+  it('should always get empty queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the correct queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{account_id: '123'}, {account_id: '456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -58,7 +71,7 @@ describe('TikTokAdsAgeGenderReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get ads_age_gender report', async () => {
+  it('should get ads age gender report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
@@ -73,17 +86,10 @@ describe('TikTokAdsAgeGenderReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    const payload = {
-      advertiser_id: '123',
-      data_level: 'AUCTION_ADVERTISER',
-      dimensions: arrayToString(['advertiser_id', 'stat_time_day', 'gender', 'age']),
-      end_date: '2022-04-27',
-      metrics: '["clicks","impressions","spend","conversion","real_time_conversion","result","real_time_result"]',
-      page_size: 1000,
-      report_type: 'AUDIENCE',
-      start_date: '2021-04-27',
-    };
-    expect(reportSpyOn).toHaveBeenCalledWith(payload);
+    paramsTest.dimensions = '["advertiser_id","stat_time_day","gender","age"]';
+    (paramsTest.metrics =
+      '["clicks","impressions","spend","conversion","real_time_conversion","result","real_time_result"]'),
+      expect(reportSpyOn).toHaveBeenCalledWith(paramsTest);
 
     expect(res).toEqual(new DataResponse([], extras));
   });

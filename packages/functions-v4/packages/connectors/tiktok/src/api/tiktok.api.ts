@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import {TikTokAccount, TikTokSubAccount} from '../tiktok.account';
-import {arrayToString, TikTokParams} from '../connectors/tiktok/constants';
+import {arrayToString, insightsReportsParams} from '../connectors/tiktok/constants';
 import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 import {clientId, tokenHost} from '../auth/tiktok.auth';
 import {wait} from '@pma/shared/utils/wait/wait';
@@ -106,25 +106,25 @@ export class TikTokAPIClient {
     }));
   }
 
-  async insightsReports(params: TikTokParams) {
+  async insightsReports(params: insightsReportsParams) {
     // https://ads.tiktok.com/marketing_api/docs?id=1740302848100353
     const req = await this.request('report/integrated/get/', params);
     return new DataResponse(req.data.list, req.extras);
   }
 
-  async campaigns(params: any) {
+  async campaignsDimensionsReport(params: any) {
     // https://ads.tiktok.com/marketing_api/docs?id=1739315828649986
     const req = await this.request('campaign/get/', params);
     return new DataResponse(req.data.list, req.extras);
   }
 
-  async adsgroups(params: any) {
+  async adsgroupsDimensionsReport(params: any) {
     // https://ads.tiktok.com/marketing_api/docs?id=1739314558673922
     const req = await this.request('adgroup/get/', params);
     return new DataResponse(req.data.list, req.extras);
   }
 
-  async ads(params: any) {
+  async adsDimensionsReport(params: any) {
     // https://ads.tiktok.com/marketing_api/docs?id=1735735588640770
     const req = await this.request('ad/get/', params);
     return new DataResponse(req.data.list, req.extras);

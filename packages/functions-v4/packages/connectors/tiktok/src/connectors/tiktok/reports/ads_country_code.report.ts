@@ -1,26 +1,30 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {TikTokAccount} from '../../../tiktok.account';
-import {TikTokParams, TikTokReportDataConfig} from '../constants';
-import {TikTokBaseDimensionsReport} from './_baseDimensionReport';
+import {insightsReportsParams, TikTokReportDataConfig} from '../constants';
+import {TikTokBaseInsightsReports} from './_baseInsightsReports';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export class TikTokAdsCountryCodeReport extends TikTokBaseDimensionsReport {
+export class TikTokAdsCountryCodeReport extends TikTokBaseInsightsReports {
   type = 'ads_country_code';
-
-  maxReportDays = 30;
 
   async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
     return await super.report(account, dateRange, config);
   }
 
-  buildParams(config: any, dateRange: any): TikTokParams {
+  buildParams(config: any, dateRange: any): insightsReportsParams {
     return super.defaultBuildParams(config, dateRange);
   }
 
-  buildData(data: DataResponse<any>, start: string, dimensions: any[]): DataResponse<any> {
-    const report = super.defaultBuildData(data, start);
-    super.buildDimension(report, dimensions);
+  buildData(data: DataResponse, start: string, dimensions: any[]): void {
+    super.defaultBuildData(data, start);
+  }
 
-    return report;
+  queries(account: TikTokAccount): {account_id: string}[] {
+    return [];
+  }
+
+  reportQueries(account: TikTokAccount): Dictionary[] {
+    return super.queries(account);
   }
 }

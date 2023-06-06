@@ -36,14 +36,14 @@ describe('TikTokAdsDimensionsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockTikTokAPI {
-      async ads(...args: any[]) {
+      async adsDimensionsReport(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockTikTokAPI() as unknown as TikTokAPIClient;
     jest.spyOn(TikTokAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'ads');
+    reportSpy = jest.spyOn(api, 'adsDimensionsReport');
     return reportSpy;
   }
 

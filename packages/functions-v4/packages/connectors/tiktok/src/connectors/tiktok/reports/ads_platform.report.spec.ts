@@ -10,6 +10,7 @@ import {TikTokAuth} from '../../../auth/tiktok.auth';
 import {arrayToString, TikTokReportDataConfig} from '../constants';
 import fs from 'fs';
 import path from 'path';
+import {paramsTest} from './_baseInsightsReports.spec';
 
 describe('TikTokAdsPlatformReport', () => {
   const account = {id: '123456', advertisers: [{id: '123'}, {id: '456'}]} as unknown as TikTokAccount;
@@ -25,6 +26,18 @@ describe('TikTokAdsPlatformReport', () => {
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'ads_platform', account_id: '123', page: 1};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ads_platformReport.json'))));
+  });
+
+  it('should always get empty queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the correct queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{account_id: '123'}, {account_id: '456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -83,6 +96,10 @@ describe('TikTokAdsPlatformReport', () => {
       report_type: 'AUDIENCE',
       start_date: '2021-04-27',
     };
+    paramsTest.dimensions = '["advertiser_id","stat_time_day","platform"]';
+    paramsTest.metrics =
+      '["clicks","impressions","spend","conversion","real_time_conversion","result","real_time_result"]';
+
     expect(reportSpyOn).toHaveBeenCalledWith(payload);
 
     expect(res).toEqual(new DataResponse([], extras));

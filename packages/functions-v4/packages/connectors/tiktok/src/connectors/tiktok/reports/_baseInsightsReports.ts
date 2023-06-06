@@ -1,6 +1,6 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {TikTokAccount} from '../../../tiktok.account';
 import {TikTokAuth} from '../../../auth/tiktok.auth';
 import {
@@ -8,31 +8,31 @@ import {
   tiktokAudience,
   tiktokAudienceMetrics,
   tiktokDimensions,
-  TikTokParams,
+  insightsReportsParams,
   TikTokReportDataConfig,
 } from '../constants';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import * as httpErrors from 'http-errors';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export abstract class TikTokBaseDimensionsReport extends DateInvariantConnectorReport<TikTokAccount> {
-  abstract buildParams(config: TikTokReportDataConfig, dateRange: DateRange): TikTokParams;
-  abstract buildData(data: DataResponse, start: string, dimensions?: any): DataResponse;
+export abstract class TikTokBaseInsightsReports extends ConnectorReport<TikTokAccount> {
+  maxReportDays = 30;
 
-  defaultBuildParams(config: TikTokReportDataConfig, dateRange: DateRange): TikTokParams {
-    const reportType = 'AUDIENCE';
-    const level = 'AUCTION_ADVERTISER';
-    const metrics = tiktokAudienceMetrics;
+  abstract buildParams(config: TikTokReportDataConfig, dateRange: DateRange): insightsReportsParams;
+  abstract buildData(data: DataResponse, start: string, dimensions?: any): void;
+
+  defaultBuildParams(config: TikTokReportDataConfig, dateRange: DateRange): insightsReportsParams {
     let dimensions = ['advertiser_id', 'stat_time_day'];
     dimensions = dimensions.concat(tiktokDimensions[this.type]);
 
     return {
       advertiser_id: config.account_id,
-      report_type: reportType,
-      data_level: level,
+      report_type: 'AUDIENCE',
+      data_level: 'AUCTION_ADVERTISER',
       start_date: toShortISO(dateRange.start),
       end_date: toShortISO(dateRange.end),
-      metrics: arrayToString(metrics),
+      metrics: arrayToString(tiktokAudienceMetrics),
       dimensions: arrayToString(dimensions),
       page_size: 1000,
       ...config.page,
@@ -54,7 +54,7 @@ export abstract class TikTokBaseDimensionsReport extends DateInvariantConnectorR
     });
   }
 
-  buildDimension(data: DataResponse, dimensions: any) {
+  buildAudienceDimensions(data: DataResponse, dimensions: any) {
     data.forEach(datum => {
       Object.keys(tiktokAudience).forEach(d => {
         if (dimensions.includes(d.split('_')[0])) {
@@ -74,12 +74,11 @@ export abstract class TikTokBaseDimensionsReport extends DateInvariantConnectorR
 
     const params = this.buildParams(config, dateRange);
 
-    let res = await client.insightsReports(params);
+    const res = await client.insightsReports(params);
 
     const dimensions = params.dimensions;
 
-    res = this.buildData(res, toShortISO(dateRange.start), dimensions);
-
+    this.buildData(res, toShortISO(dateRange.start), dimensions);
     // generate null rows for dates that not in the report
     if (!config.page) {
       // padding only on first page with start and end date
@@ -93,5 +92,9 @@ export abstract class TikTokBaseDimensionsReport extends DateInvariantConnectorR
     const accounts = account.advertisers || [];
 
     return accounts.map(a => ({account_id: a.id}));
+  }
+
+  reportQueries(account: TikTokAccount): Dictionary[] {
+    return [];
   }
 }

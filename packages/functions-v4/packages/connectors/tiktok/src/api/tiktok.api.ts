@@ -134,3 +134,25 @@ export class TikTokAPIClient {
     return await this.request('user/info/', 'profile');
   }
 }
+//TODO need to implement
+// additionalRedirectAuthFields = {
+//     app_id: this.config.clientId,
+//   };
+//   isTokenExpired(token: oauth2.Token) {
+//     // Never expires, no need to refresh
+//     return false;
+//   }
+// fixIds(txt: string) {
+//     // Ids are numbers (javascript cant handle big integers, convert to string)
+//     return txt.replace(/"id": ?(\d+)/g, '"id":"$1"').replace(/_id": ?(\d+)/g, '_id":"$1"');
+//   }
+// canRun(task: Task, management: any): boolean {
+//   const counter = management.all || 0;
+//   return counter < 10; // 20 requests per second, 250,000 requests per day (all limits are per app)
+//   }
+// localPreRun(task: Task, management: any, exists = false): void {
+//   if (!management.all) {
+//     management.all = 0;
+//   }
+//   management.all++;
+// }

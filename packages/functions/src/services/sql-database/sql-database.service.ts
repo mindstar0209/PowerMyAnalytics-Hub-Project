@@ -40,7 +40,7 @@ export class SQLDatabaseService {
           connectionLimit: 5, // Per cloud function, this might be too many.
           connectTimeout: 60000,
           ...this.config,
-          host: useTunnel ? '127.0.0.1' : config.host,
+          host: useTunnel ? '127.0.0.1' : config.host, // if we use tunnel, we need to connect to localhost
           port,
           charset: 'utf8mb4_unicode_ci',
           multipleStatements: true,

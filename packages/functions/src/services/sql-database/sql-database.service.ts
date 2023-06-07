@@ -10,16 +10,15 @@ import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {NotificationsService} from '../notifications/notifications.service';
 import {EmailsService} from '../emails.service';
-//import { Query } from 'express-serve-static-core';
+import tunnel from './ssh-tunnel.service';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']); // ER_CON_COUNT_ERROR - retry on connections count is making the problem worse
 
 const SCIENTIFIC_NUMBER = /^-?[1-9](?:\.\d+)?[Ee][-+]?\d+$/g;
 
 export class SQLDatabaseService {
-  db: Pool;
+  db: Promise<Pool>;
   database: string;
-
   private static organizationsService: OrganizationsService;
   private static notificationService: NotificationsService;
 
@@ -28,22 +27,33 @@ export class SQLDatabaseService {
     SQLDatabaseService.notificationService = notificationService;
   }
 
-  constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction) {
-    this.db = mysqlCreatePool({
-      connectionLimit: 5, // Per cloud function, this might be too many.
-      connectTimeout: 60000,
-      ...this.config,
-      charset: 'utf8mb4_unicode_ci',
-      multipleStatements: true,
+  constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction, useTunnel = false) {
+    this.db = new Promise(async (resolve, reject) => {
+      try {
+        let port = 3306;
+        if (useTunnel) {
+          const {tunnelPort} = await tunnel.getTunnel(config.host, 3306);
+          port = tunnelPort;
+        }
+
+        const pool = mysqlCreatePool({
+          connectionLimit: 5, // Per cloud function, this might be too many.
+          connectTimeout: 60000,
+          ...this.config,
+          host: useTunnel ? '127.0.0.1' : config.host,
+          port,
+          charset: 'utf8mb4_unicode_ci',
+          multipleStatements: true,
+        });
+        process.on('exit', () => pool.end());
+        resolve(pool);
+      } catch (err) {
+        console.error(err);
+        reject(err);
+      }
     });
 
-    this.manageOpenConnections();
-
     this.database = config.database;
-  }
-
-  private manageOpenConnections() {
-    process.on('exit', () => this.db.end());
   }
 
   static async fromOrganizationSQL(orgConfig: OrganizationDocumentSQLDatabase, organizationId: string, failOk = false) {
@@ -75,7 +85,10 @@ export class SQLDatabaseService {
       });
     };
 
-    const config: any = {...orgConfig};
+    const config: any = {
+      ...orgConfig,
+    };
+
     if ('status' in config) {
       delete config.status;
     }
@@ -86,22 +99,34 @@ export class SQLDatabaseService {
         password: decrypt(config.password),
         connectionLimit: 1,
       },
-      destructor
+      destructor,
+      true
     );
 
-    let flagsQuery = "SET sql_mode = 'STRICT_TRANS_TABLES';";
+    let flagsQuery = '';
 
     const maxPacketRows = await db.query('SHOW GLOBAL VARIABLES LIKE "max_allowed_packet"');
     const maxPacket = maxPacketRows.length > 0 ? Number(maxPacketRows[0].Value) : 0;
     if (maxPacket < 536870912) {
       flagsQuery += 'SET GLOBAL max_allowed_packet = 536870912;';
     }
+    const sqlMode = await db.query('SELECT @@GLOBAL.sql_mode AS sql_mode');
+    if (!sqlMode.length || sqlMode[0].sql_mode !== 'STRICT_TRANS_TABLES') {
+      // make sure that the database is in strict mode and only this mode is active
+      // as other modes might not be compatible with the application
+      // for example ONLY_FULL_GROUP_BY is not compatible with the application.
+      flagsQuery += "SET sql_mode = 'STRICT_TRANS_TABLES';";
+    }
 
-    try {
-      await db.query(flagsQuery);
-    } catch (e) {
-      await db.destroy(false);
-      throw e;
+    if (flagsQuery) {
+      try {
+        await db.query(flagsQuery);
+      } catch (e) {
+        await db.destroy(false);
+        e.message += `
+      Please ensure that the database has the following flags enabled: ${flagsQuery} and try again`;
+        throw e;
+      }
     }
 
     return db;
@@ -135,12 +160,12 @@ export class SQLDatabaseService {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this;
 
-    return new Promise((resolve, reject) => {
+    return new Promise(async (resolve, reject) => {
       const now = Date.now();
       if (log) {
         console.info('SQL Executing', rawSql.slice(0, 1000));
       }
-      this.db.query({...options, sql: rawSql, values}, function (err: QueryError | null, res?: any) {
+      (await this.db).query({...options, sql: rawSql, values}, function (err: QueryError | null, res?: any) {
         if (log) {
           // @ts-ignore
           const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.
@@ -365,7 +390,7 @@ export class SQLDatabaseService {
   }
 
   async destroy(isConnected = true) {
-    this.db.end();
+    (await this.db).end();
     if (this.destructor) {
       await this.destructor(isConnected);
     }

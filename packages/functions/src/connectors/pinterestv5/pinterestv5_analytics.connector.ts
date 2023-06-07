@@ -242,7 +242,13 @@ export class PinterestV5AnalyticsConnector extends DataConnector<
                 ad_account_id: config.account_id,
               });
               pinDimensionsRes = pinDimensionsReq.data;
-              pinDimensionsRes.media = pinDimensionsRes.media.images['600x'].url;
+
+              if (pinDimensionsRes.media) {
+                pinDimensionsRes.media =
+                  pinDimensionsRes.media.media_type === 'multiple_images'
+                    ? pinDimensionsRes.media.items[0].images['600x'].url
+                    : pinDimensionsRes.media.images['600x'].url;
+              }
 
               delete pinDimensionsRes.id;
             } catch (e) {

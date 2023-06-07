@@ -46,6 +46,7 @@ export abstract class Scheduler {
 
   schedule: string | null = '0 * * * *'; // Run every hour
   memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB'; // Prefer as little memory as possible!
+  retries = 3; // Retry 3 times, override with 50 for connectors that throw TryAgainSoonError
   protected secrets: string[] = [];
 
   readonly ref: Reference = this.rtdb.ref().child('scheduler');
@@ -145,7 +146,7 @@ export abstract class Scheduler {
       updatePayload.extraTasks = tasks.length;
       await this.createTasks(tasks); // Create future tasks
 
-      const postRunTasks = await this.wrapPostRun(task, this.manageRef); // Post run, check additional tasks
+      const postRunTasks = await this.successPostRun(task, this.manageRef); // Post run, check additional tasks
       await this.createTasks(postRunTasks); // Create post run tasks
     } catch (e) {
       console.error(e);
@@ -172,8 +173,10 @@ export abstract class Scheduler {
         rethrow = e;
       }
 
-      await this.wrapPostRun(task, this.manageRef); // Post run, update management, do not create post run tasks
+      await this.failurePostRun(task, this.manageRef); // Post run
     }
+
+    // Warning: Do not add code that throw errors after this point, as it will not be caught by the try/catch block (for example, with pagination task, next page task already created, then with the error, the task will re-try and create the next page task again)
 
     updatePayload.executionTime = (Date.now() - startTime) / 1000;
     await log.update(updatePayload);
@@ -218,7 +221,7 @@ export abstract class Scheduler {
     return jobLogEntry.update(update);
   }
 
-  async wrapPostRun(task: Task, manageRef?: admin.database.Reference) {
+  async successPostRun(task: Task, manageRef: admin.database.Reference) {
     console.log('Done', task);
 
     let tracker;
@@ -244,6 +247,17 @@ export abstract class Scheduler {
     }
 
     return tasks;
+  }
+
+  async failurePostRun(task: Task, manageRef: admin.database.Reference) {
+    let tracker;
+    if (task.tracker) {
+      // should get tracker but not update it
+      const snapshot = await this.ref.child(task.tracker).get();
+      tracker = snapshot.val();
+    }
+
+    await this.postRun(task, tracker, manageRef);
   }
 
   /** Base implementation **/
@@ -401,7 +415,7 @@ export abstract class Scheduler {
         })
         .tasks.taskQueue({
           retryConfig: {
-            maxAttempts: 50,
+            maxAttempts: this.retries,
             minBackoffSeconds: 60,
           },
           rateLimits: {

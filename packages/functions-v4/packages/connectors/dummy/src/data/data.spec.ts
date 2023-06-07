@@ -65,7 +65,7 @@ describe('Dummy Data', () => {
 
       data.seed(1, '1');
 
-      const res = data.metric(100, false);
+      const res = data.metric(100.52, false);
       expect(Number.isInteger(res)).toBeFalsy();
     });
 
@@ -269,7 +269,7 @@ describe('Dummy Data', () => {
       const day = new Date('1970-01-01');
       const data = dummyData.data(schema, {start: day, end: day}, 1);
       expect(data.length).toEqual(1);
-      expect(data[0].test).toEqual(96.94079360881005);
+      expect(data[0].test).toEqual(96.94);
     });
 
     it('should return a specific dimension for seed', () => {

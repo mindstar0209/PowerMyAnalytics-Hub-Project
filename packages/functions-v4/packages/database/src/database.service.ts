@@ -205,6 +205,7 @@ export class DatabaseService {
           const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.
           console.info('SQL Executed', {
             seconds: (Date.now() - now) / 1000,
+            status: err ? 'error' : 'success',
             truncated: executedSql,
             config: {database: that.config.database, host: that.config.host},
           });

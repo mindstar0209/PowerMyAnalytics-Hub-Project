@@ -89,7 +89,7 @@ describe('Scheduler', () => {
     const trackerSnap1 = await trackerRef.get();
     expect(trackerSnap1.val()).toEqual(1);
 
-    const spy = jest.spyOn(scheduler, 'wrapPostRun');
+    const spy = jest.spyOn(scheduler, 'successPostRun');
     await scheduler.wrapRun(task);
     expect(spy).toHaveBeenCalled();
 
@@ -97,7 +97,7 @@ describe('Scheduler', () => {
     expect(trackerSnap2.exists()).toEqual(false);
   });
 
-  it('Finished with error task should not create post run task', async () => {
+  it('Finished with error task should not update tracker', async () => {
     const scheduler = new MockSchedulerBase();
 
     const task: Task = {refId: '123', dates: MOCK_DATES, tracker: '123-tracker'} as any;
@@ -110,16 +110,16 @@ describe('Scheduler', () => {
     const runSpy = jest.spyOn(scheduler, 'run').mockImplementation(() => {
       throw new UnrecoverableError();
     });
-    const wrapPostRunSpy = jest.spyOn(scheduler, 'wrapPostRun');
+    const failurePostRunSpy = jest.spyOn(scheduler, 'failurePostRun');
     const createTasksSpy = jest.spyOn(scheduler, 'createTasks');
 
     await scheduler.wrapRun(task);
 
     expect(runSpy).toHaveBeenCalled();
-    expect(wrapPostRunSpy).toHaveBeenCalled();
+    expect(failurePostRunSpy).toHaveBeenCalled();
     expect(createTasksSpy).not.toHaveBeenCalled();
 
     const trackerSnap2 = await trackerRef.get();
-    expect(trackerSnap2.exists()).toEqual(false);
+    expect(trackerSnap2.val()).toEqual(1);
   });
 });

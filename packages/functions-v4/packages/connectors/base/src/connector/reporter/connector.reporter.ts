@@ -27,6 +27,7 @@ import {ConnectorReporterCollection} from './connector.reporter.collection';
 import {Connector} from '../connector';
 import * as httpErrors from 'http-errors';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
+import {SubscriptionsService} from '@pma-functions/core/src/services/subscriptions/zoho.service';
 
 export interface ReportDataConfig {
   type: string;
@@ -434,9 +435,8 @@ export class ConnectorReporter {
     extra.Subscription = billing.subscriptionId.slice(-8);
     extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.connector.metadata.logo}.png`;
 
-    // TODO SubscriptionsService
-    // extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
-    // extra.Payment = SubscriptionsService.paymentURL(this.organization);
+    extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
+    extra.Payment = SubscriptionsService.paymentURL(this.organization);
 
     // Filter out extra fields that weren't requested
     Object.keys(extra)

@@ -110,7 +110,7 @@ describe('ConnectorReporter V3 Compatability', () => {
     expect(response.data).toEqual([
       {
         Subscription: '34567890',
-        Trial: '', // TODO 'trial'
+        Trial: 'Active',
       },
     ]);
   });

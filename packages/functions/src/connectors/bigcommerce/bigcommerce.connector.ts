@@ -1,4 +1,4 @@
-import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {BigCommerceAccount, BigCommerceOAuthProvider} from './bigcommerce.oauth';
@@ -17,7 +17,7 @@ export interface BigCommerceReportDataConfig extends ReportDataConfig {
   filter?: 'created' | 'modified';
 }
 
-export class BigCommerceConnector extends MigratedDataConnector<BigCommerceAccount, BigCommerceOAuthProvider> {
+export class BigCommerceConnector extends DataConnector<BigCommerceAccount, BigCommerceOAuthProvider> {
   mainKey = 'store_id';
 
   dateRangeInvariant = new Set<BigCommerceType>(['inventory']);

@@ -5,7 +5,7 @@ import {DateRange, ReportOptions} from '../types/report.types';
 import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {Authenticator} from '@microsoft/office-js-helpers';
 import {MatSnackBarVerticalPosition} from '@angular/material/snack-bar';
-import {DUMMY_ACCOUNT_ID, getConnectorUrlSuffix} from '@pma/shared/utils/url/url';
+import {DUMMY_ACCOUNT_ID, getEndpointSuffix} from '@pma/shared/utils/url/url';
 
 interface StringHash {
   [key: string]: any;
@@ -290,7 +290,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Get connector config for the given connector-type, organization and provider account
 
     const url =
-      getConnectorUrlSuffix('config', connectorApiType, accountId) +
+      getEndpointSuffix('config', connectorApiType, accountId) +
       '?organizationId=' +
       organizationId +
       '&accountId=' +
@@ -303,7 +303,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Get connector schema
 
     const url =
-      getConnectorUrlSuffix('schema', connectorApiType, accountId) +
+      getEndpointSuffix('schema', connectorApiType, accountId) +
       '?organizationId=' +
       organizationId +
       '&accountId=' +
@@ -341,7 +341,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     // Use POST request (with config and filters in request body)
     const url =
-      getConnectorUrlSuffix('report', connectorApiType, accountId) +
+      getEndpointSuffix('report', connectorApiType, accountId) +
       '?organizationId=' +
       organizationId +
       '&accountId=' +

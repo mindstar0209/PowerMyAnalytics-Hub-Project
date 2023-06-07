@@ -1,4 +1,4 @@
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -36,10 +36,16 @@ describe('QuoraNonDailyReport', () => {
     data = [];
   });
 
-  it('should get the correct queries', async () => {
+  it('should get the correct reportQueries', async () => {
+    const report_queries = report.reportQueries(account as any);
+
+    expect(report_queries).toEqual([{account_id: '111111', attribution_windows: ''}]);
+  });
+
+  it('should get the empty queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '111111', attribution_windows: ''}]);
+    expect(queries).toEqual([]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -89,8 +95,6 @@ describe('QuoraNonDailyReport', () => {
 
     const res = (await report.report(account, dateRange, config)).data;
 
-    console.log('logging CAMPAIGN report', res);
-
     expect(res).toBeDefined();
     expect(res[0]).toHaveProperty('campaignId', 422212466350787);
     expect(res[0]).toHaveProperty('campaignName', 'Topics');
@@ -105,8 +109,6 @@ describe('QuoraNonDailyReport', () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = (await report.report(account, dateRange, config)).data;
-
-    console.log('logging AD_SET report', res);
 
     expect(res).toBeDefined();
     expect(res[0]).toHaveProperty('date', dateRange.start);
@@ -125,8 +127,6 @@ describe('QuoraNonDailyReport', () => {
 
     const res = (await report.report(account, dateRange, config)).data;
 
-    console.log('logging AD report', res);
-
     expect(res).toBeDefined();
     expect(res[0]).toHaveProperty('date', dateRange.start);
     expect(res[0]).toHaveProperty('adId', 211106235891373);
@@ -139,15 +139,24 @@ describe('QuoraNonDailyReport', () => {
     expect(res[0].utm).toHaveProperty('term', 'Google Data Studio');
   });
 
-  // it('should pass extras', async () => {
-  //   const extras = [new PaginationComplexResponse(2000)];
-  //
-  //   const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-  //
-  //   const res = await report.report(account, dateRange, {...config, page: 1000});
-  //
-  //   expect(reportSpyOn).toHaveBeenCalledWith(1000);
-  //
-  //   expect(res).toEqual(new DataResponse([], extras));
-  // });
+  it('should pass extras', async () => {
+    const extras = [new PaginationComplexResponse(2000)];
+
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+
+    const res = await report.report(account, dateRange, {...config, page: 1000});
+
+    expect(reportSpyOn).toHaveBeenCalledWith('123456', {
+      attributionWindows: 'CLICK_28_DAY,VIEW_1_DAY',
+      conversionTypes:
+        'Generic,AppInstall,Purchase,GenerateLead,CompleteRegistration,AddPaymentInfo,AddToCart,AddToWishlist,InitiateCheckout,Search',
+      endDate: '2023-05-27',
+      fields: 'conversions',
+      level: 'ACCOUNT',
+      page: 1000,
+      startDate: '2023-05-17',
+    });
+
+    expect(res).toEqual(new DataResponse([], extras));
+  });
 });

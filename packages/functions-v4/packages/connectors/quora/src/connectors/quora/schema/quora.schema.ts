@@ -14,6 +14,7 @@ export class QuoraConnectorSchema extends ConnectorSchema {
 
       const allAccounts = account.accounts ?? [];
       const accounts = allAccounts.filter(({id}) => relevantAccountIds.has(id));
+
       if (accounts.length < relevantAccountIds.size) {
         throw new httpErrors.BadRequest('Can not access one or more of these quora accounts. Please reconnect. | ');
       }

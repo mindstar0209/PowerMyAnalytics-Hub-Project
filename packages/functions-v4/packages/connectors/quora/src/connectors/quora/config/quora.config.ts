@@ -3,8 +3,12 @@ import {QuoraAccount, QuoraSubAccount} from '../../../quora.account';
 import {QuoraAPIClient} from '../../../api/quora.api';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConfigItem} from '@pma/shared/types/connector';
+import {accountsService} from '@pma-functions/core/src/services';
+import * as httpErrors from 'http-errors';
 
 export class QuoraConnectorConfig extends ConnectorConfig {
+  isCurrencySupported = true;
+
   buildAttributionWindows() {
     const click = {
       CLICK_28_DAY: '28 Days Click (live only)',
@@ -12,7 +16,6 @@ export class QuoraConnectorConfig extends ConnectorConfig {
     const view = {
       VIEW_1_DAY: '1 Days View (live only)',
     };
-
     const windows: Dictionary<string> = {'': 'Default - 28 Days Click + 1 Days View (db support)', ...click, ...view};
 
     return windows;
@@ -25,9 +28,16 @@ export class QuoraConnectorConfig extends ConnectorConfig {
   async accountsConfig(account: QuoraAccount): Promise<ConfigItem> {
     const client = new QuoraAPIClient(account);
 
-    const accounts = await client.accounts();
-    // await accountsService.update(this.provider.id(account), {accounts});
-    // await accountsService.update(accountsService.id(account), {accounts});
+    let accounts = account.accounts ?? [];
+
+    try {
+      accounts = await client.accounts();
+      await accountsService.update(accountsService.id(account), {accounts});
+    } catch (e) {
+      if (e instanceof httpErrors.Unauthorized || !account.accounts) {
+        throw e;
+      }
+    }
 
     return {
       type: 'SELECT_SINGLE',
@@ -46,9 +56,9 @@ export class QuoraConnectorConfig extends ConnectorConfig {
 
     return {
       type: 'SELECT_SINGLE',
-      name: 'attributions',
-      displayName: 'Conversion window (days after click / days after engage / days after view)',
-      helpText: 'Select the conversion window to report on',
+      name: 'attribution_windows',
+      displayName: 'Action Attribution Windows',
+      helpText: 'Select the attribution to report on',
       integrations: {
         ga: false,
       },

@@ -14,26 +14,31 @@ export class QuoraAPIClient {
     console.info('Requesting Quora', reqUrl, token, otherParams);
     const res = await fetch(reqUrl, {headers: {authorization: 'Bearer ' + token.access_token}});
     const json = await res.json();
+
     if (!res.ok) {
       console.error(json);
       const message = json.error.message;
+
       if (message.indexOf('Invalid fields') > -1) {
         throw new httpErrors.BadRequest(message);
       }
       throw new Error(message);
     }
+
     // pagination
     const extras = [];
     if (json.paging && json.paging.next) {
       console.log('in pagination');
       extras.push(new PaginationComplexResponse(otherParams.offset + json.data.length));
     }
+
     return new DataResponse(json, extras);
   }
 
   private async requestSync(path: string, otherParams: any) {
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(undefined);
     let data: any[] = [];
+
     while (pagination) {
       otherParams.offset = pagination.page || 0;
       const response: DataResponse = await this.request(path, otherParams);
@@ -41,6 +46,7 @@ export class QuoraAPIClient {
 
       pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
     }
+
     return data;
   }
 

@@ -16,9 +16,6 @@ export interface QuoraDailyReportConfig extends ReportDataConfig {
 export class QuoraDailyReport extends ConnectorReport<QuoraAccount, QuoraDailyReportConfig> {
   type = 'daily';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default;
-
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraDailyReportConfig) {
     const client = QuoraAuth.getClient(account);
 
@@ -26,7 +23,6 @@ export class QuoraDailyReport extends ConnectorReport<QuoraAccount, QuoraDailyRe
 
     const params: any = {
       level: 'ACCOUNT',
-      page: config.page || 0,
       offset: config.page || 0,
       fields: fields.join(','),
       attributionWindows:
@@ -36,8 +32,11 @@ export class QuoraDailyReport extends ConnectorReport<QuoraAccount, QuoraDailyRe
       conversionTypes: quoraConversionTypes.join(','),
       startDate: toShortISO(dateRange.start),
       endDate: toShortISO(dateRange.end),
-      granularity: this === undefined ? 'TOTAL' : 'DAY',
     };
+
+    if (!config.fields || (config.fields && config.fields.includes('date'))) {
+      params.granularity = 'DAY'; // if undefined it 'TOTAL'
+    }
 
     const request = await client.requestReport(account.id, params);
 
@@ -57,5 +56,9 @@ export class QuoraDailyReport extends ConnectorReport<QuoraAccount, QuoraDailyRe
   queries(account: QuoraAccount) {
     const adAccounts = account.accounts ?? [];
     return adAccounts.map(a => ({account_id: a.id, attribution_windows: ''}));
+  }
+
+  reportQueries(account: QuoraAccount) {
+    return super.reportQueries(account);
   }
 }

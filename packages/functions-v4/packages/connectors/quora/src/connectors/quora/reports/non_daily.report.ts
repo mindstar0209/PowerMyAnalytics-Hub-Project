@@ -16,6 +16,7 @@ import {
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import url from 'url';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export interface QuoraNonDailyReportConfig extends ReportDataConfig {
   attribution_windows?: string;
@@ -25,8 +26,8 @@ export interface QuoraNonDailyReportConfig extends ReportDataConfig {
 export class QuoraNonDailyReport extends ConnectorReport<QuoraAccount, QuoraNonDailyReportConfig> {
   type = 'non_daily';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default;
+  isLive = true;
+  isOverrideDb = false;
 
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraNonDailyReportConfig) {
     const client = QuoraAuth.getClient(account);
@@ -38,7 +39,6 @@ export class QuoraNonDailyReport extends ConnectorReport<QuoraAccount, QuoraNonD
 
     const params: any = {
       level: reportLevel(fields),
-      page: config.page || 0,
       offset: config.page || 0,
       fields: fields.join(','),
       attributionWindows:
@@ -78,7 +78,11 @@ export class QuoraNonDailyReport extends ConnectorReport<QuoraAccount, QuoraNonD
     return new DataResponse(report.data, request.extras);
   }
 
-  queries(account: QuoraAccount) {
+  queries(account: QuoraAccount): Dictionary[] {
+    return [];
+  }
+
+  reportQueries(account: QuoraAccount) {
     const adAccounts = account.accounts ?? [];
     return adAccounts.map(a => ({account_id: a.id, attribution_windows: ''}));
   }

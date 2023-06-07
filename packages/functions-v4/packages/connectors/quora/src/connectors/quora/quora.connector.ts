@@ -6,7 +6,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {QuoraProvider} from '../../provider/quora.provider';
 import {QuoraConnectorConfig} from './config/quora.config';
 import {QuoraConnectorSchema} from './schema/quora.schema';
-
 import {QuoraAccount} from '../../quora.account';
 import {QuoraDailyReport} from './reports/daily.report';
 import {QuoraNonDailyReport} from './reports/non_daily.report';

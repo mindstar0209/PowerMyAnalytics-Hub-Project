@@ -224,9 +224,14 @@ export class OrganizationsController {
    * Update SQL connection
    */
   static async updateSQLDetails(req: Request, res: Response) {
-    const {host, port, database, user, password, ssl} = req.body;
+    const {host, port, database, user, password /*, ssl*/} = req.body;
 
-    const sqlDatabase: OrganizationDocumentSQLDatabase = {host, port, user, password: encrypt(password), ssl} as any;
+    const sqlDatabase: OrganizationDocumentSQLDatabase = {
+      host,
+      port,
+      user,
+      password: encrypt(password) /*, ssl*/,
+    } as any;
 
     const orgId = req.organizationSnapshot.ref.id;
     let orgSql: SQLDatabaseService;

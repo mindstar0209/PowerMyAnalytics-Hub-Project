@@ -7,6 +7,7 @@ import {accountsService} from '@pma-functions/core/src/services';
 import * as httpErrors from 'http-errors';
 
 export class QuoraConnectorConfig extends ConnectorConfig {
+  mainKeys = ['account_id'];
   isCurrencySupported = true;
 
   buildAttributionWindows() {
@@ -28,7 +29,8 @@ export class QuoraConnectorConfig extends ConnectorConfig {
   async accountsConfig(account: QuoraAccount): Promise<ConfigItem> {
     const client = new QuoraAPIClient(account);
 
-    let accounts = account.accounts ?? [];
+    // let accounts = account.accounts ?? [];
+    let accounts = await client.accounts();
 
     try {
       accounts = await client.accounts();
@@ -72,7 +74,7 @@ export class QuoraConnectorConfig extends ConnectorConfig {
 
   getName(account: QuoraAccount, config: any) {
     const accounts = account.accounts ?? [];
-    const adAccount = accounts.find(a => a.id === config.account_id);
+    const adAccount = accounts.find(a => a.id === config['account_id']);
     if (!adAccount) {
       return super.getName(account, config);
     }

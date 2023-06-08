@@ -11,6 +11,7 @@ export class QuoraConnectorSchema extends ConnectorSchema {
 
     if (account && config) {
       const relevantAccountIds = config.account_id as unknown as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
 
       const allAccounts = account.accounts ?? [];
       const accounts = allAccounts.filter(({id}) => relevantAccountIds.has(id));

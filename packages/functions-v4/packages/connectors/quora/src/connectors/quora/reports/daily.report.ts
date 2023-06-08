@@ -9,6 +9,7 @@ import {toShortISO} from '@pma/shared/utils/date/date';
 import {QuoraAuth} from '../../../auth/quora.auth';
 
 export interface QuoraDailyReportConfig extends ReportDataConfig {
+  account_id: string;
   attribution_windows?: string;
   offset?: number;
 }
@@ -30,15 +31,15 @@ export class QuoraDailyReport extends ConnectorReport<QuoraAccount, QuoraDailyRe
           ? 'CLICK_28_DAY,VIEW_1_DAY'
           : config.attribution_windows,
       conversionTypes: quoraConversionTypes.join(','),
-      startDate: toShortISO(dateRange.start),
-      endDate: toShortISO(dateRange.end),
+      startDate: `${toShortISO(dateRange.start)}`,
+      endDate: `${toShortISO(dateRange.end)}`,
     };
 
     if (!config.fields || (config.fields && config.fields.includes('date'))) {
       params.granularity = 'DAY'; // if undefined it 'TOTAL'
     }
 
-    const request = await client.requestReport(account.id, params);
+    const request = await client.requestReport(config.account_id, params);
 
     const report = request.map((datum: any) => {
       datum.date = datum.startDate ?? params.startDate;

@@ -19,15 +19,13 @@ import url from 'url';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export interface QuoraNonDailyReportConfig extends ReportDataConfig {
+  account_id: string;
   attribution_windows?: string;
   offset?: number;
 }
 
 export class QuoraNonDailyReport extends ConnectorReport<QuoraAccount, QuoraNonDailyReportConfig> {
   type = 'non_daily';
-
-  isLive = true;
-  isOverrideDb = false;
 
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraNonDailyReportConfig) {
     const client = QuoraAuth.getClient(account);
@@ -46,11 +44,11 @@ export class QuoraNonDailyReport extends ConnectorReport<QuoraAccount, QuoraNonD
           ? 'CLICK_28_DAY,VIEW_1_DAY'
           : config.attribution_windows,
       conversionTypes: quoraConversionTypes.join(','),
-      startDate: toShortISO(dateRange.start),
-      endDate: toShortISO(dateRange.end),
+      startDate: `${toShortISO(dateRange.start)}`,
+      endDate: `${toShortISO(dateRange.end)}`,
     };
 
-    const request = await client.requestReport(account.id, params);
+    const request = await client.requestReport(config.account_id, params);
 
     const report = request.map((datum: any) => {
       datum.date = dateRange.start;

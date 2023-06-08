@@ -32,7 +32,7 @@ describe('QuoraNonDailyReport', () => {
   beforeEach(() => {
     report = new QuoraNonDailyReport();
     dateRange = {start: new Date('2023-05-17'), end: new Date('2023-05-27')};
-    config = {type: 'non_daily'};
+    config = {type: 'non_daily', account_id: '111111', attribution_windows: ''};
     data = [];
   });
 
@@ -132,6 +132,7 @@ describe('QuoraNonDailyReport', () => {
     expect(res[0]).toHaveProperty('adId', 211106235891373);
     expect(res[0]).toHaveProperty('adName', 'Easy Data Studio Integrations');
     expect(res[0]).toHaveProperty('landingURL', data[0].landingURL);
+
     expect(res[0].utm).toHaveProperty('source', 'quora');
     expect(res[0].utm).toHaveProperty('medium', 'cpc');
     expect(res[0].utm).toHaveProperty('campaign', 'Data destinations');
@@ -146,14 +147,14 @@ describe('QuoraNonDailyReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('123456', {
+    expect(reportSpyOn).toHaveBeenCalledWith('111111', {
       attributionWindows: 'CLICK_28_DAY,VIEW_1_DAY',
       conversionTypes:
         'Generic,AppInstall,Purchase,GenerateLead,CompleteRegistration,AddPaymentInfo,AddToCart,AddToWishlist,InitiateCheckout,Search',
       endDate: '2023-05-27',
       fields: 'conversions',
       level: 'ACCOUNT',
-      page: 1000,
+      offset: 1000,
       startDate: '2023-05-17',
     });
 

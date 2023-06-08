@@ -11,7 +11,7 @@ export class QuoraAPIClient {
   private async request(path: string, otherParams?: any) {
     const reqUrl = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
     const token = this.account.token;
-    console.info('Requesting Quora', reqUrl, token, otherParams);
+    console.info('Requesting Quora', reqUrl, token.access_token, otherParams);
     const res = await fetch(reqUrl, {headers: {authorization: 'Bearer ' + token.access_token}});
     const json = await res.json();
 
@@ -94,6 +94,8 @@ export class QuoraAPIClient {
 
   async requestReport(accountId: string, params: any) {
     // https://www.quora.com/ads/api9169a6d6e9b42452d500a61717d87d15d5fa49ec5b53030741178130#/paths/~1accounts~1{account-id}/get
-    return (await this.request(`accounts/${accountId}`, params)).data.data;
+    const report = await this.request(`accounts/${accountId}`, params);
+
+    return new DataResponse(report.data.data, report.extras);
   }
 }

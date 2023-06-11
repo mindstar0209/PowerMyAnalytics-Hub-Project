@@ -285,27 +285,40 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     // app.get('/poll-report', pollMiddleware, this.pollReportRequest.bind(this));
   }
 
-  /** Queries **/
-  async queriesRequest(req: express.Request, res: express.Response) {
-    const account = await this.getAccount(res);
-
-    const queries: Dictionary = {};
+  /** Account Update **/
+  async accountUpdateRequest(req: express.Request, res: express.Response) {
+    const queryKey = (obj: any) =>
+      Object.keys(obj)
+        .map(k => obj[k])
+        .join('@@');
 
     for (const report of this.reports) {
-      queries[report.type] = report.queries(account);
+      const beforeQueries = report.queries(req.body.before);
+      const afterQueries = report.queries(req.body.after);
+
+      const beforeTasks = new Set();
+      beforeQueries.forEach(q => beforeTasks.add(queryKey(q)));
+
+      afterQueries.forEach(q => {
+        const k = queryKey(q);
+
+        if (!beforeTasks.has(k)) {
+          // generate tasks for new queries
+          console.log('New query', report.type, k);
+          // TODO send a backfill request or generate task
+        }
+      });
     }
 
-    res.json(queries);
+    res.send('').status(201);
   }
 
   exportQueriesEndpoint(app: core.Express): void {
     const middleware = [
       anyAuthMiddleware(this.firestore!, this.auth!),
-      organizationMiddleware,
-      accountMiddleware(this.firestore!),
-      pageViewMiddleware(this.type, 'queries', 'Queries ' + this.metadata.title),
+      pageViewMiddleware(this.type, 'account-update', 'Account Update ' + this.metadata.title),
     ];
-    app.get('/queries', middleware, this.queriesRequest.bind(this));
+    app.post('/account-update', middleware, this.accountUpdateRequest.bind(this));
   }
 
   exportIndexEndpoint(app: core.Express): void {
@@ -317,7 +330,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
           color: this.metadata.color,
           logo: this.metadata.logo,
         },
-        endpoints: ['/config', '/schema', '/report', '/queries'],
+        endpoints: ['/config', '/schema', '/report', '/account-update'],
       });
     });
   }

@@ -15,7 +15,6 @@ import {TikTokAdsAgeGenderReport} from './reports/ads_age_gender.report';
 import {TikTokAdsCountryCodeReport} from './reports/ads_country_code.report';
 import {TikTokAdsPlatformReport} from './reports/ads_platform.report';
 import {TikTokAdsPlacementReport} from './reports/ads_placement.report';
-import {TikTokBalanceReport} from './reports/balance.report';
 
 export class TikTokConnector extends Connector<TikTokAccount> {
   type = 'tiktok';
@@ -38,7 +37,6 @@ export class TikTokConnector extends Connector<TikTokAccount> {
     new TikTokAdsCountryCodeReport(),
     new TikTokAdsPlatformReport(),
     new TikTokAdsPlacementReport(),
-    new TikTokBalanceReport(),
   ];
 
   // TODO implement

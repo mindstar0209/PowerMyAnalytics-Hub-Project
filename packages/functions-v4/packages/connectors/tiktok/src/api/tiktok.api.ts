@@ -1,14 +1,17 @@
-import fetch from 'node-fetch';
+import nodeFetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import {TikTokAccount, TikTokSubAccount} from '../tiktok.account';
-import {arrayToString, insightsReportsParams} from '../connectors/tiktok/constants';
+import {TikTokInsightsParams, TikTokDimensionParams} from '../connectors/tiktok/constants';
 import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 import {clientId, tokenHost} from '../auth/tiktok.auth';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {admin} from '@pma-functions/core/src/firebase';
 import {FirebaseDatabase} from '@firebase/database-types';
 
+export function arrayToString(arr: string[]): string {
+  return `[${arr.map(f => `"${f}"`).join(',')}]`;
+}
 export class TikTokAPIClient {
   apiUrl = 'https://business-api.tiktok.com/open_api/v1.3/';
 
@@ -16,7 +19,7 @@ export class TikTokAPIClient {
 
   ref: admin.database.Reference = TikTokAPIClient.rtdb.ref().child('requests').child('tiktok');
 
-  constructor(private account: TikTokAccount) {}
+  constructor(private account: TikTokAccount, private fetch: any = nodeFetch) {} // private fetch because mock test
 
   async APILockRetryTime(): Promise<number> {
     // Exact limit is not known, 10 works experimentally
@@ -39,7 +42,7 @@ export class TikTokAPIClient {
     });
   }
 
-  private async request(path: string, otherParams = {}) {
+  async request(path: string, otherParams = {}) {
     // Limit request rate
     let timeToWait;
     do {
@@ -49,7 +52,8 @@ export class TikTokAPIClient {
     const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
 
     console.info('requesting TikTok', url, this.account.token, otherParams);
-    const res = await fetch(url, {headers: {'Access-Token': this.account.token.access_token}});
+
+    const res = await this.fetch(url, {headers: {'Access-Token': this.account.token.access_token}});
     const json = await res.json();
 
     if (!res.ok) {
@@ -77,7 +81,7 @@ export class TikTokAPIClient {
     // https://ads.tiktok.com/marketing_api/docs?id=1738455508553729
     const url = `${tokenHost}open_api/v1.3/oauth2/advertiser/get?secret=${process.env
       .TIKTOK_CLIENT_SECRET!}&app_id=${clientId}`;
-    const res = await fetch(url, {headers: {'Access-Token': this.account.token.access_token}});
+    const res = await this.fetch(url, {headers: {'Access-Token': this.account.token.access_token}});
     const json = await res.json();
 
     const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
@@ -106,53 +110,27 @@ export class TikTokAPIClient {
     }));
   }
 
-  async insightsReports(params: insightsReportsParams) {
+  async insightsReports(params: TikTokInsightsParams) {
     // https://ads.tiktok.com/marketing_api/docs?id=1740302848100353
     const req = await this.request('report/integrated/get/', params);
     return new DataResponse(req.data.list, req.extras);
   }
 
-  async campaignsDimensionsReport(params: any) {
-    // https://ads.tiktok.com/marketing_api/docs?id=1739315828649986
-    const req = await this.request('campaign/get/', params);
+  async dimensionsReport(path: string, params: TikTokDimensionParams) {
+    // https://ads.tiktok.com/marketing_api/docs?id=1739315828649986 campaigns dimensions
+    // https://ads.tiktok.com/marketing_api/docs?id=1739314558673922 adsgroups dimensions
+    // https://ads.tiktok.com/marketing_api/docs?id=1735735588640770 ads dimensions
+    const req = await this.request(path, params);
     return new DataResponse(req.data.list, req.extras);
   }
 
-  async adsgroupsDimensionsReport(params: any) {
-    // https://ads.tiktok.com/marketing_api/docs?id=1739314558673922
-    const req = await this.request('adgroup/get/', params);
-    return new DataResponse(req.data.list, req.extras);
-  }
-
-  async adsDimensionsReport(params: any) {
-    // https://ads.tiktok.com/marketing_api/docs?id=1735735588640770
-    const req = await this.request('ad/get/', params);
-    return new DataResponse(req.data.list, req.extras);
-  }
-
-  async me() {
-    return await this.request('user/info/', 'profile');
+  async user() {
+    const res = await this.request('user/info/');
+    return res.data;
   }
 }
 //TODO need to implement
-// additionalRedirectAuthFields = {
-//     app_id: this.config.clientId,
-//   };
-//   isTokenExpired(token: oauth2.Token) {
-//     // Never expires, no need to refresh
-//     return false;
-//   }
-// fixIds(txt: string) {
-//     // Ids are numbers (javascript cant handle big integers, convert to string)
-//     return txt.replace(/"id": ?(\d+)/g, '"id":"$1"').replace(/_id": ?(\d+)/g, '_id":"$1"');
-//   }
 // canRun(task: Task, management: any): boolean {
 //   const counter = management.all || 0;
 //   return counter < 10; // 20 requests per second, 250,000 requests per day (all limits are per app)
 //   }
-// localPreRun(task: Task, management: any, exists = false): void {
-//   if (!management.all) {
-//     management.all = 0;
-//   }
-//   management.all++;
-// }

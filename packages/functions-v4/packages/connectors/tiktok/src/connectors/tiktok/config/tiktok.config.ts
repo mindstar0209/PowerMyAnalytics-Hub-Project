@@ -22,7 +22,7 @@ export class TikTokConnectorConfig extends ConnectorConfig {
         name: 'account_id',
         displayName: 'Advertisers',
         helpText: 'Select the advertisers you want to report on',
-        options: advertisers.map((a: TikTokSubAccount) => ({label: this.adAccountName(a), value: a.id})),
+        options: advertisers.map(a => ({label: this.adAccountName(a), value: a.id})),
       } as ConfigItem,
     ];
   }

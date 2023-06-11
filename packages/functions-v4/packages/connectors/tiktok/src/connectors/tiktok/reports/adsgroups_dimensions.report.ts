@@ -1,27 +1,23 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {TikTokAccount} from '../../../tiktok.account';
-import {buildParams, TikTokReportDataConfig, tiktokStatus} from '../constants';
-import {TikTokAuth} from '../../../auth/tiktok.auth';
+import {tiktokStatus} from '../constants';
 import {pick} from 'lodash';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
-import * as httpErrors from 'http-errors';
+import {TikTokAdsDimensionsReportConfig, TikTokBaseDimensionsReport} from './_baseDimensionsReport';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export class TikTokAdsgroupsDimensionsReport extends DateInvariantConnectorReport<TikTokAccount> {
+export class TikTokAdsgroupsDimensionsReport extends TikTokBaseDimensionsReport {
   type = 'adsgroups_dimensions';
+  path = 'adgroup/get/';
 
   joins = {campaigns_dimensions: {isUnique: true, keys: ['campaign_id']}};
 
-  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
-    const adAccount = (account.advertisers || []).find(a => a.id === config.account_id);
-    if (!adAccount) {
-      throw new httpErrors.BadRequest('Ad account not found');
-    }
+  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokAdsDimensionsReportConfig) {
+    return await super.report(account, dateRange, config);
+  }
 
-    const client = TikTokAuth.getClient(account);
-    const params = buildParams(config.account_id, config.page);
-    const adsgroupsDimensions = await client.adsgroupsDimensionsReport(params);
-    return adsgroupsDimensions.map((datum: any) => {
+  buildData(data: DataResponse) {
+    return data.map((datum: any) => {
       const adGroupData: any = pick(datum, [
         'create_time',
         'modify_time',
@@ -44,11 +40,5 @@ export class TikTokAdsgroupsDimensionsReport extends DateInvariantConnectorRepor
 
       return adGroupData;
     });
-  }
-
-  queries(account: TikTokAccount) {
-    const accounts = account.advertisers ?? [];
-
-    return accounts.map(a => ({account_id: a.id}));
   }
 }

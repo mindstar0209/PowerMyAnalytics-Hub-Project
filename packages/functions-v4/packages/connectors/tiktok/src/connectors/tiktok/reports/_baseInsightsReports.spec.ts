@@ -1,36 +1,19 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {arrayToString, insightsReportsParams, tiktokAdsMetrics, TikTokReportDataConfig} from '../constants';
 import {TikTokAuth} from '../../../auth/tiktok.auth';
-import {TikTokBaseInsightsReports} from './_baseInsightsReports';
+import {TikTokAdsInsightsReportConfig, TikTokBaseInsightsReports} from './_baseInsightsReports';
 import {TikTokAPIClient} from '../../../api/tiktok.api';
 import {TikTokAccount} from '../../../tiktok.account';
 import fs from 'fs';
 import path from 'path';
 
-export const paramsTest = {
-  advertiser_id: '123',
-  data_level: 'AUCTION_ADVERTISER',
-  dimensions: '',
-  end_date: '2022-04-27',
-  metrics: arrayToString(tiktokAdsMetrics.concat(['campaign_id', 'adgroup_id'])),
-  page_size: 1000,
-  report_type: 'AUDIENCE',
-  start_date: '2021-04-27',
-};
-
 class MockTikTokDimensionsBaseReport extends TikTokBaseInsightsReports {
   type = 'mock';
-  recordType = 'mock';
 
-  buildData(data: DataResponse, start: string): void {
-    super.buildBaseData(data, start);
-  }
-
-  buildParams(config: TikTokReportDataConfig, dateRange: DateRange): insightsReportsParams {
-    const params = {};
-    return params as insightsReportsParams;
-  }
+  report_type = 'mock';
+  data_level = 'mock';
+  dimensions = ['mock'];
+  metrics = ['mock'];
 }
 
 describe('Base Insights Report', () => {
@@ -39,13 +22,13 @@ describe('Base Insights Report', () => {
   let report: TikTokBaseInsightsReports;
   let data: any[];
   let dateRange: DateRange;
-  let config: TikTokReportDataConfig;
+  let config: TikTokAdsInsightsReportConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new MockTikTokDimensionsBaseReport();
     dateRange = {start: new Date('2023-04-20'), end: new Date('2023-05-22')};
-    config = {type: 'ads', account_id: '123', page: 1};
+    config = {type: 'ads', account_id: '123'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/adsReport.json'))));
   });
 
@@ -53,12 +36,6 @@ describe('Base Insights Report', () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([{account_id: '123'}, {account_id: '456'}]);
-  });
-
-  it('should always get empty queries', async () => {
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -75,13 +52,13 @@ describe('Base Insights Report', () => {
     return reportSpy;
   }
 
-  it('should throw error Account not found', async () => {
+  it('should throw unrecoverable error when subaccount is not found', async () => {
     config.account_id = '12';
     setupMockReport(() => new DataResponse(data));
     await expect(report.report(account, dateRange, config)).rejects.toThrow('Ad account not found');
   });
 
-  it('date should be start', async () => {
+  it('date should get dimensions date', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
@@ -89,7 +66,7 @@ describe('Base Insights Report', () => {
     expect(res.data[1].date).toEqual('2021-04-20');
   });
 
-  it('should get check metrics real time result', async () => {
+  it('should get metrics real time result', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
@@ -107,11 +84,29 @@ describe('Base Insights Report', () => {
     expect(res.data[0]).not.toHaveProperty('metrics');
   });
 
-  it('should padding the start and end date', async () => {
-    setupMockReport(() => new DataResponse([]));
-    config = {type: 'ads', account_id: '123'};
+  it('should have padding when live request', async () => {
+    setupMockReport(() => new DataResponse(data));
+
     const res = await report.report(account, dateRange, config);
-    expect(res.data[0]).toEqual({date: '2023-04-20'});
-    expect(res.data[1]).toEqual({date: '2023-05-22'});
+
+    expect(res.data[data.length - 1].date).toEqual('2023-04-20');
+    expect(res.data[data.length - 2].date).toEqual('2021-04-20');
+  });
+
+  it('should get an empty report return only padding', async () => {
+    setupMockReport(() => new DataResponse([]));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data.length).toEqual(2);
+  });
+
+  it('padding should be avoided in non-live requests', async () => {
+    setupMockReport(() => new DataResponse([]));
+    config.page = '1';
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data).toEqual([]);
   });
 });

@@ -1,7 +1,6 @@
 [
   {
     "metrics": {
-      "age": "0",
       "real_time_conversion": "0",
       "campaign_id": "1766080945074177",
       "skan_total_launch_app": "0",
@@ -143,7 +142,6 @@
   },
   {
     "metrics": {
-      "gender": "None",
       "real_time_conversion": "0",
       "campaign_id": "1766080945074177",
       "skan_total_launch_app": "0",

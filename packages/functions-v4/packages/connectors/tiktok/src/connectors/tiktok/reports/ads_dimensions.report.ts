@@ -1,31 +1,30 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {TikTokAccount} from '../../../tiktok.account';
-import {buildParams, TikTokReportDataConfig, tiktokStatus} from '../constants';
-import {TikTokAuth} from '../../../auth/tiktok.auth';
+import {TikTokDimensionParams, tiktokStatus} from '../constants';
 import {pick} from 'lodash';
-import * as httpErrors from 'http-errors';
+import {TikTokAdsDimensionsReportConfig, TikTokBaseDimensionsReport} from './_baseDimensionsReport';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export class TikTokAdsDimensionsReport extends DateInvariantConnectorReport<TikTokAccount> {
+export class TikTokAdsDimensionsReport extends TikTokBaseDimensionsReport {
   type = 'ads_dimensions';
+  path = 'ad/get/';
 
   joins = {
     adsgroups_dimensions: {isUnique: true, keys: ['adgroup_id']},
     campaigns_dimensions: {isUnique: true, keys: ['campaign_id']},
   };
 
-  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
-    const adAccount = (account.advertisers || []).find(a => a.id === config.account_id);
-    if (!adAccount) {
-      throw new httpErrors.BadRequest('Ad account not found');
-    }
+  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokAdsDimensionsReportConfig) {
+    return await super.report(account, dateRange, config);
+  }
 
-    const client = TikTokAuth.getClient(account);
-    const filtering = JSON.stringify({primary_status: 'STATUS_ALL'}); // get also deleted ads
-    const params = buildParams(config.account_id, config.page, filtering);
-    const adsDimensions = await client.adsDimensionsReport(params);
-
-    return adsDimensions.map((datum: any) => {
+  buildParams(config: TikTokAdsDimensionsReportConfig): TikTokDimensionParams {
+    const params = super.buildParams(config);
+    params.filtering = JSON.stringify({primary_status: 'STATUS_ALL'}); // get also deleted ads
+    return params;
+  }
+  buildData(data: DataResponse) {
+    return data.map((datum: any) => {
       const adData: any = pick(datum, [
         'ad_id',
         'adgroup_id',
@@ -43,13 +42,8 @@ export class TikTokAdsDimensionsReport extends DateInvariantConnectorReport<TikT
       // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
       // TODO: http://p0.ipstatp.com/origin/${image_id}
       adData.image_url = `http://p0.ipstatp.com/origin/${datum.image_ids[0]}`;
+
       return adData;
     });
-  }
-
-  queries(account: TikTokAccount) {
-    const accounts = account.advertisers ?? [];
-
-    return accounts.map(a => ({account_id: a.id}));
   }
 }

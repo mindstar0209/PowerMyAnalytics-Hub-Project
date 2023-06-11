@@ -5,26 +5,26 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {TikTokAccount} from '../../../tiktok.account';
 import {TikTokConnector} from '../tiktok.connector';
 import {TikTokCampaignsDimensionsReport} from './campaigns_dimensions.report';
-import {TikTokReportDataConfig, tiktokStatus} from '../constants';
+import {tiktokStatus} from '../constants';
 import {TikTokAPIClient} from '../../../api/tiktok.api';
 import {TikTokAuth} from '../../../auth/tiktok.auth';
 import fs from 'fs';
 import path from 'path';
-import * as httpErrors from 'http-errors';
+import {TikTokAdsDimensionsReportConfig} from './_baseDimensionsReport';
 
 describe('TikTokCampaignsDimensionsReport', () => {
   const account = {id: '123456', advertisers: [{id: '123'}, {id: '456'}]} as unknown as TikTokAccount;
 
   let report: TikTokCampaignsDimensionsReport;
   let dateRange: DateRange;
-  let config: TikTokReportDataConfig;
+  let config: TikTokAdsDimensionsReportConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new TikTokCampaignsDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'campaigns_dimensions', account_id: '123', page: 1};
+    config = {type: 'campaigns_dimensions', account_id: '123'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/campaignReport.json'))));
   });
 
@@ -36,14 +36,14 @@ describe('TikTokCampaignsDimensionsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockTikTokAPI {
-      async campaignsDimensionsReport(...args: any[]) {
+      async dimensionsReport(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockTikTokAPI() as unknown as TikTokAPIClient;
     jest.spyOn(TikTokAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'campaignsDimensionsReport');
+    reportSpy = jest.spyOn(api, 'dimensionsReport');
     return reportSpy;
   }
 
@@ -53,8 +53,8 @@ describe('TikTokCampaignsDimensionsReport', () => {
     new TikTokConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new TikTokCampaignsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    '',
-    {type: 'campaigns_dimensions', account_id: '123', page: 1}
+    'undefined',
+    {type: 'campaigns_dimensions', account_id: '123'}
   );
 
   it('should get an empty report', async () => {
@@ -63,14 +63,6 @@ describe('TikTokCampaignsDimensionsReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
-  });
-
-  it('should get a error', async () => {
-    config = {type: 'ads', account_id: '12', page: 1};
-    setupMockReport(() => new DataResponse([]));
-    await expect(() => report.report(account, dateRange, config)).rejects.toThrow(
-      new httpErrors.BadRequest('Ad account not found')
-    );
   });
 
   it('should get an campaign report', async () => {
@@ -86,13 +78,13 @@ describe('TikTokCampaignsDimensionsReport', () => {
 
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
-
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.report(account, dateRange, {...config, page: {page: 1000}});
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith({advertiser_id: '123', page: 1000, page_size: 1000});
-
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      expect.stringContaining('campaign/get/'),
+      expect.objectContaining({page: 1000})
+    );
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

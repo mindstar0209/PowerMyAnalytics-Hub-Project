@@ -1,29 +1,25 @@
-import {TikTokAPIClient} from './tiktok.api';
+import {arrayToString, TikTokAPIClient} from './tiktok.api';
 import {TikTokAccount} from '../tiktok.account';
 import {TikTokAuth} from '../auth/tiktok.auth';
 import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
 import {database, firestore} from '@pma-functions/core/src/firebase';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {
-  arrayToString,
   tiktokAdsMetrics,
   tiktokAudienceMetrics,
   TikTokDimensionParams,
   tiktokDimensions,
-  tiktokLevels,
-  insightsReportsParams,
+  TikTokInsightsParams,
 } from '../connectors/tiktok/constants';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 
 describe('TikTok API', () => {
-  let account = {} as TikTokAccount;
+  let account: TikTokAccount;
 
   let client: TikTokAPIClient;
   const auth = new TikTokAuth();
   let dateRange: DateRange;
-  let params: insightsReportsParams;
-  let metrics: string[];
+  let params: TikTokInsightsParams;
   const dimensions: string[] = [];
 
   beforeAll(async () => {
@@ -32,53 +28,11 @@ describe('TikTok API', () => {
 
     const accountSnapshot = await accountsService.get('tiktok-7091196871386137601');
     account = await auth.getAccount(accountSnapshot);
-    dateRange = {start: new Date('2023-01-20'), end: new Date('2023-04-21')};
-    metrics = tiktokAdsMetrics.concat(['campaign_id', 'adgroup_id']);
-
-    params = {
-      advertiser_id: '7104045168843653122',
-      report_type: 'BASIC',
-      data_level: 'AUCTION_AD',
-      start_date: toShortISO(dateRange.start),
-      end_date: toShortISO(dateRange.end),
-      metrics: arrayToString(metrics),
-      dimensions: arrayToString(dimensions),
-      page_size: 1000,
-      page: 1,
-    };
+    dateRange = {start: new Date('2023-03-22'), end: new Date('2023-04-21')};
   }, 100000);
 
   beforeEach(() => {
-    class MockDatabaseReference {
-      // Implement mock functions used in the tests
-      child() {
-        // Return a mock child reference
-        return this;
-      }
-
-      transaction() {
-        // Implement mock transaction logic
-        return {sec: 123, count: 0};
-      }
-
-      // Add other mock functions used in the TikTokAPIClient class if necessary
-    }
-
-    class MockDatabase {
-      // Implement mock functions used in the tests
-      ref() {
-        // Return a mock database reference
-        return new MockDatabaseReference();
-      }
-
-      // Add other mock functions used in the TikTokAPIClient class if necessary
-    }
-
     client = new TikTokAPIClient(account);
-    const admin = {
-      database: () => new MockDatabase(),
-    };
-    return admin as any;
   });
 
   it('should return client sub accounts', async () => {
@@ -87,55 +41,54 @@ describe('TikTok API', () => {
     expect(accounts).toBeDefined();
   }, 10000);
 
-  it('should get account information', async () => {
-    const me = await client.me();
-    const res = me.data;
+  it('should get account', async () => {
+    const user = await client.user();
 
-    expect(res.create_time).toEqual(1651107442);
-    expect(res.core_user_id).toEqual('7091196871386137601');
-    expect(res.display_name).toEqual('user3961671509598');
-    expect(res.email).toEqual('c***g@gmail.com');
-    expect(res.avatar_url).toEqual('');
+    expect(user.create_time).toEqual(1651107442);
+    expect(user.core_user_id).toEqual('7091196871386137601');
+    expect(user.display_name).toEqual('user3961671509598');
+    expect(user.email).toEqual('c***g@gmail.com');
   }, 10000);
 
-  it('should get ads information', async () => {
-    const possibleLevels = subsetFields(tiktokDimensions['ads'], ['reach']);
-    const levelDimension = possibleLevels.length > 0 ? possibleLevels[0] : 'advertiser_id'; // allow for the use field as a scorecard on advertiser level
-    params.data_level = tiktokLevels[levelDimension];
-    params.dimensions = arrayToString([levelDimension]);
-
-    const metricsDimensions = possibleLevels.slice(1); // dimensions which can only be requested as metrics
-    const metricsFields = subsetFields(tiktokAdsMetrics, ['reach']);
-    params.metrics = arrayToString(metricsDimensions.concat(metricsFields));
-
-    const res = await client.insightsReports(params);
-
-    expect(res.data).toBeDefined();
-  });
-
   describe('TikTok insights reports', () => {
-    beforeAll(async () => {
-      dimensions.push('advertiser_id');
-      params.metrics = arrayToString(tiktokAudienceMetrics);
-      params.data_level = 'AUCTION_ADVERTISER';
-      params.report_type = 'AUDIENCE';
+    beforeEach(async () => {
+      params = {
+        advertiser_id: '7104045168843653122',
+        report_type: 'AUDIENCE',
+        data_level: 'AUCTION_ADVERTISER',
+        start_date: toShortISO(dateRange.start),
+        end_date: toShortISO(dateRange.end),
+        metrics: arrayToString(tiktokAudienceMetrics),
+        dimensions: arrayToString(dimensions),
+        page_size: 1000,
+      };
     });
 
-    it('should get ads age gender information', async () => {
+    it('should get ads insights report', async () => {
+      params.report_type = 'BASIC';
+      params.data_level = 'AUCTION_AD';
+      params.dimensions = '["ad_id","stat_time_day"]';
+      params.metrics = arrayToString(tiktokAdsMetrics.concat(['campaign_id', 'adgroup_id']));
+      const res = await client.insightsReports(params);
+
+      expect(res.data).toBeDefined();
+    });
+
+    it('should get age gender insights report', async () => {
       params.dimensions = arrayToString(dimensions.concat(tiktokDimensions['ads_age_gender']));
       const res = await client.insightsReports(params);
 
       expect(res.data).toBeDefined();
     });
 
-    it('should get ads country code information', async () => {
+    it('should get ads country code insights report', async () => {
       params.dimensions = arrayToString(dimensions.concat(tiktokDimensions['ads_platform']));
       const res = await client.insightsReports(params);
 
       expect(res.data).toBeDefined();
     });
 
-    it('should get ads placement information', async () => {
+    it('should get ads placement insights report', async () => {
       params.dimensions = arrayToString(dimensions.concat(tiktokDimensions['ads_placement']));
       const res = await client.insightsReports(params);
 
@@ -145,29 +98,27 @@ describe('TikTok API', () => {
 
   describe('TikTok dimensions reports', () => {
     let dimensionsParams: TikTokDimensionParams;
-    beforeAll(async () => {
+    beforeEach(async () => {
       dimensionsParams = {
         advertiser_id: '7104045168843653122',
         page_size: 1000,
-        page: 1,
       };
     });
 
     it('should get campaigns dimensions', async () => {
-      const res = await client.campaignsDimensionsReport(dimensionsParams);
+      const res = await client.dimensionsReport('campaign/get/', dimensionsParams);
 
       expect(res.data).toBeDefined();
     });
 
     it('should get ads groups dimensions', async () => {
-      const res = await client.adsgroupsDimensionsReport(dimensionsParams);
+      const res = await client.dimensionsReport('adgroup/get/', dimensionsParams);
       expect(res.data).toBeDefined();
     });
 
     it('should get ads dimensions', async () => {
       dimensionsParams.filtering = JSON.stringify({primary_status: 'STATUS_ALL'});
-      const res = await client.adsDimensionsReport(dimensionsParams);
-
+      const res = await client.dimensionsReport('ad/get/', dimensionsParams);
       expect(res.data).toBeDefined();
     }, 10000);
   });

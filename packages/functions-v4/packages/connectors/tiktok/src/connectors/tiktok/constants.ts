@@ -1,20 +1,22 @@
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {Dictionary, TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export type TikTokType =
-  | 'ads'
-  | 'ads_age_gender'
-  | 'ads_country_code'
-  | 'ads_platform'
-  | 'ads_placement'
-  | 'campaigns_dimensions'
-  | 'adsgroups_dimensions'
-  | 'ads_dimensions'
-  | 'balance';
+export interface TikTokDimensionParams {
+  advertiser_id: string;
+  page_size: number;
+  page?: number;
+  filtering?: string;
+}
 
-export interface TikTokReportDataConfig extends ReportDataConfig {
-  type: TikTokType;
-  account_id: string;
+export interface TikTokInsightsParams {
+  advertiser_id: string;
+  report_type: string;
+  data_level: string;
+  start_date: string;
+  end_date: string;
+  metrics: string;
+  dimensions: string[] | string;
+  page_size: 1000;
+  page?: number;
 }
 
 export const tiktokDimensions: Dictionary<string[]> = {
@@ -31,25 +33,6 @@ export const tiktokLevels: Dictionary<string> = {
   adgroup_id: 'AUCTION_ADGROUP',
   ad_id: 'AUCTION_AD',
 };
-
-export interface insightsReportsParams {
-  advertiser_id: string;
-  report_type: string;
-  data_level: string;
-  start_date: string;
-  end_date: string;
-  metrics: string;
-  dimensions: string[] | string;
-  page_size: 1000;
-  page: number;
-}
-
-export interface TikTokDimensionParams {
-  advertiser_id: string;
-  page_size: number;
-  page: number;
-  filtering?: string;
-}
 
 export const tiktokAudience: Dictionary = {
   age: {
@@ -220,7 +203,7 @@ export const tiktokAdsMetrics: string[] = [
   'total_product_details_page_browse_value',
 ];
 
-export const tiktokStatus: TypedDictionary<TikTokType> = {
+export const tiktokStatus: Dictionary = {
   campaigns_dimensions: {
     CAMPAIGN_STATUS_DELETE: 'Deleted',
     CAMPAIGN_STATUS_ADVERTISER_AUDIT_DENY: 'Advertiser review failed',
@@ -274,26 +257,3 @@ export const tiktokOnOffStatus: Dictionary = {
   ENABLE: 'Active',
   DISABLE: 'Inactive',
 };
-
-export function arrayToString(arr: string[]): string {
-  return `[${arr.map(f => `"${f}"`).join(',')}]`;
-}
-
-export interface dimensionParams {
-  advertiser_id: string;
-  filtering?: string;
-  page_size: number;
-  page: number;
-}
-
-export function buildParams(accountId: string, page: number, filtering?: string): dimensionParams {
-  const params: dimensionParams = {
-    advertiser_id: accountId,
-    page_size: 1000,
-    page: page || 1,
-  };
-  if (filtering) {
-    params.filtering = filtering;
-  }
-  return params;
-}

@@ -1,43 +1,83 @@
 import {TikTokAPIClient} from './tiktok.api';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {TikTokAccount} from '../tiktok.account';
+import {wait} from '@pma/shared/utils/wait/wait';
+import {PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 describe('TikTok API (offline)', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   let client: TikTokAPIClient;
+  const pageInfo = {data: {page_info: {page: 2000, total_page: 2001}}, code: 0};
 
   beforeAll(() => {
     TikTokAPIClient.rtdb = testEnvironment.database;
+  });
 
-    const account = {id: '123456', advertisers: [{id: '123'}, {id: '456'}]} as unknown as TikTokAccount;
-    client = new TikTokAPIClient(account);
+  beforeEach(async () => {
+    const account = {token: 'abc', id: '123456', advertisers: [{id: '123'}, {id: '456'}]} as unknown as TikTokAccount;
+
+    client = new TikTokAPIClient(
+      account,
+      jest.fn().mockImplementationOnce(() =>
+        Promise.resolve({
+          ok: true,
+
+          json: () => Promise.resolve(pageInfo),
+        })
+      )
+    );
   });
 
   it('should initialize rtdb', () => {
     expect(TikTokAPIClient.rtdb).toBeDefined();
   });
 
-  it('should pass rtdb', async () => {
+  it('should not wait when lock is empty', async () => {
     const canRun = await client.APILockRetryTime();
     expect(canRun).toBe(0);
   });
 
-  it('should lock rtdb', async () => {
-    let canRun;
-    for (let i = 0; i <= 10; i++) {
-      canRun = await client.APILockRetryTime();
+  it('should wait when lock is maxed out', async () => {
+    const promises = [];
+
+    for (let i = 0; i < 10; i++) {
+      promises.push(client.APILockRetryTime());
     }
+    await Promise.all(promises);
+
+    const canRun = await client.APILockRetryTime();
     expect(canRun).toBeGreaterThan(0);
   });
 
-  it('should reset lock rtdb', async () => {
-    let canRun;
-    for (let i = 0; i <= 10; i++) {
-      canRun = await client.APILockRetryTime();
+  it('should unlock after one second', async () => {
+    const promises = [];
+    for (let i = 0; i < 10; i++) {
+      promises.push(client.APILockRetryTime());
     }
-    await client.ref.child('sec').set(Math.floor(Date.now() / 1000) - 540);
+    await Promise.all(promises);
+    let canRun = await client.APILockRetryTime();
+    expect(canRun).toBeGreaterThan(0);
+
+    await wait(1000);
     canRun = await client.APILockRetryTime();
 
     expect(canRun).toBe(0);
+  });
+
+  describe('TikTok API (fetch)', () => {
+    it('should pass extras to returns report', async () => {
+      const expectedExtras = [new PaginationComplexResponse({page: 2001})];
+
+      const res = await client.request('Mock');
+
+      expect(res.extras).toEqual(expectedExtras);
+    });
+
+    it('should not return extras when last page', async () => {
+      pageInfo.data.page_info.total_page = 2000; // override the total page
+      const res = await client.request('Mock');
+
+      expect(res.extras).toEqual([]);
+    });
   });
 });

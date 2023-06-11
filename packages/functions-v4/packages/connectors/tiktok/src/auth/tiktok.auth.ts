@@ -6,8 +6,8 @@ import * as oauth2 from 'simple-oauth2';
 import fetch from 'node-fetch';
 import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 
-export const tokenHost = 'https://business-api.tiktok.com/';
 export const clientId = '1665910255785989';
+export const tokenHost = 'https://business-api.tiktok.com/';
 
 export class TikTokAuth extends UserGrantAuth<TikTokAccount> {
   /***
@@ -15,7 +15,7 @@ export class TikTokAuth extends UserGrantAuth<TikTokAccount> {
    * Admin Users: morgan.jones@powermyanalytics.com
    * Can emulate redirect: No
    */
-  //https://ads.tiktok.com/marketing_api/apps/1665910255785989?rid=w74wpx0i71
+
   constructor() {
     super('tiktok', {
       clientId,
@@ -27,6 +27,10 @@ export class TikTokAuth extends UserGrantAuth<TikTokAccount> {
       authScope: '[1,2,3,4]',
     });
   }
+
+  additionalRedirectAuthFields = {
+    app_id: this.config.clientId,
+  };
 
   static getClient(account: Partial<TikTokAccount>) {
     if (!account.token) {
@@ -68,9 +72,8 @@ export class TikTokAuth extends UserGrantAuth<TikTokAccount> {
 
   async account(token: Token) {
     const client = TikTokAuth.getClient({token});
-    const req = await client.me();
+    const account = await client.user();
     // https://ads.tiktok.com/marketing_api/docs?id=1739665513181185
-    const account = req.data;
     return {
       id: account.core_user_id,
       name: account.display_name,

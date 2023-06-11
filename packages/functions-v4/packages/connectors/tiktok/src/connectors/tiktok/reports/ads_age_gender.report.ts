@@ -1,31 +1,23 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {TikTokAccount} from '../../../tiktok.account';
-import {TikTokBaseInsightsReports} from './_baseInsightsReports';
-import {insightsReportsParams, TikTokReportDataConfig} from '../constants';
+import {TikTokAdsInsightsReportConfig, TikTokBaseInsightsReports} from './_baseInsightsReports';
+import {tiktokAudienceMetrics, tiktokDimensions} from '../constants';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class TikTokAdsAgeGenderReport extends TikTokBaseInsightsReports {
   type = 'ads_age_gender';
 
-  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
+  report_type = 'AUDIENCE';
+  data_level = 'AUCTION_ADVERTISER';
+  dimensions = ['advertiser_id', 'stat_time_day'].concat(tiktokDimensions[this.type]);
+  metrics = tiktokAudienceMetrics;
+
+  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokAdsInsightsReportConfig) {
     return await super.report(account, dateRange, config);
   }
 
-  buildParams(config: any, dateRange: any): insightsReportsParams {
-    return super.defaultBuildParams(config, dateRange);
-  }
-
-  buildData(data: DataResponse, start: string, dimensions: any[]): void {
-    super.buildBaseData(data, start);
-    super.buildAudienceDimensions(data, dimensions);
-  }
-
-  queries(account: TikTokAccount): {account_id: string}[] {
-    return [];
-  }
-
-  reportQueries(account: TikTokAccount): Dictionary[] {
-    return super.queries(account);
+  buildData(data: DataResponse, start: string): any {
+    super.buildData(data, start);
+    super.buildAudienceDimensions(data, this.dimensions);
   }
 }

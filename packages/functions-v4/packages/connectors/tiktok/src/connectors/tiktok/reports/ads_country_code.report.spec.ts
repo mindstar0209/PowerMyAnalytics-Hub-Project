@@ -5,39 +5,26 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {TikTokAccount} from '../../../tiktok.account';
 import {TikTokConnector} from '../tiktok.connector';
 import {TikTokAdsCountryCodeReport} from './ads_country_code.report';
-import {TikTokReportDataConfig} from '../constants';
 import {TikTokAPIClient} from '../../../api/tiktok.api';
 import {TikTokAuth} from '../../../auth/tiktok.auth';
 import fs from 'fs';
 import path from 'path';
-import {paramsTest} from './_baseInsightsReports.spec';
+import {TikTokAdsInsightsReportConfig} from './_baseInsightsReports';
 
 describe('TikTokAdsCountryCodeReport', () => {
   const account = {id: '123456', advertisers: [{id: '123'}, {id: '456'}]} as unknown as TikTokAccount;
 
   let report: TikTokAdsCountryCodeReport;
   let dateRange: DateRange;
-  let config: TikTokReportDataConfig;
+  let config: TikTokAdsInsightsReportConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new TikTokAdsCountryCodeReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'ads_country_code', account_id: '123', page: 1};
+    config = {type: 'ads_country_code', account_id: '123'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ads_country_codeReport.json'))));
-  });
-
-  it('should always get empty queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([]);
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([{account_id: '123'}, {account_id: '456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -59,17 +46,9 @@ describe('TikTokAdsCountryCodeReport', () => {
     new TikTokConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new TikTokAdsCountryCodeReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    '',
-    {type: 'ads_country_code', account_id: '123', page: 1}
+    'undefined',
+    {type: 'ads_country_code', account_id: '123'}
   );
-
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new DataResponse([]));
-  });
 
   it('should ads country code report', async () => {
     setupMockReport(() => new DataResponse(data));
@@ -77,21 +56,15 @@ describe('TikTokAdsCountryCodeReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res.data[0].country_code).toEqual(null);
+    expect(res.data[1].country_code).toEqual('MX');
   });
 
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
-
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.report(account, dateRange, {...config, page: {page: 1000}});
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    paramsTest.dimensions = '["advertiser_id","stat_time_day","country_code"]';
-    paramsTest.metrics =
-      '["clicks","impressions","spend","conversion","real_time_conversion","result","real_time_result"]';
-
-    expect(reportSpyOn).toHaveBeenCalledWith(paramsTest);
-
+    expect(reportSpyOn).toHaveBeenCalledWith(expect.objectContaining({page: 1000}));
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

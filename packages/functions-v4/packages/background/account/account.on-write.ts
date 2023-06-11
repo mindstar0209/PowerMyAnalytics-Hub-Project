@@ -26,18 +26,23 @@ export class OnWriteAccount extends OnWriteDocument {
     const connectors = await this.getAccountConnectors(account);
 
     // TODO add b scheduler backfill endpoint that can backfill config and reports
-    let tasks = connectors.map(c => c.getConfigTask(account, true));
-
-    // Add account tasks for accounts with no config
+    let tasks: InitialTask[] = [];
     await Promise.all(
-      connectors
-        .filter(c => !c.configMainKey)
-        .map(async c => {
+      connectors.map(async c => {
+        if (!c.isV4Migrated) {
+          return;
+        }
+
+        tasks.push(c.getConfigTask(account, true));
+
+        if (!c.configMainKey) {
+          // Add account tasks only for accounts with no sub-accounts
           const defaultDateRange = this.initialDateRange(c);
 
           const queries = c.queries(account);
           tasks = tasks.concat(c.getAccountTasks(account, defaultDateRange, queries, false));
-        })
+        }
+      })
     );
 
     for (const task of tasks) {
@@ -51,10 +56,15 @@ export class OnWriteAccount extends OnWriteDocument {
     const before: ProviderAccountDocument = this.snapshot.before.data() as ProviderAccountDocument;
     const after: ProviderAccountDocument = this.snapshot.after.data() as ProviderAccountDocument;
 
-    const tasks: InitialTask[] = [];
+    const connectors = await this.getAccountConnectors(after);
 
+    const tasks: InitialTask[] = [];
     await Promise.all(
-      this.getAccountConnectors(after).map(async connector => {
+      connectors.map(async connector => {
+        if (!connector.isV4Migrated) {
+          return;
+        }
+
         // Check if there are any new tasks to run, from this change.
         const beforeQueries: Dictionary<any[]> = (await connector.queries(before)) as Dictionary<any[]>;
         const afterQueries: Dictionary<any[]> = (await connector.queries(after)) as Dictionary<any[]>;

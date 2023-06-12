@@ -25,22 +25,3 @@ export const quoraConversionTypes = [
 ];
 
 export const quoraCurrencyFields = ['spend', 'dailyBudget', 'lifetimeBudget', 'bidAmount'];
-
-// quora currencyFields are in local currency, in units of one ten-thousandth of the local base currency
-export function fixCurrencyFields(datum: any, currencyFields: string[]) {
-  currencyFields.forEach(currencyField => {
-    if (datum[currencyField]) {
-      datum[currencyField] /= 10000;
-    }
-  });
-}
-
-export function reportLevel(fields: string[]): string {
-  for (const level of ['AD', 'AD_SET', 'CAMPAIGN']) {
-    if (quoraFields[level].filter(f => fields.includes(f)).length > 0) {
-      // intersection check
-      return level;
-    }
-  }
-  return 'ACCOUNT';
-}

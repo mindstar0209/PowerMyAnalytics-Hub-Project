@@ -1,59 +1,30 @@
+import {BaseQuoraReport, QuoraReportDataConfig} from './_base.report';
+import {QuoraAccount} from '../../../quora.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {QuoraAccount} from '../../../quora.account';
-import {QuoraAuth} from '../../../auth/quora.auth';
-import {
-  fixCurrencyFields,
-  quoraConversionTypes,
-  quoraCurrencyFields,
-  quoraFields,
-  quoraMetrics,
-  quoraRequiredFields,
-  reportLevel,
-} from '../constants';
+import {quoraCurrencyFields, quoraFields, quoraMetrics, quoraRequiredFields} from '../constants';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
-import {toShortISO} from '@pma/shared/utils/date/date';
 import url from 'url';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export interface QuoraNonDailyReportConfig extends ReportDataConfig {
-  account_id: string;
-  attribution_windows?: string;
-  offset?: number;
-}
-
-export class QuoraNonDailyReport extends ConnectorReport<QuoraAccount, QuoraNonDailyReportConfig> {
+export class QuoraNonDailyReport extends BaseQuoraReport {
   type = 'non_daily';
 
-  async report(account: QuoraAccount, dateRange: DateRange, config: QuoraNonDailyReportConfig) {
-    const client = QuoraAuth.getClient(account);
+  async report(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig) {
+    return await super.report(account, dateRange, config);
+  }
 
-    const fields = subsetFields(
+  buildFields(): string[] {
+    return subsetFields(
       quoraMetrics.concat(Object.values(quoraFields).reduce((a, b) => a.concat(b), [])),
       quoraRequiredFields
     );
+  }
 
-    const params: any = {
-      level: reportLevel(fields),
-      offset: config.page || 0,
-      fields: fields.join(','),
-      attributionWindows:
-        config.attribution_windows === undefined || config.attribution_windows === ''
-          ? 'CLICK_28_DAY,VIEW_1_DAY'
-          : config.attribution_windows,
-      conversionTypes: quoraConversionTypes.join(','),
-      startDate: `${toShortISO(dateRange.start)}`,
-      endDate: `${toShortISO(dateRange.end)}`,
-    };
-
-    const request = await client.requestReport(config.account_id, params);
-
-    const report = request.map((datum: any) => {
+  buildData(data: DataResponse, dateRange: DateRange): DataResponse {
+    return data.map((datum: any) => {
       datum.date = dateRange.start;
 
-      fixCurrencyFields(datum, quoraCurrencyFields);
+      this.fixCurrencyFields(datum, quoraCurrencyFields);
 
       const utm: any = {};
       const landingURL = datum.landingURL;
@@ -72,16 +43,5 @@ export class QuoraNonDailyReport extends ConnectorReport<QuoraAccount, QuoraNonD
         utm,
       };
     });
-
-    return new DataResponse(report.data, request.extras);
-  }
-
-  queries(account: QuoraAccount): Dictionary[] {
-    return [];
-  }
-
-  reportQueries(account: QuoraAccount) {
-    const adAccounts = account.accounts ?? [];
-    return adAccounts.map(a => ({account_id: a.id, attribution_windows: ''}));
   }
 }

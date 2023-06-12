@@ -4,12 +4,13 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {QuoraAccount} from '../../../quora.account';
 import {QuoraConnector} from '../quora.connector';
-import {QuoraNonDailyReport, QuoraNonDailyReportConfig} from './non_daily.report';
+import {QuoraNonDailyReport} from './non_daily.report';
 import {QuoraDailyReport} from './daily.report';
 import {QuoraAPIClient} from '../../../api/quora.api';
 import {QuoraAuth} from '../../../auth/quora.auth';
 import fs from 'fs';
 import path from 'path';
+import {QuoraReportDataConfig} from './_base.report';
 
 describe('QuoraNonDailyReport', () => {
   const account = {
@@ -26,7 +27,7 @@ describe('QuoraNonDailyReport', () => {
 
   let report: QuoraNonDailyReport;
   let dateRange: DateRange;
-  let config: QuoraNonDailyReportConfig;
+  let config: QuoraReportDataConfig;
   let data: any[];
 
   beforeEach(() => {

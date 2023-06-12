@@ -542,7 +542,7 @@ export class Tasker {
         if (e.permanent) {
           console.log('Error, send to unrecoverable');
           updatePayload.errorType = 'unrecoverable';
-          await this.unrecoverableRef.child(context.params.taskId).set(task);
+          // await this.unrecoverableRef.child(context.params.taskId).set(task); // no need for this dead letter queue, we have logs in pma-meta
         } else {
           console.log('Error, send to failed');
           updatePayload.errorType = 'failed';

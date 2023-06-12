@@ -203,7 +203,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           responseMetrics.forEach((m: any, i: any) => (fixed[m] = datum.metricValues[i].value));
 
           datesDimensions.map(d => {
-            fixed[d] = client.dateFormatting(fixed[d]);
+            fixed[d] = fixed[d] === '(not set)' ? null : client.dateFormatting(fixed[d]);
           });
           fixed.date = fixed.date ? fixed.date : start;
 

@@ -491,7 +491,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
           // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
           // TODO: http://p0.ipstatp.com/origin/${image_id}
-          if (datum.image_ids[0]) {
+          if (datum.image_ids.length) {
             adData.image_url = `http://p0.ipstatp.com/origin/${datum.image_ids[0]}`;
           }
 

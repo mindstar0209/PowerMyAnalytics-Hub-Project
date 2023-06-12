@@ -20,8 +20,7 @@ export class QuoraConnectorSchema extends ConnectorSchema {
         throw new httpErrors.BadRequest('Can not access one or more of these quora accounts. Please reconnect. | ');
       }
 
-      // changed from default - to normalize return value not to be single entity array as returned value
-      return accounts.length < 2 ? accounts[0].currency : accounts.map(a => a.currency);
+      return accounts.map(a => a.currency);
     }
 
     return null;

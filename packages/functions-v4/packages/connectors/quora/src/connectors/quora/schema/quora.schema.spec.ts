@@ -66,7 +66,7 @@ describe('QuoraConnectorSchema', () => {
   it('should get correct account currency with requested sub-account', () => {
     config = {account_id: new Set(['123'])} as Dictionary<any>;
 
-    expect(schema.getCurrency(config, account)).toEqual('ILS');
+    expect(schema.getCurrency(config, account)).toEqual(['ILS']);
   });
 
   it('should get account currency with two requested sub-accounts', () => {

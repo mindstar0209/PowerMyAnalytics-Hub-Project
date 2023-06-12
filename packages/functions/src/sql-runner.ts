@@ -6,7 +6,7 @@ import {SQLDatabaseService} from './services/sql-database/sql-database.service';
 const sql = 'SELECT * FROM `shopify_line_items` LIMIT 10';
 
 async function main() {
-  const organizationSnapshot = await organizationsService.getAllWithWarehouse();
+  const organizationSnapshot = await organizationsService.getOrgsWithSqlWarehouse();
 
   for (const doc of organizationSnapshot) {
     try {

@@ -316,11 +316,11 @@ export class OrganizationsService {
     return query.docs[0];
   }
 
-  async getAllWithWarehouse(): Promise<FirebaseFirestore.DocumentSnapshot[]> {
+  async getOrgsWithSqlWarehouse(): Promise<FirebaseFirestore.DocumentSnapshot[]> {
     const query = await this.collection.where('sqlDatabase', '!=', '').get();
 
     if (query.docs.length === 0) {
-      throw new NotFoundError("Couldn't find organization with customerId");
+      return [];
     }
 
     return query.docs;

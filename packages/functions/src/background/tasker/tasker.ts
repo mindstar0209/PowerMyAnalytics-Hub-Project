@@ -915,6 +915,12 @@ export class Tasker {
       maxInstances: 150,
     };
 
+    const onRunOpts: functions.RuntimeOptions = {
+      timeoutSeconds: 540,
+      memory: '4GB',
+      maxInstances: 700,
+    };
+
     const cronOpts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
       memory: '4GB',
@@ -961,7 +967,7 @@ export class Tasker {
       manualCreate: functions.runWith(opts).https.onRequest(this.exportManualCreateApp()),
 
       onRun: functions
-        .runWith(opts)
+        .runWith(onRunOpts)
         .database.instance(RTDBInstance)
         .ref('tasks/run/{taskId}')
         .onCreate(this.onRun.bind(this)),

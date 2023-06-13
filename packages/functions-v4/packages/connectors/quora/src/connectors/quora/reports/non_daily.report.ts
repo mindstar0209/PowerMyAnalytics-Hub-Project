@@ -9,15 +9,19 @@ import url from 'url';
 export class QuoraNonDailyReport extends BaseQuoraReport {
   type = 'non_daily';
 
-  level = super.reportLevel(this.buildFields());
+  level = '';
 
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig) {
+    // level is empty and get value here to support non-daily reports AD AD_SET CAMPAIGN and ACCOUNT levels
+    this.level = super.reportLevel(this.buildFields(config));
+
     return await super.report(account, dateRange, config);
   }
 
-  buildFields(): string[] {
+  buildFields(config: QuoraReportDataConfig): string[] {
     return subsetFields(
       quoraMetrics.concat(Object.values(quoraFields).reduce((a, b) => a.concat(b), [])),
+      config.fields,
       quoraRequiredFields
     );
   }

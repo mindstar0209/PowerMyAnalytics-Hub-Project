@@ -81,6 +81,7 @@ describe('QuoraNonDailyReport', () => {
   it('should get non-daily report with level ACCOUNT', async () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'nonDailyAccount.json'))));
     setupMockReport(() => new DataResponse(data));
+    // TODO: config.fields = ['pick field one from constant to test each use case'];
 
     const res = (await report.report(account, dateRange, config)).data;
 

@@ -8,6 +8,8 @@ import {quoraMetrics, quoraRequiredFields} from '../constants';
 export class QuoraDailyReport extends BaseQuoraReport {
   type = 'daily';
 
+  level = 'ACCOUNT';
+
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig) {
     return await super.report(account, dateRange, config);
   }

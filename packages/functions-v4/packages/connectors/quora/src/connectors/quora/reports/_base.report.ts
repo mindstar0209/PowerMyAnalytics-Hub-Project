@@ -15,6 +15,8 @@ export interface QuoraReportDataConfig extends ReportDataConfig {
 }
 
 export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, QuoraReportDataConfig> {
+  abstract level: string;
+
   // quora currencyFields are in local currency, in units of one ten-thousandth of the local base currency
   fixCurrencyFields(datum: any, currencyFields: string[]) {
     currencyFields.forEach(currencyField => {
@@ -38,7 +40,7 @@ export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, Quor
 
   buildParams(config: QuoraReportDataConfig, fields: string[], dateRange: DateRange): any {
     return {
-      level: this.reportLevel(fields),
+      level: this.level,
       offset: config.page || config.offset || 0,
       fields: fields.join(','),
       attributionWindows:

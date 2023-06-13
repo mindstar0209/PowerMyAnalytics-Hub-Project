@@ -9,6 +9,8 @@ import url from 'url';
 export class QuoraNonDailyReport extends BaseQuoraReport {
   type = 'non_daily';
 
+  level = super.reportLevel(this.buildFields());
+
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig) {
     return await super.report(account, dateRange, config);
   }

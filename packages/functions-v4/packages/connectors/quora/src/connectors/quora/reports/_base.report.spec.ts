@@ -5,6 +5,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 
 class MockQuoraBaseReport extends BaseQuoraReport {
   type = 'mock';
+  level = 'mock';
 
   buildFields(config: QuoraReportDataConfig): string[] {
     return [];

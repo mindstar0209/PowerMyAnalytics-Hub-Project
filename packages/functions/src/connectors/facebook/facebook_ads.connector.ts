@@ -576,7 +576,7 @@ export class FacebookAdsConnector extends DataConnector<
         } else if (nameS in schemaDict) {
           otherItem = schemaDict[nameS];
         } else {
-          console.error("Couldn't find a match for", k, name);
+          console.info("Couldn't find a match for", k, name);
         }
 
         if (otherItem) {

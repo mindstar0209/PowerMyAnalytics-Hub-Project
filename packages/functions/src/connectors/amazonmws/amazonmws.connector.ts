@@ -747,6 +747,10 @@ export class AmazonMWSConnector extends DataConnector<
         throw new Error('Listings report must have marketplace_id');
       }
     } else {
+      if (config.type === 'inventory_events_FBA') {
+        return new DataResponse([]); // TODO report is deprecated #3800
+      }
+
       req = await this.provider.request(account, 'reports', 'submit', {
         operation: 'reports.createReport',
         body: {

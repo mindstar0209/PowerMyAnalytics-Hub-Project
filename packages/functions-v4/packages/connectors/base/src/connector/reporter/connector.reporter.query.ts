@@ -139,8 +139,10 @@ export class ReportQuery {
   getMainDataQuery(columns: string[]): CachedDataQuery {
     const where = DatabaseService.buildWhere(this.query, 'a');
 
+    const fullSchema = Object.values(this.reporter.schema.schemaMap);
+
     const schemaMap: Dictionary<SchemaItem> = {};
-    this.reporter.schema.requestSchema.forEach(f => (schemaMap[String(f.requestColumn)] = f));
+    fullSchema.forEach(f => (schemaMap[String(f.requestColumn)] = f));
 
     const fields = columns
       .filter(c => c in schemaMap)

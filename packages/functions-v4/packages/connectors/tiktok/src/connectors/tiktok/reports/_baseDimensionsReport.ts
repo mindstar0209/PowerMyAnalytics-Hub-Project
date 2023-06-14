@@ -6,15 +6,15 @@ import * as httpErrors from 'http-errors';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
+export interface TikTokReportDataConfig extends ReportDataConfig {
+  account_id: string;
+}
+
 export interface TikTokDimensionParams {
   advertiser_id: string;
   page_size: number;
   page?: number;
   filtering?: string;
-}
-
-export interface TikTokReportDataConfig extends ReportDataConfig {
-  account_id: string;
 }
 
 export abstract class TikTokBaseDimensionsReport extends DateInvariantConnectorReport<

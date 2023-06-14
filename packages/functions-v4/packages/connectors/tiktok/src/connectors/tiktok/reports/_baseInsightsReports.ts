@@ -10,6 +10,10 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {arrayToString} from '../../../api/tiktok.api';
 import {tiktokAudience} from '../constants';
 
+export interface TikTokReportDataConfig extends ReportDataConfig {
+  account_id: string;
+}
+
 export interface TikTokInsightsParams {
   advertiser_id: string;
   report_type: string;
@@ -20,10 +24,6 @@ export interface TikTokInsightsParams {
   dimensions: string[] | string;
   page_size: 1000;
   page?: number;
-}
-
-export interface TikTokReportDataConfig extends ReportDataConfig {
-  account_id: string;
 }
 
 export abstract class TikTokBaseInsightsReports extends ConnectorReport<TikTokAccount> {

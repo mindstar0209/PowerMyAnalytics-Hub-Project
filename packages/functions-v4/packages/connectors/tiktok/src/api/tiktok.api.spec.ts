@@ -33,8 +33,8 @@ describe('TikTok API (offline)', () => {
   });
 
   it('should not wait when lock is empty', async () => {
-    const canRun = await client.APILockRetryTime();
-    expect(canRun).toBe(0);
+    const waitTime = await client.APILockRetryTime();
+    expect(waitTime).toBe(0);
   });
 
   it('should wait when lock is maxed out', async () => {
@@ -45,8 +45,8 @@ describe('TikTok API (offline)', () => {
     }
     await Promise.all(promises);
 
-    const canRun = await client.APILockRetryTime();
-    expect(canRun).toBeGreaterThan(0);
+    const waitTime = await client.APILockRetryTime();
+    expect(waitTime).toBeGreaterThan(0);
   });
 
   it('should unlock after one second', async () => {
@@ -55,17 +55,17 @@ describe('TikTok API (offline)', () => {
       promises.push(client.APILockRetryTime());
     }
     await Promise.all(promises);
-    let canRun = await client.APILockRetryTime();
-    expect(canRun).toBeGreaterThan(0);
+    let waitTime = await client.APILockRetryTime();
+    expect(waitTime).toBeGreaterThan(0);
 
     await wait(1000);
-    canRun = await client.APILockRetryTime();
+    waitTime = await client.APILockRetryTime();
 
-    expect(canRun).toBe(0);
+    expect(waitTime).toBe(0);
   });
 
   describe('TikTok API (fetch)', () => {
-    it('should pass extras to returns report', async () => {
+    it('should pass extras to report', async () => {
       const expectedExtras = [new PaginationComplexResponse({page: 2001})];
 
       const res = await client.request('Mock');

@@ -1,5 +1,5 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {TikTokAdsDimensionsReportConfig, TikTokBaseDimensionsReport} from './_baseDimensionsReport';
+import {TikTokReportDataConfig, TikTokBaseDimensionsReport} from './_baseDimensionsReport';
 import {TikTokAccount} from '../../../tiktok.account';
 import {} from './_baseInsightsReports';
 import {DateRange} from '@pma/shared/interfaces/date-range';
@@ -15,13 +15,14 @@ class MockTikTokDimensionsBaseReport extends TikTokBaseDimensionsReport {
     data;
   }
 }
+
 describe('Base dimension Report', () => {
   const account = {id: '123456', advertisers: [{id: '123'}, {id: '456'}]} as unknown as TikTokAccount;
 
   let report: TikTokBaseDimensionsReport;
   let data: any[];
   let dateRange: DateRange;
-  let config: TikTokAdsDimensionsReportConfig;
+  let config: TikTokReportDataConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
@@ -52,7 +53,7 @@ describe('Base dimension Report', () => {
   }
 
   it('should throw unrecoverable error when subaccount is not found', async () => {
-    config.account_id = '12';
+    config.account_id = 'fake-account';
     setupMockReport(() => new DataResponse(data));
     await expect(report.report(account, dateRange, config)).rejects.toThrow('Ad account not found');
   });

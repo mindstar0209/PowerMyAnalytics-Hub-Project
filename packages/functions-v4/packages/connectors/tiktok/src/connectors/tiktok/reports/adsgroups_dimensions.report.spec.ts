@@ -9,14 +9,14 @@ import fs from 'fs';
 import path from 'path';
 import {TikTokAPIClient} from '../../../api/tiktok.api';
 import {TikTokAuth} from '../../../auth/tiktok.auth';
-import {TikTokAdsDimensionsReportConfig} from './_baseDimensionsReport';
+import {TikTokReportDataConfig} from './_baseDimensionsReport';
 
 describe('TikTokAdsgroupsDimensionsReport', () => {
   const account = {id: '123456', advertisers: [{id: '123'}, {id: '456'}]} as unknown as TikTokAccount;
 
   let report: TikTokAdsgroupsDimensionsReport;
   let dateRange: DateRange;
-  let config: TikTokAdsDimensionsReportConfig;
+  let config: TikTokReportDataConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 

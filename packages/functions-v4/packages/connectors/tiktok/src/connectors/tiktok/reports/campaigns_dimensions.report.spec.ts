@@ -10,14 +10,14 @@ import {TikTokAPIClient} from '../../../api/tiktok.api';
 import {TikTokAuth} from '../../../auth/tiktok.auth';
 import fs from 'fs';
 import path from 'path';
-import {TikTokAdsDimensionsReportConfig} from './_baseDimensionsReport';
+import {TikTokReportDataConfig} from './_baseDimensionsReport';
 
 describe('TikTokCampaignsDimensionsReport', () => {
   const account = {id: '123456', advertisers: [{id: '123'}, {id: '456'}]} as unknown as TikTokAccount;
 
   let report: TikTokCampaignsDimensionsReport;
   let dateRange: DateRange;
-  let config: TikTokAdsDimensionsReportConfig;
+  let config: TikTokReportDataConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 
@@ -65,7 +65,7 @@ describe('TikTokCampaignsDimensionsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get an campaign report', async () => {
+  it('should get campaign report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);

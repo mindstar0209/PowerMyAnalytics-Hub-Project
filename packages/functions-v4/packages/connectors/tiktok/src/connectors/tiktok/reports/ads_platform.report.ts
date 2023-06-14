@@ -1,6 +1,6 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {TikTokAccount} from '../../../tiktok.account';
-import {TikTokAdsInsightsReportConfig, TikTokBaseInsightsReports} from './_baseInsightsReports';
+import {TikTokReportDataConfig, TikTokBaseInsightsReports} from './_baseInsightsReports';
 import {tiktokAudienceMetrics, tiktokDimensions} from '../constants';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
@@ -12,7 +12,7 @@ export class TikTokAdsPlatformReport extends TikTokBaseInsightsReports {
   dimensions = ['advertiser_id', 'stat_time_day'].concat(tiktokDimensions[this.type]);
   metrics = tiktokAudienceMetrics;
 
-  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokAdsInsightsReportConfig) {
+  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
     return await super.report(account, dateRange, config);
   }
 

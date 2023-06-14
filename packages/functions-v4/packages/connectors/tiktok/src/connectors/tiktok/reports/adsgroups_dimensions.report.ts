@@ -3,7 +3,7 @@ import {TikTokAccount} from '../../../tiktok.account';
 import {tiktokStatus} from '../constants';
 import {pick} from 'lodash';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
-import {TikTokAdsDimensionsReportConfig, TikTokBaseDimensionsReport} from './_baseDimensionsReport';
+import {TikTokReportDataConfig, TikTokBaseDimensionsReport} from './_baseDimensionsReport';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class TikTokAdsgroupsDimensionsReport extends TikTokBaseDimensionsReport {
@@ -12,7 +12,7 @@ export class TikTokAdsgroupsDimensionsReport extends TikTokBaseDimensionsReport 
 
   joins = {campaigns_dimensions: {isUnique: true, keys: ['campaign_id']}};
 
-  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokAdsDimensionsReportConfig) {
+  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
     return await super.report(account, dateRange, config);
   }
 

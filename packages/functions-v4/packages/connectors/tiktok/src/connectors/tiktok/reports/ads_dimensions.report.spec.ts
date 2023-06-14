@@ -9,14 +9,14 @@ import fs from 'fs';
 import path from 'path';
 import {TikTokAPIClient} from '../../../api/tiktok.api';
 import {TikTokAuth} from '../../../auth/tiktok.auth';
-import {TikTokAdsDimensionsReportConfig} from './_baseDimensionsReport';
+import {TikTokReportDataConfig} from './_baseDimensionsReport';
 
 describe('TikTokAdsDimensionsReport', () => {
   const account = {id: '123456', advertisers: [{id: '123'}, {id: '456'}]} as unknown as TikTokAccount;
 
   let report: TikTokAdsDimensionsReport;
   let dateRange: DateRange;
-  let config: TikTokAdsDimensionsReportConfig;
+  let config: TikTokReportDataConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 
@@ -63,7 +63,8 @@ describe('TikTokAdsDimensionsReport', () => {
 
     expect(adsDimensions.data[0]).toHaveProperty('ad_id');
     expect(adsDimensions.data[0].ad_status).toEqual('Advertising in delivery');
-    expect(adsDimensions.data[0].image_url).toEqual('http://p0.ipstatp.com/origin/');
+    expect(adsDimensions.data[0]).not.toHaveProperty('image_url');
+    expect(adsDimensions.data[1]).toHaveProperty('image_url');
   });
 
   it('should pass extras', async () => {

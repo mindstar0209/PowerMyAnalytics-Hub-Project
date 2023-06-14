@@ -1,7 +1,7 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {TikTokAuth} from '../../../auth/tiktok.auth';
-import {TikTokAdsInsightsReportConfig, TikTokBaseInsightsReports} from './_baseInsightsReports';
+import {TikTokReportDataConfig, TikTokBaseInsightsReports} from './_baseInsightsReports';
 import {TikTokAPIClient} from '../../../api/tiktok.api';
 import {TikTokAccount} from '../../../tiktok.account';
 import fs from 'fs';
@@ -22,7 +22,7 @@ describe('Base Insights Report', () => {
   let report: TikTokBaseInsightsReports;
   let data: any[];
   let dateRange: DateRange;
-  let config: TikTokAdsInsightsReportConfig;
+  let config: TikTokReportDataConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
@@ -53,7 +53,7 @@ describe('Base Insights Report', () => {
   }
 
   it('should throw unrecoverable error when subaccount is not found', async () => {
-    config.account_id = '12';
+    config.account_id = 'fake-account';
     setupMockReport(() => new DataResponse(data));
     await expect(report.report(account, dateRange, config)).rejects.toThrow('Ad account not found');
   });
@@ -84,7 +84,7 @@ describe('Base Insights Report', () => {
     expect(res.data[0]).not.toHaveProperty('metrics');
   });
 
-  it('should have padding when live request', async () => {
+  it('should have padding when there is no config page', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
@@ -93,17 +93,9 @@ describe('Base Insights Report', () => {
     expect(res.data[data.length - 2].date).toEqual('2021-04-20');
   });
 
-  it('should get an empty report return only padding', async () => {
+  it('padding should be avoided when there is config page', async () => {
     setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res.data.length).toEqual(2);
-  });
-
-  it('padding should be avoided in non-live requests', async () => {
-    setupMockReport(() => new DataResponse([]));
-    config.page = '1';
+    config.page = '2';
 
     const res = await report.report(account, dateRange, config);
 

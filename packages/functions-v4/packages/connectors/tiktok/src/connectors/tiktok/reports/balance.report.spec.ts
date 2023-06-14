@@ -1,8 +1,7 @@
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {TikTokAccount} from '../../../tiktok.account';
 import {TikTokBalanceReport} from './balance.report';
-import {TikTokAdsDimensionsReportConfig} from './_baseDimensionsReport';
+import {TikTokReportDataConfig} from './_baseDimensionsReport';
 
 describe('TikTokBalanceReport', () => {
   const account = {
@@ -15,7 +14,7 @@ describe('TikTokBalanceReport', () => {
 
   let report: TikTokBalanceReport;
   let dateRange: DateRange;
-  let config: TikTokAdsDimensionsReportConfig;
+  let config: TikTokReportDataConfig;
 
   beforeEach(() => {
     report = new TikTokBalanceReport();
@@ -29,17 +28,14 @@ describe('TikTokBalanceReport', () => {
     expect(queries).toEqual([{account_id: '123'}, {account_id: '456'}]);
   });
 
-  it('should get an balance', async () => {
+  it('should get a balance', async () => {
     const balance = await report.report(account, dateRange, config);
     expect(balance.data[0].balance).toEqual(1117.47);
   });
 
   it('should get an empty report when missing the subaccount', async () => {
-    if (account.advertisers) {
-      account.advertisers[0].id = '***';
-      const res = await report.report(account, dateRange, config);
+    config.account_id = 'fake-account';
 
-      expect(res).toEqual(new DataResponse([]));
-    }
+    await expect(report.report(account, dateRange, config)).rejects.toThrow('Ad account not found');
   });
 });

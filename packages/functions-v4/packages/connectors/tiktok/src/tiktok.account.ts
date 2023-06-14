@@ -3,6 +3,7 @@ import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/accoun
 export interface TikTokAccount extends ProviderAccountDocument {
   advertisers?: TikTokSubAccount[];
 }
+
 export interface TikTokSubAccount {
   id: string;
   name: string;

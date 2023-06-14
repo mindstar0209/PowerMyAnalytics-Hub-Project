@@ -5,20 +5,26 @@ import {TikTokAuth} from '../../../auth/tiktok.auth';
 import * as httpErrors from 'http-errors';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {TikTokDimensionParams} from '../constants';
 
-export interface TikTokAdsDimensionsReportConfig extends ReportDataConfig {
+export interface TikTokDimensionParams {
+  advertiser_id: string;
+  page_size: number;
+  page?: number;
+  filtering?: string;
+}
+
+export interface TikTokReportDataConfig extends ReportDataConfig {
   account_id: string;
 }
 
 export abstract class TikTokBaseDimensionsReport extends DateInvariantConnectorReport<
   TikTokAccount,
-  TikTokAdsDimensionsReportConfig
+  TikTokReportDataConfig
 > {
   abstract path: string;
   abstract buildData(data: DataResponse): void;
 
-  buildParams(config: TikTokAdsDimensionsReportConfig): TikTokDimensionParams {
+  buildParams(config: TikTokReportDataConfig): TikTokDimensionParams {
     return {
       advertiser_id: config.account_id,
       page_size: 1000,
@@ -26,7 +32,7 @@ export abstract class TikTokBaseDimensionsReport extends DateInvariantConnectorR
     };
   }
 
-  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokAdsDimensionsReportConfig) {
+  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
     const adAccount = (account.advertisers || []).find(a => a.id === config.account_id);
     if (!adAccount) {
       throw new httpErrors.BadRequest('Ad account not found');

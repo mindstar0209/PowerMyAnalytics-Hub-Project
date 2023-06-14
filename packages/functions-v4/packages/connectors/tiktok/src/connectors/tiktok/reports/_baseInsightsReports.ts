@@ -3,14 +3,26 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {TikTokAccount} from '../../../tiktok.account';
 import {TikTokAuth} from '../../../auth/tiktok.auth';
-import {tiktokAudience, TikTokInsightsParams} from '../constants';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import * as httpErrors from 'http-errors';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {arrayToString} from '../../../api/tiktok.api';
+import {tiktokAudience} from '../constants';
 
-export interface TikTokAdsInsightsReportConfig extends ReportDataConfig {
+export interface TikTokInsightsParams {
+  advertiser_id: string;
+  report_type: string;
+  data_level: string;
+  start_date: string;
+  end_date: string;
+  metrics: string;
+  dimensions: string[] | string;
+  page_size: 1000;
+  page?: number;
+}
+
+export interface TikTokReportDataConfig extends ReportDataConfig {
   account_id: string;
 }
 
@@ -22,7 +34,7 @@ export abstract class TikTokBaseInsightsReports extends ConnectorReport<TikTokAc
   abstract metrics: string[];
   abstract dimensions: string[];
 
-  buildParams(config: TikTokAdsInsightsReportConfig, dateRange: DateRange): TikTokInsightsParams {
+  buildParams(config: TikTokReportDataConfig, dateRange: DateRange): TikTokInsightsParams {
     return {
       advertiser_id: config.account_id,
       report_type: this.report_type,
@@ -62,7 +74,7 @@ export abstract class TikTokBaseInsightsReports extends ConnectorReport<TikTokAc
     });
   }
 
-  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokAdsInsightsReportConfig) {
+  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
     const adAccount = (account.advertisers || []).find(a => a.id === config.account_id);
     if (!adAccount) {
       throw new httpErrors.BadRequest('Ad account not found');

@@ -3,7 +3,8 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {TikTokAccount} from '../../../tiktok.account';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {TikTokAdsDimensionsReportConfig} from './_baseDimensionsReport';
+import {TikTokReportDataConfig} from './_baseDimensionsReport';
+import * as httpErrors from 'http-errors';
 
 export class TikTokBalanceReport extends LifetimeConnectorReport<TikTokAccount> {
   type = 'balance';
@@ -12,11 +13,11 @@ export class TikTokBalanceReport extends LifetimeConnectorReport<TikTokAccount> 
 
   maxReportDays = Infinity;
 
-  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokAdsDimensionsReportConfig) {
+  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
     const adAccount = (account.advertisers || []).find(a => a.id === config.account_id);
 
     if (!adAccount) {
-      return new DataResponse([]);
+      throw new httpErrors.BadRequest('Ad account not found');
     }
 
     const report = [

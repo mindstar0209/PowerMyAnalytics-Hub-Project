@@ -1,24 +1,5 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export interface TikTokDimensionParams {
-  advertiser_id: string;
-  page_size: number;
-  page?: number;
-  filtering?: string;
-}
-
-export interface TikTokInsightsParams {
-  advertiser_id: string;
-  report_type: string;
-  data_level: string;
-  start_date: string;
-  end_date: string;
-  metrics: string;
-  dimensions: string[] | string;
-  page_size: 1000;
-  page?: number;
-}
-
 export const tiktokDimensions: Dictionary<string[]> = {
   ads: ['ad_id', 'adgroup_id', 'campaign_id'], // This order (ad,adgroup,campaign) is critical for obtaining the desirable request level.
   ads_age_gender: ['gender', 'age'],

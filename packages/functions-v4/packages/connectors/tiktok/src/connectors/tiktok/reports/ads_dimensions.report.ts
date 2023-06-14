@@ -1,8 +1,8 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {TikTokAccount} from '../../../tiktok.account';
-import {TikTokDimensionParams, tiktokStatus} from '../constants';
+import {tiktokStatus} from '../constants';
 import {pick} from 'lodash';
-import {TikTokAdsDimensionsReportConfig, TikTokBaseDimensionsReport} from './_baseDimensionsReport';
+import {TikTokReportDataConfig, TikTokBaseDimensionsReport, TikTokDimensionParams} from './_baseDimensionsReport';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class TikTokAdsDimensionsReport extends TikTokBaseDimensionsReport {
@@ -14,11 +14,11 @@ export class TikTokAdsDimensionsReport extends TikTokBaseDimensionsReport {
     campaigns_dimensions: {isUnique: true, keys: ['campaign_id']},
   };
 
-  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokAdsDimensionsReportConfig) {
+  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
     return await super.report(account, dateRange, config);
   }
 
-  buildParams(config: TikTokAdsDimensionsReportConfig): TikTokDimensionParams {
+  buildParams(config: TikTokReportDataConfig): TikTokDimensionParams {
     const params = super.buildParams(config);
     params.filtering = JSON.stringify({primary_status: 'STATUS_ALL'}); // get also deleted ads
     return params;
@@ -41,7 +41,9 @@ export class TikTokAdsDimensionsReport extends TikTokBaseDimensionsReport {
 
       // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
       // TODO: http://p0.ipstatp.com/origin/${image_id}
-      adData.image_url = `http://p0.ipstatp.com/origin/${datum.image_ids[0]}`;
+      if (datum.image_ids.length && datum.image_ids[0]) {
+        adData.image_url = `http://p0.ipstatp.com/origin/${datum.image_ids[0]}`;
+      }
 
       return adData;
     });

@@ -1,7 +1,7 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {TikTokAccount} from '../../../tiktok.account';
 import {tiktokAudienceMetrics, tiktokDimensions} from '../constants';
-import {TikTokAdsInsightsReportConfig, TikTokBaseInsightsReports} from './_baseInsightsReports';
+import {TikTokReportDataConfig, TikTokBaseInsightsReports} from './_baseInsightsReports';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class TikTokAdsPlacementReport extends TikTokBaseInsightsReports {
@@ -12,20 +12,20 @@ export class TikTokAdsPlacementReport extends TikTokBaseInsightsReports {
   dimensions = ['advertiser_id', 'stat_time_day'].concat(tiktokDimensions[this.type]);
   metrics = tiktokAudienceMetrics;
 
-  renameMetric(data: DataResponse) {
+  fixPlacement(data: DataResponse) {
     data.forEach((datum: any) => {
       datum.placement_id = datum.placement; // Preserve the original field name
       delete datum.placement;
     });
   }
 
-  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokAdsInsightsReportConfig) {
+  async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {
     return await super.report(account, dateRange, config);
   }
 
   buildData(data: DataResponse, start: string): any {
     super.buildData(data, start);
-    this.renameMetric(data);
+    this.fixPlacement(data);
     super.buildAudienceDimensions(data, this.dimensions);
   }
 }

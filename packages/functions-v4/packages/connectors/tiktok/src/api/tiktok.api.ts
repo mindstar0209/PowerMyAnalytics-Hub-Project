@@ -1,17 +1,18 @@
 import nodeFetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import {TikTokAccount, TikTokSubAccount} from '../tiktok.account';
-import {TikTokInsightsParams, TikTokDimensionParams} from '../connectors/tiktok/constants';
 import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 import {clientId, tokenHost} from '../auth/tiktok.auth';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {admin} from '@pma-functions/core/src/firebase';
 import {FirebaseDatabase} from '@firebase/database-types';
+import {TikTokInsightsParams} from '../connectors/tiktok/reports/_baseInsightsReports';
+import {TikTokDimensionParams} from '../connectors/tiktok/reports/_baseDimensionsReport';
 
 export function arrayToString(arr: string[]): string {
   return `[${arr.map(f => `"${f}"`).join(',')}]`;
 }
+
 export class TikTokAPIClient {
   apiUrl = 'https://business-api.tiktok.com/open_api/v1.3/';
 
@@ -19,7 +20,7 @@ export class TikTokAPIClient {
 
   ref: admin.database.Reference = TikTokAPIClient.rtdb.ref().child('requests').child('tiktok');
 
-  constructor(private account: TikTokAccount, private fetch: any = nodeFetch) {} // private fetch because mock test
+  constructor(private account: TikTokAccount, private fetch: any = nodeFetch) {} // override fetch for the API offline tests
 
   async APILockRetryTime(): Promise<number> {
     // Exact limit is not known, 10 works experimentally
@@ -61,10 +62,10 @@ export class TikTokAPIClient {
       throw new Error(JSON.stringify(json));
     } else if (json.code !== 0) {
       console.error('json', json);
-      if (json.code === '40100') {
-        // Request too frequent
-        throw new TryAgainSoonError(json.message);
-      }
+      // if (json.code === '40100') {
+      //   // Request too frequent
+      //   throw new TryAgainSoonError(json.message);
+      // }
       throw new Error(`${json.code}: ${json.message}`);
     }
 
@@ -129,8 +130,3 @@ export class TikTokAPIClient {
     return res.data;
   }
 }
-//TODO need to implement
-// canRun(task: Task, management: any): boolean {
-//   const counter = management.all || 0;
-//   return counter < 10; // 20 requests per second, 250,000 requests per day (all limits are per app)
-//   }

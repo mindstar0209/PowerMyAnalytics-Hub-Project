@@ -40,7 +40,7 @@ export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, Quor
 
   buildParams(config: QuoraReportDataConfig, fields: string[], dateRange: DateRange): any {
     return {
-      level: this.level,
+      level: this.level === '' ? this.reportLevel(this.buildFields(config)) : this.level,
       offset: config.page || config.offset || 0,
       fields: fields.join(','),
       attributionWindows:
@@ -60,9 +60,8 @@ export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, Quor
     const fields = this.buildFields(config);
     const params = this.buildParams(config, fields, dateRange);
     const request = await client.requestReport(config.account_id, params);
-    const report = this.buildData(request, dateRange);
 
-    return new DataResponse(report.data, request.extras);
+    return this.buildData(request, dateRange);
   }
 
   queries(account: QuoraAccount): Dictionary[] {

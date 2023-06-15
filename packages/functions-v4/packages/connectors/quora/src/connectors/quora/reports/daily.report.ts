@@ -44,8 +44,4 @@ export class QuoraDailyReport extends BaseQuoraReport {
 
     return adAccounts.map(a => ({account_id: a.id, attribution_windows: ''}));
   }
-
-  reportQueries(account: QuoraAccount) {
-    return super.reportQueries(account);
-  }
 }

@@ -5,9 +5,9 @@ export interface QuoraAccount extends ProviderAccountDocument {
 }
 
 export interface QuoraSubAccount {
-  campaigns?: QuoraAccountsCampaign[];
   id: string;
   name: string;
+  campaigns?: QuoraAccountsCampaign[];
   currency: string;
 }
 

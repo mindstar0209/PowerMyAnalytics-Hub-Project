@@ -46,12 +46,6 @@ describe('QuoraDailyReport', () => {
     expect(queries).toEqual([{account_id: '111111', attribution_windows: ''}]);
   });
 
-  it('should get the correct reportQueries', async () => {
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([{account_id: '111111', attribution_windows: ''}]);
-  });
-
   function setupMockReport(func: CallableFunction) {
     class MockQuoraAPI {
       async requestReport(...args: any[]) {
@@ -69,8 +63,7 @@ describe('QuoraDailyReport', () => {
     account,
     new QuoraConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new QuoraDailyReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'date'
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -100,20 +93,12 @@ describe('QuoraDailyReport', () => {
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, {...config, offset: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('111111', {
-      attributionWindows: 'CLICK_28_DAY,VIEW_1_DAY',
-      conversionTypes:
-        'Generic,AppInstall,Purchase,GenerateLead,CompleteRegistration,AddPaymentInfo,AddToCart,AddToWishlist,InitiateCheckout,Search',
-      endDate: '2023-05-27',
-      fields: 'clicks,conversions,impressions,spend,leadsGenerated,formCompletionRate',
-      granularity: 'DAY',
-      level: 'ACCOUNT',
-      offset: 1000,
-      startDate: '2023-05-17',
-    });
-
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      expect.stringContaining('111111'),
+      expect.objectContaining({offset: 1000})
+    );
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

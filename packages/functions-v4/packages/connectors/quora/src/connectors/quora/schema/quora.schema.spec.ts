@@ -41,6 +41,7 @@ describe('QuoraConnectorSchema', () => {
     expect(result).toEqual([]);
   });
 
+  // TODO: Ask if this edge case is possible
   it('should throw an error if account missing fields', () => {
     config = {account_id: new Set(['123', '456'])} as Dictionary<any>;
     const badSubAccount: QuoraSubAccount = {
@@ -58,9 +59,16 @@ describe('QuoraConnectorSchema', () => {
 
   it('should fail to get account currency with a missing requested sub-account', () => {
     config = {account_id: new Set(['123', '789'])} as Dictionary<any>;
+
     expect(() => schema.getCurrency(config, account)).toThrow(
       new httpErrors.BadRequest('Can not access one or more of these quora accounts. Please reconnect. | ')
     );
+  });
+
+  it('should get account currency with no sub-accounts', () => {
+    config = {account_id: new Set()} as Dictionary<any>;
+
+    expect(schema.getCurrency(config, account)).toEqual([]);
   });
 
   it('should get correct account currency with requested sub-account', () => {

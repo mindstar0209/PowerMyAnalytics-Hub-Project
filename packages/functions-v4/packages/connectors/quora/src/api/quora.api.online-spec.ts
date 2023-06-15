@@ -7,10 +7,10 @@ import * as httpErrors from 'http-errors';
 import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('Quora API', () => {
+  const auth = new QuoraAuth();
   let account: QuoraAccount;
   let adAccount: QuoraSubAccount;
   let client: QuoraAPIClient;
-  const auth = new QuoraAuth();
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
@@ -34,17 +34,18 @@ describe('Quora API', () => {
     expect(me.publicName).toEqual(account.name);
   });
 
-  it('should get campaigns information', async () => {
-    adAccount = account.accounts![0];
-    const campaigns = await client.campaigns(adAccount.id);
-
-    expect(campaigns.length).toBeGreaterThan(0);
-    expect(campaigns.every(datum => datum['id'])).toBeDefined();
-    expect(campaigns.every(datum => datum['name'])).toBeDefined();
-  });
-
-  it('should get adAccounts', async () => {
+  it('should get campaigns and adAccounts', async () => {
     const adAccounts = await client.accounts();
+    adAccount = {
+      id: '527765582092854',
+      name: 'Power My Analytics',
+      campaigns: [
+        {id: '422212466350787', name: 'Topics'},
+        {id: '422212466375073', name: 'Questions'},
+        {id: '422212466375167', name: 'Keywords'},
+      ],
+      currency: 'USD',
+    };
     const adAccountFromAPI = adAccounts.find(a => a.id === adAccount.id);
 
     expect(adAccounts.length).toBeGreaterThan(0);

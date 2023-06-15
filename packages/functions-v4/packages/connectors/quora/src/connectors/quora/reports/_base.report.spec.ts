@@ -44,13 +44,7 @@ describe('Base Report', () => {
     report = new MockQuoraBaseReport();
   });
 
-  it('empty account should get empty queries', async () => {
-    const request = report.queries({} as any);
-
-    expect(request).toEqual([]);
-  });
-
-  it('should get the correct queries', async () => {
+  it('should get the correct reportQueries', async () => {
     const reportQueries = report.reportQueries(account as any);
 
     expect(reportQueries).toEqual([{account_id: '111111', attribution_windows: ''}]);

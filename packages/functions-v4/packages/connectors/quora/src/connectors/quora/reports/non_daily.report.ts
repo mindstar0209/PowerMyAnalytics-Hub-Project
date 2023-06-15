@@ -12,6 +12,11 @@ export class QuoraNonDailyReport extends BaseQuoraReport {
   level = '';
 
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig) {
+    // fields might be empty
+    if (!config.fields) {
+      return new DataResponse([]);
+    }
+
     // level is empty and get value here to support non-daily reports AD AD_SET CAMPAIGN and ACCOUNT levels
     this.level = super.reportLevel(this.buildFields(config));
 

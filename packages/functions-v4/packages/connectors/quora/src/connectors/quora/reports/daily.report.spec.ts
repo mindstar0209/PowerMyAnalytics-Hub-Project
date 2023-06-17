@@ -93,7 +93,7 @@ describe('QuoraDailyReport', () => {
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {...config, offset: 1000});
+    const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       expect.stringContaining('111111'),

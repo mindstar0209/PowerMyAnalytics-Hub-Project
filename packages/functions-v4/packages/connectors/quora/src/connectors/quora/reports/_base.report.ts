@@ -11,11 +11,14 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 export interface QuoraReportDataConfig extends ReportDataConfig {
   account_id: string;
   attribution_windows?: string;
-  offset?: number;
 }
 
 export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, QuoraReportDataConfig> {
   abstract level: string;
+
+  abstract buildFields(config: QuoraReportDataConfig): string[];
+
+  abstract buildData(res: DataResponse, dateRange: DateRange): DataResponse;
 
   // quora currencyFields are in local currency, in units of one ten-thousandth of the local base currency
   fixCurrencyFields(datum: any, currencyFields: string[]) {
@@ -36,24 +39,19 @@ export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, Quor
     return 'ACCOUNT';
   }
 
-  abstract buildFields(config: QuoraReportDataConfig): string[];
-
   buildParams(config: QuoraReportDataConfig, fields: string[], dateRange: DateRange): any {
+    config.attribution_windows = config.attribution_windows || '';
+
     return {
       level: this.level === '' ? this.reportLevel(this.buildFields(config)) : this.level,
-      offset: config.page || config.offset || 0,
+      offset: config.page || 0,
       fields: fields.join(','),
-      attributionWindows:
-        config.attribution_windows === undefined || config.attribution_windows === ''
-          ? 'CLICK_28_DAY,VIEW_1_DAY'
-          : config.attribution_windows,
+      attributionWindows: config.attribution_windows === '' ? 'CLICK_28_DAY,VIEW_1_DAY' : config.attribution_windows,
       conversionTypes: quoraConversionTypes.join(','),
       startDate: `${toShortISO(dateRange.start)}`,
       endDate: `${toShortISO(dateRange.end)}`,
     };
   }
-
-  abstract buildData(res: DataResponse, dateRange: DateRange): DataResponse;
 
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig) {
     const client = QuoraAuth.getClient(account);

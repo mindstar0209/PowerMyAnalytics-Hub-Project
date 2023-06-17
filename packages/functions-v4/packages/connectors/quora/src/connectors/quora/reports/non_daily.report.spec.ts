@@ -132,7 +132,7 @@ describe('QuoraNonDailyReport', () => {
 
     config.fields = ['conversions']; // if not set, the report will return empty array and the test will fail
 
-    const res = await report.report(account, dateRange, {...config, offset: 1000});
+    const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       expect.stringContaining('111111'),

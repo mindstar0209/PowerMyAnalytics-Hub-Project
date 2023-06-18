@@ -189,6 +189,9 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
       options: {
         auto_request_throttled: false,
       },
+      endpoints_versions: {
+        reports: '2021-06-30',
+      },
     });
   }
 

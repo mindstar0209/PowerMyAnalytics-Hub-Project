@@ -43,7 +43,7 @@ export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, Quor
     config.attribution_windows = config.attribution_windows || '';
 
     return {
-      level: this.level === '' ? this.reportLevel(this.buildFields(config)) : this.level,
+      level: this.level,
       offset: config.page || 0,
       fields: fields.join(','),
       attributionWindows: config.attribution_windows === '' ? 'CLICK_28_DAY,VIEW_1_DAY' : config.attribution_windows,

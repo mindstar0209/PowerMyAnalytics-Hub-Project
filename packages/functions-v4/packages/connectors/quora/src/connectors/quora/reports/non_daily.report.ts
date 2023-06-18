@@ -24,11 +24,7 @@ export class QuoraNonDailyReport extends BaseQuoraReport {
   }
 
   buildFields(config: QuoraReportDataConfig): string[] {
-    return subsetFields(
-      quoraMetrics.concat(Object.values(quoraFields).reduce((a, b) => a.concat(b), [])),
-      config.fields,
-      quoraRequiredFields
-    );
+    return subsetFields(quoraMetrics.concat(Object.values(quoraFields).flat()), config.fields, quoraRequiredFields);
   }
 
   buildData(data: DataResponse, dateRange: DateRange): DataResponse {

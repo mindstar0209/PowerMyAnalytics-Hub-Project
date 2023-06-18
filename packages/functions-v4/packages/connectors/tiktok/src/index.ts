@@ -1,15 +1,17 @@
+import {TikTokConnector} from './connectors/tiktok/tiktok.connector';
 import {auth, database, firestore, storage} from '@pma-functions/core/src/firebase';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
 import {TikTokAuth} from './auth/tiktok.auth';
+import {TikTokAPIClient} from './api/tiktok.api';
+import {TikTokConnectorScheduler} from './connectors/tiktok/scheduler/tiktok.scheduler';
+
+TikTokAPIClient.rtdb = database();
 
 const providerAuth = new TikTokAuth();
 
-import {TikTokConnector} from './connectors/tiktok/tiktok.connector'; // TODO move up to imports
 const tiktokConnector = new TikTokConnector(database(), firestore(), auth());
-const tiktokConnectorScheduler = new ConnectorScheduler(tiktokConnector, database(), firestore(), storage());
+const tiktokConnectorScheduler = new TikTokConnectorScheduler(tiktokConnector, database(), firestore(), storage());
 
-export const tiktok: Dictionary = {
+export const tiktok = {
   auth: providerAuth.exports(),
 
   http: tiktokConnector.exports(),

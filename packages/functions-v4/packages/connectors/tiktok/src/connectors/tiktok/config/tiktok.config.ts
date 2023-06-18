@@ -1,32 +1,39 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
-import {TikTokAccount} from '../../../tiktok.account';
+import {TikTokAccount, TikTokSubAccount} from '../../../tiktok.account';
+import {accountsService} from '@pma-functions/core/src/services';
+import {ConfigItem} from '@pma/shared/types/connector';
+import {TikTokAPIClient} from '../../../api/tiktok.api';
 
 export class TikTokConnectorConfig extends ConnectorConfig {
   mainKeys = ['account_id'];
 
+  private adAccountName(adAccount: TikTokSubAccount) {
+    return adAccount.name;
+  }
+
   async config(account: TikTokAccount) {
-    // TODO: Add config
-    const advertisers = await this.accounts(account.token);
-    await services_1.accountsService.update(this.provider.id(account), {advertisers});
+    const client = new TikTokAPIClient(account);
+
+    const advertisers = await client.accounts();
+    await accountsService.update(accountsService.id(account), {advertisers});
     return [
       {
         type: 'SELECT_MULTIPLE',
-        name: this.configMainKey,
+        name: 'account_id',
         displayName: 'Advertisers',
         helpText: 'Select the advertisers you want to report on',
         options: advertisers.map(a => ({label: this.adAccountName(a), value: a.id})),
-      },
+      } as ConfigItem,
     ];
   }
 
   getName(account: TikTokAccount, config: any) {
-    // TODO
-
-    const accounts = account.advertisers || [];
-    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    const accounts = account.advertisers ?? [];
+    const adAccount = accounts.find(a => a.id === config['account_id']);
     if (!adAccount) {
       return super.getName(account, config);
     }
+
     return this.adAccountName(adAccount);
   }
 }

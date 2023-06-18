@@ -2,26 +2,35 @@ import {UserGrantAuth} from '@pma-functions/connectors-base/src/auth/user-grant.
 import {Token} from '@pma-functions/connectors-base/src/account.document';
 import {TikTokAccount} from '../tiktok.account';
 import {TikTokAPIClient} from '../api/tiktok.api';
+import * as oauth2 from 'simple-oauth2';
+import fetch from 'node-fetch';
+import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
+
+export const clientId = '1665910255785989';
+export const tokenHost = 'https://business-api.tiktok.com/';
 
 export class TikTokAuth extends UserGrantAuth<TikTokAccount> {
   /***
-   * Authentication App: TODO url for app management
-   * Admin Users: TODO admin user name and login email address
-   * Can emulate redirect: TODO (example: No, app can only set up 1 redirect)
+   * Authentication App: https://ads.tiktok.com/marketing_api/apps/1665910255785989
+   * Admin Users: morgan.jones@powermyanalytics.com
+   * Can emulate redirect: No
    */
 
   constructor() {
     super('tiktok', {
-      clientId: '1665910255785989',
+      clientId,
       clientSecret: process.env.TIKTOK_CLIENT_SECRET!,
-      tokenHost: 'https://business-api.tiktok.com/',
+      tokenHost,
       tokenPath: 'open_api/v1.3/oauth2/access_token/',
       authorizationHost: 'https://ads.tiktok.com/',
       authorizationPath: 'marketing_api/auth',
       authScope: '[1,2,3,4]',
-      apiUrl: 'https://business-api.tiktok.com/open_api/v1.3/',
     });
   }
+
+  additionalRedirectAuthFields = {
+    app_id: this.config.clientId,
+  };
 
   static getClient(account: Partial<TikTokAccount>) {
     if (!account.token) {
@@ -31,12 +40,40 @@ export class TikTokAuth extends UserGrantAuth<TikTokAccount> {
     return new TikTokAPIClient(account as TikTokAccount);
   }
 
+  async getAccessToken(
+    code: any,
+    grantType: GRANT_TYPE = 'client_credentials',
+    extra: any = null
+  ): Promise<oauth2.AccessToken> {
+    const authCode = extra.query.auth_code;
+    console.info(authCode);
+
+    const body = {
+      secret: this.config.clientSecret,
+      app_id: this.config.clientId,
+      auth_code: authCode,
+    };
+
+    const res = await fetch(this.config.tokenHost + this.config.tokenPath, {
+      headers: {
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      method: 'POST',
+    });
+    const json = await res.json();
+
+    delete json.data.advertiser_ids;
+
+    const token: oauth2.Token = json.data;
+
+    return this.simpleOAuth2Client.accessToken.create(token);
+  }
+
   async account(token: Token) {
     const client = TikTokAuth.getClient({token});
-    // TODO fix account method if needed
+    const account = await client.user();
     // https://ads.tiktok.com/marketing_api/docs?id=1739665513181185
-    const accountReq = await this.request('user/info/', token, 'profile');
-    const account = accountReq.data;
     return {
       id: account.core_user_id,
       name: account.display_name,

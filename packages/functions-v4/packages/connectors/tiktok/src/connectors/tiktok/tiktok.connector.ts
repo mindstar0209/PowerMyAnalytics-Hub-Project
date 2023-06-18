@@ -6,7 +6,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {TikTokProvider} from '../../provider/tiktok.provider';
 import {TikTokConnectorConfig} from './config/tiktok.config';
 import {TikTokConnectorSchema} from './schema/tiktok.schema';
-
 import {TikTokAccount} from '../../tiktok.account';
 import {TikTokCampaignsDimensionsReport} from './reports/campaigns_dimensions.report';
 import {TikTokAdsgroupsDimensionsReport} from './reports/adsgroups_dimensions.report';

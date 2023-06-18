@@ -33,8 +33,8 @@ export class ReportQuery {
     for (const table of tables) {
       const tableJoins = this.reporter.connector.reports.find(r => r.type === table)!.joins;
       if (Object.keys(tableJoins).length) {
+        this.fullTablesJoin(tableJoins); // recursive call
         joins[table].extra = tableJoins;
-        this.fullTablesJoin(joins[table].extra!); // recursive call
       }
     }
 

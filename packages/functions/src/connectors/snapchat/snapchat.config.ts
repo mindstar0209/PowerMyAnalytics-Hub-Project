@@ -99,6 +99,9 @@ export const snapchatConversionMetrics = [
   'custom_event_3',
   'custom_event_4',
   'custom_event_5',
+  'conversion_total_installs_sk_ad_network',
+  'conversion_total_installs_sk_ad_network_view',
+  'conversion_total_installs_sk_ad_network_total',
 ];
 export const snapchatBreakdownMetrics = [
   'impressions',

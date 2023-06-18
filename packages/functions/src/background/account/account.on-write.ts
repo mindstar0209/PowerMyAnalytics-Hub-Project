@@ -242,8 +242,9 @@ export class OnWriteAccount extends OnWriteDocument {
   }
 }
 
-export const onWriteAccount = functions.firestore
-  .document('accounts/{id}')
+export const onWriteAccount = functions
+  .runWith({memory: '512MB'})
+  .firestore.document('accounts/{id}')
   .onWrite((snap: functions.Change<DocumentSnapshot>, context: functions.EventContext) =>
     new OnWriteAccount().init(snap, context)
   );

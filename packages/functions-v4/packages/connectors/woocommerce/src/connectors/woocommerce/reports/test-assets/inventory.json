@@ -1,0 +1,3848 @@
+[
+  {
+    "id": 4896,
+    "name": "Agujas en Aceite de Oliva",
+    "slug": "agujas-en-aceite-de-oliva",
+    "permalink": "https://realconservera.com/producto/agujas-en-aceite-de-oliva/",
+    "date_created": "2022-05-26T11:10:05",
+    "date_created_gmt": "2022-05-26T09:10:05",
+    "date_modified": "2023-03-20T12:21:19",
+    "date_modified_gmt": "2023-03-20T11:21:19",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "catalog_visibility": "visible",
+    "description": "<p style=\"text-align: justify;\">La tradición gallega en conserva: agujas artesanalmente tratadas por las manos de nuestras maestras conserveras, tostadas a la parrilla, empacadas una a una y maridadas con nuestro aceite de oliva virgen.</p>\n<p>Más información sobre las agujas <strong><a href=\"https://realconservera.com/de-la-caballita-y-la-aguja-a-la-sardinilla/\">aquí</a></strong>.</p>\n",
+    "short_description": "",
+    "sku": "",
+    "price": "8.14",
+    "regular_price": "8.14",
+    "sale_price": "",
+    "date_on_sale_from": null,
+    "date_on_sale_from_gmt": null,
+    "date_on_sale_to": null,
+    "date_on_sale_to_gmt": null,
+    "on_sale": false,
+    "purchasable": true,
+    "total_sales": 39,
+    "virtual": false,
+    "downloadable": false,
+    "downloads": [],
+    "download_limit": -1,
+    "download_expiry": -1,
+    "external_url": "",
+    "button_text": "",
+    "tax_status": "taxable",
+    "tax_class": "",
+    "manage_stock": true,
+    "stock_quantity": 961,
+    "backorders": "no",
+    "backorders_allowed": false,
+    "backordered": false,
+    "low_stock_amount": null,
+    "sold_individually": false,
+    "weight": "0.112",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "shipping_required": true,
+    "shipping_taxable": true,
+    "shipping_class": "",
+    "shipping_class_id": 0,
+    "reviews_allowed": false,
+    "average_rating": "0.00",
+    "rating_count": 0,
+    "upsell_ids": [],
+    "cross_sell_ids": [],
+    "parent_id": 0,
+    "purchase_note": "",
+    "categories": [
+      {
+        "id": 245,
+        "name": "Agujas",
+        "slug": "agujas"
+      },
+      {
+        "id": 255,
+        "name": "Novedades",
+        "slug": "novedades"
+      },
+      {
+        "id": 15,
+        "name": "Real Conservera",
+        "slug": "real-conservera"
+      }
+    ],
+    "tags": [],
+    "images": [
+      {
+        "id": 5124,
+        "date_created": "2022-06-02T14:52:16",
+        "date_created_gmt": "2022-06-02T10:52:16",
+        "date_modified": "2022-06-02T14:52:16",
+        "date_modified_gmt": "2022-06-02T10:52:16",
+        "src": "https://realconservera.com/wp-content/uploads/2022/05/3394.png",
+        "name": "3394",
+        "alt": ""
+      }
+    ],
+    "attributes": [
+      {
+        "id": 1,
+        "name": "Tamaño",
+        "position": 1,
+        "visible": true,
+        "variation": false,
+        "options": ["Formato RO-120"]
+      }
+    ],
+    "default_attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "menu_order": 43,
+    "price_html": "<span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>8,14</bdi></span>",
+    "related_ids": [394, 361, 403, 421, 557],
+    "meta_data": [
+      {
+        "id": 69214,
+        "key": "_wpml_word_count",
+        "value": "{\"total\":156,\"to_translate\":{\"en\":156}}"
+      },
+      {
+        "id": 69217,
+        "key": "_wpml_media_featured",
+        "value": "1"
+      },
+      {
+        "id": 69218,
+        "key": "_wpml_media_duplicate",
+        "value": "1"
+      },
+      {
+        "id": 69219,
+        "key": "_wpml_location_migration_done",
+        "value": "1"
+      },
+      {
+        "id": 69244,
+        "key": "_wp_page_template",
+        "value": "default"
+      },
+      {
+        "id": 69257,
+        "key": "_yoast_wpseo_title",
+        "value": "Conservas de Agujas Gourmet | Real Conservera Española"
+      },
+      {
+        "id": 69258,
+        "key": "_yoast_wpseo_metadesc",
+        "value": "Las mejores conservas de agujas se encuentran en Real Conservera Española. Compra esta conserva artesanal en nuestra tienda."
+      },
+      {
+        "id": 69259,
+        "key": "_yoast_wpseo_content_score",
+        "value": "90"
+      },
+      {
+        "id": 69260,
+        "key": "_yoast_wpseo_estimated-reading-time-minutes",
+        "value": "1"
+      },
+      {
+        "id": 69261,
+        "key": "_redsystokenr",
+        "value": "no"
+      },
+      {
+        "id": 69267,
+        "key": "cmplz_hide_cookiebanner",
+        "value": ""
+      },
+      {
+        "id": 69269,
+        "key": "_yoast_wpseo_primary_product_cat",
+        "value": "15"
+      },
+      {
+        "id": 69270,
+        "key": "subtitle",
+        "value": "Scomberesox saurus. Origen Océano Atlántico"
+      },
+      {
+        "id": 69271,
+        "key": "_subtitle",
+        "value": "field_6155685cb147a"
+      },
+      {
+        "id": 69272,
+        "key": "ingredientes",
+        "value": "Aguja, aceite de oliva y sal.\r\nAlérgenos: Contiene pescado (aguja)."
+      },
+      {
+        "id": 69273,
+        "key": "_ingredientes",
+        "value": "field_6155689061afa"
+      },
+      {
+        "id": 69274,
+        "key": "informacion_nutricional",
+        "value": "Valor Energético: 762,7 KJ-182kcal\r\nProteínas: 26 g\r\nHidratos de Carbono: &lt;0,5 g\r\nde los cuales azúcares: &lt;0,5 g\r\nGrasas: 6,1 g\r\nde las cuales saturadas: 1,8 g\r\nSal: 1,0 g"
+      },
+      {
+        "id": 69275,
+        "key": "_informacion_nutricional",
+        "value": "field_615568df1ceb8"
+      },
+      {
+        "id": 69276,
+        "key": "notas_de_cata",
+        "value": "Sabor intenso y textura firme."
+      },
+      {
+        "id": 69277,
+        "key": "_notas_de_cata",
+        "value": "field_615569032ebc9"
+      },
+      {
+        "id": 69278,
+        "key": "recomendaciones",
+        "value": "Conservar en lugar fresco y seco. Producto esterilizado para condiciones de almacenamiento que no superen los 35ºC hasta el momento de ser consumido. Una vez abierto el envase conservar en el frigorífico, se recomienda su consumo en las siguientes 24 horas."
+      },
+      {
+        "id": 69279,
+        "key": "_recomendaciones",
+        "value": "field_6155690a249ce"
+      },
+      {
+        "id": 69280,
+        "key": "formatos",
+        "value": "Peso Neto: 112g (RO120), Peso Escurrido: 78,4 g (RO120)"
+      },
+      {
+        "id": 69281,
+        "key": "_formatos",
+        "value": "field_61556945941a4"
+      },
+      {
+        "id": 69296,
+        "key": "cwg_total_subscribers",
+        "value": "0"
+      },
+      {
+        "id": 89895,
+        "key": "_yoast_wpseo_wordproof_timestamp",
+        "value": ""
+      },
+      {
+        "id": 105976,
+        "key": "_wpml_media_has_media",
+        "value": "1"
+      }
+    ],
+    "stock_status": "instock",
+    "has_options": false,
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO plugin v20.3 - https://yoast.com/wordpress/plugins/seo/ -->\n<title>Conservas de Agujas Gourmet | Real Conservera Española</title>\n<meta name=\"description\" content=\"Las mejores conservas de agujas se encuentran en Real Conservera Española. Compra esta conserva artesanal en nuestra tienda.\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://realconservera.com/producto/agujas-en-aceite-de-oliva/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:locale\" content=\"es_ES\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:type\" content=\"article\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:title\" content=\"Conservas de Agujas Gourmet | Real Conservera Española\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:description\" content=\"Las mejores conservas de agujas se encuentran en Real Conservera Española. Compra esta conserva artesanal en nuestra tienda.\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:url\" content=\"https://realconservera.com/producto/agujas-en-aceite-de-oliva/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:site_name\" content=\"Real Conservera\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:publisher\" content=\"https://www.facebook.com/realconserveraespanola/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:modified_time\" content=\"2023-03-20T11:21:19+00:00\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:image\" content=\"https://realconservera.com/wp-content/uploads/2022/05/3394.png\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:width\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:height\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:type\" content=\"image/png\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:label1\" content=\"Tiempo de lectura\" class=\"yoast-seo-meta-tag\" />\n\t<meta name=\"twitter:data1\" content=\"1 minuto\" class=\"yoast-seo-meta-tag\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://realconservera.com/producto/agujas-en-aceite-de-oliva/\",\"url\":\"https://realconservera.com/producto/agujas-en-aceite-de-oliva/\",\"name\":\"Conservas de Agujas Gourmet | Real Conservera Española\",\"isPartOf\":{\"@id\":\"https://realconservera.com/#website\"},\"datePublished\":\"2022-05-26T09:10:05+00:00\",\"dateModified\":\"2023-03-20T11:21:19+00:00\",\"description\":\"Las mejores conservas de agujas se encuentran en Real Conservera Española. Compra esta conserva artesanal en nuestra tienda.\",\"breadcrumb\":{\"@id\":\"https://realconservera.com/producto/agujas-en-aceite-de-oliva/#breadcrumb\"},\"inLanguage\":\"es\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https://realconservera.com/producto/agujas-en-aceite-de-oliva/\"]}]},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://realconservera.com/producto/agujas-en-aceite-de-oliva/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Portada\",\"item\":\"https://realconservera.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Tienda\",\"item\":\"https://realconservera.com/tienda/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Agujas en Aceite de Oliva\"}]},{\"@type\":\"WebSite\",\"@id\":\"https://realconservera.com/#website\",\"url\":\"https://realconservera.com/\",\"name\":\"Real Conservera Española\",\"description\":\"\",\"publisher\":{\"@id\":\"https://realconservera.com/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://realconservera.com/?s={search_term_string}\"},\"query-input\":\"required name=search_term_string\"}],\"inLanguage\":\"es\"},{\"@type\":\"Organization\",\"@id\":\"https://realconservera.com/#organization\",\"name\":\"Real Conservera Española\",\"url\":\"https://realconservera.com/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"es\",\"@id\":\"https://realconservera.com/#/schema/logo/image/\",\"url\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"contentUrl\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"width\":131,\"height\":162,\"caption\":\"Real Conservera Española\"},\"image\":{\"@id\":\"https://realconservera.com/#/schema/logo/image/\"},\"sameAs\":[\"https://www.facebook.com/realconserveraespanola/\",\"https://www.instagram.com/realconservera/\",\"https://www.linkedin.com/company/real-conservera-espanola/\",\"https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ\"]}]}</script>\n<!-- / Yoast SEO plugin. -->",
+    "yoast_head_json": {
+      "title": "Conservas de Agujas Gourmet | Real Conservera Española",
+      "description": "Las mejores conservas de agujas se encuentran en Real Conservera Española. Compra esta conserva artesanal en nuestra tienda.",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://realconservera.com/producto/agujas-en-aceite-de-oliva/",
+      "og_locale": "es_ES",
+      "og_type": "article",
+      "og_title": "Conservas de Agujas Gourmet | Real Conservera Española",
+      "og_description": "Las mejores conservas de agujas se encuentran en Real Conservera Española. Compra esta conserva artesanal en nuestra tienda.",
+      "og_url": "https://realconservera.com/producto/agujas-en-aceite-de-oliva/",
+      "og_site_name": "Real Conservera",
+      "article_publisher": "https://www.facebook.com/realconserveraespanola/",
+      "article_modified_time": "2023-03-20T11:21:19+00:00",
+      "og_image": [
+        {
+          "width": 1000,
+          "height": 1000,
+          "url": "https://realconservera.com/wp-content/uploads/2022/05/3394.png",
+          "type": "image/png"
+        }
+      ],
+      "twitter_card": "summary_large_image",
+      "twitter_misc": {
+        "Tiempo de lectura": "1 minuto"
+      },
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://realconservera.com/producto/agujas-en-aceite-de-oliva/",
+            "url": "https://realconservera.com/producto/agujas-en-aceite-de-oliva/",
+            "name": "Conservas de Agujas Gourmet | Real Conservera Española",
+            "isPartOf": {
+              "@id": "https://realconservera.com/#website"
+            },
+            "datePublished": "2022-05-26T09:10:05+00:00",
+            "dateModified": "2023-03-20T11:21:19+00:00",
+            "description": "Las mejores conservas de agujas se encuentran en Real Conservera Española. Compra esta conserva artesanal en nuestra tienda.",
+            "breadcrumb": {
+              "@id": "https://realconservera.com/producto/agujas-en-aceite-de-oliva/#breadcrumb"
+            },
+            "inLanguage": "es",
+            "potentialAction": [
+              {
+                "@type": "ReadAction",
+                "target": ["https://realconservera.com/producto/agujas-en-aceite-de-oliva/"]
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://realconservera.com/producto/agujas-en-aceite-de-oliva/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Portada",
+                "item": "https://realconservera.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tienda",
+                "item": "https://realconservera.com/tienda/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Agujas en Aceite de Oliva"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://realconservera.com/#website",
+            "url": "https://realconservera.com/",
+            "name": "Real Conservera Española",
+            "description": "",
+            "publisher": {
+              "@id": "https://realconservera.com/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://realconservera.com/?s={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+              }
+            ],
+            "inLanguage": "es"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://realconservera.com/#organization",
+            "name": "Real Conservera Española",
+            "url": "https://realconservera.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "es",
+              "@id": "https://realconservera.com/#/schema/logo/image/",
+              "url": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "contentUrl": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "width": 131,
+              "height": 162,
+              "caption": "Real Conservera Española"
+            },
+            "image": {
+              "@id": "https://realconservera.com/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/realconserveraespanola/",
+              "https://www.instagram.com/realconservera/",
+              "https://www.linkedin.com/company/real-conservera-espanola/",
+              "https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products/4896"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products"
+        }
+      ]
+    }
+  },
+  {
+    "id": 4989,
+    "name": "Almejas al Natural de las Rías Gallegas Edición Exclusiva",
+    "slug": "almejas-al-natural-de-las-rias-gallegas-medianas",
+    "permalink": "https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/",
+    "date_created": "2022-05-27T11:39:07",
+    "date_created_gmt": "2022-05-27T09:39:07",
+    "date_modified": "2023-03-11T21:19:24",
+    "date_modified_gmt": "2023-03-11T20:19:24",
+    "type": "variable",
+    "status": "publish",
+    "featured": false,
+    "catalog_visibility": "visible",
+    "description": "<p>Almejas de las Rías Gallegas empacadas a mano en formato premium de 8/12 piezas y 4/8 piezas.</p>\n<p>Conserva premiada entre el <strong>TOP 10 de las mejores conservas del mundo</strong> en su categoría de Moluscos/Mariscos. Ranking 2021 World's 101 Best Canned Products from the Sea.</p>\n",
+    "short_description": "",
+    "sku": "",
+    "price": "42.82",
+    "regular_price": "",
+    "sale_price": "",
+    "date_on_sale_from": null,
+    "date_on_sale_from_gmt": null,
+    "date_on_sale_to": null,
+    "date_on_sale_to_gmt": null,
+    "on_sale": false,
+    "purchasable": true,
+    "total_sales": 4,
+    "virtual": false,
+    "downloadable": false,
+    "downloads": [],
+    "download_limit": -1,
+    "download_expiry": -1,
+    "external_url": "",
+    "button_text": "",
+    "tax_status": "taxable",
+    "tax_class": "",
+    "manage_stock": true,
+    "stock_quantity": 100,
+    "backorders": "no",
+    "backorders_allowed": false,
+    "backordered": false,
+    "low_stock_amount": null,
+    "sold_individually": false,
+    "weight": "0.085",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "shipping_required": true,
+    "shipping_taxable": true,
+    "shipping_class": "",
+    "shipping_class_id": 0,
+    "reviews_allowed": false,
+    "average_rating": "0.00",
+    "rating_count": 0,
+    "upsell_ids": [],
+    "cross_sell_ids": [],
+    "parent_id": 0,
+    "purchase_note": "",
+    "categories": [
+      {
+        "id": 60,
+        "name": "Almejas",
+        "slug": "almejas"
+      },
+      {
+        "id": 172,
+        "name": "Ediciones exclusivas",
+        "slug": "ediciones-exclusivas"
+      },
+      {
+        "id": 254,
+        "name": "Premiadas",
+        "slug": "premiadas"
+      },
+      {
+        "id": 15,
+        "name": "Real Conservera",
+        "slug": "real-conservera"
+      }
+    ],
+    "tags": [],
+    "images": [
+      {
+        "id": 5122,
+        "date_created": "2022-06-02T14:48:30",
+        "date_created_gmt": "2022-06-02T10:48:30",
+        "date_modified": "2022-06-02T14:48:30",
+        "date_modified_gmt": "2022-06-02T10:48:30",
+        "src": "https://realconservera.com/wp-content/uploads/2022/05/3393-4.png",
+        "name": "3393 (4)",
+        "alt": ""
+      }
+    ],
+    "attributes": [
+      {
+        "id": 1,
+        "name": "Tamaño",
+        "position": 0,
+        "visible": true,
+        "variation": true,
+        "options": ["4/8 piezas (OL-85)", "8/12 piezas (OL-85)"]
+      }
+    ],
+    "default_attributes": [],
+    "variations": [6219, 6218],
+    "grouped_products": [],
+    "menu_order": 27,
+    "price_html": "<span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>42,82</bdi></span> &ndash; <span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>47,27</bdi></span>",
+    "related_ids": [355, 394, 421, 433, 349],
+    "meta_data": [
+      {
+        "id": 70776,
+        "key": "_wpml_media_featured",
+        "value": "1"
+      },
+      {
+        "id": 70777,
+        "key": "_wpml_media_duplicate",
+        "value": "1"
+      },
+      {
+        "id": 70797,
+        "key": "_wpml_word_count",
+        "value": "{\"total\":162,\"to_translate\":{\"en\":162}}"
+      },
+      {
+        "id": 70798,
+        "key": "_wpml_media_featured",
+        "value": "1"
+      },
+      {
+        "id": 70799,
+        "key": "_wpml_media_duplicate",
+        "value": "1"
+      },
+      {
+        "id": 70800,
+        "key": "subtitle",
+        "value": "Venerupis pullastra. Origen Rías Gallegas"
+      },
+      {
+        "id": 70801,
+        "key": "_subtitle",
+        "value": "field_6155685cb147a"
+      },
+      {
+        "id": 70802,
+        "key": "ingredientes",
+        "value": "Almeja babosa, agua, cebolla, laurel, limón y sal.\r\nAlérgenos: Contiene moluscos (almejas)."
+      },
+      {
+        "id": 70803,
+        "key": "_ingredientes",
+        "value": "field_6155689061afa"
+      },
+      {
+        "id": 70804,
+        "key": "informacion_nutricional",
+        "value": "Valor Energético: 468,9 KJ-112kcal\r\nProteínas: 17,2 g\r\nHidratos de Carbono: 4 g\r\nde los cuales azúcares: &lt;1,0 g\r\nGrasas: 2,9 g\r\nde las cuales saturadas: &lt;1,0 g\r\nSal: &lt;1,0 g"
+      },
+      {
+        "id": 70805,
+        "key": "_informacion_nutricional",
+        "value": "field_615568df1ceb8"
+      },
+      {
+        "id": 70806,
+        "key": "notas_de_cata",
+        "value": "Sabor específico y marino. Color homogéneo."
+      },
+      {
+        "id": 70807,
+        "key": "_notas_de_cata",
+        "value": "field_615569032ebc9"
+      },
+      {
+        "id": 70808,
+        "key": "recomendaciones",
+        "value": "Degustar el producto fresco, en torno a 10º-12º."
+      },
+      {
+        "id": 70809,
+        "key": "_recomendaciones",
+        "value": "field_6155690a249ce"
+      },
+      {
+        "id": 70810,
+        "key": "formatos",
+        "value": "8-12 piezas, Peso Neto: 80g, Peso Escurrido: 55g (OL-85)\r\n4-8 piezas, Peso Neto: 80g, Peso Escurrido: 55g (OL-85)"
+      },
+      {
+        "id": 70811,
+        "key": "_formatos",
+        "value": "field_61556945941a4"
+      },
+      {
+        "id": 70812,
+        "key": "_wpml_location_migration_done",
+        "value": "1"
+      },
+      {
+        "id": 70813,
+        "key": "cmplz_hide_cookiebanner",
+        "value": ""
+      },
+      {
+        "id": 70814,
+        "key": "_yoast_wpseo_content_score",
+        "value": "90"
+      },
+      {
+        "id": 70815,
+        "key": "_yoast_wpseo_estimated-reading-time-minutes",
+        "value": "1"
+      },
+      {
+        "id": 70816,
+        "key": "_yoast_wpseo_title",
+        "value": "Almejas al Natural Edición Exclusiva %%sep%% %%sitename%%"
+      },
+      {
+        "id": 70817,
+        "key": "_yoast_wpseo_metadesc",
+        "value": "Real Conservera Española ofrece las mejores almejas al natural (formato premium) de las Rías Gallegas en conserva."
+      },
+      {
+        "id": 70818,
+        "key": "cwg_total_subscribers",
+        "value": "0"
+      },
+      {
+        "id": 70819,
+        "key": "_redsystokenr",
+        "value": "no"
+      },
+      {
+        "id": 70820,
+        "key": "_cmplz_scanned_post",
+        "value": "1"
+      },
+      {
+        "id": 70821,
+        "key": "_yoast_wpseo_primary_product_cat",
+        "value": "15"
+      },
+      {
+        "id": 70822,
+        "key": "_wp_page_template",
+        "value": "default"
+      },
+      {
+        "id": 81480,
+        "key": "_yoast_wpseo_wordproof_timestamp",
+        "value": ""
+      },
+      {
+        "id": 104869,
+        "key": "_wpml_media_has_media",
+        "value": "1"
+      }
+    ],
+    "stock_status": "instock",
+    "has_options": true,
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO plugin v20.3 - https://yoast.com/wordpress/plugins/seo/ -->\n<title>Almejas al Natural Edición Exclusiva - Real Conservera</title>\n<meta name=\"description\" content=\"Real Conservera Española ofrece las mejores almejas al natural (formato premium) de las Rías Gallegas en conserva.\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:locale\" content=\"es_ES\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:type\" content=\"article\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:title\" content=\"Almejas al Natural Edición Exclusiva - Real Conservera\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:description\" content=\"Real Conservera Española ofrece las mejores almejas al natural (formato premium) de las Rías Gallegas en conserva.\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:url\" content=\"https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:site_name\" content=\"Real Conservera\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:publisher\" content=\"https://www.facebook.com/realconserveraespanola/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:modified_time\" content=\"2023-03-11T20:19:24+00:00\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:image\" content=\"https://realconservera.com/wp-content/uploads/2022/05/3393-4.png\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:width\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:height\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:type\" content=\"image/png\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:label1\" content=\"Tiempo de lectura\" class=\"yoast-seo-meta-tag\" />\n\t<meta name=\"twitter:data1\" content=\"1 minuto\" class=\"yoast-seo-meta-tag\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/\",\"url\":\"https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/\",\"name\":\"Almejas al Natural Edición Exclusiva - Real Conservera\",\"isPartOf\":{\"@id\":\"https://realconservera.com/#website\"},\"datePublished\":\"2022-05-27T09:39:07+00:00\",\"dateModified\":\"2023-03-11T20:19:24+00:00\",\"description\":\"Real Conservera Española ofrece las mejores almejas al natural (formato premium) de las Rías Gallegas en conserva.\",\"breadcrumb\":{\"@id\":\"https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/#breadcrumb\"},\"inLanguage\":\"es\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/\"]}]},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Portada\",\"item\":\"https://realconservera.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Tienda\",\"item\":\"https://realconservera.com/tienda/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Almejas al Natural de las Rías Gallegas Edición Exclusiva\"}]},{\"@type\":\"WebSite\",\"@id\":\"https://realconservera.com/#website\",\"url\":\"https://realconservera.com/\",\"name\":\"Real Conservera Española\",\"description\":\"\",\"publisher\":{\"@id\":\"https://realconservera.com/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://realconservera.com/?s={search_term_string}\"},\"query-input\":\"required name=search_term_string\"}],\"inLanguage\":\"es\"},{\"@type\":\"Organization\",\"@id\":\"https://realconservera.com/#organization\",\"name\":\"Real Conservera Española\",\"url\":\"https://realconservera.com/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"es\",\"@id\":\"https://realconservera.com/#/schema/logo/image/\",\"url\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"contentUrl\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"width\":131,\"height\":162,\"caption\":\"Real Conservera Española\"},\"image\":{\"@id\":\"https://realconservera.com/#/schema/logo/image/\"},\"sameAs\":[\"https://www.facebook.com/realconserveraespanola/\",\"https://www.instagram.com/realconservera/\",\"https://www.linkedin.com/company/real-conservera-espanola/\",\"https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ\"]}]}</script>\n<!-- / Yoast SEO plugin. -->",
+    "yoast_head_json": {
+      "title": "Almejas al Natural Edición Exclusiva - Real Conservera",
+      "description": "Real Conservera Española ofrece las mejores almejas al natural (formato premium) de las Rías Gallegas en conserva.",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/",
+      "og_locale": "es_ES",
+      "og_type": "article",
+      "og_title": "Almejas al Natural Edición Exclusiva - Real Conservera",
+      "og_description": "Real Conservera Española ofrece las mejores almejas al natural (formato premium) de las Rías Gallegas en conserva.",
+      "og_url": "https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/",
+      "og_site_name": "Real Conservera",
+      "article_publisher": "https://www.facebook.com/realconserveraespanola/",
+      "article_modified_time": "2023-03-11T20:19:24+00:00",
+      "og_image": [
+        {
+          "width": 1000,
+          "height": 1000,
+          "url": "https://realconservera.com/wp-content/uploads/2022/05/3393-4.png",
+          "type": "image/png"
+        }
+      ],
+      "twitter_card": "summary_large_image",
+      "twitter_misc": {
+        "Tiempo de lectura": "1 minuto"
+      },
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/",
+            "url": "https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/",
+            "name": "Almejas al Natural Edición Exclusiva - Real Conservera",
+            "isPartOf": {
+              "@id": "https://realconservera.com/#website"
+            },
+            "datePublished": "2022-05-27T09:39:07+00:00",
+            "dateModified": "2023-03-11T20:19:24+00:00",
+            "description": "Real Conservera Española ofrece las mejores almejas al natural (formato premium) de las Rías Gallegas en conserva.",
+            "breadcrumb": {
+              "@id": "https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/#breadcrumb"
+            },
+            "inLanguage": "es",
+            "potentialAction": [
+              {
+                "@type": "ReadAction",
+                "target": ["https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/"]
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://realconservera.com/producto/almejas-al-natural-de-las-rias-gallegas-medianas/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Portada",
+                "item": "https://realconservera.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tienda",
+                "item": "https://realconservera.com/tienda/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Almejas al Natural de las Rías Gallegas Edición Exclusiva"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://realconservera.com/#website",
+            "url": "https://realconservera.com/",
+            "name": "Real Conservera Española",
+            "description": "",
+            "publisher": {
+              "@id": "https://realconservera.com/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://realconservera.com/?s={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+              }
+            ],
+            "inLanguage": "es"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://realconservera.com/#organization",
+            "name": "Real Conservera Española",
+            "url": "https://realconservera.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "es",
+              "@id": "https://realconservera.com/#/schema/logo/image/",
+              "url": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "contentUrl": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "width": 131,
+              "height": 162,
+              "caption": "Real Conservera Española"
+            },
+            "image": {
+              "@id": "https://realconservera.com/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/realconserveraespanola/",
+              "https://www.instagram.com/realconservera/",
+              "https://www.linkedin.com/company/real-conservera-espanola/",
+              "https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products/4989"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products"
+        }
+      ]
+    }
+  },
+  {
+    "id": 2782,
+    "name": "Anchoas del Cantábrico en Aceite de Oliva (RO-170)",
+    "slug": "anchoas-del-cantabrico-en-aceite-de-oliva-ro-170",
+    "permalink": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/",
+    "date_created": "2021-11-15T13:23:37",
+    "date_created_gmt": "2021-11-15T12:23:37",
+    "date_modified": "2023-03-11T21:19:22",
+    "date_modified_gmt": "2023-03-11T20:19:22",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "catalog_visibility": "visible",
+    "description": "<p>El bocarte llega a las lonjas durante la Costera de primavera y tras un proceso muy laborioso de maduración en bodega de 6 meses que determinan su intensidad del sabor y la textura de la anchoa se filetean a mano, una a una, limpiándolas con sumo cuidado y destreza por su gran fragilidad, y se envasan en aceite de oliva.</p>\n<p>Para su perfecta conservación deben estar siempre cubiertas de aceite, de tal manera que mantengan todo su sabor.<br />\nEl toque justo de sal hace de esta semiconserva un puntal entre nuestros productos.</p>\n",
+    "short_description": "<p><span style=\"font-weight: 400;\">Las anchoas de Real Conservera están elaboradas con los bocartes que proceden de las ricas costas del mar Cantábrico. Estos bocartes son pescados durante la Costera de primavera y, tras seis meses de maduración en salazón, se transforma en lo que conocemos con anchoa. </span></p>\n<p><span style=\"font-weight: 400;\">Las anchoas de Real Conservera se caracterizan por su textura, sabor, porcentaje de grasa, su óptima limpieza, sin espinas y restos de piel, y su color uniforme. Además, su óptimo punto de salinidad lo destaca frente al resto de las conservas de anchoas. Para obtener un resultado de tan alta calidad, estas conservas son elaboradas de manera artesanal siguiendo un proceso de limpieza muy cuidadoso. </span></p>\n<p><span style=\"font-weight: 400;\">En  Real Conservera, comenzamos haciendo una selección de las mejores piezas de bocarte. Luego, procedemos a la limpieza y eviscerado del pescado. Después, los bocartes comienzan su proceso de salazón, en el que sufren un proceso de maduración que dura 6 meses, donde se va deshidratando poco a poco. Finalmente, se limpia de nuevo para eliminar la piel y la sal, para después envasarlo con su cobertura de aceite y que así se mantenga su exquisito sabor. Una vez envasa, se conserva a temperatura de entre </span><span style=\"font-weight: 400;\">5 y 12 grados durante 12 meses.</span></p>\n<p><span style=\"font-weight: 400;\">Para su consumo, recomendamos servirlas atemperadas. Se pueden consumir solas o con un canapé con queso cremoso, tomate y aceite de oliva. También es común servirlo en las Gildas, un pincho o banderilla que tradicionalmente lleva anchoa, aceituna y guindilla dulce. Para su maridaje, recomendamos un vino blanco de Albariño o cava. </span></p>\n<p><span style=\"font-weight: 400;\">Una vez abierto, el recipiente se debe mantener en nevera y siempre cubriendo las piezas con el aceite de oliva. </span></p>\n",
+    "sku": "",
+    "price": "32.27",
+    "regular_price": "32.27",
+    "sale_price": "",
+    "date_on_sale_from": null,
+    "date_on_sale_from_gmt": null,
+    "date_on_sale_to": null,
+    "date_on_sale_to_gmt": null,
+    "on_sale": false,
+    "purchasable": true,
+    "total_sales": 111,
+    "virtual": false,
+    "downloadable": false,
+    "downloads": [],
+    "download_limit": -1,
+    "download_expiry": -1,
+    "external_url": "",
+    "button_text": "",
+    "tax_status": "taxable",
+    "tax_class": "",
+    "manage_stock": true,
+    "stock_quantity": 689,
+    "backorders": "no",
+    "backorders_allowed": false,
+    "backordered": false,
+    "low_stock_amount": null,
+    "sold_individually": false,
+    "weight": "0.180",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "shipping_required": true,
+    "shipping_taxable": true,
+    "shipping_class": "",
+    "shipping_class_id": 0,
+    "reviews_allowed": false,
+    "average_rating": "0.00",
+    "rating_count": 0,
+    "upsell_ids": [],
+    "cross_sell_ids": [],
+    "parent_id": 0,
+    "purchase_note": "",
+    "categories": [
+      {
+        "id": 67,
+        "name": "Anchoas",
+        "slug": "anchoas"
+      },
+      {
+        "id": 15,
+        "name": "Real Conservera",
+        "slug": "real-conservera"
+      }
+    ],
+    "tags": [],
+    "images": [
+      {
+        "id": 2784,
+        "date_created": "2021-11-15T14:22:25",
+        "date_created_gmt": "2021-11-15T12:22:25",
+        "date_modified": "2021-11-15T14:23:09",
+        "date_modified_gmt": "2021-11-15T12:23:09",
+        "src": "https://realconservera.com/wp-content/uploads/2021/11/Anchoa-RO180.jpg",
+        "name": "Anchoa Real Conservera RO180",
+        "alt": "Anchoa del cantábrico"
+      }
+    ],
+    "attributes": [
+      {
+        "id": 1,
+        "name": "Tamaño",
+        "position": 0,
+        "visible": true,
+        "variation": false,
+        "options": ["Formato RO-180"]
+      }
+    ],
+    "default_attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "menu_order": 49,
+    "price_html": "<span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>32,27</bdi></span>",
+    "related_ids": [403, 388, 331, 421, 340],
+    "meta_data": [
+      {
+        "id": 31029,
+        "key": "_wpml_word_count",
+        "value": "{\"total\":478,\"to_translate\":{\"en\":478}}"
+      },
+      {
+        "id": 31032,
+        "key": "_wpml_media_featured",
+        "value": "1"
+      },
+      {
+        "id": 31033,
+        "key": "_wpml_media_duplicate",
+        "value": "1"
+      },
+      {
+        "id": 31034,
+        "key": "_wpml_location_migration_done",
+        "value": "1"
+      },
+      {
+        "id": 31127,
+        "key": "subtitle",
+        "value": "En formato grande. Directamente desde Santoña."
+      },
+      {
+        "id": 31128,
+        "key": "_subtitle",
+        "value": "field_6155685cb147a"
+      },
+      {
+        "id": 31129,
+        "key": "ingredientes",
+        "value": "Anchoa, aceite de oliva y sal.\r\nAlérgenos: Contiene pescado (boquerón)."
+      },
+      {
+        "id": 31130,
+        "key": "_ingredientes",
+        "value": "field_6155689061afa"
+      },
+      {
+        "id": 31131,
+        "key": "informacion_nutricional",
+        "value": "Valor Energético: 664 KJ/158 kcal\r\nProteínas: 29,63 g\r\nHidratos de Carbono: &lt; 0,5 g\r\nde los cuales azúcares: &lt;0,5 g\r\nGrasas: 4,1 g\r\nde las cuales saturadas: &lt;0,5 g\r\nSal: 10,25 g"
+      },
+      {
+        "id": 31132,
+        "key": "_informacion_nutricional",
+        "value": "field_615568df1ceb8"
+      },
+      {
+        "id": 31133,
+        "key": "notas_de_cata",
+        "value": "Tiene una textura carnosa y sustanciosa, un sutil y agradable toque salado."
+      },
+      {
+        "id": 31134,
+        "key": "_notas_de_cata",
+        "value": "field_615569032ebc9"
+      },
+      {
+        "id": 31135,
+        "key": "recomendaciones",
+        "value": "Aunque se deba conservar en frío, se recomienda servir a temperatura ambiente."
+      },
+      {
+        "id": 31136,
+        "key": "_recomendaciones",
+        "value": "field_6155690a249ce"
+      },
+      {
+        "id": 31137,
+        "key": "formatos",
+        "value": "Peso Neto: 180g (RO170), Peso Escurrido: 120g (RO170)"
+      },
+      {
+        "id": 31138,
+        "key": "_formatos",
+        "value": "field_61556945941a4"
+      },
+      {
+        "id": 31140,
+        "key": "cmplz_hide_cookiebanner",
+        "value": ""
+      },
+      {
+        "id": 31142,
+        "key": "_yoast_wpseo_primary_product_cat",
+        "value": "67"
+      },
+      {
+        "id": 31143,
+        "key": "_yoast_wpseo_metadesc",
+        "value": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de anchoas."
+      },
+      {
+        "id": 31144,
+        "key": "_yoast_wpseo_content_score",
+        "value": "90"
+      },
+      {
+        "id": 31145,
+        "key": "_yoast_wpseo_estimated-reading-time-minutes",
+        "value": "1"
+      },
+      {
+        "id": 31158,
+        "key": "cwg_total_subscribers",
+        "value": "0"
+      },
+      {
+        "id": 31448,
+        "key": "_cmplz_scanned_post",
+        "value": "1"
+      },
+      {
+        "id": 34088,
+        "key": "_yoast_wpseo_title",
+        "value": "Comprar conservas anchoas gourmet | Real Conservera Española"
+      },
+      {
+        "id": 48733,
+        "key": "_redsystokenr",
+        "value": "no"
+      },
+      {
+        "id": 69575,
+        "key": "_wp_page_template",
+        "value": "default"
+      },
+      {
+        "id": 96810,
+        "key": "_yoast_wpseo_wordproof_timestamp",
+        "value": ""
+      },
+      {
+        "id": 109455,
+        "key": "_wpml_media_has_media",
+        "value": "1"
+      }
+    ],
+    "stock_status": "instock",
+    "has_options": false,
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO plugin v20.3 - https://yoast.com/wordpress/plugins/seo/ -->\n<title>Comprar conservas anchoas gourmet | Real Conservera Española</title>\n<meta name=\"description\" content=\"Real Conservera Española pone a tu alcance las mejores conservas gourmet de anchoas.\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:locale\" content=\"es_ES\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:type\" content=\"article\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:title\" content=\"Comprar conservas anchoas gourmet | Real Conservera Española\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:description\" content=\"Real Conservera Española pone a tu alcance las mejores conservas gourmet de anchoas.\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:url\" content=\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:site_name\" content=\"Real Conservera\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:publisher\" content=\"https://www.facebook.com/realconserveraespanola/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:modified_time\" content=\"2023-03-11T20:19:22+00:00\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:image\" content=\"https://realconservera.com/wp-content/uploads/2021/11/Anchoa-RO180.jpg\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:width\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:height\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:type\" content=\"image/jpeg\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:label1\" content=\"Tiempo de lectura\" class=\"yoast-seo-meta-tag\" />\n\t<meta name=\"twitter:data1\" content=\"1 minuto\" class=\"yoast-seo-meta-tag\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/\",\"url\":\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/\",\"name\":\"Comprar conservas anchoas gourmet | Real Conservera Española\",\"isPartOf\":{\"@id\":\"https://realconservera.com/#website\"},\"datePublished\":\"2021-11-15T12:23:37+00:00\",\"dateModified\":\"2023-03-11T20:19:22+00:00\",\"description\":\"Real Conservera Española pone a tu alcance las mejores conservas gourmet de anchoas.\",\"breadcrumb\":{\"@id\":\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/#breadcrumb\"},\"inLanguage\":\"es\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/\"]}]},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Portada\",\"item\":\"https://realconservera.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Tienda\",\"item\":\"https://realconservera.com/tienda/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Anchoas del Cantábrico en Aceite de Oliva (RO-170)\"}]},{\"@type\":\"WebSite\",\"@id\":\"https://realconservera.com/#website\",\"url\":\"https://realconservera.com/\",\"name\":\"Real Conservera Española\",\"description\":\"\",\"publisher\":{\"@id\":\"https://realconservera.com/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://realconservera.com/?s={search_term_string}\"},\"query-input\":\"required name=search_term_string\"}],\"inLanguage\":\"es\"},{\"@type\":\"Organization\",\"@id\":\"https://realconservera.com/#organization\",\"name\":\"Real Conservera Española\",\"url\":\"https://realconservera.com/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"es\",\"@id\":\"https://realconservera.com/#/schema/logo/image/\",\"url\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"contentUrl\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"width\":131,\"height\":162,\"caption\":\"Real Conservera Española\"},\"image\":{\"@id\":\"https://realconservera.com/#/schema/logo/image/\"},\"sameAs\":[\"https://www.facebook.com/realconserveraespanola/\",\"https://www.instagram.com/realconservera/\",\"https://www.linkedin.com/company/real-conservera-espanola/\",\"https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ\"]}]}</script>\n<!-- / Yoast SEO plugin. -->",
+    "yoast_head_json": {
+      "title": "Comprar conservas anchoas gourmet | Real Conservera Española",
+      "description": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de anchoas.",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/",
+      "og_locale": "es_ES",
+      "og_type": "article",
+      "og_title": "Comprar conservas anchoas gourmet | Real Conservera Española",
+      "og_description": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de anchoas.",
+      "og_url": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/",
+      "og_site_name": "Real Conservera",
+      "article_publisher": "https://www.facebook.com/realconserveraespanola/",
+      "article_modified_time": "2023-03-11T20:19:22+00:00",
+      "og_image": [
+        {
+          "width": 1000,
+          "height": 1000,
+          "url": "https://realconservera.com/wp-content/uploads/2021/11/Anchoa-RO180.jpg",
+          "type": "image/jpeg"
+        }
+      ],
+      "twitter_card": "summary_large_image",
+      "twitter_misc": {
+        "Tiempo de lectura": "1 minuto"
+      },
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/",
+            "url": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/",
+            "name": "Comprar conservas anchoas gourmet | Real Conservera Española",
+            "isPartOf": {
+              "@id": "https://realconservera.com/#website"
+            },
+            "datePublished": "2021-11-15T12:23:37+00:00",
+            "dateModified": "2023-03-11T20:19:22+00:00",
+            "description": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de anchoas.",
+            "breadcrumb": {
+              "@id": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/#breadcrumb"
+            },
+            "inLanguage": "es",
+            "potentialAction": [
+              {
+                "@type": "ReadAction",
+                "target": ["https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/"]
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva-ro-170/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Portada",
+                "item": "https://realconservera.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tienda",
+                "item": "https://realconservera.com/tienda/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Anchoas del Cantábrico en Aceite de Oliva (RO-170)"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://realconservera.com/#website",
+            "url": "https://realconservera.com/",
+            "name": "Real Conservera Española",
+            "description": "",
+            "publisher": {
+              "@id": "https://realconservera.com/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://realconservera.com/?s={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+              }
+            ],
+            "inLanguage": "es"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://realconservera.com/#organization",
+            "name": "Real Conservera Española",
+            "url": "https://realconservera.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "es",
+              "@id": "https://realconservera.com/#/schema/logo/image/",
+              "url": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "contentUrl": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "width": 131,
+              "height": 162,
+              "caption": "Real Conservera Española"
+            },
+            "image": {
+              "@id": "https://realconservera.com/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/realconserveraespanola/",
+              "https://www.instagram.com/realconservera/",
+              "https://www.linkedin.com/company/real-conservera-espanola/",
+              "https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products/2782"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products"
+        }
+      ]
+    }
+  },
+  {
+    "id": 421,
+    "name": "Anchoas del Cantábrico en Aceite de Oliva (RR-45)",
+    "slug": "anchoas-del-cantabrico-en-aceite-de-oliva",
+    "permalink": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/",
+    "date_created": "2021-09-23T08:43:28",
+    "date_created_gmt": "2021-09-23T06:43:28",
+    "date_modified": "2023-03-20T12:21:19",
+    "date_modified_gmt": "2023-03-20T11:21:19",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "catalog_visibility": "visible",
+    "description": "<p>El bocarte llega a las lonjas durante la Costera de primavera y tras un proceso muy laborioso de maduración en bodega de 6 meses que determinan su intensidad del sabor y la textura de la anchoa se filetean a mano, una a una, limpiándolas con sumo cuidado y destreza por su gran fragilidad, y se envasan en aceite de oliva.</p>\n<p>Para su perfecta conservación deben estar siempre cubiertas de aceite, de tal manera que mantengan todo su sabor.<br />\nEl toque justo de sal hace de esta semiconserva un puntal entre nuestros productos.</p>\n",
+    "short_description": "",
+    "sku": "",
+    "price": "8.82",
+    "regular_price": "8.82",
+    "sale_price": "",
+    "date_on_sale_from": null,
+    "date_on_sale_from_gmt": null,
+    "date_on_sale_to": null,
+    "date_on_sale_to_gmt": null,
+    "on_sale": false,
+    "purchasable": true,
+    "total_sales": 417,
+    "virtual": false,
+    "downloadable": false,
+    "downloads": [],
+    "download_limit": -1,
+    "download_expiry": -1,
+    "external_url": "",
+    "button_text": "",
+    "tax_status": "taxable",
+    "tax_class": "",
+    "manage_stock": true,
+    "stock_quantity": 383,
+    "backorders": "no",
+    "backorders_allowed": false,
+    "backordered": false,
+    "low_stock_amount": null,
+    "sold_individually": false,
+    "weight": "0.045",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "shipping_required": true,
+    "shipping_taxable": true,
+    "shipping_class": "",
+    "shipping_class_id": 0,
+    "reviews_allowed": false,
+    "average_rating": "0.00",
+    "rating_count": 0,
+    "upsell_ids": [],
+    "cross_sell_ids": [],
+    "parent_id": 0,
+    "purchase_note": "",
+    "categories": [
+      {
+        "id": 67,
+        "name": "Anchoas",
+        "slug": "anchoas"
+      },
+      {
+        "id": 15,
+        "name": "Real Conservera",
+        "slug": "real-conservera"
+      }
+    ],
+    "tags": [],
+    "images": [
+      {
+        "id": 2786,
+        "date_created": "2021-11-15T14:37:41",
+        "date_created_gmt": "2021-11-15T12:37:41",
+        "date_modified": "2021-11-15T14:38:08",
+        "date_modified_gmt": "2021-11-15T12:38:08",
+        "src": "https://realconservera.com/wp-content/uploads/2021/09/anchoa-rr45.jpg",
+        "name": "anchoa rr45",
+        "alt": "Anchoa rr45"
+      }
+    ],
+    "attributes": [
+      {
+        "id": 1,
+        "name": "Tamaño",
+        "position": 1,
+        "visible": true,
+        "variation": false,
+        "options": ["RR-45"]
+      }
+    ],
+    "default_attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "menu_order": 53,
+    "price_html": "<span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>8,82</bdi></span>",
+    "related_ids": [331, 355, 394, 349, 400],
+    "meta_data": [
+      {
+        "id": 3144,
+        "key": "_wpml_word_count",
+        "value": "{\"total\":212,\"to_translate\":{\"en\":212}}"
+      },
+      {
+        "id": 3145,
+        "key": "_wpml_media_featured",
+        "value": "1"
+      },
+      {
+        "id": 3146,
+        "key": "_wpml_media_duplicate",
+        "value": "1"
+      },
+      {
+        "id": 20185,
+        "key": "_wpml_location_migration_done",
+        "value": "1"
+      },
+      {
+        "id": 30051,
+        "key": "cwg_total_subscribers",
+        "value": "0"
+      },
+      {
+        "id": 30936,
+        "key": "subtitle",
+        "value": "En formato Mini-gourmet. Directamente desde Santoña."
+      },
+      {
+        "id": 30937,
+        "key": "_subtitle",
+        "value": "field_6155685cb147a"
+      },
+      {
+        "id": 30938,
+        "key": "ingredientes",
+        "value": "Anchoa, aceite de oliva y sal.\r\nAlérgenos: Contiene pescado (boquerón)."
+      },
+      {
+        "id": 30939,
+        "key": "_ingredientes",
+        "value": "field_6155689061afa"
+      },
+      {
+        "id": 30940,
+        "key": "informacion_nutricional",
+        "value": "Valor Energético: 664 KJ/158 kcal\r\nProteínas: 29,63 g\r\nHidratos de Carbono: &lt; 0,5 g\r\nde los cuales azúcares: &lt;0,5 g\r\nGrasas: 4,1 g\r\nde las cuales saturadas: 0,8 g\r\nSal: 10,25 g"
+      },
+      {
+        "id": 30941,
+        "key": "_informacion_nutricional",
+        "value": "field_615568df1ceb8"
+      },
+      {
+        "id": 30942,
+        "key": "notas_de_cata",
+        "value": "Tiene una textura carnosa y sustanciosa, un sutil y agradable toque salado."
+      },
+      {
+        "id": 30943,
+        "key": "_notas_de_cata",
+        "value": "field_615569032ebc9"
+      },
+      {
+        "id": 30944,
+        "key": "recomendaciones",
+        "value": "Aunque se deba conservar en frío, se recomienda servir a temperatura ambiente."
+      },
+      {
+        "id": 30945,
+        "key": "_recomendaciones",
+        "value": "field_6155690a249ce"
+      },
+      {
+        "id": 30946,
+        "key": "formatos",
+        "value": "RR-45. Peso Neto: 47 g, Peso Escurrido: 30 g"
+      },
+      {
+        "id": 30947,
+        "key": "_formatos",
+        "value": "field_61556945941a4"
+      },
+      {
+        "id": 30949,
+        "key": "cmplz_hide_cookiebanner",
+        "value": ""
+      },
+      {
+        "id": 30959,
+        "key": "_yoast_wpseo_primary_product_cat",
+        "value": "15"
+      },
+      {
+        "id": 30960,
+        "key": "_yoast_wpseo_metadesc",
+        "value": "Compra online conservas gourmet de Anchoas del Cantábrico en Aceite de Oliva elaboradas por Real Conservera Española. Venta directa desde el productor."
+      },
+      {
+        "id": 30961,
+        "key": "_yoast_wpseo_content_score",
+        "value": "90"
+      },
+      {
+        "id": 30962,
+        "key": "_yoast_wpseo_estimated-reading-time-minutes",
+        "value": "1"
+      },
+      {
+        "id": 31449,
+        "key": "_cmplz_scanned_post",
+        "value": "1"
+      },
+      {
+        "id": 34084,
+        "key": "_yoast_wpseo_title",
+        "value": "Conserva gourmet de Anchoas del Cantábrico en Aceite de Oliva"
+      },
+      {
+        "id": 48786,
+        "key": "_redsystokenr",
+        "value": "no"
+      },
+      {
+        "id": 69589,
+        "key": "_wp_page_template",
+        "value": "default"
+      },
+      {
+        "id": 104262,
+        "key": "_yoast_wpseo_wordproof_timestamp",
+        "value": ""
+      },
+      {
+        "id": 104275,
+        "key": "_wpml_media_has_media",
+        "value": "1"
+      }
+    ],
+    "stock_status": "instock",
+    "has_options": false,
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO plugin v20.3 - https://yoast.com/wordpress/plugins/seo/ -->\n<title>Conserva gourmet de Anchoas del Cantábrico en Aceite de Oliva</title>\n<meta name=\"description\" content=\"Compra online conservas gourmet de Anchoas del Cantábrico en Aceite de Oliva elaboradas por Real Conservera Española. Venta directa desde el productor.\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:locale\" content=\"es_ES\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:type\" content=\"article\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:title\" content=\"Conserva gourmet de Anchoas del Cantábrico en Aceite de Oliva\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:description\" content=\"Compra online conservas gourmet de Anchoas del Cantábrico en Aceite de Oliva elaboradas por Real Conservera Española. Venta directa desde el productor.\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:url\" content=\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:site_name\" content=\"Real Conservera\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:publisher\" content=\"https://www.facebook.com/realconserveraespanola/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:modified_time\" content=\"2023-03-20T11:21:19+00:00\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:image\" content=\"https://realconservera.com/wp-content/uploads/2021/09/anchoa-rr45.jpg\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:width\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:height\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:type\" content=\"image/jpeg\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:label1\" content=\"Tiempo de lectura\" class=\"yoast-seo-meta-tag\" />\n\t<meta name=\"twitter:data1\" content=\"1 minuto\" class=\"yoast-seo-meta-tag\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/\",\"url\":\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/\",\"name\":\"Conserva gourmet de Anchoas del Cantábrico en Aceite de Oliva\",\"isPartOf\":{\"@id\":\"https://realconservera.com/#website\"},\"datePublished\":\"2021-09-23T06:43:28+00:00\",\"dateModified\":\"2023-03-20T11:21:19+00:00\",\"description\":\"Compra online conservas gourmet de Anchoas del Cantábrico en Aceite de Oliva elaboradas por Real Conservera Española. Venta directa desde el productor.\",\"breadcrumb\":{\"@id\":\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/#breadcrumb\"},\"inLanguage\":\"es\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/\"]}]},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Portada\",\"item\":\"https://realconservera.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Tienda\",\"item\":\"https://realconservera.com/tienda/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Anchoas del Cantábrico en Aceite de Oliva (RR-45)\"}]},{\"@type\":\"WebSite\",\"@id\":\"https://realconservera.com/#website\",\"url\":\"https://realconservera.com/\",\"name\":\"Real Conservera Española\",\"description\":\"\",\"publisher\":{\"@id\":\"https://realconservera.com/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://realconservera.com/?s={search_term_string}\"},\"query-input\":\"required name=search_term_string\"}],\"inLanguage\":\"es\"},{\"@type\":\"Organization\",\"@id\":\"https://realconservera.com/#organization\",\"name\":\"Real Conservera Española\",\"url\":\"https://realconservera.com/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"es\",\"@id\":\"https://realconservera.com/#/schema/logo/image/\",\"url\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"contentUrl\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"width\":131,\"height\":162,\"caption\":\"Real Conservera Española\"},\"image\":{\"@id\":\"https://realconservera.com/#/schema/logo/image/\"},\"sameAs\":[\"https://www.facebook.com/realconserveraespanola/\",\"https://www.instagram.com/realconservera/\",\"https://www.linkedin.com/company/real-conservera-espanola/\",\"https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ\"]}]}</script>\n<!-- / Yoast SEO plugin. -->",
+    "yoast_head_json": {
+      "title": "Conserva gourmet de Anchoas del Cantábrico en Aceite de Oliva",
+      "description": "Compra online conservas gourmet de Anchoas del Cantábrico en Aceite de Oliva elaboradas por Real Conservera Española. Venta directa desde el productor.",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/",
+      "og_locale": "es_ES",
+      "og_type": "article",
+      "og_title": "Conserva gourmet de Anchoas del Cantábrico en Aceite de Oliva",
+      "og_description": "Compra online conservas gourmet de Anchoas del Cantábrico en Aceite de Oliva elaboradas por Real Conservera Española. Venta directa desde el productor.",
+      "og_url": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/",
+      "og_site_name": "Real Conservera",
+      "article_publisher": "https://www.facebook.com/realconserveraespanola/",
+      "article_modified_time": "2023-03-20T11:21:19+00:00",
+      "og_image": [
+        {
+          "width": 1000,
+          "height": 1000,
+          "url": "https://realconservera.com/wp-content/uploads/2021/09/anchoa-rr45.jpg",
+          "type": "image/jpeg"
+        }
+      ],
+      "twitter_card": "summary_large_image",
+      "twitter_misc": {
+        "Tiempo de lectura": "1 minuto"
+      },
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/",
+            "url": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/",
+            "name": "Conserva gourmet de Anchoas del Cantábrico en Aceite de Oliva",
+            "isPartOf": {
+              "@id": "https://realconservera.com/#website"
+            },
+            "datePublished": "2021-09-23T06:43:28+00:00",
+            "dateModified": "2023-03-20T11:21:19+00:00",
+            "description": "Compra online conservas gourmet de Anchoas del Cantábrico en Aceite de Oliva elaboradas por Real Conservera Española. Venta directa desde el productor.",
+            "breadcrumb": {
+              "@id": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/#breadcrumb"
+            },
+            "inLanguage": "es",
+            "potentialAction": [
+              {
+                "@type": "ReadAction",
+                "target": ["https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/"]
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://realconservera.com/producto/anchoas-del-cantabrico-en-aceite-de-oliva/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Portada",
+                "item": "https://realconservera.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tienda",
+                "item": "https://realconservera.com/tienda/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Anchoas del Cantábrico en Aceite de Oliva (RR-45)"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://realconservera.com/#website",
+            "url": "https://realconservera.com/",
+            "name": "Real Conservera Española",
+            "description": "",
+            "publisher": {
+              "@id": "https://realconservera.com/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://realconservera.com/?s={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+              }
+            ],
+            "inLanguage": "es"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://realconservera.com/#organization",
+            "name": "Real Conservera Española",
+            "url": "https://realconservera.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "es",
+              "@id": "https://realconservera.com/#/schema/logo/image/",
+              "url": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "contentUrl": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "width": 131,
+              "height": 162,
+              "caption": "Real Conservera Española"
+            },
+            "image": {
+              "@id": "https://realconservera.com/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/realconserveraespanola/",
+              "https://www.instagram.com/realconservera/",
+              "https://www.linkedin.com/company/real-conservera-espanola/",
+              "https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products/421"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products"
+        }
+      ]
+    }
+  },
+  {
+    "id": 352,
+    "name": "Atún Claro en Aceite de Oliva",
+    "slug": "atun-claro-en-aceite-de-oliva",
+    "permalink": "https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/",
+    "date_created": "2021-09-23T08:42:46",
+    "date_created_gmt": "2021-09-23T06:42:46",
+    "date_modified": "2023-03-11T21:19:23",
+    "date_modified_gmt": "2023-03-11T20:19:23",
+    "type": "variable",
+    "status": "publish",
+    "featured": false,
+    "catalog_visibility": "visible",
+    "description": "<p>Lomo de Atún claro en aceite de oliva</p>\n",
+    "short_description": "<p><span style=\"font-weight: 400;\">Real Conservera Española pone a tu alcance las mejores conservas gourmet de atún claro en su tienda online en dos formatos diferentes: conservas de lomo de atún o conservas de ventresca.</span></p>\n<p><span style=\"font-weight: 400;\">Esta conserva está elaborada con atún de aleta amarilla o </span><i><span style=\"font-weight: 400;\">yellowfin </span></i><span style=\"font-weight: 400;\">que procede del océano Atlántico. La elaboración de este producto es tradicional. Los lomos y ventrescas de atún claro son cocidos en salmuera y empacados en pastilla. Su cobertura es de aceite de oliva, lo que ayuda a conservar su sabor por más tiempo.</span></p>\n<p><span style=\"font-weight: 400;\">Estas conservas de atún están elaboradas con dos partes del pescado. Por un lado, está el lomo del atún, que es la parte superior del pez. Nuestras conservas de lomo de atún pasan por una exigente limpieza donde son desprovistas de restos de piel, sangacho y espinas. Su porcentaje de sal es ajustados y su cobertura es de aceite de oliva. Por otro lado, está la ventresca del atún, que es la parte de la barriga del pez. La ventresca se filetea a mano y se le añade una cobertura de aceite de oliva (con un 15% de virgen extra). </span></p>\n<p><span style=\"font-weight: 400;\">Estas piezas son precocinadas por un corto periodo de tiempo, para asegurarnos de preservar su gran textura y evitar la oxidación de su grasa. Las piezas se filetean a mano y se empacan filete a filete para asegurar que todas están completamente impregnadas de aceite de oliva una vez entren en contacto con ella. </span></p>\n<p><span style=\"font-weight: 400;\">En cuanto al envase, podemos decir que las conservas de atún claro son empacadas con una alta exigencia de limpieza. </span></p>\n<p><span style=\"font-weight: 400;\">Para preservar las latas de conserva de atún claro en casa, recomendamos a los consumidores que lo guarden en un lugar seco a temperatura ambiente. Estas latas se pueden conservar en perfectas condiciones unos 6 años. </span></p>\n<p><span style=\"font-weight: 400;\">A la hora de degustarlo, proponemos que lo prueben con un pan tostado sobre una base de pimientos de piquillo. Y, para un buen maridaje, aconsejamos un vino Albariño o Chardonnay. Asimismo, el atún claro también combina bien los vinos tintos afrutados.</span></p>\n<p><span style=\"font-weight: 400;\">Puedes conseguir las conservas de atún claro de Real Conservera Española en nuestra página web. El </span><a href=\"https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/\"><b>atún claro en aceite de oliva</b></a><span style=\"font-weight: 400;\"> de Real Conservera viene en dos formatos, uno pequeño y una grande. También tenemos </span><a href=\"https://realconservera.com/producto/ventresca-de-atun-claro-en-aceite-de-oliva/\"><b>ventresca de atún claro</b></a><span style=\"font-weight: 400;\"> en aceite de oliva de Real Conservera, que al igual que el atún claro, viene en formato pequeño y grande.</span></p>\n",
+    "sku": "",
+    "price": "4.09",
+    "regular_price": "",
+    "sale_price": "",
+    "date_on_sale_from": null,
+    "date_on_sale_from_gmt": null,
+    "date_on_sale_to": null,
+    "date_on_sale_to_gmt": null,
+    "on_sale": false,
+    "purchasable": true,
+    "total_sales": 277,
+    "virtual": false,
+    "downloadable": false,
+    "downloads": [],
+    "download_limit": -1,
+    "download_expiry": -1,
+    "external_url": "",
+    "button_text": "",
+    "tax_status": "taxable",
+    "tax_class": "",
+    "manage_stock": true,
+    "stock_quantity": 1644,
+    "backorders": "no",
+    "backorders_allowed": false,
+    "backordered": false,
+    "low_stock_amount": null,
+    "sold_individually": false,
+    "weight": "0.115",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "shipping_required": true,
+    "shipping_taxable": true,
+    "shipping_class": "",
+    "shipping_class_id": 0,
+    "reviews_allowed": false,
+    "average_rating": "0.00",
+    "rating_count": 0,
+    "upsell_ids": [],
+    "cross_sell_ids": [],
+    "parent_id": 0,
+    "purchase_note": "",
+    "categories": [
+      {
+        "id": 65,
+        "name": "Atún Claro",
+        "slug": "atun-claro"
+      },
+      {
+        "id": 15,
+        "name": "Real Conservera",
+        "slug": "real-conservera"
+      }
+    ],
+    "tags": [],
+    "images": [
+      {
+        "id": 4877,
+        "date_created": "2022-05-26T10:35:42",
+        "date_created_gmt": "2022-05-26T06:35:42",
+        "date_modified": "2022-05-26T10:35:42",
+        "date_modified_gmt": "2022-05-26T06:35:42",
+        "src": "https://realconservera.com/wp-content/uploads/2021/09/310-1.jpg",
+        "name": "310-1",
+        "alt": ""
+      }
+    ],
+    "attributes": [
+      {
+        "id": 1,
+        "name": "Tamaño",
+        "position": 0,
+        "visible": true,
+        "variation": true,
+        "options": ["Formato OL-120", "Formato RO-1000"]
+      }
+    ],
+    "default_attributes": [],
+    "variations": [529, 530],
+    "grouped_products": [],
+    "menu_order": 45,
+    "price_html": "<span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>4,09</bdi></span> &ndash; <span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>21,00</bdi></span>",
+    "related_ids": [379, 355, 382, 334, 328],
+    "meta_data": [
+      {
+        "id": 2465,
+        "key": "_wpml_word_count",
+        "value": "{\"total\":561,\"to_translate\":{\"en\":561}}"
+      },
+      {
+        "id": 2466,
+        "key": "_wpml_media_featured",
+        "value": "1"
+      },
+      {
+        "id": 2467,
+        "key": "_wpml_media_duplicate",
+        "value": "1"
+      },
+      {
+        "id": 4683,
+        "key": "subtitle",
+        "value": "Thunnus alalunga. Origen Norte del Oceano Atlantico"
+      },
+      {
+        "id": 4684,
+        "key": "_subtitle",
+        "value": "field_6155685cb147a"
+      },
+      {
+        "id": 4685,
+        "key": "ingredientes",
+        "value": "Filetes de lomo de atún claro, aceite de oliva y sal.\r\nAlérgenos: Contiene pescado (atún claro). Puede contener trazas de molusco y/o crustáceos."
+      },
+      {
+        "id": 4686,
+        "key": "_ingredientes",
+        "value": "field_6155689061afa"
+      },
+      {
+        "id": 4687,
+        "key": "informacion_nutricional",
+        "value": "Valor Energético: 1450 KJ/350 kcal\r\nProteínas: 22 g\r\nHidratos de Carbono: 0,2 g\r\nde los cuales azúcares: 0 g\r\nGrasas: 29 g\r\nde las cuales saturadas: 4,5 g\r\nSal: 0,35 g"
+      },
+      {
+        "id": 4688,
+        "key": "_informacion_nutricional",
+        "value": "field_615568df1ceb8"
+      },
+      {
+        "id": 4689,
+        "key": "notas_de_cata",
+        "value": "Presenta color de carne especifico (crema) y homogéneo, olor agradable y equilibrado, textura firme y jugosa"
+      },
+      {
+        "id": 4690,
+        "key": "_notas_de_cata",
+        "value": "field_615569032ebc9"
+      },
+      {
+        "id": 4691,
+        "key": "recomendaciones",
+        "value": "Degustar con pan tostado sobre una base de pimientos del piquillo."
+      },
+      {
+        "id": 4692,
+        "key": "_recomendaciones",
+        "value": "field_6155690a249ce"
+      },
+      {
+        "id": 4693,
+        "key": "formatos",
+        "value": "Peso Neto: 112g, Peso Escurrido: 72g (OL-120) / Peso Neto: 900g, Peso Escurrido: 650g (RO-1000)"
+      },
+      {
+        "id": 4694,
+        "key": "_formatos",
+        "value": "field_61556945941a4"
+      },
+      {
+        "id": 21515,
+        "key": "_wpml_location_migration_done",
+        "value": "1"
+      },
+      {
+        "id": 26912,
+        "key": "cmplz_hide_cookiebanner",
+        "value": ""
+      },
+      {
+        "id": 26913,
+        "key": "_yoast_wpseo_title",
+        "value": "Conserva Gourmet de Atún Claro en Aceite de Oliva"
+      },
+      {
+        "id": 26914,
+        "key": "_yoast_wpseo_metadesc",
+        "value": "Compra online conservas gourmet de Atún claro en aceite de oliva elaboradas por Real Conservera Española. Venta directa desde el productor."
+      },
+      {
+        "id": 26916,
+        "key": "_yoast_wpseo_estimated-reading-time-minutes",
+        "value": "1"
+      },
+      {
+        "id": 30593,
+        "key": "cwg_total_subscribers",
+        "value": "0"
+      },
+      {
+        "id": 45337,
+        "key": "_cmplz_scanned_post",
+        "value": "1"
+      },
+      {
+        "id": 48979,
+        "key": "_redsystokenr",
+        "value": "no"
+      },
+      {
+        "id": 59597,
+        "key": "_yoast_wpseo_primary_product_cat",
+        "value": "15"
+      },
+      {
+        "id": 68989,
+        "key": "_wp_page_template",
+        "value": "default"
+      },
+      {
+        "id": 104591,
+        "key": "_yoast_wpseo_wordproof_timestamp",
+        "value": ""
+      }
+    ],
+    "stock_status": "instock",
+    "has_options": true,
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO plugin v20.3 - https://yoast.com/wordpress/plugins/seo/ -->\n<title>Conserva Gourmet de Atún Claro en Aceite de Oliva</title>\n<meta name=\"description\" content=\"Compra online conservas gourmet de Atún claro en aceite de oliva elaboradas por Real Conservera Española. Venta directa desde el productor.\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:locale\" content=\"es_ES\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:type\" content=\"article\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:title\" content=\"Conserva Gourmet de Atún Claro en Aceite de Oliva\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:description\" content=\"Compra online conservas gourmet de Atún claro en aceite de oliva elaboradas por Real Conservera Española. Venta directa desde el productor.\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:url\" content=\"https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:site_name\" content=\"Real Conservera\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:publisher\" content=\"https://www.facebook.com/realconserveraespanola/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:modified_time\" content=\"2023-03-11T20:19:23+00:00\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:image\" content=\"https://realconservera.com/wp-content/uploads/2021/09/310-1.jpg\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:width\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:height\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:type\" content=\"image/jpeg\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:label1\" content=\"Tiempo de lectura\" class=\"yoast-seo-meta-tag\" />\n\t<meta name=\"twitter:data1\" content=\"1 minuto\" class=\"yoast-seo-meta-tag\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/\",\"url\":\"https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/\",\"name\":\"Conserva Gourmet de Atún Claro en Aceite de Oliva\",\"isPartOf\":{\"@id\":\"https://realconservera.com/#website\"},\"datePublished\":\"2021-09-23T06:42:46+00:00\",\"dateModified\":\"2023-03-11T20:19:23+00:00\",\"description\":\"Compra online conservas gourmet de Atún claro en aceite de oliva elaboradas por Real Conservera Española. Venta directa desde el productor.\",\"breadcrumb\":{\"@id\":\"https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/#breadcrumb\"},\"inLanguage\":\"es\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/\"]}]},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Portada\",\"item\":\"https://realconservera.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Tienda\",\"item\":\"https://realconservera.com/tienda/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Atún Claro en Aceite de Oliva\"}]},{\"@type\":\"WebSite\",\"@id\":\"https://realconservera.com/#website\",\"url\":\"https://realconservera.com/\",\"name\":\"Real Conservera Española\",\"description\":\"\",\"publisher\":{\"@id\":\"https://realconservera.com/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://realconservera.com/?s={search_term_string}\"},\"query-input\":\"required name=search_term_string\"}],\"inLanguage\":\"es\"},{\"@type\":\"Organization\",\"@id\":\"https://realconservera.com/#organization\",\"name\":\"Real Conservera Española\",\"url\":\"https://realconservera.com/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"es\",\"@id\":\"https://realconservera.com/#/schema/logo/image/\",\"url\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"contentUrl\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"width\":131,\"height\":162,\"caption\":\"Real Conservera Española\"},\"image\":{\"@id\":\"https://realconservera.com/#/schema/logo/image/\"},\"sameAs\":[\"https://www.facebook.com/realconserveraespanola/\",\"https://www.instagram.com/realconservera/\",\"https://www.linkedin.com/company/real-conservera-espanola/\",\"https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ\"]}]}</script>\n<!-- / Yoast SEO plugin. -->",
+    "yoast_head_json": {
+      "title": "Conserva Gourmet de Atún Claro en Aceite de Oliva",
+      "description": "Compra online conservas gourmet de Atún claro en aceite de oliva elaboradas por Real Conservera Española. Venta directa desde el productor.",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/",
+      "og_locale": "es_ES",
+      "og_type": "article",
+      "og_title": "Conserva Gourmet de Atún Claro en Aceite de Oliva",
+      "og_description": "Compra online conservas gourmet de Atún claro en aceite de oliva elaboradas por Real Conservera Española. Venta directa desde el productor.",
+      "og_url": "https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/",
+      "og_site_name": "Real Conservera",
+      "article_publisher": "https://www.facebook.com/realconserveraespanola/",
+      "article_modified_time": "2023-03-11T20:19:23+00:00",
+      "og_image": [
+        {
+          "width": 1000,
+          "height": 1000,
+          "url": "https://realconservera.com/wp-content/uploads/2021/09/310-1.jpg",
+          "type": "image/jpeg"
+        }
+      ],
+      "twitter_card": "summary_large_image",
+      "twitter_misc": {
+        "Tiempo de lectura": "1 minuto"
+      },
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/",
+            "url": "https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/",
+            "name": "Conserva Gourmet de Atún Claro en Aceite de Oliva",
+            "isPartOf": {
+              "@id": "https://realconservera.com/#website"
+            },
+            "datePublished": "2021-09-23T06:42:46+00:00",
+            "dateModified": "2023-03-11T20:19:23+00:00",
+            "description": "Compra online conservas gourmet de Atún claro en aceite de oliva elaboradas por Real Conservera Española. Venta directa desde el productor.",
+            "breadcrumb": {
+              "@id": "https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/#breadcrumb"
+            },
+            "inLanguage": "es",
+            "potentialAction": [
+              {
+                "@type": "ReadAction",
+                "target": ["https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/"]
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://realconservera.com/producto/atun-claro-en-aceite-de-oliva/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Portada",
+                "item": "https://realconservera.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tienda",
+                "item": "https://realconservera.com/tienda/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Atún Claro en Aceite de Oliva"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://realconservera.com/#website",
+            "url": "https://realconservera.com/",
+            "name": "Real Conservera Española",
+            "description": "",
+            "publisher": {
+              "@id": "https://realconservera.com/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://realconservera.com/?s={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+              }
+            ],
+            "inLanguage": "es"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://realconservera.com/#organization",
+            "name": "Real Conservera Española",
+            "url": "https://realconservera.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "es",
+              "@id": "https://realconservera.com/#/schema/logo/image/",
+              "url": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "contentUrl": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "width": 131,
+              "height": 162,
+              "caption": "Real Conservera Española"
+            },
+            "image": {
+              "@id": "https://realconservera.com/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/realconserveraespanola/",
+              "https://www.instagram.com/realconservera/",
+              "https://www.linkedin.com/company/real-conservera-espanola/",
+              "https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products/352"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products"
+        }
+      ]
+    }
+  },
+  {
+    "id": 4903,
+    "name": "Bacalao a la Portuguesa",
+    "slug": "bacalao-a-la-portuguesa",
+    "permalink": "https://realconservera.com/producto/bacalao-a-la-portuguesa/",
+    "date_created": "2022-05-26T11:42:37",
+    "date_created_gmt": "2022-05-26T09:42:37",
+    "date_modified": "2023-03-21T15:26:04",
+    "date_modified_gmt": "2023-03-21T14:26:04",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "catalog_visibility": "visible",
+    "description": "<p>Esta conserva mantiene la receta original: una base de patata y cebolla confitadas sobre la que se coloca la mejor selección de las piezas de pescado. El plato lo corona una aceituna negra y una pequeña capa de nuestro aceite de oliva, para aportar aún más sabor y jugosidad.</p>\n",
+    "short_description": "",
+    "sku": "",
+    "price": "10.905",
+    "regular_price": "10.905",
+    "sale_price": "",
+    "date_on_sale_from": null,
+    "date_on_sale_from_gmt": null,
+    "date_on_sale_to": null,
+    "date_on_sale_to_gmt": null,
+    "on_sale": false,
+    "purchasable": true,
+    "total_sales": 19,
+    "virtual": false,
+    "downloadable": false,
+    "downloads": [],
+    "download_limit": -1,
+    "download_expiry": -1,
+    "external_url": "",
+    "button_text": "",
+    "tax_status": "taxable",
+    "tax_class": "",
+    "manage_stock": true,
+    "stock_quantity": 981,
+    "backorders": "no",
+    "backorders_allowed": false,
+    "backordered": false,
+    "low_stock_amount": null,
+    "sold_individually": false,
+    "weight": "0.150",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "shipping_required": true,
+    "shipping_taxable": true,
+    "shipping_class": "",
+    "shipping_class_id": 0,
+    "reviews_allowed": false,
+    "average_rating": "0.00",
+    "rating_count": 0,
+    "upsell_ids": [],
+    "cross_sell_ids": [],
+    "parent_id": 0,
+    "purchase_note": "",
+    "categories": [
+      {
+        "id": 246,
+        "name": "Bacalao",
+        "slug": "bacalao"
+      },
+      {
+        "id": 255,
+        "name": "Novedades",
+        "slug": "novedades"
+      },
+      {
+        "id": 15,
+        "name": "Real Conservera",
+        "slug": "real-conservera"
+      }
+    ],
+    "tags": [],
+    "images": [
+      {
+        "id": 5126,
+        "date_created": "2022-06-02T14:53:00",
+        "date_created_gmt": "2022-06-02T10:53:00",
+        "date_modified": "2022-06-02T14:53:00",
+        "date_modified_gmt": "2022-06-02T10:53:00",
+        "src": "https://realconservera.com/wp-content/uploads/2022/05/3395.png",
+        "name": "3395",
+        "alt": ""
+      }
+    ],
+    "attributes": [],
+    "default_attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "menu_order": 41,
+    "price_html": "<span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>10,91</bdi></span>",
+    "related_ids": [331, 373, 385, 400, 382],
+    "meta_data": [
+      {
+        "id": 69324,
+        "key": "_wpml_word_count",
+        "value": "{\"total\":158,\"to_translate\":{\"en\":158}}"
+      },
+      {
+        "id": 69327,
+        "key": "_wpml_media_featured",
+        "value": "1"
+      },
+      {
+        "id": 69328,
+        "key": "_wpml_media_duplicate",
+        "value": "1"
+      },
+      {
+        "id": 69329,
+        "key": "_wpml_location_migration_done",
+        "value": "1"
+      },
+      {
+        "id": 69339,
+        "key": "_wp_page_template",
+        "value": "default"
+      },
+      {
+        "id": 69352,
+        "key": "_yoast_wpseo_content_score",
+        "value": "90"
+      },
+      {
+        "id": 69353,
+        "key": "_yoast_wpseo_estimated-reading-time-minutes",
+        "value": "1"
+      },
+      {
+        "id": 69354,
+        "key": "_redsystokenr",
+        "value": "no"
+      },
+      {
+        "id": 69374,
+        "key": "cmplz_hide_cookiebanner",
+        "value": ""
+      },
+      {
+        "id": 69376,
+        "key": "_yoast_wpseo_primary_product_cat",
+        "value": "15"
+      },
+      {
+        "id": 69377,
+        "key": "_yoast_wpseo_title",
+        "value": "Conserva Artesanal de Bacalao a la Portuguesa"
+      },
+      {
+        "id": 69378,
+        "key": "_yoast_wpseo_metadesc",
+        "value": "Una innovadora conserva gourmet elaborada en base a la receta original del plato de bacalao a la portuguesa."
+      },
+      {
+        "id": 69379,
+        "key": "subtitle",
+        "value": "Gadus morhua. Origen Océano Atlántico"
+      },
+      {
+        "id": 69380,
+        "key": "_subtitle",
+        "value": "field_6155685cb147a"
+      },
+      {
+        "id": 69381,
+        "key": "ingredientes",
+        "value": "Bacalao, cebolla, aceite de oliva, patata, vino blanco, harina de arroz, aceituna negra con hueso, sal, perejil y pimienta blanca.\r\nAlérgenos: Contiene pescado (bacalao)."
+      },
+      {
+        "id": 69382,
+        "key": "_ingredientes",
+        "value": "field_6155689061afa"
+      },
+      {
+        "id": 69383,
+        "key": "informacion_nutricional",
+        "value": "Valor Energético: 1347,2 KJ-322kcal\r\nProteínas: 75 g\r\nHidratos de Carbono: &lt;1,0g\r\nde los cuales azúcares: &lt;1,0 g\r\nGrasas: 2,4 g\r\nde las cuales saturadas: &lt;1,0 g\r\nSal: 2 g"
+      },
+      {
+        "id": 69384,
+        "key": "_informacion_nutricional",
+        "value": "field_615568df1ceb8"
+      },
+      {
+        "id": 69385,
+        "key": "notas_de_cata",
+        "value": "Recomendamos servir a temperatura ambiente o incluso calentar un par de minutos en plato para degustar el sabor de la receta original."
+      },
+      {
+        "id": 69386,
+        "key": "_notas_de_cata",
+        "value": "field_615569032ebc9"
+      },
+      {
+        "id": 69387,
+        "key": "recomendaciones",
+        "value": "Conservar en lugar fresco y seco."
+      },
+      {
+        "id": 69388,
+        "key": "_recomendaciones",
+        "value": "field_6155690a249ce"
+      },
+      {
+        "id": 69389,
+        "key": "formatos",
+        "value": "Peso Neto: 150g, Peso Escurrido: 130g (RO150)"
+      },
+      {
+        "id": 69390,
+        "key": "_formatos",
+        "value": "field_61556945941a4"
+      },
+      {
+        "id": 69404,
+        "key": "cwg_total_subscribers",
+        "value": "0"
+      },
+      {
+        "id": 103954,
+        "key": "_yoast_wpseo_wordproof_timestamp",
+        "value": ""
+      },
+      {
+        "id": 114917,
+        "key": "_woovr_active",
+        "value": "default"
+      },
+      {
+        "id": 114918,
+        "key": "_wpml_media_has_media",
+        "value": "1"
+      }
+    ],
+    "stock_status": "instock",
+    "has_options": false,
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO plugin v20.3 - https://yoast.com/wordpress/plugins/seo/ -->\n<title>Conserva Artesanal de Bacalao a la Portuguesa</title>\n<meta name=\"description\" content=\"Una innovadora conserva gourmet elaborada en base a la receta original del plato de bacalao a la portuguesa.\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://realconservera.com/producto/bacalao-a-la-portuguesa/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:locale\" content=\"es_ES\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:type\" content=\"article\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:title\" content=\"Conserva Artesanal de Bacalao a la Portuguesa\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:description\" content=\"Una innovadora conserva gourmet elaborada en base a la receta original del plato de bacalao a la portuguesa.\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:url\" content=\"https://realconservera.com/producto/bacalao-a-la-portuguesa/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:site_name\" content=\"Real Conservera\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:publisher\" content=\"https://www.facebook.com/realconserveraespanola/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:modified_time\" content=\"2023-03-21T14:26:04+00:00\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:image\" content=\"https://realconservera.com/wp-content/uploads/2022/05/3395.png\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:width\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:height\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:type\" content=\"image/png\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:label1\" content=\"Tiempo de lectura\" class=\"yoast-seo-meta-tag\" />\n\t<meta name=\"twitter:data1\" content=\"1 minuto\" class=\"yoast-seo-meta-tag\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://realconservera.com/producto/bacalao-a-la-portuguesa/\",\"url\":\"https://realconservera.com/producto/bacalao-a-la-portuguesa/\",\"name\":\"Conserva Artesanal de Bacalao a la Portuguesa\",\"isPartOf\":{\"@id\":\"https://realconservera.com/#website\"},\"datePublished\":\"2022-05-26T09:42:37+00:00\",\"dateModified\":\"2023-03-21T14:26:04+00:00\",\"description\":\"Una innovadora conserva gourmet elaborada en base a la receta original del plato de bacalao a la portuguesa.\",\"breadcrumb\":{\"@id\":\"https://realconservera.com/producto/bacalao-a-la-portuguesa/#breadcrumb\"},\"inLanguage\":\"es\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https://realconservera.com/producto/bacalao-a-la-portuguesa/\"]}]},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://realconservera.com/producto/bacalao-a-la-portuguesa/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Portada\",\"item\":\"https://realconservera.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Tienda\",\"item\":\"https://realconservera.com/tienda/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Bacalao a la Portuguesa\"}]},{\"@type\":\"WebSite\",\"@id\":\"https://realconservera.com/#website\",\"url\":\"https://realconservera.com/\",\"name\":\"Real Conservera Española\",\"description\":\"\",\"publisher\":{\"@id\":\"https://realconservera.com/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://realconservera.com/?s={search_term_string}\"},\"query-input\":\"required name=search_term_string\"}],\"inLanguage\":\"es\"},{\"@type\":\"Organization\",\"@id\":\"https://realconservera.com/#organization\",\"name\":\"Real Conservera Española\",\"url\":\"https://realconservera.com/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"es\",\"@id\":\"https://realconservera.com/#/schema/logo/image/\",\"url\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"contentUrl\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"width\":131,\"height\":162,\"caption\":\"Real Conservera Española\"},\"image\":{\"@id\":\"https://realconservera.com/#/schema/logo/image/\"},\"sameAs\":[\"https://www.facebook.com/realconserveraespanola/\",\"https://www.instagram.com/realconservera/\",\"https://www.linkedin.com/company/real-conservera-espanola/\",\"https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ\"]}]}</script>\n<!-- / Yoast SEO plugin. -->",
+    "yoast_head_json": {
+      "title": "Conserva Artesanal de Bacalao a la Portuguesa",
+      "description": "Una innovadora conserva gourmet elaborada en base a la receta original del plato de bacalao a la portuguesa.",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://realconservera.com/producto/bacalao-a-la-portuguesa/",
+      "og_locale": "es_ES",
+      "og_type": "article",
+      "og_title": "Conserva Artesanal de Bacalao a la Portuguesa",
+      "og_description": "Una innovadora conserva gourmet elaborada en base a la receta original del plato de bacalao a la portuguesa.",
+      "og_url": "https://realconservera.com/producto/bacalao-a-la-portuguesa/",
+      "og_site_name": "Real Conservera",
+      "article_publisher": "https://www.facebook.com/realconserveraespanola/",
+      "article_modified_time": "2023-03-21T14:26:04+00:00",
+      "og_image": [
+        {
+          "width": 1000,
+          "height": 1000,
+          "url": "https://realconservera.com/wp-content/uploads/2022/05/3395.png",
+          "type": "image/png"
+        }
+      ],
+      "twitter_card": "summary_large_image",
+      "twitter_misc": {
+        "Tiempo de lectura": "1 minuto"
+      },
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://realconservera.com/producto/bacalao-a-la-portuguesa/",
+            "url": "https://realconservera.com/producto/bacalao-a-la-portuguesa/",
+            "name": "Conserva Artesanal de Bacalao a la Portuguesa",
+            "isPartOf": {
+              "@id": "https://realconservera.com/#website"
+            },
+            "datePublished": "2022-05-26T09:42:37+00:00",
+            "dateModified": "2023-03-21T14:26:04+00:00",
+            "description": "Una innovadora conserva gourmet elaborada en base a la receta original del plato de bacalao a la portuguesa.",
+            "breadcrumb": {
+              "@id": "https://realconservera.com/producto/bacalao-a-la-portuguesa/#breadcrumb"
+            },
+            "inLanguage": "es",
+            "potentialAction": [
+              {
+                "@type": "ReadAction",
+                "target": ["https://realconservera.com/producto/bacalao-a-la-portuguesa/"]
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://realconservera.com/producto/bacalao-a-la-portuguesa/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Portada",
+                "item": "https://realconservera.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tienda",
+                "item": "https://realconservera.com/tienda/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Bacalao a la Portuguesa"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://realconservera.com/#website",
+            "url": "https://realconservera.com/",
+            "name": "Real Conservera Española",
+            "description": "",
+            "publisher": {
+              "@id": "https://realconservera.com/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://realconservera.com/?s={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+              }
+            ],
+            "inLanguage": "es"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://realconservera.com/#organization",
+            "name": "Real Conservera Española",
+            "url": "https://realconservera.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "es",
+              "@id": "https://realconservera.com/#/schema/logo/image/",
+              "url": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "contentUrl": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "width": 131,
+              "height": 162,
+              "caption": "Real Conservera Española"
+            },
+            "image": {
+              "@id": "https://realconservera.com/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/realconserveraespanola/",
+              "https://www.instagram.com/realconservera/",
+              "https://www.linkedin.com/company/real-conservera-espanola/",
+              "https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products/4903"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products"
+        }
+      ]
+    }
+  },
+  {
+    "id": 436,
+    "name": "Berberechos de las Rías Gallegas al Natural",
+    "slug": "berberechos-al-natural-de-las-rias-gallegas",
+    "permalink": "https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/",
+    "date_created": "2021-09-23T08:43:32",
+    "date_created_gmt": "2021-09-23T06:43:32",
+    "date_modified": "2023-03-09T09:54:44",
+    "date_modified_gmt": "2023-03-09T08:54:44",
+    "type": "variable",
+    "status": "publish",
+    "featured": false,
+    "catalog_visibility": "visible",
+    "description": "<p>Berberechos de las Rías Gallegas, empacados a mano en caldo natural.</p>\n",
+    "short_description": "<p><span style=\"font-weight: 400;\">Los </span><a href=\"https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/\"><span style=\"font-weight: 400;\">Berberechos de las Rías Gallegas</span></a><span style=\"font-weight: 400;\"> de Real Conservera Española son unas conservas gourmet elaboradas con un caldo natural que se compone de los propios berberechos, cebolla, laurel, limón, sal y agua.</span></p>\n<p><span style=\"font-weight: 400;\">Estas conservas gourmet proceden de la ría de Noia, situada al sur de La Coruña, bajo la denominación protegida de Cofradía de Noia.  Estos berberechos siguen unos procesos de limpieza muy cuidados y rigurosos. Primero, los berberechos son depurados en agua de mar de las piscinas saladas de la lonja durante 16 horas. Después, llegan a nuestras instalaciones, donde se desconchan y se someten a varios lavados para retirar los restos de arena. Y finalmente, se envasan en una salmuera a base de limón, laurel, agua y sal. Todas las conservas de berberechos son empacadas de manera manual, para poder controlar que se coloquen de la forma adecuada. </span></p>\n<p><span style=\"font-weight: 400;\">Una vez envasadas, la durabilidad de las conservas de berberechos es de 4 años. Para asegurarse que no se deterioren antes de tiempo, debemos guardarlas en un lugar seco y en temperatura ambiente.</span></p>\n<p><span style=\"font-weight: 400;\">A la hora de consumirlas, les sugerimos que se sirvan como un plato principal para aperitivos o que se utilice como ingrediente para elaborar otros platos. Les recomendamos que no desechen el líquido de la cobertura, porque se trata de un fumet natural y muy concentrado que le da un sabor especial. Además, si los van a comer como aperitivo, les recomendamos que las sirvan  directamente en la lata, no emplatar. Si buscas un buen vino para tomar con nuestros exquisitos berberechos, le recomendamos los deliciosos vinos blancos que hay en la zona, el Albariño, el Ribeiro o el Godello.</span></p>\n<p><span style=\"font-weight: 400;\">Los berberechos de Real Conservera destacan por su delicada limpieza, con la que se logra la ausencia de cualquier residuo de arena. También por su sabor a mar y su textura tierna y uniforme, que hacen de los berberechos de Real Conservera un alimento de gran calidad.</span></p>\n<p><span style=\"font-weight: 400;\">Puedes adquirir las conservas gourmet de berberechos de Real Conservera en la tienda online en dos formatos diferentes: uno de 18/24 piezas y otro de 25/35 piezas.</span></p>\n",
+    "sku": "",
+    "price": "26.45",
+    "regular_price": "",
+    "sale_price": "",
+    "date_on_sale_from": null,
+    "date_on_sale_from_gmt": null,
+    "date_on_sale_to": null,
+    "date_on_sale_to_gmt": null,
+    "on_sale": false,
+    "purchasable": true,
+    "total_sales": 452,
+    "virtual": false,
+    "downloadable": false,
+    "downloads": [],
+    "download_limit": -1,
+    "download_expiry": -1,
+    "external_url": "",
+    "button_text": "",
+    "tax_status": "taxable",
+    "tax_class": "",
+    "manage_stock": true,
+    "stock_quantity": 48,
+    "backorders": "no",
+    "backorders_allowed": false,
+    "backordered": false,
+    "low_stock_amount": null,
+    "sold_individually": false,
+    "weight": "0.08",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "shipping_required": true,
+    "shipping_taxable": true,
+    "shipping_class": "",
+    "shipping_class_id": 0,
+    "reviews_allowed": false,
+    "average_rating": "0.00",
+    "rating_count": 0,
+    "upsell_ids": [],
+    "cross_sell_ids": [],
+    "parent_id": 0,
+    "purchase_note": "",
+    "categories": [
+      {
+        "id": 55,
+        "name": "Berberechos",
+        "slug": "berberechos"
+      },
+      {
+        "id": 15,
+        "name": "Real Conservera",
+        "slug": "real-conservera"
+      }
+    ],
+    "tags": [],
+    "images": [
+      {
+        "id": 434,
+        "date_created": "2021-09-23T10:43:31",
+        "date_created_gmt": "2021-09-23T06:43:31",
+        "date_modified": "2021-09-23T10:43:31",
+        "date_modified_gmt": "2021-09-23T06:43:31",
+        "src": "https://realconservera.com/wp-content/uploads/2021/09/123.jpg",
+        "name": "123.jpg",
+        "alt": ""
+      }
+    ],
+    "attributes": [
+      {
+        "id": 1,
+        "name": "Tamaño",
+        "position": 0,
+        "visible": true,
+        "variation": true,
+        "options": ["18/24 piezas (OL-85)", "25/35 piezas (OL-85)"]
+      }
+    ],
+    "default_attributes": [],
+    "variations": [533, 532],
+    "grouped_products": [],
+    "menu_order": 19,
+    "price_html": "<span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>26,45</bdi></span> &ndash; <span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>30,45</bdi></span>",
+    "related_ids": [433, 388, 394, 382, 349],
+    "meta_data": [
+      {
+        "id": 3292,
+        "key": "_wpml_word_count",
+        "value": "{\"total\":538,\"to_translate\":{\"en\":538}}"
+      },
+      {
+        "id": 3293,
+        "key": "_wpml_media_featured",
+        "value": "1"
+      },
+      {
+        "id": 3294,
+        "key": "_wpml_media_duplicate",
+        "value": "1"
+      },
+      {
+        "id": 4806,
+        "key": "subtitle",
+        "value": "Cerastoderma edurle. Origen Ría de Noia"
+      },
+      {
+        "id": 4807,
+        "key": "_subtitle",
+        "value": "field_6155685cb147a"
+      },
+      {
+        "id": 4808,
+        "key": "ingredientes",
+        "value": "Berberecho, agua, cebolla, laurel, limón y sal.\r\nAlérgenos: Contiene moluscos (berberecho)."
+      },
+      {
+        "id": 4809,
+        "key": "_ingredientes",
+        "value": "field_6155689061afa"
+      },
+      {
+        "id": 4810,
+        "key": "informacion_nutricional",
+        "value": "Valor Energético: 328/78 KJ/kcal\r\nProteínas: 15,46 g\r\nHidratos de Carbono: 0,5 g\r\nde los cuales azúcares: &lt;0,5 g\r\nGrasas: 1,54 g\r\nde las cuales saturadas: 0,6 g\r\nSal: 0,85 g"
+      },
+      {
+        "id": 4811,
+        "key": "_informacion_nutricional",
+        "value": "field_615568df1ceb8"
+      },
+      {
+        "id": 4812,
+        "key": "notas_de_cata",
+        "value": "Color del berberecho blanco y brillante. Aroma marino y salino. En boca es potente, se produce una explosión de sabores y texturas, mezcla del sabor de marino de la vianda y la salinidad del caldo."
+      },
+      {
+        "id": 4813,
+        "key": "_notas_de_cata",
+        "value": "field_615569032ebc9"
+      },
+      {
+        "id": 4814,
+        "key": "recomendaciones",
+        "value": "Degustar el producto frio, en torno a 10º-12º. Lo ideal es meter la lata en hielo o en congelador 5-10 minutos antes de su apertura para el consumo. Ideal como aperitivo o para acompañar platos por el gran sabor que aporta."
+      },
+      {
+        "id": 4815,
+        "key": "_recomendaciones",
+        "value": "field_6155690a249ce"
+      },
+      {
+        "id": 4816,
+        "key": "formatos",
+        "value": "18-24 piezas / 25-35 piezas / Peso Neto: 80g (OL-85), Peso Escurrido: 55g (OL-85)"
+      },
+      {
+        "id": 4817,
+        "key": "_formatos",
+        "value": "field_61556945941a4"
+      },
+      {
+        "id": 17353,
+        "key": "_cmplz_scanned_post",
+        "value": "1"
+      },
+      {
+        "id": 19922,
+        "key": "_wpml_location_migration_done",
+        "value": "1"
+      },
+      {
+        "id": 26917,
+        "key": "cmplz_hide_cookiebanner",
+        "value": ""
+      },
+      {
+        "id": 26918,
+        "key": "_yoast_wpseo_title",
+        "value": "Comprar Berberechos Gourmet | Real Conservera Española"
+      },
+      {
+        "id": 26919,
+        "key": "_yoast_wpseo_metadesc",
+        "value": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de Berberechos. En todas nuestras conservas se emplean productos de las rías gallegas"
+      },
+      {
+        "id": 26920,
+        "key": "_yoast_wpseo_content_score",
+        "value": "90"
+      },
+      {
+        "id": 26921,
+        "key": "_yoast_wpseo_estimated-reading-time-minutes",
+        "value": "1"
+      },
+      {
+        "id": 29321,
+        "key": "cwg_total_subscribers",
+        "value": "0"
+      },
+      {
+        "id": 48762,
+        "key": "_redsystokenr",
+        "value": "no"
+      },
+      {
+        "id": 69653,
+        "key": "_wp_page_template",
+        "value": "default"
+      },
+      {
+        "id": 104209,
+        "key": "_yoast_wpseo_wordproof_timestamp",
+        "value": ""
+      }
+    ],
+    "stock_status": "instock",
+    "has_options": true,
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO plugin v20.3 - https://yoast.com/wordpress/plugins/seo/ -->\n<title>Comprar Berberechos Gourmet | Real Conservera Española</title>\n<meta name=\"description\" content=\"Real Conservera Española pone a tu alcance las mejores conservas gourmet de Berberechos. En todas nuestras conservas se emplean productos de las rías gallegas\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:locale\" content=\"es_ES\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:type\" content=\"article\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:title\" content=\"Comprar Berberechos Gourmet | Real Conservera Española\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:description\" content=\"Real Conservera Española pone a tu alcance las mejores conservas gourmet de Berberechos. En todas nuestras conservas se emplean productos de las rías gallegas\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:url\" content=\"https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:site_name\" content=\"Real Conservera\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:publisher\" content=\"https://www.facebook.com/realconserveraespanola/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:modified_time\" content=\"2023-03-09T08:54:44+00:00\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:image\" content=\"https://realconservera.com/wp-content/uploads/2021/09/123.jpg\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:width\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:height\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:type\" content=\"image/jpeg\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:label1\" content=\"Tiempo de lectura\" class=\"yoast-seo-meta-tag\" />\n\t<meta name=\"twitter:data1\" content=\"1 minuto\" class=\"yoast-seo-meta-tag\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/\",\"url\":\"https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/\",\"name\":\"Comprar Berberechos Gourmet | Real Conservera Española\",\"isPartOf\":{\"@id\":\"https://realconservera.com/#website\"},\"datePublished\":\"2021-09-23T06:43:32+00:00\",\"dateModified\":\"2023-03-09T08:54:44+00:00\",\"description\":\"Real Conservera Española pone a tu alcance las mejores conservas gourmet de Berberechos. En todas nuestras conservas se emplean productos de las rías gallegas\",\"breadcrumb\":{\"@id\":\"https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/#breadcrumb\"},\"inLanguage\":\"es\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/\"]}]},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Portada\",\"item\":\"https://realconservera.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Tienda\",\"item\":\"https://realconservera.com/tienda/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Berberechos de las Rías Gallegas al Natural\"}]},{\"@type\":\"WebSite\",\"@id\":\"https://realconservera.com/#website\",\"url\":\"https://realconservera.com/\",\"name\":\"Real Conservera Española\",\"description\":\"\",\"publisher\":{\"@id\":\"https://realconservera.com/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://realconservera.com/?s={search_term_string}\"},\"query-input\":\"required name=search_term_string\"}],\"inLanguage\":\"es\"},{\"@type\":\"Organization\",\"@id\":\"https://realconservera.com/#organization\",\"name\":\"Real Conservera Española\",\"url\":\"https://realconservera.com/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"es\",\"@id\":\"https://realconservera.com/#/schema/logo/image/\",\"url\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"contentUrl\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"width\":131,\"height\":162,\"caption\":\"Real Conservera Española\"},\"image\":{\"@id\":\"https://realconservera.com/#/schema/logo/image/\"},\"sameAs\":[\"https://www.facebook.com/realconserveraespanola/\",\"https://www.instagram.com/realconservera/\",\"https://www.linkedin.com/company/real-conservera-espanola/\",\"https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ\"]}]}</script>\n<!-- / Yoast SEO plugin. -->",
+    "yoast_head_json": {
+      "title": "Comprar Berberechos Gourmet | Real Conservera Española",
+      "description": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de Berberechos. En todas nuestras conservas se emplean productos de las rías gallegas",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/",
+      "og_locale": "es_ES",
+      "og_type": "article",
+      "og_title": "Comprar Berberechos Gourmet | Real Conservera Española",
+      "og_description": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de Berberechos. En todas nuestras conservas se emplean productos de las rías gallegas",
+      "og_url": "https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/",
+      "og_site_name": "Real Conservera",
+      "article_publisher": "https://www.facebook.com/realconserveraespanola/",
+      "article_modified_time": "2023-03-09T08:54:44+00:00",
+      "og_image": [
+        {
+          "width": 1000,
+          "height": 1000,
+          "url": "https://realconservera.com/wp-content/uploads/2021/09/123.jpg",
+          "type": "image/jpeg"
+        }
+      ],
+      "twitter_card": "summary_large_image",
+      "twitter_misc": {
+        "Tiempo de lectura": "1 minuto"
+      },
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/",
+            "url": "https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/",
+            "name": "Comprar Berberechos Gourmet | Real Conservera Española",
+            "isPartOf": {
+              "@id": "https://realconservera.com/#website"
+            },
+            "datePublished": "2021-09-23T06:43:32+00:00",
+            "dateModified": "2023-03-09T08:54:44+00:00",
+            "description": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de Berberechos. En todas nuestras conservas se emplean productos de las rías gallegas",
+            "breadcrumb": {
+              "@id": "https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/#breadcrumb"
+            },
+            "inLanguage": "es",
+            "potentialAction": [
+              {
+                "@type": "ReadAction",
+                "target": ["https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/"]
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://realconservera.com/producto/berberechos-al-natural-de-las-rias-gallegas/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Portada",
+                "item": "https://realconservera.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tienda",
+                "item": "https://realconservera.com/tienda/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Berberechos de las Rías Gallegas al Natural"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://realconservera.com/#website",
+            "url": "https://realconservera.com/",
+            "name": "Real Conservera Española",
+            "description": "",
+            "publisher": {
+              "@id": "https://realconservera.com/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://realconservera.com/?s={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+              }
+            ],
+            "inLanguage": "es"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://realconservera.com/#organization",
+            "name": "Real Conservera Española",
+            "url": "https://realconservera.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "es",
+              "@id": "https://realconservera.com/#/schema/logo/image/",
+              "url": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "contentUrl": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "width": 131,
+              "height": 162,
+              "caption": "Real Conservera Española"
+            },
+            "image": {
+              "@id": "https://realconservera.com/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/realconserveraespanola/",
+              "https://www.instagram.com/realconservera/",
+              "https://www.linkedin.com/company/real-conservera-espanola/",
+              "https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products/436"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products"
+        }
+      ]
+    }
+  },
+  {
+    "id": 361,
+    "name": "Caballita en Aceite de Oliva",
+    "slug": "caballita-en-aceite-de-oliva",
+    "permalink": "https://realconservera.com/producto/caballita-en-aceite-de-oliva/",
+    "date_created": "2021-09-23T08:42:49",
+    "date_created_gmt": "2021-09-23T06:42:49",
+    "date_modified": "2023-03-21T10:10:41",
+    "date_modified_gmt": "2023-03-21T09:10:41",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "catalog_visibility": "visible",
+    "description": "<p>Pescado salvaje muy pequeño de las Rías Gallegas.</p>\n<p>Premiada como <strong>MEJOR CONSERVA DEL MUNDO</strong> <strong>¡Nº1!</strong> en su categoría de Caballitas. Además se clasifica en el <strong>TOP 3 de TODAS las categorías.</strong> Ranking 2021 World's 101 Best Canned Products from the Sea.</p>\n<p>Ejemplares escogidos del océano atlántico, producto totalmente artesanal logrando su particular y admirado sabor, se someten a un cuidado proceso de tostado, emparrillado y empacados manualmente, posteriormente se riega con aceite de oliva.</p>\n<p>Más información sobre la caballita <strong><a href=\"https://realconservera.com/de-la-caballita-y-la-aguja-a-la-sardinilla/\">aquí</a></strong>.</p>\n",
+    "short_description": "<p>Las conservas gourmet de caballita en aceite de oliva de Real Conservera son un producto de gran calidad. Muestra de ellos fue el premio recibido como la “Mejor conserva del mundo ¡Nº1!” en su categoría de “Caballitas”.</p>\n<p>Estas conservas están elaboradas con un producto muy limitado y muy difícil de conseguir, las caballitas que proceden de la pesca de bajura de la costa Atlántica. En Real Conservera adquirimos el producto de las lonjas gallegas y lo desplazamos a nuestras instalaciones para elaborar nuestras conservas.</p>\n<p>Una vez en nuestras manos, limpiamos a mano las caballitas, las tostamos a la parrilla y las empacamos, una a una, manualmente. Como resultado, ofrecemos unas caballas enteras evisceradas de tamaño pequeño con una cobertura de aceite de oliva que tienen una textura y sabor muy característicos. En este sentido, somos la única conservera que ofrece las caballitas empacadas enteras.</p>\n<p>Una vez envasada, la conserva se mantendrá en estado óptimo para su consumo durante 6 años. Para asegurar su durabilidad y buena conservación, recomendamos que se guarde en un lugar seco a temperatura ambiente hasta su consumo.</p>\n<p>Para consumirlo, recomendamos que se deguste como entrante, solo o combinado con una tosta de tomate y cebollino. Como maridaje, aconsejamos tomar un vino blanco.</p>\n<p>Para comprar tu conserva gourmet de caballitas en aceite de oliva de Real Conservera, dirígete a nuestra tienda online. Allí encontrarás esta conserva en un solo formato redondo.</p>\n",
+    "sku": "",
+    "price": "8.41",
+    "regular_price": "8.41",
+    "sale_price": "",
+    "date_on_sale_from": null,
+    "date_on_sale_from_gmt": null,
+    "date_on_sale_to": null,
+    "date_on_sale_to_gmt": null,
+    "on_sale": false,
+    "purchasable": true,
+    "total_sales": 122,
+    "virtual": false,
+    "downloadable": false,
+    "downloads": [],
+    "download_limit": -1,
+    "download_expiry": -1,
+    "external_url": "",
+    "button_text": "",
+    "tax_status": "taxable",
+    "tax_class": "",
+    "manage_stock": true,
+    "stock_quantity": 331,
+    "backorders": "no",
+    "backorders_allowed": false,
+    "backordered": false,
+    "low_stock_amount": 4,
+    "sold_individually": false,
+    "weight": "0.13",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "shipping_required": true,
+    "shipping_taxable": true,
+    "shipping_class": "",
+    "shipping_class_id": 0,
+    "reviews_allowed": false,
+    "average_rating": "0.00",
+    "rating_count": 0,
+    "upsell_ids": [],
+    "cross_sell_ids": [],
+    "parent_id": 0,
+    "purchase_note": "",
+    "categories": [
+      {
+        "id": 62,
+        "name": "Caballitas",
+        "slug": "caballitas"
+      },
+      {
+        "id": 172,
+        "name": "Ediciones exclusivas",
+        "slug": "ediciones-exclusivas"
+      },
+      {
+        "id": 254,
+        "name": "Premiadas",
+        "slug": "premiadas"
+      },
+      {
+        "id": 15,
+        "name": "Real Conservera",
+        "slug": "real-conservera"
+      }
+    ],
+    "tags": [],
+    "images": [
+      {
+        "id": 359,
+        "date_created": "2021-09-23T10:42:48",
+        "date_created_gmt": "2021-09-23T06:42:48",
+        "date_modified": "2021-09-23T10:42:48",
+        "date_modified_gmt": "2021-09-23T06:42:48",
+        "src": "https://realconservera.com/wp-content/uploads/2021/09/335.jpg",
+        "name": "335.jpg",
+        "alt": ""
+      }
+    ],
+    "attributes": [
+      {
+        "id": 1,
+        "name": "Tamaño",
+        "position": 0,
+        "visible": true,
+        "variation": false,
+        "options": ["Formato RO-150"]
+      }
+    ],
+    "default_attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "menu_order": 9,
+    "price_html": "<span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>8,41</bdi></span>",
+    "related_ids": [355, 557, 364, 328, 400],
+    "meta_data": [
+      {
+        "id": 2552,
+        "key": "_wpml_word_count",
+        "value": "{\"total\":427,\"to_translate\":{\"en\":427}}"
+      },
+      {
+        "id": 2553,
+        "key": "_wpml_media_featured",
+        "value": "1"
+      },
+      {
+        "id": 2554,
+        "key": "_wpml_media_duplicate",
+        "value": "1"
+      },
+      {
+        "id": 4890,
+        "key": "subtitle",
+        "value": "Scomber scombrus. Origen Océano Atlántico."
+      },
+      {
+        "id": 4891,
+        "key": "_subtitle",
+        "value": "field_6155685cb147a"
+      },
+      {
+        "id": 4892,
+        "key": "ingredientes",
+        "value": "Caballa, aceite de oliva y sal.\r\nAlérgenos: Contiene pescado (caballa)."
+      },
+      {
+        "id": 4893,
+        "key": "_ingredientes",
+        "value": "field_6155689061afa"
+      },
+      {
+        "id": 4894,
+        "key": "informacion_nutricional",
+        "value": "Valor energético: 749,44/179 KL/Kcal\r\nProteínas: 26,3 g\r\nHidratos de carbono: &lt;1,0 g\r\nde los cuales azúcares: &lt;1,0 g\r\nGrasas: 8,2 g\r\nde las cuales saturadas: 1,8 g\r\nSal: &lt;1,0 g"
+      },
+      {
+        "id": 4895,
+        "key": "_informacion_nutricional",
+        "value": "field_615568df1ceb8"
+      },
+      {
+        "id": 4896,
+        "key": "notas_de_cata",
+        "value": "Presentación en piezas enteras, color característico, textura compacta y aroma sabor excelente."
+      },
+      {
+        "id": 4897,
+        "key": "_notas_de_cata",
+        "value": "field_615569032ebc9"
+      },
+      {
+        "id": 4898,
+        "key": "recomendaciones",
+        "value": "Degustar el producto fresco, en torno a 10º-12º. Ideal para mantener dietas sanas y equilibradas debido a su aporte proteico, vitamínico y Omega-3."
+      },
+      {
+        "id": 4899,
+        "key": "_recomendaciones",
+        "value": "field_6155690a249ce"
+      },
+      {
+        "id": 4900,
+        "key": "formatos",
+        "value": "RO150. Peso Neto: 130g, Peso Escurrido: 110g"
+      },
+      {
+        "id": 4901,
+        "key": "_formatos",
+        "value": "field_61556945941a4"
+      },
+      {
+        "id": 21290,
+        "key": "_wpml_location_migration_done",
+        "value": "1"
+      },
+      {
+        "id": 28567,
+        "key": "cmplz_hide_cookiebanner",
+        "value": ""
+      },
+      {
+        "id": 28569,
+        "key": "_yoast_wpseo_content_score",
+        "value": "90"
+      },
+      {
+        "id": 28570,
+        "key": "_yoast_wpseo_estimated-reading-time-minutes",
+        "value": "1"
+      },
+      {
+        "id": 29320,
+        "key": "cwg_total_subscribers",
+        "value": "0"
+      },
+      {
+        "id": 34023,
+        "key": "_yoast_wpseo_primary_product_cat",
+        "value": "62"
+      },
+      {
+        "id": 34096,
+        "key": "_yoast_wpseo_title",
+        "value": "Comprar Conservas Caballitas Gourmet | Real Conservera"
+      },
+      {
+        "id": 34097,
+        "key": "_yoast_wpseo_metadesc",
+        "value": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de caballitas. En todas nuestras conservas se emplean productos de las rías gallegas"
+      },
+      {
+        "id": 42536,
+        "key": "_redsystokenr",
+        "value": "no"
+      },
+      {
+        "id": 43122,
+        "key": "_cmplz_scanned_post",
+        "value": "1"
+      },
+      {
+        "id": 70027,
+        "key": "_wp_page_template",
+        "value": "default"
+      },
+      {
+        "id": 80562,
+        "key": "_yoast_wpseo_wordproof_timestamp",
+        "value": ""
+      },
+      {
+        "id": 104483,
+        "key": "_wpml_media_has_media",
+        "value": "1"
+      }
+    ],
+    "stock_status": "instock",
+    "has_options": false,
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO plugin v20.3 - https://yoast.com/wordpress/plugins/seo/ -->\n<title>Comprar Conservas Caballitas Gourmet | Real Conservera</title>\n<meta name=\"description\" content=\"Real Conservera Española pone a tu alcance las mejores conservas gourmet de caballitas. En todas nuestras conservas se emplean productos de las rías gallegas\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://realconservera.com/producto/caballita-en-aceite-de-oliva/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:locale\" content=\"es_ES\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:type\" content=\"article\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:title\" content=\"Comprar Conservas Caballitas Gourmet | Real Conservera\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:description\" content=\"Real Conservera Española pone a tu alcance las mejores conservas gourmet de caballitas. En todas nuestras conservas se emplean productos de las rías gallegas\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:url\" content=\"https://realconservera.com/producto/caballita-en-aceite-de-oliva/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:site_name\" content=\"Real Conservera\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:publisher\" content=\"https://www.facebook.com/realconserveraespanola/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:modified_time\" content=\"2023-03-21T09:10:41+00:00\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:image\" content=\"https://realconservera.com/wp-content/uploads/2021/09/335.jpg\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:width\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:height\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:type\" content=\"image/jpeg\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:label1\" content=\"Tiempo de lectura\" class=\"yoast-seo-meta-tag\" />\n\t<meta name=\"twitter:data1\" content=\"1 minuto\" class=\"yoast-seo-meta-tag\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://realconservera.com/producto/caballita-en-aceite-de-oliva/\",\"url\":\"https://realconservera.com/producto/caballita-en-aceite-de-oliva/\",\"name\":\"Comprar Conservas Caballitas Gourmet | Real Conservera\",\"isPartOf\":{\"@id\":\"https://realconservera.com/#website\"},\"datePublished\":\"2021-09-23T06:42:49+00:00\",\"dateModified\":\"2023-03-21T09:10:41+00:00\",\"description\":\"Real Conservera Española pone a tu alcance las mejores conservas gourmet de caballitas. En todas nuestras conservas se emplean productos de las rías gallegas\",\"breadcrumb\":{\"@id\":\"https://realconservera.com/producto/caballita-en-aceite-de-oliva/#breadcrumb\"},\"inLanguage\":\"es\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https://realconservera.com/producto/caballita-en-aceite-de-oliva/\"]}]},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://realconservera.com/producto/caballita-en-aceite-de-oliva/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Portada\",\"item\":\"https://realconservera.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Tienda\",\"item\":\"https://realconservera.com/tienda/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Caballita en Aceite de Oliva\"}]},{\"@type\":\"WebSite\",\"@id\":\"https://realconservera.com/#website\",\"url\":\"https://realconservera.com/\",\"name\":\"Real Conservera Española\",\"description\":\"\",\"publisher\":{\"@id\":\"https://realconservera.com/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://realconservera.com/?s={search_term_string}\"},\"query-input\":\"required name=search_term_string\"}],\"inLanguage\":\"es\"},{\"@type\":\"Organization\",\"@id\":\"https://realconservera.com/#organization\",\"name\":\"Real Conservera Española\",\"url\":\"https://realconservera.com/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"es\",\"@id\":\"https://realconservera.com/#/schema/logo/image/\",\"url\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"contentUrl\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"width\":131,\"height\":162,\"caption\":\"Real Conservera Española\"},\"image\":{\"@id\":\"https://realconservera.com/#/schema/logo/image/\"},\"sameAs\":[\"https://www.facebook.com/realconserveraespanola/\",\"https://www.instagram.com/realconservera/\",\"https://www.linkedin.com/company/real-conservera-espanola/\",\"https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ\"]}]}</script>\n<!-- / Yoast SEO plugin. -->",
+    "yoast_head_json": {
+      "title": "Comprar Conservas Caballitas Gourmet | Real Conservera",
+      "description": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de caballitas. En todas nuestras conservas se emplean productos de las rías gallegas",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://realconservera.com/producto/caballita-en-aceite-de-oliva/",
+      "og_locale": "es_ES",
+      "og_type": "article",
+      "og_title": "Comprar Conservas Caballitas Gourmet | Real Conservera",
+      "og_description": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de caballitas. En todas nuestras conservas se emplean productos de las rías gallegas",
+      "og_url": "https://realconservera.com/producto/caballita-en-aceite-de-oliva/",
+      "og_site_name": "Real Conservera",
+      "article_publisher": "https://www.facebook.com/realconserveraespanola/",
+      "article_modified_time": "2023-03-21T09:10:41+00:00",
+      "og_image": [
+        {
+          "width": 1000,
+          "height": 1000,
+          "url": "https://realconservera.com/wp-content/uploads/2021/09/335.jpg",
+          "type": "image/jpeg"
+        }
+      ],
+      "twitter_card": "summary_large_image",
+      "twitter_misc": {
+        "Tiempo de lectura": "1 minuto"
+      },
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://realconservera.com/producto/caballita-en-aceite-de-oliva/",
+            "url": "https://realconservera.com/producto/caballita-en-aceite-de-oliva/",
+            "name": "Comprar Conservas Caballitas Gourmet | Real Conservera",
+            "isPartOf": {
+              "@id": "https://realconservera.com/#website"
+            },
+            "datePublished": "2021-09-23T06:42:49+00:00",
+            "dateModified": "2023-03-21T09:10:41+00:00",
+            "description": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de caballitas. En todas nuestras conservas se emplean productos de las rías gallegas",
+            "breadcrumb": {
+              "@id": "https://realconservera.com/producto/caballita-en-aceite-de-oliva/#breadcrumb"
+            },
+            "inLanguage": "es",
+            "potentialAction": [
+              {
+                "@type": "ReadAction",
+                "target": ["https://realconservera.com/producto/caballita-en-aceite-de-oliva/"]
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://realconservera.com/producto/caballita-en-aceite-de-oliva/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Portada",
+                "item": "https://realconservera.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tienda",
+                "item": "https://realconservera.com/tienda/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Caballita en Aceite de Oliva"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://realconservera.com/#website",
+            "url": "https://realconservera.com/",
+            "name": "Real Conservera Española",
+            "description": "",
+            "publisher": {
+              "@id": "https://realconservera.com/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://realconservera.com/?s={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+              }
+            ],
+            "inLanguage": "es"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://realconservera.com/#organization",
+            "name": "Real Conservera Española",
+            "url": "https://realconservera.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "es",
+              "@id": "https://realconservera.com/#/schema/logo/image/",
+              "url": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "contentUrl": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "width": 131,
+              "height": 162,
+              "caption": "Real Conservera Española"
+            },
+            "image": {
+              "@id": "https://realconservera.com/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/realconserveraespanola/",
+              "https://www.instagram.com/realconservera/",
+              "https://www.linkedin.com/company/real-conservera-espanola/",
+              "https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products/361"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products"
+        }
+      ]
+    }
+  },
+  {
+    "id": 373,
+    "name": "Chipirones en Aceite de Oliva",
+    "slug": "chipirones-en-aceite-de-oliva",
+    "permalink": "https://realconservera.com/producto/chipirones-en-aceite-de-oliva/",
+    "date_created": "2021-09-23T08:42:57",
+    "date_created_gmt": "2021-09-23T06:42:57",
+    "date_modified": "2023-03-21T10:10:40",
+    "date_modified_gmt": "2023-03-21T09:10:40",
+    "type": "variable",
+    "status": "publish",
+    "featured": false,
+    "catalog_visibility": "visible",
+    "description": "<p>Chipirones cocidos, rellenos con sus propios tentáculos y conservados en aceite de oliva.</p>\n",
+    "short_description": "<p><span style=\"font-weight: 400;\">Los chipirones de Real Conservera proceden del calamar patagónico del océano Atlántico y lo preparamos en nuestras instalaciones de forma manual, para asegurarnos de ofrecer una conserva perfectamente elaborada, de sabor intenso y de elegante presentación. </span></p>\n<p><span style=\"font-weight: 400;\">Una vez los calamares llegan a nuestra planta, se limpian manualmente y se les extrae la piel, las alas, las vísceras, los ojos y la boca. Luego, se les da la vuelta y se les extrae el peritoneo. Una vez limpios, se rellenan con sus propios tentáculos. Después, se cuecen en balsinas, se lavan y se empacan manualmente. El envasado es un trabajo muy artesanal.</span></p>\n<p><span style=\"font-weight: 400;\">Los chipirones de Real Conservera están disponibles con dos coberturas diferentes: en aceite de oliva y en su tinta. Ambas elaboradas con productos caseros, nada industrial.</span></p>\n<p><span style=\"font-weight: 400;\">Por un lado, ofrecemos los chipirones en aceite de oliva. El líquido de cobertura es aceite de oliva 85% refinado y 15% virgen.</span></p>\n<p><span style=\"font-weight: 400;\">Por otro lado, vendemos los chipirones en su tinta. El líquido de cobertura es una salsa elaborada a partir de una receta tradicional con aceite de oliva, tinta de cefalópodo e ingredientes naturales. La tinta la elaboramos en nuestra propia cocina, al igual que el resto de nuestras salsas.</span></p>\n<p><span style=\"font-weight: 400;\">Las conservas de chipirones se deben conservar en lugares secos a temperatura ambiente. Estas conservas se mantienen en perfecto estado durante 4 y 6 años. </span></p>\n<p><span style=\"font-weight: 400;\">Para degustar nuestros chipirones, recomendamos que lo consuman directamente sin preparación o prepararlo con un rico arroz cremoso y maridarlo con un vino blanco.</span></p>\n",
+    "sku": "",
+    "price": "7.548",
+    "regular_price": "",
+    "sale_price": "",
+    "date_on_sale_from": null,
+    "date_on_sale_from_gmt": null,
+    "date_on_sale_to": null,
+    "date_on_sale_to_gmt": null,
+    "on_sale": false,
+    "purchasable": true,
+    "total_sales": 97,
+    "virtual": false,
+    "downloadable": false,
+    "downloads": [],
+    "download_limit": -1,
+    "download_expiry": -1,
+    "external_url": "",
+    "button_text": "",
+    "tax_status": "taxable",
+    "tax_class": "",
+    "manage_stock": true,
+    "stock_quantity": 919,
+    "backorders": "no",
+    "backorders_allowed": false,
+    "backordered": false,
+    "low_stock_amount": null,
+    "sold_individually": false,
+    "weight": "0.08",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "shipping_required": true,
+    "shipping_taxable": true,
+    "shipping_class": "",
+    "shipping_class_id": 0,
+    "reviews_allowed": false,
+    "average_rating": "0.00",
+    "rating_count": 0,
+    "upsell_ids": [],
+    "cross_sell_ids": [],
+    "parent_id": 0,
+    "purchase_note": "",
+    "categories": [
+      {
+        "id": 68,
+        "name": "Chipirones",
+        "slug": "chipirones"
+      },
+      {
+        "id": 15,
+        "name": "Real Conservera",
+        "slug": "real-conservera"
+      }
+    ],
+    "tags": [],
+    "images": [
+      {
+        "id": 371,
+        "date_created": "2021-09-23T10:42:56",
+        "date_created_gmt": "2021-09-23T06:42:56",
+        "date_modified": "2021-09-23T10:42:56",
+        "date_modified_gmt": "2021-09-23T06:42:56",
+        "src": "https://realconservera.com/wp-content/uploads/2021/09/271.jpg",
+        "name": "271.jpg",
+        "alt": ""
+      }
+    ],
+    "attributes": [
+      {
+        "id": 1,
+        "name": "Tamaño",
+        "position": 0,
+        "visible": true,
+        "variation": true,
+        "options": ["Formato OL-85", "Formato RO-150"]
+      }
+    ],
+    "default_attributes": [],
+    "variations": [540, 541],
+    "grouped_products": [],
+    "menu_order": 47,
+    "price_html": "<span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>7,55</bdi></span> &ndash; <span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>11,91</bdi></span>",
+    "related_ids": [403, 328, 433, 557, 421],
+    "meta_data": [
+      {
+        "id": 2671,
+        "key": "_wpml_word_count",
+        "value": "{\"total\":370,\"to_translate\":{\"en\":370}}"
+      },
+      {
+        "id": 2672,
+        "key": "_wpml_media_featured",
+        "value": "1"
+      },
+      {
+        "id": 2673,
+        "key": "_wpml_media_duplicate",
+        "value": "1"
+      },
+      {
+        "id": 4914,
+        "key": "subtitle",
+        "value": "Loligo spp. Origen Océano Atlántico."
+      },
+      {
+        "id": 4915,
+        "key": "_subtitle",
+        "value": "field_6155685cb147a"
+      },
+      {
+        "id": 4916,
+        "key": "ingredientes",
+        "value": "Calamar, aceite de oliva y sal .\r\nAlérgenos: Contiene moluscos (chipirones)."
+      },
+      {
+        "id": 4917,
+        "key": "_ingredientes",
+        "value": "field_6155689061afa"
+      },
+      {
+        "id": 4918,
+        "key": "informacion_nutricional",
+        "value": "Valor Energético: 1034,14 KJ-247kcal\r\nProteínas: 17,1 g\r\nHidratos de Carbono: 9,6 g\r\nde los cuales azúcares: &lt;1,0 g\r\nGrasas: 15,6 g\r\nde las cuales saturadas: 2 g\r\nSal: &lt;1,0 g"
+      },
+      {
+        "id": 4919,
+        "key": "_informacion_nutricional",
+        "value": "field_615568df1ceb8"
+      },
+      {
+        "id": 4920,
+        "key": "notas_de_cata",
+        "value": "Sabor intenso. Presentación elegante."
+      },
+      {
+        "id": 4921,
+        "key": "_notas_de_cata",
+        "value": "field_615569032ebc9"
+      },
+      {
+        "id": 4922,
+        "key": "recomendaciones",
+        "value": "Degustar el producto directamente o acompañar con un arroz cremoso."
+      },
+      {
+        "id": 4923,
+        "key": "_recomendaciones",
+        "value": "field_6155690a249ce"
+      },
+      {
+        "id": 4924,
+        "key": "formatos",
+        "value": "Peso Neto: 80g, Peso Escurrido: 75g (OL-85) / Peso Neto: 130g, Peso Escurrido: 95g (RO-150)"
+      },
+      {
+        "id": 4925,
+        "key": "_formatos",
+        "value": "field_61556945941a4"
+      },
+      {
+        "id": 21138,
+        "key": "_wpml_location_migration_done",
+        "value": "1"
+      },
+      {
+        "id": 26922,
+        "key": "cmplz_hide_cookiebanner",
+        "value": ""
+      },
+      {
+        "id": 26923,
+        "key": "_yoast_wpseo_title",
+        "value": "Conservas de Chipirones Gourmet | Real Conservera Española"
+      },
+      {
+        "id": 26924,
+        "key": "_yoast_wpseo_metadesc",
+        "value": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de chipirones. En todas nuestras conservas se emplean productos de las rías gallegas."
+      },
+      {
+        "id": 26925,
+        "key": "_yoast_wpseo_content_score",
+        "value": "90"
+      },
+      {
+        "id": 26926,
+        "key": "_yoast_wpseo_estimated-reading-time-minutes",
+        "value": "1"
+      },
+      {
+        "id": 30588,
+        "key": "cwg_total_subscribers",
+        "value": "0"
+      },
+      {
+        "id": 31452,
+        "key": "_cmplz_scanned_post",
+        "value": "1"
+      },
+      {
+        "id": 48909,
+        "key": "_redsystokenr",
+        "value": "no"
+      },
+      {
+        "id": 69671,
+        "key": "_wp_page_template",
+        "value": "default"
+      },
+      {
+        "id": 104440,
+        "key": "_yoast_wpseo_wordproof_timestamp",
+        "value": ""
+      }
+    ],
+    "stock_status": "instock",
+    "has_options": true,
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO plugin v20.3 - https://yoast.com/wordpress/plugins/seo/ -->\n<title>Conservas de Chipirones Gourmet | Real Conservera Española</title>\n<meta name=\"description\" content=\"Real Conservera Española pone a tu alcance las mejores conservas gourmet de chipirones. En todas nuestras conservas se emplean productos de las rías gallegas.\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://realconservera.com/producto/chipirones-en-aceite-de-oliva/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:locale\" content=\"es_ES\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:type\" content=\"article\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:title\" content=\"Conservas de Chipirones Gourmet | Real Conservera Española\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:description\" content=\"Real Conservera Española pone a tu alcance las mejores conservas gourmet de chipirones. En todas nuestras conservas se emplean productos de las rías gallegas.\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:url\" content=\"https://realconservera.com/producto/chipirones-en-aceite-de-oliva/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:site_name\" content=\"Real Conservera\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:publisher\" content=\"https://www.facebook.com/realconserveraespanola/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:modified_time\" content=\"2023-03-21T09:10:40+00:00\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:image\" content=\"https://realconservera.com/wp-content/uploads/2021/09/271.jpg\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:width\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:height\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:type\" content=\"image/jpeg\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:label1\" content=\"Tiempo de lectura\" class=\"yoast-seo-meta-tag\" />\n\t<meta name=\"twitter:data1\" content=\"1 minuto\" class=\"yoast-seo-meta-tag\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://realconservera.com/producto/chipirones-en-aceite-de-oliva/\",\"url\":\"https://realconservera.com/producto/chipirones-en-aceite-de-oliva/\",\"name\":\"Conservas de Chipirones Gourmet | Real Conservera Española\",\"isPartOf\":{\"@id\":\"https://realconservera.com/#website\"},\"datePublished\":\"2021-09-23T06:42:57+00:00\",\"dateModified\":\"2023-03-21T09:10:40+00:00\",\"description\":\"Real Conservera Española pone a tu alcance las mejores conservas gourmet de chipirones. En todas nuestras conservas se emplean productos de las rías gallegas.\",\"breadcrumb\":{\"@id\":\"https://realconservera.com/producto/chipirones-en-aceite-de-oliva/#breadcrumb\"},\"inLanguage\":\"es\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https://realconservera.com/producto/chipirones-en-aceite-de-oliva/\"]}]},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://realconservera.com/producto/chipirones-en-aceite-de-oliva/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Portada\",\"item\":\"https://realconservera.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Tienda\",\"item\":\"https://realconservera.com/tienda/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Chipirones en Aceite de Oliva\"}]},{\"@type\":\"WebSite\",\"@id\":\"https://realconservera.com/#website\",\"url\":\"https://realconservera.com/\",\"name\":\"Real Conservera Española\",\"description\":\"\",\"publisher\":{\"@id\":\"https://realconservera.com/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://realconservera.com/?s={search_term_string}\"},\"query-input\":\"required name=search_term_string\"}],\"inLanguage\":\"es\"},{\"@type\":\"Organization\",\"@id\":\"https://realconservera.com/#organization\",\"name\":\"Real Conservera Española\",\"url\":\"https://realconservera.com/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"es\",\"@id\":\"https://realconservera.com/#/schema/logo/image/\",\"url\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"contentUrl\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"width\":131,\"height\":162,\"caption\":\"Real Conservera Española\"},\"image\":{\"@id\":\"https://realconservera.com/#/schema/logo/image/\"},\"sameAs\":[\"https://www.facebook.com/realconserveraespanola/\",\"https://www.instagram.com/realconservera/\",\"https://www.linkedin.com/company/real-conservera-espanola/\",\"https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ\"]}]}</script>\n<!-- / Yoast SEO plugin. -->",
+    "yoast_head_json": {
+      "title": "Conservas de Chipirones Gourmet | Real Conservera Española",
+      "description": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de chipirones. En todas nuestras conservas se emplean productos de las rías gallegas.",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://realconservera.com/producto/chipirones-en-aceite-de-oliva/",
+      "og_locale": "es_ES",
+      "og_type": "article",
+      "og_title": "Conservas de Chipirones Gourmet | Real Conservera Española",
+      "og_description": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de chipirones. En todas nuestras conservas se emplean productos de las rías gallegas.",
+      "og_url": "https://realconservera.com/producto/chipirones-en-aceite-de-oliva/",
+      "og_site_name": "Real Conservera",
+      "article_publisher": "https://www.facebook.com/realconserveraespanola/",
+      "article_modified_time": "2023-03-21T09:10:40+00:00",
+      "og_image": [
+        {
+          "width": 1000,
+          "height": 1000,
+          "url": "https://realconservera.com/wp-content/uploads/2021/09/271.jpg",
+          "type": "image/jpeg"
+        }
+      ],
+      "twitter_card": "summary_large_image",
+      "twitter_misc": {
+        "Tiempo de lectura": "1 minuto"
+      },
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://realconservera.com/producto/chipirones-en-aceite-de-oliva/",
+            "url": "https://realconservera.com/producto/chipirones-en-aceite-de-oliva/",
+            "name": "Conservas de Chipirones Gourmet | Real Conservera Española",
+            "isPartOf": {
+              "@id": "https://realconservera.com/#website"
+            },
+            "datePublished": "2021-09-23T06:42:57+00:00",
+            "dateModified": "2023-03-21T09:10:40+00:00",
+            "description": "Real Conservera Española pone a tu alcance las mejores conservas gourmet de chipirones. En todas nuestras conservas se emplean productos de las rías gallegas.",
+            "breadcrumb": {
+              "@id": "https://realconservera.com/producto/chipirones-en-aceite-de-oliva/#breadcrumb"
+            },
+            "inLanguage": "es",
+            "potentialAction": [
+              {
+                "@type": "ReadAction",
+                "target": ["https://realconservera.com/producto/chipirones-en-aceite-de-oliva/"]
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://realconservera.com/producto/chipirones-en-aceite-de-oliva/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Portada",
+                "item": "https://realconservera.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tienda",
+                "item": "https://realconservera.com/tienda/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Chipirones en Aceite de Oliva"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://realconservera.com/#website",
+            "url": "https://realconservera.com/",
+            "name": "Real Conservera Española",
+            "description": "",
+            "publisher": {
+              "@id": "https://realconservera.com/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://realconservera.com/?s={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+              }
+            ],
+            "inLanguage": "es"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://realconservera.com/#organization",
+            "name": "Real Conservera Española",
+            "url": "https://realconservera.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "es",
+              "@id": "https://realconservera.com/#/schema/logo/image/",
+              "url": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "contentUrl": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "width": 131,
+              "height": 162,
+              "caption": "Real Conservera Española"
+            },
+            "image": {
+              "@id": "https://realconservera.com/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/realconserveraespanola/",
+              "https://www.instagram.com/realconservera/",
+              "https://www.linkedin.com/company/real-conservera-espanola/",
+              "https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products/373"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products"
+        }
+      ]
+    }
+  },
+  {
+    "id": 328,
+    "name": "Chipirones en su Tinta",
+    "slug": "chipirones-en-su-tinta",
+    "permalink": "https://realconservera.com/producto/chipirones-en-su-tinta/",
+    "date_created": "2021-09-23T08:42:36",
+    "date_created_gmt": "2021-09-23T06:42:36",
+    "date_modified": "2023-03-21T10:10:40",
+    "date_modified_gmt": "2023-03-21T09:10:40",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "catalog_visibility": "visible",
+    "description": "<p>Chipirones cocidos, rellenos con sus propios tentáculos y conservados en su tinta.</p>\n",
+    "short_description": "",
+    "sku": "",
+    "price": "12.59",
+    "regular_price": "12.59",
+    "sale_price": "",
+    "date_on_sale_from": null,
+    "date_on_sale_from_gmt": null,
+    "date_on_sale_to": null,
+    "date_on_sale_to_gmt": null,
+    "on_sale": false,
+    "purchasable": true,
+    "total_sales": 123,
+    "virtual": false,
+    "downloadable": false,
+    "downloads": [],
+    "download_limit": -1,
+    "download_expiry": -1,
+    "external_url": "",
+    "button_text": "",
+    "tax_status": "taxable",
+    "tax_class": "",
+    "manage_stock": true,
+    "stock_quantity": 877,
+    "backorders": "no",
+    "backorders_allowed": false,
+    "backordered": false,
+    "low_stock_amount": null,
+    "sold_individually": false,
+    "weight": "0.13",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "shipping_required": true,
+    "shipping_taxable": true,
+    "shipping_class": "",
+    "shipping_class_id": 0,
+    "reviews_allowed": false,
+    "average_rating": "0.00",
+    "rating_count": 0,
+    "upsell_ids": [],
+    "cross_sell_ids": [],
+    "parent_id": 0,
+    "purchase_note": "",
+    "categories": [
+      {
+        "id": 68,
+        "name": "Chipirones",
+        "slug": "chipirones"
+      },
+      {
+        "id": 15,
+        "name": "Real Conservera",
+        "slug": "real-conservera"
+      }
+    ],
+    "tags": [],
+    "images": [
+      {
+        "id": 326,
+        "date_created": "2021-09-23T10:42:35",
+        "date_created_gmt": "2021-09-23T06:42:35",
+        "date_modified": "2021-09-23T10:42:35",
+        "date_modified_gmt": "2021-09-23T06:42:35",
+        "src": "https://realconservera.com/wp-content/uploads/2021/09/277.jpg",
+        "name": "277.jpg",
+        "alt": ""
+      }
+    ],
+    "attributes": [
+      {
+        "id": 1,
+        "name": "Tamaño",
+        "position": 0,
+        "visible": true,
+        "variation": false,
+        "options": ["Formato RO-150"]
+      }
+    ],
+    "default_attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "menu_order": 51,
+    "price_html": "<span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&euro;</span>12,59</bdi></span>",
+    "related_ids": [349, 436, 358, 403, 382],
+    "meta_data": [
+      {
+        "id": 2233,
+        "key": "_wpml_word_count",
+        "value": "{\"total\":121,\"to_translate\":{\"en\":121}}"
+      },
+      {
+        "id": 2234,
+        "key": "_wpml_media_featured",
+        "value": "1"
+      },
+      {
+        "id": 2235,
+        "key": "_wpml_media_duplicate",
+        "value": "1"
+      },
+      {
+        "id": 4979,
+        "key": "subtitle",
+        "value": "Loligo spp. Origen: Océano Atlántico."
+      },
+      {
+        "id": 4980,
+        "key": "_subtitle",
+        "value": "field_6155685cb147a"
+      },
+      {
+        "id": 4981,
+        "key": "ingredientes",
+        "value": "Calamar, salsa de tinta, aceite de oliva, cebolla, pimiento rojo, tomate, vino, sal, tinta, harina de arroz, pimentón dulce, pimentón picante.\r\nAlérgenos: Contiene moluscos (chipirón) y sulfitos (vino)."
+      },
+      {
+        "id": 4982,
+        "key": "_ingredientes",
+        "value": "field_6155689061afa"
+      },
+      {
+        "id": 4983,
+        "key": "informacion_nutricional",
+        "value": "Valor Energético: 1034,14 KJ-247kcal\r\nProteínas: 17,1 g\r\nHidratos de Carbono: 9,6 g\r\nde los cuales azúcares: &lt;1,0 g\r\nGrasas: 15,6 g\r\nde las cuales saturadas: 2 g\r\nSal: &lt;1,0 g"
+      },
+      {
+        "id": 4984,
+        "key": "_informacion_nutricional",
+        "value": "field_615568df1ceb8"
+      },
+      {
+        "id": 4985,
+        "key": "notas_de_cata",
+        "value": "Sabor intenso. Presentación elegante."
+      },
+      {
+        "id": 4986,
+        "key": "_notas_de_cata",
+        "value": "field_615569032ebc9"
+      },
+      {
+        "id": 4987,
+        "key": "recomendaciones",
+        "value": "Degustar el producto directamente o acompañar con un arroz cremoso."
+      },
+      {
+        "id": 4988,
+        "key": "_recomendaciones",
+        "value": "field_6155690a249ce"
+      },
+      {
+        "id": 4989,
+        "key": "formatos",
+        "value": "Peso Neto: 130g, Peso Escurrido: 95g (RO-150)"
+      },
+      {
+        "id": 4990,
+        "key": "_formatos",
+        "value": "field_61556945941a4"
+      },
+      {
+        "id": 21963,
+        "key": "_wpml_location_migration_done",
+        "value": "1"
+      },
+      {
+        "id": 21964,
+        "key": "cmplz_hide_cookiebanner",
+        "value": ""
+      },
+      {
+        "id": 21965,
+        "key": "_yoast_wpseo_content_score",
+        "value": "90"
+      },
+      {
+        "id": 21966,
+        "key": "_yoast_wpseo_estimated-reading-time-minutes",
+        "value": "1"
+      },
+      {
+        "id": 26927,
+        "key": "_yoast_wpseo_title",
+        "value": "Conserva Gourmet de Chipirones en su Tinta"
+      },
+      {
+        "id": 26928,
+        "key": "_yoast_wpseo_metadesc",
+        "value": "Compra online conservas gourmet de chipirones en su tinta elaboradas por Real Conservera Española. Venta directa desde el productor."
+      },
+      {
+        "id": 30599,
+        "key": "cwg_total_subscribers",
+        "value": "0"
+      },
+      {
+        "id": 49103,
+        "key": "_redsystokenr",
+        "value": "no"
+      },
+      {
+        "id": 59876,
+        "key": "_cmplz_scanned_post",
+        "value": "1"
+      },
+      {
+        "id": 69747,
+        "key": "_wp_page_template",
+        "value": "default"
+      },
+      {
+        "id": 105311,
+        "key": "_yoast_wpseo_wordproof_timestamp",
+        "value": ""
+      }
+    ],
+    "stock_status": "instock",
+    "has_options": false,
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO plugin v20.3 - https://yoast.com/wordpress/plugins/seo/ -->\n<title>Conserva Gourmet de Chipirones en su Tinta</title>\n<meta name=\"description\" content=\"Compra online conservas gourmet de chipirones en su tinta elaboradas por Real Conservera Española. Venta directa desde el productor.\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://realconservera.com/producto/chipirones-en-su-tinta/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:locale\" content=\"es_ES\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:type\" content=\"article\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:title\" content=\"Conserva Gourmet de Chipirones en su Tinta\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:description\" content=\"Compra online conservas gourmet de chipirones en su tinta elaboradas por Real Conservera Española. Venta directa desde el productor.\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:url\" content=\"https://realconservera.com/producto/chipirones-en-su-tinta/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:site_name\" content=\"Real Conservera\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:publisher\" content=\"https://www.facebook.com/realconserveraespanola/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:modified_time\" content=\"2023-03-21T09:10:40+00:00\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:image\" content=\"https://realconservera.com/wp-content/uploads/2021/09/277.jpg\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:width\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:height\" content=\"1000\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:type\" content=\"image/jpeg\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:label1\" content=\"Tiempo de lectura\" class=\"yoast-seo-meta-tag\" />\n\t<meta name=\"twitter:data1\" content=\"1 minuto\" class=\"yoast-seo-meta-tag\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://realconservera.com/producto/chipirones-en-su-tinta/\",\"url\":\"https://realconservera.com/producto/chipirones-en-su-tinta/\",\"name\":\"Conserva Gourmet de Chipirones en su Tinta\",\"isPartOf\":{\"@id\":\"https://realconservera.com/#website\"},\"datePublished\":\"2021-09-23T06:42:36+00:00\",\"dateModified\":\"2023-03-21T09:10:40+00:00\",\"description\":\"Compra online conservas gourmet de chipirones en su tinta elaboradas por Real Conservera Española. Venta directa desde el productor.\",\"breadcrumb\":{\"@id\":\"https://realconservera.com/producto/chipirones-en-su-tinta/#breadcrumb\"},\"inLanguage\":\"es\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https://realconservera.com/producto/chipirones-en-su-tinta/\"]}]},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://realconservera.com/producto/chipirones-en-su-tinta/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Portada\",\"item\":\"https://realconservera.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Tienda\",\"item\":\"https://realconservera.com/tienda/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Chipirones en su Tinta\"}]},{\"@type\":\"WebSite\",\"@id\":\"https://realconservera.com/#website\",\"url\":\"https://realconservera.com/\",\"name\":\"Real Conservera Española\",\"description\":\"\",\"publisher\":{\"@id\":\"https://realconservera.com/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://realconservera.com/?s={search_term_string}\"},\"query-input\":\"required name=search_term_string\"}],\"inLanguage\":\"es\"},{\"@type\":\"Organization\",\"@id\":\"https://realconservera.com/#organization\",\"name\":\"Real Conservera Española\",\"url\":\"https://realconservera.com/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"es\",\"@id\":\"https://realconservera.com/#/schema/logo/image/\",\"url\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"contentUrl\":\"https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png\",\"width\":131,\"height\":162,\"caption\":\"Real Conservera Española\"},\"image\":{\"@id\":\"https://realconservera.com/#/schema/logo/image/\"},\"sameAs\":[\"https://www.facebook.com/realconserveraespanola/\",\"https://www.instagram.com/realconservera/\",\"https://www.linkedin.com/company/real-conservera-espanola/\",\"https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ\"]}]}</script>\n<!-- / Yoast SEO plugin. -->",
+    "yoast_head_json": {
+      "title": "Conserva Gourmet de Chipirones en su Tinta",
+      "description": "Compra online conservas gourmet de chipirones en su tinta elaboradas por Real Conservera Española. Venta directa desde el productor.",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://realconservera.com/producto/chipirones-en-su-tinta/",
+      "og_locale": "es_ES",
+      "og_type": "article",
+      "og_title": "Conserva Gourmet de Chipirones en su Tinta",
+      "og_description": "Compra online conservas gourmet de chipirones en su tinta elaboradas por Real Conservera Española. Venta directa desde el productor.",
+      "og_url": "https://realconservera.com/producto/chipirones-en-su-tinta/",
+      "og_site_name": "Real Conservera",
+      "article_publisher": "https://www.facebook.com/realconserveraespanola/",
+      "article_modified_time": "2023-03-21T09:10:40+00:00",
+      "og_image": [
+        {
+          "width": 1000,
+          "height": 1000,
+          "url": "https://realconservera.com/wp-content/uploads/2021/09/277.jpg",
+          "type": "image/jpeg"
+        }
+      ],
+      "twitter_card": "summary_large_image",
+      "twitter_misc": {
+        "Tiempo de lectura": "1 minuto"
+      },
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://realconservera.com/producto/chipirones-en-su-tinta/",
+            "url": "https://realconservera.com/producto/chipirones-en-su-tinta/",
+            "name": "Conserva Gourmet de Chipirones en su Tinta",
+            "isPartOf": {
+              "@id": "https://realconservera.com/#website"
+            },
+            "datePublished": "2021-09-23T06:42:36+00:00",
+            "dateModified": "2023-03-21T09:10:40+00:00",
+            "description": "Compra online conservas gourmet de chipirones en su tinta elaboradas por Real Conservera Española. Venta directa desde el productor.",
+            "breadcrumb": {
+              "@id": "https://realconservera.com/producto/chipirones-en-su-tinta/#breadcrumb"
+            },
+            "inLanguage": "es",
+            "potentialAction": [
+              {
+                "@type": "ReadAction",
+                "target": ["https://realconservera.com/producto/chipirones-en-su-tinta/"]
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://realconservera.com/producto/chipirones-en-su-tinta/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Portada",
+                "item": "https://realconservera.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tienda",
+                "item": "https://realconservera.com/tienda/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Chipirones en su Tinta"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://realconservera.com/#website",
+            "url": "https://realconservera.com/",
+            "name": "Real Conservera Española",
+            "description": "",
+            "publisher": {
+              "@id": "https://realconservera.com/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://realconservera.com/?s={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+              }
+            ],
+            "inLanguage": "es"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://realconservera.com/#organization",
+            "name": "Real Conservera Española",
+            "url": "https://realconservera.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "es",
+              "@id": "https://realconservera.com/#/schema/logo/image/",
+              "url": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "contentUrl": "https://realconservera.com/wp-content/uploads/2015/11/logo-real-conservera-contenido-2-logo-real-conservera-contenido-2.png.png",
+              "width": 131,
+              "height": 162,
+              "caption": "Real Conservera Española"
+            },
+            "image": {
+              "@id": "https://realconservera.com/#/schema/logo/image/"
+            },
+            "sameAs": [
+              "https://www.facebook.com/realconserveraespanola/",
+              "https://www.instagram.com/realconservera/",
+              "https://www.linkedin.com/company/real-conservera-espanola/",
+              "https://www.youtube.com/channel/UCEGeNGlQ6UOhAouCYwgNUTQ"
+            ]
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products/328"
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://realconservera.com/wp-json/wc/v3/products"
+        }
+      ]
+    }
+  }
+]

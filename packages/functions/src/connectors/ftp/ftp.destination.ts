@@ -1,11 +1,10 @@
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {ConfigItem} from '@pma/shared/types/connector';
 import {ExportError} from '../../utils/errors/errors';
 import {DataImporter} from '../base/base.importer';
 import {FTPAccount, FTPOAuthProvider} from './ftp.oauth';
 import {ReportResponse} from '../base/report/base.report';
-
-const path = require('path');
+import {DateTime} from 'luxon';
 
 export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
   title = 'FTP';
@@ -30,14 +29,11 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
     exportData: any,
     reportsData: Dictionary<{report: any; request: Promise<ReportResponse>}>
   ): Promise<void> {
-    const now = new Date();
-    const remoteDir = path.join(exportData.destinationConfig.path, now.toISOString().split('.')[0]).toString();
     let client: any;
 
     try {
       client = await this.provider.connect(account.token);
-      await client.ensureDir(remoteDir); // Create remote directory
-      await client.clearWorkingDir(); // Make sure it's empty, it should be anyway
+      await client.ensureDir(exportData.destinationConfig.path); // Create remote directory
     } catch (e) {
       const message = 'Verifying FTP access: ' + e.message;
       throw new ExportError([message]);
@@ -46,13 +42,17 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
     const promises = [];
     for (const [reportId, reportData] of Object.entries(reportsData)) {
       const errorPrefix = `Report '${reportData.report.name}': `;
+      const formattedDate = DateTime.now().toFormat('yyyyMMddHHmmss');
+      const fileName = `${reportData.report.name.replace(/\s/g, '_').replace(/\./g, '_')}_${formattedDate}_${reportId}`;
+
+      console.log('Requesting', reportData.report.name);
 
       promises.push(
         reportData.request
           .then(async res => {
             // Upload report
-            console.log('Uploading', reportId);
-            await client.uploadFrom(JSON.stringify(res), reportId + '.json');
+            console.log('Uploading', fileName);
+            await client.uploadFrom(JSON.stringify(res), `${fileName}.json`);
             return '';
           })
           .catch(e => {

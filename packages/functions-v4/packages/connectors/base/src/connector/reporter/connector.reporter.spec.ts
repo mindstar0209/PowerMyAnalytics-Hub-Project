@@ -110,7 +110,7 @@ describe('ConnectorReporter V3 Compatability', () => {
     expect(response.data).toEqual([
       {
         Subscription: '34567890',
-        Trial: '', // TODO 'trial'
+        Trial: 'Active',
       },
     ]);
   });
@@ -182,6 +182,19 @@ describe('ConnectorReporter V3 Compatability', () => {
     await expect(report.get()).resolves.toBeTruthy();
   });
 
+  it('should not join when it is not necessary', async () => {
+    mailchimpSetup(['archive_url']);
+    params.options.live = true;
+
+    const schema = await connector.getSchema({}, false);
+
+    const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
+    await report.init();
+
+    // Used to choose "campaigns" as main table because of the join and tables priority
+    await expect(report.report.type).toEqual('campaigns_dimensions');
+  });
+
   it('should perform join when needed', async () => {
     mailchimpSetup(['archive_url', 'bounces_hard_bounces']);
     const schema = await connector.getSchema({}, false);
@@ -213,7 +226,7 @@ describe('ConnectorReporter V3 Compatability', () => {
   });
 
   it('should not search for coverage when date column is requested', async () => {
-    mailchimpSetup(['archive_url', 'send_time']);
+    mailchimpSetup(['send_time']);
     const schema = await connector.getSchema({}, false, false);
     const campaignsReport = connector.reports[0];
 

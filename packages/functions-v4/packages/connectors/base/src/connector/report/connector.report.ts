@@ -34,6 +34,7 @@ export interface ConnectorReportJoin {
   isUnique?: boolean; // 1 row per key in joined table
   onlyLastRow?: boolean;
   filters?: string[][];
+  extra?: Dictionary<ConnectorReportJoin>; // built on-the-fly with fullTablesJoin function
 }
 
 export abstract class ConnectorReport<

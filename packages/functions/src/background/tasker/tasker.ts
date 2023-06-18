@@ -546,7 +546,11 @@ export class Tasker {
         } else {
           console.log('Error, send to failed');
           updatePayload.errorType = 'failed';
-          await this.failedRef.child(context.params.taskId).set(task);
+
+          if (task.failed < 3) {
+            // move to failed only tasks that we want to retry, we do not want to save failed tasks forever, its affect the rtdb load
+            await this.failedRef.child(context.params.taskId).set(task);
+          }
         }
       }
     }

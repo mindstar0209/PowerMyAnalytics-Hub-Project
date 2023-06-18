@@ -1,0 +1,47 @@
+[
+  {
+    "metrics": {
+      "clicks": "98973",
+      "conversion": "0",
+      "impressions": "558588",
+      "spend": "1170.020",
+      "real_time_conversion": "0",
+      "real_time_result": "-",
+      "result": "98973"
+    },
+    "dimensions": {
+      "placement": "PLACEMENT_PANGLE",
+      "advertiser_id": "7104045168843653122"
+    }
+  },
+  {
+    "metrics": {
+      "clicks": "45339",
+      "conversion": "0",
+      "impressions": "8639261",
+      "spend": "2908.840",
+      "real_time_conversion": "0",
+      "real_time_result": "416880",
+      "result": "416880"
+    },
+    "dimensions": {
+      "placement": "PLACEMENT_TIKTOK",
+      "advertiser_id": "7104045168843653122"
+    }
+  },
+  {
+    "metrics": {
+      "clicks": "0",
+      "conversion": "0",
+      "impressions": "0",
+      "spend": "0.000",
+      "real_time_conversion": "0",
+      "real_time_result": "0",
+      "result": "0"
+    },
+    "dimensions": {
+      "placement": "PLACEMENT_OTHER",
+      "advertiser_id": "7104045168843653122"
+    }
+  }
+]

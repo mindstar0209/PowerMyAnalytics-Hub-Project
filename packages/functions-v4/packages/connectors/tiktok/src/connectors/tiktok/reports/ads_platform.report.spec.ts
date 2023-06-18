@@ -4,31 +4,40 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {TikTokAccount} from '../../../tiktok.account';
 import {TikTokConnector} from '../tiktok.connector';
-import {TikTokAdsPlatformReport, TikTokAdsPlatformReportConfig} from './ads_platform.report';
+import {TikTokAdsPlatformReport} from './ads_platform.report';
+import {TikTokAPIClient} from '../../../api/tiktok.api';
+import {TikTokAuth} from '../../../auth/tiktok.auth';
+import fs from 'fs';
+import path from 'path';
+import {TikTokReportDataConfig} from './_baseInsightsReports';
 
 describe('TikTokAdsPlatformReport', () => {
-  const account = {id: '123456'} as unknown as TikTokAccount;
+  const account = {id: '123456', advertisers: [{id: '123'}, {id: '456'}]} as unknown as TikTokAccount;
 
   let report: TikTokAdsPlatformReport;
   let dateRange: DateRange;
-  let config: TikTokAdsPlatformReportConfig;
+  let config: TikTokReportDataConfig;
   let data: any[];
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new TikTokAdsPlatformReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'ads_platform'};
-    data = []; // TODO automate
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
+    config = {type: 'ads_platform', account_id: '123'};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ads_platformReport.json'))));
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockTikTokAPI {
+      async insightsReports(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockTikTokAPI() as unknown as TikTokAPIClient;
+    jest.spyOn(TikTokAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'insightsReports');
+    return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -37,26 +46,24 @@ describe('TikTokAdsPlatformReport', () => {
     new TikTokConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new TikTokAdsPlatformReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    'undefined',
+    {type: 'ads_platform', account_id: '123'}
   );
 
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+  it('should get ads platform report', async () => {
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(res.data[0].platform).toEqual('Android');
   });
 
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
-
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.report(account, dateRange, {...config, page: {page: 1000}});
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
+    expect(reportSpyOn).toHaveBeenCalledWith(expect.objectContaining({page: 1000}));
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

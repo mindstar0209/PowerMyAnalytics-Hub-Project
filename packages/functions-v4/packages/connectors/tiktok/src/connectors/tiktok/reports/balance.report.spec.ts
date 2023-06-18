@@ -1,62 +1,41 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {TikTokAccount} from '../../../tiktok.account';
-import {TikTokConnector} from '../tiktok.connector';
-import {TikTokBalanceReport, TikTokBalanceReportConfig} from './balance.report';
+import {TikTokBalanceReport} from './balance.report';
+import {TikTokReportDataConfig} from './_baseDimensionsReport';
 
 describe('TikTokBalanceReport', () => {
-  const account = {id: '123456'} as unknown as TikTokAccount;
+  const account = {
+    id: '123456',
+    advertisers: [
+      {id: '123', balance: 1117.47},
+      {id: '456', balance: 770.15},
+    ],
+  } as unknown as TikTokAccount;
 
   let report: TikTokBalanceReport;
   let dateRange: DateRange;
-  let config: TikTokBalanceReportConfig;
-  let data: any[];
+  let config: TikTokReportDataConfig;
 
   beforeEach(() => {
     report = new TikTokBalanceReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'balance'};
-    data = []; // TODO automate
+    config = {type: 'balance', account_id: '123'};
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{account_id: '123'}, {account_id: '456'}]);
   });
 
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
-
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new TikTokConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new TikTokBalanceReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
-
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new DataResponse([]));
+  it('should get a balance', async () => {
+    const balance = await report.report(account, dateRange, config);
+    expect(balance.data[0].balance).toEqual(1117.47);
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should get an empty report when missing the subaccount', async () => {
+    config.account_id = 'fake-account';
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+    await expect(report.report(account, dateRange, config)).rejects.toThrow('Ad account not found');
   });
 });

@@ -20,13 +20,6 @@ export class WooCommerceOrdersReport extends WooCommerceOrdersLineItemsReport {
       canUseQuery: true,
       isUnique: true,
       keys: ['order_id', 'siteId'],
-      extra: {
-        // TODO tmp fix of join
-        customers: {
-          isUnique: true,
-          keys: ['customer_id', 'siteId'],
-        },
-      },
     },
   };
 

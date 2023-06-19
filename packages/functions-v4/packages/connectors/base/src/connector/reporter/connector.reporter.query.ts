@@ -24,9 +24,22 @@ export class ReportQuery {
   cachedRanges: DateRange[] = [];
   liveRanges: DateRange[] = [];
 
-  tablesJoin = this.reporter.report.joins;
+  tablesJoin = this.fullTablesJoin(this.reporter.report.joins);
 
   constructor(private reporter: ConnectorReporter, public query: any) {}
+
+  private fullTablesJoin(joins: Dictionary<ConnectorReportJoin>) {
+    const tables = Object.keys(joins);
+    for (const table of tables) {
+      const tableJoins = this.reporter.connector.reports.find(r => r.type === table)!.joins;
+      if (Object.keys(tableJoins).length) {
+        this.fullTablesJoin(tableJoins); // recursive call
+        joins[table].extra = tableJoins;
+      }
+    }
+
+    return joins;
+  }
 
   private reportTable() {
     return `${this.reporter.connector.type}_${this.reporter.report.type}`;

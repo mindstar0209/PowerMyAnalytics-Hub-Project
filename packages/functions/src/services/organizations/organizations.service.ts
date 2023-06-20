@@ -316,6 +316,16 @@ export class OrganizationsService {
     return query.docs[0];
   }
 
+  async getOrgsWithSqlWarehouse(): Promise<FirebaseFirestore.DocumentSnapshot[]> {
+    const query = await this.collection.where('billing.status', 'in', ['live']).get();
+
+    if (query.docs.length === 0) {
+      return [];
+    }
+
+    return query.docs;
+  }
+
   async list(): Promise<OrganizationDocument[]> {
     const query = await this.collection.get();
 

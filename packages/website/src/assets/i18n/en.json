@@ -14,6 +14,7 @@
   "config.fields.clientId": "Client ID",
   "config.fields.clientSecret": "Client Secret",
   "config.fields.account": "Account",
+  "config.fields.ftpType": "FTP Type",
 
   "api.errors.notFound.user": "We could not find an account in our system with that email. Please have this email create an account with us first, then add them to your organization.",
   "api.errors.notFound.organization": "We couldn't find the desired organization.",
@@ -166,6 +167,7 @@
     "exports.sql": "SQL Warehouse",
     "exports.bigQuery": "BigQuery",
     "exports.ftp": "FTP",
+    "exports.sftp": "SFTP",
     "exports.api": "API",
     "tools": "Tools",
     "tools.templates": "Report Templates",

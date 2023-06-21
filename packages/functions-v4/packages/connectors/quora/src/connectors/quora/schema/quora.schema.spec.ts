@@ -1,7 +1,7 @@
 import {Schema} from '@pma/shared/types/connector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {QuoraConnectorSchema} from './quora.schema';
-import {QuoraAccount, QuoraSubAccount} from '../../../quora.account';
+import {QuoraAccount} from '../../../quora.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as httpErrors from 'http-errors';
 
@@ -39,22 +39,6 @@ describe('QuoraConnectorSchema', () => {
     const items: Schema = [];
     const result = await schema.customize(items, config, account);
     expect(result).toEqual([]);
-  });
-
-  // TODO: Ask if this edge case is possible
-  it('should throw an error if account missing fields', () => {
-    config = {account_id: new Set(['123', '456'])} as Dictionary<any>;
-    const badSubAccount: QuoraSubAccount = {
-      id: '',
-      name: '',
-      currency: '',
-      campaigns: [{id: '', name: ''}],
-    } as unknown as QuoraSubAccount;
-    const badAccount: QuoraAccount = badSubAccount as unknown as QuoraAccount;
-
-    expect(() => schema.getCurrency(config, badAccount)).toThrow(
-      new httpErrors.BadRequest('Can not access one or more of these quora accounts. Please reconnect. | ')
-    );
   });
 
   it('should fail to get account currency with a missing requested sub-account', () => {

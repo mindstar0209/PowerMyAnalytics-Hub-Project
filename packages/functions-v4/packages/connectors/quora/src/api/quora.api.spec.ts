@@ -20,11 +20,11 @@ describe('Quora offline tests', () => {
   beforeEach(() => {
     const account = {
       token: {
-        access_token: 'aaaaaa',
+        access_token: 'some-token',
       },
       id: '123456',
       name: '123456',
-      accounts: [{currency: 'USD', id: '111111', name: 'Testy McTesterson'}],
+      accounts: [{currency: 'USD', id: '987654321', name: 'Testy McTesterson'}],
     } as unknown as QuoraAccount;
 
     client = new QuoraAPIClient(

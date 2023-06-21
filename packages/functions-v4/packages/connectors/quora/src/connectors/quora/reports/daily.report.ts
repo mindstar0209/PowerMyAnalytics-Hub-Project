@@ -3,19 +3,16 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {QuoraAccount} from '../../../quora.account';
 import {BaseQuoraReport, QuoraReportDataConfig} from './_base.report';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
-import {quoraMetrics, quoraRequiredFields} from '../constants';
 
 export class QuoraDailyReport extends BaseQuoraReport {
   type = 'daily';
-
-  level = 'ACCOUNT';
 
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig) {
     return await super.report(account, dateRange, config);
   }
 
   buildFields(config: QuoraReportDataConfig): string[] {
-    return subsetFields(quoraMetrics, config.fields, quoraRequiredFields);
+    return subsetFields(this.quoraMetrics, config.fields, this.quoraRequiredFields);
   }
 
   buildParams(config: QuoraReportDataConfig, fields: string[], dateRange: DateRange) {
@@ -28,7 +25,7 @@ export class QuoraDailyReport extends BaseQuoraReport {
   }
 
   buildData(data: DataResponse, dateRange: DateRange): DataResponse {
-    return data.map((datum: any) => {
+    const report = data.map((datum: any) => {
       datum.date = datum.startDate ?? dateRange.start;
       delete datum.startDate;
       delete datum.endDate;
@@ -37,11 +34,9 @@ export class QuoraDailyReport extends BaseQuoraReport {
 
       return datum;
     });
-  }
 
-  queries(account: QuoraAccount) {
-    const adAccounts = account.accounts ?? [];
+    report.extras = data.extras;
 
-    return adAccounts.map(a => ({account_id: a.id, attribution_windows: ''}));
+    return report;
   }
 }

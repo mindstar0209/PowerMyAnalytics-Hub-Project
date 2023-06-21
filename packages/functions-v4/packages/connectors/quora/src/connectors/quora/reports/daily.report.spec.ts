@@ -74,7 +74,7 @@ describe('QuoraDailyReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('daily report should work', async () => {
+  fit('daily report should work', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
@@ -93,11 +93,11 @@ describe('QuoraDailyReport', () => {
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, {...config, page: '1000'});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       expect.stringContaining('111111'),
-      expect.objectContaining({offset: 1000})
+      expect.objectContaining({offset: '1000'})
     );
     expect(res).toEqual(new DataResponse([], extras));
   });

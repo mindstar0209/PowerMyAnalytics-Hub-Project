@@ -7,7 +7,7 @@ import {accountsService} from '@pma-functions/core/src/services';
 import * as httpErrors from 'http-errors';
 
 export class QuoraConnectorConfig extends ConnectorConfig {
-  mainKeys = ['account_id'];
+  configMainKey = 'account_id';
   isCurrencySupported = true;
 
   buildAttributionWindows() {
@@ -30,9 +30,9 @@ export class QuoraConnectorConfig extends ConnectorConfig {
     const client = new QuoraAPIClient(account);
 
     let accounts = account.accounts ?? [];
-
     try {
       accounts = await client.accounts();
+      // update database with ad accounts with list of campaigns ids
       await accountsService.update(accountsService.id(account), {accounts});
     } catch (e) {
       if (e instanceof httpErrors.Unauthorized || !account.accounts) {
@@ -46,13 +46,13 @@ export class QuoraConnectorConfig extends ConnectorConfig {
       displayName: 'Accounts',
       helpText: 'Select the account you want to report on',
       options: accounts.map((a: any) => ({
-        label: a.name,
+        label: this.accountName(a),
         value: a.id,
       })),
     };
   }
 
-  async attributionsConfig(): Promise<ConfigItem> {
+  async attributionWindowsConfig(): Promise<ConfigItem> {
     const windows = this.buildAttributionWindows();
 
     return {
@@ -68,12 +68,12 @@ export class QuoraConnectorConfig extends ConnectorConfig {
   }
 
   async config(account: QuoraAccount) {
-    return [await this.accountsConfig(account), await this.attributionsConfig()];
+    return [await this.accountsConfig(account), await this.attributionWindowsConfig()];
   }
 
   getName(account: QuoraAccount, config: any) {
     const accounts = account.accounts ?? [];
-    const adAccount = accounts.find(a => a.id === config['account_id']);
+    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
     if (!adAccount) {
       return super.getName(account, config);
     }

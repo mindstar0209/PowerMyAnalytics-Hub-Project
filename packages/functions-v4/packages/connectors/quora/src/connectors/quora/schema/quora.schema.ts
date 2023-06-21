@@ -4,7 +4,7 @@ import * as httpErrors from 'http-errors';
 import {QuoraAccount} from '../../../quora.account';
 
 export class QuoraConnectorSchema extends ConnectorSchema {
-  getCurrency(config?: Dictionary<string>, account?: QuoraAccount): null | string | string[] {
+  getCurrency(config?: Dictionary<string>, account?: QuoraAccount) {
     if (config?.currency) {
       return config.currency;
     }

@@ -5,7 +5,6 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {QuoraAccount} from '../../../quora.account';
 import {QuoraConnector} from '../quora.connector';
 import {QuoraNonDailyReport} from './non_daily.report';
-import {QuoraDailyReport} from './daily.report';
 import {QuoraAPIClient} from '../../../api/quora.api';
 import {QuoraAuth} from '../../../auth/quora.auth';
 import fs from 'fs';
@@ -37,10 +36,16 @@ describe('QuoraNonDailyReport', () => {
     data = [];
   });
 
-  it('should get the empty queries', async () => {
+  it('should get empty queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([]);
+  });
+
+  it('should get correct reportQueries', async () => {
+    const reportQueries = report.reportQueries(account as any);
+
+    expect(reportQueries).toEqual([{account_id: '111111', attribution_windows: ''}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -59,7 +64,7 @@ describe('QuoraNonDailyReport', () => {
   testConnectorReport(
     account,
     new QuoraConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new QuoraDailyReport(),
+    new QuoraNonDailyReport(),
     () => setupMockReport(() => new DataResponse(data))
   );
 
@@ -130,13 +135,13 @@ describe('QuoraNonDailyReport', () => {
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    config.fields = ['conversions']; // if not set, the report will return empty array and the test will fail
+    config.fields = ['conversions']; // if not set, the report will return empty array
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, {...config, page: '1000'});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       expect.stringContaining('111111'),
-      expect.objectContaining({offset: 1000})
+      expect.objectContaining({offset: '1000'})
     );
     expect(res).toEqual(new DataResponse([], extras));
   });

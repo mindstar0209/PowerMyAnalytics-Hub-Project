@@ -22,8 +22,8 @@ export class TikTokAPIClient {
 
   constructor(private account: TikTokAccount, private fetch: any = nodeFetch) {} // override fetch for the API offline tests
 
+  // 20 requests per second, 250,000 requests per day (all limits are per app)
   async APILockRetryTime(): Promise<number> {
-    // Exact limit is not known, 10 works experimentally
     return new Promise<number>(async (resolve, reject) => {
       await this.ref.transaction(lock => {
         const currentSec = Math.floor(Date.now() / 1000);

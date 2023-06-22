@@ -29,7 +29,7 @@ export class TikTokAPIClient {
         const currentSec = Math.floor(Date.now() / 1000);
         if (lock) {
           if (currentSec === lock.sec) {
-            if (lock.count < 10) {
+            if (lock.count < 27) {
               return {sec: lock.sec, count: ++lock.count};
             } else {
               resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
@@ -44,7 +44,7 @@ export class TikTokAPIClient {
   }
 
   async request(path: string, otherParams = {}) {
-    // Limit request rate
+    // Limit request rate https://ads.tiktok.com/marketing_api/docs?rid=l4aeo3ekkob&id=1740029171730433
     let timeToWait;
     do {
       timeToWait = await this.APILockRetryTime();

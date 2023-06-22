@@ -40,7 +40,7 @@ describe('TikTok API (offline)', () => {
   it('should wait when lock is maxed out', async () => {
     const promises = [];
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 27; i++) {
       promises.push(client.APILockRetryTime());
     }
     await Promise.all(promises);
@@ -51,7 +51,7 @@ describe('TikTok API (offline)', () => {
 
   it('should unlock after one second', async () => {
     const promises = [];
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 27; i++) {
       promises.push(client.APILockRetryTime());
     }
     await Promise.all(promises);

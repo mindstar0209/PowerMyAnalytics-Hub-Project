@@ -1,22 +1,22 @@
-import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import * as httpErrors from 'http-errors';
 import {AmazonMwsAccount} from '../amazonmws.account';
+import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
+import {amazonMWSMarketplaces} from '../connectors/amazonmws/constants';
 
 export class AmazonMwsAPIClient {
+  application_id = 'amzn1.sp.solution.02320ae3-67cb-455b-ac17-7015e9c88e01';
+
   constructor(private account: AmazonMwsAccount) {}
 
-  // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
-
-  async request(account, type, method, otherParams = {}) {
-    if (account.token.keys) {
+  async request(type, method, otherParams = {}) {
+    if (this.account.token.keys) {
       // #1663 added 2021-05-06
       throw new AuthorizationError(
         'Private developer keys are no longer allowed because of Amazon policy, Please reconnect to the account in the hub.'
       );
     }
-    console.info('requesting Amazon SP', account.token, type, method, otherParams);
-    const sellingPartner = this.client(account);
+    console.info('requesting Amazon SP', this.account.token, type, method, otherParams);
+    const sellingPartner = this.client();
     let json, data;
     try {
       json = await sellingPartner.callAPI(otherParams);
@@ -88,5 +88,41 @@ export class AmazonMwsAPIClient {
       pagination = req.extras.length > 0 ? req.extras[0] : null;
     }
     return new DataResponse(data);
+  }
+
+  async userMarketplaces() {
+    const marketplacesReq: DataResponse = await this.request('sellers', 'search', {
+      operation: 'sellers.getMarketplaceParticipations',
+    });
+    const marketplacesRes = marketplacesReq.data;
+
+    return subsetFields(
+      marketplacesRes.map((m: any) => m.marketplace.id),
+      Object.keys(amazonMWSMarketplaces)
+    );
+  }
+
+  client() {
+    const marketplace = this.account.marketplace; // default marketplace
+
+    // @ts-ignore
+    return new SellingPartnerAPI({
+      region: amazonMWSMarketplaces[marketplace].region,
+      refresh_token: 'Mock', // our system refresh tokens, do not want to share this for nothing
+      access_token: this.account.token.access_token,
+      credentials: {
+        SELLING_PARTNER_APP_CLIENT_ID: this.config.clientId,
+        SELLING_PARTNER_APP_CLIENT_SECRET: 'Mock',
+        AWS_ACCESS_KEY_ID: this.config.aws_access_key_id,
+        AWS_SECRET_ACCESS_KEY: this.config.aws_secret_access_key,
+        AWS_SELLING_PARTNER_ROLE: this.config.aws_selling_partner_role,
+      },
+      options: {
+        auto_request_throttled: false,
+      },
+      endpoints_versions: {
+        reports: '2021-06-30',
+      },
+    });
   }
 }

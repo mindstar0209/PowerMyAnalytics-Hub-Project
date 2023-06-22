@@ -2,6 +2,8 @@ import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/conf
 import {AmazonMwsAccount} from '../../../amazonmws.account';
 
 export class AmazonMwsConnectorConfig extends ConnectorConfig {
+  mainKeys = ['account_id'];
+
   async config(account: AmazonMwsAccount) {
     // TODO: Add config
     if (account.token.keys) {

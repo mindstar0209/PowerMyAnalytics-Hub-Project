@@ -1,7 +1,7 @@
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
 
-/* TODO Add account fields
 export interface AmazonMwsAccount extends ProviderAccountDocument {
+  marketplaces?: string[]; // all client marketplaces
+  marketplace: string; // default marketplace
+  isFBA?: string;
 }
-*/
-export type AmazonMwsAccount = ProviderAccountDocument;

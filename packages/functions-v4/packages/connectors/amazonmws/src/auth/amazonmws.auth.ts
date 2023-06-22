@@ -3,6 +3,7 @@ import {AuthDetails, defaultCredentialsFields} from '@pma-functions/connectors-b
 import {Token} from '@pma-functions/connectors-base/src/account.document';
 import {AmazonMwsAccount} from '../amazonmws.account';
 import {AmazonMwsAPIClient} from '../api/amazonmws.api';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class AmazonMwsAuth extends TwoStepAuth<AmazonMwsAccount> {
   /***
@@ -46,9 +47,7 @@ export class AmazonMwsAuth extends TwoStepAuth<AmazonMwsAccount> {
     return new AmazonMwsAPIClient(account as AmazonMwsAccount);
   }
 
-  async account(token: Token) {
-    const client = AmazonMwsAuth.getClient({token});
-    // TODO fix account method if needed
+  async account(token: Token, extra?: Dictionary): Promise<any> {
     if (!extra) {
       return {id: token.seller_id}; // for existing account, renew app access via UI #2867
     }

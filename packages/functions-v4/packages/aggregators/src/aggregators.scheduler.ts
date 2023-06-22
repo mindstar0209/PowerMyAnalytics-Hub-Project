@@ -21,27 +21,27 @@ const aggregatorsConnectors = [
   {
     type: 'facebook_ads',
     provider: 'facebook',
-    fields: [],
+    fields: ['date', 'account', 'account_currency', 'spend', 'impressions', 'actions_link_click'],
   },
   {
     type: 'google_ads',
     provider: 'google',
-    fields: [],
+    fields: ['date', 'account_id', 'currency', 'cost', 'impressions', 'clicks'],
   },
   {
     type: 'snapchat',
     provider: 'snapchat',
-    fields: [],
+    fields: ['date', 'ad_account', 'spend', 'impressions', 'swipes'], // TODO currency (sub-account parameter)
   },
   {
     type: 'tiktok',
     provider: 'tiktok',
-    fields: [],
+    fields: ['date', 'account_id', 'currency', 'spend', 'impressions', 'clicks'], // TODO currency (sub-account parameter)
   },
   {
     type: 'pinterest_ads',
     provider: 'pinterest',
-    fields: [],
+    fields: ['DATE', 'advertiser_id', 'currency', 'SPEND_IN_MICRO_DOLLAR', 'IMPRESSIONS', 'CLICKTHROUGHS'], // TODO currency (sub-account parameter)
   },
 ];
 

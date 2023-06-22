@@ -58,7 +58,7 @@ export interface AggregatorsReportTask extends Task, AggregatorsReportJob {
 export class AggregatorsScheduler extends Scheduler {
   schedule: string | null = '0 2 * * *'; // Run at 2AM UTC every day
 
-  // secrets = this.connector.secrets; // TODO routing key
+  secrets = ['INTERNAL_ROUTING_KEY'];
 
   constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
     super(`aggregators`, rtdb, firestore, storage);
@@ -140,10 +140,9 @@ export class AggregatorsScheduler extends Scheduler {
       organizationId: orgSnapshot.id,
     };
 
-    const routingKey = 'Bearer c4e71a83-0eca-4a26-b591-a78c059bb400'; // TODO move to secrets and secret manager
     const req = await fetch(`${baseUrl}-config?${new URLSearchParams(params)}`, {
       headers: {
-        authorization: routingKey,
+        authorization: `${process.env.INTERNAL_ROUTING_KEY!}`,
         uid,
       },
     });

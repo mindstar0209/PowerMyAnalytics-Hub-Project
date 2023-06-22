@@ -1,7 +1,7 @@
 import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {Connector} from '../connector/connector';
 import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
-import {accountsService, organizationsService} from '@pma-functions/core/src/services';
+import {accountsService} from '@pma-functions/core/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArrayList, isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ProviderAccountDocument} from '../account.document';
@@ -345,18 +345,7 @@ export class ConnectorScheduler extends Scheduler {
   }
 
   async periodicJobs() {
-    let accounts: ProviderAccountDocument[] = await accountsService.listBy('type', this.connector.provider.type);
-
-    // Filter out accounts not belonging to any active organization
-    const activateOrganizations = new Set(await organizationsService.listActiveIds());
-    accounts = accounts.filter(
-      a =>
-        a.organizations &&
-        a.organizations.length > 0 &&
-        a.organizations.map(org => org.id).some(id => activateOrganizations.has(id))
-    );
-
-    accounts = accounts.filter(account => !account.token.invalid);
+    const accounts = await accountsService.listActiveAccounts(this.connector.provider.type);
 
     const jobs: Job[] = [];
     for (const account of accounts) {

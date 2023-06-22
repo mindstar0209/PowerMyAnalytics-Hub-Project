@@ -75,6 +75,23 @@ export const apiAuthMiddleware: RequestHandler = async (req, res, next) => {
 };
 
 /**
+ * Authentication middleware when using internal routing secret key
+ */
+export const internalRoutingAuthMiddleware: RequestHandler = async (req, res, next) => {
+  console.info({url: req.url, authorization: req.headers.authorization, body: req.body});
+
+  const token = getAuthToken(req);
+
+  if (token !== 'c4e71a83-0eca-4a26-b591-a78c059bb400') {
+    throw new AuthorizationError('Routing secret is invalid');
+  }
+
+  req.uid = req.headers.uid as string;
+
+  next();
+};
+
+/**
  * Authentication middleware that tries both jwt, firebase, and API tokens
  */
 export const anyAuthMiddleware: RequestHandler = async (req, res, next) => {
@@ -84,7 +101,11 @@ export const anyAuthMiddleware: RequestHandler = async (req, res, next) => {
     try {
       await authMiddleware(req, res, next);
     } catch (e) {
-      await apiAuthMiddleware(req, res, next);
+      try {
+        await apiAuthMiddleware(req, res, next);
+      } catch (e) {
+        await internalRoutingAuthMiddleware(req, res, next);
+      }
     }
   }
 };

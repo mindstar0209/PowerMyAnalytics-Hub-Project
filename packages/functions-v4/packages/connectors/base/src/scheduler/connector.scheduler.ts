@@ -18,7 +18,7 @@ import {dayTime, timezoneDate, toShortISO} from '@pma/shared/utils/date/date';
 import {v4 as uuid} from 'uuid';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import moment from 'moment-timezone';
-import {DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
+import {dbTask, DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
 import {admin} from '@pma-functions/core/src/firebase';
 
 export interface ConnectorReportJob extends Job {
@@ -231,24 +231,6 @@ export class ConnectorScheduler extends Scheduler {
     if (dbs.length < organizations.length) {
       dbs.push('');
     }
-
-    const dbTask = (t: ConnectorReportTask, orgId: string) => {
-      const dbT: Partial<ConnectorReportTask> = {
-        type: 'db',
-        queue: 'db',
-        dates: t.dates,
-        jobId: t.jobId, // Continue parent's job
-        query: t,
-        tracker: `${t.tracker}/db`,
-      };
-
-      if (orgId) {
-        // Organization warehouse
-        dbT.refId = orgId;
-        dbT.collection = 'organizations';
-      }
-      return dbT as Task;
-    };
 
     // If child tables, make DB task per table
     const reporter = this.getReporter(task);

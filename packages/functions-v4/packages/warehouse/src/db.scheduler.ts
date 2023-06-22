@@ -222,3 +222,22 @@ export class DbScheduler extends Scheduler {
     return flatArrayList(files);
   }
 }
+
+// create db task util
+export const dbTask = (t: Task, orgId?: string) => {
+  const dbT: Partial<Task> = {
+    type: 'db',
+    queue: 'db',
+    dates: t.dates,
+    jobId: t.jobId, // Continue parent's job
+    query: t,
+    tracker: `${t.tracker}/db`,
+  };
+
+  if (orgId) {
+    // Organization warehouse
+    dbT.refId = orgId;
+    dbT.collection = 'organizations';
+  }
+  return dbT as Task;
+};

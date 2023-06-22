@@ -5,10 +5,10 @@ import {isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {DocumentReference, DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
+import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {Storage} from '@google-cloud/storage';
 import {dayTime} from '@pma/shared/utils/date/date';
-import {DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
+import {dbTask, DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
 import {admin} from '@pma-functions/core/src/firebase';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
@@ -181,33 +181,7 @@ export class AggregatorsScheduler extends Scheduler {
       return super.postRun(task, tracker);
     }
 
-    const account = await accountsService.ref(task.refId).get();
-    const accountOrgs: DocumentReference[] = account.get('organizations') || [];
-    const organizations: any[] = await Promise.all(accountOrgs.map(orgRef => orgRef.get()));
-    const dbs: string[] = [];
-    if (dbs.length < organizations.length) {
-      dbs.push('');
-    }
-
-    const dbTask = (t: AggregatorsReportTask, orgId: string) => {
-      const dbT: Partial<AggregatorsReportTask> = {
-        type: 'db',
-        queue: 'db',
-        dates: t.dates,
-        jobId: t.jobId, // Continue parent's job
-        query: t,
-        tracker: `${t.tracker}/db`,
-      };
-
-      if (orgId) {
-        // Organization warehouse
-        dbT.refId = orgId;
-        dbT.collection = 'organizations';
-      }
-      return dbT as Task;
-    };
-
-    return dbs.map(db => dbTask(task, db));
+    return [dbTask(task)];
   }
 
   // private buildReportJobParams(type: string, dateColumn: string): DbTaskParams {

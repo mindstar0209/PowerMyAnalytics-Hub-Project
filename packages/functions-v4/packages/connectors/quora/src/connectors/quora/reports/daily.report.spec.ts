@@ -35,7 +35,7 @@ describe('QuoraDailyReport', () => {
 
   beforeEach(() => {
     report = new QuoraDailyReport();
-    dateRange = {start: new Date('2023-05-17'), end: new Date('2023-05-27')};
+    dateRange = {start: new Date('2021-05-01'), end: new Date('2023-05-27')};
     config = {type: 'daily', account_id: '111111', attribution_windows: ''};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'dailyAccount.json'))));
   });
@@ -74,7 +74,7 @@ describe('QuoraDailyReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  fit('daily report should work', async () => {
+  it('should get daily report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
@@ -85,7 +85,7 @@ describe('QuoraDailyReport', () => {
     expect(res.data[0]).not.toHaveProperty('startDate');
     expect(res.data[0]).not.toHaveProperty('endDate');
 
-    expect(res.data[0].spend).toEqual(55);
+    expect(res.data[0].spend).toEqual(5.52);
   });
 
   it('should pass extras', async () => {

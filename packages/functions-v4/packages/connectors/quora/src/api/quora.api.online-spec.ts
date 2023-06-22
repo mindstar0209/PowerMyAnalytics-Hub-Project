@@ -70,7 +70,7 @@ describe('Quora API', () => {
       fields: 'impressions',
       granularity: 'DAY',
       level: 'ACCOUNT',
-      startDate: '2023-05-01',
+      startDate: '2021-05-01',
       conversionTypes: 'Generic',
     });
 

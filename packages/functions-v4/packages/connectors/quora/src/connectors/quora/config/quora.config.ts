@@ -7,8 +7,7 @@ import {accountsService} from '@pma-functions/core/src/services';
 import * as httpErrors from 'http-errors';
 
 export class QuoraConnectorConfig extends ConnectorConfig {
-  configMainKey = 'account_id';
-  isCurrencySupported = true;
+  mainKeys = ['account_id'];
 
   buildAttributionWindows() {
     const click = {
@@ -73,7 +72,7 @@ export class QuoraConnectorConfig extends ConnectorConfig {
 
   getName(account: QuoraAccount, config: any) {
     const accounts = account.accounts ?? [];
-    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    const adAccount = accounts.find(a => a.id === config[this.mainKeys[0]]);
     if (!adAccount) {
       return super.getName(account, config);
     }

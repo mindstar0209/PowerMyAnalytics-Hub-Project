@@ -36,7 +36,7 @@ export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, Quor
 
   abstract buildFields(config: QuoraReportDataConfig): string[];
 
-  abstract buildData(res: DataResponse, dateRange: DateRange): any;
+  abstract buildData(res: DataResponse, dateRange: DateRange): DataResponse;
 
   // quora currencyFields are in local currency, in units of one ten-thousandth of the local base currency
   fixCurrencyFields(datum: any, currencyFields: string[]) {

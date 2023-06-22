@@ -100,6 +100,6 @@ export class QuoraAPIClient {
     // https://www.quora.com/ads/api9169a6d6e9b42452d500a61717d87d15d5fa49ec5b53030741178130#/paths/~1accounts~1{account-id}/get
     const report = await this.request(`accounts/${accountId}`, params);
 
-    return report.data.data;
+    return new DataResponse(report.data.data, report.extras);
   }
 }

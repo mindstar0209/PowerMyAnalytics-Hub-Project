@@ -8,6 +8,7 @@ import {admin} from '@pma-functions/core/src/firebase';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {TikTokInsightsParams} from '../connectors/tiktok/reports/_baseInsightsReports';
 import {TikTokDimensionParams} from '../connectors/tiktok/reports/_baseDimensionsReport';
+import * as httpErrors from 'http-errors';
 
 export function arrayToString(arr: string[]): string {
   return `[${arr.map(f => `"${f}"`).join(',')}]`;
@@ -22,14 +23,14 @@ export class TikTokAPIClient {
 
   constructor(private account: TikTokAccount, private fetch: any = nodeFetch) {} // override fetch for the API offline tests
 
-  // 30 requests per second, 2,592,000 requests per day (all limits are per app)
+  // 30 requests per second (all limits are per app) https://ads.tiktok.com/marketing_api/docs?rid=l4aeo3ekkob&id=1740029171730433
   async APILockRetryTime(): Promise<number> {
     return new Promise<number>(async (resolve, reject) => {
       await this.ref.transaction(lock => {
         const currentSec = Math.floor(Date.now() / 1000);
         if (lock) {
           if (currentSec === lock.sec) {
-            if (lock.count < 27) {
+            if (lock.count < 26) {
               return {sec: lock.sec, count: ++lock.count};
             } else {
               resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
@@ -44,7 +45,7 @@ export class TikTokAPIClient {
   }
 
   async request(path: string, otherParams = {}) {
-    // Limit request rate https://ads.tiktok.com/marketing_api/docs?rid=l4aeo3ekkob&id=1740029171730433
+    // Limit request rate
     let timeToWait;
     do {
       timeToWait = await this.APILockRetryTime();
@@ -62,6 +63,9 @@ export class TikTokAPIClient {
       throw new Error(JSON.stringify(json));
     } else if (json.code !== 0) {
       console.error('json', json);
+      if (json.code === 40105) {
+        throw new httpErrors.Unauthorized();
+      }
       // if (json.code === '40100') {
       //   // Request too frequent
       //   throw new TryAgainSoonError(json.message);

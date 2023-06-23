@@ -3,6 +3,7 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {TikTokAccount} from '../tiktok.account';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import * as httpErrors from 'http-errors';
 
 describe('TikTok API (offline)', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -78,6 +79,12 @@ describe('TikTok API (offline)', () => {
       const res = await client.request('Mock');
 
       expect(res.extras).toEqual([]);
+    });
+
+    it('should return error unauthorized', async () => {
+      pageInfo.code = 40105;
+
+      await expect(() => client.request('Mock')).rejects.toThrow(new httpErrors.Unauthorized());
     });
   });
 });

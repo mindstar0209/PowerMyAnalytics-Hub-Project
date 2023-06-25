@@ -2,16 +2,22 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import {AmazonMwsAccount} from '../amazonmws.account';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 import {amazonMWSMarketplaces} from '../connectors/amazonmws/constants';
+import {clientId} from '../auth/amazonmws.auth';
+import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
+import * as httpErrors from 'http-errors';
+import * as SellingPartnerAPI from 'amazon-sp-api';
 
 export class AmazonMwsAPIClient {
-  application_id = 'amzn1.sp.solution.02320ae3-67cb-455b-ac17-7015e9c88e01';
+  aws_access_key_id = 'AKIAQMI26I5PM3AOTZOK';
+  aws_secret_access_key = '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';
+  aws_selling_partner_role = 'arn:aws:iam::026363184990:role/SellingPartnerAPIRole';
 
   constructor(private account: AmazonMwsAccount) {}
 
-  async request(type, method, otherParams = {}) {
+  async request(type: string, method: string, otherParams = {}) {
     if (this.account.token.keys) {
       // #1663 added 2021-05-06
-      throw new AuthorizationError(
+      throw new httpErrors.Unauthorized(
         'Private developer keys are no longer allowed because of Amazon policy, Please reconnect to the account in the hub.'
       );
     }
@@ -39,7 +45,7 @@ export class AmazonMwsAPIClient {
       }
       if (e.OriginalError && e.OriginalError.Code === 'AccessDenied') {
         // TODO old MWS API error structure, will update when seeing it again
-        throw new AuthorizationError(
+        throw new httpErrors.Unauthorized(
           'Please ensure you have minimum required access to the Amazon Account to get data. | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/connecting-to-amazon-mws'
         ); // readable authorization error #2499
       }
@@ -61,10 +67,10 @@ export class AmazonMwsAPIClient {
     return new DataResponse(json, extras);
   }
 
-  async requestSync(account, type, method, otherParams = {}) {
-    let pagination = new PaginationComplexResponse(0);
+  async requestSync(type: string, method: string, otherParams: any) {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
     const started = Date.now();
-    let data = [];
+    let data: any[] = [];
     while (pagination) {
       if (pagination.page) {
         otherParams.query.NextToken = pagination.page;
@@ -76,7 +82,7 @@ export class AmazonMwsAPIClient {
           console.log('in before timeout');
           return new DataResponse(data, [new PaginationComplexResponse(pagination.page)]);
         }
-        req = await this.request(account, type, method, otherParams);
+        req = await this.request(type, method, otherParams);
       } catch (e) {
         if (e instanceof TryAgainSoonError) {
           console.log('in tryAgainSoon');
@@ -85,7 +91,7 @@ export class AmazonMwsAPIClient {
         throw e;
       }
       data = data.concat(req.data);
-      pagination = req.extras.length > 0 ? req.extras[0] : null;
+      pagination = req.extras.length > 0 ? (req.extras[0] as PaginationComplexResponse) : null;
     }
     return new DataResponse(data);
   }
@@ -111,11 +117,11 @@ export class AmazonMwsAPIClient {
       refresh_token: 'Mock', // our system refresh tokens, do not want to share this for nothing
       access_token: this.account.token.access_token,
       credentials: {
-        SELLING_PARTNER_APP_CLIENT_ID: this.config.clientId,
+        SELLING_PARTNER_APP_CLIENT_ID: clientId,
         SELLING_PARTNER_APP_CLIENT_SECRET: 'Mock',
-        AWS_ACCESS_KEY_ID: this.config.aws_access_key_id,
-        AWS_SECRET_ACCESS_KEY: this.config.aws_secret_access_key,
-        AWS_SELLING_PARTNER_ROLE: this.config.aws_selling_partner_role,
+        AWS_ACCESS_KEY_ID: this.aws_access_key_id,
+        AWS_SECRET_ACCESS_KEY: this.aws_secret_access_key,
+        AWS_SELLING_PARTNER_ROLE: this.aws_selling_partner_role,
       },
       options: {
         auto_request_throttled: false,
@@ -124,5 +130,17 @@ export class AmazonMwsAPIClient {
         reports: '2021-06-30',
       },
     });
+  }
+
+  async fees(otherParams: any) {
+    const req = await this.requestSync('finances', 'search', {
+      operation: 'finances.listFinancialEvents',
+      ...otherParams,
+    });
+
+    if (!req.data) {
+      return new DataResponse([]);
+    }
+    return req;
   }
 }

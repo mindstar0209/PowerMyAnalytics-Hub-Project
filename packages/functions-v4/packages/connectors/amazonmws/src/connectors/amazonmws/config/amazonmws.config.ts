@@ -1,20 +1,27 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
+import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
+import {accountsService} from '@pma-functions/core/src/services';
+import * as httpErrors from 'http-errors';
+import {ConfigItem} from '@pma/shared/types/connector';
 
 export class AmazonMwsConnectorConfig extends ConnectorConfig {
   mainKeys = ['account_id'];
 
   async config(account: AmazonMwsAccount) {
-    // TODO: Add config
+    const client = new AmazonMwsAPIClient(account);
+
+    let marketplaces = account.marketplaces ?? [];
+
     if (account.token.keys) {
       // #1663 added 2021-05-06
-      throw new AuthorizationError(
+      throw new httpErrors.Unauthorized(
         'Private developer keys are no longer allowed because of Amazon policy, Please reconnect to the account in the hub.'
       );
     }
     try {
-      const marketplaces = await this.provider.userMarketplaces(account);
-      await services_1.accountsService.update(this.provider.id(account), {marketplaces});
+      marketplaces = await client.userMarketplaces();
+      await accountsService.update(accountsService.id(account), {marketplaces});
     } catch (e) {
       if (!account.marketplaces) {
         throw e;
@@ -34,7 +41,7 @@ export class AmazonMwsConnectorConfig extends ConnectorConfig {
           {label: 'Cancelled', value: 'Cancelled'},
           {label: 'Shipping', value: 'Shipping'},
         ],
-      },
+      } as ConfigItem,
     ];
   }
 }

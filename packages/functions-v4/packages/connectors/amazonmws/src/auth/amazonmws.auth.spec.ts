@@ -16,9 +16,22 @@ describe('AmazonMwsAuth', () => {
   });
 
   it('should get the correct account object', async () => {
-    const account = await auth.account({});
+    const account = await auth.account(
+      {seller_id: 'A101D3ANBZ4EWI'},
+      {
+        name: 'Nomada (A101D3ANBZ4EWI)',
+        marketplace: 'A1AM78C64UM0Y8',
+        isFBA: 'true',
+      }
+    );
 
-    // TODO spy on the api and check the correct values are returned
-    expect(account).toEqual({});
+    expect(account).toEqual({
+      id: 'A101D3ANBZ4EWI',
+      name: 'Nomada (A101D3ANBZ4EWI) (A101D3ANBZ4EWI)',
+      marketplace: 'A1AM78C64UM0Y8',
+      email: null,
+      photoURL: null,
+      isFBA: 'true',
+    });
   });
 });

@@ -7,7 +7,7 @@ import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {Storage} from '@google-cloud/storage';
-import {dayTime} from '@pma/shared/utils/date/date';
+import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {dbTask, DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
 import {admin} from '@pma-functions/core/src/firebase';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
@@ -16,34 +16,46 @@ import fetch from 'node-fetch';
 import {functionsURLV3} from '@pma-functions/core/src/constants';
 import * as httpErrors from 'http-errors';
 import {UserRole} from '@pma/shared/types/user';
+import {v4 as uuid} from 'uuid';
+import {DateTime} from 'luxon';
 
-const aggregatorsConnectors = [
-  {
+const aggregatorsConnectors: Dictionary = {
+  facebook_ads: {
     type: 'facebook_ads',
     provider: 'facebook',
+    configMainKey: 'account',
+    dateColumn: 'date',
     fields: ['date', 'account', 'account_currency', 'spend', 'impressions', 'actions_link_click'],
   },
-  {
+  google_ads: {
     type: 'google_ads',
     provider: 'google',
+    configMainKey: 'account_id',
+    dateColumn: 'date',
     fields: ['date', 'account_id', 'currency', 'cost', 'impressions', 'clicks'],
   },
-  {
+  snapchat: {
     type: 'snapchat',
     provider: 'snapchat',
+    configMainKey: 'ad_account',
+    dateColumn: 'date',
     fields: ['date', 'ad_account', 'spend', 'impressions', 'swipes'], // TODO currency (sub-account parameter)
   },
-  {
+  tiktok: {
     type: 'tiktok',
     provider: 'tiktok',
+    configMainKey: 'account_id',
+    dateColumn: 'date',
     fields: ['date', 'account_id', 'currency', 'spend', 'impressions', 'clicks'], // TODO currency (sub-account parameter)
   },
-  {
+  pinterest_ads: {
     type: 'pinterest_ads',
     provider: 'pinterest',
+    configMainKey: 'advertiser_id',
+    dateColumn: 'DATE',
     fields: ['DATE', 'advertiser_id', 'currency', 'SPEND_IN_MICRO_DOLLAR', 'IMPRESSIONS', 'CLICKTHROUGHS'], // TODO currency (sub-account parameter)
   },
-];
+};
 
 export interface AggregatorsReportJob extends Job {
   params: DbTaskParams;
@@ -80,7 +92,7 @@ export class AggregatorsScheduler extends Scheduler {
   }
 
   async run(task: AggregatorsReportTask, snapshot: DocumentSnapshot<ProviderAccountDocument>): Promise<Task[]> {
-    if (task.type === 'config') {
+    if (task.type === 'aggregators_config') {
       return this.runConfigTask(task);
     }
 
@@ -121,6 +133,26 @@ export class AggregatorsScheduler extends Scheduler {
     return report.extras.map(e => e.mutate(task));
   }
 
+  private buildReportJobParams(type: string): DbTaskParams {
+    return {
+      table: `aggregators_${type}`,
+      dateColumn: aggregatorsConnectors[type].dateColumn,
+      override: 'dates',
+    };
+  }
+
+  private buildReportJobDates(): DateRange {
+    const now = DateTime.now();
+
+    const start = now.minus({days: 7}).toJSDate();
+    const end = now.minus({days: 1}).toJSDate();
+
+    return {
+      start: new Date(toShortISO(start)),
+      end: new Date(toShortISO(end)),
+    };
+  }
+
   async runConfigTask(task: AggregatorsReportTask) {
     // get account config
     const accountOrgs = await accountsService.listAccountOrganizations(task.refId);
@@ -130,33 +162,50 @@ export class AggregatorsScheduler extends Scheduler {
 
     // get organization and organization user, in order to pass the organizationMiddleware
     const orgSnapshot = await accountOrgs[0].get();
+    const organizationId = orgSnapshot.id;
+
     const organizationUsers = orgSnapshot.get('users') as Dictionary<UserRole>;
     const uid = Object.keys(organizationUsers)[0];
 
     // fetch from v3, TODO after migration of all the connectors, better way will be to fetch queries from the queries endpoint (introduced in https://github.com/Power-My-Analytics/pma/commit/b474a39aa7525994aa05f13d3bf07cebf4966a92)
-    const baseUrl = `${functionsURLV3}connectors-${task.query!.connectorType.replace(/_/g, '-')}`;
+    const baseUrl = `${functionsURLV3}connectors-${task.query!.connector.replace(/_/g, '-')}`;
     const params = {
       accountId: task.refId,
-      organizationId: orgSnapshot.id,
+      organizationId,
     };
+    const path = `${baseUrl}-config?${new URLSearchParams(params)}`;
 
-    const req = await fetch(`${baseUrl}-config?${new URLSearchParams(params)}`, {
+    console.log('Requesting account config with routing', path, uid);
+
+    const req = await fetch(path, {
       headers: {
-        authorization: `${process.env.INTERNAL_ROUTING_KEY!}`,
+        authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY!}`,
         uid,
       },
     });
-    const json: any = await req.json();
+    const configs: any = await req.json();
     if (!req.ok) {
-      throw new httpErrors.BadRequest(json.message);
-    } // TODO query config endpoint
+      throw new httpErrors.BadRequest(configs.message);
+    }
 
-    // jobs.push({
-    //   type: 'aggregators',
-    //   tracker: `aggregators/${uuid()}`, // TODO move to report task, don't need tracker here
-    //   query: {connectorType, account: account.id},
-    // });
-    return []; // TODO return report tasks
+    const connector = aggregatorsConnectors[task.query!.connector];
+    const subAccounts = configs.find((c: any) => c.name === connector.configMainKey).options;
+
+    return subAccounts.map((subAccount: any) => ({
+      type: `aggregators_${connector.type}`,
+      refId: task.refId,
+      collection: 'accounts',
+      tracker: `aggregators/tracker/${connector.type}/${uuid()}`,
+      query: {
+        connector: connector.type,
+        sub_account: subAccount.value,
+
+        organizationId,
+        uid,
+      },
+      dates: this.buildReportJobDates(),
+      params: this.buildReportJobParams(connector.type),
+    }));
   }
 
   async runDataTask(task: AggregatorsReportTask): Promise<DataResponse> {
@@ -183,26 +232,18 @@ export class AggregatorsScheduler extends Scheduler {
     return [dbTask(task)];
   }
 
-  // private buildReportJobParams(type: string, dateColumn: string): DbTaskParams {
-  //   return {
-  //     table: `aggregators_${type}`,
-  //     dateColumn, // TODO specify connector date column
-  //     override: 'dates',
-  //   };
-  // }
-
   async periodicJobs() {
     const jobs: Job[] = [];
 
-    for (const connector of aggregatorsConnectors) {
+    for (const connector of Object.values(aggregatorsConnectors)) {
       const accounts = await accountsService.listActiveAccounts(connector.provider);
       for (const account of accounts) {
         const refId = accountsService.id(account);
 
         jobs.push({
-          type: 'config',
+          type: 'aggregators_config',
           refId,
-          query: {connectorType: connector.type},
+          query: {connector: connector.type},
         });
       }
     }

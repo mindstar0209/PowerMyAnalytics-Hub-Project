@@ -510,6 +510,8 @@ export abstract class DataConnector<
       options: {
         ...options,
         aggregate: 'aggregate' in req.query,
+        internal: 'internal' in req,
+        freeUsage: 'free-usage' in req.headers,
       },
     };
   }

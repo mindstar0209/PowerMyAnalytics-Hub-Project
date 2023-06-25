@@ -10,6 +10,8 @@ declare namespace Express {
     authId: import('firebase-admin').auth.DecodedIdToken;
     uid: string;
 
+    internal: boolean; // Request is coming from internal routing
+
     // SAML related
     idp: {
       options: any;

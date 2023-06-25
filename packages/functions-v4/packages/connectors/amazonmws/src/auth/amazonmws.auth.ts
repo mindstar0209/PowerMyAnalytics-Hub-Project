@@ -6,6 +6,10 @@ import {AmazonMwsAPIClient} from '../api/amazonmws.api';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {amazonMWSMarketplaces} from '../connectors/amazonmws/constants';
+import * as express from 'express';
+import * as httpErrors from 'http-errors';
+import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
+import * as oauth2 from 'simple-oauth2';
 
 export const clientId = 'amzn1.application-oa2-client.6ab03c81472c47f691f0f56b3eeb032e';
 const application_id = 'amzn1.sp.solution.02320ae3-67cb-455b-ac17-7015e9c88e01';
@@ -86,6 +90,61 @@ export class AmazonMwsAuth extends TwoStepAuth<AmazonMwsAccount> {
   additionalRedirectAuthFields = {
     application_id,
   };
+
+  async authorizeURL(organizationId: string, req: express.Request, res: express.Response): Promise<string> {
+    if (!req.query.marketplace || !req.query.name || !('isFBA' in req.query)) {
+      throw new httpErrors.BadRequest('Missing account configuration');
+    }
+
+    const url = await super.authorizeURL(organizationId, req, res);
+
+    const marketplace = req.query.marketplace as string;
+    const region = amazonMWSMarketplaces[marketplace].region;
+
+    switch (region) {
+      case 'na':
+        return url;
+      case 'eu':
+        return url.replace('sellercentral', 'sellercentral-europe');
+      case 'fe':
+        switch (marketplace) {
+          case 'A39IBJ37TRP1C6': // Australia
+            return url.replace('sellercentral.amazon.com', 'sellercentral.amazon.com.au');
+          case 'A1VC38T7YXB528': // Japan
+            return url.replace('sellercentral.amazon.com', 'sellercentral.amazon.co.jp');
+          case 'A19VAU5U5O7RUS': // Singapore
+            return url.replace('sellercentral.amazon.com', 'sellercentral.amazon.sg');
+        }
+      default:
+        throw new httpErrors.InternalServerError(
+          `Unknown handling for marketplace "${marketplace}" in region "${region}"`
+        );
+    }
+  }
+
+  async getAccessToken(
+    code: any,
+    grantType: GRANT_TYPE = 'client_credentials',
+    extra: any = null
+  ): Promise<oauth2.AccessToken> {
+    console.log('extra', extra.query);
+
+    const token = (await super.getAccessToken(extra.query ? extra.query.spapi_oauth_code : code, grantType, extra))
+      .token;
+
+    switch (
+      grantType // store keys in token
+    ) {
+      case 'authorization_code':
+        token.seller_id = extra.query.selling_partner_id;
+        break;
+      case 'refresh_token':
+        token.seller_id = extra.token.seller_id;
+        break;
+    }
+
+    return this.simpleOAuth2Client.accessToken.create(token);
+  }
 
   static getClient(account: Partial<AmazonMwsAccount>) {
     if (!account.token) {

@@ -5,7 +5,7 @@ import {amazonMWSMarketplaces} from '../connectors/amazonmws/constants';
 import {clientId} from '../auth/amazonmws.auth';
 import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import * as httpErrors from 'http-errors';
-import * as SellingPartnerAPI from 'amazon-sp-api';
+const SellingPartnerAPI = require('amazon-sp-api');
 
 export class AmazonMwsAPIClient {
   aws_access_key_id = 'AKIAQMI26I5PM3AOTZOK';
@@ -143,4 +143,6 @@ export class AmazonMwsAPIClient {
     }
     return req;
   }
+
+  async istingsReports() {}
 }

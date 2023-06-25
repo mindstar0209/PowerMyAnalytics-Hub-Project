@@ -24,7 +24,7 @@ describe('AmazonMws API', () => {
   beforeEach(async () => {
     account = await auth.getAccountByData(account);
     client = new AmazonMwsAPIClient(account);
-    config = {type: 'fees', page: '1'};
+    config = {type: 'fees'};
   });
 
   it('should get adGroup sd report', async () => {

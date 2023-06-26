@@ -99,7 +99,7 @@ export const internalRoutingAuthMiddleware: RequestHandler = async (req, res, ne
 };
 
 /**
- * Authentication middleware that tries both jwt, firebase, and API tokens
+ * Authentication middleware that tries both jwt, firebase, API tokens and internal routing
  */
 export const anyAuthMiddleware: RequestHandler = async (req, res, next) => {
   try {

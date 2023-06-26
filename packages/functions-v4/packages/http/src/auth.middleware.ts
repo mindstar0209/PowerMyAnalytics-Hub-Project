@@ -61,14 +61,44 @@ export function jwtAuthMiddleware(firestore: FirebaseFirestore): RequestHandler 
 }
 
 /**
- * Authentication middleware that tries both jwt and firebase
+ * Authentication middleware when using internal routing secret key
+ */
+export function internalRoutingAuthMiddleware(): RequestHandler {
+  return async (req: express.Request, res: express.Response, next) => {
+    console.info({url: req.url, authorization: req.headers.authorization, body: req.body});
+
+    const token = getAuthToken(req);
+
+    if (token !== 'c4e71a83-0eca-4a26-b591-a78c059bb400') {
+      // TODO use value from secret manager
+      throw new httpErrors.Unauthorized('Routing secret is invalid');
+    }
+
+    res.locals.internal = true;
+
+    if ('usage' in req.headers && req.headers.usage === 'ignore') {
+      res.locals.ignoreUsage = true;
+    }
+
+    res.locals.uid = req.headers.uid as string;
+
+    next();
+  };
+}
+
+/**
+ * Authentication middleware that tries both jwt, firebase and internal routing
  */
 export function anyAuthMiddleware(firestore: FirebaseFirestore, auth: FirebaseAuth): RequestHandler {
   return async (req: express.Request, res: express.Response, next) => {
     try {
       await jwtAuthMiddleware(firestore)(req, res, next);
     } catch (e) {
-      await authMiddleware(auth, firestore)(req, res, next);
+      try {
+        await authMiddleware(auth, firestore)(req, res, next);
+      } catch (e) {
+        await internalRoutingAuthMiddleware()(req, res, next);
+      }
     }
   };
 }

@@ -136,7 +136,7 @@ export class AggregatorsScheduler extends Scheduler {
 
     const req = await fetch(path, {
       headers: {
-        authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY!}`,
+        authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY}`,
         uid,
       },
     });
@@ -199,7 +199,7 @@ export class AggregatorsScheduler extends Scheduler {
 
     const req = await fetch(path, {
       headers: {
-        authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY!}`,
+        authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY}`,
         uid,
         usage: 'ignore', // Do not count usage for this request (the clients should not pay for this)
         'content-type': 'application/json',

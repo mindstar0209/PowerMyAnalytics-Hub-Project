@@ -315,7 +315,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: MAX_TIMEOUT_SECONDS,
       memory: '4GB',
-      secrets: this.secrets,
+      secrets: this.secrets.concat(['INTERNAL_ROUTING_KEY']),
       invoker: 'public',
     };
     return functions.runWith(opts).https.onRequest(app as any);

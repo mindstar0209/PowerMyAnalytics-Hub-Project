@@ -67,20 +67,29 @@
                 </button>
 
                 <!-- Cancel subscription  -->
+                <!--                <button-->
+                <!--                  mat-flat-button-->
+                <!--                  class="button-warn"-->
+                <!--                  *ngIf="billingService.canCancel(organization, user)"-->
+                <!--                  [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"-->
+                <!--                  (click)="-->
+                <!--                    cancelSubscription(-->
+                <!--                      organization.id,-->
+                <!--                      t('cancelSubscriptionConfirm'),-->
+                <!--                      t('cancelSubscriptionConfirmContent')-->
+                <!--                    )-->
+                <!--                  ">-->
+                <!--                  <mat-icon class="button-icon">logout</mat-icon>-->
+                <!--                  {{ t('cancelSubscription') }}-->
+                <!--                </button>-->
                 <button
                   mat-flat-button
                   class="button-warn"
                   *ngIf="billingService.canCancel(organization, user)"
                   [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
-                  (click)="
-                    cancelSubscription(
-                      organization.id,
-                      t('cancelSubscriptionConfirm'),
-                      t('cancelSubscriptionConfirmContent')
-                    )
-                  ">
+                  (click)="openDialog()">
                   <mat-icon class="button-icon">logout</mat-icon>
-                  {{ t('cancelSubscription') }}
+                  exit survey
                 </button>
 
                 <!-- Re-activate subscription -->

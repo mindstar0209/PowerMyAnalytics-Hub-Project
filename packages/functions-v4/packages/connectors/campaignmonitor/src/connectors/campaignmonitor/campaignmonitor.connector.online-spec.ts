@@ -5,7 +5,7 @@ import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 describe('CampaignMonitor Connector', () => {
   const context: any = {
     connector: new CampaignMonitorConnector(database(), firestore(), auth()),
-    accountId: 'campaignmonitor-', // TODO: Add testing account
+    accountId: 'campaignmonitor-chris-araldi@powermyanalytics-com',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

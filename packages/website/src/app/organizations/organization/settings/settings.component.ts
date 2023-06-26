@@ -22,6 +22,7 @@ import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {Router} from '@angular/router';
 import {SettingsService} from '@core/services/settings/settings.service';
 import {BillingService} from '@core/services/billing/billing.service';
+import {SurveyComponent} from './survey/survey.component';
 
 interface SettingItem {
   itemKey: string;
@@ -173,7 +174,8 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     private router: Router,
     private dialog: MatDialog,
     private settingsService: SettingsService,
-    public billingService: BillingService
+    public billingService: BillingService,
+    public survey: MatDialog
   ) {
     super();
   }
@@ -240,6 +242,27 @@ export class SettingsComponent extends BaseComponent implements OnInit {
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+  }
+
+  openDialog(): void {
+    const dialogRef = this.survey.open(SurveyComponent, {
+      width: '650px', //TODO move to scss file
+      data: {
+        /* data to pass to the dialog */
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      console.log('The dialog was closed');
+      console.log(result); // this will be the userResponse from the dialog
+      const trueKeys = Object.keys(result)
+        .filter(key => result[key] === true || (typeof result[key] === 'string' && result[key].trim() !== ''))
+        .map(key => (typeof result[key] === 'string' && result[key].trim() !== '' ? `TEXT INPUT:` + result[key] : key));
+      this.snackBar.open('Thank you for your feedback!' + '\n' + `FIELDS: ${trueKeys.join(', ')}`, null, {
+        duration: 30000,
+        verticalPosition: 'top',
+      });
+    });
   }
 
   setDefaultOrganization(organizationId: string) {

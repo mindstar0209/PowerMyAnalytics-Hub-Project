@@ -104,6 +104,20 @@ export class TikTokConnectorSchema extends ConnectorSchema {
         },
       });
     }
+
+    //Add currency field
+    schema.push({
+      name: 'currency',
+      label: 'Currency',
+      description: 'The currency of the account',
+      dataType: 'STRING',
+      dependencies: ['account_id'],
+      semantics: {
+        conceptType: 'DIMENSION',
+        semanticType: 'TEXT',
+      },
+    });
+
     return schema;
   }
 }

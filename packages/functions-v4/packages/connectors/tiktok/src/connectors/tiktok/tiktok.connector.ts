@@ -6,7 +6,7 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {TikTokProvider} from '../../provider/tiktok.provider';
 import {TikTokConnectorConfig} from './config/tiktok.config';
 import {TikTokConnectorSchema} from './schema/tiktok.schema';
-import {TikTokAccount} from '../../tiktok.account';
+import {TikTokAccount, TikTokSubAccount} from '../../tiktok.account';
 import {TikTokCampaignsDimensionsReport} from './reports/campaigns_dimensions.report';
 import {TikTokAdsgroupsDimensionsReport} from './reports/adsgroups_dimensions.report';
 import {TikTokAdsDimensionsReport} from './reports/ads_dimensions.report';
@@ -16,6 +16,7 @@ import {TikTokAdsCountryCodeReport} from './reports/ads_country_code.report';
 import {TikTokAdsPlatformReport} from './reports/ads_platform.report';
 import {TikTokAdsPlacementReport} from './reports/ads_placement.report';
 import {TikTokBalanceReport} from './reports/balance.report';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class TikTokConnector extends Connector<TikTokAccount> {
   type = 'tiktok';
@@ -50,5 +51,18 @@ export class TikTokConnector extends Connector<TikTokAccount> {
   constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
     super(database, firestore, auth);
     this.init();
+  }
+
+  async formatReportData(data: Dictionary[], account?: TikTokAccount, config?: any) {
+    if (account && config && config.fields.includes('currency')) {
+      const allAccounts: TikTokSubAccount[] = account.advertisers || [];
+
+      const currencies: Dictionary = {};
+      allAccounts.map(a => (currencies[a.id] = a.currency));
+
+      data.forEach(datum => (datum['currency'] = currencies[datum['account_id']]));
+    }
+
+    return data;
   }
 }

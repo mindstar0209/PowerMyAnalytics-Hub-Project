@@ -10,7 +10,9 @@
     "@pma-functions/core": "file:../core",
     "@pma-functions/database": "file:../database",
     "@pma-functions/shared": "file:../shared",
-    "@pma/shared": "file:../../../shared"
+    "@pma/shared": "file:../../../shared",
+    "uuid": "^9.0.0",
+    "luxon": "^3.3.0"
   },
   "devDependencies": {
     "@google-cloud/storage": "^6.9.3",

@@ -36,7 +36,7 @@ export interface ReportRequestParams {
   filters?: ReportFilter;
   options: {
     internal?: boolean;
-    freeUsage?: boolean;
+    ignoreUsage?: boolean;
     live?: boolean;
     aggregate?: boolean;
     orderBy?: string;
@@ -714,7 +714,7 @@ export class DataConnectorReport {
   }
 
   async updateUserUsage() {
-    const shouldUpdateUsage = !(this.params.options.freeUsage && this.params.options.internal);
+    const shouldUpdateUsage = !(this.params.options.ignoreUsage && this.params.options.internal);
     if (!shouldUpdateUsage) {
       return;
     }

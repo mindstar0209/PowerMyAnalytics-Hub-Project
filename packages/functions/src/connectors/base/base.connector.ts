@@ -511,7 +511,7 @@ export abstract class DataConnector<
         ...options,
         aggregate: 'aggregate' in req.query,
         internal: 'internal' in req,
-        freeUsage: 'free-usage' in req.headers,
+        ignoreUsage: 'usage' in req.headers && req.headers.usage === 'ignore',
       },
     };
   }

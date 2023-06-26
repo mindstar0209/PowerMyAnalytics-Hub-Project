@@ -154,6 +154,8 @@ export class AggregatorsScheduler extends Scheduler {
   }
 
   async runConfigTask(task: AggregatorsReportTask) {
+    console.log('Running config task', task);
+
     // get account config
     const accountOrgs = await accountsService.listAccountOrganizations(task.refId);
     if (!accountOrgs?.length) {
@@ -167,8 +169,10 @@ export class AggregatorsScheduler extends Scheduler {
     const organizationUsers = orgSnapshot.get('users') as Dictionary<UserRole>;
     const uid = Object.keys(organizationUsers)[0];
 
+    const connector = aggregatorsConnectors[task.query!.connectorType];
+
     // fetch from v3, TODO after migration of all the connectors, better way will be to fetch queries from the queries endpoint (introduced in https://github.com/Power-My-Analytics/pma/commit/b474a39aa7525994aa05f13d3bf07cebf4966a92)
-    const baseUrl = `${functionsURLV3}connectors-${task.query!.connector.replace(/_/g, '-')}`;
+    const baseUrl = `${functionsURLV3}connectors-${connector.type.replace(/_/g, '-')}`;
     const params = {
       accountId: task.refId,
       organizationId,
@@ -183,21 +187,20 @@ export class AggregatorsScheduler extends Scheduler {
         uid,
       },
     });
-    const configs: any = await req.json();
+    const json: any = await req.json();
     if (!req.ok) {
-      throw new httpErrors.BadRequest(configs.message);
+      throw new httpErrors.BadRequest(json.message);
     }
 
-    const connector = aggregatorsConnectors[task.query!.connector];
-    const subAccounts = configs.find((c: any) => c.name === connector.configMainKey).options;
-
+    // create report task for each sub-account
+    const subAccounts = json.find((c: any) => c.name === connector.configMainKey).options;
     return subAccounts.map((subAccount: any) => ({
       type: `aggregators_${connector.type}`,
       refId: task.refId,
       collection: 'accounts',
       tracker: `aggregators/tracker/${connector.type}/${uuid()}`,
       query: {
-        connector: connector.type,
+        connectorType: connector.type,
         sub_account: subAccount.value,
 
         organizationId,
@@ -209,14 +212,54 @@ export class AggregatorsScheduler extends Scheduler {
   }
 
   async runDataTask(task: AggregatorsReportTask): Promise<DataResponse> {
-    // const dataConfig: ReportDataConfig = {...task.query, type: task.type};
-    // const dates: DateRange = {
-    //   start: new Date(task.dates.start),
-    //   end: new Date(task.dates.end),
-    //   exclusive: task.dates.exclusive,
-    // };
+    console.log('Running data task', task);
 
+    const uid = task.query!.uid;
+
+    const connector = aggregatorsConnectors[task.query!.connectorType];
+
+    const organizationId = task.query!.organizationId;
+    const accountId = task.refId;
+
+    const baseUrl = `${functionsURLV3}connectors-${connector.type.replace(/_/g, '-')}`;
+    const params = {
+      accountId,
+      organizationId,
+      start: task.dates.start,
+      end: task.dates.end,
+      fields: connector.fields.join(','),
+      connector: connector.type,
+      source: 'aggregators',
+      aggregate: '',
+    };
+    const path = `${baseUrl}-report?${new URLSearchParams(params)}`;
+
+    const body = {
+      config: {
+        [connector.configMainKey]: task.query!.sub_account,
+      },
+    };
+
+    console.log('Requesting report with routing', path, uid, JSON.stringify(body));
+
+    const req = await fetch(path, {
+      headers: {
+        authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY!}`,
+        uid,
+        usage: 'ignore', // Do not count usage for this request (the clients should not pay for this)
+        'content-type': 'application/json',
+      },
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+    const json: any = await req.json();
+    if (!req.ok) {
+      throw new httpErrors.BadRequest(json.message);
+    }
+
+    console.log(json);
     // TODO query report endpoint
+    throw new Error('Not implemented');
     return new DataResponse([]); // TODO format data reporter.report(account, dates, dataConfig);
   }
 
@@ -243,7 +286,7 @@ export class AggregatorsScheduler extends Scheduler {
         jobs.push({
           type: 'aggregators_config',
           refId,
-          query: {connector: connector.type},
+          query: {connectorType: connector.type},
         });
       }
     }

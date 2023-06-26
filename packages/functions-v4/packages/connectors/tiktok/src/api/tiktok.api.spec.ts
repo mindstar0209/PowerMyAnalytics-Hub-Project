@@ -81,7 +81,7 @@ describe('TikTok API (offline)', () => {
       expect(res.extras).toEqual([]);
     });
 
-    it('should return error unauthorized', async () => {
+    it('should throw unauthorized error', async () => {
       pageInfo.code = 40105;
 
       await expect(() => client.request('Mock')).rejects.toThrow(new httpErrors.Unauthorized());

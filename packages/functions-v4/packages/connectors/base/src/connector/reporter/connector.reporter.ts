@@ -504,7 +504,8 @@ export class ConnectorReporter {
     const resFields = new Set(reportFields.filter(f => this.params.fields.has(f)));
 
     if (data.length > 0) {
-      data = await this.connector.formatReportData(data, this.account, this.params.config); // Format data by connector rules
+      const formatConfig = {...this.params.config, fields: [...this.params.fields], type: this.report.type};
+      data = await this.connector.formatReportData(data, this.account, formatConfig); // Format data by connector rules
       data = this.formatData(data); // Fix data types and remove redundant fields
 
       // Filter on dimensions before aggregation

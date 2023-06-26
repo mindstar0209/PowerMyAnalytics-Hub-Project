@@ -1,4 +1,4 @@
-import {Schema} from '@pma/shared/types/connector';
+import {Schema, SchemaItem} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
 import {TikTokAccount, TikTokSubAccount} from '../../../tiktok.account';
@@ -116,7 +116,7 @@ export class TikTokConnectorSchema extends ConnectorSchema {
         conceptType: 'DIMENSION',
         semanticType: 'TEXT',
       },
-    });
+    } as SchemaItem);
 
     return schema;
   }

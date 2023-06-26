@@ -305,6 +305,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
             o.customerJourney = o.customerJourneySummary;
             delete o.customerJourneySummary;
 
+            o.customer_ID = this.extractId(o.customer.id);
+            delete o.customer.id;
+
             const grossSales = totalAmount + totalDiscountAmount - taxAmount - shippingAmount;
             const netSales = grossSales - totalDiscountAmount;
 

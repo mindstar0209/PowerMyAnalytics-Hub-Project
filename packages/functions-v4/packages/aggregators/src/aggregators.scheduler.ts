@@ -1,14 +1,13 @@
 import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {accountsService} from '@pma-functions/core/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {Storage} from '@google-cloud/storage';
-import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
-import {dbTask, DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {dbTask, DbTaskParams, chunkDateRange, chunkId} from '@pma-functions/warehouse/src/db.scheduler';
 import {admin} from '@pma-functions/core/src/firebase';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
@@ -46,14 +45,14 @@ const aggregatorsConnectors: Dictionary = {
     provider: 'tiktok',
     configMainKey: 'account_id',
     dateColumn: 'date',
-    fields: ['date', 'account_id', 'currency', 'spend', 'impressions', 'clicks'], // TODO currency (sub-account parameter)
+    fields: ['date', 'account_id', 'spend', 'impressions', 'clicks'], // TODO currency (sub-account parameter)
   },
   pinterest_ads: {
     type: 'pinterest_ads',
     provider: 'pinterest',
     configMainKey: 'advertiser_id',
     dateColumn: 'DATE',
-    fields: ['DATE', 'advertiser_id', 'currency', 'SPEND_IN_MICRO_DOLLAR', 'IMPRESSIONS', 'CLICKTHROUGHS'], // TODO currency (sub-account parameter)
+    fields: ['DATE', 'advertiser_id', 'SPEND_IN_MICRO_DOLLAR', 'IMPRESSIONS', 'CLICKTHROUGHS'], // TODO currency (sub-account parameter)
   },
 };
 
@@ -76,61 +75,46 @@ export class AggregatorsScheduler extends Scheduler {
     super(`aggregators`, rtdb, firestore, storage);
   }
 
-  private chunkDateRange(chunk: Dictionary[], params: DbTaskParams): DateRange {
-    if (params.override === 'all') {
-      return {
-        start: new Date(0),
-        end: new Date(Date.now() + dayTime),
-      };
-    }
-
-    const dates = chunk.map(d => new Date(d[params.dateColumn]).getTime());
-    return {
-      start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
-      end: new Date(dates.reduce((a, b) => Math.max(a, b), -Infinity)), // Max date - Math.max causes call stack exceeded
-    };
-  }
-
   async run(task: AggregatorsReportTask, snapshot: DocumentSnapshot<ProviderAccountDocument>): Promise<Task[]> {
     if (task.type === 'aggregators_config') {
       return this.runConfigTask(task);
     }
 
     const report: DataResponse = await this.runDataTask(task);
+    const data = report.data;
+
     this.memoryLog('After getting report data');
 
-    // Is the report a complex one, creating multiple tables?
-    const reportData: Dictionary<any[]> = isIterable(report.data) ? {'': report.data} : report.data;
+    delete task.query!.connectorType;
+    delete task.query!.uid;
 
-    for (const [type, data] of Object.entries(reportData)) {
-      const chunkBasePath = type === '' ? task.tracker : task.tracker + '/' + type;
-      const now = new Date();
+    const chunkBasePath = task.tracker;
+    const now = new Date();
 
-      this.memoryLog('Saving data to file');
-      const chunks = chunkArrayIterator(data, 10000);
-      for (const chunk of chunks) {
-        // Get chunk date range for metadata
-        const chunkDateRange: DateRange = this.chunkDateRange(chunk, task.params);
-        const metadata: Dictionary<string> = {
-          start: chunkDateRange.start.toISOString(),
-          end: chunkDateRange.end.toISOString(),
-        };
+    this.memoryLog('Saving data to file');
+    const chunks = chunkArrayIterator(data, 10000);
+    for (const chunk of chunks) {
+      // Get chunk date range for metadata
+      const currentChunkDateRange: DateRange = chunkDateRange(chunk, task.params);
+      const metadata: Dictionary<string> = {
+        start: currentChunkDateRange.start.toISOString(),
+        end: currentChunkDateRange.end.toISOString(),
+      };
 
-        if (chunk.length > 0) {
-          // Save data to file
-          this.memoryLog('Saving chunk');
-          const chunkId = ''; // TODO reporter.chunkId(chunk);
+      if (chunk.length > 0) {
+        // Save data to file
+        this.memoryLog('Saving chunk');
+        const currentChunkId = chunkId(chunk);
 
-          // Add query parameters and dataFreshness date
-          chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
+        // Add query parameters and dataFreshness date
+        chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
 
-          const file = this.bucket.file(`${chunkBasePath}/${chunkId}.json`);
-          await file.save(JSON.stringify(chunk), {gzip: true, metadata: {metadata}});
-        }
+        const file = this.bucket.file(`${chunkBasePath}/${currentChunkId}.json`);
+        await file.save(JSON.stringify(chunk), {gzip: true, metadata: {metadata}});
       }
     }
 
-    return report.extras.map(e => e.mutate(task));
+    return [];
   }
 
   private buildReportJobParams(type: string): DbTaskParams {
@@ -201,9 +185,11 @@ export class AggregatorsScheduler extends Scheduler {
       tracker: `aggregators/tracker/${connector.type}/${uuid()}`,
       query: {
         connectorType: connector.type,
-        sub_account: subAccount.value,
 
-        organizationId,
+        main_account_id: task.refId,
+        account_id: subAccount.value,
+        organizations_id: organizationId,
+
         uid,
       },
       dates: this.buildReportJobDates(),
@@ -218,7 +204,7 @@ export class AggregatorsScheduler extends Scheduler {
 
     const connector = aggregatorsConnectors[task.query!.connectorType];
 
-    const organizationId = task.query!.organizationId;
+    const organizationId = task.query!.organizations_id;
     const accountId = task.refId;
 
     const baseUrl = `${functionsURLV3}connectors-${connector.type.replace(/_/g, '-')}`;
@@ -230,13 +216,13 @@ export class AggregatorsScheduler extends Scheduler {
       fields: connector.fields.join(','),
       connector: connector.type,
       source: 'aggregators',
-      aggregate: '',
+      aggregate: '', // aggregate data - daily account level
     };
     const path = `${baseUrl}-report?${new URLSearchParams(params)}`;
 
     const body = {
       config: {
-        [connector.configMainKey]: task.query!.sub_account,
+        [connector.configMainKey]: task.query!.account_id,
       },
     };
 
@@ -257,10 +243,7 @@ export class AggregatorsScheduler extends Scheduler {
       throw new httpErrors.BadRequest(json.message);
     }
 
-    console.log(json);
-    // TODO query report endpoint
-    throw new Error('Not implemented');
-    return new DataResponse([]); // TODO format data reporter.report(account, dates, dataConfig);
+    return new DataResponse(json.data);
   }
 
   async postRun(

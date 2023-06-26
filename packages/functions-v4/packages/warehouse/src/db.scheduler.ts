@@ -7,9 +7,10 @@ import {flatten} from '@pma/shared/utils/flatten/flatten';
 import {flatArrayList, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {mysqlDate} from '@pma/shared/utils/date/date';
+import {dayTime, mysqlDate} from '@pma/shared/utils/date/date';
 import {sql} from '@pma-functions/core/src/services';
 import {FirebaseFirestore} from '@firebase/firestore-types';
+import md5 from 'js-md5';
 
 export interface DbTaskParams {
   table: string;
@@ -224,7 +225,7 @@ export class DbScheduler extends Scheduler {
 }
 
 // create db task util
-export const dbTask = (t: Task, orgId?: string) => {
+export function dbTask(t: Task, orgId?: string) {
   const dbT: Partial<Task> = {
     type: 'db',
     queue: 'db',
@@ -239,5 +240,25 @@ export const dbTask = (t: Task, orgId?: string) => {
     dbT.refId = orgId;
     dbT.collection = 'organizations';
   }
+
   return dbT as Task;
-};
+}
+
+export function chunkDateRange(chunk: Dictionary[], params: DbTaskParams): DateRange {
+  if (params.override === 'all') {
+    return {
+      start: new Date(0),
+      end: new Date(Date.now() + dayTime),
+    };
+  }
+
+  const dates = chunk.map(d => new Date(d[params.dateColumn]).getTime());
+  return {
+    start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
+    end: new Date(dates.reduce((a, b) => Math.max(a, b), -Infinity)), // Max date - Math.max causes call stack exceeded
+  };
+}
+
+export function chunkId(chunk: Dictionary[]): string {
+  return md5(JSON.stringify(chunk));
+}

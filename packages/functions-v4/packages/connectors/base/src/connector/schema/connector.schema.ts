@@ -488,10 +488,10 @@ export class ConnectorSchema {
     const fakerMapping: Dictionary = {
       'undefined URL': {class: 'internet', subclass: 'url'},
       'undefined TEXT': {class: 'lorem', subclass: 'word'},
-      'undefined COUNTRY_CODE': {class: 'address', subclass: 'countryCode'},
-      'undefined CITY': {class: 'address', subclass: 'city'},
-      'undefined COUNTRY': {class: 'address', subclass: 'country'},
-      'undefined IMAGE': {class: 'image', subclass: 'imageUrl'},
+      'undefined COUNTRY_CODE': {class: 'location', subclass: 'countryCode'},
+      'undefined CITY': {class: 'location', subclass: 'city'},
+      'undefined COUNTRY': {class: 'location', subclass: 'country'},
+      'undefined IMAGE': {class: 'image', subclass: 'url'},
       'DATETIME MONTH': {class: 'date', subclass: 'month'},
     };
 

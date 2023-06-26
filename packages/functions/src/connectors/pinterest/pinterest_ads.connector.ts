@@ -219,6 +219,20 @@ export class PinterestAdsConnector extends DataConnector<
       );
     }
 
+    // Add currency field
+    schema.push({
+      name: 'currency',
+      tables: this.reportTypes,
+      label: 'Currency',
+      description: 'The currency of the account',
+      dataType: 'STRING',
+      dependencies: [this.configMainKey],
+      semantics: {
+        conceptType: 'DIMENSION',
+        semanticType: 'TEXT',
+      },
+    });
+
     return schema;
   }
 
@@ -497,6 +511,19 @@ export class PinterestAdsConnector extends DataConnector<
     pinterestAdsAttributionReportTypes.forEach(t => (tasks[t] = attributionsConfigs));
 
     return tasks;
+  }
+
+  async formatReportData(data: Dictionary[], account?: PinterestAccount, config?: any) {
+    if (account && config && config.fields.includes('currency')) {
+      const allAccounts: PinterestAdsSubAccount[] = account.advertisers || [];
+
+      const currencies: Dictionary = {};
+      allAccounts.map(a => (currencies[a.id] = a.currency));
+
+      data.forEach(datum => (datum['currency'] = currencies[datum[this.configMainKey]]));
+    }
+
+    return data;
   }
 
   private adAccountName(adAccount: PinterestAdsSubAccount) {

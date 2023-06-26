@@ -236,6 +236,21 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         },
       });
     }
+
+    // Add currency field
+    schema.push({
+      name: 'currency',
+      tables: this.reportTypes,
+      label: 'Currency',
+      description: 'The currency of the account',
+      dataType: 'STRING',
+      dependencies: [this.configMainKey],
+      semantics: {
+        conceptType: 'DIMENSION',
+        semanticType: 'TEXT',
+      },
+    });
+
     return schema;
   }
 
@@ -523,6 +538,19 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     this.reportTypes.forEach(t => (tasks[t] = configs));
 
     return tasks;
+  }
+
+  async formatReportData(data: Dictionary[], account?: TikTokAccount, config?: any) {
+    if (account && config && config.fields.includes('currency')) {
+      const allAccounts: TikTokSubAccount[] = account.advertisers || [];
+
+      const currencies: Dictionary = {};
+      allAccounts.map(a => (currencies[a.id] = a.currency));
+
+      data.forEach(datum => (datum['currency'] = currencies[datum[this.configMainKey]]));
+    }
+
+    return data;
   }
 
   canRun(task: Task, management: any): boolean {

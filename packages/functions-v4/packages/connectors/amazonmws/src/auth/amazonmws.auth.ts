@@ -78,12 +78,6 @@ export class AmazonMwsAuth extends TwoStepAuth<AmazonMwsAccount> {
       tokenPath: '/auth/o2/token',
       authorizationHost: 'https://sellercentral.amazon.com',
       authorizationPath: '/apps/authorize/consent',
-      // developerId: '151156438640',
-      // pmaKeys: {
-      //   na: {id: 'AKIAJN5QEWFQKMCFSS6A', secret: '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'},
-      //   eu: {id: 'AKIAIP5EJMXICKTTPGFA', secret: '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'},
-      //   fe: {id: 'AKIAJ4RV6PKEAZJAXMCQ', secret: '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'},
-      // },
     });
   }
 

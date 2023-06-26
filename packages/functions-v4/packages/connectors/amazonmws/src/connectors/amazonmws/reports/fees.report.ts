@@ -6,7 +6,9 @@ import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
 
-export type AmazonMwsFeesReportConfig = ReportDataConfig;
+export interface AmazonMwsFeesReportConfig extends ReportDataConfig {
+  marketplace_id?: string;
+}
 
 export class AmazonMwsFeesReport extends ConnectorReport<AmazonMwsAccount, AmazonMwsFeesReportConfig> {
   type = 'fees';

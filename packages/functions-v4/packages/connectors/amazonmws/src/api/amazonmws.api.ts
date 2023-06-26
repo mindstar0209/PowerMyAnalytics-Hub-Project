@@ -1,10 +1,15 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {
+  AsyncDataResponse,
+  DataResponse,
+  PaginationComplexResponse,
+} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {AmazonMwsAccount} from '../amazonmws.account';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
-import {amazonMWSMarketplaces} from '../connectors/amazonmws/constants';
+import {amazonMWSMarketplaces, amazonMWSReportTypeName} from '../connectors/amazonmws/constants';
 import {clientId} from '../auth/amazonmws.auth';
 import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import * as httpErrors from 'http-errors';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 const SellingPartnerAPI = require('amazon-sp-api');
 
 export class AmazonMwsAPIClient {
@@ -132,6 +137,42 @@ export class AmazonMwsAPIClient {
     });
   }
 
+  async getReportStatus(reportInfo: any) {
+    let req: DataResponse;
+    try {
+      req = await this.request('reports', 'search', {
+        operation: 'reports.getReport',
+        path: {
+          reportId: reportInfo,
+        },
+      });
+    } catch (error) {
+      console.error(error);
+      if (
+        error.code === 'RequestThrottled' ||
+        error.message.indexOf('RequestThrottled') > -1 ||
+        error.message.indexOf('Request is throttled') > -1 ||
+        error.message.indexOf('You exceeded your quota') > -1
+      ) {
+        return false;
+      }
+      throw error;
+    }
+    return req.data;
+  }
+
+  async reportDocument(reportStatus: any) {
+    const report_document = await this.request('reports', 'search', {
+      operation: 'reports.getReportDocument',
+      path: {
+        reportDocumentId: reportStatus.reportDocumentId,
+      },
+    });
+    const res = await this.client().download(report_document.data, {json: true});
+    console.info('done downloading');
+    return res;
+  }
+
   async fees(otherParams: any) {
     const req = await this.requestSync('finances', 'search', {
       operation: 'finances.listFinancialEvents',
@@ -144,5 +185,30 @@ export class AmazonMwsAPIClient {
     return req;
   }
 
-  async istingsReports() {}
+  async listingsMarketplaceReport(type: string, marketplace_id: string) {
+    const req = await this.request('reports', 'submit', {
+      operation: 'reports.createReport',
+      body: {
+        reportType: amazonMWSReportTypeName[type],
+        marketplaceIds: [marketplace_id],
+      },
+    });
+    return new AsyncDataResponse(req.data.reportId);
+  }
+
+  async listingsReports(type: string, dateRange: DateRange) {
+    if (type === 'inventory_events_FBA') {
+      return new DataResponse([]); // TODO report is deprecated #3800
+    }
+    const req = await this.request('reports', 'submit', {
+      operation: 'reports.createReport',
+      body: {
+        reportType: amazonMWSReportTypeName[type],
+        dataStartTime: dateRange.start,
+        dataEndTime: dateRange.end,
+        marketplaceIds: this.account.marketplaces,
+      },
+    });
+    return new AsyncDataResponse(req.data.reportId);
+  }
 }

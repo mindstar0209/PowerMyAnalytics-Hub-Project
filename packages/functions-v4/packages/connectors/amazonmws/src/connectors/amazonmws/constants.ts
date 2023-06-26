@@ -1,5 +1,7 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
+export const amazonMWSListingsTypes = ['inventory', 'estimated_fee', 'inventory_FBA', 'excess_inventory_FBA'];
+
 export interface AmazonMWSMarketplace {
   id: string;
   name: string;
@@ -10,6 +12,21 @@ export interface AmazonMWSMarketplace {
   unSupportedReports?: Set<string>;
   supportSponsoredDisplayAds: boolean;
 }
+
+// async reports section
+export const amazonMWSReportTypeName: Dictionary<string> = {
+  orders: 'GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_GENERAL',
+  inventory: 'GET_MERCHANT_LISTINGS_DATA',
+  estimated_fee: 'GET_REFERRAL_FEE_PREVIEW_REPORT',
+  inventory_FBA: 'GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA',
+  estimated_fee_FBA: 'GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA',
+  returns: 'GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE',
+  reimb: 'GET_FBA_REIMBURSEMENTS_DATA',
+  returns_FBA: 'GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA',
+  feedback: 'GET_SELLER_FEEDBACK_DATA',
+  inventory_events_FBA: 'GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA',
+  excess_inventory_FBA: 'GET_FBA_INVENTORY_PLANNING_DATA', // retrieve the newest snapshot date, this report is now combine the age_FBA and excess_inventory_FBA reports #3239
+};
 
 export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
   ATVPDKIKX0DER: {

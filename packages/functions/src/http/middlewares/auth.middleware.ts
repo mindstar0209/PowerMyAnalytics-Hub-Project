@@ -89,6 +89,10 @@ export const internalRoutingAuthMiddleware: RequestHandler = async (req, res, ne
 
   req.internal = true;
 
+  if ('usage' in req.headers && req.headers.usage === 'ignore') {
+    req.ignoreUsage = true;
+  }
+
   req.uid = req.headers.uid as string;
 
   next();

@@ -11,6 +11,7 @@ declare namespace Express {
     uid: string;
 
     internal: boolean; // Request is coming from internal routing
+    ignoreUsage: boolean; // Request should not update account usage
 
     // SAML related
     idp: {

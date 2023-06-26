@@ -714,8 +714,7 @@ export class DataConnectorReport {
   }
 
   async updateUserUsage() {
-    const shouldUpdateUsage = !(this.params.options.ignoreUsage && this.params.options.internal);
-    if (!shouldUpdateUsage) {
+    if (this.params.options.ignoreUsage) {
       return;
     }
 

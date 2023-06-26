@@ -1,0 +1,124 @@
+<form [formGroup]="surveyForm" (ngSubmit)="onSubmit()" style="width: inherit; padding: 50px" class="">
+  <mat-label>We are sorry to see you leave,</mat-label>
+  <br />
+  <mat-label>Which best describes you? *</mat-label>
+  <br />
+  <br />
+  <mat-checkbox formControlName="noInterest">No longer interested in reporting automation</mat-checkbox>
+  <mat-checkbox formControlName="developOwn">Decided to develop your own API connections</mat-checkbox>
+  <mat-checkbox formControlName="movingService">Moving to a service other than Power My Analytics</mat-checkbox>
+  <mat-checkbox formControlName="userLeft">User of service no longer with company</mat-checkbox>
+  <br />
+  <mat-checkbox formControlName="other">Other</mat-checkbox>
+  <br />
+  <br />
+  <mat-form-field appearance="fill" *ngIf="surveyForm.get('other').value">
+    <mat-label>Please specify</mat-label>
+    <input matInput formControlName="otherReason" />
+  </mat-form-field>
+  <div appearance="fill" *ngIf="surveyForm.get('movingService').value">
+    <br />
+    <mat-label>Which Power My Analtyics competitor did you end up going with?</mat-label>
+    <mat-checkbox formControlName="adverity">Adverity</mat-checkbox>
+    <mat-checkbox formControlName="funnel">Funnel</mat-checkbox>
+    <mat-checkbox formControlName="supermetrics">Supermetrics</mat-checkbox>
+    <mat-checkbox formControlName="otherCompetitor">Other</mat-checkbox>
+  </div>
+
+  <br />
+  <mat-form-field appearance="fill" *ngIf="surveyForm.get('otherCompetitor').value">
+    <mat-label>Please specify</mat-label>
+    <input matInput formControlName="otherCompetitorReason" />
+  </mat-form-field>
+  <br />
+  <span>
+    <!--  <button mat-raised-button color="primary" type="submit" class="flex-row-align-center">Submit</button>-->
+    <button
+      mat-flat-button
+      class="button-warn"
+      [disabled]="!surveyForm.get('skip').value"
+      [disabled]="!isFormStateChanged">
+      <mat-icon class="button-icon">logout</mat-icon>
+      Cancel Subscription
+    </button>
+    <br />
+    <mat-checkbox style="scale: 65%" formControlName="skip">Wish to skip this?</mat-checkbox>
+  </span>
+</form>
+
+<!--survey with dropdown list-->
+<!--<form [formGroup]="surveyForm" (ngSubmit)="onSubmit()" style="width: inherit; padding: 50px" class="">-->
+<!--  <mat-label>Which best describes you? *</mat-label>-->
+<!--  <br>-->
+<!--  <mat-form-field appearance="fill" style="display: flex">-->
+<!--    <mat-select formControlName="reason" style="row-span: inherit">-->
+<!--      <mat-option value="noInterest">No longer interested in reporting automation</mat-option>-->
+<!--      <mat-option value="developOwn">Decided to develop your own API connections</mat-option>-->
+<!--      <mat-option value="movingService">Moving to a service other than Power My Analytics</mat-option>-->
+<!--      <mat-option value="userLeft">User of service no longer with company</mat-option>-->
+<!--      <mat-option value="other">Other</mat-option>-->
+<!--    </mat-select>-->
+<!--  </mat-form-field>-->
+<!--  <br>-->
+<!--  <mat-form-field appearance="fill" *ngIf="surveyForm.get('reason').value === 'movingService'"  style="display: flex">-->
+<!--    <mat-label>Which Power My Analtyics competitor did you end up going with?</mat-label>-->
+<!--    <mat-select formControlName="competitor">-->
+<!--      <mat-option value="adverity">Adverity</mat-option>-->
+<!--      <mat-option value="funnel">Funnel</mat-option>-->
+<!--      <mat-option value="supermetrics">Supermetrics</mat-option>-->
+<!--      <mat-option value="other">Other</mat-option>-->
+<!--    </mat-select>-->
+<!--  </mat-form-field>-->
+
+<!--  <mat-form-field appearance="fill" *ngIf="surveyForm.get('reason').value === 'other'">-->
+<!--    <mat-label>Please specify</mat-label>-->
+<!--    <input matInput formControlName="otherReason">-->
+<!--  </mat-form-field>-->
+<!--  <mat-form-field appearance="fill" *ngIf="surveyForm.get('competitor').value === 'other'">-->
+<!--    <mat-label>Please specify</mat-label>-->
+<!--    <input matInput formControlName="otherReason">-->
+<!--  </mat-form-field>-->
+<!--  <br>-->
+<!--  &lt;!&ndash; Repeat similar blocks for other questions &ndash;&gt;-->
+<!--<span>-->
+<!--  <button mat-raised-button color="primary" type="submit" class="flex-row-align-center">Submit</button>-->
+<!--</span>-->
+<!--</form>-->
+
+<!-- survey with radio buttons-->
+<!--<form [formGroup]="surveyForm" (ngSubmit)="onSubmit()" style="width: inherit; padding: 50px">-->
+<!--  <mat-label>Which best describes you? *</mat-label>-->
+<!--  <br>-->
+<!--  <mat-radio-group formControlName="reason">-->
+<!--    <mat-radio-button value="noInterest">No longer interested in reporting automation</mat-radio-button>-->
+<!--    <mat-radio-button value="developOwn">Decided to develop your own API connections</mat-radio-button>-->
+<!--    <mat-radio-button value="movingService">Moving to a service other than Power My Analytics</mat-radio-button>-->
+<!--    <mat-radio-button value="userLeft">User of service no longer with company</mat-radio-button>-->
+<!--    <br>-->
+<!--    <mat-radio-button value="other">Other</mat-radio-button>-->
+<!--  </mat-radio-group>-->
+<!--  <br>-->
+<!--  <mat-radio-group appearance="fill" *ngIf="surveyForm.get('reason').value === 'movingService'"  >-->
+<!--    <mat-label>Which Power My Analtyics competitor did you end up going with?</mat-label>-->
+<!--    <mat-radio-group formControlName="competitor">-->
+<!--      <mat-radio-button value="adverity">Adverity</mat-radio-button>-->
+<!--      <mat-radio-button value="funnel">Funnel</mat-radio-button>-->
+<!--      <mat-radio-button value="supermetrics">Supermetrics</mat-radio-button>-->
+<!--      <mat-radio-button value="other">Other</mat-radio-button>-->
+<!--    </mat-radio-group>-->
+<!--  </mat-radio-group>-->
+
+<!--  <mat-form-field appearance="fill" *ngIf="surveyForm.get('reason').value === 'other'">-->
+<!--    <mat-label>Please specify</mat-label>-->
+<!--    <input matInput formControlName="otherReason">-->
+<!--  </mat-form-field>-->
+<!--  <mat-form-field appearance="fill" *ngIf="surveyForm.get('competitor').value === 'other'">-->
+<!--    <mat-label>Please specify</mat-label>-->
+<!--    <input matInput formControlName="otherReason">-->
+<!--  </mat-form-field>-->
+<!--  <br>-->
+<!--  &lt;!&ndash; Repeat similar blocks for other questions &ndash;&gt;-->
+<!--  <span>-->
+<!--  <button mat-raised-button color="primary" type="submit" class="flex-row-align-center">Submit</button>-->
+<!--</span>-->
+<!--</form>-->

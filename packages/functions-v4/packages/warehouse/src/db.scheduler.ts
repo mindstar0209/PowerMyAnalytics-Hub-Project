@@ -1,22 +1,19 @@
-import {Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
+import {DbTaskParams, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {File, Storage} from '@google-cloud/storage';
+import {Bucket, File, Storage} from '@google-cloud/storage';
 import {CodedError, TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
-import {flatArrayList, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
+import {flatArrayList, isIterable, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {dayTime, mysqlDate} from '@pma/shared/utils/date/date';
 import {sql} from '@pma-functions/core/src/services';
 import {FirebaseFirestore} from '@firebase/firestore-types';
-import md5 from 'js-md5';
+import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export interface DbTaskParams {
-  table: string;
-  override: 'all' | 'dates' | 'none';
-  dateColumn: string;
-}
+const md5 = require('js-md5');
 
 interface FileMetadata {
   start: string;
@@ -259,6 +256,43 @@ export function chunkDateRange(chunk: Dictionary[], params: DbTaskParams): DateR
   };
 }
 
-export function chunkId(chunk: Dictionary[]): string {
+export function chunkId(chunk: Dictionary[], groupKeys?: string[]): string {
+  if (groupKeys) {
+    const keysValue = groupKeys.map(k => chunk.map(c => c[k]));
+    return md5(JSON.stringify(keysValue));
+  }
   return md5(JSON.stringify(chunk));
+}
+
+export async function saveToFile(report: DataResponse, task: Task, bucket: Bucket, groupKeys?: string[]) {
+  // Is the report a complex one, creating multiple tables?
+  const reportData: Dictionary<any[]> = isIterable(report.data) ? {'': report.data} : report.data;
+
+  for (const [type, data] of Object.entries(reportData)) {
+    const chunkBasePath = type === '' ? task.tracker : task.tracker + '/' + type;
+    const now = new Date();
+
+    Scheduler.memoryLog('Saving data to file');
+    const chunks = chunkArrayIterator(data, 10000);
+    for (const chunk of chunks) {
+      // Get chunk date range for metadata
+      const currentChunkDateRange: DateRange = chunkDateRange(chunk, task.params!);
+      const metadata: Dictionary<string> = {
+        start: currentChunkDateRange.start.toISOString(),
+        end: currentChunkDateRange.end.toISOString(),
+      };
+
+      if (chunk.length > 0) {
+        // Save data to file
+        Scheduler.memoryLog('Saving chunk');
+        const currentChunkId = chunkId(chunk, groupKeys);
+
+        // Add query parameters and dataFreshness date
+        chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
+
+        const file = bucket.file(`${chunkBasePath}/${currentChunkId}.json`);
+        await file.save(JSON.stringify(chunk), {gzip: true, metadata: {metadata}});
+      }
+    }
+  }
 }

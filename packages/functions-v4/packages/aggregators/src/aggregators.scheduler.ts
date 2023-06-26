@@ -1,13 +1,12 @@
-import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
+import {DbTaskParams, Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {accountsService} from '@pma-functions/core/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {Storage} from '@google-cloud/storage';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {dbTask, DbTaskParams, chunkDateRange, chunkId} from '@pma-functions/warehouse/src/db.scheduler';
+import {dbTask, saveToFile} from '@pma-functions/warehouse/src/db.scheduler';
 import {admin} from '@pma-functions/core/src/firebase';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
@@ -56,11 +55,7 @@ const aggregatorsConnectors: Dictionary = {
   },
 };
 
-export interface AggregatorsReportJob extends Job {
-  params: DbTaskParams;
-}
-
-export interface AggregatorsReportTask extends Task, AggregatorsReportJob {
+export interface AggregatorsReportTask extends Task {
   collection: string;
   refId: string;
   dates: DateRange<string>;
@@ -81,38 +76,12 @@ export class AggregatorsScheduler extends Scheduler {
     }
 
     const report: DataResponse = await this.runDataTask(task);
-    const data = report.data;
-
-    this.memoryLog('After getting report data');
+    Scheduler.memoryLog('After getting report data');
 
     delete task.query!.connectorType;
     delete task.query!.uid;
 
-    const chunkBasePath = task.tracker;
-    const now = new Date();
-
-    this.memoryLog('Saving data to file');
-    const chunks = chunkArrayIterator(data, 10000);
-    for (const chunk of chunks) {
-      // Get chunk date range for metadata
-      const currentChunkDateRange: DateRange = chunkDateRange(chunk, task.params);
-      const metadata: Dictionary<string> = {
-        start: currentChunkDateRange.start.toISOString(),
-        end: currentChunkDateRange.end.toISOString(),
-      };
-
-      if (chunk.length > 0) {
-        // Save data to file
-        this.memoryLog('Saving chunk');
-        const currentChunkId = chunkId(chunk);
-
-        // Add query parameters and dataFreshness date
-        chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
-
-        const file = this.bucket.file(`${chunkBasePath}/${currentChunkId}.json`);
-        await file.save(JSON.stringify(chunk), {gzip: true, metadata: {metadata}});
-      }
-    }
+    await saveToFile(report, task, this.bucket);
 
     return [];
   }

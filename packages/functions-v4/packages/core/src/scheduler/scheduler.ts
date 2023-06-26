@@ -17,6 +17,12 @@ import {wait} from '@pma/shared/utils/wait/wait';
 import {getFunctions} from 'firebase-admin/functions';
 import {admin} from '../firebase';
 
+export interface DbTaskParams {
+  table: string;
+  override: 'all' | 'dates' | 'none';
+  dateColumn: string;
+}
+
 export interface Job {
   collection?: string;
   refId?: string;
@@ -26,6 +32,8 @@ export interface Job {
 
   query?: Dictionary;
   dates?: DateRange<string>;
+
+  params?: DbTaskParams;
 }
 
 export interface Task extends Job {
@@ -89,7 +97,7 @@ export abstract class Scheduler {
     return [];
   }
 
-  protected memoryLog(name: string) {
+  static memoryLog(name: string) {
     console.log('[Memory]', name, currentTotalMemory());
   }
 
@@ -140,7 +148,7 @@ export abstract class Scheduler {
     const updatePayload: Dictionary = {};
     let rethrow = null;
 
-    this.memoryLog('Before "run"');
+    Scheduler.memoryLog('Before "run"');
     try {
       const tasks = await this.run(task, snapshot);
       updatePayload.extraTasks = tasks.length;

@@ -4,7 +4,7 @@ import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {ProviderAccountDocument} from '../account.document';
 import {TwoStepAuth} from './two-step.auth';
 
-export abstract class ConnectorGrantOrCredentialsOAuthProvider<
+export abstract class GrantOrCredentialsAuth<
   T extends ProviderAccountDocument = ProviderAccountDocument
 > extends TwoStepAuth<T> {
   oAuthType = OAUTH_TYPES.GRANT_OR_CREDENTIALS;

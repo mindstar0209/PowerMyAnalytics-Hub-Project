@@ -70,7 +70,7 @@ export class DummyData {
     if (round) {
       return Math.round(value);
     }
-    return value;
+    return Number(value.toFixed(2));
   }
 
   dimension(type?: string): string {

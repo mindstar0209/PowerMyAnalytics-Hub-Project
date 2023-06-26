@@ -286,15 +286,16 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
         }
 
+        const after = config.page ? config.page.after : undefined; // page must be passed as "after" #3708
+        const limit = config.page ? config.page.limit : null; // could split limit during request
         const params = {
-          limit: 100, // Must not exceed 100!
+          limit: limit ?? 100, // Must not exceed 100!
           since: toShortISO(start),
           until: toShortISO(end),
-          ...config.page,
         };
 
         const getInsights = async () =>
-          await this.provider.request(config.page_id + '/posts', token, fields, params, true);
+          await this.provider.request(config.page_id + '/posts', token, fields, params, true, after);
 
         // For some reason, posts can fail on a single day, sometimes. Try again with another day.
         try {

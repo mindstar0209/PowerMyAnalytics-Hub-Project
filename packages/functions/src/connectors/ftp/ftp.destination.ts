@@ -40,10 +40,10 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
     }
 
     const promises = [];
-    for (const [_, reportData] of Object.entries(reportsData)) {
+    for (const [reportId, reportData] of Object.entries(reportsData)) {
       const errorPrefix = `Report '${reportData.report.name}': `;
       const formattedDate = DateTime.now().toFormat('yyyyMMddHHmmss');
-      const fileName = `${reportData.report.name.replace(/\s/g, '_').replace(/\./g, '_')}_${formattedDate}`;
+      const fileName = `${reportData.report.name.replace(/\s/g, '_').replace(/\./g, '_')}_${formattedDate}_${reportId}`;
 
       console.log('Requesting', reportData.report.name);
 

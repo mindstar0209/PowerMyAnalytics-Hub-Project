@@ -5,8 +5,7 @@ import {DataImporter} from '../base/base.importer';
 import {FTPAccount, FTPOAuthProvider} from './ftp.oauth';
 import {ReportResponse} from '../base/report/base.report';
 import {DateTime} from 'luxon';
-// import * as os from "os";
-// import * as fs from "fs";
+import {Parser as JSONParser} from 'json2csv';
 
 export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
   title = 'FTP';
@@ -29,7 +28,7 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
           },
           {
             label: `CSV`,
-            value: 'ftp',
+            value: 'csv',
           },
         ],
       },
@@ -42,24 +41,11 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
     ];
   }
 
-  // createTempCsvFile(data, filename: string): string {
-  //   // Write data to local file
-  //   const tempDirectory = os.tmpdir();
-  //   const filename = tempDirectory + '/' + [projectId, datasetId, tableId].join('_') + '.csv';
-  //   console.log('Table insert data from file:', filename);
-  //
-  //   const dataCsv = body.rows.map((r: any) => r.json);
-  //   const json2csvParser = new JSONParser({fields: Object.keys(dataCsv[0]), header: false});
-  //   const csv = json2csvParser.parse(dataCsv);
-  //   const utf8 = Buffer.from(csv).toString('utf8');
-  //   fs.writeFileSync(filename, utf8);
-  //   return filename;
-  // }
-
   async exportReports(
     account: FTPAccount,
     exportData: any,
-    reportsData: Dictionary<{report: any; request: Promise<ReportResponse>}>
+    reportsData: Dictionary<{report: any; request: Promise<ReportResponse>}>,
+    staticFileName = false
   ): Promise<void> {
     let client: any;
 
@@ -74,23 +60,32 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
     const promises = [];
     for (const [reportId, reportData] of Object.entries(reportsData)) {
       const errorPrefix = `Report '${reportData.report.name}': `;
+
       let fileName: string;
-      // GA4 exports
-      if (account.token.type === 'sftp' && exportData.destinationConfig.fileFormat === 'csv') {
-        // fileName =
+      if (staticFileName) {
+        fileName = `${reportData.report.name.replace(/\s/g, '_').replace(/\./g, '_')}.${
+          exportData.destinationConfig.fileFormat
+        }`;
       } else {
         const formattedDate = DateTime.now().toFormat('yyyyMMddHHmmss');
-        fileName = `${reportData.report.name.replace(/\s/g, '_').replace(/\./g, '_')}_${formattedDate}_${reportId}`;
+        fileName = `${reportData.report.name.replace(/\s/g, '_').replace(/\./g, '_')}_${formattedDate}_${reportId}.${
+          exportData.destinationConfig.fileFormat
+        }`;
       }
-      console.log('Requesting', reportData.report.name);
 
+      console.log('Requesting', reportData.report.name);
       promises.push(
         reportData.request
           .then(async res => {
             // Upload report
             console.log('Uploading', fileName);
-            await client.uploadFrom(JSON.stringify(res), `${fileName}.json`);
-            // this.createTempCsvFile(reportData.request, reportData.report.name);
+            if (exportData.destinationConfig.fileFormat === 'csv') {
+              const json2csvParser = new JSONParser({fields: Object.keys(res.data[0])});
+              const csvData = json2csvParser.parse(res.data);
+              await client.uploadFrom(csvData, fileName);
+            } else {
+              await client.uploadFrom(JSON.stringify(res), fileName);
+            }
             return '';
           })
           .catch(e => {

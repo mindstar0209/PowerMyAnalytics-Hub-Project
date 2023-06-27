@@ -22,6 +22,7 @@ import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
+import {faker} from '@faker-js/faker';
 
 interface ExtendedSchemaItem extends SchemaItem {
   dependents: Set<string>;
@@ -58,8 +59,6 @@ function union(setA: Set<string>, setB: Set<string>) {
   }
   return unionSet;
 }
-
-const faker = require('faker/locale/en');
 
 @Component({
   selector: 'app-schema',
@@ -143,11 +142,25 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   CUSTOM_VALUE = 'CUSTOM';
 
   // Faker for dummy data
-  fakerClassesExclude = ['locales', 'locale', 'localeFallback', 'definitions', 'fake', 'unique'];
+  fakerClassesExclude = ['definitions', '_defaultRefDate', '_mersenne', 'rawDefinitions'];
   fakerClasses: string[] = [];
   fakerClass: string;
   // Exclude deprecated faker subclasses
-  fakerSubclassesExclude = {random: ['number', 'float', 'uuid', 'boolean', 'hexaDecimal']};
+  fakerSubclassesExclude = {
+    random: [
+      'number',
+      'float',
+      'uuid',
+      'boolean',
+      'hexaDecimal',
+      'arrayElement',
+      'arrayElements',
+      'objectElement',
+      'image',
+    ],
+    datatype: ['hexaDecimal', 'number'],
+  };
+  fakerDefualtSubclassesExclude = ['faker', 'fake'];
   fakerSubclasses: string[] = [];
   fakerSubclass: string;
   fakerCustomCsv: string;
@@ -891,7 +904,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   fakerGetSubclasses() {
     if (this.fakerClass !== this.CUSTOM_VALUE && this.fakerClass !== this.DEFAULT_VALUE) {
       this.fakerSubclasses = Object.keys(faker[this.fakerClass]).filter(
-        c => !(this.fakerSubclassesExclude[this.fakerClass] ?? []).includes(c)
+        c =>
+          ![...(this.fakerSubclassesExclude[this.fakerClass] ?? []), ...this.fakerDefualtSubclassesExclude].includes(c)
       );
     }
     return this.fakerSubclasses;
@@ -985,9 +999,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     console.log('Faker functions:', Object.keys(faker));
     console.log('Faker functions animal:', Object.keys(faker.animal));
 
-    const randomName = faker.name.findName(); // Rowan Nikolaus
+    const randomName = faker.person.fullName(); // Rowan Nikolaus
     const randomEmail = faker.internet.email(); // Kassandra.Haley@erich.biz
-    const randomCard = faker.helpers.createCard(); // random contact card containing many properties
+    const randomCard = faker.finance.creditCardNumber(); // random card number
     console.log('Faker test:', randomName, randomEmail, randomCard);
   }
 

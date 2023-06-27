@@ -82,8 +82,7 @@ export const internalRoutingAuthMiddleware: RequestHandler = async (req, res, ne
 
   const token = getAuthToken(req);
 
-  if (token !== 'c4e71a83-0eca-4a26-b591-a78c059bb400') {
-    // TODO use value from secret manager
+  if (token !== process.env.INTERNAL_ROUTING_KEY) {
     throw new AuthorizationError('Routing secret is invalid');
   }
 

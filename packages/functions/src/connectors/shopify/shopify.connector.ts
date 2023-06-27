@@ -277,6 +277,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
             o.tags = o.tags.join(', ');
             if (o.customer) {
               o.customer.tags = o.customer.tags ? o.customer.tags.join(', ') : null;
+              o.customerID = this.extractId(o.customer.id);
             }
             o.payment_method = o.paymentGatewayNames.join(', ');
             delete o.paymentGatewayNames;
@@ -304,8 +305,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
             // customerJourney is deprecated, use customerJourneySummary, but keep the old name for not breaking reports
             o.customerJourney = o.customerJourneySummary;
             delete o.customerJourneySummary;
-
-            o.customerID = this.extractId(o.customer.id);
 
             const grossSales = totalAmount + totalDiscountAmount - taxAmount - shippingAmount;
             const netSales = grossSales - totalDiscountAmount;

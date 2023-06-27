@@ -148,7 +148,7 @@ export class AggregatorsScheduler extends Scheduler {
 
     // create report task for each sub-account
     const subAccounts = json.find((c: any) => c.name === connector.configMainKey).options;
-    return subAccounts.map((subAccount: any) => ({
+    const jobs = subAccounts.map((subAccount: any) => ({
       type: `aggregators_${connector.type}`,
       refId: task.refId,
       collection: 'accounts',
@@ -165,17 +165,19 @@ export class AggregatorsScheduler extends Scheduler {
       dates: this.buildReportJobDates(),
       params: this.buildReportJobParams(connector.type),
     }));
+
+    return jobs;
   }
 
   async runDataTask(task: AggregatorsReportTask): Promise<DataResponse> {
     console.log('Running data task', task);
 
-    const uid = task.query!.uid;
-
     const connector = aggregatorsConnectors[task.query!.connectorType];
 
-    const organizationId = task.query!.organizations_id;
     const accountId = task.refId;
+    const organizationId = task.query!.organizations_id;
+
+    const uid = task.query!.uid;
 
     const baseUrl = `${functionsURLV3}connectors-${connector.type.replace(/_/g, '-')}`;
     const params = {

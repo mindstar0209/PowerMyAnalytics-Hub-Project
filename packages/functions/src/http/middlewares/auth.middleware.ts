@@ -3,6 +3,8 @@ import {admin} from '../../firebase';
 import {UsersService} from '../../services/users.service';
 import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
 
+require('dotenv').config();
+
 const getAuthToken = (req: Request) => {
   const authHeader = req.headers.authorization;
 

@@ -5,7 +5,7 @@ import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/c
 import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
 import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
-import {amazonMWSReportTypeName} from '../constants';
+import {amazonMWSMarketplaces, amazonMWSReportTypeName} from '../constants';
 
 export interface AmazonMwsFeesReportConfig extends ReportDataConfig {
   marketplace_id?: string;
@@ -13,7 +13,7 @@ export interface AmazonMwsFeesReportConfig extends ReportDataConfig {
 export class BaseListingReports extends DateInvariantConnectorReport<AmazonMwsAccount, AmazonMwsFeesReportConfig> {
   type = '';
 
-  async buildDataReport(res: any, type: string, account: AmazonMWSAccount, config: any) {
+  async buildDataReport(res: any, type: string, config: any) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -63,7 +63,7 @@ export class BaseListingReports extends DateInvariantConnectorReport<AmazonMwsAc
     const client = AmazonMwsAuth.getClient(account);
 
     const res = client.reportDocument(reportStatus);
-    const report: any[] = await this.buildDataReport(res, reportStatus.reportType, account, config);
+    const report: any[] = await this.buildDataReport(res, reportStatus.reportType, config);
   }
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsFeesReportConfig) {

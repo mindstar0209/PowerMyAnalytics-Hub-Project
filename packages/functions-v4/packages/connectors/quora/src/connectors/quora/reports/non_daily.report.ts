@@ -33,13 +33,20 @@ export class QuoraNonDailyReport extends BaseQuoraReport {
     // fields might be empty
     config.fields = config.fields ?? ['spend'];
 
-    // level is empty and get value here to support AD AD_SET CAMPAIGN and ACCOUNT levels
+    // if (!config.fields) {
+    //   const fields = ['spend'];
+    //   this.buildFields({fields} as any);
+    //   this.level = this.reportLevel(fields);
+    // }
+    // // level is empty and get value here to support AD AD_SET CAMPAIGN and ACCOUNT levels
+    // else {this.level = this.reportLevel(this.buildFields(config));}
     this.level = this.reportLevel(this.buildFields(config));
 
     return await super.report(account, dateRange, config);
   }
 
   buildFields(config: QuoraReportDataConfig): string[] {
+    console.log('logging config from buildFields non daily report', config);
     return subsetFields(
       this.quoraMetrics.concat(flatArrayList(Object.values(this.quoraFields))),
       config.fields,
@@ -47,8 +54,12 @@ export class QuoraNonDailyReport extends BaseQuoraReport {
     );
   }
 
+  buildParams(config: QuoraReportDataConfig, fields: string[], dateRange: DateRange) {
+    return super.buildParams(config, fields, dateRange);
+  }
+
   buildData(data: DataResponse, dateRange: DateRange): DataResponse {
-    const report = data.map((datum: any) => {
+    return data.map((datum: any) => {
       datum.date = dateRange.start;
 
       this.fixCurrencyFields(datum, this.quoraCurrencyFields);
@@ -70,9 +81,6 @@ export class QuoraNonDailyReport extends BaseQuoraReport {
         utm,
       };
     });
-    report.extras = data.extras;
-
-    return report;
   }
 
   queries(account: QuoraAccount) {

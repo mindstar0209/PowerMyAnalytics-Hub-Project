@@ -11,7 +11,7 @@ class MockQuoraBaseReport extends BaseQuoraReport {
     return [];
   }
 
-  buildParams(config: QuoraReportDataConfig, fields: string[], dateRange: any) {
+  buildParams(config: QuoraReportDataConfig, fields: string[], dateRange: DateRange) {
     return {};
   }
 

@@ -9,7 +9,7 @@ import {QuoraAuth} from '../../../auth/quora.auth';
 export interface QuoraReportDataConfig extends ReportDataConfig {
   account_id: string;
   attribution_windows?: string;
-  page?: string;
+  page?: number;
 }
 
 export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, QuoraReportDataConfig> {
@@ -51,13 +51,13 @@ export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, Quor
     config.attribution_windows = config.attribution_windows || '';
 
     return {
-      offset: config.page || 0,
       fields: fields.join(','),
       attributionWindows: config.attribution_windows === '' ? 'CLICK_28_DAY,VIEW_1_DAY' : config.attribution_windows,
       conversionTypes: this.quoraConversionTypes.join(','),
       startDate: toShortISO(dateRange.start),
       endDate: toShortISO(dateRange.end),
       level: this.level,
+      offset: config.page || 0,
     };
   }
 

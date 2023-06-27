@@ -25,7 +25,7 @@ export class QuoraDailyReport extends BaseQuoraReport {
   }
 
   buildData(data: DataResponse, dateRange: DateRange): DataResponse {
-    const report = data.map((datum: any) => {
+    return data.map((datum: any) => {
       datum.date = datum.startDate ?? dateRange.start;
       delete datum.startDate;
       delete datum.endDate;
@@ -34,9 +34,5 @@ export class QuoraDailyReport extends BaseQuoraReport {
 
       return datum;
     });
-
-    report.extras = data.extras;
-
-    return report;
   }
 }

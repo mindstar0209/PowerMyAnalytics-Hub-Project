@@ -61,26 +61,26 @@ export class QuoraAPIClient {
 
   private async campaigns(account_id: string): Promise<QuoraAccountsCampaign[]> {
     // https://www.quora.com/ads/api9169a6d6e9b42452d500a61717d87d15d5fa49ec5b53030741178130#/paths/~1campaigns~1{campaign-id}/get
-    const res = await this.request(`accounts/${account_id}`, {
+    const res = await this.requestSync(`accounts/${account_id}`, {
       level: 'CAMPAIGN',
       fields: 'campaignId,campaignName',
     });
 
-    return res.data.data.map((c: any) => ({id: c.campaignId, name: c.campaignName}));
+    return res.map((c: any) => ({id: c.campaignId, name: c.campaignName}));
   }
 
   async accounts() {
     // https://www.quora.com/ads/api9169a6d6e9b42452d500a61717d87d15d5fa49ec5b53030741178130#/paths/~1accounts~1/get
-    const accounts = await this.request('accounts/');
-    const adAccounts = accounts.data.data;
+    const accountsReq = await this.request('accounts/');
+    const accounts = accountsReq.data.data;
 
     const accountsDetails = await Promise.all(
-      adAccounts.map(async (account: any) => {
-        const currencyReq = await this.requestSync(`accounts/${account.accountId}`, {
+      accounts.map(async (account: any) => {
+        const currencyReq = await this.request(`accounts/${account.accountId}`, {
           level: 'ACCOUNT',
           fields: 'accountCurrency',
         });
-        const currency = currencyReq[0].accountCurrency;
+        const currency = currencyReq.data.data[0].accountCurrency;
 
         const campaigns = await this.campaigns(account.accountId);
 

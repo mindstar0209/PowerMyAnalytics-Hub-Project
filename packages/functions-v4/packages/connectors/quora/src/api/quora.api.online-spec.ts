@@ -66,11 +66,11 @@ describe('Quora API', () => {
 
   it('should get report', async () => {
     const report = await client.requestReport(adAccount.id, {
+      startDate: '2021-05-01',
       endDate: '2023-05-31',
       fields: 'impressions',
       granularity: 'DAY',
       level: 'ACCOUNT',
-      startDate: '2021-05-01',
       conversionTypes: 'Generic',
     });
 

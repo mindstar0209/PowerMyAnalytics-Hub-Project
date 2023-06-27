@@ -202,6 +202,11 @@ export class CleanupCron {
       maxInstances: 150,
     };
 
+    const killSleepingDatabaseConnectionsOpts: functions.RuntimeOptions = {
+      ...opts,
+      memory: '4GB',
+    };
+
     return {
       deleteTasksFiles: functions
         .runWith(opts)
@@ -224,7 +229,7 @@ export class CleanupCron {
         .timeZone('Europe/London')
         .onRun(() => this.deleteUnattachedAccounts()),
       killSleepingDatabaseConnections: functions
-        .runWith(opts)
+        .runWith(killSleepingDatabaseConnectionsOpts)
         .pubsub.schedule('* * * * *')
         .timeZone('Europe/London')
         .onRun(() => this.killSleepingDatabaseConnections()),

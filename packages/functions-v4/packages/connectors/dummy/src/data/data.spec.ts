@@ -92,7 +92,7 @@ describe('Dummy Data', () => {
   describe('dimension', () => {
     it('dimension should return "lorem ipsum" without type', () => {
       const data = new DummyData();
-      expect(data.dimension()).toEqual('autem quibusdam hic');
+      expect(data.dimension()).toEqual('voluptas minus a');
     });
 
     it('dimension should return consistent value according to equal seed', () => {
@@ -223,7 +223,7 @@ describe('Dummy Data', () => {
       const day = new Date('1970-01-01');
       const data = dummyData.data(schema, {start: day, end: day}, 1);
       expect(data.length).toEqual(1);
-      expect(data[0].test).toEqual('accusantium quod consequatur');
+      expect(data[0].test).toEqual('sit cum nemo');
     });
 
     it('should return data for 10 days', () => {
@@ -337,7 +337,7 @@ describe('Dummy Data', () => {
           name: 'image',
           faker: {
             class: 'image',
-            subclass: 'imageUrl',
+            subclass: 'url',
           },
         },
       ] as SchemaItem[];
@@ -352,9 +352,7 @@ describe('Dummy Data', () => {
     });
 
     it('should return a string Faker value for dataType number #3614', () => {
-      const schema = [
-        {name: 'orderId', dataType: 'STRING', faker: {class: 'datatype', subclass: 'number'}},
-      ] as SchemaItem[];
+      const schema = [{name: 'orderId', dataType: 'STRING', faker: {class: 'number', subclass: 'int'}}] as SchemaItem[];
       const day = new Date('1970-01-01');
 
       const dummyData1 = new DummyData(1);

@@ -5,7 +5,7 @@ import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/c
 import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
 import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
-import {amazonMWSMarketplaces, amazonMWSReportTypeName} from '../constants';
+import {amazonMWSReportTypeName} from '../constants';
 
 export interface AmazonMwsFeesReportConfig extends ReportDataConfig {
   marketplace_id?: string;
@@ -13,17 +13,7 @@ export interface AmazonMwsFeesReportConfig extends ReportDataConfig {
 export class BaseListingReports extends DateInvariantConnectorReport<AmazonMwsAccount, AmazonMwsFeesReportConfig> {
   type = '';
 
-  async buildDataReport(res: any, type: string, config: any) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    let date: any[], report: any[];
-    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
-
-    if (res.length === 0) {
-      return [];
-    }
-
+  buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
     // Make sure there are no shifted, bad reports resulted
     for (const datum of res) {
       const isShiftedPrice = datum.price && isNaN(datum.price);
@@ -62,8 +52,12 @@ export class BaseListingReports extends DateInvariantConnectorReport<AmazonMwsAc
     }
     const client = AmazonMwsAuth.getClient(account);
 
-    const res = client.reportDocument(reportStatus);
-    const report: any[] = await this.buildDataReport(res, reportStatus.reportType, config);
+    const res = await client.reportDocument(reportStatus);
+
+    if (res.length === 0) {
+      return [];
+    }
+    return this.buildDataReport(res, config, account);
   }
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsFeesReportConfig) {
@@ -71,9 +65,7 @@ export class BaseListingReports extends DateInvariantConnectorReport<AmazonMwsAc
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
     const client = AmazonMwsAuth.getClient(account);
-    const report = await client.listingsReports(this.type, dateRange);
-
-    return new DataResponse([], []).tz(account.timezone);
+    return await client.listingsReports(this.type, dateRange);
   }
 
   queries(account: AmazonMwsAccount) {

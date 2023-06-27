@@ -37,21 +37,21 @@ const aggregatorsConnectors: Dictionary = {
     provider: 'snapchat',
     configMainKey: 'ad_account',
     dateColumn: 'date',
-    fields: ['date', 'ad_account', 'spend', 'impressions', 'swipes'], // TODO currency (sub-account parameter)
+    fields: ['date', 'ad_account', 'currency', 'spend', 'impressions', 'swipes'],
   },
   tiktok: {
     type: 'tiktok',
     provider: 'tiktok',
     configMainKey: 'account_id',
     dateColumn: 'date',
-    fields: ['date', 'account_id', 'spend', 'impressions', 'clicks'], // TODO currency (sub-account parameter)
+    fields: ['date', 'account_id', 'currency', 'spend', 'impressions', 'clicks'],
   },
   pinterest_ads: {
     type: 'pinterest_ads',
     provider: 'pinterest',
     configMainKey: 'advertiser_id',
     dateColumn: 'DATE',
-    fields: ['DATE', 'advertiser_id', 'SPEND_IN_MICRO_DOLLAR', 'IMPRESSIONS', 'CLICKTHROUGHS'], // TODO currency (sub-account parameter)
+    fields: ['DATE', 'advertiser_id', 'currency', 'SPEND_IN_MICRO_DOLLAR', 'IMPRESSIONS', 'CLICKTHROUGHS'],
   },
 };
 

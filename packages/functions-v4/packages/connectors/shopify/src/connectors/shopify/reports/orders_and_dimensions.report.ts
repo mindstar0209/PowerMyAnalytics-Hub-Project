@@ -80,6 +80,8 @@ export class ShopifyOrdersAndDimensionsReport extends ShopifyBaseReport {
         o.customerJourney = o.customerJourneySummary;
         delete o.customerJourneySummary;
 
+        o.customerID = this.extractId(o.customer.id);
+
         const grossSales = totalAmount + totalDiscountAmount - taxAmount - shippingAmount;
         const netSales = grossSales - totalDiscountAmount;
 

@@ -12,6 +12,7 @@ import {sql} from '@pma-functions/core/src/services';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {memoryLog} from '@pma/shared/utils/inspect/memory';
 
 const md5 = require('js-md5');
 
@@ -272,7 +273,7 @@ export async function saveToFile(report: DataResponse, task: Task, bucket: Bucke
     const chunkBasePath = type === '' ? task.tracker : task.tracker + '/' + type;
     const now = new Date();
 
-    Scheduler.memoryLog('Saving data to file');
+    memoryLog('Saving data to file');
     const chunks = chunkArrayIterator(data, 10000);
     for (const chunk of chunks) {
       // Get chunk date range for metadata
@@ -284,7 +285,7 @@ export async function saveToFile(report: DataResponse, task: Task, bucket: Bucke
 
       if (chunk.length > 0) {
         // Save data to file
-        Scheduler.memoryLog('Saving chunk');
+        memoryLog('Saving chunk');
         const currentChunkId = chunkId(chunk, groupKeys);
 
         // Add query parameters and dataFreshness date

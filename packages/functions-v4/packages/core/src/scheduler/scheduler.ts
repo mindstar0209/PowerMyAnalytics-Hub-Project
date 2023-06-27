@@ -1,5 +1,5 @@
 import {TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '@pma-functions/shared/src/errors';
-import {currentTotalMemory} from '@pma/shared/utils/inspect/memory';
+import {memoryLog} from '@pma/shared/utils/inspect/memory';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
 import * as functions from 'firebase-functions';
@@ -97,10 +97,6 @@ export abstract class Scheduler {
     return [];
   }
 
-  static memoryLog(name: string) {
-    console.log('[Memory]', name, currentTotalMemory());
-  }
-
   async getTaskEntity(task: Task): Promise<DocumentSnapshot | undefined> {
     if (!task.collection || !task.refId) {
       return undefined;
@@ -148,7 +144,7 @@ export abstract class Scheduler {
     const updatePayload: Dictionary = {};
     let rethrow = null;
 
-    Scheduler.memoryLog('Before "run"');
+    memoryLog('Before "run"');
     try {
       const tasks = await this.run(task, snapshot);
       updatePayload.extraTasks = tasks.length;

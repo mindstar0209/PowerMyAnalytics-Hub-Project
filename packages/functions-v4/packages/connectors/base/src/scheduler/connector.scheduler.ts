@@ -23,6 +23,7 @@ import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-d
 import moment from 'moment-timezone';
 import {dbTask, saveToFile} from '@pma-functions/warehouse/src/db.scheduler';
 import {admin} from '@pma-functions/core/src/firebase';
+import {memoryLog} from '@pma/shared/utils/inspect/memory';
 
 export interface ConnectorReportTask extends Task {
   collection: string;
@@ -98,7 +99,7 @@ export class ConnectorScheduler extends Scheduler {
     const reporter = this.getReporter(task);
 
     const report: DataResponse = await this.runDataTask(reporter, task, account);
-    Scheduler.memoryLog('After getting report data');
+    memoryLog('After getting report data');
 
     const groupKeys = reporter instanceof LifetimeConnectorReport ? reporter.groupKeys : undefined; // for lifetime report chunkId calculation
     await saveToFile(report, task, this.bucket, groupKeys);

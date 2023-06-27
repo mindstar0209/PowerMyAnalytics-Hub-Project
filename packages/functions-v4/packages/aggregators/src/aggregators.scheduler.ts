@@ -16,6 +16,7 @@ import * as httpErrors from 'http-errors';
 import {UserRole} from '@pma/shared/types/user';
 import {v4 as uuid} from 'uuid';
 import {DateTime} from 'luxon';
+import {memoryLog} from '@pma/shared/utils/inspect/memory';
 
 const aggregatorsConnectors: Dictionary = {
   facebook_ads: {
@@ -76,7 +77,7 @@ export class AggregatorsScheduler extends Scheduler {
     }
 
     const report: DataResponse = await this.runDataTask(task);
-    Scheduler.memoryLog('After getting report data');
+    memoryLog('After getting report data');
 
     delete task.query!.connectorType;
     delete task.query!.uid;

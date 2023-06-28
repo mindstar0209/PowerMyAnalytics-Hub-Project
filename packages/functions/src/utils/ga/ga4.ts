@@ -104,7 +104,7 @@ export class Analytics {
 
     const visitor = Analytics.visitor(clientId, organizationId);
 
-    return visitor('paageview', options);
+    return visitor('pageview', options);
   }
 
   static error(

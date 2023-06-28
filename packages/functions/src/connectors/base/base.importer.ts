@@ -193,8 +193,7 @@ export abstract class DataImporter<
   abstract exportReports(
     account: T,
     exportData: any,
-    reportsData: Dictionary<{report: any; request: Promise<ReportResponse>}>,
-    staticFileName: boolean
+    reportsData: Dictionary<{report: any; request: Promise<ReportResponse>}>
   ): Promise<void>;
 
   async organizationAccessToken(organizationRef: DocumentReference | AdminDocumentReference): Promise<string> {
@@ -299,7 +298,7 @@ export abstract class DataImporter<
       );
 
       // Export reports
-      await this.exportReports(account, exportData, reportsData, task.type === 'gaImports');
+      await this.exportReports(account, exportData, reportsData);
       await LogsService.log(snapshot.ref, 'exports.successExecution', {});
     } catch (e) {
       if (e instanceof ExportError) {

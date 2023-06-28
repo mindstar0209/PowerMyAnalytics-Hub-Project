@@ -1386,6 +1386,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
             reportCopy.groupId = group.id;
             reportCopy.name = templateReport.name;
             reportCopy.fields = templateReport.fields.split(',');
+            reportCopy.templateName = template.templateName;
 
             // console.log('Template report:', reportCopy);
             this.store.dispatch(new AddReport(this.organizationId, reportCopy));

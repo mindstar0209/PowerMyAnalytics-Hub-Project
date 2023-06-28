@@ -44,8 +44,7 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
   async exportReports(
     account: FTPAccount,
     exportData: any,
-    reportsData: Dictionary<{report: any; request: Promise<ReportResponse>}>,
-    staticFileName = false
+    reportsData: Dictionary<{report: any; request: Promise<ReportResponse>}>
   ): Promise<void> {
     let client: any;
 
@@ -57,12 +56,16 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
       throw new ExportError([message]);
     }
 
+    if (!exportData.destinationConfig.fileFormat) {
+      exportData.destinationConfig.fileFormat = 'json';
+    }
+
     const promises = [];
     for (const [reportId, reportData] of Object.entries(reportsData)) {
       const errorPrefix = `Report '${reportData.report.name}': `;
 
       let fileName: string;
-      if (staticFileName) {
+      if (reportData.report.templateName === 'Cost Imports') {
         fileName = `${reportData.report.name.replace(/\s/g, '_').replace(/\./g, '_')}.${
           exportData.destinationConfig.fileFormat
         }`;

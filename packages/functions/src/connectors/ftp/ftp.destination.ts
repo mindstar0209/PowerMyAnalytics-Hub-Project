@@ -6,6 +6,7 @@ import {FTPAccount, FTPOAuthProvider} from './ftp.oauth';
 import {ReportResponse} from '../base/report/base.report';
 import {DateTime} from 'luxon';
 import {Parser as JSONParser} from 'json2csv';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
   title = 'FTP';
@@ -83,6 +84,12 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
             // Upload report
             console.log('Uploading', fileName);
             if (exportData.destinationConfig.fileFormat === 'csv') {
+              if (reportData.report.templateName === 'Cost Imports') {
+                res.data.map((row: any) => {
+                  row.date = toShortISO(row.date);
+                  return row;
+                });
+              }
               const json2csvParser = new JSONParser({fields: Object.keys(res.data[0])});
               const csvData = json2csvParser.parse(res.data);
               await client.uploadFrom(csvData, fileName);

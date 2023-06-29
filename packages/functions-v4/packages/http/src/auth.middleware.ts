@@ -3,6 +3,7 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import * as httpErrors from 'http-errors';
 import express from 'express';
+import crypto from 'crypto';
 
 const getAuthToken = (req: express.Request) => {
   const authHeader = req.headers.authorization as string;
@@ -69,8 +70,19 @@ export function internalRoutingAuthMiddleware(): RequestHandler {
 
     const token = getAuthToken(req);
 
-    if (token !== process.env.INTERNAL_ROUTING_KEY) {
-      throw new httpErrors.Unauthorized('Routing secret is invalid');
+    const internalRoutingKey = process.env.INTERNAL_ROUTING_KEY!;
+
+    let isValidRouting = false;
+    if (token.length === internalRoutingKey.length) {
+      const encoder = new TextEncoder();
+      const encodedToken = encoder.encode(token);
+      const encodedRoutingKey = encoder.encode(internalRoutingKey);
+
+      isValidRouting = crypto.timingSafeEqual(encodedToken, encodedRoutingKey);
+    }
+
+    if (!isValidRouting) {
+      throw new httpErrors.Unauthorized('Routing token is invalid');
     }
 
     res.locals.internal = true;

@@ -2,6 +2,7 @@ import {Request, RequestHandler} from 'express';
 import {admin} from '../../firebase';
 import {UsersService} from '../../services/users.service';
 import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
+import * as crypto from 'crypto';
 
 require('dotenv').config();
 
@@ -84,8 +85,19 @@ export const internalRoutingAuthMiddleware: RequestHandler = async (req, res, ne
 
   const token = getAuthToken(req);
 
-  if (token !== process.env.INTERNAL_ROUTING_KEY) {
-    throw new AuthorizationError('Routing secret is invalid');
+  const internalRoutingKey = process.env.INTERNAL_ROUTING_KEY!;
+
+  let isValidRouting = false;
+  if (token.length === internalRoutingKey.length) {
+    const encoder = new TextEncoder();
+    const encodedToken = encoder.encode(token);
+    const encodedRoutingKey = encoder.encode(internalRoutingKey);
+
+    isValidRouting = crypto.timingSafeEqual(encodedToken, encodedRoutingKey);
+  }
+
+  if (!isValidRouting) {
+    throw new AuthorizationError('Routing token is invalid');
   }
 
   req.internal = true;

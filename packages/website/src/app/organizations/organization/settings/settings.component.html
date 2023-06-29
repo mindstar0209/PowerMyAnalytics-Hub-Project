@@ -252,7 +252,11 @@
 
                   <!-- Item action (SQL warehouse) -->
                   <div *ngIf="group.groupKey == 'sql'" class="flex-row-end flex-row-align-center">
-                    <button mat-flat-button class="button-standard" (click)="settingSave(group.groupKey)">
+                    <button
+                      mat-flat-button
+                      class="button-standard"
+                      (click)="settingSave(group.groupKey)"
+                      [hidden]="item.itemOptionValue == 'pma'">
                       <span *ngIf="isSettingDisabled(group.groupKey)">{{
                         t(group.groupKey + '.' + item.itemKey + '.save.contactSupport')
                       }}</span>

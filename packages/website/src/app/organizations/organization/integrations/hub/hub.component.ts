@@ -1375,11 +1375,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         filter(Boolean),
         tap(() => (dialogRef.componentInstance.isLoading = true)),
         switchMap(() => {
-          // Delete existing reports in the selected group
-          this.reports
-            .filter(r => r.groupId === this.templateGroupIdSelected)
-            .map(r => this.store.dispatch(new RemoveReport(r.id)));
-
           // Create template reports in the selected report group
           // console.log('Create template reports in group:', group.id, template);
           template.templateReports.forEach((templateReport: TemplateDataExplorerReport) => {

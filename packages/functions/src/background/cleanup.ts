@@ -183,7 +183,7 @@ export class CleanupCron {
         try {
           await sql.query(`KILL ${connection.Id}`);
         } catch (e) {
-          console.log('Failed to kill');
+          console.error('Failed to kill');
         }
       }
 
@@ -192,7 +192,11 @@ export class CleanupCron {
       }
     }
 
-    await sql.query(commands.join('; '));
+    try {
+      await sql.query(commands.join('; '));
+    } catch (e) {
+      console.error('Failed to kill', e.message);
+    }
   }
 
   exports() {

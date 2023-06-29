@@ -18,7 +18,15 @@ import {v4 as uuid} from 'uuid';
 import {DateTime} from 'luxon';
 import {memoryLog} from '@pma/shared/utils/inspect/memory';
 
-const aggregatorsConnectors: Dictionary = {
+interface Aggregator {
+  type: string;
+  provider: string;
+  configMainKey: string;
+  dateColumn: string;
+  fields: string[];
+}
+
+export const aggregatorsConnectors: Dictionary<Aggregator> = {
   facebook_ads: {
     type: 'facebook_ads',
     provider: 'facebook',

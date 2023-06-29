@@ -6,11 +6,12 @@ import {calcFormula} from '@pma-functions/shared/src/sum-objects/sum-objects';
 import {ConnectorReport, LifetimeConnectorReport} from './report/connector.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../data-response/data-response';
-import {accountsService, sql} from '@pma-functions/core/src/services';
+import {accountsService} from '@pma-functions/core/src/services';
 import {setupFirebaseOnlineEnvironment} from '@pma-functions/core/src/firebase.extend-online-spec';
 import {functionsURL} from '@pma-functions/core/src/constants';
 import fetch from 'node-fetch';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
+import {tableIndexes, indexExists} from '@pma-functions/shared/src/indexes/indexes';
 
 type AdditionalContext = {config: ConfigItem[]; schema: SchemaItem[]} & Dictionary;
 
@@ -263,29 +264,11 @@ export function testConnectorOnline(
       describe.each(types as string[])('Indexes for %s', (type: string) => {
         let indexSets: Set<any>[];
 
-        // function - returns true if sets equal
-        const indexExists = (f: any[]) =>
-          indexSets.some((s: Set<any>) => {
-            const union = new Set([...Array.from(s), ...f].map(s => s.toLowerCase()));
-            return union.size === s.size && union.size === f.length;
-          });
-
         const table = context.connector.type + '_' + type;
 
         let fields: string[];
         beforeAll(async () => {
-          const indexes = await sql.query(`SHOW INDEX FROM ${table}`);
-
-          // grouping indexes
-          const mapIndexes: Dictionary<Set<any>> = {};
-          indexes.forEach(element => {
-            if (!(element.Key_name in mapIndexes)) {
-              mapIndexes[element.Key_name] = new Set();
-            }
-            mapIndexes[element.Key_name].add(element.Column_name);
-          });
-
-          indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
+          indexSets = await tableIndexes(table);
 
           if (queries && queries.length) {
             fields = Object.keys(queries[0]);
@@ -294,10 +277,7 @@ export function testConnectorOnline(
 
         it('Should include index of query fields', () => {
           if (fields) {
-            const exists = indexExists(fields);
-            if (!exists) {
-              console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
-            }
+            const exists = indexExists(table, fields, indexSets);
             expect(exists).toBeTruthy();
           }
         });
@@ -312,7 +292,7 @@ export function testConnectorOnline(
             it(`should include index of query fields + ${d}`, () => {
               if (fields) {
                 const indexFields = [...fields, d];
-                const exists = indexExists(indexFields);
+                const exists = indexExists(table, indexFields, indexSets);
                 if (!exists) {
                   console.warn(
                     `CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`
@@ -331,7 +311,7 @@ export function testConnectorOnline(
 
           if (name === type) {
             it(`Should include index of fields: ${obj.keys.join(', ')} because of join`, async () => {
-              const exists = indexExists(obj.keys);
+              const exists = indexExists(table, obj.keys, indexSets);
               if (!exists) {
                 console.warn(`CREATE INDEX ${obj.keys.join('__')} ON ${table}(${obj.keys.join(',')}) USING BTREE;`);
               }

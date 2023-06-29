@@ -265,7 +265,7 @@ export function chunkId(chunk: Dictionary[], groupKeys?: string[]): string {
   return md5(JSON.stringify(chunk));
 }
 
-export async function saveToFile(report: DataResponse, task: Task, bucket: Bucket, groupKeys?: string[]) {
+export async function saveToFile(report: DataResponse, task: Task, bucket: Bucket, chunkGroupKeys?: string[]) {
   // Is the report a complex one, creating multiple tables?
   const reportData: Dictionary<any[]> = isIterable(report.data) ? {'': report.data} : report.data;
 
@@ -286,7 +286,7 @@ export async function saveToFile(report: DataResponse, task: Task, bucket: Bucke
       if (chunk.length > 0) {
         // Save data to file
         memoryLog('Saving chunk');
-        const currentChunkId = chunkId(chunk, groupKeys);
+        const currentChunkId = chunkId(chunk, chunkGroupKeys);
 
         // Add query parameters and dataFreshness date
         chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));

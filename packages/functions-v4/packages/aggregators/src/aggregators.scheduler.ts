@@ -107,6 +107,25 @@ export class AggregatorsScheduler extends Scheduler {
     };
   }
 
+  async routing(path: string, params: any = {}, headers: Dictionary, method?: string, body?: any) {
+    const url = `${functionsURLV3}${path}?${new URLSearchParams(params)}`;
+
+    console.info('Routing', url, headers, method, body);
+
+    const res = await fetch(url, {
+      headers,
+      body: JSON.stringify(body),
+      method,
+    });
+
+    const json: any = await res.json();
+    if (!res.ok) {
+      throw new httpErrors.BadRequest(json.message);
+    }
+
+    return json;
+  }
+
   async runConfigTask(task: AggregatorsReportTask) {
     console.log('Running config task', task);
 
@@ -116,7 +135,7 @@ export class AggregatorsScheduler extends Scheduler {
       return []; // do not create report tasks if no organization
     }
 
-    // get organization and organization user, in order to pass the organizationMiddleware
+    // get organization and organization user
     const orgSnapshot = await accountOrgs[0].get();
     const organizationId = orgSnapshot.id;
 
@@ -126,28 +145,19 @@ export class AggregatorsScheduler extends Scheduler {
     const connector = aggregatorsConnectors[task.query!.connectorType];
 
     // fetch from v3, TODO after migration of all the connectors, better way will be to fetch queries from the queries endpoint (introduced in https://github.com/Power-My-Analytics/pma/commit/b474a39aa7525994aa05f13d3bf07cebf4966a92)
-    const baseUrl = `${functionsURLV3}connectors-${connector.type.replace(/_/g, '-')}`;
+    const path = `connectors-${connector.type.replace(/_/g, '-')}-config`;
     const params = {
       accountId: task.refId,
       organizationId,
     };
-    const path = `${baseUrl}-config?${new URLSearchParams(params)}`;
-
-    console.log('Requesting account config with routing', path, uid);
-
-    const req = await fetch(path, {
-      headers: {
-        authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY}`,
-        uid,
-      },
-    });
-    const json: any = await req.json();
-    if (!req.ok) {
-      throw new httpErrors.BadRequest(json.message);
-    }
+    const headers = {
+      authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY}`,
+      uid,
+    };
+    const configs = await this.routing(path, params, headers);
 
     // create report task for each sub-account
-    const subAccounts = json.find((c: any) => c.name === connector.configMainKey).options;
+    const subAccounts = configs.find((c: any) => c.name === connector.configMainKey).options;
     const jobs = subAccounts.map((subAccount: any) => ({
       type: `aggregators_${connector.type}`,
       refId: task.refId,
@@ -179,7 +189,7 @@ export class AggregatorsScheduler extends Scheduler {
 
     const uid = task.query!.uid;
 
-    const baseUrl = `${functionsURLV3}connectors-${connector.type.replace(/_/g, '-')}`;
+    const path = `connectors-${connector.type.replace(/_/g, '-')}-report`;
     const params = {
       accountId,
       organizationId,
@@ -190,32 +200,21 @@ export class AggregatorsScheduler extends Scheduler {
       source: 'aggregators',
       aggregate: '', // aggregate data - daily account level
     };
-    const path = `${baseUrl}-report?${new URLSearchParams(params)}`;
-
+    const headers = {
+      authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY}`,
+      uid,
+      usage: 'ignore', // Do not count usage for this request (the clients should not pay for this)
+      'content-type': 'application/json',
+    };
     const body = {
       config: {
         [connector.configMainKey]: task.query!.account_id,
       },
     };
 
-    console.log('Requesting report with routing', path, uid, JSON.stringify(body));
+    const report = await this.routing(path, params, headers, 'POST', body);
 
-    const req = await fetch(path, {
-      headers: {
-        authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY}`,
-        uid,
-        usage: 'ignore', // Do not count usage for this request (the clients should not pay for this)
-        'content-type': 'application/json',
-      },
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
-    const json: any = await req.json();
-    if (!req.ok) {
-      throw new httpErrors.BadRequest(json.message);
-    }
-
-    return new DataResponse(json.data);
+    return new DataResponse(report.data);
   }
 
   async postRun(

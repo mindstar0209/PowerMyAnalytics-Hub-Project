@@ -5,11 +5,7 @@ import {accountsService} from '@pma-functions/core/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ProviderAccountDocument} from '../account.document';
-import {
-  ConnectorReport,
-  DateInvariantConnectorReport,
-  LifetimeConnectorReport,
-} from '../connector/report/connector.report';
+import {ConnectorReport, LifetimeConnectorReport} from '../connector/report/connector.report';
 import {DataResponse} from '../data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
@@ -77,7 +73,7 @@ export class ConnectorScheduler extends Scheduler {
     }
   }
 
-  getReporter(task: ConnectorReportTask): ConnectorReport | LifetimeConnectorReport | DateInvariantConnectorReport {
+  getReporter(task: ConnectorReportTask) {
     const reporter = this.connector.reports.find(r => r.type === task.type);
     if (!reporter) {
       throw new UnrecoverableError(`Unknown report type "${task.type}"`);

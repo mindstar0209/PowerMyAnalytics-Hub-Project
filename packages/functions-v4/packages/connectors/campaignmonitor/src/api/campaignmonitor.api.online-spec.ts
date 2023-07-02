@@ -30,13 +30,26 @@ describe('CampaignMonitor API', () => {
     );
   });
 
-  it('should get Clients information', async () => {
-    const primaryEmail = 'chris.araldi@powermyanalytics.com';
-    const me = await client.getPrimaryDetails(primaryEmail);
+  it('should get clients information', async () => {
+    const clients = await client.getClients();
 
-    console.log('logging account from tests', account);
-    console.log('logging me from tests', me);
-    expect(me.id).toEqual(account.id);
-    expect(me.name).toEqual(account.name);
+    expect(clients.every((datum: any) => datum['id'])).toBeDefined();
+    expect(clients.every((datum: any) => datum['name'])).toBeDefined();
+    expect(clients.length).toBeGreaterThan(0);
+  });
+
+  it('should get primaryContact information', async () => {
+    const primaryContact = await client.getPrimaryContact();
+
+    expect(primaryContact.EmailAddress).toBeDefined();
+    expect(primaryContact.EmailAddress).toEqual(account.email);
+  });
+
+  it('should get PrimaryDetails information', async () => {
+    const primaryEmail = 'chris.araldi@powermyanalytics.com';
+    const primaryDetails = await client.getPrimaryDetails(primaryEmail);
+
+    expect(primaryDetails.EmailAddress).toEqual(account.email);
+    expect(primaryDetails.Name).toEqual(account.name);
   });
 });

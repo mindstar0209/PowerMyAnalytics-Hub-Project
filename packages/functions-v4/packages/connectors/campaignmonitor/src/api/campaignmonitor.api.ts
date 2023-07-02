@@ -36,6 +36,7 @@ export class CampaignMonitorAPIClient {
       throw new Error(errorDetails);
     }
 
+    console.log('logging Campaign Monitor response from request as json', json);
     return new DataResponse(json);
   }
 
@@ -47,14 +48,14 @@ export class CampaignMonitorAPIClient {
   }
 
   async getPrimaryContact() {
-    // https://www.campaignmonitor.com/api/account/#getting-primary-contact
+    // https://www.campaignmonitor.com/api/v3-3/account/#getting-primary-contact
     const res = await this.request('primarycontact.json', 'profile');
 
     return res.data;
   }
 
   async getPrimaryDetails(primaryEmail: string) {
-    // https://www.campaignmonitor.com/api/account/#getting-administrators
+    // https://www.campaignmonitor.com/api/v3-3/account/#getting-administrators
     const res = await this.request('admins.json', 'profile', {email: primaryEmail});
 
     return res.data;

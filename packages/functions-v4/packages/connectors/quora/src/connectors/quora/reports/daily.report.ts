@@ -11,8 +11,8 @@ export class QuoraDailyReport extends BaseQuoraReport {
     return await super.report(account, dateRange, config);
   }
 
-  buildFields(config: QuoraReportDataConfig): string[] {
-    return subsetFields(this.quoraMetrics, config.fields, this.quoraRequiredFields);
+  buildFields(fields: string[]): string[] {
+    return subsetFields(this.quoraMetrics, fields, this.quoraRequiredFields);
   }
 
   buildParams(config: QuoraReportDataConfig, fields: string[], dateRange: DateRange) {

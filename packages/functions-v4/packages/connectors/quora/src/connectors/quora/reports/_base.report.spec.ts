@@ -7,7 +7,7 @@ class MockQuoraBaseReport extends BaseQuoraReport {
   type = 'mock';
   level = 'mock';
 
-  buildFields(config: QuoraReportDataConfig): string[] {
+  buildFields(config: string[]): string[] {
     return [];
   }
 

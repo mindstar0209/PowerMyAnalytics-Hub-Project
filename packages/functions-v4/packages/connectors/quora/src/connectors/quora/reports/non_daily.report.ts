@@ -5,7 +5,6 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 import url from 'url';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 
 export class QuoraNonDailyReport extends BaseQuoraReport {
   type = 'non_daily';
@@ -30,32 +29,32 @@ export class QuoraNonDailyReport extends BaseQuoraReport {
   }
 
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig) {
-    // fields might be empty
-    config.fields = config.fields ?? ['spend'];
-
-    // if (!config.fields) {
-    //   const fields = ['spend'];
-    //   this.buildFields({fields} as any);
-    //   this.level = this.reportLevel(fields);
-    // }
-    // // level is empty and get value here to support AD AD_SET CAMPAIGN and ACCOUNT levels
-    // else {this.level = this.reportLevel(this.buildFields(config));}
-    this.level = this.reportLevel(this.buildFields(config));
-
     return await super.report(account, dateRange, config);
   }
 
-  buildFields(config: QuoraReportDataConfig): string[] {
-    console.log('logging config from buildFields non daily report', config);
+  buildFields(fields: string[]): string[] {
     return subsetFields(
-      this.quoraMetrics.concat(flatArrayList(Object.values(this.quoraFields))),
-      config.fields,
+      this.quoraMetrics.concat(Object.values(this.quoraFields).flat()),
+      fields,
       this.quoraRequiredFields
     );
   }
 
   buildParams(config: QuoraReportDataConfig, fields: string[], dateRange: DateRange) {
-    return super.buildParams(config, fields, dateRange);
+    const params = super.buildParams(config, fields, dateRange);
+
+    if (!config.fields || config.fields.length === 0) {
+      const fields = ['spend'];
+      const requestedFields = this.buildFields(fields);
+
+      params.fields = requestedFields.join(',');
+      params.level = this.reportLevel(fields);
+    } else {
+      params.fields = fields.join(',');
+      params.level = this.reportLevel(config.fields);
+    }
+
+    return params;
   }
 
   buildData(data: DataResponse, dateRange: DateRange): DataResponse {

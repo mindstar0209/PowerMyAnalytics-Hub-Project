@@ -34,7 +34,7 @@ export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, Quor
 
   quoraCurrencyFields = ['spend', 'dailyBudget', 'lifetimeBudget', 'bidAmount'];
 
-  abstract buildFields(config: QuoraReportDataConfig): string[];
+  abstract buildFields(fields: any): string[];
 
   abstract buildData(res: DataResponse, dateRange: DateRange): DataResponse;
 
@@ -63,7 +63,7 @@ export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, Quor
 
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig) {
     const client = QuoraAuth.getClient(account);
-    const fields = this.buildFields(config);
+    const fields = this.buildFields(config.fields);
     const params = this.buildParams(config, fields, dateRange);
     const report = await client.requestReport(config.account_id, params);
 

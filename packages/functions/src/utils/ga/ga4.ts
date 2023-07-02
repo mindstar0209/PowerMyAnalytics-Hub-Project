@@ -3,12 +3,11 @@ import {GoogleAnalyticsConfig} from './ga.config';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import fetch from 'node-fetch';
 import 'firebase/analytics';
-// import fetchToCurl from 'fetch-to-curl';
 
 export class Analytics {
   static visitor(clientId: string | null, organizationId: string | null): any {
-    const measurement_id = `G-3EJ6ZMHZSQ`; // Replace with your GA4 Measurement ID
-    const api_secret = `xlk3sp4uTjGmJfrfjcTEag`; // Replace with your API Secret
+    const measurement_id = `G-3EJ6ZMHZSQ`;
+    const api_secret = `xlk3sp4uTjGmJfrfjcTEag`;
 
     return async (name: string, params: any): Promise<any> => {
       try {
@@ -31,19 +30,6 @@ export class Analytics {
             },
           ],
         });
-        // console.log(
-        //   fetchToCurl(
-        //     `https://www.google-analytics.com/mp/collect?measurement_id=${measurement_id}&api_secret=${api_secret}`,
-
-        //     {
-        //       method: 'POST',
-        //       headers: {
-        //         'Content-Type': 'application/json',
-        //       },
-        //       body,
-        //     }
-        //   )
-        // );
         return fetch(
           `https://www.google-analytics.com/mp/collect?measurement_id=${measurement_id}&api_secret=${api_secret}`,
           {
@@ -59,6 +45,7 @@ export class Analytics {
       }
     };
   }
+
   static event(
     clientId: string | null,
     userId: string | null,

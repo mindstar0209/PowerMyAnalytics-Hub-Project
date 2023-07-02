@@ -116,18 +116,20 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     return res.map((c: any) => ({id: c.id, name: c.settings.title}));
   }
 
-  async accountConfig(account: MailChimpAccount): Promise<ConfigItem[]> {
+  async accountConfig(account: MailChimpAccount, isTasker = false): Promise<ConfigItem[]> {
     const config = super.accountConfig(account);
 
-    const client = MailChimpOAuthProvider.getClient(account);
+    if (isTasker) {
+      const client = MailChimpOAuthProvider.getClient(account);
 
-    const [lists, campaigns, automations] = await Promise.all([
-      this.getLists(client),
-      this.getCampaigns(client),
-      this.getAutomations(client),
-    ]);
+      const [lists, campaigns, automations] = await Promise.all([
+        this.getLists(client),
+        this.getCampaigns(client),
+        this.getAutomations(client),
+      ]);
 
-    await accountsService.update(this.provider.id(account), {lists, campaigns, automations});
+      await accountsService.update(this.provider.id(account), {lists, campaigns, automations});
+    }
 
     return config;
   }

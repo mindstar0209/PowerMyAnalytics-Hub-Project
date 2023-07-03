@@ -8,19 +8,18 @@ export class QuoraDailyReport extends BaseQuoraReport {
   type = 'daily';
 
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig) {
-    return await super.report(account, dateRange, config);
+    return super.report(account, dateRange, config);
   }
 
-  buildFields(fields: string[]): string[] {
-    return subsetFields(this.quoraMetrics, fields, this.quoraRequiredFields);
-  }
-
-  buildParams(config: QuoraReportDataConfig, fields: string[], dateRange: DateRange) {
-    const params = super.buildParams(config, fields, dateRange);
+  buildParams(config: QuoraReportDataConfig, dateRange: DateRange) {
+    const params = super.buildParams(config, dateRange);
 
     if (!config.fields || (config.fields && config.fields.includes('date'))) {
       params.granularity = 'DAY'; // if undefined it 'TOTAL'
     }
+
+    params.fields = subsetFields(this.quoraMetrics, config.fields, this.quoraRequiredFields).join(',');
+
     return params;
   }
 

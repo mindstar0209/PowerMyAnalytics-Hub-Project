@@ -34,8 +34,6 @@ export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, Quor
 
   quoraCurrencyFields = ['spend', 'dailyBudget', 'lifetimeBudget', 'bidAmount'];
 
-  abstract buildFields(fields: any): string[];
-
   abstract buildData(res: DataResponse, dateRange: DateRange): DataResponse;
 
   // quora currencyFields are in local currency, in units of one ten-thousandth of the local base currency
@@ -47,11 +45,10 @@ export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, Quor
     });
   }
 
-  buildParams(config: QuoraReportDataConfig, fields: string[], dateRange: DateRange): any {
+  buildParams(config: QuoraReportDataConfig, dateRange: DateRange): any {
     config.attribution_windows = config.attribution_windows || '';
 
     return {
-      fields: fields.join(','),
       attributionWindows: config.attribution_windows === '' ? 'CLICK_28_DAY,VIEW_1_DAY' : config.attribution_windows,
       conversionTypes: this.quoraConversionTypes.join(','),
       startDate: toShortISO(dateRange.start),
@@ -63,8 +60,7 @@ export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, Quor
 
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig) {
     const client = QuoraAuth.getClient(account);
-    const fields = this.buildFields(config.fields);
-    const params = this.buildParams(config, fields, dateRange);
+    const params = this.buildParams(config, dateRange);
     const report = await client.requestReport(config.account_id, params);
 
     return this.buildData(report, dateRange);

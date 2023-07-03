@@ -5,6 +5,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 import url from 'url';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {flatArrayList} from '@pma-functions/shared/src/generator/generator';
 
 export class QuoraNonDailyReport extends BaseQuoraReport {
   type = 'non_daily';
@@ -29,28 +30,25 @@ export class QuoraNonDailyReport extends BaseQuoraReport {
   }
 
   async report(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig) {
-    return await super.report(account, dateRange, config);
+    return super.report(account, dateRange, config);
   }
 
-  buildFields(fields: string[]): string[] {
-    return subsetFields(
-      this.quoraMetrics.concat(Object.values(this.quoraFields).flat()),
-      fields,
-      this.quoraRequiredFields
-    );
-  }
+  buildParams(config: QuoraReportDataConfig, dateRange: DateRange) {
+    const params = super.buildParams(config, dateRange);
 
-  buildParams(config: QuoraReportDataConfig, fields: string[], dateRange: DateRange) {
-    const params = super.buildParams(config, fields, dateRange);
-
+    // config.fields might be undefined
     if (!config.fields || config.fields.length === 0) {
-      const fields = ['spend'];
-      const requestedFields = this.buildFields(fields);
+      const fields = ['conversions'];
 
-      params.fields = requestedFields.join(',');
+      params.fields = fields.join(',');
       params.level = this.reportLevel(fields);
     } else {
-      params.fields = fields.join(',');
+      params.fields = subsetFields(
+        this.quoraMetrics.concat(flatArrayList(Object.values(this.quoraFields))),
+        config.fields,
+        this.quoraRequiredFields
+      ).join(',');
+
       params.level = this.reportLevel(config.fields);
     }
 

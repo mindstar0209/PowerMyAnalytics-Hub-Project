@@ -7,11 +7,11 @@ class MockQuoraBaseReport extends BaseQuoraReport {
   type = 'mock';
   level = 'mock';
 
-  buildFields(config: string[]): string[] {
+  buildFields(fields: string[]): string[] {
     return [];
   }
 
-  buildParams(config: QuoraReportDataConfig, fields: string[], dateRange: DateRange) {
+  buildParams(config: QuoraReportDataConfig, dateRange: DateRange) {
     return {};
   }
 
@@ -56,12 +56,8 @@ describe('Base Report', () => {
     expect(reportQueries).toEqual([{account_id: '111111', attribution_windows: ''}]);
   });
 
-  it('should implement buildFields', function () {
-    expect(report.buildFields({} as any)).toEqual([]);
-  });
-
   it('should implement buildParams', function () {
-    expect(report.buildParams({} as any, [], dateRange)).toEqual({});
+    expect(report.buildParams({} as any, dateRange)).toEqual({});
   });
 
   it('should implement buildData', function () {

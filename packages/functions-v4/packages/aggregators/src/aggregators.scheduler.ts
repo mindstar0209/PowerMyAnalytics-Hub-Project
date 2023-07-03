@@ -317,16 +317,31 @@ export class AggregatorsScheduler extends Scheduler {
       parquetSchema[column.COLUMN_NAME] = {type: mysqlToParquetTypes[column.DATA_TYPE]};
     }
 
+    delete parquetSchema.dataFreshness;
+    parquetSchema.delivery_time = {type: 'TIMESTAMP_MILLIS'};
+    parquetSchema.uuid = {type: 'UTF8'};
+
     return new ParquetSchema(parquetSchema);
   }
 
   async getData(table: string) {
     const dateRange = this.buildDateRange();
-    return sql.query(
+    const data = await sql.query(
       `SELECT * FROM ${table} WHERE date BETWEEN "${toShortISO(dateRange.start)}" AND "${toShortISO(
         dateRange.end
       )} 23:59:59"`
     );
+
+    // format data
+    const now = DateTime.now().toJSDate();
+    return data.map(datum => {
+      delete datum.dataFreshness;
+
+      datum.delivery_time = now;
+      datum.uuid = uuid();
+
+      return datum;
+    });
   }
 
   async s3Export(s3Client: S3Client, connectorType: string, data: any[], schema: ParquetSchema) {

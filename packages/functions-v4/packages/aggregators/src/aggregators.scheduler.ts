@@ -44,6 +44,7 @@ interface Aggregator {
   fields: string[];
 }
 
+// Yipit data delivery guidelines: https://drive.google.com/file/d/13rdtIFw3-MozLowCe6IRrCh5k2tByWue/view?usp=drive_link
 export const aggregatorsConnectors: Dictionary<Aggregator> = {
   facebook_ads: {
     type: 'facebook_ads',
@@ -312,7 +313,7 @@ export class AggregatorsScheduler extends Scheduler {
     );
   }
 
-  async s3Export(s3Client: S3Client, table: string, data: any[], schema: ParquetSchema) {
+  async s3Export(s3Client: S3Client, connectorType: string, data: any[], schema: ParquetSchema) {
     console.log('Exporting', data.length, 'rows');
 
     // Save data to parquet temp file
@@ -332,7 +333,7 @@ export class AggregatorsScheduler extends Scheduler {
       client: s3Client,
       params: {
         Bucket: 'pma-yipit',
-        Key: `${table}_${today}.parquet`,
+        Key: `feeds/pma-yipit/v1/dt=${today}/${connectorType}.parquet`, // required path by Yipit data delivery guidelines
         Body: file,
       },
     }).done();
@@ -354,11 +355,10 @@ export class AggregatorsScheduler extends Scheduler {
       console.log('Exporting', connector.type);
 
       const table = `aggregators_${connector.type}`;
-
       const schema = await this.buildParquetSchema(table);
       const data = await this.getData(table, connector.dateColumn);
 
-      await this.s3Export(s3Client, table, data, schema);
+      await this.s3Export(s3Client, connector.type, data, schema);
     }
   }
 

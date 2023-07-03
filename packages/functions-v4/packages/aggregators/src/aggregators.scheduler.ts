@@ -25,6 +25,7 @@ import path from 'path';
 import os from 'os';
 import fs from 'fs';
 import {S3Client} from '@aws-sdk/client-s3';
+import {FieldsMapper} from '@pma-functions/shared/src/fields-mapper/fields-mapper';
 
 const {Upload} = require('@aws-sdk/lib-storage');
 
@@ -32,16 +33,16 @@ const mysqlToParquetTypes: Dictionary<ParquetType> = {
   text: 'UTF8',
   bigint: 'INT64',
   double: 'DOUBLE',
-  date: 'TIMESTAMP_MILLIS', // TODO Check if correct
-  datetime: 'TIMESTAMP_MILLIS', // TODO Check if correct
+  date: 'TIMESTAMP_MILLIS',
+  datetime: 'TIMESTAMP_MILLIS',
 };
 
 interface Aggregator {
   type: string;
   provider: string;
   configMainKey: string;
-  dateColumn: string;
   fields: string[];
+  fieldsMapper: Dictionary<string>; // consolidate fields (we want all aggregators to have the same fields - date, currency, spend, impressions and clicks)
 }
 
 // Yipit data delivery guidelines: https://drive.google.com/file/d/13rdtIFw3-MozLowCe6IRrCh5k2tByWue/view?usp=drive_link
@@ -50,36 +51,48 @@ export const aggregatorsConnectors: Dictionary<Aggregator> = {
     type: 'facebook_ads',
     provider: 'facebook',
     configMainKey: 'account',
-    dateColumn: 'date',
-    fields: ['date', 'account', 'account_currency', 'spend', 'impressions', 'actions_link_click'],
+    fields: ['date', 'account_currency', 'spend', 'impressions', 'actions_link_click'],
+    fieldsMapper: {
+      currency: 'account_currency',
+      clicks: 'actions_link_click',
+    },
   },
   google_ads: {
     type: 'google_ads',
     provider: 'google',
     configMainKey: 'account_id',
-    dateColumn: 'date',
-    fields: ['date', 'account_id', 'currency', 'cost', 'impressions', 'clicks'],
+    fields: ['date', 'currency', 'cost', 'impressions', 'clicks'],
+    fieldsMapper: {
+      spend: 'cost',
+    },
   },
   snapchat: {
     type: 'snapchat',
     provider: 'snapchat',
     configMainKey: 'ad_account',
-    dateColumn: 'date',
-    fields: ['date', 'ad_account', 'currency', 'spend', 'impressions', 'swipes'],
+    fields: ['date', 'currency', 'spend', 'impressions', 'swipes'],
+    fieldsMapper: {
+      clicks: 'swipes',
+    },
   },
   tiktok: {
     type: 'tiktok',
     provider: 'tiktok',
     configMainKey: 'account_id',
-    dateColumn: 'date',
-    fields: ['date', 'account_id', 'currency', 'spend', 'impressions', 'clicks'],
+    fields: ['date', 'currency', 'spend', 'impressions', 'clicks'],
+    fieldsMapper: {},
   },
   pinterest_ads: {
     type: 'pinterest_ads',
     provider: 'pinterest',
     configMainKey: 'advertiser_id',
-    dateColumn: 'DATE',
-    fields: ['DATE', 'advertiser_id', 'currency', 'SPEND_IN_MICRO_DOLLAR', 'IMPRESSIONS', 'CLICKTHROUGHS'],
+    fields: ['DATE', 'currency', 'SPEND_IN_MICRO_DOLLAR', 'IMPRESSIONS', 'CLICKTHROUGHS'],
+    fieldsMapper: {
+      date: 'DATE',
+      spend: 'SPEND_IN_MICRO_DOLLAR',
+      impressions: 'IMPRESSIONS',
+      clicks: 'CLICKTHROUGHS',
+    },
   },
 };
 
@@ -117,7 +130,7 @@ export class AggregatorsScheduler extends Scheduler {
   private buildParams(type: string): DbTaskParams {
     return {
       table: `aggregators_${type}`,
-      dateColumn: aggregatorsConnectors[type].dateColumn,
+      dateColumn: 'date',
       override: 'dates',
     };
   }
@@ -252,7 +265,10 @@ export class AggregatorsScheduler extends Scheduler {
 
     const report = await this.routing(path, params, headers, 'POST', body);
 
-    return new DataResponse(report.data);
+    const fieldsMapper = new FieldsMapper(connector.fieldsMapper);
+    const consolidated = fieldsMapper.buildData(report.data);
+
+    return new DataResponse(consolidated);
   }
 
   async postRun(
@@ -304,10 +320,10 @@ export class AggregatorsScheduler extends Scheduler {
     return new ParquetSchema(parquetSchema);
   }
 
-  async getData(table: string, dateColumn: string) {
+  async getData(table: string) {
     const dateRange = this.buildDateRange();
     return sql.query(
-      `SELECT * FROM ${table} WHERE ${dateColumn} BETWEEN "${toShortISO(dateRange.start)}" AND "${toShortISO(
+      `SELECT * FROM ${table} WHERE date BETWEEN "${toShortISO(dateRange.start)}" AND "${toShortISO(
         dateRange.end
       )} 23:59:59"`
     );
@@ -356,7 +372,7 @@ export class AggregatorsScheduler extends Scheduler {
 
       const table = `aggregators_${connector.type}`;
       const schema = await this.buildParquetSchema(table);
-      const data = await this.getData(table, connector.dateColumn);
+      const data = await this.getData(table);
 
       await this.s3Export(s3Client, connector.type, data, schema);
     }

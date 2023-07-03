@@ -46,6 +46,13 @@ interface Aggregator {
 }
 
 // Yipit data delivery guidelines: https://drive.google.com/file/d/13rdtIFw3-MozLowCe6IRrCh5k2tByWue/view?usp=drive_link
+
+/*
+Adding a new aggregator:
+1. Add the connector to the aggregatorsConnectors dictionary
+2. If connector dateColumn is not 'date' - add it to the fieldsMapper
+3. If other fields are not standard - add them to the fieldsMapper
+ */
 export const aggregatorsConnectors: Dictionary<Aggregator> = {
   facebook_ads: {
     type: 'facebook_ads',

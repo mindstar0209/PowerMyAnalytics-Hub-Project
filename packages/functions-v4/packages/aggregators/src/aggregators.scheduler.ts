@@ -1,5 +1,5 @@
 import {DbTaskParams, Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
-import {accountsService} from '@pma-functions/core/src/services';
+import {accountsService, sql} from '@pma-functions/core/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {FirebaseDatabase} from '@firebase/database-types';
@@ -17,6 +17,24 @@ import {UserRole} from '@pma/shared/types/user';
 import {v4 as uuid} from 'uuid';
 import {DateTime} from 'luxon';
 import {memoryLog} from '@pma/shared/utils/inspect/memory';
+import * as functions from 'firebase-functions';
+import {MAX_TIMEOUT_SECONDS} from 'firebase-functions';
+import {ParquetType} from 'parquets/src/declare';
+import {ParquetSchema, ParquetWriter} from 'parquets';
+import path from 'path';
+import os from 'os';
+import fs from 'fs';
+import {S3Client} from '@aws-sdk/client-s3';
+
+const {Upload} = require('@aws-sdk/lib-storage');
+
+const mysqlToParquetTypes: Dictionary<ParquetType> = {
+  text: 'UTF8',
+  bigint: 'INT64',
+  double: 'DOUBLE',
+  date: 'TIMESTAMP_MILLIS', // TODO Check if correct
+  datetime: 'TIMESTAMP_MILLIS', // TODO Check if correct
+};
 
 interface Aggregator {
   type: string;
@@ -95,7 +113,7 @@ export class AggregatorsScheduler extends Scheduler {
     return [];
   }
 
-  private buildReportJobParams(type: string): DbTaskParams {
+  private buildParams(type: string): DbTaskParams {
     return {
       table: `aggregators_${type}`,
       dateColumn: aggregatorsConnectors[type].dateColumn,
@@ -103,7 +121,7 @@ export class AggregatorsScheduler extends Scheduler {
     };
   }
 
-  private buildReportJobDates(): DateRange<string> {
+  private buildDateRange(): DateRange<string> {
     const now = DateTime.now();
 
     const start = now.minus({days: 7}).toJSDate();
@@ -149,8 +167,8 @@ export class AggregatorsScheduler extends Scheduler {
 
         uid: params.uid,
       },
-      dates: this.buildReportJobDates(),
-      params: this.buildReportJobParams(params.connectorType),
+      dates: this.buildDateRange(),
+      params: this.buildParams(params.connectorType),
     }));
   }
 
@@ -269,5 +287,94 @@ export class AggregatorsScheduler extends Scheduler {
     }
 
     return jobs;
+  }
+
+  async buildParquetSchema(table: string) {
+    const query = `SELECT COLUMN_NAME, DATA_TYPE
+    FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_NAME LIKE '${table}' AND TABLE_SCHEMA = '${sql.database}'`;
+    const mysqlSchema = await sql.query(query);
+
+    const parquetSchema: Dictionary = {};
+    for (const column of mysqlSchema) {
+      parquetSchema[column.COLUMN_NAME] = {type: mysqlToParquetTypes[column.DATA_TYPE]};
+    }
+
+    return new ParquetSchema(parquetSchema);
+  }
+
+  async getData(table: string, dateColumn: string) {
+    const dateRange = this.buildDateRange();
+    return sql.query(
+      `SELECT * FROM ${table} WHERE ${dateColumn} BETWEEN "${toShortISO(dateRange.start)}" AND "${toShortISO(
+        dateRange.end
+      )} 23:59:59"`
+    );
+  }
+
+  async s3Export(s3Client: S3Client, table: string, data: any[], schema: ParquetSchema) {
+    console.log('Exporting', data.length, 'rows');
+
+    // Save data to parquet temp file
+    const tempFilePath = path.join(os.tmpdir(), 'items.parquet');
+
+    const writer = await ParquetWriter.openFile(schema, tempFilePath);
+    for (const datum of data) {
+      await writer.appendRow(datum);
+    }
+    await writer.close();
+
+    // Read the Parquet file into a buffer
+    const file = fs.readFileSync(tempFilePath);
+
+    const today = toShortISO(new Date());
+    const uploadResult = await new Upload({
+      client: s3Client,
+      params: {
+        Bucket: 'pma-yipit',
+        Key: `${table}_${today}.parquet`,
+        Body: file,
+      },
+    }).done();
+    console.log('File uploaded successfully. Location:', uploadResult);
+
+    fs.rmSync(tempFilePath);
+  }
+
+  async exportToS3() {
+    const s3Client = new S3Client({
+      region: 'us-east-2',
+      credentials: {
+        accessKeyId: 'AKIAUN2K5JW4HSLTWIE4',
+        secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
+      },
+    });
+
+    for (const connector of Object.values(aggregatorsConnectors)) {
+      console.log('Exporting', connector.type);
+
+      const table = `aggregators_${connector.type}`;
+
+      const schema = await this.buildParquetSchema(table);
+      const data = await this.getData(table, connector.dateColumn);
+
+      await this.s3Export(s3Client, table, data, schema);
+    }
+  }
+
+  exports() {
+    const exportedFunctions: Dictionary = super.exports();
+
+    exportedFunctions.export = functions
+      .runWith({
+        timeoutSeconds: MAX_TIMEOUT_SECONDS,
+        memory: this.memory,
+        secrets: ['S3_SECRET_ACCESS_KEY'],
+        maxInstances: 1,
+      })
+      .pubsub.schedule('0 22 * * *') // Run at 10PM UTC every day
+      .onRun(this.exportToS3.bind(this));
+
+    return exportedFunctions;
   }
 }

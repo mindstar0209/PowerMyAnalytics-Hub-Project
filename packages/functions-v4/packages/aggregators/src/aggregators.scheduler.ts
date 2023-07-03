@@ -387,7 +387,7 @@ export class AggregatorsScheduler extends Scheduler {
     const s3Client = new S3Client({
       region: 'us-east-2',
       credentials: {
-        accessKeyId: 'AKIAUN2K5JW4HSLTWIE4',
+        accessKeyId: 'AKIAUN2K5JW4AV7SVYMM',
         secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
       },
     });

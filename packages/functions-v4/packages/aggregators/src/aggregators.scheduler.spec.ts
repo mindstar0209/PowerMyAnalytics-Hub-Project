@@ -6,7 +6,7 @@ describe('AggregatorsScheduler', () => {
   it('should have table indexes', async () => {
     for (const connector of Object.values(aggregatorsConnectors)) {
       const table = `aggregators_${connector.type}`;
-      const fields = [connector.dateColumn];
+      const fields = ['date'];
       const indexSets = await tableIndexes(table);
 
       const isIndexExists = indexExists(table, fields, indexSets);

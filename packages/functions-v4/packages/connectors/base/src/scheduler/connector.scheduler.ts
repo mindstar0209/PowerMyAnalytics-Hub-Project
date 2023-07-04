@@ -20,6 +20,7 @@ import moment from 'moment-timezone';
 import {dbTask, saveToFile} from '@pma-functions/warehouse/src/db.scheduler';
 import {admin} from '@pma-functions/core/src/firebase';
 import {memoryLog} from '@pma/shared/utils/inspect/memory';
+import {cloneDeep} from 'lodash';
 
 export interface ConnectorReportTask extends Task {
   collection: string;
@@ -191,12 +192,11 @@ export class ConnectorScheduler extends Scheduler {
         dbs.map(db =>
           children.map(c => {
             // create db task for the child table using the relevant tracker
-            const fakeTask = {
-              ...task,
-              type: c.type,
-              params: this.buildJobParams(c),
-              tracker: `${task.tracker}/${c.type}`,
-            };
+            const fakeTask = cloneDeep(task);
+            fakeTask.type = c.type;
+            fakeTask.params = this.buildJobParams(c);
+            fakeTask.tracker = `${task.tracker}/${c.type}`;
+
             return dbTask(fakeTask, db);
           })
         )

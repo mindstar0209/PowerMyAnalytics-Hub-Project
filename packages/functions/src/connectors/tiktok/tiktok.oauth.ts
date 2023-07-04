@@ -6,7 +6,6 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import * as oauth2 from 'simple-oauth2';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {TikTokSubAccount} from './tiktok.connector';
-import {TryAgainSoonError} from '../../utils/errors/errors';
 import {admin} from '../../firebase';
 import {wait} from '../../../../shared/utils/wait/wait';
 
@@ -109,10 +108,10 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
       throw new Error(JSON.stringify(json));
     } else if (json.code !== 0) {
       console.error('json', json);
-      if (json.code === '40100') {
-        // Request too frequent
-        throw new TryAgainSoonError(json.message);
-      }
+      // if (json.code === '40100') {
+      //   // Request too frequent
+      //   throw new TryAgainSoonError(json.message);
+      // }
       throw new Error(`${json.code}: ${json.message}`);
     }
 

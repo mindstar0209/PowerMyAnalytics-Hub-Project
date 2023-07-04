@@ -542,11 +542,15 @@ export class Tasker {
         if (e.permanent) {
           console.log('Error, send to unrecoverable');
           updatePayload.errorType = 'unrecoverable';
-          await this.unrecoverableRef.child(context.params.taskId).set(task);
+          // await this.unrecoverableRef.child(context.params.taskId).set(task); // no need for this dead letter queue, we have logs in pma-meta
         } else {
           console.log('Error, send to failed');
           updatePayload.errorType = 'failed';
-          await this.failedRef.child(context.params.taskId).set(task);
+
+          if (task.failed < 3) {
+            // move to failed only tasks that we want to retry, we do not want to save failed tasks forever, its affect the rtdb load
+            await this.failedRef.child(context.params.taskId).set(task);
+          }
         }
       }
     }
@@ -915,6 +919,12 @@ export class Tasker {
       maxInstances: 150,
     };
 
+    const onRunOpts: functions.RuntimeOptions = {
+      timeoutSeconds: 540,
+      memory: '4GB',
+      maxInstances: 700,
+    };
+
     const cronOpts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
       memory: '4GB',
@@ -961,7 +971,7 @@ export class Tasker {
       manualCreate: functions.runWith(opts).https.onRequest(this.exportManualCreateApp()),
 
       onRun: functions
-        .runWith(opts)
+        .runWith(onRunOpts)
         .database.instance(RTDBInstance)
         .ref('tasks/run/{taskId}')
         .onCreate(this.onRun.bind(this)),

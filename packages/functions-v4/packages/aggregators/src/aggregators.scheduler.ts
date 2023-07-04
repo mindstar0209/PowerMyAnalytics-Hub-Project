@@ -126,6 +126,7 @@ export class AggregatorsScheduler extends Scheduler {
     const report: DataResponse = await this.runDataTask(task);
     memoryLog('After getting report data');
 
+    // remove query keys that we do not want to handle with the db task
     delete task.query!.connectorType;
     delete task.query!.uid;
 
@@ -184,7 +185,7 @@ export class AggregatorsScheduler extends Scheduler {
 
         main_account_id: params.refId,
         account_id: subAccountId,
-        organizations_id: params.organizationId,
+        organization_id: params.organizationId,
 
         uid: params.uid,
       },

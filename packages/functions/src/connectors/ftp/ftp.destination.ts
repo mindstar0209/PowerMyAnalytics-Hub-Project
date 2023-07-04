@@ -86,7 +86,13 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
             if (exportData.destinationConfig.fileFormat === 'csv') {
               if (reportData.report.templateName === 'Cost Imports') {
                 res.data.map((row: any) => {
-                  row.date = toShortISO(row.date);
+                  // we should get the date field from the http connectors endpoint
+                  const dateFields = ['date', 'DATE', 'date_actual', 'TimePeriod', 'Day', 'day'];
+                  dateFields.map(field => {
+                    if (field in row) {
+                      row[field] = toShortISO(row[field]);
+                    }
+                  });
                   return row;
                 });
               }

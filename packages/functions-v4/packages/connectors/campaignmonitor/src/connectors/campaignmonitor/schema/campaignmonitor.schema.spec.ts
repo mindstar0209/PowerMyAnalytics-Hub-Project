@@ -12,7 +12,12 @@ describe('CampaignMonitorConnectorSchema', () => {
   const config: Dictionary<any> = {};
   beforeEach(() => {
     schema = new CampaignMonitorConnectorSchema('campaignmonitor', testEnvironment.database, [], new Set());
-    account = {} as unknown as CampaignMonitorAccount;
+    account = {
+      clients: [
+        {id: '123', name: '123-test', currency: 'ILS'},
+        {id: '456', name: '456-test', currency: 'CHF'},
+      ],
+    } as unknown as CampaignMonitorAccount;
   });
 
   it('should create', () => {
@@ -20,13 +25,15 @@ describe('CampaignMonitorConnectorSchema', () => {
   });
 
   it('should customize schema', async () => {
-    const items: Schema = []; // TODO: Add items
+    const items: Schema = [];
     const result = await schema.customize(items, config, account);
-    expect(result).toEqual([]); // TODO: Add expected result
+    expect(result).toEqual([]);
   });
 
   it('should get account currency', () => {
-    expect(schema.getCurrency(config, account)).toEqual(''); // TODO add expected result
+    const config = {id: new Set(['123'])} as Dictionary<any>;
+
+    expect(schema.getCurrency(config, account)).toEqual('ILS');
   });
 
   it('config should override account currency', () => {

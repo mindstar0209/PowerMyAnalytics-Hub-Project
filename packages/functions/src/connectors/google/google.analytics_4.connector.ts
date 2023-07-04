@@ -129,7 +129,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
     const accounts = await this.accounts(account.token);
 
-    if (Object.keys(accounts).length > 0) {
+    if (accounts.length > 0) {
       await accountsService.update(this.provider.id(account), {GA4Accounts: accounts});
     }
 

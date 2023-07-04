@@ -77,6 +77,9 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
         }`;
       }
 
+      // we should get the date field from the http connectors endpoint
+      const dateFields = ['date', 'DATE', 'date_actual', 'TimePeriod', 'Day', 'day'];
+
       console.log('Requesting', reportData.report.name);
       promises.push(
         reportData.request
@@ -86,8 +89,6 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
             if (exportData.destinationConfig.fileFormat === 'csv') {
               if (reportData.report.templateName === 'Cost Imports') {
                 res.data.map((row: any) => {
-                  // we should get the date field from the http connectors endpoint
-                  const dateFields = ['date', 'DATE', 'date_actual', 'TimePeriod', 'Day', 'day'];
                   dateFields.map(field => {
                     if (field in row) {
                       row[field] = toShortISO(row[field]);

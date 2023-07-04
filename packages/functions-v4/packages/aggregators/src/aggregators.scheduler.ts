@@ -26,6 +26,7 @@ import os from 'os';
 import fs from 'fs';
 import {S3Client} from '@aws-sdk/client-s3';
 import {FieldsMapper} from '@pma-functions/shared/src/fields-mapper/fields-mapper';
+import {cloneDeep} from 'lodash';
 
 const {Upload} = require('@aws-sdk/lib-storage');
 
@@ -107,6 +108,7 @@ export interface AggregatorsReportTask extends Task {
   collection: string;
   refId: string;
   dates: DateRange<string>;
+  organizations: string[];
 }
 
 export class AggregatorsScheduler extends Scheduler {
@@ -130,7 +132,14 @@ export class AggregatorsScheduler extends Scheduler {
     delete task.query!.connectorType;
     delete task.query!.uid;
 
-    await saveToFile(report, task, this.bucket);
+    for (const orgId of task.organizations) {
+      const fakeTask = cloneDeep(task);
+
+      fakeTask.tracker = `${task.tracker}/${orgId}`;
+      fakeTask.query!.organization_id = orgId;
+
+      await saveToFile(report, fakeTask, this.bucket);
+    }
 
     return [];
   }
@@ -191,6 +200,7 @@ export class AggregatorsScheduler extends Scheduler {
       },
       dates: this.buildDateRange(),
       params: this.buildParams(params.connectorType),
+      organizations: params.organizations,
     }));
   }
 
@@ -232,6 +242,7 @@ export class AggregatorsScheduler extends Scheduler {
       refId: task.refId,
       organizationId,
       uid,
+      organizations: accountOrgs.map(o => o.id),
     });
     await this.createTasks(jobs, true);
 
@@ -288,7 +299,15 @@ export class AggregatorsScheduler extends Scheduler {
       return super.postRun(task, tracker);
     }
 
-    return [dbTask(task)];
+    // create db task for each organization
+    return task.organizations.map(orgId => {
+      const fakeTask = cloneDeep(task);
+
+      fakeTask.tracker = `${task.tracker}/${orgId}`;
+      fakeTask.query!.organization_id = orgId;
+
+      return dbTask(fakeTask);
+    });
   }
 
   buildConfigJob(connectorType: string, refId: string) {

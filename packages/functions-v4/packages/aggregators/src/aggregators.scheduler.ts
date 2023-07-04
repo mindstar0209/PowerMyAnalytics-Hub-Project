@@ -244,7 +244,7 @@ export class AggregatorsScheduler extends Scheduler {
     const connector = aggregatorsConnectors[task.query!.connectorType];
 
     const accountId = task.refId;
-    const organizationId = task.query!.organizations_id;
+    const organizationId = task.query!.organization_id;
 
     const uid = task.query!.uid;
 

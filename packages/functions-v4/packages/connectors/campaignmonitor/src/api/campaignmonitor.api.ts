@@ -40,6 +40,12 @@ export class CampaignMonitorAPIClient {
     return new DataResponse(json);
   }
 
+  async getClient(client_id: string) {
+    const res = await this.request(`clients/${client_id}.json`, 'client');
+
+    return res.data;
+  }
+
   async getClients() {
     // https://www.campaignmonitor.com/api/v3-3/account/#getting-your-clients
     const res = await this.request('clients.json', 'clients');
@@ -57,6 +63,34 @@ export class CampaignMonitorAPIClient {
   async getPrimaryDetails(primaryEmail: string) {
     // https://www.campaignmonitor.com/api/v3-3/account/#getting-administrators
     const res = await this.request('admins.json', 'profile', {email: primaryEmail});
+
+    return res.data;
+  }
+
+  async getLists(client_id: string) {
+    // https://www.campaignmonitor.com/api/clients/#getting-subscriber-lists
+    const res = await this.request(`clients/${client_id}/lists.json`, 'lists');
+
+    return res.data;
+  }
+
+  async getCampaigns(client_id: string) {
+    // https://www.campaignmonitor.com/api/clients/#getting-sent-campaigns
+    const res = await this.request(`clients/${client_id}/campaigns.json`, 'campaigns');
+
+    return res.data;
+  }
+
+  async getJourneys(client_id: string) {
+    // https://www.campaignmonitor.com/api/journeys/
+    const res = await this.request(`clients/${client_id}/journeys.json`, 'journeys');
+
+    return res.data;
+  }
+
+  async getSegments(client_id: string) {
+    // https://www.campaignmonitor.com/api/clients/#getting-segments
+    const res = await this.request(`clients/${client_id}/segments.json`, 'segments');
 
     return res.data;
   }

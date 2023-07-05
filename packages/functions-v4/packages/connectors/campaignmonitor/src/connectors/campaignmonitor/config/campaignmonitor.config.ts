@@ -35,6 +35,34 @@ export class CampaignMonitorConnectorConfig extends ConnectorConfig {
     ];
   }
 
+  async clients(account: CampaignMonitorAccount) {
+    const clientAPI = new CampaignMonitorAPIClient(account);
+
+    const clients = await clientAPI.getClients();
+
+    return await Promise.all(
+      clients.map(async (client: any) => {
+        // https://www.campaignmonitor.com/api/clients/#getting-clients-details
+        const details = await clientAPI.getClient(client.ClientID);
+
+        const lists = (await clientAPI.getLists(client.ClientID)).map((l: any) => l.ListID);
+        const campaigns = (await clientAPI.getCampaigns(client.ClientID)).map((a: any) => a.CampaignID);
+        const journeys = (await clientAPI.getJourneys(client.ClientID)).map((a: any) => a.JourneyID);
+        // const segments = (await this.getSegments(client.ClientID, token)).map((a: any) => a.SegmentID);
+
+        return {
+          id: client.ClientID,
+          name: client.Name,
+          lists,
+          campaigns,
+          journeys,
+          segments: [], // remove unused segments because firebase doc size issue
+          currency: details.BillingDetails ? details.BillingDetails.Currency : 'USD',
+        };
+      })
+    );
+  }
+
   getName(account: CampaignMonitorAccount, config: any) {
     const accounts = account.clients ?? [];
     const adAccount = accounts.find(a => a.id === config[this.mainKeys[0]]);

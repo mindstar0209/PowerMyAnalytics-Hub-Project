@@ -123,6 +123,15 @@ export class AggregatorsScheduler extends Scheduler {
     super(`aggregators`, rtdb, firestore, storage);
   }
 
+  fakeTaskByOrg(task: AggregatorsReportTask, orgId: string): AggregatorsReportTask {
+    const fakeTask = cloneDeep(task);
+
+    fakeTask.tracker = `${task.tracker}/${orgId}`;
+    fakeTask.query!.organization_id = orgId;
+
+    return fakeTask;
+  }
+
   async run(task: AggregatorsReportTask, snapshot: DocumentSnapshot<ProviderAccountDocument>): Promise<Task[]> {
     if (task.type === 'aggregators_config') {
       return this.runConfigTask(task);
@@ -135,12 +144,9 @@ export class AggregatorsScheduler extends Scheduler {
     delete task.query!.connectorType;
     delete task.query!.uid;
 
+    // save data in storage for each organization (we have separate file for each organization, and it appends the relevant organization_id for each row)
     for (const orgId of task.organizations) {
-      const fakeTask = cloneDeep(task);
-
-      fakeTask.tracker = `${task.tracker}/${orgId}`;
-      fakeTask.query!.organization_id = orgId;
-
+      const fakeTask = this.fakeTaskByOrg(task, orgId);
       await saveToFile(report, fakeTask, this.bucket);
     }
 
@@ -196,8 +202,8 @@ export class AggregatorsScheduler extends Scheduler {
       query: {
         connectorType: params.connectorType,
 
-        main_account_id: params.refId,
         account_id: subAccountId,
+        main_account_id: params.refId,
         organization_id: params.organizationId,
 
         uid: params.uid,
@@ -305,11 +311,7 @@ export class AggregatorsScheduler extends Scheduler {
 
     // create db task for each organization
     return task.organizations.map(orgId => {
-      const fakeTask = cloneDeep(task);
-
-      fakeTask.tracker = `${task.tracker}/${orgId}`;
-      fakeTask.query!.organization_id = orgId;
-
+      const fakeTask = this.fakeTaskByOrg(task, orgId);
       return dbTask(fakeTask);
     });
   }
@@ -326,10 +328,11 @@ export class AggregatorsScheduler extends Scheduler {
     const jobs: Job[] = [];
 
     for (const connector of Object.values(aggregatorsConnectors)) {
+      console.log('Creating', connector.type, 'config jobs');
+
       const accounts = await accountsService.listActiveAccounts(connector.provider);
       for (const account of accounts) {
         const refId = accountsService.id(account);
-
         jobs.push(this.buildConfigJob(connector.type, refId));
       }
     }

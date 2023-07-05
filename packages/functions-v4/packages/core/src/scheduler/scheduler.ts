@@ -1,5 +1,5 @@
 import {TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '@pma-functions/shared/src/errors';
-import {currentTotalMemory} from '@pma/shared/utils/inspect/memory';
+import {memoryLog} from '@pma/shared/utils/inspect/memory';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
 import * as functions from 'firebase-functions';
@@ -17,6 +17,12 @@ import {wait} from '@pma/shared/utils/wait/wait';
 import {getFunctions} from 'firebase-admin/functions';
 import {admin} from '../firebase';
 
+export interface DbTaskParams {
+  table: string;
+  override: 'all' | 'dates' | 'none';
+  dateColumn: string;
+}
+
 export interface Job {
   collection?: string;
   refId?: string;
@@ -26,6 +32,8 @@ export interface Job {
 
   query?: Dictionary;
   dates?: DateRange<string>;
+
+  params?: DbTaskParams;
 }
 
 export interface Task extends Job {
@@ -47,6 +55,11 @@ export abstract class Scheduler {
   schedule: string | null = '0 * * * *'; // Run every hour
   memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB'; // Prefer as little memory as possible!
   retries = 3; // Retry 3 times, override with 50 for connectors that throw TryAgainSoonError
+
+  // Scheduler rate limits
+  maxConcurrentDispatches = 1000; // Defaults to 1000
+  maxDispatchesPerSecond = 500; // Defaults to 500
+
   protected secrets: string[] = [];
 
   readonly ref: Reference = this.rtdb.ref().child('scheduler');
@@ -87,10 +100,6 @@ export abstract class Scheduler {
 
   async periodicJobs(): Promise<Job[]> {
     return [];
-  }
-
-  protected memoryLog(name: string) {
-    console.log('[Memory]', name, currentTotalMemory());
   }
 
   async getTaskEntity(task: Task): Promise<DocumentSnapshot | undefined> {
@@ -140,7 +149,7 @@ export abstract class Scheduler {
     const updatePayload: Dictionary = {};
     let rethrow = null;
 
-    this.memoryLog('Before "run"');
+    memoryLog('Before "run"');
     try {
       const tasks = await this.run(task, snapshot);
       updatePayload.extraTasks = tasks.length;
@@ -419,8 +428,8 @@ export abstract class Scheduler {
             minBackoffSeconds: 60,
           },
           rateLimits: {
-            maxConcurrentDispatches: 1000, // Defaults to 1000
-            maxDispatchesPerSecond: 500, // Defaults to 500
+            maxConcurrentDispatches: this.maxConcurrentDispatches,
+            maxDispatchesPerSecond: this.maxDispatchesPerSecond,
           },
         })
         .onDispatch(task => this.wrapRunCloudTasks(task)),

@@ -5,6 +5,8 @@ import {DocumentSnapshot} from '@firebase/firestore-types';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
 import * as httpErrors from 'http-errors';
+import * as admin from 'firebase-admin';
+const FieldPath = admin.firestore.FieldPath;
 
 export class OrganizationsService extends CollectionService<OrganizationDocument> {
   constructor() {
@@ -50,6 +52,15 @@ export class OrganizationsService extends CollectionService<OrganizationDocument
       this.update(id, updateObj),
       LogsService.log(ref, 'organization.usageUpdated', {type, accountId, obj, date, isActive: true}),
     ]);
+  }
+
+  async filterActive(organizationIds: string[]): Promise<DocumentSnapshot<OrganizationDocument>[]> {
+    const query = await this.collection
+      .where(FieldPath.documentId(), 'in', organizationIds)
+      .where('billing.status', 'in', ['live', 'trial'])
+      .get();
+
+    return query.docs;
   }
 
   async listActive(): Promise<DocumentSnapshot<OrganizationDocument>[]> {

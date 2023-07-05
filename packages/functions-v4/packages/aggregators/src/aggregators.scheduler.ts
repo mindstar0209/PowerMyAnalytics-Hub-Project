@@ -218,7 +218,7 @@ export class AggregatorsScheduler extends Scheduler {
     console.log('Running config task', task);
 
     // get account config
-    const accountOrgs = await accountsService.listAccountOrganizations(task.refId);
+    const accountOrgs = await accountsService.listAccountOrganizations(task.refId, true);
     if (!accountOrgs?.length) {
       return []; // do not create report tasks if no organization
     }

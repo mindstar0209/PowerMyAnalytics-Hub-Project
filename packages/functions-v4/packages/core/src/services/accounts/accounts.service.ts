@@ -36,7 +36,7 @@ export class AccountsService extends CollectionService<ProviderAccountClientDocu
   /**
    * List the account organizations
    */
-  async listAccountOrganizations(id: string): Promise<any[]> {
+  async listAccountOrganizations(id: string, onlyActive = false): Promise<any[]> {
     const accountRef = this.ref(id);
     const accountSnapshot = await accountRef.get();
     if (!accountSnapshot.exists) {
@@ -46,6 +46,13 @@ export class AccountsService extends CollectionService<ProviderAccountClientDocu
 
     if (!account.organizations.length) {
       throw new Error("Account doesn't matched to an organization");
+    }
+
+    if (onlyActive) {
+      const activeOrganizationsDocs = await organizationsService.filterActive(
+        account.organizations.map((org: any) => org.id)
+      );
+      return activeOrganizationsDocs.map((org: any) => org.ref);
     }
 
     return account.organizations;

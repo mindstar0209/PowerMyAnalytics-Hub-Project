@@ -8,7 +8,7 @@
     "build:run": "node -r source-map-support/register lib/index.js",
     "_tsc": "tsc --build tsconfig.json",
     "_tsc:watch": "tsc -b  tsconfig.json --watch",
-    "playground": "node -r source-map-support/register --max-old-space-size=512 --expose-gc lib/playground.js",
+    "playground": "node -r source-map-support/register --max-old-space-size=4048 --expose-gc lib/playground.js",
     "test": "npm test -ws --if-present",
     "test:ci": "firebase emulators:exec --project=power-my-analytics --only database,firestore,storage \"npm run test --exit\"",
     "firebase:emulator": "firebase emulators:start --project=power-my-analytics --only database,firestore,storage",

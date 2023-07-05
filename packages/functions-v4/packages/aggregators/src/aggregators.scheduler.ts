@@ -345,7 +345,6 @@ export class AggregatorsScheduler extends Scheduler {
     }
 
     delete parquetSchema.dataFreshness;
-    parquetSchema.data_freshness = {type: 'TIMESTAMP_MILLIS'};
 
     parquetSchema.delivery_time = {type: 'TIMESTAMP_MILLIS'};
     parquetSchema.uuid = {type: 'UTF8'};
@@ -364,7 +363,6 @@ export class AggregatorsScheduler extends Scheduler {
     // format data
     const now = DateTime.now().toJSDate();
     return data.map(datum => {
-      datum.data_freshness = datum.dataFreshness;
       delete datum.dataFreshness;
 
       datum.delivery_time = now;

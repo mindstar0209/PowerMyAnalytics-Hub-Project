@@ -36,7 +36,6 @@ export class OrganizationsService extends CollectionService<OrganizationDocument
     }
   }
 
-  // TODO test
   async updateUsage(id: string, accountId: string, type: string, obj: Dictionary<string>): Promise<any> {
     const date = toShortISO(new Date());
 

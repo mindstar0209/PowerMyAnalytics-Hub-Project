@@ -75,7 +75,7 @@ export class ReportQuery {
     });
   }
 
-  async usageToUpdate(accountId: string, usage: Dictionary<string>) {
+  usageToUpdate(accountId: string, usage: Dictionary<string>) {
     let unescapedKeys: string[];
 
     const mainKeys = this.reporter.connector.config.mainKeys;

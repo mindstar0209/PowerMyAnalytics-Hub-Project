@@ -155,8 +155,9 @@ export class AggregatorsScheduler extends Scheduler {
   private buildDateRange(): DateRange<string> {
     const now = DateTime.now();
 
-    const start = now.minus({days: 7}).toJSDate();
-    const end = now.minus({days: 1}).toJSDate();
+    // 7 days of data, we have db data until the day before yesterday
+    const start = now.minus({days: 8}).toJSDate();
+    const end = now.minus({days: 2}).toJSDate();
 
     return {
       start: toShortISO(start),

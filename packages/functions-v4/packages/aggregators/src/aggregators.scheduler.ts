@@ -114,6 +114,9 @@ export interface AggregatorsReportTask extends Task {
 export class AggregatorsScheduler extends Scheduler {
   schedule: string | null = '0 2 * * *'; // Run at 2AM UTC every day
 
+  maxConcurrentDispatches = 20;
+  maxDispatchesPerSecond = 10;
+
   secrets = ['INTERNAL_ROUTING_KEY'];
 
   constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {

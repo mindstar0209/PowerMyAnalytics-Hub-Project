@@ -55,6 +55,11 @@ export abstract class Scheduler {
   schedule: string | null = '0 * * * *'; // Run every hour
   memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB'; // Prefer as little memory as possible!
   retries = 3; // Retry 3 times, override with 50 for connectors that throw TryAgainSoonError
+
+  // Scheduler rate limits
+  maxConcurrentDispatches = 1000; // Defaults to 1000
+  maxDispatchesPerSecond = 500; // Defaults to 500
+
   protected secrets: string[] = [];
 
   readonly ref: Reference = this.rtdb.ref().child('scheduler');
@@ -423,8 +428,8 @@ export abstract class Scheduler {
             minBackoffSeconds: 60,
           },
           rateLimits: {
-            maxConcurrentDispatches: 1000, // Defaults to 1000
-            maxDispatchesPerSecond: 500, // Defaults to 500
+            maxConcurrentDispatches: this.maxConcurrentDispatches,
+            maxDispatchesPerSecond: this.maxDispatchesPerSecond,
           },
         })
         .onDispatch(task => this.wrapRunCloudTasks(task)),

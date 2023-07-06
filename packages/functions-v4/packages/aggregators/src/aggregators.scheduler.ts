@@ -438,7 +438,8 @@ export class AggregatorsScheduler extends Scheduler {
         secrets: ['S3_SECRET_ACCESS_KEY'],
         maxInstances: 1,
       })
-      .pubsub.schedule('0 22 * * *') // Run at 10PM UTC every day
+      .pubsub.schedule('0 14 * * *') // Run at 2PM UTC every day
+      .timeZone('Europe/London')
       .onRun(this.exportToS3.bind(this));
 
     return exportedFunctions;

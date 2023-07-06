@@ -287,7 +287,7 @@ export abstract class Scheduler {
       });
 
       const chunks = chunkArray(Object.keys(trackers), 5000);
-      console.log(chunks.length, 'chunks');
+      console.log('Updating', chunks.length, 'trackers');
       await Promise.all(
         chunks.map(chunk => {
           const chunkTrackers: Dictionary<number> = {};
@@ -328,8 +328,9 @@ export abstract class Scheduler {
       await this.trackTasks(tasks, isNewTasks);
     }
 
+    console.log('Enqueueing tasks');
     const queue = (name: string) => getFunctions().taskQueue(`${name}-tasks`);
-    await Promise.all(tasks.map(t => queue(t.queue ?? this.path).enqueue(t)));
+    await Promise.all(tasks.map(t => queue(t.queue ?? this.path).enqueue(t))); // TODO consider using Promise.allSettled
 
     return tasks.length;
   }
@@ -443,6 +444,7 @@ export abstract class Scheduler {
           maxInstances: 1,
         })
         .pubsub.schedule(this.schedule)
+        .timeZone('Europe/London')
         .onRun(this.addPeriodicJobs.bind(this));
     }
 

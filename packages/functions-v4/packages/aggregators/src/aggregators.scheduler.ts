@@ -32,6 +32,7 @@ const {Upload} = require('@aws-sdk/lib-storage');
 
 const mysqlToParquetTypes: Dictionary<ParquetType> = {
   text: 'UTF8',
+  varchar: 'UTF8',
   bigint: 'INT64',
   double: 'DOUBLE',
   date: 'TIMESTAMP_MILLIS',

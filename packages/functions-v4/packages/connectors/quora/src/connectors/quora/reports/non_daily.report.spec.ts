@@ -4,31 +4,60 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {QuoraAccount} from '../../../quora.account';
 import {QuoraConnector} from '../quora.connector';
-import {QuoraNonDailyReport, QuoraNonDailyReportConfig} from './non_daily.report';
+import {QuoraNonDailyReport} from './non_daily.report';
+import {QuoraAPIClient} from '../../../api/quora.api';
+import {QuoraAuth} from '../../../auth/quora.auth';
+import fs from 'fs';
+import path from 'path';
+import {QuoraReportDataConfig} from './_base.report';
 
 describe('QuoraNonDailyReport', () => {
-  const account = {id: '123456'} as unknown as QuoraAccount;
+  const account = {
+    id: '123456',
+    name: '123456',
+    accounts: [
+      {
+        currency: 'USD',
+        id: '111111',
+        name: 'Testy McTesterson',
+      },
+    ],
+  } as unknown as QuoraAccount;
 
   let report: QuoraNonDailyReport;
   let dateRange: DateRange;
-  let config: QuoraNonDailyReportConfig;
+  let config: QuoraReportDataConfig;
   let data: any[];
 
   beforeEach(() => {
     report = new QuoraNonDailyReport();
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'non_daily'};
-    data = []; // TODO automate
+    dateRange = {start: new Date('2023-05-17'), end: new Date('2023-05-27')};
+    config = {type: 'non_daily', account_id: '111111', attribution_windows: ''};
+    data = [];
   });
 
-  it('should get the correct queries', async () => {
+  it('should get empty queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([]);
+  });
+
+  it('should get correct reportQueries', async () => {
+    const reportQueries = report.reportQueries(account as any);
+
+    expect(reportQueries).toEqual([{account_id: '111111', attribution_windows: ''}]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockQuoraAPI {
+      async requestReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockQuoraAPI() as unknown as QuoraAPIClient;
+    jest.spyOn(QuoraAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'requestReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -36,8 +65,7 @@ describe('QuoraNonDailyReport', () => {
     account,
     new QuoraConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new QuoraNonDailyReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -48,6 +76,60 @@ describe('QuoraNonDailyReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
+  it('should get non-daily report with level ACCOUNT', async () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'nonDailyAccount.json'))));
+    config.fields = ['conversions'];
+    setupMockReport(() => new DataResponse(data));
+
+    const res = (await report.report(account, dateRange, config)).data;
+
+    expect(res).toBeDefined();
+    expect(res[0]).toHaveProperty('date', dateRange.start);
+  });
+
+  it('should get non-daily report with level CAMPAIGN', async () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'nonDailyCampaign.json'))));
+    config.fields = ['campaignName'];
+    setupMockReport(() => new DataResponse(data));
+
+    const res = (await report.report(account, dateRange, config)).data;
+
+    expect(res).toBeDefined();
+    expect(res[0]).toHaveProperty('date', dateRange.start);
+    expect(res[0]).toHaveProperty('dailyBudget', 10);
+    expect(res[0]).toHaveProperty('lifetimeBudget', null);
+  });
+
+  it('should get non-daily report with level AD_SET', async () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'nonDailyAdSet.json'))));
+    config.fields = ['adSetName'];
+    setupMockReport(() => new DataResponse(data));
+
+    const res = (await report.report(account, dateRange, config)).data;
+
+    expect(res).toBeDefined();
+    expect(res[0]).toHaveProperty('date', dateRange.start);
+    expect(res[0]).toHaveProperty('bidAmount', 8.27);
+  });
+
+  it('should get non-daily report with level AD', async () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'nonDailyAd.json'))));
+    config.fields = ['adId'];
+    setupMockReport(() => new DataResponse(data));
+
+    const res = (await report.report(account, dateRange, config)).data;
+
+    expect(res).toBeDefined();
+    expect(res[0]).toHaveProperty('date', dateRange.start);
+    expect(res[0]).toHaveProperty('landingURL', data[0].landingURL);
+
+    expect(res[0].utm).toHaveProperty('source', 'quora');
+    expect(res[0].utm).toHaveProperty('medium', 'cpc');
+    expect(res[0].utm).toHaveProperty('campaign', 'Data destinations');
+    expect(res[0].utm).toHaveProperty('content', 'Easy Data Studio Integrations');
+    expect(res[0].utm).toHaveProperty('term', 'Google Data Studio');
+  });
+
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
@@ -55,8 +137,10 @@ describe('QuoraNonDailyReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      expect.stringContaining('111111'),
+      expect.objectContaining({offset: 1000})
+    );
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

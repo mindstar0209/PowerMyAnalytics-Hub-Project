@@ -1,31 +1,28 @@
-import {Schema} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
+import * as httpErrors from 'http-errors';
 import {QuoraAccount} from '../../../quora.account';
 
 export class QuoraConnectorSchema extends ConnectorSchema {
-  getCurrency(config?: Dictionary<string>, account?: QuoraAccount): string | null {
-    // TODO: Add account / subaccount currency
-    return config?.currency ?? account?.currency ?? null;
-  }
-
-  async customize(schema: Schema, config?: Dictionary<string>, account?: QuoraAccount) {
-    // TODO fix schema if needed
-    const schema = await super.schema(req, forceAdmin);
-    if (req && 'accountSnapshot' in req) {
-      const config = this.getReqConfig(req);
-      const relevantAccountIds = config[this.configMainKey];
-      console.log('relevantAccountIds', relevantAccountIds);
-      const allAccounts = req.accountSnapshot.get('accounts') || [];
-      const accounts = allAccounts.filter(({id}) => relevantAccountIds.has(id));
-      if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('Can not access one or more of these quora accounts. Please reconnect. | ');
-      }
-      this.accountSchemaCurrency(
-        schema,
-        accounts.map(a => a.currency)
-      );
+  getCurrency(config?: Dictionary<string>, account?: QuoraAccount) {
+    if (config?.currency) {
+      return config.currency;
     }
-    return schema;
+
+    if (account && config) {
+      const relevantAccountIds = config.account_id as unknown as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
+
+      const allAccounts = account.accounts ?? [];
+      const accounts = allAccounts.filter(({id}) => relevantAccountIds.has(id));
+
+      if (accounts.length < relevantAccountIds.size) {
+        throw new httpErrors.BadRequest('Can not access one or more of these quora accounts. Please reconnect. | ');
+      }
+
+      return accounts.map(a => a.currency);
+    }
+
+    return null;
   }
 }

@@ -1,7 +1,17 @@
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
 
-/* TODO Add account fields
 export interface QuoraAccount extends ProviderAccountDocument {
+  accounts?: QuoraSubAccount[];
 }
-*/
-export type QuoraAccount = ProviderAccountDocument;
+
+export interface QuoraSubAccount {
+  id: string;
+  name: string;
+  campaigns?: QuoraAccountsCampaign[];
+  currency: string;
+}
+
+export interface QuoraAccountsCampaign {
+  id: string;
+  name: string;
+}

@@ -1037,7 +1037,7 @@ function triggerCreateOnEdit() {
   /*
     if ( !triggerExists) {
         var ss = SpreadsheetApp.openById(sheetID);
-        
+
         ScriptApp.newTrigger('onEditInstallabe')
             .forSpreadsheet(ss)
             .onEdit()
@@ -1076,7 +1076,7 @@ function triggerCreateOnChange() {
   /*
   if ( !triggerExists) {
       var ss = SpreadsheetApp.openById(sheetID);
-      
+
       ScriptApp.newTrigger('onChangeInstallabe')
           .forSpreadsheet(ss)
           .onChange()
@@ -1286,83 +1286,104 @@ function triggerClockUpdateForSheet(
   switch (recurrancePeriod) {
     case 'none':
       triggerId = 'none';
+      console.log('Sheets: ' + 'Trigger time-based, no trigger');
       break;
     case 'hour':
+      console.log('Sheets: ' + 'Trigger time-based, creating HOURLY trigger');
       trigger = ScriptApp.newTrigger('onTriggerClock').timeBased().everyHours(1).inTimezone(timezoneName).create();
+      console.log('Sheets: ' + 'Trigger time-based, created HOURLY trigger');
       break;
     case 'day':
+      console.log('Sheets: ' + 'Trigger time-based, creating DAILY trigger');
       trigger = ScriptApp.newTrigger('onTriggerClock')
         .timeBased()
         .everyDays(1)
         .atHour(hour)
         .inTimezone(timezoneName)
         .create();
+      console.log('Sheets: ' + 'Trigger time-based, created DAILY trigger');
       break;
     case 'month':
+      console.log('Sheets: ' + 'Trigger time-based, creating MONTHLY trigger');
       trigger = ScriptApp.newTrigger('onTriggerClock')
         .timeBased()
         .onMonthDay(parseInt(recurranceValue))
         .atHour(hour)
         .inTimezone(timezoneName)
         .create();
+      console.log('Sheets: ' + 'Trigger time-based, created MONTHLY trigger');
       break;
     case 'week':
       switch (parseInt(recurranceValue)) {
         case 0:
+          console.log('Sheets: ' + 'Trigger time-based, creating WEEKLY trigger' + 'with recurrenceValue of: 0');
           trigger = ScriptApp.newTrigger('onTriggerClock')
             .timeBased()
             .onWeekDay(ScriptApp.WeekDay.SUNDAY)
             .atHour(hour)
             .inTimezone(timezoneName)
             .create();
+          console.log('Sheets: ' + 'Trigger time-based, created WEEKLY trigger' + 'with recurrenceValue of: 0');
           break;
         case 1:
+          console.log('Sheets: ' + 'Trigger time-based, creating WEEKLY trigger' + 'with recurrenceValue of: 1');
           trigger = ScriptApp.newTrigger('onTriggerClock')
             .timeBased()
             .onWeekDay(ScriptApp.WeekDay.MONDAY)
             .atHour(hour)
             .inTimezone(timezoneName)
             .create();
+          console.log('Sheets: ' + 'Trigger time-based, created WEEKLY trigger' + 'with recurrenceValue of: 1');
           break;
         case 2:
+          console.log('Sheets: ' + 'Trigger time-based, creating WEEKLY trigger' + 'with recurrenceValue of: 2');
           trigger = ScriptApp.newTrigger('onTriggerClock')
             .timeBased()
             .onWeekDay(ScriptApp.WeekDay.TUESDAY)
             .atHour(hour)
             .inTimezone(timezoneName)
             .create();
+          console.log('Sheets: ' + 'Trigger time-based, created WEEKLY trigger' + 'with recurrenceValue of: 2');
           break;
         case 3:
+          console.log('Sheets: ' + 'Trigger time-based, creating WEEKLY trigger' + 'with recurrenceValue of: 3');
           trigger = ScriptApp.newTrigger('onTriggerClock')
             .timeBased()
             .onWeekDay(ScriptApp.WeekDay.WEDNESDAY)
             .atHour(hour)
             .inTimezone(timezoneName)
             .create();
+          console.log('Sheets: ' + 'Trigger time-based, created WEEKLY trigger' + 'with recurrenceValue of: 3');
           break;
         case 4:
+          console.log('Sheets: ' + 'Trigger time-based, creating WEEKLY trigger' + 'with recurrenceValue of: 4');
           trigger = ScriptApp.newTrigger('onTriggerClock')
             .timeBased()
             .onWeekDay(ScriptApp.WeekDay.THURSDAY)
             .atHour(hour)
             .inTimezone(timezoneName)
             .create();
+          console.log('Sheets: ' + 'Trigger time-based, created WEEKLY trigger' + 'with recurrenceValue of: 4');
           break;
         case 5:
+          console.log('Sheets: ' + 'Trigger time-based, creating WEEKLY trigger' + 'with recurrenceValue of: 5');
           trigger = ScriptApp.newTrigger('onTriggerClock')
             .timeBased()
             .onWeekDay(ScriptApp.WeekDay.FRIDAY)
             .atHour(hour)
             .inTimezone(timezoneName)
             .create();
+          console.log('Sheets: ' + 'Trigger time-based, created WEEKLY trigger' + 'with recurrenceValue of: 5');
           break;
         case 6:
+          console.log('Sheets: ' + 'Trigger time-based, creating WEEKLY trigger' + 'with recurrenceValue of: 6');
           trigger = ScriptApp.newTrigger('onTriggerClock')
             .timeBased()
             .onWeekDay(ScriptApp.WeekDay.SATURDAY)
             .atHour(hour)
             .inTimezone(timezoneName)
             .create();
+          console.log('Sheets: ' + 'Trigger time-based, created WEEKLY trigger' + 'with recurrenceValue of: 6');
           break;
       }
       break;
@@ -1768,7 +1789,7 @@ function emailReports(spreadsheetId: string, emailConfig: any) {
       '&ir=false' +  //seems to be always false
       '&ic=false' +  //same as ic
       '&r1=0' +      //Start Row number - 1, so row 1 would be 0 , row 15 wold be 14
-      '&c1=0' +      //Start Column number - 1, so column 1 would be 0, column 8 would be 7   
+      '&c1=0' +      //Start Column number - 1, so column 1 would be 0, column 8 would be 7
       '&r2=40' +     //End Row number
       '&c2=5';       //End Column number
       */

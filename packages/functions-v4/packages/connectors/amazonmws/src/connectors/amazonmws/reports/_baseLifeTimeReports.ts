@@ -20,6 +20,7 @@ export class BaseLifeTimeReports extends LifetimeConnectorReport<AmazonMwsAccoun
   snapshotDateColumn = 'date'; // TODO remove if default
   groupKeys = [''];
   maxReportDays = Infinity;
+  isBackfill = false;
 
   buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
     // Make sure there are no shifted, bad reports resulted

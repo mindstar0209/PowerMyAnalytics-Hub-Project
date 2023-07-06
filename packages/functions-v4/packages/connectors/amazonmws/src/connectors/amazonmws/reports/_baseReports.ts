@@ -14,6 +14,7 @@ export class BaseReports extends ConnectorReport<AmazonMwsAccount, AmazonMwsRepo
   type = '';
   isCache = true;
   isDateRangeExclusive = true;
+  isBackfill = false;
 
   buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
     // Make sure there are no shifted, bad reports resulted

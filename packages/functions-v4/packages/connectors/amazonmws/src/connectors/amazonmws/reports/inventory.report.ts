@@ -13,6 +13,8 @@ export class AmazonMwsInventoryReport extends BaseListingReports {
 
   maxReportDays = Infinity;
 
+  isBackfill = false;
+
   joins = {estimated_fee: {keys: ['seller_sku', 'marketplace_id'], onlyLastRow: true}};
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsFeesReportConfig) {

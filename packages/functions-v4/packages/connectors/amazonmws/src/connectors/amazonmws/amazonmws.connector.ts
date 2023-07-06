@@ -19,12 +19,14 @@ import {AmazonMwsInventoryReport} from './reports/inventory.report';
 import {AmazonMwsEstimatedFeeReport} from './reports/estimated_fee.report';
 import {AmazonMwsInventoryFBAReport} from './reports/inventory_FBA.report';
 import {AmazonMwsExcessInventoryFBAReport} from './reports/excess_inventory_FBA.report';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {amazonMWSReturnReason} from './constants';
 
 export class AmazonMwsConnector extends Connector<AmazonMwsAccount> {
   type = 'amazonmws';
 
   provider = new AmazonMwsProvider();
-  metadata = new Metadata(this.type, 'Amazon Seller Central');
+  metadata = new Metadata(this.type, 'Amazon Seller Central', this.provider.metadata.color, {websiteType: 'amazon'});
 
   config = new AmazonMwsConnectorConfig();
 
@@ -57,5 +59,21 @@ export class AmazonMwsConnector extends Connector<AmazonMwsAccount> {
   constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
     super(database, firestore, auth);
     this.init();
+  }
+
+  async formatReportData(data: Dictionary[], account: AmazonMwsAccount) {
+    if (data.length === 0) {
+      return [];
+    }
+
+    // determine if in returns report and should resolve return reason code
+    if ('Return_reason' in data[0]) {
+      // if field in requested fields
+      for (const datum of data) {
+        datum.reason_ = amazonMWSReturnReason[datum.Return_reason] || datum.Return_reason; // Return_reason forced by dependencies for reason_
+      }
+    }
+
+    return data;
   }
 }

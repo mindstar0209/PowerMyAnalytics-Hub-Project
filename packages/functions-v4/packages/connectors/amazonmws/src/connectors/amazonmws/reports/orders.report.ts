@@ -14,6 +14,8 @@ export class AmazonMwsOrdersReport extends BaseReports {
 
   maxReportDays = 30;
 
+  isBackfill = true;
+
   joins = {
     returns: {keys: ['amazon_order_id']},
     returns_FBA: {keys: ['amazon_order_id', 'sku']},

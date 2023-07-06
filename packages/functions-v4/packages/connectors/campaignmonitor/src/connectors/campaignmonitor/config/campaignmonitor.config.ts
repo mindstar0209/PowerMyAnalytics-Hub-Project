@@ -42,7 +42,6 @@ export class CampaignMonitorConnectorConfig extends ConnectorConfig {
 
     return await Promise.all(
       clients.map(async (client: any) => {
-        // https://www.campaignmonitor.com/api/clients/#getting-clients-details
         const details = await clientAPI.getClient(client.ClientID);
 
         const lists = (await clientAPI.getLists(client.ClientID)).map((l: any) => l.ListID);

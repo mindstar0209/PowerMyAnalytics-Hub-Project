@@ -62,4 +62,36 @@ describe('CampaignMonitor API', () => {
     expect(primaryDetails.EmailAddress).toEqual(account.email);
     expect(primaryDetails.Name).toEqual(account.name);
   });
+
+  it('should get lists information', async () => {
+    const lists = await client.getLists('6a15598527185158b2690e852073291a');
+
+    expect(lists).toBeDefined();
+    expect(lists.every((datum: any) => datum['id'])).toBeDefined();
+    expect(lists.every((datum: any) => datum['name'])).toBeDefined();
+  });
+
+  it('should get campaigns information', async () => {
+    const campaigns = await client.getCampaigns('6a15598527185158b2690e852073291a');
+
+    expect(campaigns.Results).toBeDefined();
+    expect(campaigns.Results.every((datum: any) => datum['CampaignID'])).toBeDefined();
+    expect(campaigns.Results.every((datum: any) => datum['Name'])).toBeDefined();
+  });
+
+  it('should get journeys information', async () => {
+    const journeys = await client.getJourneys('6a15598527185158b2690e852073291a');
+
+    expect(journeys).toBeDefined();
+    expect(journeys.every((datum: any) => datum['id'])).toBeDefined();
+    expect(journeys.every((datum: any) => datum['name'])).toBeDefined();
+  });
+
+  it('should get segments information', async () => {
+    const segments = await client.getSegments('6a15598527185158b2690e852073291a');
+
+    expect(segments).toBeDefined();
+    expect(segments.every((datum: any) => datum['id'])).toBeDefined();
+    expect(segments.every((datum: any) => datum['name'])).toBeDefined();
+  });
 });

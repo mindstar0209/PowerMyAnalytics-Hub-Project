@@ -9,7 +9,7 @@ export class CampaignMonitorAPIClient {
 
   constructor(private account: CampaignMonitorAccount) {}
 
-  async request(path: string, type: string, otherParams = {}) {
+  async request(path: string, type?: string, otherParams = {}) {
     const reqUrl = this.apiUrl + path + '?' + new URLSearchParams(otherParams);
     const token = this.account.token;
     console.info('Requesting Campaign Monitor', reqUrl, token, type, otherParams);
@@ -41,6 +41,7 @@ export class CampaignMonitorAPIClient {
   }
 
   async getClient(client_id: string) {
+    // https://www.campaignmonitor.com/api/v3-3/clients/#getting-clients-details
     const res = await this.request(`clients/${client_id}.json`, 'client');
 
     return res.data;
@@ -91,6 +92,27 @@ export class CampaignMonitorAPIClient {
   async getSegments(client_id: string) {
     // https://www.campaignmonitor.com/api/clients/#getting-segments
     const res = await this.request(`clients/${client_id}/segments.json`, 'segments');
+
+    return res.data;
+  }
+
+  async getListsReport(list_id: string) {
+    // https://www.campaignmonitor.com/api/v3-3/lists/#list-stats
+    const res = await this.request(`lists/${list_id}/stats.json`);
+
+    return res.data;
+  }
+
+  async getSegmentsReport(segment_id: string) {
+    // https://www.campaignmonitor.com/api/v3-3/segments/#getting-segments-details
+    const res = await this.request(`segments/${segment_id}/stats.json`, 'segments');
+
+    return res.data;
+  }
+
+  async getCampaignsReport(campaign_id: string) {
+    // https://www.campaignmonitor.com/api/v3-3/campaigns/#campaign-summary
+    const res = await this.request(`campaigns/${campaign_id}/stats.json`, 'campaigns');
 
     return res.data;
   }

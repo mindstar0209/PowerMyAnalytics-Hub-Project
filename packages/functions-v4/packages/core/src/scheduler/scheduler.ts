@@ -444,7 +444,7 @@ export abstract class Scheduler {
           maxInstances: 1,
         })
         .pubsub.schedule(this.schedule)
-        .timeZone('Europe/London')
+        .timeZone('UTC')
         .onRun(this.addPeriodicJobs.bind(this));
     }
 

@@ -440,7 +440,7 @@ export class AggregatorsScheduler extends Scheduler {
         maxInstances: 1,
       })
       .pubsub.schedule('0 14 * * *') // Run at 2PM UTC every day
-      .timeZone('Europe/London')
+      .timeZone('UTC')
       .onRun(this.exportToS3.bind(this));
 
     return exportedFunctions;

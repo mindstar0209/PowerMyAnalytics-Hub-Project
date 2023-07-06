@@ -11,7 +11,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {flatArrayList} from '../../utils/flat-array/flat-array';
+import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 
 export type GA4Type =
   | 'insights'
@@ -116,6 +116,10 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   getConfigName(account: GoogleAccount, config: any) {
     const accounts = account.GA4Accounts ?? [];
 
+    if (!isIterable(accounts)) {
+      return super.getConfigName(account, config);
+    }
+
     const GA4Account = accounts.find(a => a.id === config[this.configMainKey]);
     if (!GA4Account) {
       return super.getConfigName(account, config);
@@ -145,7 +149,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GA4ReportDataConfig): Promise<DataResponse> {
-    if (!account.GA4Accounts) {
+    if (!account.GA4Accounts || !isIterable(account.GA4Accounts)) {
       throw new BadRequestError('Account has no Google Analytics 4 accounts. Please reconnect. | ');
     }
 
@@ -225,6 +229,11 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
   queries(account: GoogleAccount) {
     const accounts = account.GA4Accounts ?? [];
+
+    if (!isIterable(accounts)) {
+      console.log('Account is having old structure', account.id);
+      return {};
+    }
 
     const configs = accounts.map((a: any) => ({property_id: a.id}));
 

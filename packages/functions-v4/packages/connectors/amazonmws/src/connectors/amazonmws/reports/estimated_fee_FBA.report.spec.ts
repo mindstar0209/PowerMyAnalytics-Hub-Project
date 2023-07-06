@@ -1,24 +1,27 @@
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsConnector} from '../amazonmws.connector';
-import {AmazonMwsEstimatedFeeFBAReport, AmazonMwsEstimatedFeeFBAReportConfig} from './estimated_fee_FBA.report';
+import {AmazonMwsEstimatedFeeFBAReport} from './estimated_fee_FBA.report';
+import {AmazonMwsEstimatedFeeReportConfig} from './_baseLifeTimeReports';
+import fs from 'fs';
+import path from 'path';
+import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
+import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
 
 describe('AmazonMwsEstimatedFeeFBAReport', () => {
   const account = {id: '123456'} as unknown as AmazonMwsAccount;
 
   let report: AmazonMwsEstimatedFeeFBAReport;
   let dateRange: DateRange;
-  let config: AmazonMwsEstimatedFeeFBAReportConfig;
+  let config: AmazonMwsEstimatedFeeReportConfig;
   let data: any[];
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new AmazonMwsEstimatedFeeFBAReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'estimated_fee_FBA'};
-    data = []; // TODO automate
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ordersReport.json'))));
   });
 
   it('should get the correct queries', async () => {
@@ -27,18 +30,25 @@ describe('AmazonMwsEstimatedFeeFBAReport', () => {
     expect(queries).toEqual([{account_id: '123456'}]);
   });
 
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
+  it('should get en empty queries', async () => {
+    account.isFBA = 'false';
+    const queries = report.queries(account as any);
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AmazonMwsEstimatedFeeFBAReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
+    expect(queries).toEqual([]);
+  });
+
+  function setupMockReport(func: CallableFunction) {
+    class MockAmazonMwsAPI {
+      async downloadReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
+    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'downloadReport');
+    return reportSpy;
+  }
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
@@ -46,6 +56,15 @@ describe('AmazonMwsEstimatedFeeFBAReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should get estimated fee fba report', async () => {
+    setupMockReport(() => new DataResponse(data));
+    const reportStatus = {processingStatus: 'DONE'};
+
+    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+
+    expect(res.data[0]).toHaveProperty('product_name');
   });
 
   it('should pass extras', async () => {

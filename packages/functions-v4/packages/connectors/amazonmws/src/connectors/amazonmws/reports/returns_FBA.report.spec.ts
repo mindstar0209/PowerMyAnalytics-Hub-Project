@@ -1,51 +1,65 @@
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsConnector} from '../amazonmws.connector';
-import {AmazonMwsReturnsFBAReport, AmazonMwsReturnsFBAReportConfig} from './returns_FBA.report';
+import {AmazonMwsReturnsFBAReport} from './returns_FBA.report';
+import {AmazonMwsReportConfig} from './_baseReports';
+import fs from 'fs';
+import path from 'path';
+import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
+import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
 
 describe('AmazonMwsReturnsFBAReport', () => {
   const account = {id: '123456'} as unknown as AmazonMwsAccount;
 
   let report: AmazonMwsReturnsFBAReport;
   let dateRange: DateRange;
-  let config: AmazonMwsReturnsFBAReportConfig;
+  let config: AmazonMwsReportConfig;
   let data: any[];
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new AmazonMwsReturnsFBAReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'returns_FBA'};
-    data = []; // TODO automate
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/returnsFbaReport.json'))));
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
+    class MockAmazonMwsAPI {
+      async downloadReport(...args: any[]) {
+        return func(...args);
+      }
+    }
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AmazonMwsReturnsFBAReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
+    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'downloadReport');
+    return reportSpy;
+  }
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
-    const res = await report.report(account, dateRange, config);
+    const reportStatus = {processingStatus: 'DONE'};
 
-    expect(res).toEqual(new DataResponse([]));
+    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+
+    expect(res).toEqual([]);
+  });
+
+  it('should get return fba report', async () => {
+    setupMockReport(() => new DataResponse(data));
+    const reportStatus = {processingStatus: 'DONE'};
+
+    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+
+    expect(res.data[0]).toHaveProperty('product_name');
+    expect(res.data[0]).toHaveProperty('amazon_order_id');
+    expect(res.data[0]).toHaveProperty('quantity_returned_FBA');
+    expect(res.data[0]).not.toHaveProperty('order_id');
+    expect(res.data[0]).not.toHaveProperty('return_date');
+    expect(res.data[0]).not.toHaveProperty('quantity');
+    expect(res.data[0].reason).toEqual('misordered');
   });
 
   it('should pass extras', async () => {

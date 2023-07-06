@@ -7,6 +7,7 @@ import {ConfigItem} from '@pma/shared/types/connector';
 
 export class AmazonMwsConnectorConfig extends ConnectorConfig {
   mainKeys = ['account_id'];
+  isCurrencySupported = true;
 
   async config(account: AmazonMwsAccount) {
     const client = new AmazonMwsAPIClient(account);

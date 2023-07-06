@@ -10,6 +10,8 @@ import {clientId} from '../auth/amazonmws.auth';
 import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import * as httpErrors from 'http-errors';
 import {DateRange} from '@pma/shared/interfaces/date-range';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 const SellingPartnerAPI = require('amazon-sp-api');
 
 export class AmazonMwsAPIClient {
@@ -56,6 +58,7 @@ export class AmazonMwsAPIClient {
       }
       throw new Error(e.message);
     }
+
     const extras = [];
     let nextToken;
     switch (type) {
@@ -95,7 +98,9 @@ export class AmazonMwsAPIClient {
         }
         throw e;
       }
+
       data = data.concat(req.data);
+      console.log(111111, req.extras);
       pagination = req.extras.length > 0 ? (req.extras[0] as PaginationComplexResponse) : null;
     }
     return new DataResponse(data);
@@ -137,6 +142,36 @@ export class AmazonMwsAPIClient {
     });
   }
 
+  async childToParentAsin(marketplacesToAsins: any) {
+    const childToParentAsin: Dictionary = {};
+    await Promise.all(
+      Object.keys(marketplacesToAsins).map(async marketplace => {
+        await Promise.all(
+          chunkArray([...marketplacesToAsins[marketplace]], 20).map(async asinsChunk => {
+            const productsReq = await this.request('products', 'search', {
+              operation: 'catalogItems.searchCatalogItems',
+              query: {
+                keywords: asinsChunk,
+                marketplaceIds: marketplace,
+                includedData: ['variations'],
+                pageSize: 20, // no pagination because the asins chunk is also 20
+              },
+            });
+
+            const productsRes = productsReq.data.items || [];
+            productsRes.forEach((p: any) => {
+              const VariationParent = p.variations.find((v: any) => v.variationType === 'CHILD');
+              if (VariationParent) {
+                childToParentAsin[p.asin] = VariationParent.asins[0];
+              }
+            });
+          })
+        );
+      })
+    );
+    return marketplacesToAsins;
+  }
+
   async getReportStatus(reportInfo: any) {
     let req: DataResponse;
     try {
@@ -161,7 +196,7 @@ export class AmazonMwsAPIClient {
     return req.data;
   }
 
-  async reportDocument(reportStatus: any) {
+  async downloadReport(reportStatus: any) {
     const report_document = await this.request('reports', 'search', {
       operation: 'reports.getReportDocument',
       path: {
@@ -170,7 +205,7 @@ export class AmazonMwsAPIClient {
     });
     const res = await this.client().download(report_document.data, {json: true});
     console.info('done downloading');
-    return res;
+    return new DataResponse(res);
   }
 
   async fees(otherParams: any) {

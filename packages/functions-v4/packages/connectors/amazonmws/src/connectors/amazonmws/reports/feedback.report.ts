@@ -1,13 +1,10 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {AmazonMwsReportConfig, BaseReports} from './_baseReports';
+import {amazonMWSFeedbackDictionary, amazonMWSMarketplaces} from '../constants';
+import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 
-export type AmazonMwsFeedbackReportConfig = ReportDataConfig;
-
-export class AmazonMwsFeedbackReport extends ConnectorReport<AmazonMwsAccount, AmazonMwsFeedbackReportConfig> {
+export class AmazonMwsFeedbackReport extends BaseReports {
   type = 'feedback';
 
   dataAvailabilityDescription = ''; // TODO remove if default
@@ -17,115 +14,53 @@ export class AmazonMwsFeedbackReport extends ConnectorReport<AmazonMwsAccount, A
 
   joins = {orders: {isUnique: true, keys: ['amazon_order_id']}};
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsFeedbackReportConfig) {
-    // const client = AmazonMwsAuth.getClient(account);
-
-    // TODO
-    /*
-            const today = new Date();
-        // no live report live requests because of the Throttling issue
-        if (config.fields) {
-            return new DataResponse([]);
-        }
-        let req, res, report;
-        // sync data section
-        switch (config.type) {
-            case 'fees':
-                const earliest = new Date(today.getTime() - 179 * date_1.dayTime); // fees can fetch only 180 days back from today
-                const latest = today; // case of end date in the future (because of dateRangeExclusive issue)
-                if (dateRange.start < earliest) {
-                    dateRange.start = earliest;
-                }
-                if (dateRange.end > latest) {
-                    dateRange.end = latest;
-                }
-                if (dateRange.start > dateRange.end) {
-                    return new DataResponse([]);
-                }
-                dateRange.start.setTime(dateRange.start.getTime() - dateRange.start.getTimezoneOffset() * 60 * 1000);
-                dateRange.end.setTime(dateRange.end.getTime() - dateRange.end.getTimezoneOffset() * 60 * 1000);
-                const otherParams = config.page
-                    ? { query: { NextToken: config.page } }
-                    : {
-                        query: {
-                            PostedAfter: (0, date_1.toShortISO)(dateRange.start),
-                            PostedBefore: (0, date_1.toShortISO)(dateRange.end),
-                        },
-                    };
-                req = await this.provider.requestSync(account, 'finances', 'search', Object.assign({ operation: 'finances.listFinancialEvents' }, otherParams));
-                res = req.data;
-                if (!res) {
-                    return new DataResponse([]);
-                }
-                report = this.buildDataFees(res);
-                return new DataResponse(report, req.extras);
-        }
-        if (!(config.type in amazonmws_config_1.amazonMWSReportTypeName)) {
-            throw new Error('Report type: ' + config.type + ' is unknown');
-        }
-        if (amazonMWSListingsTypes.indexOf(config.type) > -1) {
-            // if Listings report - only 1 marketplace per report. supported by queries.
-            if (config.marketplace_id) {
-                req = await this.provider.request(account, 'reports', 'submit', {
-                    operation: 'reports.createReport',
-                    body: {
-                        reportType: amazonmws_config_1.amazonMWSReportTypeName[config.type],
-                        marketplaceIds: [config.marketplace_id],
-                    },
-                });
-            }
-            else {
-                throw new Error('Listings report must have marketplace_id');
-            }
-        }
-        else {
-            if (config.type === 'inventory_events_FBA') {
-                return new DataResponse([]); // TODO report is deprecated #3800
-            }
-            req = await this.provider.request(account, 'reports', 'submit', {
-                operation: 'reports.createReport',
-                body: {
-                    reportType: amazonmws_config_1.amazonMWSReportTypeName[config.type],
-                    dataStartTime: dateRange.start,
-                    dataEndTime: dateRange.end,
-                    marketplaceIds: account.marketplaces,
-                },
-            });
-        }
-        res = req.data;
-        return new AsyncDataResponse(res.reportId);
-    */
-    return new DataResponse([], []).tz(account.timezone);
+  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
+    return await super.report(account, dateRange, config);
   }
 
-  queries(account: AmazonMwsAccount) {
-    // TODO
-    /*
-            const marketplaces = account.marketplaces || [];
-        const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
-        const configs = [{ [this.mainKey]: account.id }];
-        const tasks = {};
-        amazonMWSTypes.forEach(t => (tasks[t] = configs));
-        const isSupported = (m, t) => {
-            const s = amazonmws_config_1.amazonMWSMarketplaces[m] ? amazonmws_config_1.amazonMWSMarketplaces[m].unSupportedReports : null;
-            return !s || !s.has(t);
-        };
-        amazonMWSListingsTypes.forEach(t => (tasks[t] = marketplaces
-            .filter(m => isSupported(m, t))
-            .map(c => ({
-            [this.mainKey]: account.id,
-            marketplace_id: c,
-        })))); // single marketplace per request
-        // filter out FBA reports for non-FBA sellers
-        if (!isFBA) {
-            Object.keys(tasks).forEach(key => {
-                if (key.indexOf('FBA') > -1) {
-                    delete tasks[key];
-                }
-            });
-        }
-        return tasks;
-    */
-    return [];
+  async buildDataReport(report: any, config: any, account: AmazonMwsAccount) {
+    super.buildDataReport(report, config, account);
+
+    // define marketplace for converting date
+    let marketPlace = account.marketplace;
+    if (report.at(0)['Fecha']) {
+      // spanish feedback but the default market place is USA, convert date like Spain
+      marketPlace = 'A1RKKUPIHCS9HS';
+    }
+
+    // translate
+    if (report.at(0)['日付'] || report.at(0)['Datum'] || report.at(0)['Fecha']) {
+      report.map((datum: any) => {
+        const translated: any = {};
+        Object.keys(datum).forEach(key => {
+          translated[amazonMWSFeedbackDictionary[key] || key] = datum[key]; // replace key name if needed
+        });
+
+        return translated;
+      });
+    }
+
+    return report.map((datum: any) => {
+      const fixed = fixKeysName(datum);
+
+      fixed.amazon_order_id = fixed.Order_ID;
+      delete fixed.Order_ID;
+
+      // build date changed by EU or US (other) region
+      if (fixed.Date.indexOf('.') > -1) {
+        fixed.Date = fixed.Date.split('.').join('/');
+      }
+      const date = fixed.Date.split('/');
+
+      fixed.date = amazonMWSMarketplaces[marketPlace].format
+        .replace('XX', '20') // 21st century
+        .replace('YY', date[2])
+        .replace('MM', date[0].length === 1 ? `0${date[0]}` : date[0])
+        .replace('DD', date[1].length === 1 ? `0${date[1]}` : date[1]);
+
+      delete fixed.Date;
+
+      return fixed;
+    });
   }
 }

@@ -1,10 +1,10 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export interface AmazonMwsFeesReportConfig extends ReportDataConfig {
   marketplace_id?: string;
@@ -13,7 +13,7 @@ export interface AmazonMwsFeesReportConfig extends ReportDataConfig {
 export class AmazonMwsFeesReport extends ConnectorReport<AmazonMwsAccount, AmazonMwsFeesReportConfig> {
   type = 'fees';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
+  dataAvailabilityDescription = 'fees can fetch only 180 days back from today';
   dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
 
   maxReportDays = 180;
@@ -22,18 +22,6 @@ export class AmazonMwsFeesReport extends ConnectorReport<AmazonMwsAccount, Amazo
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsFeesReportConfig) {
     const client = AmazonMwsAuth.getClient(account);
-    const today = new Date();
-    const earliest = new Date(today.getTime() - 179 * dayTime); // fees can fetch only 180 days back from today
-    const latest = today; // case of end date in the future (because of dateRangeExclusive issue)
-    if (dateRange.start < earliest) {
-      dateRange.start = earliest;
-    }
-    if (dateRange.end > latest) {
-      dateRange.end = latest;
-    }
-    if (dateRange.start > dateRange.end) {
-      return new DataResponse([]);
-    }
 
     dateRange.start.setTime(dateRange.start.getTime() - dateRange.start.getTimezoneOffset() * 60 * 1000);
     dateRange.end.setTime(dateRange.end.getTime() - dateRange.end.getTimezoneOffset() * 60 * 1000);
@@ -46,10 +34,75 @@ export class AmazonMwsFeesReport extends ConnectorReport<AmazonMwsAccount, Amazo
             PostedBefore: toShortISO(dateRange.end),
           },
         };
-    return await client.fees(otherParams);
+    const res: DataResponse = await client.fees(otherParams);
+    return this.buildDataFees(res);
+  }
+
+  buildDataFees(res: DataResponse): DataResponse {
+    function processCharges(data: any, item: any, report: any[]) {
+      item.ItemChargeList?.forEach((e: any) => {
+        if (e.ChargeAmount.CurrencyAmount !== 0) {
+          report.push({
+            ...data,
+            category: 'ItemCharges',
+            type: e.ChargeType,
+            amount: e.ChargeAmount.CurrencyAmount,
+            currency: e.ChargeAmount.CurrencyCode,
+          });
+        }
+      });
+    }
+
+    function processFees(data: any, item: any, report: any[]) {
+      const feeArray = Array.isArray(item.ItemFeeList) ? item.ItemFeeList : [item.ItemFeeList];
+      feeArray.forEach((e: any) => {
+        if (e.FeeAmount.CurrencyAmount !== 0) {
+          report.push({
+            ...data,
+            category: 'ItemFees',
+            type: e.FeeType,
+            amount: -e.FeeAmount.CurrencyAmount,
+            currency: e.FeeAmount.CurrencyCode,
+          });
+        }
+      });
+    }
+
+    function processPromotions(data: any, item: any, report: any[]) {
+      item.PromotionList?.forEach((e: any) => {
+        if (e.PromotionAmount.CurrencyAmount !== 0) {
+          report.push({
+            ...data,
+            category: 'ItemPromotions',
+            type: e.PromotionId,
+            amount: e.PromotionAmount.CurrencyAmount,
+            currency: e.PromotionAmount.CurrencyCode,
+          });
+        }
+      });
+    }
+
+    const report: any[] = [];
+
+    res.filter(Boolean).forEach((order: any) => {
+      const {PostedDate, AmazonOrderId} = order;
+
+      const items = Array.isArray(order.ShipmentItemList) ? order.ShipmentItemList : [order.ShipmentItemList];
+
+      items.forEach((item: any) => {
+        const {OrderItemId, SellerSKU} = item;
+        const data = {date: PostedDate, amazon_order_id: AmazonOrderId, OrderItemId, sku: SellerSKU};
+
+        processCharges(data, item, report);
+        processFees(data, item, report);
+        processPromotions(data, item, report);
+      });
+    });
+
+    return new DataResponse(report, res.extras);
   }
 
   queries(account: AmazonMwsAccount) {
-    return [];
+    return [{['account_id']: account.id}];
   }
 }

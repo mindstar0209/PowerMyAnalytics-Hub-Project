@@ -443,3 +443,36 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   累積購入割引下限3: 'Discount_Lower_Bound_3', // TODO not amazon name, change when got the English one
   累積購入割引価格3: 'Discount_Price_3', // TODO not amazon name, change when got the English one
 };
+
+export const amazonMWSReturnsDictionary: Dictionary<string> = {
+  'Item Name': 'Item name',
+  'Order Amount': 'Order amount',
+  'SafeT Action reason': 'SafeT action reason',
+  'Refunded Amount': 'Refunded amount',
+};
+
+export const amazonMWSFeedbackDictionary: Dictionary<string> = {
+  // Japanese
+  日付: 'Date',
+  評価レベル: 'Rating',
+  コメント: 'Comments',
+  出品者からの返信: 'Your Response',
+  注文番号: 'Order ID',
+  評価者のEメール: 'Rater Email',
+
+  // German
+  Datum: 'Date',
+  Bewertung: 'Rating',
+  Kommentar: 'Comments',
+  'Ihre Antwort': 'Your Response',
+  Transaktionsnummer: 'Order ID',
+  'E-Mail des Bewertenden': 'Rater Email',
+
+  // Spanish
+  Fecha: 'Date',
+  Rating: 'Rating',
+  Comentarios: 'Comments',
+  'Tu respuesta': 'Your Response',
+  'Número de pedido': 'Order ID',
+  'Correo electrónico del evaluador': 'Rater Email',
+};

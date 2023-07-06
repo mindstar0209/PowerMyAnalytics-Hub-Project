@@ -15,13 +15,13 @@ export class BaseListingReports extends DateInvariantConnectorReport<AmazonMwsAc
 
   buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
     // Make sure there are no shifted, bad reports resulted
-    for (const datum of res) {
+    res.forEach((datum: any) => {
       const isShiftedPrice = datum.price && isNaN(datum.price);
       const isShiftedBusinessPrice = datum['Business Price'] in datum && isNaN(datum['Business Price']);
       if (isShiftedPrice || isShiftedBusinessPrice) {
         throw new TryAgainSoonResetAuxiliaryError('Bad report data, please try again later');
       }
-    }
+    });
   }
 
   async asyncReportStatus(account: AmazonMwsAccount, dateRange: DateRange, config: any, reportInfo: any) {
@@ -52,7 +52,7 @@ export class BaseListingReports extends DateInvariantConnectorReport<AmazonMwsAc
     }
     const client = AmazonMwsAuth.getClient(account);
 
-    const res = await client.reportDocument(reportStatus);
+    const res = await client.downloadReport(reportStatus);
 
     if (res.length === 0) {
       return [];
@@ -64,38 +64,11 @@ export class BaseListingReports extends DateInvariantConnectorReport<AmazonMwsAc
     if (!(config.type in amazonMWSReportTypeName)) {
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
-    const client = AmazonMwsAuth.getClient(account);
-    return await client.listingsReports(this.type, dateRange);
-  }
-
-  queries(account: AmazonMwsAccount) {
-    // TODO
-    /*
-                const marketplaces = account.marketplaces || [];
-            const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
-            const configs = [{ [this.mainKey]: account.id }];
-            const tasks = {};
-            amazonMWSTypes.forEach(t => (tasks[t] = configs));
-            const isSupported = (m, t) => {
-                const s = amazonmws_config_1.amazonMWSMarketplaces[m] ? amazonmws_config_1.amazonMWSMarketplaces[m].unSupportedReports : null;
-                return !s || !s.has(t);
-            };
-            amazonMWSListingsTypes.forEach(t => (tasks[t] = marketplaces
-                .filter(m => isSupported(m, t))
-                .map(c => ({
-                [this.mainKey]: account.id,
-                marketplace_id: c,
-            })))); // single marketplace per request
-            // filter out FBA reports for non-FBA sellers
-            if (!isFBA) {
-                Object.keys(tasks).forEach(key => {
-                    if (key.indexOf('FBA') > -1) {
-                        delete tasks[key];
-                    }
-                });
-            }
-            return tasks;
-        */
-    return [];
+    if (config.marketplace_id) {
+      const client = AmazonMwsAuth.getClient(account);
+      return await client.listingsMarketplaceReport(this.type, config.marketplace_id);
+    } else {
+      throw new Error('Listings report must have marketplace_id');
+    }
   }
 }

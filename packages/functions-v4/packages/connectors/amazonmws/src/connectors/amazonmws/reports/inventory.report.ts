@@ -1,12 +1,9 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {BaseListingReports} from './_baseListingReports';
+import {AmazonMwsFeesReportConfig, BaseListingReports} from './_baseDateInvariantReports';
 import {amazonMWSInventoryDictionary, amazonMWSMarketplaces} from '../constants';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import * as httpErrors from 'http-errors';
-
-export type AmazonMwsInventoryReportConfig = ReportDataConfig;
 
 export class AmazonMwsInventoryReport extends BaseListingReports {
   type = 'inventory';
@@ -18,20 +15,19 @@ export class AmazonMwsInventoryReport extends BaseListingReports {
 
   joins = {estimated_fee: {keys: ['seller_sku', 'marketplace_id'], onlyLastRow: true}};
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsInventoryReportConfig) {
+  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsFeesReportConfig) {
     return await super.report(account, dateRange, config);
   }
 
-  buildDataReport(report: any, config: any, account: AmazonMwsAccount) {
-    super.buildDataReport(report, config, account);
+  buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
+    super.buildDataReport(res, config, account);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
-
     // Translate columns names: Spanish | German | French | Italian
-    if (report[0]['ASIN 1'] || !report[0]['price']) {
-      report = report.map((datum: any) => {
+    if (res.at(0)['ASIN 1'] || !res.at(0)['price']) {
+      res.map((datum: any) => {
         const translated: any = {};
         Object.keys(datum).forEach(key => {
           // eslint-disable-next-line no-control-regex
@@ -53,7 +49,7 @@ export class AmazonMwsInventoryReport extends BaseListingReports {
       });
     }
 
-    return report.map((datum: any) => {
+    return res.map((datum: any) => {
       const fixed = fixKeysName(datum);
 
       if (isNaN(fixed.quantity) || (fixed.pending_quantity && isNaN(fixed.pending_quantity))) {
@@ -72,6 +68,18 @@ export class AmazonMwsInventoryReport extends BaseListingReports {
   }
 
   queries(account: AmazonMwsAccount) {
-    return [];
+    const marketplaces = account.marketplaces || [];
+
+    const isSupported = (m: string, t: string) => {
+      const s = amazonMWSMarketplaces[m] ? amazonMWSMarketplaces[m].unSupportedReports : null;
+      return !s || !s.has(t);
+    };
+
+    return marketplaces
+      .filter(m => isSupported(m, this.type))
+      .map(c => ({
+        ['account_id']: account.id,
+        marketplace_id: c,
+      })); // single marketplace per request
   }
 }

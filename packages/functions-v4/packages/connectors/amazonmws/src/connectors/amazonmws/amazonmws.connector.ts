@@ -6,7 +6,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {AmazonMwsProvider} from '../../provider/amazonmws.provider';
 import {AmazonMwsConnectorConfig} from './config/amazonmws.config';
 import {AmazonMwsConnectorSchema} from './schema/amazonmws.schema';
-
 import {AmazonMwsAccount} from '../../amazonmws.account';
 import {AmazonMwsOrdersReport} from './reports/orders.report';
 import {AmazonMwsFeesReport} from './reports/fees.report';

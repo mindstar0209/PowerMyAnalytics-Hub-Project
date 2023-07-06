@@ -16,7 +16,7 @@ describe('AmazonMws API', () => {
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
-    const accountSnapshot = await accountsService.get<AmazonMwsAccount>('amazonmws-A21J0N0ZYP0SZ9');
+    const accountSnapshot = await accountsService.get<AmazonMwsAccount>('amazonmws-A326LKKW4BNV1A');
     account = await auth.getAccount(accountSnapshot);
     dateRange = {start: new Date('2023-05-20'), end: new Date('2023-05-21')};
   });
@@ -24,10 +24,10 @@ describe('AmazonMws API', () => {
   beforeEach(async () => {
     account = await auth.getAccountByData(account);
     client = new AmazonMwsAPIClient(account);
-    config = {type: 'fees', marketplace_id: 'A1AM78C64UM0Y8'};
   });
 
   it('should get fees report', async () => {
+    config = {type: 'fees', marketplace_id: 'A1AM78C64UM0Y8'};
     const otherParams = config.page
       ? {query: {NextToken: config.page}}
       : {
@@ -39,7 +39,7 @@ describe('AmazonMws API', () => {
     const fees = await client.fees(otherParams);
 
     expect(fees.data).toBeDefined();
-  });
+  }, 60000);
 
   it('should get listing orders report', async () => {
     const orders = await client.listingsReports('orders', dateRange);

@@ -11,6 +11,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 
 export type GA4Type =
   | 'insights'
@@ -25,9 +26,28 @@ export type GA4Type =
   | 'event_by_hostname_insights'
   | 'campaigns_insights';
 
+const GA4CachedTypes: GA4Type[] = [
+  'daily_insights',
+  'items_insights',
+  'events_insights',
+  'geo_insights',
+  'pages_insights',
+  'event_by_device_insights',
+  'traffics_insights',
+  'landing_pages_insights',
+  'event_by_hostname_insights',
+  'campaigns_insights',
+];
+const GA4LiveTypes: GA4Type[] = ['insights'];
+
 export interface GA4ReportDataConfig extends ReportDataConfig {
   type: GA4Type;
   property_id: string;
+}
+
+export interface GA4Property {
+  id: string;
+  name: string;
 }
 
 export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GA4ReportDataConfig> {
@@ -49,20 +69,9 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     templateId: 'c178f93b-032f-4905-aad0-14f1f5f71083',
   };
 
-  dontFetch = new Set<GA4Type>(['insights']);
+  dontFetch = new Set<GA4Type>(GA4LiveTypes);
 
-  forcedCache = new Set<GA4Type>([
-    'daily_insights',
-    'items_insights',
-    'events_insights',
-    'geo_insights',
-    'pages_insights',
-    'event_by_device_insights',
-    'traffics_insights',
-    'landing_pages_insights',
-    'event_by_hostname_insights',
-    'campaigns_insights',
-  ]);
+  forcedCache = new Set<GA4Type>(GA4CachedTypes);
 
   tablesPriority = [
     'daily_insights',
@@ -79,50 +88,44 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     'insights',
   ];
 
-  reportTypes: GA4Type[] = [
-    'insights',
-    'daily_insights',
-    'items_insights',
-    'events_insights',
-    'geo_insights',
-    'pages_insights',
-    'event_by_device_insights',
-    'traffics_insights',
-    'landing_pages_insights',
-    'event_by_hostname_insights',
-    'campaigns_insights',
-  ];
+  reportTypes: GA4Type[] = GA4CachedTypes.concat(GA4LiveTypes);
 
   constructor() {
     super('google_analytics4', new GoogleOAuthProvider());
     this.init();
   }
 
-  async accounts(token: Token): Promise<Dictionary<string>> {
+  async accounts(token: Token): Promise<GA4Property[]> {
     const client = new GoogleAPIClient(googleAuthenticationConfig.api.GA4.main);
-    const data = await client.request('accountSummaries?pageSize=200', token);
+    const accounts = await client.request('accountSummaries?pageSize=200', token);
 
-    const accounts: Dictionary<string> = {};
-    (data.accountSummaries || []).forEach((account: any) => {
-      (account.propertySummaries || []).forEach((property: any) => {
-        const propertyId = property.property.split('/')[1];
-        accounts[propertyId] = `${account.displayName} -> ${property.displayName}`;
-      });
-    });
-
-    return accounts;
+    return flatArrayList(
+      (accounts.accountSummaries || []).map((account: any) => {
+        return (account.propertySummaries || []).map((property: any) => {
+          const propertyId = property.property.split('/')[1];
+          return {
+            id: propertyId,
+            name: `${account.displayName} -> ${property.displayName}`,
+          };
+        });
+      }),
+      2
+    );
   }
 
   getConfigName(account: GoogleAccount, config: any) {
-    const accounts = account.GA4Accounts || {};
+    const accounts = account.GA4Accounts ?? [];
 
-    const accountId = config[this.configMainKey];
-    const accountName = accounts[accountId];
-    if (!accountName) {
+    if (!isIterable(accounts)) {
       return super.getConfigName(account, config);
     }
 
-    return `${accountName} (${accountId})`;
+    const GA4Account = accounts.find(a => a.id === config[this.configMainKey]);
+    if (!GA4Account) {
+      return super.getConfigName(account, config);
+    }
+
+    return `${GA4Account.name} (${GA4Account.id})`;
   }
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
@@ -130,7 +133,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
     const accounts = await this.accounts(account.token);
 
-    if (Object.keys(accounts).length > 0) {
+    if (accounts.length > 0) {
       await accountsService.update(this.provider.id(account), {GA4Accounts: accounts});
     }
 
@@ -140,19 +143,19 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
         name: this.configMainKey,
         displayName: 'Account',
         helpText: 'Select the account you want to report on',
-        options: Object.entries(accounts).map(([key, value]) => ({label: value, value: key})),
+        options: accounts.map(a => ({label: a.name, value: a.id})),
       },
     ];
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GA4ReportDataConfig): Promise<DataResponse> {
-    if (!account.GA4Accounts) {
+    if (!account.GA4Accounts || !isIterable(account.GA4Accounts)) {
       throw new BadRequestError('Account has no Google Analytics 4 accounts. Please reconnect. | ');
     }
 
-    const GA4Account = account.GA4Accounts[config.property_id];
-    if (!GA4Account) {
-      throw new BadRequestError('Account not found');
+    const GA4Property = account.GA4Accounts.find((a: any) => a.id === config.property_id);
+    if (!GA4Property) {
+      throw new BadRequestError('Property not found');
     }
 
     const start = toShortISO(dateRange.start);
@@ -202,8 +205,9 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           responseDimensions.forEach((d: any, i: any) => (fixed[d] = datum.dimensionValues[i].value));
           responseMetrics.forEach((m: any, i: any) => (fixed[m] = datum.metricValues[i].value));
 
+          const regex = new RegExp(/^\d{8}$/);
           datesDimensions.map(d => {
-            fixed[d] = client.dateFormatting(fixed[d]);
+            fixed[d] = fixed[d].match(regex) ? client.dateFormatting(fixed[d]) : null;
           });
           fixed.date = fixed.date ? fixed.date : start;
 
@@ -224,9 +228,14 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   }
 
   queries(account: GoogleAccount) {
-    const accounts = account.GA4Accounts || {};
+    const accounts = account.GA4Accounts ?? [];
 
-    const configs = Object.keys(accounts).map(a => ({property_id: a}));
+    if (!isIterable(accounts)) {
+      console.log('Account is having old structure', account.id);
+      return {};
+    }
+
+    const configs = accounts.map((a: any) => ({property_id: a.id}));
 
     const tasks: Dictionary<Omit<GA4ReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => (tasks[t] = configs));

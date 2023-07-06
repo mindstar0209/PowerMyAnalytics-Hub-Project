@@ -27,6 +27,7 @@ import {ConnectorReporterCollection} from './connector.reporter.collection';
 import {Connector} from '../connector';
 import * as httpErrors from 'http-errors';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
+import {SubscriptionsService} from '@pma-functions/core/src/services/subscriptions/zoho.service';
 
 export interface ReportDataConfig {
   type: string;
@@ -146,6 +147,10 @@ export class ConnectorReporter {
   }
 
   async updateUserUsage() {
+    if (this.params.options.ignoreUsage) {
+      return;
+    }
+
     const accountId = accountsService.id(this.account);
     const connections = this.organization.get('connections');
 
@@ -434,9 +439,8 @@ export class ConnectorReporter {
     extra.Subscription = billing.subscriptionId.slice(-8);
     extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.connector.metadata.logo}.png`;
 
-    // TODO SubscriptionsService
-    // extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
-    // extra.Payment = SubscriptionsService.paymentURL(this.organization);
+    extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
+    extra.Payment = SubscriptionsService.paymentURL(this.organization);
 
     // Filter out extra fields that weren't requested
     Object.keys(extra)
@@ -659,7 +663,7 @@ export class ConnectorReporter {
     return 'filters' in req.query ? JSON.parse(req.query.filters as string) : {};
   }
 
-  static reportRequestParams(req: express.Request, config: Dictionary): ReportParams {
+  static reportRequestParams(req: express.Request, res: express.Response, config: Dictionary): ReportParams {
     if ('currency' in config) {
       delete config.currency;
     }
@@ -684,6 +688,8 @@ export class ConnectorReporter {
       options: {
         ...options,
         aggregate: 'aggregate' in req.query,
+        internal: 'internal' in res.locals,
+        ignoreUsage: 'ignoreUsage' in res.locals,
       },
     };
   }

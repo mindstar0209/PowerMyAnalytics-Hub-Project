@@ -122,7 +122,7 @@ export class AccountsService {
   /**
    * List the account organizations
    */
-  async listAccountOrganization(id: string): Promise<any[]> {
+  async listAccountOrganizations(id: string): Promise<any[]> {
     const accountRef = this.accountRef(id);
     const accountSnapshot = await accountRef.get();
     if (!accountSnapshot.exists) {

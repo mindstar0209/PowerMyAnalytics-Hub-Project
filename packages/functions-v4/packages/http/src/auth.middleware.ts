@@ -3,6 +3,7 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import * as httpErrors from 'http-errors';
 import express from 'express';
+import crypto from 'crypto';
 
 const getAuthToken = (req: express.Request) => {
   const authHeader = req.headers.authorization as string;
@@ -61,14 +62,54 @@ export function jwtAuthMiddleware(firestore: FirebaseFirestore): RequestHandler 
 }
 
 /**
- * Authentication middleware that tries both jwt and firebase
+ * Authentication middleware when using internal routing secret key
+ */
+export function internalRoutingAuthMiddleware(): RequestHandler {
+  return async (req: express.Request, res: express.Response, next) => {
+    console.info({url: req.url, authorization: req.headers.authorization, body: req.body});
+
+    const token = getAuthToken(req);
+
+    const internalRoutingKey = process.env.INTERNAL_ROUTING_KEY!;
+
+    let isValidRouting = false;
+    if (token.length === internalRoutingKey.length) {
+      const encoder = new TextEncoder();
+      const encodedToken = encoder.encode(token);
+      const encodedRoutingKey = encoder.encode(internalRoutingKey);
+
+      isValidRouting = crypto.timingSafeEqual(encodedToken, encodedRoutingKey);
+    }
+
+    if (!isValidRouting) {
+      throw new httpErrors.Unauthorized('Routing token is invalid');
+    }
+
+    res.locals.internal = true;
+
+    if ('usage' in req.headers && req.headers.usage === 'ignore') {
+      res.locals.ignoreUsage = true;
+    }
+
+    res.locals.uid = req.headers.uid as string;
+
+    next();
+  };
+}
+
+/**
+ * Authentication middleware that tries both jwt, firebase and internal routing
  */
 export function anyAuthMiddleware(firestore: FirebaseFirestore, auth: FirebaseAuth): RequestHandler {
   return async (req: express.Request, res: express.Response, next) => {
     try {
       await jwtAuthMiddleware(firestore)(req, res, next);
     } catch (e) {
-      await authMiddleware(auth, firestore)(req, res, next);
+      try {
+        await authMiddleware(auth, firestore)(req, res, next);
+      } catch (e) {
+        await internalRoutingAuthMiddleware()(req, res, next);
+      }
     }
   };
 }

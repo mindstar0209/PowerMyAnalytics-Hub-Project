@@ -12,6 +12,31 @@ export class SQLIntegration implements TaskManager {
 
   asyncPrefix = 'zzzz';
 
+  handleError = (() => {
+    const errorHandlers: any = [];
+    const handleDup = async (e: any, con: any, sql: any, tableName: string) => {
+      if (e.message.includes('Duplicate entry')) {
+        const alter = sql.replace(/ALTER TABLE\s+`([^`]+)`/, `ALTER TABLE \`temp_new_${tableName}\``);
+        const command = `START TRANSACTION; CREATE TABLE \`temp_new_${tableName}\` LIKE \`${tableName}\`;
+        ${alter}
+        INSERT IGNORE INTO \`temp_new_${tableName}\` SELECT * FROM \`${tableName}\`;
+        RENAME TABLE \`${tableName}\` TO \`temp_old_${tableName}\`, \`temp_new_${tableName}\` TO \`${tableName}\`; 
+        DROP TABLE \`temp_old_${tableName}\`;
+        COMMIT;      
+`;
+
+        console.log(command);
+        await con.query(command);
+      }
+    };
+    errorHandlers.push(handleDup);
+    return async (e: any, con: any, sql: any, tableName: string) => {
+      for (const handler of errorHandlers) {
+        await handler(e, con, sql, tableName);
+      }
+    };
+  })();
+
   canRun(task: Task, management: any) {
     return true;
   }
@@ -39,10 +64,11 @@ export class SQLIntegration implements TaskManager {
           dump: {schema: {}, data: false, trigger: {}},
         });
 
-        const rollingSQL: string[] = []; // Create table if not exists for all of our tables
+        type command = {table: string; sql: string};
+        const rollingSQL: command[] = []; // Create table if not exists for all of our tables
 
         if (ourSchema.dump.schema) {
-          rollingSQL.push(ourSchema.dump.schema);
+          rollingSQL.push({table: '', sql: ourSchema.dump.schema});
         }
 
         // Add and remove indexes
@@ -67,7 +93,10 @@ export class SQLIntegration implements TaskManager {
 
         // What indexes they have and we don't
         this.indexDiff(ourIndexes, theirIndexes).forEach(row =>
-          rollingSQL.push(`ALTER TABLE ${row.TABLE_NAME} DROP INDEX \`${row.INDEX_NAME}\`;`)
+          rollingSQL.push({
+            table: row.TABLE_NAME,
+            sql: `ALTER TABLE ${row.TABLE_NAME} DROP INDEX \`${row.INDEX_NAME}\`;`,
+          })
         );
 
         // ALTER TABLE for all columns
@@ -104,14 +133,23 @@ export class SQLIntegration implements TaskManager {
                   .join(',\n');
               }
 
-              rollingSQL.push(alterSQL + ';');
+              rollingSQL.push({table: name, sql: alterSQL + ';'});
             } else {
               console.error('NO MATCH', name);
             }
           }
         }
 
-        await orgSql.query(rollingSQL.join('\n\n'));
+        for (const sql of rollingSQL) {
+          try {
+            await orgSql.query(sql.sql);
+          } catch (e) {
+            const tableName = sql.table;
+            await this.handleError(e, orgSql, sql.sql, tableName);
+            console.error(e);
+          }
+        }
+        // await orgSql.query(rollingSQL.join('\n\n'));
         break;
 
       default:

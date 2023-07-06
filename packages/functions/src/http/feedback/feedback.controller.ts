@@ -1,5 +1,6 @@
 import {Request, Response} from 'express';
 import {zohoDeskConfig} from '../../config/zoho';
+import fetch from 'node-fetch';
 
 export class FeedbackController {
   private static accessToken = '';

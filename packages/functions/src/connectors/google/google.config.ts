@@ -1030,6 +1030,7 @@ export const GA4Fields: Dictionary = {
     'week',
     'year',
     'unifiedPagePathScreen',
+    'sessionManualAdContent',
   ],
   metrics: [
     'active1DayUsers',
@@ -1102,7 +1103,7 @@ export const GA4CachedFields: Dictionary = {
   },
   events_insights: {
     dimensions: ['date', 'eventName'],
-    metrics: ['conversions', 'eventCount', 'totalRevenue', 'eventCountPerUser', 'sessions'],
+    metrics: ['conversions', 'eventCount', 'totalRevenue', 'sessions'],
     datesDimensions: ['date'],
   },
   geo_insights: {

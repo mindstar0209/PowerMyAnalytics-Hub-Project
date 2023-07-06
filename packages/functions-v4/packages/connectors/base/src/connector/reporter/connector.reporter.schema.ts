@@ -11,6 +11,8 @@ export interface ReportParams {
   config: any;
   filters?: ReportFilters;
   options: {
+    internal?: boolean;
+    ignoreUsage?: boolean;
     live?: boolean;
     aggregate?: boolean;
     orderBy?: string;

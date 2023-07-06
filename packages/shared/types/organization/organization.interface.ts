@@ -116,6 +116,11 @@ export interface OrganizationSQLDatabase<Time = Date> {
   database: string;
   user: string;
   password: string;
+  ssl?: {
+    ca: string;
+    key: string;
+    cert: string;
+  };
   status?: {
     isValid: boolean;
     lastCheck: Time;

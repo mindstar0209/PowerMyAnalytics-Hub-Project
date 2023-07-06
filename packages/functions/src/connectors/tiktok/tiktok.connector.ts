@@ -236,6 +236,21 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         },
       });
     }
+
+    // Add currency field
+    schema.push({
+      name: 'currency',
+      tables: this.reportTypes,
+      label: 'Currency',
+      description: 'The currency of the account',
+      dataType: 'STRING',
+      dependencies: [this.configMainKey],
+      semantics: {
+        conceptType: 'DIMENSION',
+        semanticType: 'TEXT',
+      },
+    });
+
     return schema;
   }
 
@@ -373,7 +388,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
           if (config.type === 'ads_placement') {
             datum.dimensions.placement_id = datum.dimensions.placement; // Preserve the original field name
-            delete datum.placement;
+            delete datum.dimensions.placement;
           }
 
           datum.metrics.real_time_result =
@@ -491,7 +506,10 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
           // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
           // TODO: http://p0.ipstatp.com/origin/${image_id}
-          adData.image_url = `http://p0.ipstatp.com/origin/${datum.image_ids[0]}`;
+          if (datum.image_ids.length && datum.image_ids[0]) {
+            adData.image_url = `http://p0.ipstatp.com/origin/${datum.image_ids[0]}`;
+          }
+
           return adData;
         });
 
@@ -520,6 +538,19 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     this.reportTypes.forEach(t => (tasks[t] = configs));
 
     return tasks;
+  }
+
+  async formatReportData(data: Dictionary[], account?: TikTokAccount, config?: any) {
+    if (account && config && config.fields.includes('currency')) {
+      const allAccounts: TikTokSubAccount[] = account.advertisers || [];
+
+      const currencies: Dictionary = {};
+      allAccounts.map(a => (currencies[a.id] = a.currency));
+
+      data.forEach(datum => (datum['currency'] = currencies[datum[this.configMainKey]]));
+    }
+
+    return data;
   }
 
   canRun(task: Task, management: any): boolean {

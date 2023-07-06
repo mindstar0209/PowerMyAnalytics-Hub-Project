@@ -36,21 +36,14 @@ export class QuoraNonDailyReport extends BaseQuoraReport {
   buildParams(config: QuoraReportDataConfig, dateRange: DateRange) {
     const params = super.buildParams(config, dateRange);
 
-    // config.fields might be undefined
-    if (!config.fields || config.fields.length === 0) {
-      const fields = ['conversions'];
+    const fields = config.fields ?? ['conversions'];
+    params.fields = subsetFields(
+      this.quoraMetrics.concat(flatArrayList(Object.values(this.quoraFields))),
+      fields,
+      this.quoraRequiredFields
+    ).join(',');
 
-      params.fields = fields.join(',');
-      params.level = this.reportLevel(fields);
-    } else {
-      params.fields = subsetFields(
-        this.quoraMetrics.concat(flatArrayList(Object.values(this.quoraFields))),
-        config.fields,
-        this.quoraRequiredFields
-      ).join(',');
-
-      params.level = this.reportLevel(config.fields);
-    }
+    params.level = this.reportLevel(fields);
 
     return params;
   }

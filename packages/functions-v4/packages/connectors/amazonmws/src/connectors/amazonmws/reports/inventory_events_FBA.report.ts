@@ -15,7 +15,7 @@ export class AmazonMwsInventoryEventsFBAReport extends ConnectorReport<
   dataAvailabilityDescription = ''; // TODO remove if default
   dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
 
-  maxReportDays = 60;
+  maxReportDays = 60; // no limit by amazon, just to prevent timeout...
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsInventoryEventsFBAReportConfig) {
     return new DataResponse([]); // TODO report is deprecated #3800

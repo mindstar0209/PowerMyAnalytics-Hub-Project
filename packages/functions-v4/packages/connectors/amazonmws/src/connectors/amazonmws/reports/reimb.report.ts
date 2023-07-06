@@ -14,8 +14,6 @@ export class AmazonMwsReimbReport extends BaseReports {
 
   maxReportDays = 60;
 
-  isDateRangeExclusive = true;
-
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsReimbReportConfig) {
     return await super.report(account, dateRange, config);
   }

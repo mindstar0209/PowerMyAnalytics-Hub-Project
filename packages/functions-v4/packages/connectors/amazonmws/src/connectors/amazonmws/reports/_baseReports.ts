@@ -12,6 +12,8 @@ export interface AmazonMwsReportConfig extends ReportDataConfig {
 }
 export class BaseReports extends ConnectorReport<AmazonMwsAccount, AmazonMwsReportConfig> {
   type = '';
+  isCache = true;
+  isDateRangeExclusive = true;
 
   buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
     // Make sure there are no shifted, bad reports resulted

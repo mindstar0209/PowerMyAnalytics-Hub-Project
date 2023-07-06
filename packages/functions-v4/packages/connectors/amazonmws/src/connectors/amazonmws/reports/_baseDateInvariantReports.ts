@@ -12,6 +12,7 @@ export interface AmazonMwsFeesReportConfig extends ReportDataConfig {
 }
 export class BaseListingReports extends DateInvariantConnectorReport<AmazonMwsAccount, AmazonMwsFeesReportConfig> {
   type = '';
+  isCache = true;
 
   buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
     // Make sure there are no shifted, bad reports resulted

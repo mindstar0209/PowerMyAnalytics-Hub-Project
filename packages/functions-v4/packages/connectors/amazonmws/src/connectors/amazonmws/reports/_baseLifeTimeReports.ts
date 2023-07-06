@@ -13,13 +13,12 @@ export interface AmazonMwsEstimatedFeeReportConfig extends ReportDataConfig {
 }
 export class BaseLifeTimeReports extends LifetimeConnectorReport<AmazonMwsAccount, AmazonMwsEstimatedFeeReportConfig> {
   type = '';
+  isCache = true;
 
   dataAvailabilityDescription = ''; // TODO remove if default
   dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
   snapshotDateColumn = 'date'; // TODO remove if default
-  dateColumns = ['date']; // TODO remove if default
-  groupKeys = ['account_id', 'seller_sku', 'marketplace_id'];
-
+  groupKeys = [''];
   maxReportDays = Infinity;
 
   buildDataReport(res: any, config: any, account: AmazonMwsAccount) {

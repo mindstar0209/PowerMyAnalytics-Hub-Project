@@ -12,8 +12,6 @@ export class AmazonMwsReturnsReport extends BaseReports {
 
   maxReportDays = 60;
 
-  isDateRangeExclusive = true;
-
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
     return await super.report(account, dateRange, config);
   }

@@ -9,8 +9,6 @@ export class AmazonMwsReturnsFBAReport extends BaseReports {
   dataAvailabilityDescription = ''; // TODO remove if default
   dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
 
-  isDateRangeExclusive = true;
-
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
     return await super.report(account, dateRange, config);
   }

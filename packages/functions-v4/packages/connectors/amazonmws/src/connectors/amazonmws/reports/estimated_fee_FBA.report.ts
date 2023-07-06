@@ -10,9 +10,7 @@ export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
   dataAvailabilityDescription = ''; // TODO remove if default
   dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
   snapshotDateColumn = 'date'; // TODO remove if default
-  dateColumns = ['date']; // TODO remove if default
   groupKeys = ['account_id', 'sku'];
-
   maxReportDays = Infinity;
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsEstimatedFeeReportConfig) {

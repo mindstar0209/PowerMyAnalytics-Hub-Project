@@ -10,8 +10,6 @@ export class AmazonMwsFeedbackReport extends BaseReports {
   dataAvailabilityDescription = ''; // TODO remove if default
   dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
 
-  isDateRangeExclusive = true;
-
   joins = {orders: {isUnique: true, keys: ['amazon_order_id']}};
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {

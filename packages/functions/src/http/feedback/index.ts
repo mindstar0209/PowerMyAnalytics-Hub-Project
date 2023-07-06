@@ -12,6 +12,7 @@ app.use(cors({origin: true}));
 
 app.use(anyAuthMiddleware); // Add authorization
 app.post('/create-ticket', FeedbackController.createTicket);
+app.post('/create-survey-response', FeedbackController.createSurveyResponse);
 app.use(errorMiddleware); // Handle errors
 
 // Expose Express API as a single Cloud Function:

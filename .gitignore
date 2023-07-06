@@ -13,3 +13,4 @@ node_modules
 **/playground
 /packages/sheets/apps-script/dist/
 **/local scripts
+.vscode/

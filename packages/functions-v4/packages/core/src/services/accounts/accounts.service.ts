@@ -37,7 +37,6 @@ export class AccountsService extends CollectionService<ProviderAccountClientDocu
     return Promise.all([accountRef.update({token}), LogsService.log(accountRef, 'account.tokenRefreshed')]);
   }
 
-  // TODO test
   async updateUsage(id: string, type: string, obj: Dictionary<string>): Promise<any> {
     const date = toShortISO(new Date());
 

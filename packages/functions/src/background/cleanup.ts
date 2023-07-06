@@ -163,14 +163,14 @@ export class CleanupCron {
       const isFirebaseLongQuery =
         connection.Command !== 'Sleep' &&
         connection.State !== 'Waiting for table metadata lock' &&
-        !connection.Info.startsWith('ALTER TABLE') &&
+        !connection.Info?.startsWith('ALTER TABLE') &&
         connection.User == 'firebase' &&
         Number(connection.Time) > 600;
 
       const isMetaTableLock =
         connection.State === 'Waiting for table metadata lock' &&
-        !connection.Info.startsWith('ALTER TABLE') &&
-        connection.Info.includes('pma-meta') &&
+        !connection.Info?.startsWith('ALTER TABLE') &&
+        connection.Info?.includes('pma-meta') &&
         Number(connection.Time) > 5;
 
       if (isFirebaseLongQuery) {
@@ -183,7 +183,7 @@ export class CleanupCron {
         try {
           await sql.query(`KILL ${connection.Id}`);
         } catch (e) {
-          console.log('Failed to kill');
+          console.error('Failed to kill');
         }
       }
 
@@ -192,7 +192,11 @@ export class CleanupCron {
       }
     }
 
-    await sql.query(commands.join('; '));
+    try {
+      await sql.query(commands.join('; '));
+    } catch (e) {
+      console.error('Failed to kill', e.message);
+    }
   }
 
   exports() {
@@ -200,6 +204,11 @@ export class CleanupCron {
       timeoutSeconds: 540,
       memory: '2GB',
       maxInstances: 150,
+    };
+
+    const killSleepingDatabaseConnectionsOpts: functions.RuntimeOptions = {
+      ...opts,
+      memory: '4GB',
     };
 
     return {
@@ -224,7 +233,7 @@ export class CleanupCron {
         .timeZone('Europe/London')
         .onRun(() => this.deleteUnattachedAccounts()),
       killSleepingDatabaseConnections: functions
-        .runWith(opts)
+        .runWith(killSleepingDatabaseConnectionsOpts)
         .pubsub.schedule('* * * * *')
         .timeZone('Europe/London')
         .onRun(() => this.killSleepingDatabaseConnections()),

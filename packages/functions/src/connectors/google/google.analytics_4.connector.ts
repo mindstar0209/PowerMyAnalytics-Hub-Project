@@ -71,11 +71,13 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     templateId: 'c178f93b-032f-4905-aad0-14f1f5f71083',
   };
 
-  forcedCache = new Set<GA4Type>(GA4CachedTypes);
   dontFetch = new Set<GA4Type>(GA4LiveTypes);
+
+  forcedCache = new Set<GA4Type>(GA4CachedTypes);
 
   tablesPriority = [
     'daily_insights',
+    'landing_pages_insights',
     'items_insights',
     'events_insights',
     'geo_insights',
@@ -111,7 +113,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
       const customDimensions: Dictionary = {};
       requestedProperties.forEach((p: GA4Property) => {
-        if (Object.keys(p.customDimensions).length > 0) {
+        if (p.customDimensions && Object.keys(p.customDimensions).length > 0) {
           for (const [apiName, uiName] of Object.entries(p.customDimensions)) {
             customDimensions[apiName] = uiName;
           }
@@ -192,7 +194,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
     const accounts = await this.accounts(account.token);
 
-    if (Object.keys(accounts).length > 0) {
+    if (accounts.length > 0) {
       await accountsService.update(this.provider.id(account), {GA4Accounts: accounts});
     }
 
@@ -242,9 +244,12 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           requestMetrics = GA4CachedFields[config.type]['metrics'];
           datesDimensions = GA4CachedFields[config.type]['datesDimensions'];
         } else {
-          reqCustom = subsetFields(Object.keys(GA4Property.customDimensions), config.fields).map(cf =>
-            cf.replace('customEvent_', 'customEvent:')
-          ); // TODO check if customDimensions is empty array
+          if (GA4Property.customDimensions) {
+            reqCustom = subsetFields(Object.keys(GA4Property.customDimensions), config.fields).map(cf =>
+              cf.replace('customEvent_', 'customEvent:')
+            ); // TODO check if customDimensions is empty array
+          }
+
           requestDimensions = subsetFields(GA4Fields['dimensions'], config.fields).concat(reqCustom);
           requestMetrics = subsetFields(GA4Fields['metrics'], config.fields, ['sessions']);
           datesDimensions = subsetFields(GA4Fields['datesDimensions'], config.fields);
@@ -281,8 +286,9 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
             fixed.custom = JSON.stringify(custom);
           }
 
+          const regex = new RegExp(/^\d{8}$/);
           datesDimensions.map(d => {
-            fixed[d] = client.dateFormatting(fixed[d]);
+            fixed[d] = fixed[d].match(regex) ? client.dateFormatting(fixed[d]) : null;
           });
           fixed.date = fixed.date ? fixed.date : start;
 
@@ -302,8 +308,22 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     }
   }
 
+  async formatReportData(data: Dictionary[]) {
+    // Expand custom dimensions fields
+    return data.map(datum => {
+      if (datum.custom) {
+        const expanded: any = JSON.parse(datum.custom);
+
+        return {...datum, ...expanded};
+      }
+
+      return datum;
+    });
+  }
+
   queries(account: GoogleAccount) {
     const accounts = account.GA4Accounts ?? [];
+
     const configs = accounts.map((a: any) => ({property_id: a.id}));
 
     const tasks: Dictionary<Omit<GA4ReportDataConfig, keyof ReportDataConfig>[]> = {};

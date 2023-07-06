@@ -273,7 +273,7 @@ export class ConnectorSchema {
 
     // add date-hour columns
     if (date.semantics && date.semantics.semanticType === 'YEAR_MONTH_DAY_HOUR') {
-      date.label = `Date And Time (${originalDateLabel})`;
+      date.label = dateColumn === this.legacyDateColumn ? `Date And Time` : date.label; // preserve legacy date and other date fields label #3747
 
       dateSettings.date_actual = {
         label: 'Date',
@@ -296,7 +296,7 @@ export class ConnectorSchema {
         .map(([name, {label, formula, semanticType}]) => {
           return {
             name: `${prefix}${name}`,
-            label: `${label} (${originalDateLabel})`,
+            label: dateColumn === this.legacyDateColumn ? label : `${label} (${originalDateLabel})`, // preserve legacy date formulas label #3747
             description: 'The dimension that determines how date-based data in a chart is handled.',
             formula,
             dataType: 'STRING',
@@ -488,10 +488,10 @@ export class ConnectorSchema {
     const fakerMapping: Dictionary = {
       'undefined URL': {class: 'internet', subclass: 'url'},
       'undefined TEXT': {class: 'lorem', subclass: 'word'},
-      'undefined COUNTRY_CODE': {class: 'address', subclass: 'countryCode'},
-      'undefined CITY': {class: 'address', subclass: 'city'},
-      'undefined COUNTRY': {class: 'address', subclass: 'country'},
-      'undefined IMAGE': {class: 'image', subclass: 'imageUrl'},
+      'undefined COUNTRY_CODE': {class: 'location', subclass: 'countryCode'},
+      'undefined CITY': {class: 'location', subclass: 'city'},
+      'undefined COUNTRY': {class: 'location', subclass: 'country'},
+      'undefined IMAGE': {class: 'image', subclass: 'url'},
       'DATETIME MONTH': {class: 'date', subclass: 'month'},
     };
 

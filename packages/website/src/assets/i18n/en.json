@@ -426,7 +426,7 @@
   "organizations.organization.survey.other": "Other",
   "organizations.organization.survey.noDataSource": "did not have all the data sources I need",
   "organizations.organization.survey.noDataDestination": "did not have the data destinations I need",
-  "organizations.organization.survey.neFeatures": "did not have the features I need",
+  "organizations.organization.survey.noFeatures": "did not have the features I need",
   "organizations.organization.survey.issuesOrErrors": "had issues or errors",
   "organizations.organization.survey.pricey": "was too expensive",
   "organizations.organization.survey.difficult": "was too difficult",

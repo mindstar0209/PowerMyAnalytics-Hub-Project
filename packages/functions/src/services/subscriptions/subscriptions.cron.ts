@@ -36,14 +36,15 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
   const orgs = organizations
     .filter(
       o =>
+        o.data().billing.status !== 'trail' &&
         o.data().billing.lastBilling?.date.toDate().getTime() >
-        o.data().lastPaymentDate?.toDate().getTime() + 1000 * 60 * 60 * 24 * 1
+          o.data().lastPaymentDate?.toDate().getTime() + 1000 * 60 * 60 * 24 * 1
     )
     .map(
       o =>
         `${o.data().name} (${o.id}), Last Payment Date: ${o.data().lastPaymentDate}, Last Billing Date: ${
           o.data().billing.lastBilling.date
-        }\n`
+        }, Status: ${o.data().status}\n`
     );
   if (orgs.length > 0) {
     console.log('handlePaymentMismatch for: ', organizations.length, 'organizations');

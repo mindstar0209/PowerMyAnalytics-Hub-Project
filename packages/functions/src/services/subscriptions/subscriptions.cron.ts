@@ -27,8 +27,34 @@ export async function billingCron() {
   // Handle subscriptions without a payment method
   console.log('handleSubscriptionsWithoutPayment ...', new Date().toISOString());
   await handleSubscriptionsWithoutPayment(organizations);
+
+  console.log('handlePaymentMismatch ...', new Date().toISOString());
+  await handlePaymentMismatch(organizations);
 }
 
+async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {
+  const orgs = organizations
+    .filter(
+      o =>
+        o.data().billing.lastBilling?.date.toDate().getTime() >
+        o.data().lastPaymentDate?.toDate().getTime() + 1000 * 60 * 60 * 24 * 1
+    )
+    .map(
+      o =>
+        `${o.data().name} (${o.id}), Last Payment Date: ${o.data().lastPaymentDate}, Last Billing Date: ${
+          o.data().billing.lastBilling.date
+        }\n`
+    );
+  if (orgs.length > 0) {
+    console.log('handlePaymentMismatch for: ', organizations.length, 'organizations');
+    await emailsService.sendFreeFormEmail(
+      'morgan.jones@powermyanalytics.com',
+      'Payment Mismatch',
+      'These are the organizations with payment mismatch: \n' + orgs.join('')
+    );
+    console.log('These are the organizations with payment mismatch: ' + orgs.join(''), '. email sent to Morgan.');
+  }
+}
 async function handleBillingMismatch(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {
   // Compare Zoho billing to PMA billing
   const toUpdate: [FirebaseFirestore.QueryDocumentSnapshot, any[]][] = [];

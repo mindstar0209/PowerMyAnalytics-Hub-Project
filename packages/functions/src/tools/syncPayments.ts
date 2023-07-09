@@ -40,7 +40,9 @@ const main = async () => {
       while (!success) {
         try {
           const transactions = await subscriptionService.getCustomerTransactions(billing.customerId, transactionType);
-          let lastTransaction = transactions.filter(({type, status}) => status === 'success' && type === 'payment')[0];
+          const lastTransaction = transactions.filter(
+            ({type, status}) => status === 'success' && type === 'payment'
+          )[0];
           console.log('lastTransaction', lastTransaction);
           if (!lastTransaction) {
             console.log('no last transaction for organization: ', orgSnapshot.id);

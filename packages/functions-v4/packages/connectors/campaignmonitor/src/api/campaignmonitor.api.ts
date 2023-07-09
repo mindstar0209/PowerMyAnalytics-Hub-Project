@@ -1,7 +1,7 @@
 import fetch from 'node-fetch';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
-import {CampaignMonitorAccount} from '../campaignmonitor.account';
+import {CampaignMonitorAccount, CampaignMonitorSubAccount} from '../campaignmonitor.account';
 import {base64encode} from '@pma/shared/utils/base64/base64';
 
 export class CampaignMonitorAPIClient {
@@ -40,18 +40,42 @@ export class CampaignMonitorAPIClient {
     return new DataResponse(json);
   }
 
-  async getClient(client_id: string) {
-    // https://www.campaignmonitor.com/api/v3-3/clients/#getting-clients-details
-    const res = await this.request(`clients/${client_id}.json`, 'client');
+  async clients(): Promise<CampaignMonitorSubAccount[]> {
+    const clients = await this.getClients();
+    console.log('logging clients from API', clients);
+    const clientsDetails = await Promise.all(
+      clients.map(async (client: any) => {
+        // https://www.campaignmonitor.com/api/v3-3/clients/#getting-clients-details
+        const details = await this.request(`clients/${client.ClientID}.json`, 'client');
+        console.log('logging details from API', details);
+        const lists = (await this.getLists(client.ClientID)).map((l: any) => l.ListID);
+        console.log('logging lists from API', lists);
+        const campaigns = (await this.getCampaigns(client.ClientID)).map((a: any) => a.CampaignID);
+        console.log('logging campaigns from API', campaigns);
+        const journeys = (await this.getJourneys(client.ClientID)).map((a: any) => a.JourneyID);
+        console.log('logging journeys from API', journeys);
+        // const segments = (await this.getSegments(client.ClientID, token)).map((a: any) => a.SegmentID);
 
-    return res.data;
+        return {
+          id: client.id,
+          name: client.Name,
+          lists,
+          campaigns,
+          journeys,
+          segments: [], // remove unused segments because firebase doc size issue
+          currency: details.data.BillingDetails ? details.data.BillingDetails.Currency : 'USD',
+        };
+      })
+    );
+
+    return clientsDetails as CampaignMonitorSubAccount[];
   }
 
   async getClients() {
     // https://www.campaignmonitor.com/api/v3-3/account/#getting-your-clients
     const res = await this.request('clients.json', 'clients');
 
-    return res.data.map((client: any) => ({name: client.Name, id: client.ClientID}));
+    return res.data;
   }
 
   async getPrimaryContact() {
@@ -79,6 +103,7 @@ export class CampaignMonitorAPIClient {
     // https://www.campaignmonitor.com/api/clients/#getting-sent-campaigns
     const res = await this.request(`clients/${client_id}/campaigns.json`, 'campaigns');
 
+    console.log('logging getCampaigns method response from API', res);
     return res.data;
   }
 

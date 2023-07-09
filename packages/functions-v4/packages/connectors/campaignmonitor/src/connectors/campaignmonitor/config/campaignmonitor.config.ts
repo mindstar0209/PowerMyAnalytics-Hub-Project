@@ -17,7 +17,7 @@ export class CampaignMonitorConnectorConfig extends ConnectorConfig {
 
     let clients = account.clients ?? [];
     try {
-      clients = await client.getClients();
+      clients = await client.clients();
       await accountsService.update(accountsService.id(account), {clients});
     } catch (e) {
       if (e instanceof httpErrors.Unauthorized || !account.clients) {
@@ -33,33 +33,6 @@ export class CampaignMonitorConnectorConfig extends ConnectorConfig {
         options: clients.map(a => ({label: this.accountName(a), value: a.id})),
       } as ConfigItem,
     ];
-  }
-
-  async clients(account: CampaignMonitorAccount) {
-    const clientAPI = new CampaignMonitorAPIClient(account);
-
-    const clients = await clientAPI.getClients();
-
-    return await Promise.all(
-      clients.map(async (client: any) => {
-        const details = await clientAPI.getClient(client.ClientID);
-
-        const lists = (await clientAPI.getLists(client.ClientID)).map((l: any) => l.ListID);
-        const campaigns = (await clientAPI.getCampaigns(client.ClientID)).map((a: any) => a.CampaignID);
-        const journeys = (await clientAPI.getJourneys(client.ClientID)).map((a: any) => a.JourneyID);
-        // const segments = (await this.getSegments(client.ClientID, token)).map((a: any) => a.SegmentID);
-
-        return {
-          id: client.ClientID,
-          name: client.Name,
-          lists,
-          campaigns,
-          journeys,
-          segments: [], // remove unused segments because firebase doc size issue
-          currency: details.BillingDetails ? details.BillingDetails.Currency : 'USD',
-        };
-      })
-    );
   }
 
   getName(account: CampaignMonitorAccount, config: any) {

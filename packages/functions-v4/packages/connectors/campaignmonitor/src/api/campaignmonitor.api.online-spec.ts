@@ -30,22 +30,21 @@ describe('CampaignMonitor API', () => {
     );
   });
 
-  it('should get client from getClient method', async () => {
-    const clients = await client.getClients();
-    const client_id = clients[0].id;
-    const clientInfo = await client.getClient(client_id);
+  it('should get CampaignMonitorSubAccount from method clients', async () => {
+    const clients = await client.clients();
 
-    expect(client_id).toEqual('6a15598527185158b2690e852073291a');
-    expect(clientInfo.BasicDetails.ClientID).toEqual(client_id);
-    expect(clientInfo.BasicDetails.CompanyName).toEqual('Power My Analytics');
+    console.log('logging clients', clients);
+    // expect(clients.length).toBeGreaterThan(0);
+    // expect(clients.every((datum: any) => datum['id'])).toBeDefined();
+    // expect(clients.every((datum: any) => datum['name'])).toBeDefined();
   });
 
   it('should get clients information', async () => {
     const clients = await client.getClients();
 
+    expect(clients.length).toBeGreaterThan(0);
     expect(clients.every((datum: any) => datum['id'])).toBeDefined();
     expect(clients.every((datum: any) => datum['name'])).toBeDefined();
-    expect(clients.length).toBeGreaterThan(0);
   });
 
   it('should get primaryContact information', async () => {

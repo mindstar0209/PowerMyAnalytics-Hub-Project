@@ -1,43 +1,11 @@
-/* Rules for git_playground.ts:
-  USE THIS FILE WITH CAUTION
-
-  This file is for sharing playground scripts for future reference and usage.
-
-  - when using this file:
-    - uncomment the desired block section and read the comments before running
-    - look for the editable parameters and edit as needed
-
-  - when adding new section:
-    - add a START and END tags with '-'s to mark the entire section
-    - add a top comment to describe the section and its purpose
-    - put the entire code inside a comment block
-    - for unique libraries - explain their function and usage
-    - explain briefly what the code does
-    - remove all unused imports and code
-    - update package.json appropriately in the dev section
-    - for commented code - explain how to use if needed
-    - push only working as intended code
-    - add more sections as needed leaving the top section as is for example
-
-  -when adding new rules:
-    - apply the new rules to the first script, so it will be a valid example
-    - add/edit rules as needed and update the team
-
-  USE THIS FILE WISELY
- */
-
-// ----------------------------------- START  ----------------------------------
-/*
 // update firebase organizations documents field - (lastPaymentDate) with the last payment date from zoho subscriptions
-import {organizationsService, subscriptionService} from './src/services';
+import {organizationsService, subscriptionService} from '../services';
 import {TransactionType} from '@pma/shared/lib/interfaces/zoho-subscriptions.interface';
 import {OrganizationDocumentBilling} from '@pma/shared/lib/types/organization';
-import {admin} from './src/firebase';
+import {admin} from '../firebase';
 import {DateTime} from 'luxon';
 const blueBird = require('bluebird'); // bluebird is used for concurrency
-const test = 'test';// custom function to wait for a specific amount of time
 export function wait(ms: number) {
-  console.log('waiting for: ', ms);
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 const main = async () => {
@@ -123,5 +91,3 @@ const main = async () => {
 };
 
 main();
- */
-// ------------------------------------ END ------------------------------------

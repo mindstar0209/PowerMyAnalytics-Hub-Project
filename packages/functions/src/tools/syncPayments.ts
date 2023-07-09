@@ -1,7 +1,7 @@
 // update firebase organizations documents field - (lastPaymentDate) with the last payment date from zoho subscriptions
 import {organizationsService, subscriptionService} from '../services';
-import {TransactionType} from '@pma/shared/lib/interfaces/zoho-subscriptions.interface';
-import {OrganizationDocumentBilling} from '@pma/shared/lib/types/organization';
+import {TransactionType} from '../../../shared/lib/interfaces/zoho-subscriptions.interface';
+import {OrganizationDocumentBilling} from '../../../shared/lib/types/organization';
 import {admin} from '../firebase';
 import {DateTime} from 'luxon';
 const blueBird = require('bluebird'); // bluebird is used for concurrency

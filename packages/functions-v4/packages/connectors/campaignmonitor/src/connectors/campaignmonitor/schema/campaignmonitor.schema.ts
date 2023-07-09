@@ -10,7 +10,7 @@ export class CampaignMonitorConnectorSchema extends ConnectorSchema {
     }
 
     if (account && config) {
-      console.log('logging account from schema getCurrency', account);
+      console.log('logging account from account getCurrency', account);
       console.log('logging config from schema getCurrency', config);
       const relevantAccountIds = config.client_id as unknown as Set<string>;
       console.log('relevantAccountIds', relevantAccountIds);

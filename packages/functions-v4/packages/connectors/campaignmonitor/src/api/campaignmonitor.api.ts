@@ -21,8 +21,11 @@ export class CampaignMonitorAPIClient {
       // User Grant
       headers = {authorization: 'Bearer ' + token.access_token};
     }
+
     const res = await fetch(reqUrl, {headers});
+
     const json = await res.json();
+
     if (!res.ok) {
       console.error(json);
       const errorDetails = json.Code + ': ' + json.Message;
@@ -36,34 +39,28 @@ export class CampaignMonitorAPIClient {
       throw new Error(errorDetails);
     }
 
-    console.log('logging Campaign Monitor response from request as json', json);
     return new DataResponse(json);
   }
 
   async clients(): Promise<CampaignMonitorSubAccount[]> {
     const clients = await this.getClients();
-    console.log('logging clients from API', clients);
     const clientsDetails = await Promise.all(
       clients.map(async (client: any) => {
         // https://www.campaignmonitor.com/api/v3-3/clients/#getting-clients-details
-        const details = await this.request(`clients/${client.ClientID}.json`, 'client');
-        console.log('logging details from API', details);
+        const details = await this.getClientDetails(client.ClientID);
         const lists = (await this.getLists(client.ClientID)).map((l: any) => l.ListID);
-        console.log('logging lists from API', lists);
-        const campaigns = (await this.getCampaigns(client.ClientID)).map((a: any) => a.CampaignID);
-        console.log('logging campaigns from API', campaigns);
+        const campaigns = (await this.getCampaigns(client.ClientID)).Results.map((a: any) => a.CampaignID);
         const journeys = (await this.getJourneys(client.ClientID)).map((a: any) => a.JourneyID);
-        console.log('logging journeys from API', journeys);
         // const segments = (await this.getSegments(client.ClientID, token)).map((a: any) => a.SegmentID);
 
         return {
-          id: client.id,
+          id: client.ClientID,
           name: client.Name,
           lists,
           campaigns,
           journeys,
           segments: [], // remove unused segments because firebase doc size issue
-          currency: details.data.BillingDetails ? details.data.BillingDetails.Currency : 'USD',
+          currency: details.BillingDetails ? details.BillingDetails.Currency : 'USD',
         };
       })
     );
@@ -92,30 +89,36 @@ export class CampaignMonitorAPIClient {
     return res.data;
   }
 
+  async getClientDetails(client_id: string) {
+    // https://www.campaignmonitor.com/api/v3-3/clients/#getting-clients-details
+    const res = await this.request(`clients/${client_id}.json`, 'client');
+
+    return res.data;
+  }
+
   async getLists(client_id: string) {
-    // https://www.campaignmonitor.com/api/clients/#getting-subscriber-lists
+    // https://www.campaignmonitor.com/api/v3-3/clients/#getting-subscriber-lists
     const res = await this.request(`clients/${client_id}/lists.json`, 'lists');
 
     return res.data;
   }
 
   async getCampaigns(client_id: string) {
-    // https://www.campaignmonitor.com/api/clients/#getting-sent-campaigns
+    // https://www.campaignmonitor.com/api/v3-3/clients/#getting-sent-campaigns
     const res = await this.request(`clients/${client_id}/campaigns.json`, 'campaigns');
 
-    console.log('logging getCampaigns method response from API', res);
     return res.data;
   }
 
   async getJourneys(client_id: string) {
-    // https://www.campaignmonitor.com/api/journeys/
+    // https://www.campaignmonitor.com/api/v3-3/journeys/
     const res = await this.request(`clients/${client_id}/journeys.json`, 'journeys');
 
     return res.data;
   }
 
   async getSegments(client_id: string) {
-    // https://www.campaignmonitor.com/api/clients/#getting-segments
+    // https://www.campaignmonitor.com/api/v3-3/clients/#getting-segments
     const res = await this.request(`clients/${client_id}/segments.json`, 'segments');
 
     return res.data;

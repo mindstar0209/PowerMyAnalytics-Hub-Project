@@ -8,8 +8,8 @@ import {ConfigItem} from '@pma/shared/types/connector';
 export class CampaignMonitorConnectorConfig extends ConnectorConfig {
   mainKeys = ['client_id'];
 
-  private accountName(adAccount: CampaignMonitorSubAccount) {
-    return `${adAccount.name} (${adAccount.id})`;
+  private accountName(account: CampaignMonitorSubAccount) {
+    return account.name;
   }
 
   async config(account: CampaignMonitorAccount) {
@@ -27,7 +27,7 @@ export class CampaignMonitorConnectorConfig extends ConnectorConfig {
     return [
       {
         type: 'SELECT_MULTIPLE',
-        name: this.mainKeys[0],
+        name: 'client_id',
         displayName: 'Clients',
         helpText: 'Select the client you want to report on',
         options: clients.map(a => ({label: this.accountName(a), value: a.id})),

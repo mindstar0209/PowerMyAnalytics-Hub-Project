@@ -34,9 +34,9 @@ describe('CampaignMonitor API', () => {
     const clients = await client.clients();
 
     console.log('logging clients', clients);
-    // expect(clients.length).toBeGreaterThan(0);
-    // expect(clients.every((datum: any) => datum['id'])).toBeDefined();
-    // expect(clients.every((datum: any) => datum['name'])).toBeDefined();
+    expect(clients.length).toBeGreaterThan(0);
+    expect(clients.every((datum: any) => datum['id'])).toBeDefined();
+    expect(clients.every((datum: any) => datum['name'])).toBeDefined();
   });
 
   it('should get clients information', async () => {

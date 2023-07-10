@@ -70,7 +70,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       locations: 'https://mybusinessbusinessinformation.googleapis.com/v1/',
       insights: 'https://businessprofileperformance.googleapis.com/v1/',
     },
-    ads: 'https://googleads.googleapis.com/v12/',
+    ads: 'https://googleads.googleapis.com/v14/',
     analytics: {
       main: 'https://www.googleapis.com/analytics/v3/',
       uploads: 'https://www.googleapis.com/upload/analytics/v3/',

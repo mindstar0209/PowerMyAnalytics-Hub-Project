@@ -77,7 +77,7 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
       `These are the payment mismatch reports for the last 24 hours.\n
       Are there organizations in the one of the reports? \n
         "Organizations with usage" report = ${csv1DataPresent}.\n
-        "Organizations with no usage" report = ${csv2DataPresent} \n\n
+        "Organizations with no usage" report = ${csv2DataPresent}. \n\n
       Regards,\n 
       PMA's Dev Team`,
       csv1,

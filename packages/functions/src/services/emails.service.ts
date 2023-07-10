@@ -381,7 +381,15 @@ export class EmailsService {
     }
   }
 
-  async sendFreeFormEmail(to: string, subject: string, body: string) {
+  async sendFreeFormEmail(
+    to: string,
+    subject: string,
+    body: string,
+    csvAttachment1?: string,
+    csvAttachment2?: string,
+    attachment1Name?: string,
+    attachment2Name?: string
+  ) {
     await new Promise((resolve, reject) => {
       this.mailClient.messages.send(
         {
@@ -390,6 +398,22 @@ export class EmailsService {
             from_email: 'dev@powermyanalytics.com',
             subject,
             text: body,
+            attachments: [
+              csvAttachment1
+                ? {
+                    type: 'text/csv',
+                    name: `${attachment1Name}.csv`,
+                    content: Buffer.from(csvAttachment1).toString('base64'),
+                  }
+                : undefined,
+              csvAttachment2
+                ? {
+                    type: 'text/csv',
+                    name: `${attachment2Name}.csv`,
+                    content: Buffer.from(csvAttachment2).toString('base64'),
+                  }
+                : undefined,
+            ].filter(Boolean),
           },
         },
         resolve,

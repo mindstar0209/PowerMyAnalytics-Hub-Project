@@ -32,6 +32,22 @@ export function getAllAccountUsageOld(organization: Organization): ConnectorUsag
   return connections;
 }
 
+export function getLastUsedAccountUsage(organization: Organization): Date {
+  // get the latest date a connector was used from organization.usage.date.
+  const usageDates: Date[] = [];
+  const junk = [];
+
+  for (const [accountId, accountUsage] of mappify(organization.usage).entries()) {
+    for (const [connector, connectorUsage] of mappify(accountUsage).entries()) {
+      for (const [subAccountId, subAccountUsage] of mappify(connectorUsage).entries()) {
+        usageDates.push(new Date(subAccountUsage.date));
+        junk.push({accountId, connector, subAccountId});
+      }
+    }
+  }
+
+  return new Date(Math.max(...usageDates.map(d => d.getTime())));
+}
 export function getAllAccountUsage(organization: Organization): ConnectorUsage[] {
   // Get all account usage from newer organization property 'usage' (introduced November 2021)
   const connectorUsage: ConnectorUsage[] = [];

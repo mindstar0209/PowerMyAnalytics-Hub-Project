@@ -67,10 +67,24 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
 
   if (orgs.length > 0) {
     console.log('handlePaymentMismatch for: ', organizations.length, 'organizations');
+    // update the data present flags
+    orgs.filter(o => o['Last used date'] !== 'no usage').length !== 0 ? (csv1DataPresent = true) : null;
+    orgs.filter(o => o['Last used date'] === 'no usage').length !== 0 ? (csv2DataPresent = true) : null;
+
+    const newInfo = csv1DataPresent || csv2DataPresent ? 'ACTION REQUIRED - ' : '';
     await emailsService.sendFreeFormEmail(
       'morgan.jones@powermyanalytics.com',
-      'Payment Mismatch',
-      'These are the organizations with payment mismatch: \n' + orgs.join('')
+      `${newInfo}Payment Mismatch ${new Date().toISOString()} `,
+      `These are the payment mismatch reports for the last 24 hours.\n
+      Are there organizations in the one of the reports? \n
+        "Organizations with usage" report = ${csv1DataPresent}.\n
+        "Organizations with no usage" report = ${csv2DataPresent} \n\n
+      Regards,\n 
+      PMA's Dev Team`,
+      csv1,
+      csv2,
+      'Organizations with usage',
+      'Organizations with no usage'
     );
     console.log('These are the organizations with payment mismatch: ' + orgs.join(''), '. email sent to Morgan.');
   }

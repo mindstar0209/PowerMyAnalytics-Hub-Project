@@ -42,12 +42,29 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
         o.data().billing.lastBilling?.date.toDate().getTime() >
           o.data().lastPaymentDate?.toDate().getTime() + 1000 * 60 * 60 * 24 * 1
     )
-    .map(
-      o =>
-        `${o.data().name} (${o.id}), Last Payment Date: ${o.data().lastPaymentDate}, Last Billing Date: ${
-          o.data().billing.lastBilling.date
-        }, Status: ${o.data().status}\n`
-    );
+    .map(o => ({
+      'Hubs Name': o.data().name,
+      'Org ID': o.id,
+      'Last Payment Date': o.data().lastPaymentDate.toDate().toString(),
+      'Last Billing Date': o.data().billing.lastBilling.date.toDate().toString(),
+      Status: o.data().billing.status,
+      'Last used date':
+        Object.keys(o.data().usage).length > 0 ? getLastUsedAccountUsage(o.data() as Organization) : 'no usage',
+    }));
+  // data present flags
+  let csv1DataPresent,
+    csv2DataPresent = false;
+  // csv1 contains organizations with usage
+  const csv1 = json2csv.parse(
+    orgs.filter(o => o['Last used date'] !== 'no usage'),
+    {fields: ['Hubs Name', 'Org ID', 'Last Payment Date', 'Last Billing Date', 'Status', 'Last used date']}
+  );
+  // csv2 contains organizations with no usage
+  const csv2 = json2csv.parse(
+    orgs.filter(o => o['Last used date'] === 'no usage'),
+    {fields: ['Hubs Name', 'Org ID', 'Last Payment Date', 'Last Billing Date', 'Status', 'Last used date']}
+  );
+
   if (orgs.length > 0) {
     console.log('handlePaymentMismatch for: ', organizations.length, 'organizations');
     await emailsService.sendFreeFormEmail(

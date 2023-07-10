@@ -131,17 +131,24 @@ export class CampaignMonitorAPIClient {
     return res.data;
   }
 
-  async getSegmentsReport(segment_id: string) {
-    // https://www.campaignmonitor.com/api/v3-3/segments/#getting-segments-details
-    const res = await this.request(`segments/${segment_id}/stats.json`, 'segments');
-
-    return res.data;
-  }
-
   async getCampaignsReport(campaign_id: string) {
     // https://www.campaignmonitor.com/api/v3-3/campaigns/#campaign-summary
     const res = await this.request(`campaigns/${campaign_id}/stats.json`, 'campaigns');
 
     return res.data;
   }
+
+  async getJourneysReport(journey_id: string) {
+    // https://www.campaignmonitor.com/api/v3-3/journeys/#getting-journey-summary
+    const res = await this.request(`journeys/${journey_id}.json`, 'journeys');
+
+    return res.data;
+  }
+
+  // async getSegmentsReport(segment_id: string) {
+  //   // https://www.campaignmonitor.com/api/v3-3/segments/#getting-segments-details
+  //   const res = await this.request(`segments/${segment_id}/stats.json`, 'segments');
+  //
+  //   return res.data;
+  // }
 }

@@ -71,10 +71,9 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
     orgs.filter(o => o['Last used date'] !== 'no usage').length !== 0 ? (csv1DataPresent = true) : null;
     orgs.filter(o => o['Last used date'] === 'no usage').length !== 0 ? (csv2DataPresent = true) : null;
 
-    const newInfo = csv1DataPresent || csv2DataPresent ? 'ACTION REQUIRED - ' : '';
     await emailsService.sendFreeFormEmail(
       'morgan.jones@powermyanalytics.com',
-      `${newInfo}Payment Mismatch ${new Date().toISOString()} `,
+      `ACTION REQUIRED - Payment Mismatch ${new Date().toISOString()} `,
       `These are the payment mismatch reports for the last 24 hours.\n
       Are there organizations in the one of the reports? \n
         "Organizations with usage" report = ${csv1DataPresent}.\n

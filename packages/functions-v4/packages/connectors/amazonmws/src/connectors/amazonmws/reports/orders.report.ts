@@ -5,12 +5,10 @@ import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {amazonMWSMarketplaces} from '../constants';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {baseBuildData} from './util';
 
 export class AmazonMwsOrdersReport extends BaseReports {
   type = 'orders';
-
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
 
   maxReportDays = 30;
 
@@ -26,9 +24,10 @@ export class AmazonMwsOrdersReport extends BaseReports {
     return await super.report(account, dateRange, config);
   }
 
-  async buildDataReport(report: any, config: any, account: AmazonMwsAccount) {
-    super.buildDataReport(report, config, account);
-    report.map((datum: any) => {
+  async buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
+    baseBuildData(res, config, account);
+
+    res.map((datum: any) => {
       const fixed = fixKeysName(datum);
       fixed.date = fixed.purchase_date;
       delete fixed.purchase_date;
@@ -38,7 +37,7 @@ export class AmazonMwsOrdersReport extends BaseReports {
 
     // get parent asin
     const channelToAsins: Dictionary<Set<string>> = {};
-    report.forEach((datum: any) => {
+    res.forEach((datum: any) => {
       // collect child asins by sales channel
       const salesChannel = datum.sales_channel;
       if (channelToAsins[salesChannel]) {
@@ -62,21 +61,25 @@ export class AmazonMwsOrdersReport extends BaseReports {
       .reduce((a, b) => a + b, 0);
     if (asinsCount > 100) {
       // only reports with this amount of asins will get the parent asin data, for now (2020-07-08) - throttling limit
-      return report;
+      return res;
     }
 
     const childToParentAsin = await this.getChild(marketplacesToAsins, account);
 
     // update order parent asin
-    report.forEach((datum: any) => {
+    res.forEach((datum: any) => {
       datum.parent_asin = childToParentAsin[datum.asin] || null;
     });
 
-    return report;
+    return res;
   }
 
   getChild(marketplacesToAsins: any, account: AmazonMwsAccount) {
     const client = AmazonMwsAuth.getClient(account);
     return client.childToParentAsin(marketplacesToAsins);
   }
+
+  // filters(config: AmazonMwsReportConfig): ReportFilters[] | undefined {
+  //   return orderStatusReportFilters(config.status!);
+  // }
 }

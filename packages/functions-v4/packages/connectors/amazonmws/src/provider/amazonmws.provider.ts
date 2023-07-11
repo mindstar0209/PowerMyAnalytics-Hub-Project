@@ -6,6 +6,6 @@ import {AmazonMwsAccount} from '../amazonmws.account';
 export class AmazonMwsProvider extends Provider<AmazonMwsAccount> {
   type = 'amazonmws';
 
-  metadata = new Metadata(this.type, 'Amazon Seller Central', new MetadataColor('#ff9900', 'black'));
+  metadata = new Metadata(this.type, 'Amazon Seller Central', new MetadataColor('#ff9900', 'black'), {logo: 'amazon'});
   auth = new AmazonMwsAuth();
 }

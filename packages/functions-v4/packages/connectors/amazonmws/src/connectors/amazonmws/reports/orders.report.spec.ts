@@ -1,4 +1,4 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {AmazonMwsOrdersReport} from './orders.report';
@@ -37,16 +37,16 @@ describe('AmazonMwsOrdersReport', () => {
     return reportSpy;
   }
 
-  it('should get an empty report', async () => {
+  it('should get empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
     const reportStatus = {processingStatus: 'DONE'};
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
 
-    expect(res).toEqual([]);
+    expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get order report', async () => {
+  it('should build data for order report', async () => {
     setupMockReport(() => new DataResponse(data));
     const mockChildToParentAsin = {
       B00A019X3E: 'B09HQD6H5C',
@@ -61,17 +61,5 @@ describe('AmazonMwsOrdersReport', () => {
     expect(res.data[0]).toHaveProperty('amazon_order_id');
     expect(res.data[0].parent_asin).toEqual('B09HQD6H5C');
     expect(res.data[1].parent_asin).toEqual(null);
-  });
-
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
   });
 });

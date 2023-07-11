@@ -1,30 +1,26 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsFeesReportConfig, BaseListingReports} from './_baseDateInvariantReports';
+import {AmazonMwsDateInvariantReportConfig, BaseDataInvariantReports} from './_baseDateInvariantReports';
 import {amazonMWSInventoryDictionary, amazonMWSMarketplaces} from '../constants';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import * as httpErrors from 'http-errors';
+import {baseBuildData, fixDate} from './util';
 
-export class AmazonMwsInventoryReport extends BaseListingReports {
+export class AmazonMwsInventoryReport extends BaseDataInvariantReports {
   type = 'inventory';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-
   maxReportDays = Infinity;
-
   isBackfill = false;
-
   joins = {estimated_fee: {keys: ['seller_sku', 'marketplace_id'], onlyLastRow: true}};
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsFeesReportConfig) {
+  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsDateInvariantReportConfig) {
     return await super.report(account, dateRange, config);
   }
 
   buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
-    super.buildDataReport(res, config, account);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    baseBuildData(res, config, account);
+
+    const today = fixDate();
 
     const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
     // Translate columns names: Spanish | German | French | Italian
@@ -39,11 +35,11 @@ export class AmazonMwsInventoryReport extends BaseListingReports {
         });
 
         // fix open_date
-        if (translated.open_date && translated.open_date.indexOf('/') > 0) {
+        if (translated.open_date && translated.open_date.includes('/')) {
           const date = translated.open_date.substring(0, 10).split('/');
           translated.open_date = amazonMWSMarketplaces[account.marketplace].format
             .replace('XX', date[2].substring(0, 2)) // split and take Year first 2 digits
-            .replace('YY', date[2].substring(2, 2)) // ... last 2 digits
+            .replace('YY', date[2].substring(2, 4)) // ... last 2 digits
             .replace('MM', date[0])
             .replace('DD', date[1]);
         }

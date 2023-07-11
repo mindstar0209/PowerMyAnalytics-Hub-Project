@@ -12,13 +12,11 @@ export interface AmazonMwsFeesReportConfig extends ReportDataConfig {
 
 export class AmazonMwsFeesReport extends ConnectorReport<AmazonMwsAccount, AmazonMwsFeesReportConfig> {
   type = 'fees';
+
   isCache = true;
-
   dataAvailabilityDescription = 'fees can fetch only 180 days back from today';
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-
+  dataAvailabilityDays = {start: 0, end: 179};
   maxReportDays = 180;
-
   isDateRangeExclusive = true;
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsFeesReportConfig) {

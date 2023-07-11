@@ -11,7 +11,7 @@ import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
 import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
 
 describe('AmazonMwsFeesReport', () => {
-  const account = {id: '123456'} as unknown as AmazonMwsAccount;
+  const account = {id: '123'} as unknown as AmazonMwsAccount;
 
   let report: AmazonMwsFeesReport;
   let dateRange: DateRange;
@@ -29,7 +29,7 @@ describe('AmazonMwsFeesReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{account_id: '123'}]);
   });
 
   function setupMockReport(func: CallableFunction) {

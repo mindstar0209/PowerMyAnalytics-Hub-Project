@@ -2,19 +2,18 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {AmazonMwsReportConfig, BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
+import {baseBuildData} from './util';
 
 export class AmazonMwsReturnsFBAReport extends BaseReports {
   type = 'returns_FBA';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
     return await super.report(account, dateRange, config);
   }
-  async buildDataReport(report: any, config: any, account: AmazonMwsAccount) {
-    super.buildDataReport(report, config, account);
-    return report.map((datum: any) => {
+  async buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
+    baseBuildData(res, config, account);
+
+    return res.map((datum: any) => {
       const fixed = fixKeysName(datum);
       fixed.amazon_order_id = fixed.order_id;
       fixed.date = fixed.return_date;
@@ -28,6 +27,7 @@ export class AmazonMwsReturnsFBAReport extends BaseReports {
       return fixed;
     });
   }
+
   queries(account: AmazonMwsAccount) {
     const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
     if (!isFBA) {

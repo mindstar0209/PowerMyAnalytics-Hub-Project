@@ -4,30 +4,27 @@ import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {AmazonMwsEstimatedFeeReportConfig, BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {amazonMWSMarketplaces} from '../constants';
+import {baseBuildData, fixDate} from './util';
 
 export type AmazonMwsExcessInventoryFBAReportConfig = ReportDataConfig;
 
 export class AmazonMwsExcessInventoryFBAReport extends BaseLifeTimeReports {
   type = 'excess_inventory_FBA';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-  snapshotDateColumn = 'date'; // TODO remove if default
   groupKeys = ['account_id', 'sku', 'marketplace_id'];
   maxReportDays = Infinity;
-
   joins = {inventory_FBA: {isUnique: true, keys: ['sku', 'marketplace_id']}};
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsEstimatedFeeReportConfig) {
     return await super.report(account, dateRange, config);
   }
 
-  buildDataReport(report: any, config: any, account: AmazonMwsAccount) {
-    super.buildDataReport(report, config, account);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+  buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
+    baseBuildData(res, config, account);
 
-    return report.map((datum: any) => {
+    const today = fixDate();
+
+    return res.map((datum: any) => {
       const fixed = fixKeysName(datum);
       fixed.date = today;
 
@@ -50,7 +47,7 @@ export class AmazonMwsExcessInventoryFBAReport extends BaseLifeTimeReports {
     };
 
     return marketplaces
-      .filter(m => isSupported(m, this.type))
+      .filter(m => isSupported(m, 'excess_inventory_FBA'))
       .map(c => ({
         ['account_id']: account.id,
         marketplace_id: c,

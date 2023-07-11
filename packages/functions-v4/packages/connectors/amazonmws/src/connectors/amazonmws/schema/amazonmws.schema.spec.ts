@@ -20,13 +20,14 @@ describe('AmazonMwsConnectorSchema', () => {
   });
 
   it('should customize schema', async () => {
-    const items: Schema = []; // TODO: Add items
+    const items: Schema = [];
     const result = await schema.customize(items, config, account);
-    expect(result).toEqual([]); // TODO: Add expected result
+    const names = result.map(item => item.name);
+    expect(names).toEqual(['reason_']);
   });
 
   it('should get account currency', () => {
-    expect(schema.getCurrency(config, account)).toEqual(''); // TODO add expected result
+    expect(schema.getCurrency(config, account)).toEqual(null);
   });
 
   it('config should override account currency', () => {

@@ -21,7 +21,7 @@ describe('amazonmws offline tests', () => {
         ],
       },
     },
-    extras: [{NextToken: '11111'}],
+    extras: [],
   };
 
   beforeEach(() => {
@@ -30,7 +30,8 @@ describe('amazonmws offline tests', () => {
     client = new AmazonMwsAPIClient(account);
     dateRange = {start: new Date('2023-05-20'), end: new Date('2023-05-21')};
   });
-  it('should get an empty report', async () => {
+
+  it('should dont have a pagination', async () => {
     config = {type: 'fees', marketplace_id: 'A1AM78C64UM0Y8'};
     const otherParams = config.page
       ? {query: {NextToken: config.page}}
@@ -42,6 +43,21 @@ describe('amazonmws offline tests', () => {
         };
     const res = await client.fees(otherParams);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(res).toEqual(
+      new DataResponse(
+        [
+          {
+            FinancialEvents: {
+              ShipmentEventList: [
+                {
+                  sampleMetric: '123',
+                },
+              ],
+            },
+          },
+        ],
+        []
+      )
+    );
   });
 });

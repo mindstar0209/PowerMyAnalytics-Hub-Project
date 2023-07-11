@@ -1,13 +1,18 @@
 import {auth, database, firestore, storage} from '@pma-functions/core/src/firebase';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
 import {AmazonMwsAuth} from './auth/amazonmws.auth';
+import {AmazonMwsConnector} from './connectors/amazonmws/amazonmws.connector';
+import {AmazonMwsConnectorScheduler} from './connectors/amazonmws/scheduler/amazonmws.scheduler'; // TODO move up to imports
 
 const providerAuth = new AmazonMwsAuth();
 
-import {AmazonMwsConnector} from './connectors/amazonmws/amazonmws.connector'; // TODO move up to imports
 const amazonmwsConnector = new AmazonMwsConnector(database(), firestore(), auth());
-const amazonmwsConnectorScheduler = new ConnectorScheduler(amazonmwsConnector, database(), firestore(), storage());
+const amazonmwsConnectorScheduler = new AmazonMwsConnectorScheduler(
+  amazonmwsConnector,
+  database(),
+  firestore(),
+  storage()
+);
 
 export const amazonmws: Dictionary = {
   auth: providerAuth.exports(),

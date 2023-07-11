@@ -10,6 +10,7 @@ import * as express from 'express';
 import * as httpErrors from 'http-errors';
 import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import * as oauth2 from 'simple-oauth2';
+import {accountsService} from '@pma-functions/core/src/services';
 
 export const clientId = 'amzn1.application-oa2-client.6ab03c81472c47f691f0f56b3eeb032e';
 const application_id = 'amzn1.sp.solution.02320ae3-67cb-455b-ac17-7015e9c88e01';
@@ -138,6 +139,29 @@ export class AmazonMwsAuth extends TwoStepAuth<AmazonMwsAccount> {
     }
 
     return this.simpleOAuth2Client.accessToken.create(token);
+  }
+
+  async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
+    if (req.query.amazon_callback_uri) {
+      // Amazon SCPN authorization workflow ("Renew" #2867) https://developer-docs.amazon.com/sp-api/docs/amazon-seller-central-partner-network-authorization-workflow
+      // if account and organization exists, add state and redirect (then amazon will send a standard token request)
+      const accountId = req.query.selling_partner_id;
+      const accountOrgs = await accountsService.get(`amazonmws-${accountId as string}`);
+
+      const redirectUri =
+        decodeURIComponent(req.query.amazon_callback_uri as string) +
+        '?' +
+        new URLSearchParams({
+          redirect_uri: this.redirectUri,
+          amazon_state: req.query.amazon_state as string,
+          state: this.getState(accountOrgs.id, res),
+        });
+
+      res.redirect(redirectUri);
+    } else {
+      // Website authorization workflow https://developer-docs.amazon.com/sp-api/docs/website-authorization-workflow
+      return super.tokenRequest(req, res);
+    }
   }
 
   static getClient(account: Partial<AmazonMwsAccount>) {

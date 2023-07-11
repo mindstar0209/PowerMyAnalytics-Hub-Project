@@ -3,12 +3,10 @@ import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {AmazonMwsReportConfig, BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {amazonMWSReturnsDictionary} from '../constants';
+import {baseBuildData} from './util';
 
 export class AmazonMwsReturnsReport extends BaseReports {
   type = 'returns';
-
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
 
   maxReportDays = 60;
 
@@ -16,10 +14,11 @@ export class AmazonMwsReturnsReport extends BaseReports {
     return await super.report(account, dateRange, config);
   }
 
-  async buildDataReport(report: any, config: any, account: AmazonMwsAccount) {
-    super.buildDataReport(report, config, account);
-    if (report.at(0)['Item Name']) {
-      report.map((datum: any) => {
+  async buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
+    baseBuildData(res, config, account);
+
+    if (res.at(0)['Item Name']) {
+      res.map((datum: any) => {
         const translated: any = {};
         Object.keys(datum).forEach(key => {
           translated[amazonMWSReturnsDictionary[key] || key] = datum[key]; // replace key name if needed
@@ -29,7 +28,7 @@ export class AmazonMwsReturnsReport extends BaseReports {
       });
     }
 
-    return report.map((datum: any) => {
+    return res.map((datum: any) => {
       const fixed = fixKeysName(datum);
 
       if (!Number(fixed.Return_quantity)) {

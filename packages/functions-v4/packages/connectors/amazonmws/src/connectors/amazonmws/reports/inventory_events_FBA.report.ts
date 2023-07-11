@@ -11,11 +11,9 @@ export class AmazonMwsInventoryEventsFBAReport extends ConnectorReport<
   AmazonMwsInventoryEventsFBAReportConfig
 > {
   type = 'inventory_events_FBA';
+
   isBackfill = false;
-
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-
+  dataAvailabilityDescription = 'deprecated report';
   maxReportDays = 60; // no limit by amazon, just to prevent timeout...
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsInventoryEventsFBAReportConfig) {

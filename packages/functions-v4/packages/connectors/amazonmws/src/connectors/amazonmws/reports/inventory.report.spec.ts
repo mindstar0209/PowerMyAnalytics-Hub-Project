@@ -1,4 +1,4 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {AmazonMwsInventoryReport} from './inventory.report';
@@ -10,7 +10,7 @@ import {AmazonMwsReportConfig} from './_baseReports';
 
 describe('AmazonMwsInventoryReport', () => {
   const account = {
-    id: '123456',
+    id: '123',
     marketplace: 'ATVPDKIKX0DER',
     marketplaces: ['A1AM78C64UM0Y8', 'A2EUQ1WTGCTBG2', 'ATVPDKIKX0DER'],
   } as unknown as AmazonMwsAccount;
@@ -32,9 +32,9 @@ describe('AmazonMwsInventoryReport', () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([
-      {account_id: '123456', marketplace_id: 'A1AM78C64UM0Y8'},
-      {account_id: '123456', marketplace_id: 'A2EUQ1WTGCTBG2'},
-      {account_id: '123456', marketplace_id: 'ATVPDKIKX0DER'},
+      {account_id: '123', marketplace_id: 'A1AM78C64UM0Y8'},
+      {account_id: '123', marketplace_id: 'A2EUQ1WTGCTBG2'},
+      {account_id: '123', marketplace_id: 'ATVPDKIKX0DER'},
     ]);
   });
 
@@ -51,7 +51,7 @@ describe('AmazonMwsInventoryReport', () => {
     return reportSpy;
   }
 
-  it('should get an empty report', async () => {
+  it('should get empty report', async () => {
     setupMockReport(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
 
@@ -60,28 +60,51 @@ describe('AmazonMwsInventoryReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get inventory report', async () => {
+  it('should build data for inventory report', async () => {
     setupMockReport(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
+    const regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    const date = res.data[0].date.toISOString();
 
     expect(res.data[0].marketplace_name).toEqual('United States');
     expect(res.data[0]).toHaveProperty('asin');
     expect(res.data[0]).toHaveProperty('inventory_quantity');
     expect(res.data[0]).not.toHaveProperty('asin1');
     expect(res.data[0]).not.toHaveProperty('quantity');
+    expect(regex.test(date)).toBe(true);
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should translate the report', async () => {
+    setupMockReport(
+      () =>
+        new DataResponse([
+          {
+            'Título del producto': 'Ouzo Candies - Ibis',
+            'item-description': '',
+            'listing-id': '0322ZPL4QQL',
+            'seller-sku': '0550-01001',
+            Precio: '34.2',
+            quantity: '1',
+            'Fecha de creación': '03/22/2022 08:00:30 PDT',
+            asin1: 'B005UQKGZS',
+          },
+        ])
+    );
+    const reportStatus = {processingStatus: 'DONE'};
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    expect(res.data[0].open_date).toEqual('2022-03-22');
+  });
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+  it('should throw error when return quantity field is no number', async () => {
+    data[0]['quantity'] = 'string';
+    setupMockReport(() => new DataResponse(data));
+    const reportStatus = {processingStatus: 'DONE'};
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+    await expect(() => report.asyncReportData(account, dateRange, config, '', reportStatus)).rejects.toThrow(
+      new Error('quantity should be a number')
+    );
   });
 });

@@ -1,4 +1,4 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {AmazonMwsFeedbackReport} from './feedback.report';
@@ -37,16 +37,31 @@ describe('AmazonMwsFeedbackReport', () => {
     return reportSpy;
   }
 
-  it('should get an empty report', async () => {
+  it('should get empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
     const reportStatus = {processingStatus: 'DONE'};
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
 
-    expect(res).toEqual([]);
+    expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get feedback report', async () => {
+  it('should translate and fix the data in report', async () => {
+    setupMockReport(
+      () =>
+        new DataResponse([
+          {
+            日付: '6.28.23',
+          },
+        ])
+    );
+    const reportStatus = {processingStatus: 'DONE'};
+
+    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    expect(res.data[0].date).toEqual('2023-06-28');
+  });
+
+  it('should build data for feedback report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const reportStatus = {processingStatus: 'DONE'};
@@ -56,17 +71,5 @@ describe('AmazonMwsFeedbackReport', () => {
     expect(res.data[0].date).toEqual('2023-06-28');
     expect(res.data[0]).not.toHaveProperty('Order ID');
     expect(res.data[0]).toHaveProperty('amazon_order_id');
-  });
-
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
   });
 });

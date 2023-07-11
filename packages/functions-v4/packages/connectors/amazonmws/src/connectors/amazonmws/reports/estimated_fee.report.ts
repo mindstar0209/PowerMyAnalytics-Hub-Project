@@ -3,13 +3,11 @@ import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {AmazonMwsEstimatedFeeReportConfig, BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {amazonMWSMarketplaces} from '../constants';
+import {baseBuildData, fixDate} from './util';
 
 export class AmazonMwsEstimatedFeeReport extends BaseLifeTimeReports {
   type = 'estimated_fee';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-  snapshotDateColumn = 'date'; // TODO remove if default
   groupKeys = ['account_id', 'seller_sku', 'marketplace_id'];
   maxReportDays = Infinity;
 
@@ -18,11 +16,10 @@ export class AmazonMwsEstimatedFeeReport extends BaseLifeTimeReports {
   }
 
   buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
-    super.buildDataReport(res, config, account);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
+    baseBuildData(res, config, account);
     const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
+
+    const today = fixDate();
 
     return res.map((datum: any) => {
       const fixed = fixKeysName(datum);
@@ -32,7 +29,6 @@ export class AmazonMwsEstimatedFeeReport extends BaseLifeTimeReports {
       Object.keys(fixed).forEach(key => {
         fixed[key] = fixed[key] === '--' ? null : fixed[key];
       });
-
       return fixed;
     });
   }
@@ -46,7 +42,7 @@ export class AmazonMwsEstimatedFeeReport extends BaseLifeTimeReports {
     };
 
     return marketplaces
-      .filter(m => isSupported(m, this.type))
+      .filter(m => isSupported(m, 'estimated_fee'))
       .map(c => ({
         ['account_id']: account.id,
         marketplace_id: c,

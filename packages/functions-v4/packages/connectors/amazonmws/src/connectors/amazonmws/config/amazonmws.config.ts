@@ -4,9 +4,9 @@ import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
 import {accountsService} from '@pma-functions/core/src/services';
 import * as httpErrors from 'http-errors';
 import {ConfigItem} from '@pma/shared/types/connector';
+import {ReportFilters} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
 export class AmazonMwsConnectorConfig extends ConnectorConfig {
-  mainKeys = ['account_id'];
   isCurrencySupported = true;
 
   async config(account: AmazonMwsAccount) {
@@ -28,6 +28,7 @@ export class AmazonMwsConnectorConfig extends ConnectorConfig {
         throw e;
       }
     }
+
     return [
       {
         type: 'SELECT_MULTIPLE',
@@ -45,4 +46,57 @@ export class AmazonMwsConnectorConfig extends ConnectorConfig {
       } as ConfigItem,
     ];
   }
+}
+
+export function orderStatusReportFilters(status: string | string[]): ReportFilters[] | undefined {
+  // config could be an array (Sheets) or a string (DS)
+  status = Array.isArray(status) ? status.join(',') : status;
+  if (!status) {
+    return undefined;
+  }
+
+  const reportFilters: ReportFilters[] = [
+    {
+      behaviorIncludeExclude: 'include',
+      behaviorAndOr: 'and',
+      conditions: [
+        {
+          field: 'order_status',
+          operator: 'in',
+          value: status.split(','),
+        },
+      ],
+    },
+  ];
+
+  if (status.includes('Shipped')) {
+    // all "Shipped..." statuses
+    reportFilters.push({
+      behaviorIncludeExclude: 'include',
+      behaviorAndOr: 'and',
+      conditions: [
+        {
+          field: 'order_status',
+          operator: 'startsWith',
+          value: 'Shipped',
+        },
+      ],
+    });
+  }
+
+  if (status.includes('Pending')) {
+    // all "Pending..." statuses
+    reportFilters.push({
+      behaviorIncludeExclude: 'include',
+      behaviorAndOr: 'and',
+      conditions: [
+        {
+          field: 'order_status',
+          operator: 'startsWith',
+          value: 'Pending',
+        },
+      ],
+    });
+  }
+  return reportFilters;
 }

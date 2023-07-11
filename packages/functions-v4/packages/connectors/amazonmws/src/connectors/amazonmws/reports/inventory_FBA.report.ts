@@ -1,30 +1,28 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsFeesReportConfig, BaseListingReports} from './_baseDateInvariantReports';
+import {BaseDataInvariantReports} from './_baseDateInvariantReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {amazonMWSMarketplaces} from '../constants';
+import {AmazonMwsEstimatedFeeReportConfig} from './_baseLifeTimeReports';
+import {baseBuildData, fixDate} from './util';
 
-export class AmazonMwsInventoryFBAReport extends BaseListingReports {
+export class AmazonMwsInventoryFBAReport extends BaseDataInvariantReports {
   type = 'inventory_FBA';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-
   maxReportDays = Infinity;
-
   joins = {estimated_fee_FBA: {keys: ['sku'], onlyLastRow: true}};
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsFeesReportConfig) {
+  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsEstimatedFeeReportConfig) {
     return await super.report(account, dateRange, config);
   }
-  buildDataReport(report: any, config: any, account: AmazonMwsAccount) {
-    super.buildDataReport(report, config, account);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+  buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
+    baseBuildData(res, config, account);
+
+    const today = fixDate();
 
     const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
 
-    return report.map((datum: any) => {
+    return res.map((datum: any) => {
       const fixed = fixKeysName(datum);
       fixed.date = today;
       fixed.marketplace_name = marketplaceName;

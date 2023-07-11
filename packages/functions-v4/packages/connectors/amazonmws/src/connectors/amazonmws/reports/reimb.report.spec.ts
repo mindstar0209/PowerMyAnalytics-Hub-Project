@@ -1,18 +1,19 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsReimbReport, AmazonMwsReimbReportConfig} from './reimb.report';
+import {AmazonMwsReimbReport} from './reimb.report';
 import fs from 'fs';
 import path from 'path';
 import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {AmazonMwsReportConfig} from './_baseReports';
 
 describe('AmazonMwsReimbReport', () => {
   const account = {id: '123456'} as unknown as AmazonMwsAccount;
 
   let report: AmazonMwsReimbReport;
   let dateRange: DateRange;
-  let config: AmazonMwsReimbReportConfig;
+  let config: AmazonMwsReportConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 
@@ -36,32 +37,21 @@ describe('AmazonMwsReimbReport', () => {
     return reportSpy;
   }
 
-  it('should get an empty report', async () => {
+  it('should get empty report', async () => {
     setupMockReport(() => new DataResponse([]));
+    const reportStatus = {processingStatus: 'CANCELLED'};
 
-    const res = await report.report(account, dateRange, config);
+    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
 
-    expect(res).toEqual([]);
+    expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get reimb report', async () => {
+  it('should build data for reimb report', async () => {
     setupMockReport(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
 
     expect(res.data[0]).toHaveProperty('approval_date');
-  });
-
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
   });
 });

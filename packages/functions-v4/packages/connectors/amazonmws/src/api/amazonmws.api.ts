@@ -16,7 +16,6 @@ const SellingPartnerAPI = require('amazon-sp-api');
 
 export class AmazonMwsAPIClient {
   aws_access_key_id = 'AKIAQMI26I5PM3AOTZOK';
-  aws_secret_access_key = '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';
   aws_selling_partner_role = 'arn:aws:iam::026363184990:role/SellingPartnerAPIRole';
 
   constructor(private account: AmazonMwsAccount) {}
@@ -28,7 +27,9 @@ export class AmazonMwsAPIClient {
         'Private developer keys are no longer allowed because of Amazon policy, Please reconnect to the account in the hub.'
       );
     }
+
     console.info('requesting Amazon SP', this.account.token, type, method, otherParams);
+
     const sellingPartner = this.client();
     let json, data;
     try {
@@ -36,17 +37,17 @@ export class AmazonMwsAPIClient {
     } catch (e) {
       console.error(e);
       if (
-        e.message.indexOf('exceeding limit of 17 per 5 minutes') > -1 || // creating report request limit
+        e.message.includes('exceeding limit of 17 per 5 minutes') || // creating report request limit
         (type === 'reports' &&
           method === 'submit' &&
           (e.code === 'RequestThrottled' ||
             e.message === 'Request is throttled' ||
-            e.message.indexOf('You exceeded your quota') > -1)) || // creating report failed because of throttling
+            e.message.includes('You exceeded your quota'))) || // creating report failed because of throttling
         (type === 'finances' &&
           method === 'search' &&
           (e.code === 'RequestThrottled' ||
             e.message === 'Request is throttled' ||
-            e.message.indexOf('You exceeded your quota') > -1))
+            e.message.includes('You exceeded your quota')))
       ) {
         throw new TryAgainSoonError(e.message);
       }
@@ -100,7 +101,6 @@ export class AmazonMwsAPIClient {
       }
 
       data = data.concat(req.data);
-      console.log(111111, req.extras);
       pagination = req.extras.length > 0 ? (req.extras[0] as PaginationComplexResponse) : null;
     }
     return new DataResponse(data);
@@ -110,10 +110,9 @@ export class AmazonMwsAPIClient {
     const marketplacesReq: DataResponse = await this.request('sellers', 'search', {
       operation: 'sellers.getMarketplaceParticipations',
     });
-    const marketplacesRes = marketplacesReq.data;
 
     return subsetFields(
-      marketplacesRes.map((m: any) => m.marketplace.id),
+      marketplacesReq.data.map((m: any) => m.marketplace.id),
       Object.keys(amazonMWSMarketplaces)
     );
   }
@@ -130,7 +129,7 @@ export class AmazonMwsAPIClient {
         SELLING_PARTNER_APP_CLIENT_ID: clientId,
         SELLING_PARTNER_APP_CLIENT_SECRET: 'Mock',
         AWS_ACCESS_KEY_ID: this.aws_access_key_id,
-        AWS_SECRET_ACCESS_KEY: this.aws_secret_access_key,
+        AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY!,
         AWS_SELLING_PARTNER_ROLE: this.aws_selling_partner_role,
       },
       options: {
@@ -185,9 +184,9 @@ export class AmazonMwsAPIClient {
       console.error(error);
       if (
         error.code === 'RequestThrottled' ||
-        error.message.indexOf('RequestThrottled') > -1 ||
-        error.message.indexOf('Request is throttled') > -1 ||
-        error.message.indexOf('You exceeded your quota') > -1
+        error.message.includes('RequestThrottled') ||
+        error.message.includes('Request is throttled') ||
+        error.message.includes('You exceeded your quota')
       ) {
         return false;
       }
@@ -232,9 +231,6 @@ export class AmazonMwsAPIClient {
   }
 
   async listingsReports(type: string, dateRange: DateRange) {
-    if (type === 'inventory_events_FBA') {
-      return new DataResponse([]); // TODO report is deprecated #3800
-    }
     const req = await this.request('reports', 'submit', {
       operation: 'reports.createReport',
       body: {

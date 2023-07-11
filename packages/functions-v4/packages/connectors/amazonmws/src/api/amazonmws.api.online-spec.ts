@@ -78,9 +78,9 @@ describe('AmazonMws API', () => {
   }, 5000);
 
   it('should get empty array for listing inventory events FBA report', async () => {
-    const eventsFba = await client.listingsReports('inventory_events_FBA', dateRange);
-
-    expect(eventsFba.data).toEqual([]);
+    await expect(() => client.listingsReports('inventory_events_FBA', dateRange)).rejects.toThrow(
+      'Request for report type 2608 is not allowed at this time'
+    );
   }, 5000);
 
   it('should get listing inventory report', async () => {

@@ -723,7 +723,13 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             ? (datum.campaignBudget.amountMicros || datum.campaignBudget.totalAmountMicros) / 1000000
             : null,
           targetCPA: datum.campaign.targetCpa ? datum.campaign.targetCpa.targetCpaMicros / 1000000 : null,
-          targetROAS: datum.campaign.targetRoas ? datum.campaign.targetRoas.targetRoas : null,
+          targetROAS:
+            datum.campaign.biddingStrategyType === 'TARGET_ROAS' && datum.campaign.targetRoas
+              ? datum.campaign.targetRoas.targetRoas
+              : datum.campaign.biddingStrategyType === 'MAXIMIZE_CONVERSION_VALUE' &&
+                datum.campaign.maximizeConversionValue
+              ? datum.campaign.maximizeConversionValue.targetRoas
+              : null,
           campaignLabels: datum.campaign.labels ? this.buildLabels(datum.campaign.labels, labelsResources) : null,
         }));
         return new DataResponse(report, req.extras);

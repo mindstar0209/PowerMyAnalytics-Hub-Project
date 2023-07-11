@@ -153,6 +153,7 @@ export const googleAdsDimensions: Dictionary = {
   product_type_l3: 'segments.product_type_l3',
   product_type_l4: 'segments.product_type_l4',
   product_type_l5: 'segments.product_type_l5',
+  targetROAS: 'campaign.target_roas.target_roas, campaign.maximize_conversion_value.target_roas',
 };
 
 export const googleAdsFields: Dictionary = {
@@ -179,6 +180,7 @@ export const googleAdsFields: Dictionary = {
   ],
   campaign: [
     'campaign.id',
+    'campaign.target_roas.target_roas, campaign.maximize_conversion_value.target_roas',
     'metrics.all_conversions',
     'metrics.bounce_rate',
     'metrics.average_time_on_site',

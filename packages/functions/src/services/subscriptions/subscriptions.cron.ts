@@ -60,8 +60,8 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
         o.data().billing.lastBilling.date.toDate().getTime(),
     }));
   // data present flags
-  let csv1DataPresent,
-    csv2DataPresent = false;
+  let isDataPresentInOrgsWithUsageCSV,
+    isDataPresentInOrgsWithoutUsageCSV = false;
   const orgsWithUsageCSV = json2csv.parse(
     orgs.filter(o => o['Last used date'] !== 'no usage'),
     {
@@ -84,16 +84,16 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
   if (orgs.length > 0) {
     console.log('handlePaymentMismatch for: ', organizations.length, 'organizations');
     // update the data present flags
-    csv1DataPresent = orgs.some(o => o['Last used date'] !== 'no usage');
-    csv2DataPresent = orgs.some(o => o['Last used date'] === 'no usage');
+    isDataPresentInOrgsWithUsageCSV = orgs.some(o => o['Last used date'] !== 'no usage');
+    isDataPresentInOrgsWithoutUsageCSV = orgs.some(o => o['Last used date'] === 'no usage');
 
     await emailsService.sendFreeFormEmail(
       'morgan.jones@powermyanalytics.com',
       `ACTION REQUIRED - Payment Mismatch ${new Date().toISOString()} `,
       `These are the payment mismatch reports for the last 24 hours.\n
       Are there organizations in the one of the reports? \n
-        "Organizations with usage" report = ${csv1DataPresent}.\n
-        "Organizations with no usage" report = ${csv2DataPresent}. \n\n
+        "Organizations with usage" report = ${isDataPresentInOrgsWithUsageCSV}.\n
+        "Organizations with no usage" report = ${isDataPresentInOrgsWithoutUsageCSV}. \n\n
       Regards,\n 
       PMA's Dev Team`,
       orgsWithUsageCSV,

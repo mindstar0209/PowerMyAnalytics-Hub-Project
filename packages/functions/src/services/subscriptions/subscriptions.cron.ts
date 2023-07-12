@@ -48,15 +48,33 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
       'Last Payment Date': o.data().lastPaymentDate.toDate().toString(),
       'Last Billing Date': o.data().billing.lastBilling.date.toDate().toString(),
       Status: o.data().billing.status,
+      // check if the organization has usage after the last billing date
       'Last used date':
-        Object.keys(o.data().usage).length > 0 ? getLastUsedAccountUsage(o.data() as Organization) : 'no usage',
+        Object.keys(o.data().usage).length > 0 &&
+        getOrganizationLastUsedDate(o.data() as Organization) > o.data().billing.lastBilling.date.toDate()
+          ? getOrganizationLastUsedDate(o.data() as Organization)
+          : 'no usage',
+      // checks if last payment date is greater than last billing date by 30 days
+      'Over Month Passed Since Last Paid':
+        o.data().lastPaymentDate.toDate().getTime() + 1000 * 60 * 60 * 24 * 30 <
+        o.data().billing.lastBilling.date.toDate().getTime(),
     }));
   // data present flags
   let csv1DataPresent,
     csv2DataPresent = false;
   const orgsWithUsageCSV = json2csv.parse(
     orgs.filter(o => o['Last used date'] !== 'no usage'),
-    {fields: ['Hubs Name', 'Org ID', 'Last Payment Date', 'Last Billing Date', 'Status', 'Last used date']}
+    {
+      fields: [
+        'Hubs Name',
+        'Org ID',
+        'Last Payment Date',
+        'Last Billing Date',
+        'Status',
+        'Last used date',
+        'Over Month Passed Since Last Paid',
+      ],
+    }
   );
   const orgsWithoutUsageCsv = json2csv.parse(
     orgs.filter(o => o['Last used date'] === 'no usage'),

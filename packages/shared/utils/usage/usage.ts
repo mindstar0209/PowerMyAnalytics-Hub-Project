@@ -32,8 +32,8 @@ export function getAllAccountUsageOld(organization: Organization): ConnectorUsag
   return connections;
 }
 
-export function getLastUsedAccountUsage(organization: Organization): Date {
-  // get the latest date a connector was used from organization.usage.date.
+export function getOrganizationLastUsedDate(organization: Organization): Date {
+  // get the organization's last used date
   const usageDates: Date[] = [];
   const junk = [];
 

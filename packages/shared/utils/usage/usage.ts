@@ -35,13 +35,11 @@ export function getAllAccountUsageOld(organization: Organization): ConnectorUsag
 export function getOrganizationLastUsedDate(organization: Organization): Date {
   // get the organization's last used date
   const usageDates: Date[] = [];
-  const junk = [];
 
-  for (const [accountId, accountUsage] of mappify(organization.usage).entries()) {
-    for (const [connector, connectorUsage] of mappify(accountUsage).entries()) {
-      for (const [subAccountId, subAccountUsage] of mappify(connectorUsage).entries()) {
+  for (const [, accountUsage] of mappify(organization.usage).entries()) {
+    for (const [, connectorUsage] of mappify(accountUsage).entries()) {
+      for (const [, subAccountUsage] of mappify(connectorUsage).entries()) {
         usageDates.push(new Date(subAccountUsage.date));
-        junk.push({accountId, connector, subAccountId});
       }
     }
   }

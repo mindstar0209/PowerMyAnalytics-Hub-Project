@@ -101,7 +101,11 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
         {type: 'text/csv', file: orgsWithoutUsageCsv, name: 'Organizations with no usage'},
       ]
     );
-    console.log('These are the organizations with payment mismatch: ' + orgs.join(''), '. email sent to Morgan.');
+    console.log(
+      'These are the organizations with payment mismatch: ' +
+        orgs.map(o => o['Org ID']).join(', ') +
+        '. Email sent to Morgan.'
+    );
   }
 }
 async function handleBillingMismatch(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {

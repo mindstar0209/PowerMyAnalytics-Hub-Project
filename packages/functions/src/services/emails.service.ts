@@ -11,6 +11,7 @@ import {NotificationsService} from './notifications/notifications.service';
 const mandrill = require('mandrill-api/mandrill');
 
 export type Attachment = {type: string; file: string; name: string};
+
 export class EmailsService {
   private mailClient = new mandrill.Mandrill(mailchimpEmailCredentials.token);
   private emailTemplates: any;

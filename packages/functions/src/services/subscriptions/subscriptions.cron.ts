@@ -54,13 +54,11 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
   // data present flags
   let csv1DataPresent,
     csv2DataPresent = false;
-  // csv1 contains organizations with usage
-  const csv1 = json2csv.parse(
+  const orgsWithUsageCSV = json2csv.parse(
     orgs.filter(o => o['Last used date'] !== 'no usage'),
     {fields: ['Hubs Name', 'Org ID', 'Last Payment Date', 'Last Billing Date', 'Status', 'Last used date']}
   );
-  // csv2 contains organizations with no usage
-  const csv2 = json2csv.parse(
+  const orgsWithoutUsageCsv = json2csv.parse(
     orgs.filter(o => o['Last used date'] === 'no usage'),
     {fields: ['Hubs Name', 'Org ID', 'Last Payment Date', 'Last Billing Date', 'Status', 'Last used date']}
   );
@@ -68,8 +66,8 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
   if (orgs.length > 0) {
     console.log('handlePaymentMismatch for: ', organizations.length, 'organizations');
     // update the data present flags
-    orgs.filter(o => o['Last used date'] !== 'no usage').length !== 0 ? (csv1DataPresent = true) : null;
-    orgs.filter(o => o['Last used date'] === 'no usage').length !== 0 ? (csv2DataPresent = true) : null;
+    csv1DataPresent = orgs.some(o => o['Last used date'] !== 'no usage');
+    csv2DataPresent = orgs.some(o => o['Last used date'] === 'no usage');
 
     await emailsService.sendFreeFormEmail(
       'morgan.jones@powermyanalytics.com',
@@ -80,8 +78,8 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
         "Organizations with no usage" report = ${csv2DataPresent}. \n\n
       Regards,\n 
       PMA's Dev Team`,
-      csv1,
-      csv2,
+      orgsWithUsageCSV,
+      orgsWithoutUsageCsv,
       'Organizations with usage',
       'Organizations with no usage'
     );

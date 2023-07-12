@@ -393,7 +393,6 @@ export class EmailsService {
             subject,
             text: body,
             attachments: attachments?.map(attachment => ({
-              type: `${attachment.type}`,
               name: `${attachment.name}.csv`,
               content: Buffer.from(attachment.file).toString('base64'),
             })),

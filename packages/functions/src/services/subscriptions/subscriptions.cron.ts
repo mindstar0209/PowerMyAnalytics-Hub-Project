@@ -96,10 +96,10 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
         "Organizations with no usage" report = ${isDataPresentInOrgsWithoutUsageCSV}. \n\n
       Regards,\n 
       PMA's Dev Team`,
-      orgsWithUsageCSV,
-      orgsWithoutUsageCsv,
-      'Organizations with usage',
-      'Organizations with no usage'
+      [
+        {file: orgsWithUsageCSV, name: 'Organizations with usage'},
+        {file: orgsWithoutUsageCsv, name: 'Organizations with no usage'},
+      ]
     );
     console.log('These are the organizations with payment mismatch: ' + orgs.join(''), '. email sent to Morgan.');
   }

@@ -97,8 +97,8 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
       Regards,\n 
       PMA's Dev Team`,
       [
-        {file: orgsWithUsageCSV, name: 'Organizations with usage'},
-        {file: orgsWithoutUsageCsv, name: 'Organizations with no usage'},
+        {type: 'text/csv', file: orgsWithUsageCSV, name: 'Organizations with usage'},
+        {type: 'text/csv', file: orgsWithoutUsageCsv, name: 'Organizations with no usage'},
       ]
     );
     console.log('These are the organizations with payment mismatch: ' + orgs.join(''), '. email sent to Morgan.');

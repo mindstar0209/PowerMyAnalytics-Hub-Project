@@ -7,6 +7,9 @@ import fs from 'fs';
 import path from 'path';
 import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {AmazonMwsConnector} from '../amazonmws.connector';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 describe('AmazonMwsReturnsReport', () => {
   const account = {id: '123'} as unknown as AmazonMwsAccount;
@@ -24,7 +27,7 @@ describe('AmazonMwsReturnsReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/returnsReport.json'))));
   });
 
-  function setupMockReport(func: CallableFunction) {
+  function setupMockAsyncReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
       async downloadReport(...args: any[]) {
         return func(...args);
@@ -37,8 +40,50 @@ describe('AmazonMwsReturnsReport', () => {
     return reportSpy;
   }
 
+  function setupMockReport(func: CallableFunction) {
+    class MockAmazonMwsAPI {
+      async listingsReports(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
+    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'listingsReports');
+    return reportSpy;
+  }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonMwsReturnsReport(),
+    () =>
+      setupMockReport(
+        () =>
+          new DataResponse([
+            {
+              Order_date: '2023-06-17',
+              Item_name: 'Forest Décor Bear',
+              amazon_order_id: '112-4765904-4648011',
+              asin: 'B078K99SP5',
+              date: '2023-06-25',
+            },
+            {
+              Order_date: '2023-05-20',
+              Item_name: 'Black Forest Décor Bear',
+              amazon_order_id: '112-4757901-4649019',
+              asin: 'B07X15VCF1',
+              date: '2023-06-25',
+            },
+          ])
+      ),
+    'undefined',
+    {type: 'returns'}
+  );
+
   it('should get empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    setupMockAsyncReport(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'DONE'};
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
@@ -47,7 +92,7 @@ describe('AmazonMwsReturnsReport', () => {
   });
 
   it('should build data for returns report', async () => {
-    setupMockReport(() => new DataResponse(data));
+    setupMockAsyncReport(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
     const regex = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -63,7 +108,7 @@ describe('AmazonMwsReturnsReport', () => {
 
   it('should throw error when return quantity field is no number', async () => {
     data[0]['Return quantity'] = 'string';
-    setupMockReport(() => new DataResponse(data));
+    setupMockAsyncReport(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
 
     await expect(() => report.asyncReportData(account, dateRange, config, '', reportStatus)).rejects.toThrow(

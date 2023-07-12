@@ -43,7 +43,7 @@ export class AmazonMwsInventoryFBAReport extends BaseDataInvariantReports {
     };
 
     return marketplaces
-      .filter(m => isSupported(m, this.type))
+      .filter(m => isSupported(m, 'inventory_FBA'))
       .map(c => ({
         ['account_id']: account.id,
         marketplace_id: c,

@@ -7,10 +7,13 @@ import fs from 'fs';
 import path from 'path';
 import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {AmazonMwsConnector} from '../amazonmws.connector';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 describe('AmazonMwsExcessInventoryFBAReport', () => {
   const account = {
-    id: '123456',
+    id: '123',
     marketplace: 'ATVPDKIKX0DER',
     marketplaces: ['A1AM78C64UM0Y8', 'A2EUQ1WTGCTBG2', 'ATVPDKIKX0DER'],
   } as unknown as AmazonMwsAccount;
@@ -31,17 +34,10 @@ describe('AmazonMwsExcessInventoryFBAReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456', marketplace_id: 'ATVPDKIKX0DER'}]);
+    expect(queries).toEqual([{account_id: '123', marketplace_id: 'ATVPDKIKX0DER'}]);
   });
 
-  it('should get empty queries', async () => {
-    account.isFBA = 'false';
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([]);
-  });
-
-  function setupMockReport(func: CallableFunction) {
+  function setupMockAsyncReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
       async downloadReport(...args: any[]) {
         return func(...args);
@@ -54,8 +50,55 @@ describe('AmazonMwsExcessInventoryFBAReport', () => {
     return reportSpy;
   }
 
+  function setupMockReport(func: CallableFunction) {
+    class MockAmazonMwsAPI {
+      async listingsMarketplaceReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
+    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'listingsMarketplaceReport');
+    return reportSpy;
+  }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonMwsExcessInventoryFBAReport(),
+    () =>
+      setupMockReport(
+        () =>
+          new DataResponse([
+            {
+              snapshot_date: '2023-06-26',
+              sku: '1167-15003FBA',
+              asin: 'B005UQLMSI',
+              date: '2023-07-11T21:00:00.000Z',
+            },
+            {
+              snapshot_date: '2023-06-26',
+              sku: '2450-01002FBA',
+              asin: 'B00J405UN4',
+              date: '2023-07-11T21:00:00.000Z',
+            },
+          ])
+      ),
+    'undefined',
+    {type: 'inventory', marketplace_id: 'ATVPDKIKX0DER'}
+  );
+
+  it('should get empty queries', async () => {
+    account.isFBA = 'false';
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
+  });
+
   it('should build data for excess inventory fba report', async () => {
-    setupMockReport(() => new DataResponse(data));
+    setupMockAsyncReport(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
     const regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 

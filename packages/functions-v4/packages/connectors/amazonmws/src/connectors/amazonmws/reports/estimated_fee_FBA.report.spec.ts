@@ -7,6 +7,9 @@ import fs from 'fs';
 import path from 'path';
 import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {AmazonMwsConnector} from '../amazonmws.connector';
 
 describe('AmazonMwsEstimatedFeeFBAReport', () => {
   const account = {id: '123'} as unknown as AmazonMwsAccount;
@@ -30,6 +33,33 @@ describe('AmazonMwsEstimatedFeeFBAReport', () => {
     expect(queries).toEqual([{account_id: '123'}]);
   });
 
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonMwsEstimatedFeeFBAReport(),
+    () =>
+      setupMockReport(
+        () =>
+          new DataResponse([
+            {
+              amazon_order_id: '113-4836868-1338606',
+              sku: '2853-02007',
+              asin: 'B00A019X3E',
+              date: '2023-07-11T21:00:00.000Z',
+            },
+            {
+              amazon_order_id: '113-0888274-1664269',
+              sku: '1050-03003',
+              asin: 'B00U9VQL6C',
+              date: '2023-07-11T21:00:00.000Z',
+            },
+          ])
+      ),
+    'undefined',
+    {type: 'estimated_fee_FBA'}
+  );
+
   it('should get empty queries', async () => {
     account.isFBA = 'false';
     const queries = report.queries(account as any);
@@ -37,7 +67,7 @@ describe('AmazonMwsEstimatedFeeFBAReport', () => {
     expect(queries).toEqual([]);
   });
 
-  function setupMockReport(func: CallableFunction) {
+  function setupMockAsyncReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
       async downloadReport(...args: any[]) {
         return func(...args);
@@ -50,8 +80,21 @@ describe('AmazonMwsEstimatedFeeFBAReport', () => {
     return reportSpy;
   }
 
+  function setupMockReport(func: CallableFunction) {
+    class MockAmazonMwsAPI {
+      async listingsReports(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
+    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'listingsReports');
+    return reportSpy;
+  }
+
   it('should get empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    setupMockAsyncReport(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
@@ -60,7 +103,7 @@ describe('AmazonMwsEstimatedFeeFBAReport', () => {
   });
 
   it('should build data for estimated fee fba report', async () => {
-    setupMockReport(() => new DataResponse(data));
+    setupMockAsyncReport(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
     const regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 

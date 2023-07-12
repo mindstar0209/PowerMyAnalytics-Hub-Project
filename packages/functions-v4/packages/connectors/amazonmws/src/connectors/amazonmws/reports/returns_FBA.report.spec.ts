@@ -7,6 +7,9 @@ import fs from 'fs';
 import path from 'path';
 import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {AmazonMwsConnector} from '../amazonmws.connector';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 describe('AmazonMwsReturnsFBAReport', () => {
   const account = {id: '123'} as unknown as AmazonMwsAccount;
@@ -37,7 +40,32 @@ describe('AmazonMwsReturnsFBAReport', () => {
     expect(queries).toEqual([]);
   });
 
-  function setupMockReport(func: CallableFunction) {
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonMwsReturnsFBAReport(),
+    () =>
+      setupMockReport(
+        () =>
+          new DataResponse([
+            {
+              sku: '191793348957',
+              asin: 'B00L2H3B1U',
+              date: '2023-06-28T17:39:38+05:30',
+            },
+            {
+              sku: '191793291338',
+              asin: 'B01GUL14PM',
+              date: '2023-06-28T17:17:49+05:30',
+            },
+          ])
+      ),
+    'undefined',
+    {type: 'returns_FBA'}
+  );
+
+  function setupMockAsyncReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
       async downloadReport(...args: any[]) {
         return func(...args);
@@ -50,8 +78,21 @@ describe('AmazonMwsReturnsFBAReport', () => {
     return reportSpy;
   }
 
+  function setupMockReport(func: CallableFunction) {
+    class MockAmazonMwsAPI {
+      async listingsReports(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
+    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'listingsReports');
+    return reportSpy;
+  }
+
   it('should get empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    setupMockAsyncReport(() => new DataResponse([]));
 
     const reportStatus = {processingStatus: 'DONE'};
 
@@ -61,11 +102,10 @@ describe('AmazonMwsReturnsFBAReport', () => {
   });
 
   it('should build data for fba report', async () => {
-    setupMockReport(() => new DataResponse(data));
+    setupMockAsyncReport(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
-
     expect(res.data[0]).toHaveProperty('product_name');
     expect(res.data[0]).toHaveProperty('amazon_order_id');
     expect(res.data[0]).toHaveProperty('quantity_returned_FBA');

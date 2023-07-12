@@ -6,6 +6,9 @@ import fs from 'fs';
 import path from 'path';
 import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {AmazonMwsConnector} from '../amazonmws.connector';
 import {AmazonMwsReportConfig} from './_baseReports';
 
 describe('AmazonMwsInventoryReport', () => {
@@ -38,7 +41,7 @@ describe('AmazonMwsInventoryReport', () => {
     ]);
   });
 
-  function setupMockReport(func: CallableFunction) {
+  function setupMockAsyncReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
       async downloadReport(...args: any[]) {
         return func(...args);
@@ -51,8 +54,48 @@ describe('AmazonMwsInventoryReport', () => {
     return reportSpy;
   }
 
+  function setupMockReport(func: CallableFunction) {
+    class MockAmazonMwsAPI {
+      async listingsMarketplaceReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
+    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'listingsMarketplaceReport');
+    return reportSpy;
+  }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonMwsInventoryReport(),
+    () =>
+      setupMockReport(
+        () =>
+          new DataResponse([
+            {
+              seller_sku: '0550-01001',
+              date: '2023-07-11T21:00:00.000Z',
+              marketplace_name: 'United States',
+              asin: 'B005UQKGZS',
+            },
+            {
+              seller_sku: '1101-05002',
+              date: '2023-07-11T21:00:00.000Z',
+              marketplace_name: 'United States',
+              asin: 'B00N30JS8Y',
+            },
+          ])
+      ),
+    'undefined',
+    {type: 'inventory', marketplace_id: 'ATVPDKIKX0DER'}
+  );
+
   it('should get empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    setupMockAsyncReport(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
@@ -61,7 +104,7 @@ describe('AmazonMwsInventoryReport', () => {
   });
 
   it('should build data for inventory report', async () => {
-    setupMockReport(() => new DataResponse(data));
+    setupMockAsyncReport(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
     const regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
@@ -77,7 +120,7 @@ describe('AmazonMwsInventoryReport', () => {
   });
 
   it('should translate the report', async () => {
-    setupMockReport(
+    setupMockAsyncReport(
       () =>
         new DataResponse([
           {
@@ -100,7 +143,7 @@ describe('AmazonMwsInventoryReport', () => {
 
   it('should throw error when return quantity field is no number', async () => {
     data[0]['quantity'] = 'string';
-    setupMockReport(() => new DataResponse(data));
+    setupMockAsyncReport(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
 
     await expect(() => report.asyncReportData(account, dateRange, config, '', reportStatus)).rejects.toThrow(

@@ -15,6 +15,8 @@ import {PinterestAdsAnalyticsAdvertiserReport} from './reports/analytics_adverti
 import {PinterestAdsAnalyticsCampaignsReport} from './reports/analytics_campaigns.report';
 import {PinterestAdsAnalyticsAdgroupsReport} from './reports/analytics_adgroups.report';
 import {PinterestAdsAnalyticsReport} from './reports/analytics.report';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {TikTokAccount, TikTokSubAccount} from '@pma-functions/connectors-tiktok/src/tiktok.account';
 
 export class PinterestAdsConnector extends Connector<PinterestAccount> {
   type = 'pinterest_ads';
@@ -47,5 +49,18 @@ export class PinterestAdsConnector extends Connector<PinterestAccount> {
   constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
     super(database, firestore, auth);
     this.init();
+  }
+
+  async formatReportData(data: Dictionary[], account?: TikTokAccount, config?: any) {
+    if (account && config && config.fields.includes('currency')) {
+      const allAccounts: TikTokSubAccount[] = account.advertisers || [];
+
+      const currencies: Dictionary = {};
+      allAccounts.map(a => (currencies[a.id] = a.currency));
+
+      data.forEach(datum => (datum['currency'] = currencies[datum['advertiser_id']]));
+    }
+
+    return data;
   }
 }

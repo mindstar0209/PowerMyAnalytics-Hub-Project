@@ -7,6 +7,9 @@ import path from 'path';
 import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
 import {AmazonMwsEstimatedFeeReportConfig} from './_baseLifeTimeReports';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {AmazonMwsConnector} from '../amazonmws.connector';
 
 describe('AmazonMwsEstimatedFeeReport', () => {
   const account = {
@@ -38,6 +41,35 @@ describe('AmazonMwsEstimatedFeeReport', () => {
     ]);
   });
 
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonMwsEstimatedFeeReport(),
+    () =>
+      setupMockReport(
+        () =>
+          new DataResponse([
+            {
+              seller_sku: '0550-01001',
+              asin: null,
+              item_name: 'Ouzo Candies - Ibis',
+              date: '2023-07-11T21:00:00.000Z',
+              marketplace_name: 'United States',
+            },
+            {
+              seller_sku: '1050-03003',
+              asin: 'B00U9VQL6C',
+              item_name: 'Greek Mountain Tea',
+              date: '2023-07-11T21:00:00.000Z',
+              marketplace_name: 'United States',
+            },
+          ])
+      ),
+    'undefined',
+    {type: 'estimated_fee', marketplace_id: 'ATVPDKIKX0DER'}
+  );
+
   function setupMockAsyncReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
       async downloadReport(...args: any[]) {
@@ -48,6 +80,19 @@ describe('AmazonMwsEstimatedFeeReport', () => {
     const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
     jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'downloadReport');
+    return reportSpy;
+  }
+
+  function setupMockReport(func: CallableFunction) {
+    class MockAmazonMwsAPI {
+      async listingsMarketplaceReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
+    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'listingsMarketplaceReport');
     return reportSpy;
   }
 

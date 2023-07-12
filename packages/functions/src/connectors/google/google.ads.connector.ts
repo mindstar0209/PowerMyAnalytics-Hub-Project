@@ -690,10 +690,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             ad_id: datum.adGroupAd ? datum.adGroupAd.ad.id : null,
             campaign_id: datum.campaign ? datum.campaign.id : null,
             ad_group_id: datum.adGroup ? datum.adGroup.id : null,
-            targetROAS: datum.campaign.targetRoas
-              ? datum.campaign.targetRoas.targetRoas
-              : datum.campaign.maximizeConversionValue
-              ? datum.campaign.maximizeConversionValue.targetRoas
+            targetROAS: datum.campaign
+              ? datum.campaign.targetRoas
+                ? datum.campaign.targetRoas.targetRoas
+                : datum.campaign.maximizeConversionValue
+                ? datum.campaign.maximizeConversionValue.targetRoas
+                : null
               : null,
           };
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};

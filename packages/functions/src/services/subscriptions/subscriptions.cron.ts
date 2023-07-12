@@ -9,7 +9,7 @@ import {emailsService, notificationsService, organizationsService, subscriptionS
 import {uniq} from 'lodash';
 import {UsersService} from '../users.service';
 import * as json2csv from 'json2csv';
-import {getLastUsedAccountUsage} from '../../../../shared/utils/usage/usage';
+import {getOrganizationLastUsedDate} from '../../../../shared/utils/usage/usage';
 
 export async function billingCron() {
   const organizations = await organizationsService.listActive();

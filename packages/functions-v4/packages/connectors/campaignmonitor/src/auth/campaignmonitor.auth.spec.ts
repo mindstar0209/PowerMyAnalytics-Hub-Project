@@ -5,13 +5,13 @@ class MockCampaignMonitorAPI {
   async getClients() {
     return [
       {
-        name: 'Power My Analytics',
-        id: '6a15598527185158b2690e852073291a',
+        name: 'Testy The Tester',
+        id: 'testy@testerson-com',
       },
       {
-        campagns: ['191919191919191991919191'],
+        campaigns: ['191919191919191991919191'],
         currency: 'USD',
-        id: '123',
+        id: 'testy@testerson-com',
         name: 'Testy',
         email: 'testy@testerson.com',
         journeys: ['292929292929929292922929292'],
@@ -22,13 +22,13 @@ class MockCampaignMonitorAPI {
   }
 
   async getPrimaryContact() {
-    return {EmailAddress: 'chris.araldi@powermyanalytics.com'};
+    return {EmailAddress: 'testy@testerson.com'};
   }
 
   async getPrimaryDetails(email: string) {
     return {
-      EmailAddress: 'chris.araldi@powermyanalytics.com',
-      Name: 'Chris Araldi',
+      EmailAddress: 'testy@testerson.com',
+      Name: 'Testy Test',
       Status: 'Active',
     };
   }
@@ -63,17 +63,34 @@ describe('CampaignMonitorAuth', () => {
       expect(auth).toBeTruthy();
     });
 
-    it('should get the correct account object', async () => {
+    it('should get the correct account object using Oauth', async () => {
       const account = await auth.account({});
 
       expect(getClientSpy).toHaveBeenCalled();
       expect(getPrimaryContactSpy).toHaveBeenCalled();
-      expect(getPrimaryDetailsSpy).toHaveBeenCalledWith('chris.araldi@powermyanalytics.com');
+      expect(getPrimaryDetailsSpy).toHaveBeenCalledWith('testy@testerson.com');
 
       expect(account).toEqual({
-        email: 'chris.araldi@powermyanalytics.com',
-        id: 'chris.araldi@powermyanalytics.com',
-        name: 'Chris Araldi',
+        email: 'testy@testerson.com',
+        id: 'testy@testerson.com',
+        name: 'Testy Test',
+        photoURL: null,
+      });
+    });
+
+    it('should get the correct account object using API key', async () => {
+      auth = new CampaignMonitorAuth();
+      const token = {apiKey: 'SlAV32hkKG', name: 'Testy Test'};
+      const account = await auth.account(token);
+
+      expect(getClientSpy).toHaveBeenCalled();
+      expect(getPrimaryContactSpy).toHaveBeenCalled();
+      expect(getPrimaryDetailsSpy).toHaveBeenCalledWith('testy@testerson.com');
+
+      expect(account).toEqual({
+        id: 'c4e7403d3fcd23100f6aa2820655d847',
+        name: 'Testy Test',
+        email: null,
         photoURL: null,
       });
     });

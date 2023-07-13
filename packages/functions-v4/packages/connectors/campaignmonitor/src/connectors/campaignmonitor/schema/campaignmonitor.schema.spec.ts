@@ -11,15 +11,15 @@ describe('CampaignMonitorConnectorSchema', () => {
   let schema: CampaignMonitorConnectorSchema;
   let account: CampaignMonitorAccount;
   const config: Dictionary<any> = {
-    id: new Set(),
+    client_id: new Set(),
   };
 
   beforeEach(() => {
     schema = new CampaignMonitorConnectorSchema('campaignmonitor', testEnvironment.database, [], new Set());
     account = {
       clients: [
-        {client_id: '123', name: '123-test', currency: 'ILS'},
-        {client_id: '456', name: '456-test', currency: 'CHF'},
+        {id: '123', name: '123-test', currency: 'ILS'},
+        {id: '456', name: '456-test', currency: 'CHF'},
       ],
     } as unknown as CampaignMonitorAccount;
   });
@@ -35,18 +35,18 @@ describe('CampaignMonitorConnectorSchema', () => {
   });
 
   it('should get correct client currency with requested sub-account', () => {
-    const config = {id: new Set(['123'])} as Dictionary<any>;
+    const config = {client_id: new Set(['123'])} as Dictionary<any>;
     expect(schema.getCurrency(config, account)).toEqual(['ILS']);
   });
 
   it('should get clients currency with two requested sub-accounts', () => {
-    const config = {id: new Set(['123', '456'])} as Dictionary<any>;
+    const config = {client_id: new Set(['123', '456'])} as Dictionary<any>;
     expect(schema.getCurrency(config, account)).toEqual(['ILS', 'CHF']);
   });
 
   it('should return empty array if account missing fields', () => {
     const badAccount: CampaignMonitorAccount = {
-      clients: [{id: '', name: '', currency: ''}],
+      clients: [{client_id: '', name: '', currency: ''}],
     } as unknown as CampaignMonitorAccount;
     expect(schema.getCurrency(config, badAccount)).toEqual([]);
   });

@@ -15,7 +15,9 @@ export class CampaignMonitorConnectorConfig extends ConnectorConfig {
   async config(account: CampaignMonitorAccount) {
     const client = new CampaignMonitorAPIClient(account);
 
+    console.log('logging client in config method', client);
     let clients = account.clients ?? [];
+    console.log('logging clients in config method', clients);
     try {
       clients = await client.clients();
       await accountsService.update(accountsService.id(account), {clients});

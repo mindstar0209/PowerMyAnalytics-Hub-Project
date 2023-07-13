@@ -4,9 +4,11 @@ import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/c
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import * as httpErrors from 'http-errors';
-import {CampaignMonitorBaseReportConfig} from './_base.report';
+import {CampaignMonitorBaseDimensionsConfig} from './_base_dimensions.report';
 
-export type CampaignMonitorListsDimensionsReportConfig = CampaignMonitorBaseReportConfig;
+export type CampaignMonitorListsDimensionsReportConfig = CampaignMonitorBaseDimensionsConfig & {
+  client_id: string;
+};
 
 export class CampaignMonitorListsDimensionsReport extends DateInvariantConnectorReport<
   CampaignMonitorAccount,
@@ -29,7 +31,7 @@ export class CampaignMonitorListsDimensionsReport extends DateInvariantConnector
       throw new httpErrors.BadRequest('Client not found');
     }
 
-    const res = await client.getLists(config.client_id);
+    const res = await client.getListCampaignsJourneys(config.client_id, 'lists');
 
     const report = res.map((l: any) => ({list_id: l.ListID, list_name: l.Name}));
 

@@ -1,4 +1,4 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -8,6 +8,8 @@ import {
   CampaignMonitorAutomationsDimensionsReport,
   CampaignMonitorAutomationsDimensionsReportConfig,
 } from './automations_dimensions.report';
+import fs from 'fs';
+import path from 'path';
 
 describe('CampaignMonitorAutomationsDimensionsReport', () => {
   const account = {id: '123456'} as unknown as CampaignMonitorAccount;
@@ -20,8 +22,8 @@ describe('CampaignMonitorAutomationsDimensionsReport', () => {
   beforeEach(() => {
     report = new CampaignMonitorAutomationsDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'automations_dimensions'};
-    data = []; // TODO automate
+    config = {type: 'automations_dimensions', client_id: '123456'};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'automationsDimensionsReport.json'))));
   });
 
   it('should get the correct queries', async () => {
@@ -49,17 +51,5 @@ describe('CampaignMonitorAutomationsDimensionsReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
-  });
-
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
   });
 });

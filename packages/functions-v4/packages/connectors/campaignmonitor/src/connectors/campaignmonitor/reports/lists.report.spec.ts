@@ -1,13 +1,29 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorConnector} from '../campaignmonitor.connector';
 import {CampaignMonitorListsReport, CampaignMonitorListsReportConfig} from './lists.report';
+import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
+import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
+import * as fs from 'fs';
+import path from 'path';
 
 describe('CampaignMonitorListsReport', () => {
-  const account = {id: '123456'} as unknown as CampaignMonitorAccount;
+  const account = {
+    id: 'testy-tester@testercloud-com',
+    email: 'testy.tester@testercloud.com',
+    name: 'Testy Tester',
+    clients: [
+      {
+        id: '6a15598527185158b2690e852073291a',
+        currency: 'USD',
+        name: 'Testy Tester',
+        lists: ['96d68d840eca9cd845d55a6c78e72873'],
+      },
+    ],
+  } as CampaignMonitorAccount;
 
   let report: CampaignMonitorListsReport;
   let dateRange: DateRange;
@@ -17,18 +33,32 @@ describe('CampaignMonitorListsReport', () => {
   beforeEach(() => {
     report = new CampaignMonitorListsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'lists'};
-    data = []; // TODO automate
+    config = {
+      type: 'lists',
+      list_id: '96d68d840eca9cd845d55a6c78e72873',
+      client_id: '6a15598527185158b2690e852073291a',
+    };
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'listsReport.json'))));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([
+      {list_id: '96d68d840eca9cd845d55a6c78e72873', client_id: '6a15598527185158b2690e852073291a'},
+    ]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockCampaignMonitorAPI {
+      async getListsReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
+    jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'getListsReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -36,8 +66,7 @@ describe('CampaignMonitorListsReport', () => {
     account,
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorListsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -48,15 +77,12 @@ describe('CampaignMonitorListsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should get listsReport', async () => {
+    setupMockReport(() => new DataResponse(data));
+    console.log('logging data from tests', data);
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.report(account, dateRange, config);
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(res).toEqual(new DataResponse(data));
   });
 });

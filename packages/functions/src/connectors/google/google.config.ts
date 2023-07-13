@@ -153,6 +153,7 @@ export const googleAdsDimensions: Dictionary = {
   product_type_l3: 'segments.product_type_l3',
   product_type_l4: 'segments.product_type_l4',
   product_type_l5: 'segments.product_type_l5',
+  targetROAS: 'campaign.target_roas.target_roas, campaign.maximize_conversion_value.target_roas',
 };
 
 export const googleAdsFields: Dictionary = {
@@ -179,6 +180,7 @@ export const googleAdsFields: Dictionary = {
   ],
   campaign: [
     'campaign.id',
+    'campaign.target_roas.target_roas, campaign.maximize_conversion_value.target_roas',
     'metrics.all_conversions',
     'metrics.bounce_rate',
     'metrics.average_time_on_site',
@@ -296,7 +298,7 @@ export const googleAdsSqlQueries: Dictionary = {
   customers:
     'SELECT customer_client.status, customer_client.client_customer, customer_client.level, customer_client.manager, customer_client.descriptive_name, customer_client.currency_code, customer_client.time_zone, customer_client.id FROM customer_client WHERE customer_client.level <= 1',
   campaigns_dimensions:
-    'SELECT campaign.advertising_channel_sub_type, campaign.labels, campaign.target_roas.target_roas, campaign.target_cpa.target_cpa_micros, campaign.name, campaign.id, campaign_budget.amount_micros, campaign_budget.total_amount_micros, campaign.status, campaign.optimization_score, campaign.advertising_channel_type, campaign.bidding_strategy_type, campaign.serving_status FROM campaign',
+    'SELECT campaign.advertising_channel_sub_type, campaign.labels, campaign.target_roas.target_roas, campaign.maximize_conversion_value.target_roas, campaign.target_cpa.target_cpa_micros, campaign.name, campaign.id, campaign_budget.amount_micros, campaign_budget.total_amount_micros, campaign.status, campaign.optimization_score, campaign.advertising_channel_type, campaign.bidding_strategy_type, campaign.serving_status FROM campaign',
   ad_groups_dimensions:
     'SELECT campaign.id, ad_group.labels, ad_group.ad_rotation_mode, ad_group.name, campaign.name, ad_group.id, ad_group.status, campaign.status, ad_group.type FROM ad_group',
   ads_dimensions:

@@ -4,6 +4,7 @@ import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {AmazonMwsEstimatedFeeReportConfig, BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {amazonMWSMarketplaces} from '../constants';
 import {baseBuildData, fixDate} from './util';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMwsEstimatedFeeReport extends BaseLifeTimeReports {
   type = 'estimated_fee';
@@ -15,8 +16,8 @@ export class AmazonMwsEstimatedFeeReport extends BaseLifeTimeReports {
     return await super.report(account, dateRange, config);
   }
 
-  buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res, config, account);
+  buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
+    baseBuildData(res);
     const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
 
     const today = fixDate();

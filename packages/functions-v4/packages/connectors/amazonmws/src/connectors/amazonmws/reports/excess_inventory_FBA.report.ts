@@ -3,8 +3,9 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {AmazonMwsEstimatedFeeReportConfig, BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
-import {amazonMWSMarketplaces} from '../constants';
-import {baseBuildData, fixDate} from './util';
+import {amazonMWSFieldsLegacyToAPI, amazonMWSMarketplaces} from '../constants';
+import {baseBuildData} from './util';
+import {FieldsMapper} from '@pma-functions/shared/src/fields-mapper/fields-mapper';
 
 export type AmazonMwsExcessInventoryFBAReportConfig = ReportDataConfig;
 
@@ -15,26 +16,42 @@ export class AmazonMwsExcessInventoryFBAReport extends BaseLifeTimeReports {
   maxReportDays = Infinity;
   joins = {inventory_FBA: {isUnique: true, keys: ['sku', 'marketplace_id']}};
 
+  fieldsMapper = new FieldsMapper(amazonMWSFieldsLegacyToAPI);
+
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsEstimatedFeeReportConfig) {
     return await super.report(account, dateRange, config);
   }
 
   buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res, config, account);
+    baseBuildData(res);
 
-    const today = fixDate();
+    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
 
-    return res.map((datum: any) => {
-      const fixed = fixKeysName(datum);
-      fixed.date = today;
+    return this.fieldsMapper.buildData(res).map((datum: any) => {
+      const fixed = fixKeysName(datum, true);
 
-      Object.keys(fixed).forEach(key => {
-        fixed[key] = fixed[key] === '--' ? null : fixed[key];
+      fixed.date = fixed.snapshot_date;
+      fixed.marketplace_name = marketplaceName;
+
+      fixed.inventory_age = JSON.stringify({
+        '0 to 90 days': fixed.inv_age_0_to_90_days || 0,
+        '91 to 180 days': fixed.inv_age_91_to_180_days || 0,
+        '181 to 270 days': fixed.inv_age_181_to_270_days || 0,
+        '271 to 365 days': fixed.inv_age_271_to_365_days || 0,
+        '365 plus days': fixed.inv_age_365_plus_days || 0,
+      });
+
+      fixed.units_shipped = JSON.stringify({
+        'last 7 days': fixed.units_shipped_last_7_days || 0,
+        'last 30 days': fixed.units_shipped_last_30_days || 0,
+        'last 60 days': fixed.units_shipped_last_60_days || 0,
+        'last 90 days': fixed.units_shipped_last_90_days || 0,
       });
 
       return fixed;
-    });
+    }) as any;
   }
+
   queries(account: AmazonMwsAccount) {
     const marketplaces = account.marketplaces || [];
     const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)

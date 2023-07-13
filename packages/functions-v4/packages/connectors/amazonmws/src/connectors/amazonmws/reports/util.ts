@@ -65,7 +65,7 @@ export function fixDate() {
   return today;
 }
 
-export function baseBuildData(res: any, config: any, account: AmazonMwsAccount) {
+export function baseBuildData(res: DataResponse) {
   // Make sure there are no shifted, bad reports resulted
   res.forEach((datum: any) => {
     const isShiftedPrice = datum.price && isNaN(datum.price);

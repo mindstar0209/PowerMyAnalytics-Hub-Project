@@ -4,6 +4,7 @@ import {AmazonMwsReportConfig, BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {amazonMWSReturnsDictionary} from '../constants';
 import {baseBuildData} from './util';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMwsReturnsReport extends BaseReports {
   type = 'returns';
@@ -14,8 +15,8 @@ export class AmazonMwsReturnsReport extends BaseReports {
     return await super.report(account, dateRange, config);
   }
 
-  async buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res, config, account);
+  async buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
+    baseBuildData(res);
 
     if (res.at(0)['Item Name']) {
       res.map((datum: any) => {

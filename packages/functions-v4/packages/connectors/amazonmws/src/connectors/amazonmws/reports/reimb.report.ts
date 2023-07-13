@@ -3,6 +3,7 @@ import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {AmazonMwsReportConfig, BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {baseBuildData} from './util';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMwsReimbReport extends BaseReports {
   type = 'reimb';
@@ -13,8 +14,8 @@ export class AmazonMwsReimbReport extends BaseReports {
     return await super.report(account, dateRange, config);
   }
 
-  async buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res, config, account);
+  async buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
+    baseBuildData(res);
 
     return res.map((datum: any) => {
       const fixed = fixKeysName(datum);

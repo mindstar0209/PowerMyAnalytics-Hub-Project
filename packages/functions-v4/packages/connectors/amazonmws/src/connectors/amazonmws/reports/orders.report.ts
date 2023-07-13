@@ -6,6 +6,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {amazonMWSMarketplaces} from '../constants';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
 import {baseBuildData} from './util';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMwsOrdersReport extends BaseReports {
   type = 'orders';
@@ -24,8 +25,8 @@ export class AmazonMwsOrdersReport extends BaseReports {
     return await super.report(account, dateRange, config);
   }
 
-  async buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res, config, account);
+  async buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
+    baseBuildData(res);
 
     res.map((datum: any) => {
       const fixed = fixKeysName(datum);

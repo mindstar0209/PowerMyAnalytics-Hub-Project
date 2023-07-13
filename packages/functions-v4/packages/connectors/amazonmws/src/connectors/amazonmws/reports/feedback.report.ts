@@ -16,7 +16,7 @@ export class AmazonMwsFeedbackReport extends BaseReports {
   }
 
   async buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res, config, account);
+    baseBuildData(res);
 
     const firstRow = res.at(0);
     // define marketplace for converting date

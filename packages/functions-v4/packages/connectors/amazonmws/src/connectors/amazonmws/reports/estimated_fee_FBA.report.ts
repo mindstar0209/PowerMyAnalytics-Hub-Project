@@ -5,6 +5,7 @@ import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
 import {baseBuildData, fixDate, validateReportType} from './util';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
   type = 'estimated_fee_FBA';
@@ -19,8 +20,8 @@ export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
     return await client.listingsReports(this.type, dateRange);
   }
 
-  buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res, config, account);
+  buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
+    baseBuildData(res);
 
     const today = fixDate();
 

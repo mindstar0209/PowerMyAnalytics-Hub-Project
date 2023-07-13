@@ -3,6 +3,7 @@ import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {AmazonMwsReportConfig, BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {baseBuildData} from './util';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMwsReturnsFBAReport extends BaseReports {
   type = 'returns_FBA';
@@ -10,8 +11,8 @@ export class AmazonMwsReturnsFBAReport extends BaseReports {
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
     return await super.report(account, dateRange, config);
   }
-  async buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res, config, account);
+  async buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
+    baseBuildData(res);
 
     return res.map((datum: any) => {
       const fixed = fixKeysName(datum);

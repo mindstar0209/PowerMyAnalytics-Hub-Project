@@ -5,6 +5,7 @@ import {amazonMWSInventoryDictionary, amazonMWSMarketplaces} from '../constants'
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import * as httpErrors from 'http-errors';
 import {baseBuildData, fixDate} from './util';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMwsInventoryReport extends BaseDataInvariantReports {
   type = 'inventory';
@@ -17,8 +18,8 @@ export class AmazonMwsInventoryReport extends BaseDataInvariantReports {
     return await super.report(account, dateRange, config);
   }
 
-  buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res, config, account);
+  buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
+    baseBuildData(res);
 
     const firstRow = res.at(0);
     const today = fixDate();

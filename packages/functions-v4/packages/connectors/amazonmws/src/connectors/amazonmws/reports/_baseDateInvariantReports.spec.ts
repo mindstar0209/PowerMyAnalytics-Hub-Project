@@ -17,7 +17,7 @@ class MockAmazonMwsDataInvariantBaseReport extends BaseDataInvariantReports {
     config: AmazonMwsDateInvariantReportConfig,
     account: AmazonMwsAccount
   ): DataResponse {
-    baseBuildData(res, config, account);
+    baseBuildData(res);
 
     const today = fixDate();
 

@@ -16,7 +16,7 @@ class MockAmazonMwsBaseReport extends BaseReports {
     config: AmazonMwsReportConfig,
     account: AmazonMwsAccount
   ): DataResponse | Promise<any> {
-    baseBuildData(res, config, account);
+    baseBuildData(res);
 
     return res.map((datum: any) => {
       const fixed = fixKeysName(datum);

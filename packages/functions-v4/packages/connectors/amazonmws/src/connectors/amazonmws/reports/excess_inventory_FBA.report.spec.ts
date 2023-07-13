@@ -100,12 +100,12 @@ describe('AmazonMwsExcessInventoryFBAReport', () => {
   it('should build data for excess inventory fba report', async () => {
     setupMockAsyncReport(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
-    const regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
-    const date = res.data[0].date.toISOString();
 
-    expect(res.data[0]).toHaveProperty('product_name');
-    expect(regex.test(date)).toBe(true);
+    expect(res.data[0]).toHaveProperty('marketplace_name');
+    expect(res.data[0]).toHaveProperty('inventory_age');
+    expect(res.data[0]).toHaveProperty('units_shipped');
+    expect(res.data[0]).toHaveProperty('total_quantity_sellable');
   });
 });

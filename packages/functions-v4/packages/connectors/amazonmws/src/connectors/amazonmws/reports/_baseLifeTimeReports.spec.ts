@@ -13,7 +13,7 @@ class MockAmazonMwsLifeTimeBaseReport extends BaseLifeTimeReports {
   type = 'estimated_fee';
 
   buildDataReport(res: DataResponse, config: AmazonMwsReportConfig, account: AmazonMwsAccount): DataResponse {
-    baseBuildData(res, config, account);
+    baseBuildData(res);
     const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
 
     const today = fixDate();

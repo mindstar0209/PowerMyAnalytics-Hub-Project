@@ -585,6 +585,7 @@ export class AmazonMWSConnector extends DataConnector<
           .reduce((a: any[], b: any[]) => a.concat(b), []);
 
       case 'GET_FBA_INVENTORY_PLANNING_DATA': // excess_inventory_FBA
+        console.log('before', res);
         const fieldsMapper = new FieldsMapper(amazonMWSFieldsLegacyToAPI);
 
         return fieldsMapper.buildData(res).map((datum: any) => {

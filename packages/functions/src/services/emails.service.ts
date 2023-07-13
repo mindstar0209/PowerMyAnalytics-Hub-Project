@@ -10,6 +10,8 @@ import {NotificationsService} from './notifications/notifications.service';
 
 const mandrill = require('mandrill-api/mandrill');
 
+export type Attachment = {type: string; file: string; name: string};
+
 export class EmailsService {
   private mailClient = new mandrill.Mandrill(mailchimpEmailCredentials.token);
   private emailTemplates: any;
@@ -381,15 +383,26 @@ export class EmailsService {
     }
   }
 
-  async sendFreeFormEmail(to: string, subject: string, body: string) {
+  async sendFreeFormEmail(
+    to: string,
+    subject: string,
+    body: string,
+    attachments?: Attachment[],
+    from = 'dev@powermyanalytics.com'
+  ) {
     await new Promise((resolve, reject) => {
       this.mailClient.messages.send(
         {
           message: {
             to: [{email: to}],
-            from_email: 'dev@powermyanalytics.com',
+            from_email: from,
             subject,
             text: body,
+            attachments: attachments?.map(attachment => ({
+              type: attachment.type,
+              name: attachment.name,
+              content: Buffer.from(attachment.file).toString('base64'),
+            })),
           },
         },
         resolve,

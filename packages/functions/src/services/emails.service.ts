@@ -383,13 +383,27 @@ export class EmailsService {
     }
   }
 
-  async sendFreeFormEmail(
-    to: string,
-    subject: string,
-    body: string,
-    attachments?: Attachment[],
-    from = 'dev@powermyanalytics.com'
-  ) {
+  async sendFreeFormEmail(to: string, subject: string, body: string) {
+    await new Promise((resolve, reject) => {
+      this.mailClient.messages.send(
+        {
+          message: {
+            to: [{email: to}],
+            from_email: 'dev@powermyanalytics.com',
+            subject,
+            text: body,
+          },
+        },
+        resolve,
+        (e: Error) => {
+          console.error('Mandrill error:', e);
+          reject(e.message);
+        }
+      );
+    });
+  }
+
+  async send(to: string, subject: string, body: string, attachments?: Attachment[], from = 'dev@powermyanalytics.com') {
     await new Promise((resolve, reject) => {
       this.mailClient.messages.send(
         {

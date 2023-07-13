@@ -383,13 +383,19 @@ export class EmailsService {
     }
   }
 
-  async sendFreeFormEmail(to: string, subject: string, body: string, attachments?: Attachment[]) {
+  async sendFreeFormEmail(
+    to: string,
+    subject: string,
+    body: string,
+    attachments?: Attachment[],
+    from = 'dev@powermyanalytics.com'
+  ) {
     await new Promise((resolve, reject) => {
       this.mailClient.messages.send(
         {
           message: {
             to: [{email: to}],
-            from_email: 'dev@powermyanalytics.com',
+            from_email: from,
             subject,
             text: body,
             attachments: attachments?.map(attachment => ({

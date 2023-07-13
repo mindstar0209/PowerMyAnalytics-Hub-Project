@@ -108,6 +108,42 @@
     }
   },
   {
+    "name": "cost_per_click_conversion",
+    "tables": [
+      "account",
+      "campaign",
+      "campaign_group",
+      "company",
+      "conversion",
+      "creative",
+      "member_company",
+      "member_company_campaigns",
+      "member_company_size",
+      "member_company_size_campaigns",
+      "member_country",
+      "member_country_campaigns",
+      "member_industry",
+      "member_industry_campaigns",
+      "member_job_function",
+      "member_job_function_campaigns",
+      "member_job_title",
+      "member_job_title_campaigns",
+      "member_region",
+      "member_region_campaigns",
+      "member_seniority",
+      "member_seniority_campaigns"
+    ],
+    "label": "Cost per Click Conversion",
+    "description": "Cost per Click Conversion=Cost/externalWebsitePostClickConversions",
+    "dataType": "NUMBER",
+    "formula": "SUM(costInLocalCurrency)/SUM(externalWebsitePostClickConversions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
     "name": "cost_per_one_click_leads",
     "tables": [
       "account",

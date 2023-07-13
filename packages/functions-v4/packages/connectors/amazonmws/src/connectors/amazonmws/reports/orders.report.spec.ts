@@ -12,7 +12,7 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {AmazonMwsConnector} from '../amazonmws.connector';
 
 describe('AmazonMwsOrdersReport', () => {
-  const account = {id: '123456'} as unknown as AmazonMwsAccount;
+  const account = {id: '123'} as unknown as AmazonMwsAccount;
 
   let report: AmazonMwsOrdersReport;
   let dateRange: DateRange;

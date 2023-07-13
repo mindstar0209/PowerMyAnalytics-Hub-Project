@@ -69,6 +69,13 @@ describe('Base Insights Report', () => {
   });
 
   it('should throw error when config type is wrong', async () => {
+    config.type = 'mock';
+    await expect(() => report.report(account, dateRange, config)).rejects.toThrow(
+      `Report type: '${config.type}' is unknown`
+    );
+  });
+
+  it('should throw error when there is no marketplace_id', async () => {
     setupMockReport(() => new DataResponse([]));
     await expect(() => report.report(account, dateRange, config)).rejects.toThrow(
       'Listings report must have marketplace_id'

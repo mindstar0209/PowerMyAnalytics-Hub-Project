@@ -20,11 +20,12 @@ export class AmazonMwsInventoryReport extends BaseDataInvariantReports {
   buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
     baseBuildData(res, config, account);
 
+    const firstRow = res.at(0);
     const today = fixDate();
 
     const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
     // Translate columns names: Spanish | German | French | Italian
-    if (res.at(0)['ASIN 1'] || !res.at(0)['price']) {
+    if (firstRow['ASIN 1'] || !firstRow['price']) {
       res.map((datum: any) => {
         const translated: any = {};
         Object.keys(datum).forEach(key => {

@@ -12,7 +12,7 @@ import {AmazonMwsConnector} from '../amazonmws.connector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 describe('AmazonMwsReimbReport', () => {
-  const account = {id: '123456'} as unknown as AmazonMwsAccount;
+  const account = {id: '123'} as unknown as AmazonMwsAccount;
 
   let report: AmazonMwsReimbReport;
   let dateRange: DateRange;

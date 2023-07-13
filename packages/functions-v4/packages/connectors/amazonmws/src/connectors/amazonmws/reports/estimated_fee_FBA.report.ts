@@ -4,7 +4,7 @@ import {AmazonMwsEstimatedFeeReportConfig, BaseLifeTimeReports} from './_baseLif
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
-import {baseBuildData, fixDate} from './util';
+import {baseBuildData, fixDate, validateReportType} from './util';
 
 export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
   type = 'estimated_fee_FBA';
@@ -13,6 +13,8 @@ export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
   maxReportDays = Infinity;
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsEstimatedFeeReportConfig) {
+    validateReportType(config);
+
     const client = AmazonMwsAuth.getClient(account);
     return await client.listingsReports(this.type, dateRange);
   }

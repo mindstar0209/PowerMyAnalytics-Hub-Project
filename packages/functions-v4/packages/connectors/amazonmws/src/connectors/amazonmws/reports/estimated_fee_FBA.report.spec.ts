@@ -23,7 +23,7 @@ describe('AmazonMwsEstimatedFeeFBAReport', () => {
   beforeEach(() => {
     report = new AmazonMwsEstimatedFeeFBAReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'estimated_fee_FBA', marketplace_id: '456'};
+    config = {type: 'estimated_fee_FBA'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ordersReport.json'))));
   });
 
@@ -92,6 +92,13 @@ describe('AmazonMwsEstimatedFeeFBAReport', () => {
     reportSpy = jest.spyOn(api, 'listingsReports');
     return reportSpy;
   }
+
+  it('should throw error when config type is wrong', async () => {
+    config.type = 'mock';
+    await expect(() => report.report(account, dateRange, config)).rejects.toThrow(
+      `Report type: '${config.type}' is unknown`
+    );
+  });
 
   it('should get empty report', async () => {
     setupMockAsyncReport(() => new DataResponse([]));

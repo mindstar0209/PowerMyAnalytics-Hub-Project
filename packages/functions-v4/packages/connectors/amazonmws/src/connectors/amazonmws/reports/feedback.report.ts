@@ -9,8 +9,6 @@ import {baseBuildData} from './util';
 export class AmazonMwsFeedbackReport extends BaseReports {
   type = 'feedback';
 
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-
   joins = {orders: {isUnique: true, keys: ['amazon_order_id']}};
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
@@ -20,15 +18,13 @@ export class AmazonMwsFeedbackReport extends BaseReports {
   async buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
     baseBuildData(res, config, account);
 
+    const firstRow = res.at(0);
     // define marketplace for converting date
-    let marketPlace = account.marketplace;
-    if (res.at(0)['Fecha']) {
-      // spanish feedback but the default market place is USA, convert date like Spain
-      marketPlace = 'A1RKKUPIHCS9HS';
-    }
+    // spanish feedback but the default market place is USA, convert date like Spain
+    const marketPlace = firstRow['Fecha'] ? 'A1RKKUPIHCS9HS' : account.marketplace;
 
     // translate
-    if (res.at(0)['日付'] || res.at(0)['Datum'] || res.at(0)['Fecha']) {
+    if (firstRow['日付'] || firstRow['Datum'] || firstRow['Fecha']) {
       res.map((datum: any) => {
         const translated: any = {};
         Object.keys(datum).forEach(key => {

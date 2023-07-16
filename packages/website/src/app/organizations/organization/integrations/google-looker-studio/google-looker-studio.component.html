@@ -1,9 +1,9 @@
-<ng-container *transloco="let t; read: 'organizations.organization.integrations.google-data-studio'">
+<ng-container *transloco="let t; read: 'organizations.organization.integrations.google-looker-studio'">
   <app-page-title
     [title]="t('title')"
     [info]="t('description')"
-    [iconImage]="'google-data-studio.png'"></app-page-title>
-  <app-page-header [page]="'reportsDataStudio'"></app-page-header>
+    [iconImage]="'google-looker-studio.png'"></app-page-title>
+  <app-page-header [page]="'reportsLookerStudio'"></app-page-header>
 
   <div class="container-vertical">
     <div *ngIf="connectorsState$ | async as connectors">
@@ -46,7 +46,7 @@
       <mat-progress-bar *ngIf="!connectors.isInitialized" mode="indeterminate" color="accent"></mat-progress-bar>
 
       <section id="providers-grid">
-        <div (click)="openDataStudio(connector)" *ngFor="let connector of connectorsFiltered">
+        <div (click)="openLookerStudio(connector)" *ngFor="let connector of connectorsFiltered">
           <app-provider-card [counter]="{}" [provider]="connector"></app-provider-card>
         </div>
       </section>

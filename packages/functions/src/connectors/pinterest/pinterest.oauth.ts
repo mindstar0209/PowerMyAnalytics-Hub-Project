@@ -3,9 +3,11 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {pinterestAuthenticationConfig, PinterestAuthenticationConfig} from './pinterest.config';
 import fetch from 'node-fetch';
-import {AuthorizationError, TooManyRequestsError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {PinterestAdsSubAccount} from './pinterest_ads.connector';
+import * as oauth2 from 'simple-oauth2';
+import {base64encode} from '../../../../shared/utils/base64/base64';
+import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 
 export interface PinterestAccount extends ProviderAccountDocument {
   advertisers?: PinterestAdsSubAccount[];
@@ -22,6 +24,59 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<
     super('pinterest', pinterestAuthenticationConfig);
   }
 
+  async getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code'): Promise<oauth2.AccessToken> {
+    const url = this.config.tokenHost + this.config.tokenPath;
+
+    const authorization = base64encode(this.config.clientId + ':' + this.config.clientSecret);
+
+    const headers = {
+      authorization: 'Basic ' + authorization,
+      'content-type': 'application/x-www-form-urlencoded',
+    };
+
+    // body encoding
+    const details: any = {
+      grant_type: grantType,
+    };
+
+    switch (grantType) {
+      case 'authorization_code':
+        details.code = code;
+        details.redirect_uri = this.redirectUri;
+        break;
+      case 'refresh_token':
+        details.refresh_token = code;
+        details.scope = this.config.authScope;
+        break;
+      default:
+        throw new Error('Unknown grant type: ' + grantType);
+    }
+
+    const formBody = [];
+    for (const property in details) {
+      const encodedKey = encodeURIComponent(property);
+      const encodedValue = encodeURIComponent(details[property]);
+      formBody.push(encodedKey + '=' + encodedValue);
+    }
+
+    const res = await fetch(url, {
+      headers,
+      body: formBody.join('&').toString(),
+      method: 'POST',
+    });
+
+    const token = await res.json();
+
+    token.expires_at = new Date(Date.now() + token.expires_in * 1000);
+
+    if (!token.refresh_token && grantType === 'refresh_token') {
+      token.refresh_token = code;
+    }
+
+    return this.simpleOAuth2Client.accessToken.create(token);
+  }
+
+  // TODO check after migration
   async asyncRequest(path: string, token: Token, body: any = {}): Promise<string> {
     const url = this.config.apiUrl + path;
 
@@ -46,6 +101,19 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<
     return json.data.token;
   }
 
+  async requestSync(path: string, token: Token, otherParams: any = {}): Promise<any[]> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(undefined);
+    let data: any[] = [];
+    while (pagination) {
+      const response: DataResponse = await this.request(path, token, {...otherParams, ...pagination.page});
+      data = data.concat(response.data.items);
+
+      pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
+    }
+
+    return data;
+  }
+
   async request(path: string, token: Token, other_params: any = {}): Promise<DataResponse> {
     const url = this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
 
@@ -55,20 +123,9 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<
     const json = await res.json();
 
     if (!res.ok) {
-      if ('errors' in json) {
-        const error = json.errors[0];
-        throw new Error(error.code + ': ' + error.message);
-      } else {
-        if (json.code === 3 || json.code === 2) {
-          throw new AuthorizationError();
-        }
-        if (json.message === 'You have exceeded your rate limit. Try again later.') {
-          throw new TooManyRequestsError(json.message);
-        }
-        console.error('json', json);
-        console.error('res headers', res.headers);
-        throw new Error(json.code + ': ' + json.message);
-      }
+      console.error('json', json);
+      console.error('res headers', res.headers);
+      throw new Error(json.code + ': ' + json.message);
     }
 
     // if need pagination
@@ -77,18 +134,18 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<
       extras.push(new PaginationComplexResponse({bookmark: json.bookmark}));
     }
 
-    return new DataResponse(json.data, extras);
+    return new DataResponse(json);
   }
 
   async account(token: Token) {
-    const accountReq = await this.request('v3/users/me/', token);
+    const accountReq = await this.request('user_account', token);
     const account = accountReq.data;
+
     return {
       id: account.id,
+      name: account.username,
       email: null,
-      photoURL: account.image_small_url,
-      ...account,
-      name: account.full_name,
+      photoURL: account.profile_image,
     };
   }
 }

@@ -9,7 +9,6 @@ import {
 import {BaseDocument} from '../base';
 import {UserRole} from '../user';
 import {AdminDocumentReference} from '../document-reference';
-import {LookerStudioTemplateErrorNotificationDocument} from '../../lib/types/notification';
 
 export type NotificationDocument =
   | LookerStudioTemplateErrorNotificationDocument
@@ -19,7 +18,7 @@ export type NotificationDocument =
   | InvitationNotificationDocument
   | RemovalNotificationDocument;
 
-export interface DataStudioTemplateErrorNotificationDocument
+export interface LookerStudioTemplateErrorNotificationDocument
   extends BaseDocument,
     LookerStudioTemplateErrorNotification {}
 

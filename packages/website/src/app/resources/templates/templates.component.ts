@@ -199,10 +199,10 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     let url;
 
     switch (template.platform) {
-      case 'lookerStudio':
+      case 'dataStudio':
         url = this.linkLookerStudio + template.templateId;
         break;
-      case 'sheetsLookerStudio':
+      case 'sheetsDataStudio':
         url = this.linkLookerStudio + template.templateId;
         break;
       case 'sheets':

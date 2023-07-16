@@ -5,12 +5,12 @@
         <!-- Title -->
         <div class="template-section template-title">
           <img
-            *ngIf="template.platform == 'sheets' || template.platform == 'sheetsLookerStudio'"
+            *ngIf="template.platform == 'sheets' || template.platform == 'sheetsDataStudio'"
             class="title-icon"
             [src]="'assets/icons/google-sheets.png'" />
-          <span *ngIf="template.platform == 'sheetsLookerStudio'">+&nbsp;&nbsp;</span>
+          <span *ngIf="template.platform == 'sheetsDataStudio'">+&nbsp;&nbsp;</span>
           <img
-            *ngIf="template.platform == 'lookerStudio' || template.platform === 'sheetsLookerStudio'"
+            *ngIf="template.platform == 'dataStudio' || template.platform === 'sheetsDataStudio'"
             class="title-icon"
             [src]="'assets/icons/google-looker-studio.png'" />
 

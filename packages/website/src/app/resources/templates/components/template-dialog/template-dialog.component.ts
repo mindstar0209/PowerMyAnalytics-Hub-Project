@@ -46,10 +46,10 @@ export class TemplateDialogComponent extends BaseComponent {
     let url;
 
     switch (this.template.platform) {
-      case 'lookerStudio':
+      case 'dataStudio':
         url = this.linkLookerStudio + this.template.templateId;
         break;
-      case 'sheetsLookerStudio':
+      case 'sheetsDataStudio':
         url = this.linkLookerStudio + this.template.templateId;
         break;
       case 'sheets':

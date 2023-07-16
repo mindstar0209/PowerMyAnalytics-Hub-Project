@@ -203,7 +203,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
           (n.type === NotificationType.AccountTokenExpired &&
             (n.name.toLowerCase().indexOf(filterSearchClean) !== -1 ||
               this.flatten(n).provider_title.toLowerCase().indexOf(filterSearchClean) !== -1)) ||
-          (n.type === NotificationType.LookerStudioTemplateError &&
+          (n.type === NotificationType.DataStudioTemplateError &&
             this.flatten(n).connector_title.toLowerCase().indexOf(filterSearchClean) !== -1) ||
           (n.type === NotificationType.Generic &&
             this.flatten(n).message.toLowerCase().indexOf(filterSearchClean) !== -1))

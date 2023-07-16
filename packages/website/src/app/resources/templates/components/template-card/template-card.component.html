@@ -5,14 +5,14 @@
         <!-- Title -->
         <div class="template-section template-title">
           <img
-            *ngIf="template.platform == 'sheets' || template.platform == 'sheetsDataStudio'"
+            *ngIf="template.platform == 'sheets' || template.platform == 'sheetsLookerStudio'"
             class="title-icon"
             [src]="'assets/icons/google-sheets.png'" />
-          <span *ngIf="template.platform == 'sheetsDataStudio'">+&nbsp;&nbsp;</span>
+          <span *ngIf="template.platform == 'sheetsLookerStudio'">+&nbsp;&nbsp;</span>
           <img
-            *ngIf="template.platform == 'dataStudio' || template.platform == 'sheetsDataStudio'"
+            *ngIf="template.platform == 'lookerStudio' || template.platform === 'sheetsLookerStudio'"
             class="title-icon"
-            [src]="'assets/icons/google-data-studio.png'" />
+            [src]="'assets/icons/google-looker-studio.png'" />
 
           <span class="title-label">{{ template.title }}</span>
         </div>

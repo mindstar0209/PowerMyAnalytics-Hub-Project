@@ -251,7 +251,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<
           datum.date = new Date();
 
           datum.submitted = 0;
-          datum.contents.forEach((c: any) => {
+          (datum.contents ?? []).forEach((c: any) => {
             // build metrics for each content type
             datum[`submitted_${c.type}`] = Number(c.submitted);
             datum.submitted += Number(c.submitted);

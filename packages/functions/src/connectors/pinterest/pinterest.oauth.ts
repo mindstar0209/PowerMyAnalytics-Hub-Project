@@ -134,7 +134,7 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<
       extras.push(new PaginationComplexResponse({bookmark: json.bookmark}));
     }
 
-    return new DataResponse(json);
+    return new DataResponse(json, extras);
   }
 
   async account(token: Token) {

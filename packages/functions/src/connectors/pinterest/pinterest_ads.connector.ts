@@ -237,19 +237,17 @@ export class PinterestAdsConnector extends DataConnector<
   }
 
   async accounts(token: Token): Promise<PinterestAdsSubAccount[]> {
-    const adAccountsReq = await this.provider.request('ads/v4/advertisers', token);
+    const adAccounts = await this.provider.requestSync('ad_accounts', token, {
+      page_size: 250,
+    });
 
-    const adAccounts = adAccountsReq.data;
-
-    return adAccounts
-      .filter((a: any) => a.status === 'ACTIVE')
-      .map((account: any) => {
-        return {
-          id: account.id,
-          name: account.name,
-          currency: account.currency,
-        };
-      });
+    return adAccounts.map((account: any) => {
+      return {
+        id: account.id,
+        name: account.name,
+        currency: account.currency,
+      };
+    });
   }
 
   getConfigName(account: PinterestAccount, config: any) {

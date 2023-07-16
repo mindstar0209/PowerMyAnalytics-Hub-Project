@@ -419,6 +419,7 @@
   "organizations.organization.settings.security.dataSecurity.personallyIdentifiableInfo.label": "Store Personally Identifiable Information (name, email, address, telephone, etc.)",
 
   "organizations.organization.survey.title": "Hub Survey",
+  "organizations.organization.survey.subtitle": "Share your experience with us",
   "organizations.organization.survey.noInterest": "No longer interested in reporting automation",
   "organizations.organization.survey.developOwn": "Decided to develop your own API connections",
   "organizations.organization.survey.movingService": "Moving to a service other than Power My Analytics",

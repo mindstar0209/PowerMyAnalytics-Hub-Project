@@ -6,7 +6,7 @@ export interface Template {
   status: 'active' | 'hidden';
   title: string;
   description: string;
-  platform: 'lookerStudio' | 'sheets' | 'sheetsLookerStudio' | 'excel';
+  platform: 'dataStudio' | 'sheets' | 'sheetsDataStudio' | 'excel';
 
   categories: Array<string>;
   devices: Array<TemplateDevice>;

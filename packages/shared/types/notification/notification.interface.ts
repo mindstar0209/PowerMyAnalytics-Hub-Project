@@ -8,7 +8,7 @@ export enum NotificationType {
   InvitationAcceptance = 'invitationAcceptance',
   InvitationDismissal = 'invitationDismissal',
   Removal = 'removal',
-  LookerStudioTemplateError = 'lookerStudioTemplateError',
+  DataStudioTemplateError = 'lookerStudioTemplateError',
   AccountTokenExpired = 'accountTokenExpired',
   SqlConnectionInvalid = 'sqlConnectionInvalid',
 }
@@ -42,7 +42,7 @@ export interface RemovalNotification extends Notification {
 }
 
 export interface LookerStudioTemplateErrorNotification extends Notification {
-  type: NotificationType.LookerStudioTemplateError;
+  type: NotificationType.DataStudioTemplateError;
   connector: {
     title: string;
     type: string;

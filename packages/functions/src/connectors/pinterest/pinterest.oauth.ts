@@ -76,7 +76,6 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  // TODO check after migration
   async asyncRequest(path: string, token: Token, body: any = {}): Promise<string> {
     const url = this.config.apiUrl + path;
 
@@ -98,7 +97,7 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<
       throw new Error(json.message);
     }
 
-    return json.data.token;
+    return json.token;
   }
 
   async requestSync(path: string, token: Token, otherParams: any = {}): Promise<any[]> {

@@ -54,7 +54,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
   constructor(private store: Store, private router: Router) {
     super();
 
-    // Define notificaton groups
+    // Define notification groups
     this.notificationGroups = [
       {
         id: 'all',
@@ -203,7 +203,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
           (n.type === NotificationType.AccountTokenExpired &&
             (n.name.toLowerCase().indexOf(filterSearchClean) !== -1 ||
               this.flatten(n).provider_title.toLowerCase().indexOf(filterSearchClean) !== -1)) ||
-          (n.type === NotificationType.DataStudioTemplateError &&
+          (n.type === NotificationType.LookerStudioTemplateError &&
             this.flatten(n).connector_title.toLowerCase().indexOf(filterSearchClean) !== -1) ||
           (n.type === NotificationType.Generic &&
             this.flatten(n).message.toLowerCase().indexOf(filterSearchClean) !== -1))

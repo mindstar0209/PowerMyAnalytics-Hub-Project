@@ -108,7 +108,7 @@
     }
   },
   {
-    "name": "cost_per_click_conversion",
+    "name": "cost_per_externalWebsitePostClickConversions",
     "tables": [
       "account",
       "campaign",
@@ -134,7 +134,7 @@
       "member_seniority_campaigns"
     ],
     "label": "Cost per Click Conversion",
-    "description": "Cost per Click Conversion=Cost/externalWebsitePostClickConversions",
+    "description": "Average amount you spent on each click conversion (total spent divided by click conversions).",
     "dataType": "NUMBER",
     "formula": "SUM(costInLocalCurrency)/SUM(externalWebsitePostClickConversions)",
     "semantics": {

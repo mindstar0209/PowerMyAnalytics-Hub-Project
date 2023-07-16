@@ -405,12 +405,13 @@ export class PinterestAdsConnector extends DataConnector<
       case 'campaigns':
       case 'ad_groups':
       case 'ads':
-        req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/${config.type}`, account.token, {
+        // https://api.pinterest.com/v5/ad_accounts/{ad_account_id}/campaigns
+        req = await this.provider.request(`ad_accounts/${config.advertiser_id}/${config.type}`, account.token, {
           page_size: 250,
           ...config.page,
         });
 
-        res = req.data.map((datum: any) => {
+        res = req.data.items.map((datum: any) => {
           datum[pinterestAdsKeys[config.type] as string] = datum.id;
 
           // build data
@@ -430,6 +431,19 @@ export class PinterestAdsConnector extends DataConnector<
             fixedKeys[pinterestAdsAnalyticsKeys[key]] = datum[key] ? datum[key] : null;
             delete datum[key];
           });
+
+          // preserve legacy key names (v5 -> v4) for all
+          datum.advertiser_id = datum.ad_account_id;
+          delete datum.ad_account_id;
+
+          // preserve legacy key names (v5 -> v4)
+          if (config.type === 'campaigns') {
+            datum.campaign_budget_optimization_enabled = datum.is_campaign_budget_optimization;
+            delete datum.is_campaign_budget_optimization;
+
+            datum.flexible_daily_budgets_enabled = datum.is_flexible_daily_budgets;
+            delete datum.is_flexible_daily_budgets;
+          }
 
           return {...fixedKeys, [config.type.slice(0, -1)]: datum};
         });

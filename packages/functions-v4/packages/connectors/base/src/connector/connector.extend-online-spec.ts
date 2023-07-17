@@ -293,12 +293,15 @@ export function testConnectorOnline(
               if (fields) {
                 const indexFields = [...fields, d];
                 const exists = indexExists(table, indexFields, indexSets);
-                if (!exists) {
-                  console.warn(
-                    `CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`
-                  );
-                }
                 expect(exists).toBeTruthy();
+
+                if (exists) {
+                  // date should be last in the index
+                  const indexArray = Array.from(exists);
+                  const dIndex = indexArray.indexOf(d);
+
+                  expect(dIndex).toEqual(indexArray.length - 1);
+                }
               }
             });
           }
@@ -312,9 +315,6 @@ export function testConnectorOnline(
           if (name === type) {
             it(`Should include index of fields: ${obj.keys.join(', ')} because of join`, async () => {
               const exists = indexExists(table, obj.keys, indexSets);
-              if (!exists) {
-                console.warn(`CREATE INDEX ${obj.keys.join('__')} ON ${table}(${obj.keys.join(',')}) USING BTREE;`);
-              }
               expect(exists).toBeTruthy();
             });
           }

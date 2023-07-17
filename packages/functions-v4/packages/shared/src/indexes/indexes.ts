@@ -21,14 +21,14 @@ export async function tableIndexes(table: string): Promise<Set<any>[]> {
 }
 
 export function indexExists(table: string, fields: any[], indexSets: Set<any>[]) {
-  const isIndexExists = indexSets.some((s: Set<any>) => {
+  const indexFound = indexSets.find((s: Set<any>) => {
     const union = new Set([...Array.from(s), ...fields].map(s => s.toLowerCase()));
     return union.size === s.size && union.size === fields.length;
   });
 
-  if (!isIndexExists) {
+  if (!indexFound) {
     console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
   }
 
-  return isIndexExists;
+  return indexFound;
 }

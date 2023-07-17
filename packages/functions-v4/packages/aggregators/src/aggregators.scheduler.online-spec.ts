@@ -8,10 +8,20 @@ describe('AggregatorsScheduler', () => {
       const table = `aggregators_${connector.type}`;
       const indexSets = await tableIndexes(table);
 
-      const indexesFields = [['date'], ['date', 'main_account_id', 'account_id', 'organization_id']];
+      const indexesFields = [['date'], ['account_id', 'main_account_id', 'organization_id', 'date']];
       for (const fields of indexesFields) {
-        const isIndexExists = indexExists(table, fields, indexSets);
-        expect(isIndexExists).toBeTruthy();
+        const exists = indexExists(table, fields, indexSets);
+        expect(exists).toBeTruthy();
+
+        if (exists) {
+          // date should be last in the index
+          const indexArray = Array.from(exists);
+          const dIndex = indexArray.indexOf('date');
+
+          if (dIndex !== -1) {
+            expect(dIndex).toEqual(indexArray.length - 1);
+          }
+        }
       }
     }
   });

@@ -10,9 +10,9 @@
             [src]="'assets/icons/google-sheets.png'" />
           <span *ngIf="template.platform == 'sheetsDataStudio'">+&nbsp;&nbsp;</span>
           <img
-            *ngIf="template.platform == 'dataStudio' || template.platform == 'sheetsDataStudio'"
+            *ngIf="template.platform == 'dataStudio' || template.platform === 'sheetsDataStudio'"
             class="title-icon"
-            [src]="'assets/icons/google-data-studio.png'" />
+            [src]="'assets/icons/google-looker-studio.png'" />
 
           <span class="title-label">{{ template.title }}</span>
         </div>

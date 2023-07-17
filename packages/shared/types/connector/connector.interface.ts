@@ -9,8 +9,8 @@ export interface Connector {
   color: ConnectorColor;
   logoName: string;
   integrations: {
-    dataStudio: string;
-    dataStudioTemplate: string;
+    lookerStudio: string;
+    lookerStudioTemplate: string;
     googleAnalytics: boolean;
     googleSheets: boolean;
   };

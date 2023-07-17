@@ -1,5 +1,5 @@
 import {
-  DataStudioTemplateErrorNotification,
+  LookerStudioTemplateErrorNotification,
   AccountTokenExpiredNotification,
   SqlConnectionInvalidNotification,
   InvitationNotification,
@@ -13,7 +13,7 @@ export type NotificationModel =
   | GenericNotificationModel
   | InvitationNotificationModel
   | RemovalNotificationModel
-  | DataStudioTemplateErrorNotificationModel
+  | LookerStudioTemplateErrorNotificationModel
   | AccountTokenExpiredNotificationModel
   | SqlConnectionInvalidNotificationModel;
 
@@ -23,9 +23,9 @@ export interface InvitationNotificationModel extends BaseNotificationModel, Invi
 
 export interface RemovalNotificationModel extends BaseNotificationModel, RemovalNotification {}
 
-export interface DataStudioTemplateErrorNotificationModel
+export interface LookerStudioTemplateErrorNotificationModel
   extends BaseNotificationModel,
-    DataStudioTemplateErrorNotification {}
+    LookerStudioTemplateErrorNotification {}
 
 export interface AccountTokenExpiredNotificationModel extends BaseNotificationModel, AccountTokenExpiredNotification {}
 

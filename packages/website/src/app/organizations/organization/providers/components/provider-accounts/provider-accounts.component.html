@@ -33,29 +33,29 @@
       <td *matCellDef="let account" class="integrations" mat-cell>
         <ng-container *ngIf="account.data.isTokenValid !== false">
           <ng-container *ngIf="relevantConnectors$ | async as connectors">
-            <!-- Open Data Studio -->
+            <!-- Open Looker Studio -->
 
             <button
               mat-icon-button
-              (click)="openDataStudio(connectors[0])"
+              (click)="openLookerStudio(connectors[0])"
               *ngIf="connectors.length === 1"
-              [matTooltip]="t('actions.openDataStudio')"
+              [matTooltip]="t('actions.openLookerStudio')"
               [matTooltipClass]="'explanation-tooltip'">
-              <app-icon [name]="'google-data-studio'"></app-icon>
+              <app-icon [name]="'google-looker-studio'"></app-icon>
             </button>
 
             <button
               mat-icon-button
               *ngIf="connectors.length > 1"
               [matMenuTriggerFor]="menu"
-              [matTooltip]="t('actions.openDataStudio')"
+              [matTooltip]="t('actions.openLookerStudio')"
               [matTooltipClass]="'explanation-tooltip'">
-              <app-icon [name]="'google-data-studio'"></app-icon>
+              <app-icon [name]="'google-looker-studio'"></app-icon>
 
               <mat-menu #menu="matMenu">
                 <button
                   mat-menu-item
-                  (click)="openDataStudio(connector)"
+                  (click)="openLookerStudio(connector)"
                   *ngFor="let connector of relevantConnectors$ | async">
                   {{ connector.title }}
                 </button>

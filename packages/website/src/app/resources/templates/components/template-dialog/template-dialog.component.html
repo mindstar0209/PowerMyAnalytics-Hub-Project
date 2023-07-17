@@ -2,7 +2,10 @@
   <!-- Title -->
   <div class="diaglog-header flex-row-between flex-row-align-center">
     <div class="dailog-title template-title">
-      <img *ngIf="template.platform == 'dataStudio'" class="title-icon" [src]="'assets/icons/google-data-studio.png'" />
+      <img
+        *ngIf="template.platform == 'dataStudio'"
+        class="title-icon"
+        [src]="'assets/icons/google-looker-studio.png'" />
       <img *ngIf="template.platform == 'sheets'" class="title-icon" [src]="'assets/icons/google-sheets.png'" />
       <span class="title-label">{{ template.title }}</span>
     </div>

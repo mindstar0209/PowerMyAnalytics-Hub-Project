@@ -328,6 +328,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
     const configs = clients.map(a => ({client_id: a.id}));
     CampaignMonitorDimensionsReports.forEach(t => (tasks[t] = configs));
 
+    console.log('tasks', tasks);
     // reports tasks
     tasks.lists = clients
       .map(client => (client.lists || []).map(l => ({list_id: l, client_id: client.id})))
@@ -341,6 +342,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
       .map(client => (client.journeys || []).map(j => ({journey_id: j, client_id: client.id})))
       .reduce((a: any[], b: any[]) => a.concat(b), []);
 
+    console.log('tasks after queries', tasks);
     return tasks;
   }
 

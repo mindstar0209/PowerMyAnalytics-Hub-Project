@@ -1,5 +1,4 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {BaseCampaignMonitorReport, CampaignMonitorBaseReportConfig} from './_base.report';
@@ -40,11 +39,13 @@ export class CampaignMonitorListsReport extends BaseCampaignMonitorReport {
     // query one list
     // https://www.campaignmonitor.com/api/v3-3/lists/#list-stats
     const res = await client.getListsReport(config.list_id);
+    console.log('logging res from lists report', res);
 
-    res.date = today;
-    const report = [res];
+    res.data.length ? (res.data[0].date = today) : res.data;
+    // res.data[0].date = today;
+    return res;
 
-    return new DataResponse(report);
+    // return new DataResponse(report);
   }
 
   // getAdClient(account: CampaignMonitorAccount, config: any) {

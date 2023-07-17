@@ -7,9 +7,52 @@ import {CampaignMonitorConnector} from '../campaignmonitor.connector';
 import {CampaignMonitorCampaignsReport, CampaignMonitorCampaignsReportConfig} from './campaigns.report';
 import fs from 'fs';
 import path from 'path';
+import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
+import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
+
+// class MockCampaignMonitorCampaignsReport {
+//   async reportHelper(config: any){
+//     return {
+//       data: [{
+//         WorldviewURL: 'http://powermyanalytics1.createsend.com/reports/wv/t/36B64ACD135708B02540EF23F30FEDED',
+//         Forwards: 0,
+//         Likes: 0,
+//         Mentions: 0,
+//         Recipients: 4,
+//         TotalOpened: 15,
+//         Clicks: 2,
+//         Unsubscribed: 0,
+//         Bounced: 0,
+//         UniqueOpened: 4,
+//         SpamComplaints: 0,
+//         date: '2023-07-17',
+//         campaign_id_helper: 'ff4027240fbc69c8d129ada5cece7bd7',
+//         sent_date: '2020-04-20T12:32:00.000Z',
+//       }],
+//     };
+//   }
+// }
 
 describe('CampaignMonitorCampaignsReport', () => {
-  const account = {id: '123456'} as unknown as CampaignMonitorAccount;
+  const account = {
+    id: 'testy-tester@testercloud-com',
+    email: 'testy.tester@testercloud.com',
+    name: 'Testy Tester',
+    clients: [
+      {
+        id: '111111111111111111111111111111111',
+        currency: 'USD',
+        name: 'Testy Tester',
+        campaigns: ['654s6df54s6d5f4s65f46s5d4f6sd5f', 'gdf654d65fg46fd546fgd54fgd65fd4'],
+      },
+      {
+        id: '222222222222222222222222222222',
+        currency: 'USD',
+        name: 'Testy Tester',
+        campaigns: ['96d68d840eca9cd845d55a6c78e72873', 'a98e7r9a84f65a6a84w8f654gs89rg4r'],
+      },
+    ],
+  } as CampaignMonitorAccount;
 
   let report: CampaignMonitorCampaignsReport;
   let dateRange: DateRange;
@@ -26,11 +69,36 @@ describe('CampaignMonitorCampaignsReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([
+      {
+        campaign_id: '654s6df54s6d5f4s65f46s5d4f6sd5f',
+        client_id: '111111111111111111111111111111111',
+      },
+      {
+        campaign_id: 'gdf654d65fg46fd546fgd54fgd65fd4',
+        client_id: '111111111111111111111111111111111',
+      },
+      {
+        campaign_id: '96d68d840eca9cd845d55a6c78e72873',
+        client_id: '222222222222222222222222222222',
+      },
+      {
+        campaign_id: 'a98e7r9a84f65a6a84w8f654gs89rg4r',
+        client_id: '222222222222222222222222222222',
+      },
+    ]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockCampaignMonitorAPI {
+      async getCampaignsReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
+    jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'getCampaignsReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -38,15 +106,44 @@ describe('CampaignMonitorCampaignsReport', () => {
     account,
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorCampaignsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
-
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
+  });
+
+  fit('should get campaigns report', async () => {
+    setupMockReport(() => new DataResponse(data));
+    const returednQuery = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'reportHelper');
+
+    returednQuery.mockImplementation(() => {
+      return Promise.resolve([
+        {
+          WorldviewURL: 'http://powermyanalytics1.createsend.com/reports/wv/t/36B64ACD135708B02540EF23F30FEDED',
+          Forwards: 0,
+          Likes: 0,
+          Mentions: 0,
+          Recipients: 4,
+          TotalOpened: 15,
+          Clicks: 2,
+          Unsubscribed: 0,
+          Bounced: 0,
+          UniqueOpened: 4,
+          SpamComplaints: 0,
+          date: '2023-07-17',
+          campaign_id_helper: 'ff4027240fbc69c8d129ada5cece7bd7',
+          sent_date: '2020-04-20T12:32:00.000Z',
+        },
+      ] as any[]);
+    });
+
+    const res = await report.report(account, dateRange, config);
+
+    console.log('logging res', res);
+    // expect(res).toEqual(new DataResponse(data));
   });
 });

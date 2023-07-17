@@ -9,6 +9,7 @@ import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import * as fs from 'fs';
 import path from 'path';
+import {toShortISO} from '../../../../../../../../shared/utils/date/date';
 
 describe('CampaignMonitorListsReport', () => {
   const account = {
@@ -84,5 +85,8 @@ describe('CampaignMonitorListsReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse(data));
+
+    expect(res.data[0]).toHaveProperty('date');
+    expect(res.data[0].date).toEqual(toShortISO(new Date()));
   });
 });

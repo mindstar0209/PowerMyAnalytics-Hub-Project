@@ -4,7 +4,6 @@ import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connec
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {CampaignMonitorBaseReportConfig} from './_base.report';
-import * as httpErrors from 'http-errors';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {sql} from '@pma-functions/core/src/services';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
@@ -32,10 +31,10 @@ export class CampaignMonitorCampaignsReport extends LifetimeConnectorReport<
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorCampaignsReportConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 
-    const adClient = (account.clients || []).find(a => a.id === config.client_id);
-    if (!adClient) {
-      throw new httpErrors.BadRequest('Client not found');
-    }
+    // const adClient = (account.clients || []).find(a => a.id === config.client_id);
+    // if (!adClient) {
+    //   throw new httpErrors.BadRequest('Client not found');
+    // }
 
     const today = toShortISO(new Date());
 
@@ -46,9 +45,7 @@ export class CampaignMonitorCampaignsReport extends LifetimeConnectorReport<
     res.campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
 
     // obtain campaign sent date (do not store during config, firebase document limit #2584)
-    const campaignRaws = await sql.query(
-      `SELECT * FROM campaignmonitor_campaigns_dimensions WHERE client_id="${config.client_id}" AND campaign_id="${config.campaign_id}"`
-    );
+    const campaignRaws = await this.reportHelper(config);
 
     if (campaignRaws.length > 0) {
       res.sent_date = campaignRaws[0].sent_date;
@@ -63,6 +60,12 @@ export class CampaignMonitorCampaignsReport extends LifetimeConnectorReport<
     const report = [res];
 
     return new DataResponse(report);
+  }
+
+  async reportHelper(config: CampaignMonitorCampaignsReportConfig) {
+    return await sql.query(
+      `SELECT * FROM campaignmonitor_campaigns_dimensions WHERE client_id="${config.client_id}" AND campaign_id="${config.campaign_id}"`
+    );
   }
 
   queries(account: CampaignMonitorAccount) {

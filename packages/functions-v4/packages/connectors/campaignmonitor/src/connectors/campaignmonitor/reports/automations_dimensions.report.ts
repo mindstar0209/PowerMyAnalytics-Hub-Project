@@ -5,8 +5,11 @@ import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import * as httpErrors from 'http-errors';
 import {CampaignMonitorBaseDimensionsConfig} from './_base_dimensions.report';
+import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 
-export type CampaignMonitorAutomationsDimensionsReportConfig = CampaignMonitorBaseDimensionsConfig;
+export type CampaignMonitorAutomationsDimensionsReportConfig = CampaignMonitorBaseDimensionsConfig & {
+  journey_id: string;
+};
 
 export class CampaignMonitorAutomationsDimensionsReport extends DateInvariantConnectorReport<
   CampaignMonitorAccount,
@@ -41,27 +44,10 @@ export class CampaignMonitorAutomationsDimensionsReport extends DateInvariantCon
   }
 
   queries(account: CampaignMonitorAccount) {
-    // TODO
-    /*
-            const clients = account.clients || [];
-        const tasks = {};
-        // dimensions tasks
-        const configs = clients.map(a => ({ client_id: a.id }));
-        campaignmonitor_config_1.CampaignMonitorDimensionsReports.forEach(t => (tasks[t] = configs));
-        // reports tasks
-        tasks.lists = clients
-            .map(client => (client.lists || []).map(l => ({ list_id: l, client_id: client.id })))
-            .reduce((a, b) => a.concat(b), []);
-        // tasks.segments = clients.map(client => (client.segments || []).map(s => ({segment_id: s, client_id: client.id})))
-        //   .reduce((a: any[], b: any[]) => a.concat(b), []);
-        tasks.campaigns = clients
-            .map(client => (client.campaigns || []).map(c => ({ campaign_id: c, client_id: client.id })))
-            .reduce((a, b) => a.concat(b), []);
-        tasks.automations = clients
-            .map(client => (client.journeys || []).map(j => ({ journey_id: j, client_id: client.id })))
-            .reduce((a, b) => a.concat(b), []);
-        return tasks;
-    */
-    return [];
+    const clients = account.clients || [];
+
+    return flatArrayList(
+      clients.map(client => (client.journeys || []).map(j => ({journey_id: j, client_id: client.id})))
+    );
   }
 }

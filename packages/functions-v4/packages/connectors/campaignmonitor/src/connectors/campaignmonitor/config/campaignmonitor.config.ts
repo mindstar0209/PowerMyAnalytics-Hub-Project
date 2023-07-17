@@ -20,6 +20,7 @@ export class CampaignMonitorConnectorConfig extends ConnectorConfig {
     console.log('logging clients in config method', clients);
     try {
       clients = await client.clients();
+      console.log('logging clients in config method after await', clients);
       await accountsService.update(accountsService.id(account), {clients});
     } catch (e) {
       if (e instanceof httpErrors.Unauthorized || !account.clients) {

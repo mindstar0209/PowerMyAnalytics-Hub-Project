@@ -10,9 +10,29 @@ import {
 } from './lists_dimensions.report';
 import fs from 'fs';
 import path from 'path';
+import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
+import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 
 describe('CampaignMonitorListsDimensionsReport', () => {
-  const account = {id: '123456'} as unknown as CampaignMonitorAccount;
+  const account = {
+    id: 'testy-tester@testercloud-com',
+    email: 'testy.tester@testercloud.com',
+    name: 'Testy Tester',
+    clients: [
+      {
+        id: '6a15598527185158b2690e852073291a',
+        currency: 'USD',
+        name: 'Testy Tester',
+        lists: ['96d68d840eca9cd845d55a6c78e72873'],
+      },
+      {
+        id: '654fdg65fd46g54f6d56f54g6d5f46gd',
+        currency: 'USD',
+        name: 'Testy Mctester',
+        lists: ['gdf654d65fg46fd546fgd54fgd65fd4'],
+      },
+    ],
+  } as CampaignMonitorAccount;
 
   let report: CampaignMonitorListsDimensionsReport;
   let dateRange: DateRange;
@@ -29,11 +49,22 @@ describe('CampaignMonitorListsDimensionsReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([
+      {client_id: '6a15598527185158b2690e852073291a', list_id: '96d68d840eca9cd845d55a6c78e72873'},
+      {client_id: '654fdg65fd46g54f6d56f54g6d5f46gd', list_id: 'gdf654d65fg46fd546fgd54fgd65fd4'},
+    ]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockCampaignMonitorAPI {
+      async getListCampaignsJourneys(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
+    jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'getListCampaignsJourneys');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -41,8 +72,7 @@ describe('CampaignMonitorListsDimensionsReport', () => {
     account,
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorListsDimensionsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -51,5 +81,17 @@ describe('CampaignMonitorListsDimensionsReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should get lists dimensions report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res).toBeInstanceOf(DataResponse);
+    expect(res.data).toBeDefined();
+
+    expect(res.data.every((datum: any) => datum['list_id'])).toBeDefined();
+    expect(res.data.every((datum: any) => datum['list_name'])).toBeDefined();
   });
 });

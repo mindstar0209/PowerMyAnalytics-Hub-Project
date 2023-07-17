@@ -342,7 +342,6 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
       .map(client => (client.journeys || []).map(j => ({journey_id: j, client_id: client.id})))
       .reduce((a: any[], b: any[]) => a.concat(b), []);
 
-    console.log('tasks after queries', tasks);
     return tasks;
   }
 

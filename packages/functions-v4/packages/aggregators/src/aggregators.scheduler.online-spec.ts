@@ -3,26 +3,32 @@ import {expect} from 'expect';
 import {aggregatorsConnectors} from './aggregators.scheduler';
 
 describe('AggregatorsScheduler', () => {
-  it('should have table indexes', async () => {
-    for (const connector of Object.values(aggregatorsConnectors)) {
-      const table = `aggregators_${connector.type}`;
-      const indexSets = await tableIndexes(table);
+  describe.each(Object.values(aggregatorsConnectors))('Aggregator %j', connector => {
+    const table = `aggregators_${connector.type}`;
 
-      const indexesFields = [['date'], ['account_id', 'main_account_id', 'organization_id', 'date']];
-      for (const fields of indexesFields) {
-        const exists = indexExists(table, fields, indexSets);
-        expect(exists).toBeTruthy();
+    describe('indexes', () => {
+      let indexSets: Set<any>[];
+      beforeAll(async () => {
+        indexSets = await tableIndexes(table);
+      });
 
-        if (exists) {
-          // date should be last in the index
+      const indexesFields: string[][] = [['date'], ['account_id', 'main_account_id', 'organization_id', 'date']];
+      describe.each(indexesFields)('Index for %#', (...fields) => {
+        let exists: any;
+        beforeAll(() => {
+          exists = indexExists(table, fields, indexSets);
+        });
+
+        it(`should have index`, () => {
+          expect(exists).toBeTruthy();
+        });
+
+        it(`should have date last in the index`, () => {
           const indexArray = Array.from(exists);
           const dIndex = indexArray.indexOf('date');
-
-          if (dIndex !== -1) {
-            expect(dIndex).toEqual(indexArray.length - 1);
-          }
-        }
-      }
-    }
+          expect(dIndex).toEqual(indexArray.length - 1);
+        });
+      });
+    });
   });
 });

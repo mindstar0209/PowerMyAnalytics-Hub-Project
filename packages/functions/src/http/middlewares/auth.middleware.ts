@@ -108,6 +108,12 @@ export const internalRoutingAuthMiddleware: RequestHandler = async (req, res, ne
 
   req.uid = req.headers.uid as string;
 
+  try {
+    req.userSnapshot = await UsersService.userRef(req.uid).get();
+  } catch (e) {
+    throw new NotFoundError('user');
+  }
+
   next();
 };
 

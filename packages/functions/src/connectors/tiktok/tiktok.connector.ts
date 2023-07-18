@@ -259,6 +259,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     const url = `${this.provider.config.tokenHost}open_api/v1.3/oauth2/advertiser/get?secret=${this.provider.config.clientSecret}&app_id=${this.provider.config.clientId}`;
     const res = await fetch(url, {headers: {'Access-Token': token.access_token}});
     const json = await res.json();
+    this.provider.checkResponse(res, json);
 
     const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
     let advertisers: any[] = [];

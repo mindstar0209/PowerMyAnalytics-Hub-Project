@@ -18,6 +18,7 @@ import {SettingsRoutingModule} from './settings-routing.module';
 import {SettingsComponent} from './settings.component';
 import {SurveyComponent} from './survey/survey.component';
 import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatExpansionModule} from '@angular/material/expansion';
 
 @NgModule({
   declarations: [SettingsComponent, SurveyComponent],
@@ -40,6 +41,7 @@ import {MatCheckboxModule} from '@angular/material/checkbox';
     MatSlideToggleModule,
     MatSelectModule,
     MatCheckboxModule,
+    MatExpansionModule,
   ],
 })
 export class SettingsModule {}

@@ -88,7 +88,7 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
     });
   }
 
-  checkResponse(res: any, json: any) {
+  handleErrors(res: any, json: any) {
     if (!res.ok) {
       console.error('json', json);
       throw new Error(JSON.stringify(json));
@@ -112,7 +112,7 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
 
     const res = await fetch(url, {headers: {'Access-Token': token.access_token}});
     const json = await res.json();
-    this.checkResponse(res, json);
+    this.handleErrors(res, json);
 
     const extras = [];
     const pageInfo = json.data.page_info;

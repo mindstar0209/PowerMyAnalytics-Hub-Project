@@ -171,6 +171,11 @@ export abstract class Scheduler {
         await this.createTasks([task]);
       }
 
+      if (e.status === 400 || e.status === 401 || e.status === 403) {
+        // httpErrors permanent errors
+        e.permanent = true;
+      }
+
       // Update the job with the error, if it is the last execution
       if ((errorCount >= Scheduler.FAILED_TOLERANCE && !e.temporary) || e.permanent) {
         await this.updateTaskJob(task, {

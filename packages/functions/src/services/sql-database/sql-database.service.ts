@@ -156,19 +156,6 @@ export class SQLDatabaseService {
     return '(' + Array.from(new Set(keys.map(k => SQLDatabaseService.buildWhere(k, table)))).join(') OR (') + ')';
   }
 
-  /**
-   *   Usage example:
-   *   asyncGenerator = db.streamQuery("SELECT ...");
-   *   mappedAsyncGenerator = mapAsyncGenerator(generator, (record) => 2)
-   *   filteredAsyncGenerator = filterAsyncGenerator(fixedBlaBla, (record) => record > 1)
-   *
-   *   for await (const row of generator) {
-   *      i++;
-   *   }
-   *   or
-   *   asArray = asyncGeneratorToArray(generator);
-   *    */
-
   async *streamQuery(sql: string, log = true, options: Partial<QueryOptions> = {}): AsyncGenerator<any> {
     const currentDate = Date.now();
     const query = (await this.db).query({...options, sql: sql});

@@ -67,7 +67,7 @@ export class PinterestAPIClient {
     const json = await res.json();
     console.info('Async response', json);
 
-    return new AsyncDataResponse(json.data.token);
+    return new AsyncDataResponse(json.token);
   }
 
   async request(path: string, params = {}) {
@@ -102,7 +102,7 @@ export class PinterestAPIClient {
   async advertisers(): Promise<PinterestAdsSubAccount[]> {
     // https://developers.pinterest.com/docs/api/v5/#operation/ad_accounts/list
     const res = await this.request('ad_accounts', {page_size: 250});
-    return res.data;
+    return res.data.items;
   }
 
   async dimensions(advertiserId: string, type: 'ads' | 'campaigns' | 'ad_groups', params: any) {

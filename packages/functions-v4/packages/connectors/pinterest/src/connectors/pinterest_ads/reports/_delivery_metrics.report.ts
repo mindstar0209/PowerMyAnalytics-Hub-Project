@@ -49,7 +49,7 @@ export abstract class PinterestAdsDeliveryMetricsReport extends ConnectorReport<
       click_window_days: Number(click),
       engagement_window_days: Number(engage),
       view_window_days: Number(view),
-      conversion_report_time: config.conversion_report_time ?? 'TIME_OF_AD_ACTION',
+      conversion_report_time: config.conversion_report_time ? config.conversion_report_time : 'TIME_OF_AD_ACTION',
       start_date: toShortISO(dateRange.start),
       end_date: toShortISO(dateRange.end),
       columns: fields,

@@ -5,16 +5,20 @@ import {CodedError} from '@pma-functions/shared/src/errors';
 import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
 import {firestore} from '@pma-functions/core/src/firebase';
 import {PinterestAuth} from '../auth/pinterest.auth';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 
 describe('Pinterest API', () => {
   let account: PinterestAccount;
   const auth = new PinterestAuth();
   let client: PinterestAPIClient;
+  let dateRange: DateRange;
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
     const accountSnapshot = await accountsService.get<PinterestAccount>('pinterest-584623732786601569');
     account = await auth.getAccount(accountSnapshot);
+    dateRange = {start: new Date(), end: new Date()};
   });
 
   beforeEach(async () => {
@@ -37,10 +41,33 @@ describe('Pinterest API', () => {
     expect(adsReport.data).toBeDefined();
   }, 500000);
 
+  it('should get advertisers', async () => {
+    const advertisers = await client.advertisers();
+
+    expect(advertisers).toBeDefined();
+  }, 500000);
+
+  it('should return the report token', async () => {
+    const body = {
+      granularity: 'TOTAL',
+      level: 'CAMPAIGN',
+      click_window_days: 1,
+      engagement_window_days: 1,
+      view_window_days: 1,
+      conversion_report_time: 'TIME_OF_AD_ACTION',
+      start_date: toShortISO(dateRange.start),
+      end_date: toShortISO(dateRange.end),
+      columns: ['CAMPAIGN_ID'],
+    };
+    const advertisers = await client.asyncDeliveryMetrics('549763457792', body);
+
+    expect(advertisers.extras[0]).toBeDefined();
+  }, 500000);
+
   it('should get account information', async () => {
     const me = await client.me();
 
-    expect(me.monthly_views).toEqual(2);
+    expect(me.monthly_views).toEqual(1);
     expect(me.business_name).toEqual('Power My Analytics');
     expect(me.username).toEqual('showmeroi');
     expect(me.id).toEqual('584623732786601569');

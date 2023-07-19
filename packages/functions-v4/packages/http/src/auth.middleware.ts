@@ -64,7 +64,7 @@ export function jwtAuthMiddleware(firestore: FirebaseFirestore): RequestHandler 
 /**
  * Authentication middleware when using internal routing secret key
  */
-export function internalRoutingAuthMiddleware(): RequestHandler {
+export function internalRoutingAuthMiddleware(firestore: FirebaseFirestore): RequestHandler {
   return async (req: express.Request, res: express.Response, next) => {
     console.info({url: req.url, authorization: req.headers.authorization, body: req.body});
 
@@ -93,6 +93,12 @@ export function internalRoutingAuthMiddleware(): RequestHandler {
 
     res.locals.uid = req.headers.uid as string;
 
+    try {
+      res.locals.userSnapshot = (await firestore.collection('users').doc(res.locals.uid).get()) as any;
+    } catch (e) {
+      throw new httpErrors.NotFound('user');
+    }
+
     next();
   };
 }
@@ -108,7 +114,7 @@ export function anyAuthMiddleware(firestore: FirebaseFirestore, auth: FirebaseAu
       try {
         await authMiddleware(auth, firestore)(req, res, next);
       } catch (e) {
-        await internalRoutingAuthMiddleware()(req, res, next);
+        await internalRoutingAuthMiddleware(firestore)(req, res, next);
       }
     }
   };

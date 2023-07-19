@@ -161,10 +161,10 @@ export class SQLDatabaseService {
     const query = (await this.db).query({...options, sql: sql});
     const recordStream = query.stream({highWaterMark: 1000});
     let recordsNumber = 0;
-    const executedSql = sql.slice(0, 1000);
+    const truncatedSql = sql.slice(0, 1000);
 
     if (log) {
-      console.info('SQL Executing', executedSql);
+      console.info('SQL Executing', truncatedSql);
     }
 
     recordStream
@@ -178,7 +178,7 @@ export class SQLDatabaseService {
         if (log) {
           console.info('SQL stream Executed', {
             seconds: (Date.now() - currentDate) / 1000,
-            truncated: executedSql,
+            truncated: truncatedSql,
             config: {database: this.config.database, host: this.config.host},
           });
           console.log(`ended with ${recordsNumber} records`);

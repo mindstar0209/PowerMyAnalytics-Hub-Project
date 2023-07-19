@@ -174,9 +174,10 @@ export class SQLDatabaseService {
     const query = (await this.db).query({...options, sql: sql});
     const recordStream = query.stream({highWaterMark: 1000});
     let recordsNumber = 0;
+    const executedSql = sql.slice(0, 1000);
 
     if (log) {
-      console.info('SQL Executing', sql.slice(0, 1000));
+      console.info('SQL Executing', executedSql);
     }
 
     recordStream
@@ -188,7 +189,6 @@ export class SQLDatabaseService {
       })
       .on('end', () => {
         if (log) {
-          const executedSql = sql.slice(0, 1000);
           console.info('SQL stream Executed', {
             seconds: (Date.now() - currentDate) / 1000,
             truncated: executedSql,

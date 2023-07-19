@@ -86,5 +86,11 @@ describe('TikTok API (offline)', () => {
 
       await expect(() => client.request('Mock')).rejects.toThrow(new httpErrors.Unauthorized());
     });
+
+    it('should throw unauthorized error in accounts method', async () => {
+      pageInfo.code = 40105;
+
+      await expect(() => client.accounts()).rejects.toThrow(new httpErrors.Unauthorized());
+    });
   });
 });

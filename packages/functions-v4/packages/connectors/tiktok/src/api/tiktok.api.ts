@@ -44,20 +44,7 @@ export class TikTokAPIClient {
     });
   }
 
-  async request(path: string, otherParams = {}) {
-    // Limit request rate
-    let timeToWait;
-    do {
-      timeToWait = await this.APILockRetryTime();
-      await wait(timeToWait);
-    } while (timeToWait);
-    const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
-
-    console.info('requesting TikTok', url, this.account.token, otherParams);
-
-    const res = await this.fetch(url, {headers: {'Access-Token': this.account.token.access_token}});
-    const json = await res.json();
-
+  handleErrors(res: any, json: any) {
     if (!res.ok) {
       console.error('json', json);
       throw new Error(JSON.stringify(json));
@@ -72,6 +59,23 @@ export class TikTokAPIClient {
       // }
       throw new Error(`${json.code}: ${json.message}`);
     }
+  }
+
+  async request(path: string, otherParams = {}) {
+    // Limit request rate
+    let timeToWait;
+    do {
+      timeToWait = await this.APILockRetryTime();
+      await wait(timeToWait);
+    } while (timeToWait);
+    const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
+
+    console.info('requesting TikTok', url, this.account.token, otherParams);
+
+    const res = await this.fetch(url, {headers: {'Access-Token': this.account.token.access_token}});
+    const json = await res.json();
+
+    this.handleErrors(res, json);
 
     const extras = [];
     const pageInfo = json.data.page_info;
@@ -88,6 +92,7 @@ export class TikTokAPIClient {
       .TIKTOK_CLIENT_SECRET!}&app_id=${clientId}`;
     const res = await this.fetch(url, {headers: {'Access-Token': this.account.token.access_token}});
     const json = await res.json();
+    this.handleErrors(res, json);
 
     const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
     let advertisers: any[] = [];

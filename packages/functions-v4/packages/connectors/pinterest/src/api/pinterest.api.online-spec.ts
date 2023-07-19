@@ -2,17 +2,23 @@ import {PinterestAPIClient} from './pinterest.api';
 import {PinterestAccount} from '../pinterest.account';
 import * as httpErrors from 'http-errors';
 import {CodedError} from '@pma-functions/shared/src/errors';
+import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
+import {firestore} from '@pma-functions/core/src/firebase';
+import {PinterestAuth} from '../auth/pinterest.auth';
 
 describe('Pinterest API', () => {
-  const account = {
-    token: {
-      access_token:
-        'MTQ1MTA2ODo1ODQ2MjM3MzI3ODY2MDE1Njk6MTM5NzIyOTIwfDE2Mzg5MTE3ODQ6MC0tM2NmOTdiODg3NmY2MjY2MGJlM2YwMmY0YjA4ODBiMmI=',
-    },
-  } as unknown as PinterestAccount;
-
+  let account: PinterestAccount;
+  const auth = new PinterestAuth();
   let client: PinterestAPIClient;
+
+  beforeAll(async () => {
+    servicesInitFirebase(firestore());
+    const accountSnapshot = await accountsService.get<PinterestAccount>('pinterest-584623732786601569');
+    account = await auth.getAccount(accountSnapshot);
+  });
+
   beforeEach(async () => {
+    account = await auth.getAccountByData(account);
     client = new PinterestAPIClient(account);
   });
 
@@ -25,15 +31,20 @@ describe('Pinterest API', () => {
     await expect(client.request('abcdefg')).rejects.toThrow(new CodedError(11, 'API method not found.'));
   });
 
+  it('should get ads report', async () => {
+    const adsReport = await client.dimensions('549763457792', 'ads', {page_size: 250});
+
+    expect(adsReport.data).toBeDefined();
+  }, 500000);
+
   it('should get account information', async () => {
     const me = await client.me();
-    expect(me.first_name).toEqual('Power My Analytics');
-    expect(me.last_name).toEqual('');
-    expect(me.full_name).toEqual('Power My Analytics');
-    expect(me.listed_website_url).toEqual('http://www.powermyanalytics.com/');
+
+    expect(me.monthly_views).toEqual(2);
+    expect(me.business_name).toEqual('Power My Analytics');
     expect(me.username).toEqual('showmeroi');
     expect(me.id).toEqual('584623732786601569');
-    expect(me.image_small_url.startsWith('https://')).toBeTruthy();
-    expect(me.image_small_url.endsWith('.png')).toBeTruthy();
+    expect(me.profile_image.startsWith('https://')).toBeTruthy();
+    expect(me.profile_image.endsWith('.png')).toBeTruthy();
   });
 });

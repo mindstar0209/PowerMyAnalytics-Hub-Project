@@ -46,9 +46,9 @@ export abstract class PinterestAdsDeliveryMetricsReport extends ConnectorReport<
     const body = {
       granularity,
       level: this.analyticsLevel,
-      click_window_days: `DAYS_${click}`,
-      engagement_window_days: `DAYS_${engage}`,
-      view_window_days: `DAYS_${view}`,
+      click_window_days: Number(click),
+      engagement_window_days: Number(engage),
+      view_window_days: Number(view),
       conversion_report_time: config.conversion_report_time ?? 'TIME_OF_AD_ACTION',
       start_date: toShortISO(dateRange.start),
       end_date: toShortISO(dateRange.end),
@@ -86,6 +86,10 @@ export abstract class PinterestAdsDeliveryMetricsReport extends ConnectorReport<
         return false;
       case 'FAILED':
         throw new TryAgainSoonResetAuxiliaryError('report status - FAILED');
+      case 'DOES_NOT_EXIST':
+      case 'EXPIRED':
+      case 'CANCELLED':
+        throw new Error(`report status - ${reportStatus.report_status}`);
     }
 
     throw new Error(`Explore report status - ${reportStatus.report_status}`);

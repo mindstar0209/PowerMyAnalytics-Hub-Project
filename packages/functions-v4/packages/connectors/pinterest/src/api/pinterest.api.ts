@@ -15,7 +15,7 @@ export interface PinterestAsyncReportInfo {
 }
 
 export class PinterestAPIClient {
-  apiUrl = 'https://api.pinterest.com/';
+  apiUrl = 'https://api.pinterest.com/v5/';
 
   constructor(private account: PinterestAccount) {}
 
@@ -91,25 +91,29 @@ export class PinterestAPIClient {
     if (json.bookmark) {
       extras.push(new PaginationComplexResponse({bookmark: json.bookmark}));
     }
-    return new DataResponse(json.data, extras);
+    return new DataResponse(json, extras);
   }
 
   async me() {
-    const res = await this.request('v3/users/me');
+    const res = await this.request('user_account');
     return res.data;
   }
 
   async advertisers(): Promise<PinterestAdsSubAccount[]> {
-    const res = await this.request('ads/v4/advertisers');
+    // https://developers.pinterest.com/docs/api/v5/#operation/ad_accounts/list
+    const res = await this.request('ad_accounts', {page_size: 250});
     return res.data;
   }
 
   async dimensions(advertiserId: string, type: 'ads' | 'campaigns' | 'ad_groups', params: any) {
-    return this.request(`ads/v4/advertisers/${advertiserId}/${type}`, params);
+    // https://developers.pinterest.com/docs/api/v5/#operation/campaigns/list
+    const res = await this.request(`ad_accounts/${advertiserId}/${type}`, params);
+    return new DataResponse(res.data.items, res.extras);
   }
 
   private asyncReportUrl(advertiserId: string) {
-    return `ads/v4/advertisers/${advertiserId}/delivery_metrics/async`;
+    // https://developers.pinterest.com/docs/api/v5/#operation/analytics/get_report
+    return `ad_accounts/${advertiserId}/reports`;
   }
 
   async asyncDeliveryMetrics(advertiserId: string, body: any) {

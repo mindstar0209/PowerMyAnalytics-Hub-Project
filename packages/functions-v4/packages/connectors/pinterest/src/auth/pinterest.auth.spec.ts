@@ -5,9 +5,9 @@ class MockPinterestAPI {
   async me() {
     return {
       id: '123',
-      name: 'Testy',
-      full_name: 'Testy McTestface',
-      photoURL: 'https://s.pinimg.com/images/user/default_60.png',
+      email: null,
+      business_name: 'Testy McTestface',
+      profile_image: 'https://s.pinimg.com/images/user/default_60.png',
     };
   }
 }

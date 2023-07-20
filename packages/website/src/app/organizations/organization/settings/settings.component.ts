@@ -284,19 +284,6 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     });
   }
 
-  hyphenateId(id: string): string {
-    let hyphenated = '';
-
-    for (let i = 0; i <= id.length; i++) {
-      hyphenated += id.charAt(i);
-      if (i % 5 === 0) {
-        hyphenated += '-';
-      }
-    }
-
-    return hyphenated;
-  }
-
   setOrganizationName() {
     const name = this.form.get('organizationName').value;
     this.store.dispatch(new SetOrganizationName(name));

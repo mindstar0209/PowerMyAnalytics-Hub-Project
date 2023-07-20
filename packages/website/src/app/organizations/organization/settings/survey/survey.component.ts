@@ -79,7 +79,6 @@ export class SurveyComponent implements OnInit, OnDestroy {
   }
   onCheckboxChange(value: string, whichRadioButton?) {
     this.selectedValues.push(value);
-    console.log('selectedValues', this.selectedValues);
     if (whichRadioButton) {
       if (whichRadioButton === '3') {
         this.surveyForm.get('newDataSource').setValue(value);
@@ -109,16 +108,8 @@ export class SurveyComponent implements OnInit, OnDestroy {
     }
 
     response.Checkbox = this.selectedValues;
-    console.log(
-      'response',
-      formValues.noDataSources,
-      formValues.issuesOrErrors,
-      this.selectedValues,
-      response.Checkbox
-    );
     response.Radio3 = formValues.newDataSource ? 'Yes' : 'No';
     response.Radio1 = formValues.supportTicket ? 'Yes' : 'No';
-    console.log('response 2', formValues.noDataSources, formValues.issuesOrErrors);
 
     if (formValues.pricey) {
       response.MultiLine = formValues.priceyReason;
@@ -129,11 +120,8 @@ export class SurveyComponent implements OnInit, OnDestroy {
   async onSubmit() {
     const feedbackData = this.transformSurveyFormValues();
     this.surveyReported = true;
-    console.log('feedbackData', feedbackData);
     try {
-      if ((await this.service.sendSurveyFeedback(feedbackData)) === 'Survey reported with success') {
-        console.log('Survey reported with success -true');
-      }
+      await this.service.sendSurveyFeedback(feedbackData);
       await this.dialogRef.close(this.surveyReported);
     } catch (error) {
       this.surveyReported = false;

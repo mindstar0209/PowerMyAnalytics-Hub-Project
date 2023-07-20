@@ -253,6 +253,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       panelClass: ['survey-dialog'],
       data: {
         admin: this.user.isAdmin,
+        subId: this.organization.billing.subscriptionId,
       },
     });
 

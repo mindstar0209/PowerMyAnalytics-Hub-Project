@@ -98,6 +98,7 @@ export class SurveyComponent implements OnInit, OnDestroy {
       Radio3: '',
       Radio1: '',
       MultiLine: '',
+      SingleLine: this.data.subId,
     };
 
     response.Radio = formValues.reason;

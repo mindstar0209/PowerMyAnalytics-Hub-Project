@@ -265,11 +265,15 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     });
   }
 
-  setDefaultOrganization(organizationId: string) {
+  async setDefaultOrganization(organizationId: string) {
+    let messageNotify = this.transloco.translate(this.translationPathRoot + 'defaultOrganizationUpdated');
     this.defaultOrganizationId = organizationId;
-    this.settingsService.updateSettingUser(this.user.uid, 'defaultOrganization', this.defaultOrganizationId);
-
-    const messageNotify = this.transloco.translate(this.translationPathRoot + 'defaultOrganizationUpdated');
+    try {
+      await this.settingsService.updateSettingUser(this.user.uid, 'defaultOrganization', this.defaultOrganizationId);
+    } catch (e) {
+      messageNotify = 'Setting default organization failed.';
+      console.error(e.message);
+    }
     this.snackBar.open(messageNotify, null, {
       duration: 3000,
     });

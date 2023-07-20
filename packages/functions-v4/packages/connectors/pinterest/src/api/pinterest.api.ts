@@ -94,6 +94,19 @@ export class PinterestAPIClient {
     return new DataResponse(json, extras);
   }
 
+  async requestSync(path: string, otherParams: any = {}): Promise<any[]> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(undefined);
+    let data: any[] = [];
+    while (pagination) {
+      const response: DataResponse = await this.request(path, {...otherParams, ...pagination.page});
+      data = data.concat(response.data.items);
+
+      pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
+    }
+
+    return data;
+  }
+
   async me() {
     const res = await this.request('user_account');
     return res.data;
@@ -101,8 +114,7 @@ export class PinterestAPIClient {
 
   async advertisers(): Promise<PinterestAdsSubAccount[]> {
     // https://developers.pinterest.com/docs/api/v5/#operation/ad_accounts/list
-    const res = await this.request('ad_accounts', {page_size: 250});
-    return res.data.items;
+    return await this.requestSync('ad_accounts', {page_size: 250});
   }
 
   async dimensions(advertiserId: string, type: 'ads' | 'campaigns' | 'ad_groups', params: any) {

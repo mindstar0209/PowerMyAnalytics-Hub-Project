@@ -4,7 +4,7 @@ import {PinterestAPIClient} from '../api/pinterest.api';
 class MockPinterestAPI {
   async me() {
     return {
-      id: '123',
+      id: '1234',
       email: null,
       username: 'power',
       business_name: 'Testy McTestface',
@@ -46,7 +46,7 @@ describe('PinterestAuth', () => {
       expect(getClientSpy).toHaveBeenCalled();
       expect(meSpy).toHaveBeenCalled();
 
-      expect(account.id).toEqual('123');
+      expect(account.id).toEqual('1234');
       expect(account.name).toEqual('power (Testy McTestface)');
       expect(account.email).toEqual(null);
       expect(account.photoURL).toEqual('https://s.pinimg.com/images/user/default_60.png');

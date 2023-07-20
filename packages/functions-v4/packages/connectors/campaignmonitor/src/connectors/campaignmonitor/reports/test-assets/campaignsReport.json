@@ -1,5 +1,5 @@
-{
-  "data": {
+[
+  {
     "Name": "My First Campaign",
     "WebVersionURL": "https://createsend.com/t/t-36B64ACD135708B02540EF23F30FEDED",
     "WebVersionTextURL": "https://createsend.com/t/t-36B64ACD135708B02540EF23F30FEDED/t",
@@ -14,6 +14,5 @@
     "Bounced": 0,
     "UniqueOpened": 4,
     "SpamComplaints": 0
-  },
-  "extras": []
-}
+  }
+]

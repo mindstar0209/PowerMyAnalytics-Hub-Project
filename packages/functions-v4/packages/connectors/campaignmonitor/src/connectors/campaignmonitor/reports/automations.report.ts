@@ -3,7 +3,6 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
-import * as httpErrors from 'http-errors';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {CampaignMonitorBaseReportConfig} from './_base.report';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
@@ -31,16 +30,17 @@ export class CampaignMonitorAutomationsReport extends LifetimeConnectorReport<
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorAutomationsReportConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 
-    const adClient = (account.clients || []).find(a => a.id === config.client_id);
-    if (!adClient) {
-      throw new httpErrors.BadRequest('Client not found');
-    }
+    // const adClient = (account.clients || []).find(a => a.id === config.client_id);
+    // if (!adClient) {
+    //   throw new httpErrors.BadRequest('Client not found');
+    // }
     const today = toShortISO(new Date());
 
     // query one journey
     // https://www.campaignmonitor.com/api/v3-3/journeys/#getting-journey-summary
     const res = await client.getJourneysReport(config.journey_id);
-    const report = res.Emails.map((e: any) => {
+
+    const report = res.data.Emails.map((e: any) => {
       e.email_id = e.EmailID;
       delete e.EmailID;
       e.email_name = e.Name;

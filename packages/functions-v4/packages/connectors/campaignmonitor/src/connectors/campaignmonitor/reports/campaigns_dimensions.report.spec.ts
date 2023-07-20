@@ -82,4 +82,16 @@ describe('CampaignMonitorCampaignsDimensionsReport', () => {
 
     expect(res).toEqual(new DataResponse([]));
   });
+
+  it('should get campaignsDimensionsReport', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data[0].campaign_id).toBe('ff4027240fbc69c8d129ada5cece7bd7');
+    expect(res.data[0].campaign_name).toBe('My First Campaign');
+    expect(res.data[0].sent_date).toBe('2020-04-20 15:32:00');
+    expect(res.data[0].subject).toBe('My First Campaign');
+    expect(res.data[0].WebVersionURL).toBe('http://createsend.com/t/t-36B64ACD135708B02540EF23F30FEDED');
+  });
 });

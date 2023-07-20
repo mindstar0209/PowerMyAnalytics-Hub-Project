@@ -32,7 +32,7 @@ export class CampaignMonitorCampaignsDimensionsReport extends DateInvariantConne
     const res = await client.getListCampaignsJourneys(config.client_id, 'campaigns');
 
     console.log('logging res from campaigns report', res);
-    const report = res.data.Results.map((c: any) => ({
+    const report = res.data.map((c: any) => ({
       campaign_id: c.CampaignID,
       campaign_name: c.Name,
       sent_date: c.SentDate,

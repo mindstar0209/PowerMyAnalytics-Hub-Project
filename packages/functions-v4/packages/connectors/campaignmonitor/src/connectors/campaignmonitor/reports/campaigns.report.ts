@@ -41,25 +41,27 @@ export class CampaignMonitorCampaignsReport extends LifetimeConnectorReport<
     // query one campaign
     // https://www.campaignmonitor.com/api/campaigns/#campaign-summary
     const res = await client.getCampaignsReport(config.campaign_id);
-    res.date = today;
-    res.campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
+
+    res.data[0].date = today;
+    res.data[0].campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
 
     // obtain campaign sent date (do not store during config, firebase document limit #2584)
     const campaignRaws = await this.reportHelper(config);
 
     if (campaignRaws.length > 0) {
-      res.sent_date = campaignRaws[0].sent_date;
+      res.data[0].sent_date = campaignRaws[0].sent_date;
     } else {
       const campaigns = await client.getListCampaignsJourneys(config.client_id, this.type);
-      res.sent_date = campaigns.find((c: any) => c.CampaignID === config.campaign_id).SentDate;
+
+      res.data[0].sent_date = campaigns.Results.find((c: any) => c.CampaignID === config.campaign_id).SentDate;
     }
 
-    delete res.WebVersionURL;
-    delete res.WebVersionTextURL;
+    delete res.data[0].WebVersionURL;
+    delete res.data[0].WebVersionTextURL;
 
-    const report = [res];
+    const report = res.data[0];
 
-    return new DataResponse(report);
+    return new DataResponse([report]);
   }
 
   async reportHelper(config: CampaignMonitorCampaignsReportConfig) {

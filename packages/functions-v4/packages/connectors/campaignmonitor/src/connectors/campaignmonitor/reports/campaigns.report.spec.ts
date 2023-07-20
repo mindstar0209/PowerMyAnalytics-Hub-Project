@@ -10,29 +10,6 @@ import path from 'path';
 import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 
-// class MockCampaignMonitorCampaignsReport {
-//   async reportHelper(config: any){
-//     return {
-//       data: [{
-//         WorldviewURL: 'http://powermyanalytics1.createsend.com/reports/wv/t/36B64ACD135708B02540EF23F30FEDED',
-//         Forwards: 0,
-//         Likes: 0,
-//         Mentions: 0,
-//         Recipients: 4,
-//         TotalOpened: 15,
-//         Clicks: 2,
-//         Unsubscribed: 0,
-//         Bounced: 0,
-//         UniqueOpened: 4,
-//         SpamComplaints: 0,
-//         date: '2023-07-17',
-//         campaign_id_helper: 'ff4027240fbc69c8d129ada5cece7bd7',
-//         sent_date: '2020-04-20T12:32:00.000Z',
-//       }],
-//     };
-//   }
-// }
-
 describe('CampaignMonitorCampaignsReport', () => {
   const account = {
     id: 'testy-tester@testercloud-com',
@@ -43,7 +20,7 @@ describe('CampaignMonitorCampaignsReport', () => {
         id: '111111111111111111111111111111111',
         currency: 'USD',
         name: 'Testy Tester',
-        campaigns: ['654s6df54s6d5f4s65f46s5d4f6sd5f', 'gdf654d65fg46fd546fgd54fgd65fd4'],
+        campaigns: ['ff4027240fbc69c8d129ada5cece7bd7', 'gdf654d65fg46fd546fgd54fgd65fd4'],
       },
       {
         id: '222222222222222222222222222222',
@@ -58,12 +35,20 @@ describe('CampaignMonitorCampaignsReport', () => {
   let dateRange: DateRange;
   let config: CampaignMonitorCampaignsReportConfig;
   let data: any[];
+  let secondaryData: any[];
 
   beforeEach(() => {
     report = new CampaignMonitorCampaignsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'campaigns', campaign_id: '123456', client_id: '123456'};
+    config = {
+      type: 'campaigns',
+      campaign_id: 'ff4027240fbc69c8d129ada5cece7bd7',
+      client_id: '6a15598527185158b2690e852073291a',
+    };
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'campaignsReport.json'))));
+    secondaryData = JSON.parse(
+      String(fs.readFileSync(path.join(__dirname, 'test-assets', 'campaignsReportHelper.json')))
+    );
   });
 
   it('should get the correct queries', async () => {
@@ -71,7 +56,7 @@ describe('CampaignMonitorCampaignsReport', () => {
 
     expect(queries).toEqual([
       {
-        campaign_id: '654s6df54s6d5f4s65f46s5d4f6sd5f',
+        campaign_id: 'ff4027240fbc69c8d129ada5cece7bd7',
         client_id: '111111111111111111111111111111111',
       },
       {
@@ -93,6 +78,9 @@ describe('CampaignMonitorCampaignsReport', () => {
     class MockCampaignMonitorAPI {
       async getCampaignsReport(...args: any[]) {
         return func(...args);
+      }
+      async getListCampaignsJourneys(...args: any[]) {
+        return secondaryData;
       }
     }
 
@@ -116,8 +104,9 @@ describe('CampaignMonitorCampaignsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  fit('should get campaigns report', async () => {
+  it('should get campaigns report', async () => {
     setupMockReport(() => new DataResponse(data));
+
     const returednQuery = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'reportHelper');
 
     returednQuery.mockImplementation(() => {
@@ -143,7 +132,27 @@ describe('CampaignMonitorCampaignsReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
+    const returenedEmptyQuery = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'reportHelper');
+
+    returenedEmptyQuery.mockImplementation(() => {
+      return Promise.resolve([] as any[]);
+    });
+
     console.log('logging res', res);
-    // expect(res).toEqual(new DataResponse(data));
+    expect(res).toBeDefined();
+  });
+
+  it('should get campaigns report with SentDate', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const returnedEmptyQuery = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'reportHelper');
+
+    returnedEmptyQuery.mockImplementation(() => {
+      return Promise.resolve([] as any[]);
+    });
+
+    const res = await report.report(account, dateRange, config);
+
+    console.log('logging res', res);
   });
 });

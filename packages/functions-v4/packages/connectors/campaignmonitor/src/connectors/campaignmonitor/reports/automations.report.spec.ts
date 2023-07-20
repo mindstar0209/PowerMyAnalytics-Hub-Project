@@ -7,9 +7,23 @@ import {CampaignMonitorConnector} from '../campaignmonitor.connector';
 import {CampaignMonitorAutomationsReport, CampaignMonitorAutomationsReportConfig} from './automations.report';
 import fs from 'fs';
 import path from 'path';
+import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
+import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 
 describe('CampaignMonitorAutomationsReport', () => {
-  const account = {id: '123456'} as unknown as CampaignMonitorAccount;
+  const account = {
+    id: 'testy-tester@testercloud-com',
+    email: 'testy.tester@testercloud.com',
+    name: 'Testy Tester',
+    clients: [
+      {
+        id: '6a15598527185158b2690e852073291a',
+        currency: 'USD',
+        name: 'Testy Tester',
+        journeys: ['2a2f5dc2553cebba25021c268a1e49ca'],
+      },
+    ],
+  } as CampaignMonitorAccount;
 
   let report: CampaignMonitorAutomationsReport;
   let dateRange: DateRange;
@@ -26,11 +40,24 @@ describe('CampaignMonitorAutomationsReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([
+      {
+        client_id: '6a15598527185158b2690e852073291a',
+        journey_id: '2a2f5dc2553cebba25021c268a1e49ca',
+      },
+    ]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockCampaignMonitorAPI {
+      async getJourneysReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
+    jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'getJourneysReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -38,8 +65,7 @@ describe('CampaignMonitorAutomationsReport', () => {
     account,
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorAutomationsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -48,5 +74,14 @@ describe('CampaignMonitorAutomationsReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should get automations report', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data[0].automation.email_id).toEqual('d3bc98dae1ff8806eaad8cfcfe187821');
+    expect(res.data[0].automation.email_name).toEqual('Welcome');
   });
 });

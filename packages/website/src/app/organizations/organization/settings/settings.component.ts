@@ -243,25 +243,34 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       )
       .subscribe();
   }
-
-  openDialog(): void {
+  async openDialog(id, confirm, content) {
     const dialogRef = this.survey.open(SurveyComponent, {
-      width: '650px', //TODO move to scss file
+      width: '80%',
+      minWidth: '588px',
+      minHeight: '366px',
+      maxWidth: '765px',
+      autoFocus: false,
+      panelClass: ['survey-dialog'],
       data: {
-        /* data to pass to the dialog */
+        admin: this.user.isAdmin,
       },
     });
 
-    dialogRef.afterClosed().subscribe(result => {
-      console.log('The dialog was closed');
-      console.log(result); // this will be the userResponse from the dialog
-      const trueKeys = Object.keys(result)
-        .filter(key => result[key] === true || (typeof result[key] === 'string' && result[key].trim() !== ''))
-        .map(key => (typeof result[key] === 'string' && result[key].trim() !== '' ? `TEXT INPUT:` + result[key] : key));
-      this.snackBar.open('Thank you for your feedback!' + '\n' + `FIELDS: ${trueKeys.join(', ')}`, null, {
-        duration: 30000,
-        verticalPosition: 'top',
-      });
+    dialogRef.afterClosed().subscribe(async result => {
+      try {
+        if (result === 'adminCancel') {
+          await this.cancelSubscription(id, confirm, content);
+        }
+        if (result === true) {
+          this.snackBar.open('Thank you for your feedback!' + '\n', null, {
+            duration: 5000,
+            verticalPosition: 'bottom',
+          });
+          await this.cancelSubscription(id, confirm, content);
+        }
+      } catch (e) {
+        throw e.message;
+      }
     });
   }
 

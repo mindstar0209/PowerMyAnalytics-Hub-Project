@@ -58,7 +58,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   urlSupport = 'https://support.powermyanalytics.com/portal/en/newticket';
   urlSupportCancel = 'https://support.powermyanalytics.com/portal/en/kb/articles/cancelling-your-account';
 
-  // Currrent organiztion and user
+  // Current organization and user
   organizationId: string;
   organization: OrganizationModel;
   user: UserModel;
@@ -230,7 +230,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       )
       .subscribe();
 
-    // Set first organization as the default if the user does not have a default organization
+    // Set the first organization as the default if the user does not have a default organization
     this.organizationsState$
       .pipe(
         filter(state => state && state.isInitialized),
@@ -336,9 +336,9 @@ export class SettingsComponent extends BaseComponent implements OnInit {
         switchMap(() => this.store.dispatch(new ReactivateSubscription(organizationId))),
         tap(() => {
           // Notify user of reactivation and instruct user to update payment method if the subscription was "cancelled_from_dunning"
-          let translationKey = 'subscriptionReativated';
+          let translationKey = 'subscriptionReactivated';
           if (this.organization.billing.status === 'cancelled_from_dunning') {
-            translationKey = 'subscriptionReativatedDunning';
+            translationKey = 'subscriptionReactivatedDunning';
           }
 
           const messageNotify = this.transloco.translate(this.translationPathRoot + translationKey);

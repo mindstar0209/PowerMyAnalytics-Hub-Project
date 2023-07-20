@@ -44,7 +44,7 @@ export const menuGroups: NavItemGroup[] = [
       {
         titleKey: 'reports.lookerStudio',
         route: 'google-looker-studio',
-        iconImage: 'google-looker-studio.png',
+        iconImage: 'google-looker-studio.svg',
         image: 'header-data-studio.svg',
         textKey: 'reportsLookerStudio',
       },

@@ -3,7 +3,7 @@ import {testAuthAccountOnline} from '../auth/auth.extend-online-spec';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConfigItem, Schema, SchemaItem} from '@pma/shared/types/connector';
 import {calcFormula} from '@pma-functions/shared/src/sum-objects/sum-objects';
-import {ConnectorReport, LifetimeConnectorReport} from './report/connector.report';
+import {ConnectorReport} from './report/connector.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../data-response/data-response';
 import {accountsService} from '@pma-functions/core/src/services';
@@ -282,11 +282,7 @@ export function testConnectorOnline(
           }
         });
 
-        let dates = new Set<string>([]);
-        if (!(report instanceof LifetimeConnectorReport)) {
-          dates = new Set([...dates, ...report.dateColumns]);
-        }
-
+        const dates = new Set(report.dateColumns);
         if (!(report.kind === 'invariant')) {
           for (const d of dates) {
             it(`should include index of query fields + ${d}`, () => {

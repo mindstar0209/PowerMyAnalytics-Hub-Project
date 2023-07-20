@@ -92,7 +92,7 @@ export class PinterestAuth extends UserGrantAuth<PinterestAccount> {
       id: me.id,
       email: null,
       photoURL: me.profile_image,
-      name: me.business_name, // name might exist in "me", so this is last to override
+      name: me.business_name ? `${me.username} (${me.business_name})` : me.username,
     };
   }
 }

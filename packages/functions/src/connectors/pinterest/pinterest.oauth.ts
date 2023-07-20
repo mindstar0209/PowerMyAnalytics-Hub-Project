@@ -142,7 +142,7 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<
 
     return {
       id: account.id,
-      name: account.business_name,
+      name: account.business_name ? `${account.username} (${account.business_name})` : account.username,
       email: null,
       photoURL: account.profile_image,
     };

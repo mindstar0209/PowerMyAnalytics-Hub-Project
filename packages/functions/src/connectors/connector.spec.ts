@@ -450,7 +450,7 @@ export class DataConnectorTest {
           (this.connector.datesConfig as any)[type].options
             .map(({value}: {value: string}) => value)
             .forEach((d: any) => dates.add(d));
-        } else if (!(type in this.connector.lifetimeReporting)) {
+        } else {
           dates.add(this.connector.dateColumn);
         }
 

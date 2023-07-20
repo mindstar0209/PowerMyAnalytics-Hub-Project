@@ -275,10 +275,14 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     });
   }
 
-  changeMode() {
-    this.settingsService.updateSettingUser(this.user.uid, 'defaultModeDark', this.defaultModeDark);
-
-    const messageNotify = this.transloco.translate(this.translationPathRoot + 'defaultModeUpdated');
+  async changeMode() {
+    let messageNotify = this.transloco.translate(this.translationPathRoot + 'defaultModeUpdated');
+    try {
+      await this.settingsService.updateSettingUser(this.user.uid, 'defaultModeDark', this.defaultModeDark);
+    } catch (e) {
+      messageNotify = 'Settings default mode failed.';
+      console.error(e.message);
+    }
     this.snackBar.open(messageNotify, null, {
       duration: 3000,
     });
@@ -313,7 +317,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       .subscribe();
   }
 
-  reactivateSubscription(organizationId: string, title: string, message: string = '') {
+  async reactivateSubscription(organizationId: string, title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
     dialogRef.componentInstance.action
@@ -334,12 +338,12 @@ export class SettingsComponent extends BaseComponent implements OnInit {
           });
         }),
         catchError(this.handleError.bind(this)),
-        tap(() => {
+        tap(async () => {
           dialogRef.close();
 
           // Navigate to billing page so user can update payment
           if (this.organization.billing.status === 'cancelled_from_dunning') {
-            this.router.navigate(['organizations', this.organizationId, 'billing']);
+            await this.router.navigate(['organizations', this.organizationId, 'billing']);
           }
         }),
         takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
@@ -432,11 +436,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   }
 
   isSettingDisabled(settingGroupKey: string) {
-    if (settingGroupKey === 'sql' && !this.isPlanEnterprise) {
-      return true;
-    }
-
-    return false;
+    return settingGroupKey === 'sql' && !this.isPlanEnterprise;
   }
 
   isSettingItemRepeated(settingGroupKey: string, index: number) {
@@ -500,7 +500,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     }
   }
 
-  settingSave(settingGroupKey: string) {
+  async settingSave(settingGroupKey: string) {
     if (settingGroupKey === 'sql') {
       // Setting (SQL warehouse) is handled explicitly
 
@@ -510,7 +510,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
         window.open(this.urlSupport, '_blank');
       } else {
         // Configure SQL warehouse
-        this.router.navigate(['organizations', this.organizationId, 'integrations', 'sql']);
+        await this.router.navigate(['organizations', this.organizationId, 'integrations', 'sql']);
       }
     } else {
       // Settings (generic) are saved in 'users' or 'organizations' Firestore collection

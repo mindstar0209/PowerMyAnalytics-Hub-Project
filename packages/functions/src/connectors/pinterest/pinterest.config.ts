@@ -20,7 +20,7 @@ export const pinterestAuthenticationConfig: PinterestAuthenticationConfig = {
 };
 
 // Pinterest Ads
-export const pinterestAdsAttributionWindows: string[] = ['0', '1', '7', '14', '30', '60'];
+export const pinterestAdsAttributionWindows: string[] = ['1', '7', '30', '60'];
 
 export const pinterestAdsConversionTimeOptions: Dictionary<string> = {
   '': 'Date of ad event (impression, click, engagement)',

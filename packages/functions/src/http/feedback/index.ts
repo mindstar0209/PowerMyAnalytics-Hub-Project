@@ -7,13 +7,11 @@ import {anyAuthMiddleware} from '../middlewares/auth.middleware';
 
 const app = express();
 
-// Automatically allow cross-origin requests
 app.use(cors({origin: true}));
 
-app.use(anyAuthMiddleware); // Add authorization
+app.use(anyAuthMiddleware);
 app.post('/create-ticket', FeedbackController.createTicket);
 app.post('/create-survey-response', FeedbackController.createSurveyResponse);
-app.use(errorMiddleware); // Handle errors
+app.use(errorMiddleware);
 
-// Expose Express API as a single Cloud Function:
 export const feedbackHttp = functions.https.onRequest(app);

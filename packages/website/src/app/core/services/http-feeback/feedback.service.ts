@@ -9,7 +9,6 @@ import {environment} from '../../../../environments/environment';
 })
 export class FeedbackService extends BaseService {
   readonly endpoint = environment.apiEndpoint + '/http-feedback';
-  // TODO - add fields sanitization
   constructor(private http: HttpClient) {
     super();
   }

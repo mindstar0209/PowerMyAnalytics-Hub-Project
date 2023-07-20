@@ -25,13 +25,13 @@
 .survey-title.mat-mdc-card {
   position: relative;
   top: 0;
-  padding: 16px;
+  padding: 24px 16px 16px 32px;
   border-radius: 0;
   background-color: $color-iron-background;
 }
 
 .full-width {
-  width: 98%;
+  width: 96%;
 }
 
 .half-width {
@@ -50,19 +50,19 @@
   margin: 8px;
 }
 
+.survey-multiline-form-field textarea {
+  height: 75px;
+}
+
 .survey-button-container {
   display: flex;
-  justify-content: end;
+  justify-content: space-between;
   margin: auto;
   padding: 16px 24px;
 }
 
-.mat-icon-button.close-button {
-  background-color: $color-iron-background !important;
-  color: $color-primary;
-
-  &:hover {
-    background-color: $color-iron-background !important;
-    color: white;
-  }
+.survey-dialog-content {
+  display: grid;
+  padding: 20px 24px 0px 24px !important;
+  max-height: 63vh; //container height fixation for scroll
 }

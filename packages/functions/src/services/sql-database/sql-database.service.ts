@@ -157,7 +157,7 @@ export class SQLDatabaseService {
   }
 
   async *streamQuery(sql: string, log = true, options: Partial<QueryOptions> = {}): AsyncGenerator<any> {
-    const currentDate = Date.now();
+    const startTime = Date.now();
     const query = (await this.db).query({...options, sql: sql});
     const recordStream = query.stream({highWaterMark: 1000});
     let recordsNumber = 0;
@@ -177,7 +177,7 @@ export class SQLDatabaseService {
       .on('end', () => {
         if (log) {
           console.info('SQL stream Executed', {
-            seconds: (Date.now() - currentDate) / 1000,
+            seconds: (Date.now() - startTime) / 1000,
             truncated: truncatedSql,
             config: {database: this.config.database, host: this.config.host},
           });

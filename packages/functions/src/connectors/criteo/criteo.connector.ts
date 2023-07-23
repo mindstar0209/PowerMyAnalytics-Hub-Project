@@ -24,11 +24,11 @@ export type CriteoType = 'campaigns';
 
 export interface CriteoReportDataConfig extends ReportDataConfig {
   type: CriteoType;
-  account_id: number;
+  account_id: string;
 }
 
 export interface CriteoSubAccount {
-  id: number;
+  id: string;
   name: string;
 }
 
@@ -103,7 +103,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
 
   getConfigName(account: CriteoAccount, config: any) {
     const accounts = account.advertisers || [];
-    const adAccount = accounts.find(a => a.id === Number(config[this.configMainKey]));
+    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
     if (!adAccount) {
       return super.getConfigName(account, config);
     }
@@ -166,7 +166,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
 
         // https://developers.criteo.com/marketing-solutions/reference/getadsetreport
         const res = await this.provider.request('2023-04/statistics/report', account.token, 'report', 'POST', {
-          advertiserIds: String(config.account_id),
+          advertiserIds: config.account_id,
           currency: account.currency,
           startDate: toShortISO(start),
           endDate: toShortISO(end),

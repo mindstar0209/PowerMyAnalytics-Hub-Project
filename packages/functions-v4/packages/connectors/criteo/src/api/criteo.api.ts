@@ -3,12 +3,7 @@ import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import * as httpErrors from 'http-errors';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {CriteoCampaignsReportBody} from '../connectors/criteo/reports/campaigns.report';
-import {CriteoAccount} from '../criteo.account';
-
-interface CriteoSubAccount {
-  id: number;
-  name: string;
-}
+import {CriteoAccount, CriteoSubAccount} from '../criteo.account';
 
 export class CriteoAPIClient {
   private readonly accessToken: string;

@@ -43,6 +43,17 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
     ];
   }
 
+  private async uploadFile(client: any, fileName: string, data: string, ftpType: 'ftp' | 'sftp'): Promise<void> {
+    if (ftpType === 'ftp') {
+      const stream = new Readable();
+      stream.push(data);
+      stream.push(null);
+      await client.uploadFrom(stream, fileName);
+    } else {
+      await client.uploadFrom(data, fileName);
+    }
+  }
+
   async exportReports(
     account: FTPAccount,
     exportData: any,
@@ -98,19 +109,11 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
                   return row;
                 });
               }
-              const json2csvParser = new JSONParser({fields: Object.keys(res.data[0])});
+              const json2csvParser = new JSONParser({fields: res.schema.map(s => s.name)});
               const csvData = json2csvParser.parse(res.data);
-              await client.uploadFrom(csvData, fileName);
+              await this.uploadFile(client, fileName, csvData, account.token.ftpType);
             } else {
-              const json = JSON.stringify(res);
-              if (account.token.ftpType === 'ftp') {
-                const stream = new Readable();
-                stream.push(json);
-                stream.push(null);
-                await client.uploadFrom(stream, fileName);
-              } else {
-                await client.uploadFrom(json, fileName);
-              }
+              await this.uploadFile(client, fileName, JSON.stringify(res), account.token.ftpType);
             }
             return '';
           })

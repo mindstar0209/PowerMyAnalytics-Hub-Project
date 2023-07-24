@@ -452,7 +452,7 @@ export class PinterestAdsConnector extends DataConnector<
         if (config.type === 'ads') {
           res.forEach((datum: any) => {
             const utm: any = {};
-            if (datum.ad.destination_url?.indexOf('utm_source') > -1) {
+            if (datum.ad.destination_url?.includes('utm_source')) {
               const params = new url.URLSearchParams(url.parse(datum.ad.destination_url).query || undefined);
               utm.source = params.get('utm_source');
               utm.medium = params.get('utm_medium');

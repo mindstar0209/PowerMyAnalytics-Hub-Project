@@ -7,7 +7,6 @@ import {ReportResponse} from '../base/report/base.report';
 import {DateTime} from 'luxon';
 import {Parser as JSONParser} from 'json2csv';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {Readable} from 'stream';
 
 export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
   title = 'FTP';
@@ -41,17 +40,6 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
         helpText: 'Where do you want your files saved?',
       },
     ];
-  }
-
-  private async uploadFile(client: any, fileName: string, data: string, ftpType: 'ftp' | 'sftp'): Promise<void> {
-    if (ftpType === 'ftp') {
-      const stream = new Readable();
-      stream.push(data);
-      stream.push(null);
-      await client.uploadFrom(stream, fileName);
-    } else {
-      await client.uploadFrom(data, fileName);
-    }
   }
 
   async exportReports(
@@ -111,9 +99,9 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
               }
               const json2csvParser = new JSONParser({fields: res.schema.map(s => s.name)});
               const csvData = json2csvParser.parse(res.data);
-              await this.uploadFile(client, fileName, csvData, account.token.ftpType);
+              await client.uploadFrom(csvData, fileName);
             } else {
-              await this.uploadFile(client, fileName, JSON.stringify(res), account.token.ftpType);
+              await client.uploadFrom(JSON.stringify(res), fileName);
             }
             return '';
           })

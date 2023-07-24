@@ -64,7 +64,7 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<
 
     if (!res.ok) {
       console.error(JSON.stringify(json));
-      if (json['error_message'] === 'Request forbidden due to account status') {
+      if (json['error_key'] === 'access_denied') {
         throw new AuthorizationError('User account deactivated');
       }
       throw new Error(json['error_message']);

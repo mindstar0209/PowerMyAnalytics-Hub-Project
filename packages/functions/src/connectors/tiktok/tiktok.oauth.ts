@@ -88,6 +88,16 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
     });
   }
 
+  handleErrors(res: any, json: any) {
+    if (!res.ok) {
+      console.error('json', json);
+      throw new Error(JSON.stringify(json));
+    } else if (json.code !== 0) {
+      console.error('json', json);
+      throw new Error(`${json.code}: ${json.message}`);
+    }
+  }
+
   async request(path: string, token: oauth2.Token, otherParams: any = {}): Promise<DataResponse> {
     // Limit request rate
     let timeToWait;
@@ -102,18 +112,7 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
 
     const res = await fetch(url, {headers: {'Access-Token': token.access_token}});
     const json = await res.json();
-
-    if (!res.ok) {
-      console.error('json', json);
-      throw new Error(JSON.stringify(json));
-    } else if (json.code !== 0) {
-      console.error('json', json);
-      // if (json.code === '40100') {
-      //   // Request too frequent
-      //   throw new TryAgainSoonError(json.message);
-      // }
-      throw new Error(`${json.code}: ${json.message}`);
-    }
+    this.handleErrors(res, json);
 
     const extras = [];
     const pageInfo = json.data.page_info;

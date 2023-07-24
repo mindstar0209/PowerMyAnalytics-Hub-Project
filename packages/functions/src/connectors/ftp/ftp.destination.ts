@@ -7,6 +7,7 @@ import {ReportResponse} from '../base/report/base.report';
 import {DateTime} from 'luxon';
 import {Parser as JSONParser} from 'json2csv';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import {Readable} from 'stream';
 
 export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
   title = 'FTP';
@@ -101,7 +102,15 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
               const csvData = json2csvParser.parse(res.data);
               await client.uploadFrom(csvData, fileName);
             } else {
-              await client.uploadFrom(JSON.stringify(res), fileName);
+              const json = JSON.stringify(res);
+              if (account.token.ftpType === 'ftp') {
+                const stream = new Readable();
+                stream.push(json);
+                stream.push(null);
+                await client.uploadFrom(stream, fileName);
+              } else {
+                await client.uploadFrom(json, fileName);
+              }
             }
             return '';
           })

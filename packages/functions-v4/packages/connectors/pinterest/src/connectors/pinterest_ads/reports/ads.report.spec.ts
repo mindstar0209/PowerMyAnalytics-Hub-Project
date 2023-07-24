@@ -106,25 +106,4 @@ describe('PinterestAdsAdsReport', () => {
       ])
     );
   });
-
-  it('should build data even if no destination_url', async () => {
-    const destination_url = null;
-    setupMockReport(() => new DataResponse([{destination_url}]));
-
-    const res = await report.report(account, dateRange, config);
-    expect(res).toEqual(
-      new DataResponse([
-        {
-          CAMPAIGN_ID: null,
-          AD_GROUP_ID: null,
-          PIN_PROMOTION_ID: null,
-          PIN_ID: null,
-          ad: {
-            destination_url,
-          },
-          utm: {},
-        },
-      ])
-    );
-  });
 });

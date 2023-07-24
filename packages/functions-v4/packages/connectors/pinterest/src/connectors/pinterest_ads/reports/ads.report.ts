@@ -19,7 +19,7 @@ export class PinterestAdsAdsReport extends PinterestAdsDimensionsReport {
     const report = await super.report(account, dateRange, config);
 
     return report.map(datum => {
-      datum.utm = datum.ad.destination_url ? getUtmParams(datum.ad.destination_url) : {};
+      datum.utm = getUtmParams(datum.ad.destination_url);
 
       return datum;
     });

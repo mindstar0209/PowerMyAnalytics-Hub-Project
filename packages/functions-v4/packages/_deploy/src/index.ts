@@ -15,6 +15,7 @@ import * as shipstationConnectorFunctions from '@pma-functions/connectors-shipst
 import * as bigcommerceConnectorFunctions from '@pma-functions/connectors-bigcommerce';
 import * as outbrainConnectorFunctions from '@pma-functions/connectors-outbrain';
 import * as woocommerceConnectorFunctions from '@pma-functions/connectors-woocommerce';
+import * as tiktokConnectorFunctions from '@pma-functions/connectors-tiktok';
 
 servicesInitFirebase(firestore());
 
@@ -38,4 +39,5 @@ export const connectors = {
   ...bigcommerceConnectorFunctions,
   ...outbrainConnectorFunctions,
   ...woocommerceConnectorFunctions,
+  ...tiktokConnectorFunctions,
 };

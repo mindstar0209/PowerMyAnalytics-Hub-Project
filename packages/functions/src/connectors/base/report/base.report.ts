@@ -35,6 +35,8 @@ export interface ReportRequestParams {
   config: any;
   filters?: ReportFilter;
   options: {
+    internal?: boolean;
+    ignoreUsage?: boolean;
     live?: boolean;
     aggregate?: boolean;
     orderBy?: string;
@@ -712,6 +714,10 @@ export class DataConnectorReport {
   }
 
   async updateUserUsage() {
+    if (this.params.options.ignoreUsage) {
+      return;
+    }
+
     const accountId = this.connector.provider.id(this.account);
 
     const connections = this.organization.get('connections');

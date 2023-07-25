@@ -147,6 +147,10 @@ export class ConnectorReporter {
   }
 
   async updateUserUsage() {
+    if (this.params.options.ignoreUsage) {
+      return;
+    }
+
     const accountId = accountsService.id(this.account);
     const connections = this.organization.get('connections');
 
@@ -661,7 +665,7 @@ export class ConnectorReporter {
     return 'filters' in req.query ? JSON.parse(req.query.filters as string) : {};
   }
 
-  static reportRequestParams(req: express.Request, config: Dictionary): ReportParams {
+  static reportRequestParams(req: express.Request, res: express.Response, config: Dictionary): ReportParams {
     if ('currency' in config) {
       delete config.currency;
     }
@@ -686,6 +690,8 @@ export class ConnectorReporter {
       options: {
         ...options,
         aggregate: 'aggregate' in req.query,
+        internal: 'internal' in res.locals,
+        ignoreUsage: 'ignoreUsage' in res.locals,
       },
     };
   }

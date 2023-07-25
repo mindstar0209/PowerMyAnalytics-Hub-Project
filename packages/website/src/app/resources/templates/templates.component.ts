@@ -47,9 +47,9 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   filterPlatform = 'all';
   filtersPlatform: any[] = [
     {name: '-- ALL --', value: 'all'},
-    {name: 'Data Studio', value: 'dataStudio'},
+    {name: 'Looker Studio', value: 'lookerStudio'},
     {name: 'Google Sheets', value: 'sheets'},
-    {name: 'Google Sheets + Data Studio', value: 'sheetsDataStudio'},
+    {name: 'Google Sheets + Looker Studio', value: 'sheetsLookerStudio'},
     // {name: 'Microsoft Excel', value: 'excel'}
   ];
 
@@ -73,7 +73,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   templateImages: TemplateImage[] = [];
 
   // Template links
-  linkDataStudio = 'https://datastudio.google.com/u/0/reporting/';
+  linkLookerStudio = 'https://lookerstudio.google.com/u/0/reporting/';
   linkGoogleSheets = 'https://docs.google.com/spreadsheets/u/0';
 
   constructor(
@@ -200,10 +200,10 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
 
     switch (template.platform) {
       case 'dataStudio':
-        url = this.linkDataStudio + template.templateId;
+        url = this.linkLookerStudio + template.templateId;
         break;
       case 'sheetsDataStudio':
-        url = this.linkDataStudio + template.templateId;
+        url = this.linkLookerStudio + template.templateId;
         break;
       case 'sheets':
         url = this.linkGoogleSheets;

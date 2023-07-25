@@ -510,6 +510,8 @@ export abstract class DataConnector<
       options: {
         ...options,
         aggregate: 'aggregate' in req.query,
+        internal: 'internal' in req,
+        ignoreUsage: 'ignoreUsage' in req,
       },
     };
   }
@@ -1247,6 +1249,7 @@ export abstract class DataConnector<
       ...runTimeOpts,
       timeoutSeconds: 540,
       memory: '4GB',
+      secrets: ['INTERNAL_ROUTING_KEY'],
     };
 
     return functions.runWith(opts).https.onRequest(this.exportReportApp());

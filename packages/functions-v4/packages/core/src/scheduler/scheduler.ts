@@ -1,5 +1,5 @@
 import {TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '@pma-functions/shared/src/errors';
-import {currentTotalMemory} from '@pma/shared/utils/inspect/memory';
+import {memoryLog} from '@pma/shared/utils/inspect/memory';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
 import * as functions from 'firebase-functions';
@@ -17,6 +17,12 @@ import {wait} from '@pma/shared/utils/wait/wait';
 import {getFunctions} from 'firebase-admin/functions';
 import {admin} from '../firebase';
 
+export interface DbTaskParams {
+  table: string;
+  override: 'all' | 'dates' | 'none';
+  dateColumn: string;
+}
+
 export interface Job {
   collection?: string;
   refId?: string;
@@ -26,6 +32,8 @@ export interface Job {
 
   query?: Dictionary;
   dates?: DateRange<string>;
+
+  params?: DbTaskParams;
 }
 
 export interface Task extends Job {
@@ -94,10 +102,6 @@ export abstract class Scheduler {
     return [];
   }
 
-  protected memoryLog(name: string) {
-    console.log('[Memory]', name, currentTotalMemory());
-  }
-
   async getTaskEntity(task: Task): Promise<DocumentSnapshot | undefined> {
     if (!task.collection || !task.refId) {
       return undefined;
@@ -145,7 +149,7 @@ export abstract class Scheduler {
     const updatePayload: Dictionary = {};
     let rethrow = null;
 
-    this.memoryLog('Before "run"');
+    memoryLog('Before "run"');
     try {
       const tasks = await this.run(task, snapshot);
       updatePayload.extraTasks = tasks.length;
@@ -165,6 +169,11 @@ export abstract class Scheduler {
         delete task.async;
         delete task.page;
         await this.createTasks([task]);
+      }
+
+      if (e.status === 400 || e.status === 401 || e.status === 403) {
+        // httpErrors permanent errors
+        e.permanent = true;
       }
 
       // Update the job with the error, if it is the last execution
@@ -283,7 +292,7 @@ export abstract class Scheduler {
       });
 
       const chunks = chunkArray(Object.keys(trackers), 5000);
-      console.log(chunks.length, 'chunks');
+      console.log('Updating', chunks.length, 'trackers');
       await Promise.all(
         chunks.map(chunk => {
           const chunkTrackers: Dictionary<number> = {};
@@ -324,8 +333,9 @@ export abstract class Scheduler {
       await this.trackTasks(tasks, isNewTasks);
     }
 
+    console.log('Enqueueing tasks');
     const queue = (name: string) => getFunctions().taskQueue(`${name}-tasks`);
-    await Promise.all(tasks.map(t => queue(t.queue ?? this.path).enqueue(t)));
+    await Promise.all(tasks.map(t => queue(t.queue ?? this.path).enqueue(t))); // TODO consider using Promise.allSettled
 
     return tasks.length;
   }
@@ -439,6 +449,7 @@ export abstract class Scheduler {
           maxInstances: 1,
         })
         .pubsub.schedule(this.schedule)
+        .timeZone('UTC')
         .onRun(this.addPeriodicJobs.bind(this));
     }
 

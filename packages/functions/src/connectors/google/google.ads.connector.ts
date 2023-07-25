@@ -690,6 +690,13 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             ad_id: datum.adGroupAd ? datum.adGroupAd.ad.id : null,
             campaign_id: datum.campaign ? datum.campaign.id : null,
             ad_group_id: datum.adGroup ? datum.adGroup.id : null,
+            targetROAS: datum.campaign
+              ? datum.campaign.targetRoas
+                ? datum.campaign.targetRoas.targetRoas
+                : datum.campaign.maximizeConversionValue
+                ? datum.campaign.maximizeConversionValue.targetRoas
+                : null
+              : null,
           };
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });
@@ -723,7 +730,13 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             ? (datum.campaignBudget.amountMicros || datum.campaignBudget.totalAmountMicros) / 1000000
             : null,
           targetCPA: datum.campaign.targetCpa ? datum.campaign.targetCpa.targetCpaMicros / 1000000 : null,
-          targetROAS: datum.campaign.targetRoas ? datum.campaign.targetRoas.targetRoas : null,
+          targetROAS:
+            datum.campaign.biddingStrategyType === 'TARGET_ROAS' && datum.campaign.targetRoas
+              ? datum.campaign.targetRoas.targetRoas
+              : datum.campaign.biddingStrategyType === 'MAXIMIZE_CONVERSION_VALUE' &&
+                datum.campaign.maximizeConversionValue
+              ? datum.campaign.maximizeConversionValue.targetRoas
+              : null,
           campaignLabels: datum.campaign.labels ? this.buildLabels(datum.campaign.labels, labelsResources) : null,
         }));
         return new DataResponse(report, req.extras);

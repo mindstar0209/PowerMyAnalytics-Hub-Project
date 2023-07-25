@@ -23,7 +23,7 @@
         matTooltip="Log in"
         matTooltipPosition="below"
         (click)="signInAuth()">
-        <mat-icon>login</mat-icon>
+        <mat-icon class="button-icon">login</mat-icon>
       </button>
 
       <!-- For MICROSOFT CERTIFICATION sign in using API key, like Excel desktop platform -->
@@ -34,7 +34,7 @@
         matTooltip="Log in using API key"
         matTooltipPosition="below"
         (click)="excelSetDesktopPlatform()">
-        <mat-icon>login</mat-icon>
+        <mat-icon class="button-icon">login</mat-icon>
       </button>
 
       <!-- Sign in using API key (Excel desktop platform or admin override) -->
@@ -52,7 +52,7 @@
         matTooltip="Set API key"
         matTooltipPosition="below"
         (click)="signInApiKey()">
-        <mat-icon>login</mat-icon>
+        <mat-icon class="button-icon">login</mat-icon>
       </button>
 
       <!-- Sign out (Excel platforms only) -->
@@ -69,7 +69,7 @@
         matTooltip="Log out"
         matTooltipPosition="below"
         (click)="excelSignOut()">
-        <mat-icon>login</mat-icon>
+        <mat-icon class="button-icon">login</mat-icon>
       </button>
 
       <!-- Bug report -->
@@ -80,7 +80,7 @@
         matTooltip="Request support"
         matTooltipPosition="below"
         (click)="bugReportCreate()">
-        <mat-icon>bug_report</mat-icon>
+        <mat-icon class="button-icon">bug_report</mat-icon>
       </button>
     </div>
   </ng-container>
@@ -96,7 +96,7 @@
     matTooltip="Override API key"
     matTooltipPosition="below"
     (click)="isAdminSettingApiKey = true">
-    <mat-icon>fingerprint</mat-icon>
+    <mat-icon class="button-icon">fingerprint</mat-icon>
   </button>
 
   <!-- Test miscellaneous -->
@@ -106,7 +106,7 @@
     matTooltip="Test something"
     matTooltipPosition="below"
     (click)="testMisc()">
-    <mat-icon>stars</mat-icon>
+    <mat-icon class="button-icon">stars</mat-icon>
   </button>
 </div>
 
@@ -307,7 +307,7 @@
         matTooltip="Add report"
         matTooltipPosition="below"
         [matMenuTriggerFor]="menuCommands">
-        <mat-icon>add</mat-icon>
+        <mat-icon class="button-icon">add</mat-icon>
 
         <mat-menu #menuCommands="matMenu">
           <button mat-menu-item (click)="reportCreate(false)">
@@ -316,7 +316,7 @@
           </button>
 
           <button mat-menu-item *ngIf="isTemplate()" (click)="reportCreate(true)">
-            <mat-icon>add_box</mat-icon>
+            <mat-icon class="button-icon">add_box</mat-icon>
             <span>Add Report to Template</span>
           </button>
 
@@ -349,7 +349,7 @@
         class="button-standard button-margin"
         matTooltip="Refresh reports"
         matTooltipPosition="below">
-        <mat-icon>refresh</mat-icon>
+        <mat-icon class="button-icon">refresh</mat-icon>
 
         <mat-menu #menuCommandsRefresh="matMenu">
           <button mat-menu-item (click)="reportRefresh('all')">
@@ -372,7 +372,7 @@
         matTooltip="Schedule refresh"
         matTooltipPosition="below"
         (click)="schedulePrepare()">
-        <mat-icon>alarm</mat-icon>
+        <mat-icon class="button-icon">alarm</mat-icon>
       </button>
 
       <!-- Sort list -->
@@ -382,7 +382,7 @@
         matTooltip="Sort reports"
         matTooltipPosition="below"
         [matMenuTriggerFor]="menuCommandsSort">
-        <mat-icon class="cursor-pointer">sort_by_alpha</mat-icon>
+        <mat-icon class="cursor-pointer button-icon">sort_by_alpha</mat-icon>
 
         <mat-menu #menuCommandsSort="matMenu">
           <button mat-menu-item (click)="sortReportList('report')">

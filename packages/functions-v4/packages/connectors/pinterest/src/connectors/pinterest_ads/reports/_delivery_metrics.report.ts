@@ -8,7 +8,6 @@ import {pinterestAdsAnalyticsCurrencyFields, pinterestAdsAnalyticsFields} from '
 import {PinterestAsyncReportInfo} from '../../../api/pinterest.api';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
-import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
 import fetch from 'node-fetch';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 import {PinterestAuth} from '../../../auth/pinterest.auth';
@@ -46,10 +45,10 @@ export abstract class PinterestAdsDeliveryMetricsReport extends ConnectorReport<
     const body = {
       granularity,
       level: this.analyticsLevel,
-      click_window_days: `DAYS_${click}`,
-      engagement_window_days: `DAYS_${engage}`,
-      view_window_days: `DAYS_${view}`,
-      conversion_report_time: config.conversion_report_time ?? 'TIME_OF_AD_ACTION',
+      click_window_days: Number(click),
+      engagement_window_days: Number(engage),
+      view_window_days: Number(view),
+      conversion_report_time: config.conversion_report_time ? config.conversion_report_time : 'TIME_OF_AD_ACTION',
       start_date: toShortISO(dateRange.start),
       end_date: toShortISO(dateRange.end),
       columns: fields,
@@ -85,7 +84,10 @@ export abstract class PinterestAdsDeliveryMetricsReport extends ConnectorReport<
       case 'IN_PROGRESS':
         return false;
       case 'FAILED':
-        throw new TryAgainSoonResetAuxiliaryError('report status - FAILED');
+      case 'DOES_NOT_EXIST':
+      case 'EXPIRED':
+      case 'CANCELLED':
+        throw new Error(`report status - ${reportStatus.report_status}`);
     }
 
     throw new Error(`Explore report status - ${reportStatus.report_status}`);

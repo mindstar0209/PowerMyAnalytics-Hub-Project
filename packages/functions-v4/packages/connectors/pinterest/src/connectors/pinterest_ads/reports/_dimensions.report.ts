@@ -56,6 +56,10 @@ export abstract class PinterestAdsDimensionsReport extends DateInvariantConnecto
         delete datum[oldKey];
       }
 
+      // preserve legacy key names (v5 -> v4) for all
+      datum.advertiser_id = datum.ad_account_id;
+      delete datum.ad_account_id;
+
       return {...fixedKeys, [this.type.slice(0, -1)]: datum};
     });
   }

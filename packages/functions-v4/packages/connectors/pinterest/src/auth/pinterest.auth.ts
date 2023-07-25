@@ -90,9 +90,9 @@ export class PinterestAuth extends UserGrantAuth<PinterestAccount> {
     const me = await client.me();
     return {
       id: me.id,
+      name: me.business_name ? `${me.username} (${me.business_name})` : me.username,
       email: null,
       photoURL: me.profile_image,
-      name: me.business_name ? `${me.username} (${me.business_name})` : me.username,
     };
   }
 }

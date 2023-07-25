@@ -91,6 +91,7 @@ export class PinterestAPIClient {
     if (json.bookmark) {
       extras.push(new PaginationComplexResponse({bookmark: json.bookmark}));
     }
+    console.log(json);
     return new DataResponse(json, extras);
   }
 
@@ -99,6 +100,7 @@ export class PinterestAPIClient {
     let data: any[] = [];
     while (pagination) {
       const response: DataResponse = await this.request(path, {...otherParams, ...pagination.page});
+
       data = data.concat(response.data.items);
 
       pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
@@ -129,6 +131,7 @@ export class PinterestAPIClient {
   }
 
   async asyncDeliveryMetrics(advertiserId: string, body: any) {
+    // https://developers.pinterest.com/docs/api/v5/#operation/analytics/create_report
     return this.asyncRequest(this.asyncReportUrl(advertiserId), body);
   }
 

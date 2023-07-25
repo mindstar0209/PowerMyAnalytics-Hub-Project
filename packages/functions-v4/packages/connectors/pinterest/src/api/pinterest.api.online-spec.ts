@@ -7,6 +7,7 @@ import {firestore} from '@pma-functions/core/src/firebase';
 import {PinterestAuth} from '../auth/pinterest.auth';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
+import {AsyncComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 describe('Pinterest API', () => {
   let account: PinterestAccount;
@@ -35,19 +36,19 @@ describe('Pinterest API', () => {
     await expect(client.request('abcdefg')).rejects.toThrow(new CodedError(11, 'API method not found.'));
   });
 
-  it('should get ads report', async () => {
-    const adsReport = await client.dimensions('549763457792', 'ads', {page_size: 250});
-
-    expect(adsReport.data).toBeDefined();
-  }, 500000);
-
   it('should get advertisers', async () => {
     const advertisers = await client.advertisers();
 
     expect(advertisers).toBeDefined();
   }, 500000);
 
-  it('should return the report token', async () => {
+  it('should get dimensions', async () => {
+    const adsReport = await client.dimensions('549763457792', 'ads', {page_size: 250});
+
+    expect(adsReport.data).toBeDefined();
+  }, 500000);
+
+  it('should create async report', async () => {
     const body = {
       granularity: 'TOTAL',
       level: 'CAMPAIGN',
@@ -61,13 +62,13 @@ describe('Pinterest API', () => {
     };
     const advertisers = await client.asyncDeliveryMetrics('549763457792', body);
 
-    expect(advertisers.extras[0]).toBeDefined();
-  }, 500000);
+    expect(advertisers.extras[0]).toBeInstanceOf(AsyncComplexResponse);
+  });
 
   it('should get account information', async () => {
     const me = await client.me();
 
-    expect(me.monthly_views).toEqual(1);
+    expect(me.monthly_views).toEqual(3);
     expect(me.business_name).toEqual('Power My Analytics');
     expect(me.username).toEqual('showmeroi');
     expect(me.id).toEqual('584623732786601569');

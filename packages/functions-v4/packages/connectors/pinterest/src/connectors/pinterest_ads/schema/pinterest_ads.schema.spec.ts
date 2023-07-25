@@ -18,8 +18,8 @@ describe('PinterestAdsConnectorSchema', () => {
     schema = new PinterestAdsConnectorSchema('pinterest_ads', testEnvironment.database, [], new Set());
     account = {
       advertisers: [
-        {id: '123', name: '123-test', currency: 'ILS'},
-        {id: '456', name: '456-test', currency: 'CHF'},
+        {id: '123', name: '123-test-assets', currency: 'ILS'},
+        {id: '456', name: '456-test-assets', currency: 'CHF'},
       ],
     } as unknown as PinterestAccount;
   });

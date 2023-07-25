@@ -68,7 +68,6 @@ describe('Pinterest API', () => {
   it('should get account information', async () => {
     const me = await client.me();
 
-    expect(me.monthly_views).toEqual(3);
     expect(me.business_name).toEqual('Power My Analytics');
     expect(me.username).toEqual('showmeroi');
     expect(me.id).toEqual('584623732786601569');

@@ -91,7 +91,7 @@ export class PinterestAPIClient {
     if (json.bookmark) {
       extras.push(new PaginationComplexResponse({bookmark: json.bookmark}));
     }
-    console.log(json);
+
     return new DataResponse(json, extras);
   }
 

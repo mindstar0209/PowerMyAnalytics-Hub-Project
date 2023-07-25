@@ -39,10 +39,10 @@ describe('PinterestAdsCampaignsReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
+    expect(report).toBeTruthy();
     expect(res.data[0].campaign).toHaveProperty('campaign_budget_optimization_enabled');
     expect(res.data[0].campaign).toHaveProperty('flexible_daily_budgets_enabled');
     expect(res.data[0].campaign).not.toHaveProperty('is_campaign_budget_optimization');
     expect(res.data[0].campaign).not.toHaveProperty('is_flexible_daily_budgets');
-    expect(report).toBeTruthy();
   });
 });

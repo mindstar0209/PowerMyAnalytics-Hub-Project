@@ -47,6 +47,7 @@ export class TikTokConnectorSchema extends ConnectorSchema {
   }
 
   async customize(schema: Schema, config?: Dictionary<string>, account?: TikTokAccount) {
+    // Add extraction formulas
     const totalMetrics = tiktokInAppEventMetrics.map(m => 'total_' + m); // there are two type of metrics - the total counts and the unique times, of actions
     for (const metric of Array.from(tiktokInAppEventMetrics).concat(totalMetrics)) {
       let label, description;

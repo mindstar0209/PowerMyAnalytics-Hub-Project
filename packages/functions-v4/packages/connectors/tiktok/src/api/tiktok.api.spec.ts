@@ -8,7 +8,7 @@ import * as httpErrors from 'http-errors';
 describe('TikTok API (offline)', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   let client: TikTokAPIClient;
-  const pageInfo = {data: {page_info: {page: 2000, total_page: 2001}}, code: 0};
+  const json = {data: {page_info: {page: 2000, total_page: 2001}}, code: 0};
 
   beforeAll(() => {
     TikTokAPIClient.rtdb = testEnvironment.database;
@@ -23,7 +23,7 @@ describe('TikTok API (offline)', () => {
         Promise.resolve({
           ok: true,
 
-          json: () => Promise.resolve(pageInfo),
+          json: () => Promise.resolve(json),
         })
       )
     );
@@ -75,20 +75,20 @@ describe('TikTok API (offline)', () => {
     });
 
     it('should not return extras when last page', async () => {
-      pageInfo.data.page_info.total_page = 2000; // override the total page
+      json.data.page_info.total_page = 2000; // override the total page
       const res = await client.request('Mock');
 
       expect(res.extras).toEqual([]);
     });
 
     it('should throw unauthorized error', async () => {
-      pageInfo.code = 40105;
+      json.code = 40105;
 
       await expect(() => client.request('Mock')).rejects.toThrow(new httpErrors.Unauthorized());
     });
 
     it('should throw unauthorized error in accounts method', async () => {
-      pageInfo.code = 40105;
+      json.code = 40105;
 
       await expect(() => client.accounts()).rejects.toThrow(new httpErrors.Unauthorized());
     });

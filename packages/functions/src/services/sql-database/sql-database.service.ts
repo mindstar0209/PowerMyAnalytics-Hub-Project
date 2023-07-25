@@ -156,6 +156,45 @@ export class SQLDatabaseService {
     return '(' + Array.from(new Set(keys.map(k => SQLDatabaseService.buildWhere(k, table)))).join(') OR (') + ')';
   }
 
+  async *streamQuery(sql: string, log = true, options: Partial<QueryOptions> = {}): AsyncGenerator<any> {
+    const startTime = Date.now();
+    const query = (await this.db).query({...options, sql: sql});
+    const recordStream = query.stream({highWaterMark: 1000});
+    let recordsNumber = 0;
+    const truncatedSql = sql.slice(0, 1000);
+
+    if (log) {
+      console.info('SQL Executing', truncatedSql);
+    }
+
+    recordStream
+      .on('result', () => {
+        ++recordsNumber;
+      })
+      .on('error', (error: QueryError) => {
+        console.log(`got error on ${recordsNumber} record: ${error.message}`);
+      })
+      .on('end', () => {
+        if (log) {
+          console.info('SQL stream Executed', {
+            seconds: (Date.now() - startTime) / 1000,
+            truncated: truncatedSql,
+            config: {database: this.config.database, host: this.config.host},
+          });
+          console.log(`ended with ${recordsNumber} records`);
+        }
+      });
+
+    let index = 0;
+    for await (const record of recordStream) {
+      if (log && index % 100000 == 0) {
+        console.log('QUERY STREAM', index);
+      }
+      index++;
+      yield record;
+    }
+  }
+
   query(rawSql: string, values: any[][] = [], log = true, options: Partial<QueryOptions> = {}): Promise<any[]> {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this;

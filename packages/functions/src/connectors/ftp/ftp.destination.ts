@@ -97,7 +97,7 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
                   return row;
                 });
               }
-              const json2csvParser = new JSONParser({fields: Object.keys(res.data[0])});
+              const json2csvParser = new JSONParser({fields: res.schema.map(s => s.name)});
               const csvData = json2csvParser.parse(res.data);
               await client.uploadFrom(csvData, fileName);
             } else {

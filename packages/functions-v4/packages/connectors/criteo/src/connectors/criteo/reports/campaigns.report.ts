@@ -58,7 +58,7 @@ export class CriteoCampaignsReport extends ConnectorReport<CriteoAccount, Criteo
     );
 
     const res = await client.campaignsReport({
-      advertiserIds: String(config.account_id),
+      advertiserIds: config.account_id,
       currency: account.currency,
       startDate: toShortISO(start),
       endDate: toShortISO(end),

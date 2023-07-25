@@ -156,9 +156,9 @@ export class CleanupCron {
   }
 
   async killSleepingDatabaseConnections() {
-    const connections = await sql.query('SHOW FULL PROCESSLIST');
+    const connections = await sql.streamQuery('SHOW FULL PROCESSLIST');
     const commands = [];
-    for (const connection of connections) {
+    for await (const connection of connections) {
       const isAsleepLong = connection.Command === 'Sleep' && Number(connection.Time) > 60;
       const isFirebaseLongQuery =
         connection.Command !== 'Sleep' &&
@@ -187,16 +187,13 @@ export class CleanupCron {
         }
       }
 
-      if (isAsleepLong || isMetaTableLock) {
+      if ((isAsleepLong || isMetaTableLock) && connection.User == 'firebase') {
+        // can kill only firebase connections "You are not owner of thread 43838"
         commands.push(`KILL ${connection.Id}`);
       }
     }
 
-    try {
-      await sql.query(commands.join('; '));
-    } catch (e) {
-      console.error('Failed to kill', e.message);
-    }
+    await sql.query(commands.join('; '));
   }
 
   exports() {

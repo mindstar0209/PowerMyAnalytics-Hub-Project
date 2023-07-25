@@ -43,6 +43,14 @@ export class OrganizationsService extends CollectionService<OrganizationDocument
 
     const updateObj: Dictionary<any> = {};
     for (const [key, name] of Object.entries(obj)) {
+      // TODO Asking Amit how to handle it properly https://github.com/Power-My-Analytics/issues/issues/3887#issuecomment-1647661319
+      /** ADDED FROM V3 **/
+      updateObj[`connections.${accountId}.usage.${type}.${key}`] = date;
+      if (name) {
+        updateObj[`connections.${accountId}.usageNames.${type}.${key}`] = name;
+      }
+      // TODO remove the above usage updated on each connection level. Only keep org level
+      /** ADDED FROM V3 DONE **/
       updateObj[`usage.${type}.${accountId}.${key}`] = {date, name: name === undefined ? null : name, isActive: true};
     }
 

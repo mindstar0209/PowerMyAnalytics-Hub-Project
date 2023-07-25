@@ -8,7 +8,6 @@ import {pinterestAdsAnalyticsCurrencyFields, pinterestAdsAnalyticsFields} from '
 import {PinterestAsyncReportInfo} from '../../../api/pinterest.api';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
-import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
 import fetch from 'node-fetch';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 import {PinterestAuth} from '../../../auth/pinterest.auth';
@@ -85,7 +84,6 @@ export abstract class PinterestAdsDeliveryMetricsReport extends ConnectorReport<
       case 'IN_PROGRESS':
         return false;
       case 'FAILED':
-        throw new TryAgainSoonResetAuxiliaryError('report status - FAILED');
       case 'DOES_NOT_EXIST':
       case 'EXPIRED':
       case 'CANCELLED':

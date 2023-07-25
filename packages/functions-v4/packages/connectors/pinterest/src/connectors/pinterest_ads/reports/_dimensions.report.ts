@@ -60,15 +60,6 @@ export abstract class PinterestAdsDimensionsReport extends DateInvariantConnecto
       datum.advertiser_id = datum.ad_account_id;
       delete datum.ad_account_id;
 
-      // preserve legacy key names (v5 -> v4)
-      if (config.type === 'campaigns') {
-        datum.campaign_budget_optimization_enabled = datum.is_campaign_budget_optimization;
-        delete datum.is_campaign_budget_optimization;
-
-        datum.flexible_daily_budgets_enabled = datum.is_flexible_daily_budgets;
-        delete datum.is_flexible_daily_budgets;
-      }
-
       return {...fixedKeys, [this.type.slice(0, -1)]: datum};
     });
   }

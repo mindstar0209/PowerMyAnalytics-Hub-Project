@@ -183,7 +183,7 @@ export class CleanupCron {
         try {
           await sql.query(`KILL ${connection.Id}`);
         } catch (e) {
-          console.error('Failed to kill');
+          console.error('Failed to kill', e.message);
         }
       }
 

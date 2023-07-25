@@ -63,7 +63,7 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<
     const json = await res.json();
 
     if (!res.ok) {
-      if (json.length) {
+      if (Array.isArray(json)) {
         console.error(JSON.stringify(json));
         if (json[0].error_message === 'http.user.account.deactivated') {
           throw new AuthorizationError('User account deactivated');
@@ -72,7 +72,7 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<
       } else if (typeof json === 'object') {
         console.error(JSON.stringify(json));
         if (json.error_key === 'access_denied') {
-          throw new AuthorizationError(`User account deactivated: ${json.error_message}`);
+          throw new AuthorizationError(json.error_message);
         }
         throw new Error(json.error_message);
       }

@@ -15,6 +15,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {v4 as uuid} from 'uuid';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
+import {Token} from 'simple-oauth2';
 
 export interface WalmartAccount extends ProviderAccountDocument {
   timezone?: string;
@@ -157,6 +158,36 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<
     await this.validateRequiredScopes(token);
 
     return this.simpleOAuth2Client.accessToken.create(token);
+  }
+
+  async asyncRequest(path: string, token: Token): Promise<string> {
+    const url = this.config.apiUrl + path;
+
+    console.info('Requesting Walmart Async', url, token.access_token);
+
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        authorization: 'Basic ' + token.credentials.credentialsBase64,
+        'WM_SVC.NAME': 'Walmart Marketplace',
+        'WM_SEC.ACCESS_TOKEN': token.access_token,
+        'WM_QOS.CORRELATION_ID': uuid(),
+        'WM_CONSUMER.CHANNEL.TYPE': this.config.channelType,
+        'content-type': 'application/json',
+        accept: 'application/json',
+        host: 'marketplace.walmartapis.com',
+      },
+    });
+
+    const json = await res.json();
+    console.info('Async response', json);
+
+    if (!res.ok) {
+      console.error(json);
+      throw new Error(json.message);
+    }
+
+    return json;
   }
 
   async request(

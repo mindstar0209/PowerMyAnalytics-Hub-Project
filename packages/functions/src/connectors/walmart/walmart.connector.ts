@@ -4,10 +4,13 @@ import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {fixKeysName} from '../../../../shared/utils/fix-keys-name/fix-keys-name';
 import {WalmartAccount, WalmartOAuthProvider} from './walmart.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {ReportFilter} from '../../../../shared/types/filter/filter';
-import {walmartOrderStatuses} from './walmart.config';
+import {walmartAsyncReportType, walmartOrderStatuses} from './walmart.config';
+import {ServerError} from '../../utils/errors/errors';
+import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
+import {CSV2JSON} from '../../utils/csv/csv-parser';
 
 type WalmartType = 'inventory' | 'inventory_performance' | 'orders' | 'returns' | 'recon';
 
@@ -166,6 +169,86 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
     return `${date.substr(4, 4)}-${date.substr(0, 2)}-${date.substr(2, 2)}`;
   }
 
+  async asyncReportStatus(account: WalmartAccount, dateRange: DateRange, config: any, reportInfo: any) {
+    const req = reportInfo.requests;
+
+    if (req.length === 0) {
+      return new DataResponse([]);
+    } else {
+      const updatedReport = req[0]; // most updated report
+
+      if (updatedReport.requestStatus === 'READY') {
+        return updatedReport;
+      }
+      if (updatedReport.requestStatus === 'INPROGRESS') {
+        return false;
+      }
+      if (updatedReport.requestStatus === 'ERROR') {
+        throw new Error('report status - ERROR');
+      }
+
+      throw new ServerError(`Explore report status - ${updatedReport.requestStatus}`);
+    }
+  }
+
+  async asyncReportData(
+    account: WalmartAccount,
+    dateRange: DateRange,
+    config: WalmartReportDataConfig,
+    reportInfo: any,
+    reportStatus: any
+  ): Promise<DataResponse> {
+    const reqDownloadLink = await this.provider.request('/v3/reports/downloadReport', account.token, '', 'GET', {
+      requestId: reportStatus.requestId,
+    });
+    const downloadLink = reqDownloadLink.data.downloadURL;
+
+    const res = await this.downloadReport(downloadLink);
+
+    switch (config.type) {
+      case 'inventory':
+        return new DataResponse(this.buildInventory(res));
+      case 'inventory_performance':
+        return new DataResponse(this.buildInventoryPerformance(res));
+      default:
+        return new DataResponse([]);
+    }
+  }
+
+  async downloadReport(downloadUrl: string) {
+    const fileContent: string = (await new RemoteUnZipper(downloadUrl, 'zip').load()) as string;
+    return new DataResponse(CSV2JSON(fileContent));
+  }
+
+  buildInventory(data: DataResponse) {
+    const res = data.data.filter((item: any) => item['Item ID']);
+
+    return res.map((item: any) => {
+      const fixed = fixKeysName(item);
+
+      fixed.date = new Date();
+      fixed.OFFER_START_DATE = this.buildWalmartDay(fixed.Offer_Start_Date);
+      fixed.OFFER_END_DATE = this.buildWalmartDay(fixed.Offer_End_Date);
+      fixed.ITEM_CREATION_DATE = this.buildWalmartDay(fixed.Item_Creation_Date);
+      fixed.ITEM_LAST_UPDATED = this.buildWalmartDay(fixed.Item_Last_Updated);
+
+      return fixed;
+    });
+  }
+
+  buildInventoryPerformance(data: any) {
+    return data.data.map((item: any) => {
+      const fixed = fixKeysName(item);
+
+      fixed.date = new Date();
+      fixed.SKU = fixed.SKU_ID;
+      delete fixed.SKU_ID;
+      ['Item_Conversion_Rate', 'GMV_Comp_rate'].forEach(key => (fixed[key] = Number(fixed[key]) / 100));
+
+      return fixed;
+    });
+  }
+
   async reportData(
     account: WalmartAccount,
     dateRange: DateRange,
@@ -183,46 +266,15 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
     let req: DataResponse, res: any[] | any, report: any[], path: string, otherParams: any;
     switch (config.type) {
       case 'inventory':
-        req = await this.provider.request('/v3/getReport', account.token, 'report', 'GET', {
-          type: 'item',
-        });
-
-        res = req.data.filter((item: any) => item['PARTNER ID']);
-
-        report = res.map((item: any) => {
-          const fixed = fixKeysName(item);
-
-          fixed.date = today;
-          fixed.OFFER_START_DATE = this.buildWalmartDay(fixed.OFFER_START_DATE);
-          fixed.OFFER_END_DATE = this.buildWalmartDay(fixed.OFFER_END_DATE);
-          fixed.ITEM_CREATION_DATE = this.buildWalmartDay(fixed.ITEM_CREATION_DATE);
-          fixed.ITEM_LAST_UPDATED = this.buildWalmartDay(fixed.ITEM_LAST_UPDATED);
-
-          return fixed;
-        });
-
-        return new DataResponse(report);
       case 'inventory_performance':
-        req = await this.provider.request('/v3/getReport', account.token, 'report', 'GET', {
-          type: 'itemPerformance',
-        });
+        const reportType = walmartAsyncReportType[config.type];
+        // https://developer.walmart.com/api/us/mp/onrequestreports#operation/getRequestsStatus
+        const asyncReq = await this.provider.asyncRequest(
+          `/v3/reports/reportRequests?reportType=${reportType}&limit=1`,
+          account.token
+        );
 
-        res = req.data;
-
-        report = res.map((item: any) => {
-          const fixed = fixKeysName(item);
-
-          fixed.date = today;
-
-          fixed.SKU = fixed.SKU_ID;
-          delete fixed.SKU_ID;
-
-          ['Item_Conversion_Rate', 'GMV_Comp_rate'].forEach(key => (fixed[key] = Number(fixed[key]) / 100));
-
-          return fixed;
-        });
-
-        return new DataResponse(report);
+        return new AsyncDataResponse(asyncReq);
       case 'orders':
         // orders can fetch only 180 days back from today
         const earliest = new Date(today.getTime() - 179 * dayTime);

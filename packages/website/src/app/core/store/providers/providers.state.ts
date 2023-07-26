@@ -192,7 +192,7 @@ export class ConnectorsProvidersState implements NgxsOnInit {
    */
   @Action(OpenConnectorInLookerStudio)
   async openConnectorInLookerStudio({}: StateContext<ProvidersStateModel>, {connector}: OpenConnectorInLookerStudio) {
-    window.open(connector.integrations.lookerStudio);
+    window.open(connector.integrations.dataStudio);
   }
 
   @Action(GetAccountScopes)

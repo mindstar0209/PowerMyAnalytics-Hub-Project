@@ -5,9 +5,9 @@ import * as httpErrors from 'http-errors';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export type CampaignMonitorBaseDimensionsConfig = ReportDataConfig & {
+export interface CampaignMonitorBaseDimensionsConfig extends ReportDataConfig {
   client_id: string;
-};
+}
 
 export class CampaignMonitorBaseDimensionsReport extends DateInvariantConnectorReport<
   CampaignMonitorAccount,

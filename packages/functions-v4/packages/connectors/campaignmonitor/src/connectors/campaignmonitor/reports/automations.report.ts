@@ -7,9 +7,9 @@ import {toShortISO} from '@pma/shared/utils/date/date';
 import {CampaignMonitorBaseReportConfig} from './_base.report';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 
-export type CampaignMonitorAutomationsReportConfig = CampaignMonitorBaseReportConfig & {
+export interface CampaignMonitorAutomationsReportConfig extends CampaignMonitorBaseReportConfig {
   journey_id: string;
-};
+}
 
 export class CampaignMonitorAutomationsReport extends LifetimeConnectorReport<
   CampaignMonitorAccount,

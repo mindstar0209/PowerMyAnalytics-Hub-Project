@@ -4,11 +4,11 @@ import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {BaseCampaignMonitorReport, CampaignMonitorBaseReportConfig} from './_base.report';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
-// import * as httpErrors from 'http-errors';
+import * as httpErrors from 'http-errors';
 
-export type CampaignMonitorListsReportConfig = CampaignMonitorBaseReportConfig & {
+export interface CampaignMonitorListsReportConfig extends CampaignMonitorBaseReportConfig {
   list_id: string;
-};
+}
 
 export class CampaignMonitorListsReport extends BaseCampaignMonitorReport {
   type = 'lists';
@@ -28,11 +28,11 @@ export class CampaignMonitorListsReport extends BaseCampaignMonitorReport {
     console.log('logging config from report', config);
     const client = CampaignMonitorAuth.getClient(account);
 
-    // console.log('logging account for the second time from report', account);
-    //
-    // const adClient = this.getAdClient(account, config.client_id);
-    //
-    // console.info('using this client', adClient);
+    console.log('logging account for the second time from report', account);
+
+    const adClient = this.getAdClient(account, config.client_id);
+
+    console.info('using this client', adClient);
 
     const today = toShortISO(new Date());
 
@@ -48,17 +48,16 @@ export class CampaignMonitorListsReport extends BaseCampaignMonitorReport {
     // return new DataResponse(report);
   }
 
-  // getAdClient(account: CampaignMonitorAccount, config: any) {
-  //
-  //   console.log('logging account from base report', account);
-  //   const client = (account.clients ?? []).find(a => a.id === config.client_id);
-  //   console.log('logging client from base report', client);
-  //   if (!client) {
-  //     throw new httpErrors.BadRequest('Client not found');
-  //   } else {
-  //     return client;
-  //   }
-  // }
+  getAdClient(account: CampaignMonitorAccount, config: any) {
+    console.log('logging account from base report', account);
+    const client = (account.clients ?? []).find(a => a.id === config.client_id);
+    console.log('logging client from base report', client);
+    if (!client) {
+      throw new httpErrors.BadRequest('Client not found');
+    } else {
+      return client;
+    }
+  }
 
   queries(account: CampaignMonitorAccount) {
     const clients = account.clients ?? [];

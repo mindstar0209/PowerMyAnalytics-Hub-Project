@@ -8,9 +8,9 @@ import {toShortISO} from '@pma/shared/utils/date/date';
 import {sql} from '@pma-functions/core/src/services';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 
-export type CampaignMonitorCampaignsReportConfig = CampaignMonitorBaseReportConfig & {
+export interface CampaignMonitorCampaignsReportConfig extends CampaignMonitorBaseReportConfig {
   campaign_id: string;
-};
+}
 
 export class CampaignMonitorCampaignsReport extends LifetimeConnectorReport<
   CampaignMonitorAccount,
@@ -42,24 +42,26 @@ export class CampaignMonitorCampaignsReport extends LifetimeConnectorReport<
     // https://www.campaignmonitor.com/api/campaigns/#campaign-summary
     const res = await client.getCampaignsReport(config.campaign_id);
 
-    res.data[0].date = today;
-    res.data[0].campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
+    const report = res.data[0];
+    report.date = today;
+    report.campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
 
     // obtain campaign sent date (do not store during config, firebase document limit #2584)
     const campaignRaws = await this.reportHelper(config);
 
     if (campaignRaws.length > 0) {
-      res.data[0].sent_date = campaignRaws[0].sent_date;
+      report.sent_date = campaignRaws[0].sent_date;
     } else {
       const campaigns = await client.getListCampaignsJourneys(config.client_id, this.type);
 
-      res.data[0].sent_date = campaigns.Results.find((c: any) => c.CampaignID === config.campaign_id).SentDate;
+      console.log('logging config.campaign_id from report method in campaigns.report.ts', config.campaign_id);
+      report.sent_date = campaigns.Results.find((c: any) => c.CampaignID === config.campaign_id).SentDate;
     }
 
-    delete res.data[0].WebVersionURL;
-    delete res.data[0].WebVersionTextURL;
+    delete report.WebVersionURL;
+    delete report.WebVersionTextURL;
 
-    const report = res.data[0];
+    // const report = res.data[0];
 
     return new DataResponse([report]);
   }

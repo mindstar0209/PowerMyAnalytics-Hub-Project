@@ -6,9 +6,9 @@ import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {CampaignMonitorBaseDimensionsConfig} from './_base_dimensions.report';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 
-export type CampaignMonitorListsDimensionsReportConfig = CampaignMonitorBaseDimensionsConfig & {
+export interface CampaignMonitorListsDimensionsReportConfig extends CampaignMonitorBaseDimensionsConfig {
   client_id: string;
-};
+}
 
 export class CampaignMonitorListsDimensionsReport extends DateInvariantConnectorReport<
   CampaignMonitorAccount,

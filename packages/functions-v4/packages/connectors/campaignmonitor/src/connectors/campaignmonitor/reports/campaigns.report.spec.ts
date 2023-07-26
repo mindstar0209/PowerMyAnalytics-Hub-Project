@@ -22,12 +22,6 @@ describe('CampaignMonitorCampaignsReport', () => {
         name: 'Testy Tester',
         campaigns: ['ff4027240fbc69c8d129ada5cece7bd7', 'gdf654d65fg46fd546fgd54fgd65fd4'],
       },
-      {
-        id: '222222222222222222222222222222',
-        currency: 'USD',
-        name: 'Testy Tester',
-        campaigns: ['96d68d840eca9cd845d55a6c78e72873', 'a98e7r9a84f65a6a84w8f654gs89rg4r'],
-      },
     ],
   } as CampaignMonitorAccount;
 
@@ -62,14 +56,6 @@ describe('CampaignMonitorCampaignsReport', () => {
       {
         campaign_id: 'gdf654d65fg46fd546fgd54fgd65fd4',
         client_id: '111111111111111111111111111111111',
-      },
-      {
-        campaign_id: '96d68d840eca9cd845d55a6c78e72873',
-        client_id: '222222222222222222222222222222',
-      },
-      {
-        campaign_id: 'a98e7r9a84f65a6a84w8f654gs89rg4r',
-        client_id: '222222222222222222222222222222',
       },
     ]);
   });

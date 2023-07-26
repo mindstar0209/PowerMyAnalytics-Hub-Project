@@ -2,9 +2,9 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 
-export type CampaignMonitorBaseReportConfig = ReportDataConfig & {
+export interface CampaignMonitorBaseReportConfig extends ReportDataConfig {
   client_id: string;
-};
+}
 
 export abstract class BaseCampaignMonitorReport extends LifetimeConnectorReport<
   CampaignMonitorAccount,

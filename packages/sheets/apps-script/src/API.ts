@@ -339,8 +339,8 @@ class API extends OAuth {
     let formattingTextStyles: any[] = [];
     let formattingHorizontal: any[] = [];
     let formattingVertical: any[] = [];
-    let formattingWrap: any[] = [];
     let formattingNumber: any[] = [];
+    // let formattingWrap: any[] = [];
 
     const rangeFormattingCheck = rangeFormatting.getValues()[0];
     if (rangeFormattingCheck[0] !== '') {
@@ -348,8 +348,8 @@ class API extends OAuth {
       formattingTextStyles = rangeFormatting.getTextStyles();
       formattingHorizontal = rangeFormatting.getHorizontalAlignments();
       formattingVertical = rangeFormatting.getVerticalAlignments();
-      formattingWrap = rangeFormatting.getWraps(); // getWraps() incorrectly returns true by default even though text is not wrapped
       formattingNumber = rangeFormatting.getNumberFormats();
+      // formattingWrap = rangeFormatting.getWraps(); // getWraps() incorrectly returns true by default even though text is not wrapped
       console.log(
         'Sheets: ' + 'Formatting sampled from row, column:',
         row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns,
@@ -508,15 +508,22 @@ class API extends OAuth {
               const formatColumnStyles = [];
               const formatColumnHorizontal = [];
               const formatColumnVertical = [];
-              const formatColumnWrap = [];
               const formatColumnNumber = [];
+              // const formatColumnWrap = [];
+
+              // Cache variables outside the loop
+              const formattingTextStyles0 = formattingTextStyles[0][i];
+              const formattingHorizontal0 = formattingHorizontal[0][i];
+              const formattingVertical0 = formattingVertical[0][i];
+              const formattingNumber0 = formattingNumber[0][i];
+              // const formattingWrap0 = formattingWrap[0][i];
 
               for (let r = 0; r < table.length; r++) {
-                formatColumnStyles.push([formattingTextStyles[0][i].copy().build()]);
-                formatColumnHorizontal.push([formattingHorizontal[0][i]]);
-                formatColumnVertical.push([formattingVertical[0][i]]);
-                formatColumnWrap.push([formattingWrap[0][i]]);
-                formatColumnNumber.push([formattingNumber[0][i]]);
+                formatColumnStyles.push([formattingTextStyles0.copy().build()]);
+                formatColumnHorizontal.push([formattingHorizontal0]);
+                formatColumnVertical.push([formattingVertical0]);
+                formatColumnNumber.push([formattingNumber0]);
+                // formatColumnWrap.push([formattingWrap0]);
               }
 
               colRange.setTextStyles(formatColumnStyles);

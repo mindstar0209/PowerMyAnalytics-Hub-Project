@@ -156,6 +156,7 @@ export class CleanupCron {
   }
 
   async killSleepingDatabaseConnections() {
+    console.log('Open connections', (await sql.query("SHOW STATUS LIKE 'Threads_connected'"))[0].Value);
     const connections = await sql.streamQuery('SHOW FULL PROCESSLIST');
     const commands = [];
     for await (const connection of connections) {
@@ -193,6 +194,7 @@ export class CleanupCron {
       }
     }
 
+    console.log('Killing', commands.length, 'connections');
     await sql.query(commands.join('; '));
   }
 
@@ -206,6 +208,7 @@ export class CleanupCron {
     const killSleepingDatabaseConnectionsOpts: functions.RuntimeOptions = {
       ...opts,
       memory: '4GB',
+      maxInstances: 9,
     };
 
     return {

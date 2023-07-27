@@ -512,17 +512,17 @@ class API extends OAuth {
               // const formatColumnWrap = [];
 
               // Cache variables outside the loop
-              const formattingTextStyles0 = formattingTextStyles[0][i];
-              const formattingHorizontal0 = formattingHorizontal[0][i];
-              const formattingVertical0 = formattingVertical[0][i];
-              const formattingNumber0 = formattingNumber[0][i];
+              const defaultFormattingTextStyle = formattingTextStyles[0][i];
+              const defaultFormattingHorizontal = formattingHorizontal[0][i];
+              const defaultFormattingVertical = formattingVertical[0][i];
+              const defaultFormattingNumber = formattingNumber[0][i];
               // const formattingWrap0 = formattingWrap[0][i];
 
               for (let r = 0; r < table.length; r++) {
-                formatColumnStyles.push([formattingTextStyles0.copy().build()]);
-                formatColumnHorizontal.push([formattingHorizontal0]);
-                formatColumnVertical.push([formattingVertical0]);
-                formatColumnNumber.push([formattingNumber0]);
+                formatColumnStyles.push([defaultFormattingTextStyle.copy().build()]);
+                formatColumnHorizontal.push([defaultFormattingHorizontal]);
+                formatColumnVertical.push([defaultFormattingVertical]);
+                formatColumnNumber.push([defaultFormattingNumber]);
                 // formatColumnWrap.push([formattingWrap0]);
               }
 

@@ -156,7 +156,6 @@ export class CleanupCron {
   }
 
   async killSleepingDatabaseConnections() {
-    console.log('Open connections', (await sql.query("SHOW STATUS LIKE 'Threads_connected'"))[0].Value);
     const connections = await sql.streamQuery('SHOW FULL PROCESSLIST');
     const commands = [];
     for await (const connection of connections) {

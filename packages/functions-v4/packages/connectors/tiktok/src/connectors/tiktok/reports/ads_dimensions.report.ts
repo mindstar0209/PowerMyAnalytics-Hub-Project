@@ -10,8 +10,8 @@ export class TikTokAdsDimensionsReport extends TikTokBaseDimensionsReport {
   path = 'ad/get/';
 
   joins = {
-    adsgroups_dimensions: {isUnique: true, keys: ['adgroup_id']},
     campaigns_dimensions: {isUnique: true, keys: ['campaign_id']},
+    adsgroups_dimensions: {isUnique: true, keys: ['adgroup_id']},
   };
 
   async report(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig) {

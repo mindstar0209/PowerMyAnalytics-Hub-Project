@@ -549,9 +549,9 @@ export class ReportQuery {
           const intersection = joinTables.filter(x => usedTables.has(x));
 
           if (intersection.length > 0) {
-            // we have value from this join
+            /* we have value from this join */
             if (shouldUpdate) {
-              // only update if we are at the top level (not in recursive call)
+              /* only update if we are at the top level (not in recursive call) */
               for (const table of joinTables) {
                 skip.add(table);
               }

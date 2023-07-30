@@ -47,17 +47,6 @@ export class SQLDatabaseService {
         });
         process.on('exit', () => pool.end());
 
-        let activeConnections = 0;
-
-        pool.on('acquire', () => {
-          activeConnections++;
-          console.log(`Connection acquired. Active connections: ${activeConnections}`);
-        });
-
-        pool.on('release', () => {
-          activeConnections--;
-          console.log(`Connection released. Active connections: ${activeConnections}`);
-        });
         resolve(pool);
       } catch (err) {
         console.error(err);
@@ -180,7 +169,10 @@ export class SQLDatabaseService {
     }
 
     recordStream
-      .on('result', () => {
+      .on('result', res => {
+        if (res.Info === sql) {
+          console.log('Process ID:', res.Info, res.Id, res.State, res.Time);
+        }
         ++recordsNumber;
       })
       .on('error', (error: QueryError) => {

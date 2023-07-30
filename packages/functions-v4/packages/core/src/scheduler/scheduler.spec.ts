@@ -34,7 +34,7 @@ describe('Scheduler', () => {
 
     const exports = scheduler.exports();
 
-    (expect(exports) as any).toHaveProperty('periodicJobs');
+    (expect(exports) as any).toHaveProperty('schedule');
   });
 
   it('scheduler without a schedule should not export a "periodicJobs" function', async () => {
@@ -43,7 +43,7 @@ describe('Scheduler', () => {
 
     const exports = scheduler.exports();
 
-    (expect(exports) as any).not.toHaveProperty('periodicJobs');
+    (expect(exports) as any).not.toHaveProperty('schedule');
   });
 
   it('preRun should update database management', async () => {

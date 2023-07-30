@@ -1167,7 +1167,12 @@ export abstract class DataConnector<
     }
     console.log('filtered accounts', {config: configAccounts.length, report: reportAccounts.length});
 
-    const configTasks = configAccounts.map(account => this.getConfigTask(account));
+    let configTasks: InitialTask[] = [];
+    if (!this.isV4Migrated) {
+      // disable config tasks for v4 migrated connectors
+      configTasks = configAccounts.map(account => this.getConfigTask(account));
+    }
+
     const coverageTasks = coverageAccounts.map(account => this.getCoverageTask(account));
 
     // Filter out accounts that have no usage, for no config tasks

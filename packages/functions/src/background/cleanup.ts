@@ -192,9 +192,10 @@ export class CleanupCron {
         commands.push(`KILL ${connection.Id}`);
       }
     }
-
     console.log('Killing', commands.length, 'connections');
-    await sql.query(commands.join('; '));
+    if (commands.length) {
+      await sql.query(commands.join('; '));
+    }
   }
 
   exports() {

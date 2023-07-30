@@ -37,7 +37,7 @@ export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
     });
   }
 
-  queries(account: AmazonMwsAccount): Dictionary[] {
+  reportQueries(account: AmazonMwsAccount): Dictionary[] {
     const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
     if (!isFBA) {
       return [];

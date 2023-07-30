@@ -52,7 +52,7 @@ export class AmazonMwsExcessInventoryFBAReport extends BaseLifeTimeReports {
     }) as any;
   }
 
-  queries(account: AmazonMwsAccount) {
+  reportQueries(account: AmazonMwsAccount) {
     const marketplaces = account.marketplaces || [];
     const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
     if (!isFBA) {

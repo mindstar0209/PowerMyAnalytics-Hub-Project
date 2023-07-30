@@ -32,7 +32,7 @@ export class AmazonMwsInventoryFBAReport extends BaseDataInvariantReports {
     });
   }
 
-  queries(account: AmazonMwsAccount) {
+  reportQueries(account: AmazonMwsAccount) {
     const marketplaces = account.marketplaces || [];
     const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
     if (!isFBA) {

@@ -50,6 +50,10 @@ export abstract class BaseReports extends ConnectorReport<AmazonMwsAccount, Amaz
   }
 
   queries(account: AmazonMwsAccount) {
+    return [];
+  }
+
+  reportQueries(account: AmazonMwsAccount) {
     return [{['account_id']: account.id}];
   }
 }

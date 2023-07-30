@@ -67,7 +67,7 @@ export class AmazonMwsInventoryReport extends BaseDataInvariantReports {
     });
   }
 
-  queries(account: AmazonMwsAccount) {
+  reportQueries(account: AmazonMwsAccount) {
     const marketplaces = account.marketplaces || [];
 
     const isSupported = (m: string, t: string) => {

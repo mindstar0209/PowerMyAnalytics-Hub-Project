@@ -32,7 +32,7 @@ describe('AmazonMwsExcessInventoryFBAReport', () => {
   });
 
   it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
+    const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([{account_id: '123', marketplace_id: 'ATVPDKIKX0DER'}]);
   });
@@ -92,7 +92,7 @@ describe('AmazonMwsExcessInventoryFBAReport', () => {
 
   it('should get empty queries', async () => {
     account.isFBA = 'false';
-    const queries = report.queries(account as any);
+    const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([]);
   });

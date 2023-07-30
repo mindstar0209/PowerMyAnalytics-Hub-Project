@@ -47,6 +47,12 @@ describe('Base Insights Report', () => {
     config = {type: 'estimated_fee'};
   });
 
+  it('should get the correct queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
       async listingsMarketplaceReport(...args: any[]) {

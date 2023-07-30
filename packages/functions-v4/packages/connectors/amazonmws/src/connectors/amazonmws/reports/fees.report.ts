@@ -5,6 +5,7 @@ import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export interface AmazonMwsFeesReportConfig extends ReportDataConfig {
   marketplace_id?: string;
@@ -101,7 +102,11 @@ export class AmazonMwsFeesReport extends ConnectorReport<AmazonMwsAccount, Amazo
     return new DataResponse(report, res.extras);
   }
 
-  queries(account: AmazonMwsAccount) {
+  queries(account: AmazonMwsAccount): Dictionary[] {
+    return [];
+  }
+
+  reportQueries(account: AmazonMwsAccount) {
     return [{['account_id']: account.id}];
   }
 }

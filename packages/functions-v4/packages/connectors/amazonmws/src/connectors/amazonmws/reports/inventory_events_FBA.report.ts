@@ -19,8 +19,4 @@ export class AmazonMwsInventoryEventsFBAReport extends ConnectorReport<
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsInventoryEventsFBAReportConfig) {
     return new DataResponse([]); // TODO report is deprecated #3800
   }
-
-  queries(account: AmazonMwsAccount) {
-    return [];
-  }
 }

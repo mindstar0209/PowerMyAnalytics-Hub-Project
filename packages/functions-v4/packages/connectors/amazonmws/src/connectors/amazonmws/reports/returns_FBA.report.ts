@@ -29,11 +29,11 @@ export class AmazonMwsReturnsFBAReport extends BaseReports {
     });
   }
 
-  queries(account: AmazonMwsAccount) {
+  reportQueries(account: AmazonMwsAccount) {
     const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
     if (!isFBA) {
       return [];
     }
-    return super.queries(account);
+    return super.reportQueries(account);
   }
 }

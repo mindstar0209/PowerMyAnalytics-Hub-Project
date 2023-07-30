@@ -26,10 +26,16 @@ describe('AmazonMwsFeesReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/feesReport.json'))));
   });
 
+  it('should get the correct report queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{account_id: '123'}]);
+  });
+
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123'}]);
+    expect(queries).toEqual([]);
   });
 
   function setupMockReport(func: CallableFunction) {

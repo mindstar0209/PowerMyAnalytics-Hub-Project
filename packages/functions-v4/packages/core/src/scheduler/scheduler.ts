@@ -17,6 +17,10 @@ import {wait} from '@pma/shared/utils/wait/wait';
 import {getFunctions} from 'firebase-admin/functions';
 import {admin} from '../firebase';
 
+// firebase gen2 functions
+import {MemoryOption} from 'firebase-functions/v2/options';
+const {onSchedule} = require('firebase-functions/v2/scheduler');
+
 export interface DbTaskParams {
   table: string;
   override: 'all' | 'dates' | 'none';
@@ -53,7 +57,11 @@ export abstract class Scheduler {
   static FAILED_TOLERANCE = 50; // Should perhaps get this parameter from the queue object.
 
   schedule: string | null = '0 * * * *'; // Run every hour
-  memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB'; // Prefer as little memory as possible!
+
+  // Prefer as little memory as possible!
+  memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB';
+  gen2Memory: MemoryOption = '2GiB';
+
   retries = 3; // Retry 3 times, override with 50 for connectors that throw TryAgainSoonError
 
   // Scheduler rate limits
@@ -442,15 +450,17 @@ export abstract class Scheduler {
     };
 
     if (this.schedule !== null) {
-      exportedFunctions.periodicJobs = functions
-        .runWith({
+      // v2 function name(s) can only contain lower case letters, numbers, hyphens, and not exceed 62 characters in length
+      exportedFunctions.schedule = onSchedule(
+        {
           timeoutSeconds: MAX_TIMEOUT_SECONDS,
-          memory: this.memory,
+          memory: this.gen2Memory,
           maxInstances: 1,
-        })
-        .pubsub.schedule(this.schedule)
-        .timeZone('UTC')
-        .onRun(this.addPeriodicJobs.bind(this));
+          schedule: this.schedule,
+          timeZone: 'UTC',
+        },
+        this.addPeriodicJobs.bind(this)
+      );
     }
 
     return exportedFunctions;

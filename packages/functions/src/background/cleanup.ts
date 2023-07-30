@@ -193,7 +193,9 @@ export class CleanupCron {
       }
     }
 
-    await sql.query(commands.join('; '));
+    if (commands.length) {
+      await sql.query(commands.join('; '));
+    }
   }
 
   exports() {

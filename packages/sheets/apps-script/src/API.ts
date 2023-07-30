@@ -339,8 +339,8 @@ class API extends OAuth {
     let formattingTextStyles: any[] = [];
     let formattingHorizontal: any[] = [];
     let formattingVertical: any[] = [];
-    let formattingWrap: any[] = [];
     let formattingNumber: any[] = [];
+    // let formattingWrap: any[] = [];
 
     const rangeFormattingCheck = rangeFormatting.getValues()[0];
     if (rangeFormattingCheck[0] !== '') {
@@ -348,8 +348,8 @@ class API extends OAuth {
       formattingTextStyles = rangeFormatting.getTextStyles();
       formattingHorizontal = rangeFormatting.getHorizontalAlignments();
       formattingVertical = rangeFormatting.getVerticalAlignments();
-      formattingWrap = rangeFormatting.getWraps(); // getWraps() incorrectly returns true by default even though text is not wrapped
       formattingNumber = rangeFormatting.getNumberFormats();
+      // formattingWrap = rangeFormatting.getWraps(); // getWraps() incorrectly returns true by default even though text is not wrapped
       console.log(
         'Sheets: ' + 'Formatting sampled from row, column:',
         row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns,
@@ -508,15 +508,22 @@ class API extends OAuth {
               const formatColumnStyles = [];
               const formatColumnHorizontal = [];
               const formatColumnVertical = [];
-              const formatColumnWrap = [];
               const formatColumnNumber = [];
+              // const formatColumnWrap = [];
+
+              // Cache variables outside the loop
+              const defaultFormattingTextStyle = formattingTextStyles[0][i];
+              const defaultFormattingHorizontal = formattingHorizontal[0][i];
+              const defaultFormattingVertical = formattingVertical[0][i];
+              const defaultFormattingNumber = formattingNumber[0][i];
+              // const formattingWrap0 = formattingWrap[0][i];
 
               for (let r = 0; r < table.length; r++) {
-                formatColumnStyles.push([formattingTextStyles[0][i].copy().build()]);
-                formatColumnHorizontal.push([formattingHorizontal[0][i]]);
-                formatColumnVertical.push([formattingVertical[0][i]]);
-                formatColumnWrap.push([formattingWrap[0][i]]);
-                formatColumnNumber.push([formattingNumber[0][i]]);
+                formatColumnStyles.push([defaultFormattingTextStyle.copy().build()]);
+                formatColumnHorizontal.push([defaultFormattingHorizontal]);
+                formatColumnVertical.push([defaultFormattingVertical]);
+                formatColumnNumber.push([defaultFormattingNumber]);
+                // formatColumnWrap.push([formattingWrap0]);
               }
 
               colRange.setTextStyles(formatColumnStyles);
@@ -1590,5 +1597,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-  return '188'; // PRODUCTION: Change to the next deployed version of apps script
+  return '189'; // PRODUCTION: Change to the next deployed version of apps script
 }

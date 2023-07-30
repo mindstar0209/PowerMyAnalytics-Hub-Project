@@ -9,6 +9,11 @@ npm i -D @types/google-apps-script @types/google-apps-script-oauth2
 It should install both @types/google-apps-script @types/google-apps-script-oauth2 and clasp
 
 When you want to push the code go to `apps-script` and run:
+If it's the first time you run it, you should login to clasp
+
+```
+clasp login
+```
 
 ```
 npm run deploy

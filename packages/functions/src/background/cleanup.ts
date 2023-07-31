@@ -158,6 +158,7 @@ export class CleanupCron {
   async killSleepingDatabaseConnections() {
     const connections = await sql.streamQuery('SHOW FULL PROCESSLIST');
     const commands = [];
+    const isFirebaseLongQueryCommands = [];
     for await (const connection of connections) {
       const isAsleepLong = connection.Command === 'Sleep' && Number(connection.Time) > 60;
       const isFirebaseLongQuery =
@@ -174,12 +175,7 @@ export class CleanupCron {
         Number(connection.Time) > 5;
 
       if (isFirebaseLongQuery) {
-        await emailsService.sendFreeFormEmail(
-          'tal.grynbaum@powermyanalytics.com',
-          'Query running for long',
-          JSON.stringify(connection)
-        );
-
+        isFirebaseLongQueryCommands.push(connection.slice(0, 1000));
         try {
           await sql.query(`KILL ${connection.Id}`);
         } catch (e) {
@@ -195,6 +191,14 @@ export class CleanupCron {
     console.log('Killing', commands.length, 'connections');
     if (commands.length) {
       await sql.query(commands.join('; '));
+    }
+
+    if (isFirebaseLongQueryCommands.length) {
+      await emailsService.sendFreeFormEmail(
+        'tal.grynbaum@powermyanalytics.com',
+        'Query running for long',
+        JSON.stringify(isFirebaseLongQueryCommands)
+      );
     }
   }
 

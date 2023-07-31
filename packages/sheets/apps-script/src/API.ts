@@ -512,7 +512,7 @@ class API extends OAuth {
 
               // Don't apply number formatting to date columns
               if (f.semantics.semanticGroup !== 'DATETIME') {
-                colRange.setNumberFormats(formattingNumber[0][i]);
+                colRange.setNumberFormat(formattingNumber[0][i]);
               }
             }
           } catch (e) {
@@ -522,22 +522,6 @@ class API extends OAuth {
         }
       }
     });
-
-    // For templates, add datasource in additional column. TODO: remove when V1 templates are obsolete
-    if (false && fieldNames && fieldNames.length > 0) {
-      let sheetName = sheet.getSheetName();
-      let tableAdditional = [];
-
-      tableAdditional.push(['Source']);
-      for (let i = 0; i < table.length - 1; i++) {
-        // Table includes header
-        tableAdditional.push([sheetName]);
-      }
-
-      const columnDataSource = range.getLastColumn() + 1;
-      const rangeDataSource = sheet.getRange(row + rowOffsetHeaderDateRange, columnDataSource, table.length, 1);
-      rangeDataSource.setValues(tableAdditional);
-    }
   }
 
   spreadsheetGetCurrencyUnicode(countryCode: string): string {

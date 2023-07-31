@@ -1,9 +1,8 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
-import {CampaignMonitorBaseReportConfig} from './_base.report';
+import {BaseCampaignMonitorReport, CampaignMonitorBaseReportConfig} from './_base.report';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {sql} from '@pma-functions/core/src/services';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
@@ -12,10 +11,7 @@ export interface CampaignMonitorCampaignsReportConfig extends CampaignMonitorBas
   campaign_id: string;
 }
 
-export class CampaignMonitorCampaignsReport extends LifetimeConnectorReport<
-  CampaignMonitorAccount,
-  CampaignMonitorCampaignsReportConfig
-> {
+export class CampaignMonitorCampaignsReport extends BaseCampaignMonitorReport {
   type = 'campaigns';
 
   dataAvailabilityDescription = ''; // TODO remove if default
@@ -31,18 +27,13 @@ export class CampaignMonitorCampaignsReport extends LifetimeConnectorReport<
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorCampaignsReportConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 
-    // const adClient = (account.clients || []).find(a => a.id === config.client_id);
-    // if (!adClient) {
-    //   throw new httpErrors.BadRequest('Client not found');
-    // }
+    super.validateClients(account, config);
 
     const today = toShortISO(new Date());
 
     // query one campaign
-    // https://www.campaignmonitor.com/api/campaigns/#campaign-summary
-    const res = await client.getCampaignsReport(config.campaign_id);
+    const report = await client.getCampaignsReport(config.campaign_id);
 
-    const report = res.data[0];
     report.date = today;
     report.campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
 
@@ -54,7 +45,6 @@ export class CampaignMonitorCampaignsReport extends LifetimeConnectorReport<
     } else {
       const campaigns = await client.getListCampaignsJourneys(config.client_id, this.type);
 
-      console.log('logging config.campaign_id from report method in campaigns.report.ts', config.campaign_id);
       report.sent_date = campaigns.Results.find((c: any) => c.CampaignID === config.campaign_id).SentDate;
     }
 

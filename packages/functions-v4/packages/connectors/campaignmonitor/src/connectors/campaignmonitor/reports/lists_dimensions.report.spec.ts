@@ -42,7 +42,7 @@ describe('CampaignMonitorListsDimensionsReport', () => {
   beforeEach(() => {
     report = new CampaignMonitorListsDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'lists_dimensions', client_id: '123456'};
+    config = {type: 'lists_dimensions', client_id: '123456', list_id: '96d68d840eca9cd845d55a6c78e72873'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'listsDimensionsReport.json'))));
   });
 

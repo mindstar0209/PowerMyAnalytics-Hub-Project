@@ -107,39 +107,11 @@ export class CampaignMonitorAPIClient {
     return res.data;
   }
 
-  // async getLists(client_id: string) {
-  //   // https://www.campaignmonitor.com/api/v3-3/clients/#getting-subscriber-lists
-  //   const res = await this.request(`clients/${client_id}/lists.json`, 'lists');
-  //
-  //   return res.data;
-  // }
-  //
-  // async getCampaigns(client_id: string) {
-  //   // https://www.campaignmonitor.com/api/v3-3/clients/#getting-sent-campaigns
-  //   const res = await this.request(`clients/${client_id}/campaigns.json`, 'campaigns');
-  //
-  //   return res.data;
-  // }
-  //
-  // async getJourneys(client_id: string) {
-  //   // https://www.campaignmonitor.com/api/v3-3/journeys/
-  //   const res = await this.request(`clients/${client_id}/journeys.json`, 'journeys');
-  //
-  //   return res.data;
-  // }
-
   async getListCampaignsJourneys(client_id: string, type: string) {
     const res = await this.request(`clients/${client_id}/${type}.json`);
 
     return res.data;
   }
-
-  // async getSegments(client_id: string) {
-  //   // https://www.campaignmonitor.com/api/v3-3/clients/#getting-segments
-  //   const res = await this.request(`clients/${client_id}/segments.json`, 'segments');
-  //
-  //   return res.data;
-  // }
 
   async getListsReport(list_id: string) {
     // https://www.campaignmonitor.com/api/v3-3/lists/#list-stats
@@ -164,11 +136,4 @@ export class CampaignMonitorAPIClient {
 
     return res.data;
   }
-
-  // async getSegmentsReport(segment_id: string) {
-  //   // https://www.campaignmonitor.com/api/v3-3/segments/#getting-segments-details
-  //   const res = await this.request(`segments/${segment_id}/stats.json`);
-  //
-  //   return res.data;
-  // }
 }

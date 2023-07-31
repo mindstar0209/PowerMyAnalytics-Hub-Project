@@ -33,7 +33,11 @@ describe('CampaignMonitorAutomationsReport', () => {
   beforeEach(() => {
     report = new CampaignMonitorAutomationsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'automations', journey_id: '123456', client_id: '123456'};
+    config = {
+      type: 'automations',
+      journey_id: '2a2f5dc2553cebba25021c268a1e49ca',
+      client_id: '6a15598527185158b2690e852073291a',
+    };
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'automationsReport.json'))));
   });
 

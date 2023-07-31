@@ -1,41 +1,30 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
-// import * as httpErrors from 'http-errors';
-import {CampaignMonitorBaseDimensionsConfig} from './_base_dimensions.report';
+import {CampaignMonitorBaseDimensionsConfig, CampaignMonitorBaseDimensionsReport} from './_base_dimensions.report';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export interface CampaignMonitorListsDimensionsReportConfig extends CampaignMonitorBaseDimensionsConfig {
-  client_id: string;
+  list_id: string;
 }
 
-export class CampaignMonitorListsDimensionsReport extends DateInvariantConnectorReport<
-  CampaignMonitorAccount,
-  CampaignMonitorListsDimensionsReportConfig
-> {
+export class CampaignMonitorListsDimensionsReport extends CampaignMonitorBaseDimensionsReport {
   type = 'lists_dimensions';
 
   dataAvailabilityDescription = ''; // TODO remove if default
   dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default;
 
-  async report(
-    account: CampaignMonitorAccount,
-    dateRange: DateRange,
-    config: CampaignMonitorListsDimensionsReportConfig
-  ) {
+  async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorBaseDimensionsConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 
-    // const adClient = (account.clients || []).find(a => a.id === config.client_id);
-    // if (!adClient) {
-    //   throw new httpErrors.BadRequest('Client not found');
-    // }
+    super.validateClients(account, config);
 
     const res = await client.getListCampaignsJourneys(config.client_id, 'lists');
 
-    return res.map((l: any) => ({list_id: l.ListID, list_name: l.Name}));
+    const report = res.map((l: any) => ({list_id: l.ListID, list_name: l.Name}));
 
-    // return new DataResponse(report);
+    return new DataResponse(report);
   }
 
   queries(account: CampaignMonitorAccount) {

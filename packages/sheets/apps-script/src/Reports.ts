@@ -805,6 +805,7 @@ class Reports {
     let reportWasUpdated = false;
 
     reports.map(report => {
+      console.log('Sheets: ' + 'Updating report:', report.ID, report.Name);
       if (report['Date Range Name'] !== 'Custom') {
         reportWasUpdated = true;
         if (isDebugTimezone) {

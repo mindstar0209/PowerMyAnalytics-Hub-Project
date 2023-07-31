@@ -165,7 +165,7 @@ export class SQLDatabaseService {
     const truncatedSql = sql.slice(0, 1000);
 
     if (log) {
-      console.info('SQL Executing', truncatedSql);
+      console.info('SQL Executing', sql);
     }
 
     recordStream

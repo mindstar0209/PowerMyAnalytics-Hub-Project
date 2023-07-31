@@ -2,7 +2,7 @@
   "name": "@pma-functions/templates",
   "version": "1.0.0",
   "scripts": {
-    "test": "jest --runInBand && jest --clearCache --config=jest-puppeteer.config.js --runInBand",
+    "test": "jest --runInBand && jest --config=jest-puppeteer.config.js --runInBand",
     "test:watch": "jest --runInBand --watchAll",
     "build": "tsc --build tsconfig.json"
   },
@@ -11,7 +11,7 @@
     "@pma-functions/core": "file:../core",
     "@pma-functions/logs": "file:../logs",
     "@pma/shared": "file:../../../shared",
-    "puppeteer": "19.7.2",
+    "puppeteer": "20.9.0",
     "uuid": "^9.0.0"
   },
   "devDependencies": {

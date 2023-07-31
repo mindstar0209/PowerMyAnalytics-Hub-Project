@@ -5,7 +5,9 @@ import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {CampaignMonitorBaseDimensionsConfig, CampaignMonitorBaseDimensionsReport} from './_base_dimensions.report';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 
-export type CampaignMonitorCampaignsDimensionsReportConfig = CampaignMonitorBaseDimensionsConfig;
+export interface CampaignMonitorCampaignsDimensionsReportConfig extends CampaignMonitorBaseDimensionsConfig {
+  page: number;
+}
 
 export class CampaignMonitorCampaignsDimensionsReport extends CampaignMonitorBaseDimensionsReport {
   type = 'campaigns_dimensions';
@@ -16,9 +18,13 @@ export class CampaignMonitorCampaignsDimensionsReport extends CampaignMonitorBas
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorBaseDimensionsConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 
+    const otherParams = {
+      page: config.page ?? 1,
+    };
+
     super.validateClients(account, config);
 
-    const res = await client.getListCampaignsJourneys(config.client_id, 'campaigns');
+    const res = await client.getListCampaignsJourneys(config.client_id, 'campaigns', otherParams);
 
     const report = res.Results.map((c: any) => ({
       campaign_id: c.CampaignID,

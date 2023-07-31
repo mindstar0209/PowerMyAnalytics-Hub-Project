@@ -13,7 +13,7 @@ describe('CampaignMonitor API', () => {
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
-    const accountSnapshot = await accountsService.get('campaignmonitor-chris-araldi@powermyanalytics-com');
+    const accountSnapshot = await accountsService.get('campaignmonitor-accounts@impactmedia-co-uk');
     account = await auth.getAccount(accountSnapshot);
     // adAccount = {id: '123', name: 'Test Account', currency: 'USD'};
   });
@@ -40,7 +40,7 @@ describe('CampaignMonitor API', () => {
     expect(clients[0].lists).toBeDefined();
     expect(clients[0].campaigns).toBeDefined();
     expect(clients[0].journeys!).toBeDefined();
-  });
+  }, 10000);
 
   it('should get clients information', async () => {
     const clients = await client.getClients();
@@ -75,7 +75,7 @@ describe('CampaignMonitor API', () => {
   });
 
   it('should get campaigns information', async () => {
-    const campaigns = await client.getListCampaignsJourneys('6a15598527185158b2690e852073291a', 'campaigns');
+    const campaigns = await client.getListCampaignsJourneys('f78846ff4f4a11d8b643477f7ce98570', 'campaigns');
 
     expect(campaigns.Results).toBeDefined();
     expect(campaigns.Results.every((datum: any) => datum['CampaignID'])).toBeDefined();

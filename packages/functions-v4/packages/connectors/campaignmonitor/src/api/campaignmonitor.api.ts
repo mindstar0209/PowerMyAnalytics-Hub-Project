@@ -1,5 +1,5 @@
 import fetch from 'node-fetch';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import {CampaignMonitorAccount, CampaignMonitorSubAccount} from '../campaignmonitor.account';
 import {base64encode} from '@pma/shared/utils/base64/base64';
@@ -47,7 +47,33 @@ export class CampaignMonitorAPIClient {
       throw new Error(errorDetails);
     }
 
-    return new DataResponse(json);
+    // pagination
+    const extras: any[] = [];
+
+    if (json.PageNumber < json.NumberOfPages) {
+      console.log('in pagination');
+      extras.push(new PaginationComplexResponse((json.PageNumber += 1)));
+    }
+
+    return new DataResponse(json, extras);
+  }
+
+  async requestSync(path: string, otherParams = {}) {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(undefined);
+    let data: any[] = [];
+    while (pagination) {
+      const response: DataResponse = await this.request(
+        path,
+        otherParams || {
+          page: 1 || pagination.page,
+          pageSize: 2,
+        }
+      );
+
+      data = data.concat(response.data['Results']);
+      pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
+    }
+    return new DataResponse(data);
   }
 
   async clients(): Promise<CampaignMonitorSubAccount[]> {
@@ -107,10 +133,14 @@ export class CampaignMonitorAPIClient {
     return res.data;
   }
 
-  async getListCampaignsJourneys(client_id: string, type: string) {
-    const res = await this.request(`clients/${client_id}/${type}.json`);
-
-    return res.data;
+  async getListCampaignsJourneys(client_id: string, type: string, otherParams?: object) {
+    if (otherParams) {
+      const res = await this.requestSync(`clients/${client_id}/${type}.json`, otherParams);
+      return res.data;
+    } else {
+      const res = await this.request(`clients/${client_id}/${type}.json`);
+      return res.data;
+    }
   }
 
   async getListsReport(list_id: string) {
@@ -123,8 +153,9 @@ export class CampaignMonitorAPIClient {
 
   async getCampaignsReport(campaign_id: string) {
     // https://www.campaignmonitor.com/api/v3-3/campaigns/#campaign-summary
-    const res = await this.request(`campaigns/${campaign_id}/summary.json`);
+    const res = await this.requestSync(`campaigns/${campaign_id}/summary.json`);
     // fs.writeFileSync('./src/connectors/campaignmonitor/reports/test-assets/campaignsReport.json',JSON.stringify(res));
+    console.log('logging res from getCampaignsReport method in API', res);
 
     return res.data;
   }

@@ -34,7 +34,11 @@ export class ReportQuery {
       const tableJoins = this.reporter.connector.reports.find(r => r.type === table)!.joins;
       if (Object.keys(tableJoins).length) {
         this.fullTablesJoin(tableJoins); // recursive call
+
         joins[table].extra = tableJoins;
+        joins[table].depth = Math.max(...Object.values(tableJoins).map(j => j.depth!)) + 1; // max children depth + 1
+      } else {
+        joins[table].depth = 0; // leaf (no joins)
       }
     }
 
@@ -537,7 +541,8 @@ export class ReportQuery {
     }
 
     if (obj.extra) {
-      for (const t of Object.keys(obj.extra)) {
+      const extra = Object.keys(obj.extra).sort((a, b) => obj.extra[a].depth - obj.extra[b].depth); // find optimal path
+      for (const t of extra) {
         if (!skip.has(t)) {
           const keys = this.sqlJoinKeys(name, t, obj.extra[t].keys, obj.extra[t].filters);
           let join = [{table: t, keys}];

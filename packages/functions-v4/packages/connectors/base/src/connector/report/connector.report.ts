@@ -33,6 +33,7 @@ export interface ConnectorReportJoin {
   onlyLastRow?: boolean;
   filters?: string[][];
   extra?: Dictionary<ConnectorReportJoin>; // built on-the-fly with fullTablesJoin function
+  depth?: number; // built on-the-fly with fullTablesJoin function
 }
 
 export abstract class ConnectorReport<

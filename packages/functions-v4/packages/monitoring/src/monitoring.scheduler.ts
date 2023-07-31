@@ -11,6 +11,7 @@ import {MemoryOption} from 'firebase-functions/v2/options';
 
 export class MonitoringScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
+
   memory: (typeof VALID_MEMORY_OPTIONS)[number] = '256MB';
   gen2Memory: MemoryOption = '256MiB';
 

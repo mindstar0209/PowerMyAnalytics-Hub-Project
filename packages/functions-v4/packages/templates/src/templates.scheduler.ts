@@ -8,9 +8,14 @@ import {LogsService} from '@pma-functions/logs/src/logs.service';
 import {Storage} from '@google-cloud/storage';
 import {v4 as uuid} from 'uuid';
 import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
+import {VALID_MEMORY_OPTIONS} from 'firebase-functions';
+import {MemoryOption} from 'firebase-functions/v2/options';
 
 export class TemplatesScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
+
+  memory: (typeof VALID_MEMORY_OPTIONS)[number] = '4GB';
+  gen2Memory: MemoryOption = '256MiB';
 
   testers: TemplateTester[] = [new DataStudioTemplateTester(this.bucket), new GoogleSheetsTemplateTester(this.bucket)];
 

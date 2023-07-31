@@ -505,35 +505,14 @@ class API extends OAuth {
           // console.log('Sheets: ' + 'Formatting set for column BEGIN:', f.name, i, new Date().toISOString());
           try {
             if (formattingTextStyles.length > 0 && formattingTextStyles[0].length > i) {
-              const formatColumnStyles = [];
-              const formatColumnHorizontal = [];
-              const formatColumnVertical = [];
-              const formatColumnNumber = [];
-              // const formatColumnWrap = [];
-
-              // Cache variables outside the loop
-              const defaultFormattingTextStyle = formattingTextStyles[0][i];
-              const defaultFormattingHorizontal = formattingHorizontal[0][i];
-              const defaultFormattingVertical = formattingVertical[0][i];
-              const defaultFormattingNumber = formattingNumber[0][i];
-              // const formattingWrap0 = formattingWrap[0][i];
-
-              for (let r = 0; r < table.length; r++) {
-                formatColumnStyles.push([defaultFormattingTextStyle.copy().build()]);
-                formatColumnHorizontal.push([defaultFormattingHorizontal]);
-                formatColumnVertical.push([defaultFormattingVertical]);
-                formatColumnNumber.push([defaultFormattingNumber]);
-                // formatColumnWrap.push([formattingWrap0]);
-              }
-
-              colRange.setTextStyles(formatColumnStyles);
-              colRange.setHorizontalAlignments(formatColumnHorizontal);
-              colRange.setVerticalAlignments(formatColumnVertical);
-              //colRange.setWraps(formatColumnWrap); // Buggy
+              colRange.setTextStyle(formattingTextStyles[0][i]);
+              colRange.setHorizontalAlignment(formattingHorizontal[0][i]);
+              colRange.setVerticalAlignment(formattingVertical[0][i]);
+              //colRange.setWraps(formattingWrap[0][i]); // Buggy
 
               // Don't apply number formatting to date columns
               if (f.semantics.semanticGroup !== 'DATETIME') {
-                colRange.setNumberFormats(formatColumnNumber);
+                colRange.setNumberFormat(formattingNumber[0][i]);
               }
             }
           } catch (e) {
@@ -543,22 +522,6 @@ class API extends OAuth {
         }
       }
     });
-
-    // For templates, add datasource in additional column. TODO: remove when V1 templates are obsolete
-    if (false && fieldNames && fieldNames.length > 0) {
-      let sheetName = sheet.getSheetName();
-      let tableAdditional = [];
-
-      tableAdditional.push(['Source']);
-      for (let i = 0; i < table.length - 1; i++) {
-        // Table includes header
-        tableAdditional.push([sheetName]);
-      }
-
-      const columnDataSource = range.getLastColumn() + 1;
-      const rangeDataSource = sheet.getRange(row + rowOffsetHeaderDateRange, columnDataSource, table.length, 1);
-      rangeDataSource.setValues(tableAdditional);
-    }
   }
 
   spreadsheetGetCurrencyUnicode(countryCode: string): string {

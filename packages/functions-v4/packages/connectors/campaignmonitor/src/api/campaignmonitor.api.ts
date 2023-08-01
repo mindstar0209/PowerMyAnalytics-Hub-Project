@@ -66,7 +66,7 @@ export class CampaignMonitorAPIClient {
         path,
         otherParams || {
           page: 1 || pagination.page,
-          pageSize: 2,
+          pageSize: 1000,
         }
       );
 
@@ -153,7 +153,7 @@ export class CampaignMonitorAPIClient {
 
   async getCampaignsReport(campaign_id: string) {
     // https://www.campaignmonitor.com/api/v3-3/campaigns/#campaign-summary
-    const res = await this.requestSync(`campaigns/${campaign_id}/summary.json`);
+    const res = await this.request(`campaigns/${campaign_id}/summary.json`);
     // fs.writeFileSync('./src/connectors/campaignmonitor/reports/test-assets/campaignsReport.json',JSON.stringify(res));
     console.log('logging res from getCampaignsReport method in API', res);
 

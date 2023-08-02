@@ -13,9 +13,8 @@ describe('CampaignMonitor API', () => {
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
-    const accountSnapshot = await accountsService.get('campaignmonitor-accounts@impactmedia-co-uk');
+    const accountSnapshot = await accountsService.get('campaignmonitor-chris-araldi@powermyanalytics-com');
     account = await auth.getAccount(accountSnapshot);
-    // adAccount = {id: '123', name: 'Test Account', currency: 'USD'};
   });
 
   beforeEach(async () => {
@@ -75,7 +74,7 @@ describe('CampaignMonitor API', () => {
   });
 
   it('should get campaigns information', async () => {
-    const campaigns = await client.getListCampaignsJourneys('f78846ff4f4a11d8b643477f7ce98570', 'campaigns');
+    const campaigns = await client.getListCampaignsJourneys('6a15598527185158b2690e852073291a', 'campaigns');
 
     expect(campaigns.Results).toBeDefined();
     expect(campaigns.Results.every((datum: any) => datum['CampaignID'])).toBeDefined();

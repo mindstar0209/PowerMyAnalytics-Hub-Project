@@ -23,13 +23,7 @@ describe('CampaignMonitorListsDimensionsReport', () => {
         id: '6a15598527185158b2690e852073291a',
         currency: 'USD',
         name: 'Testy Tester',
-        lists: ['96d68d840eca9cd845d55a6c78e72873'],
-      },
-      {
-        id: '654fdg65fd46g54f6d56f54g6d5f46gd',
-        currency: 'USD',
-        name: 'Testy Mctester',
-        lists: ['gdf654d65fg46fd546fgd54fgd65fd4'],
+        lists: ['96d68d840eca9cd845d55a6c78e72873', 'gdf654d65fg46fd546fgd54fgd65fd4'],
       },
     ],
   } as CampaignMonitorAccount;
@@ -51,7 +45,7 @@ describe('CampaignMonitorListsDimensionsReport', () => {
 
     expect(queries).toEqual([
       {client_id: '6a15598527185158b2690e852073291a', list_id: '96d68d840eca9cd845d55a6c78e72873'},
-      {client_id: '654fdg65fd46g54f6d56f54g6d5f46gd', list_id: 'gdf654d65fg46fd546fgd54fgd65fd4'},
+      {client_id: '6a15598527185158b2690e852073291a', list_id: 'gdf654d65fg46fd546fgd54fgd65fd4'},
     ]);
   });
 

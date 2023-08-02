@@ -12,7 +12,7 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
   clientId: '1459933777609153',
   clientSecret: 'a6be4a19730bdf78285f0bebc0a8298a',
   tokenHost: 'https://graph.facebook.com/',
-  tokenPath: 'v15.0/oauth/access_token',
+  tokenPath: 'v17.0/oauth/access_token',
   authorizationHost: 'https://www.facebook.com/v17.0/',
   authorizationPath: 'dialog/oauth',
   authScope: [

@@ -34,7 +34,11 @@ export class ReportQuery {
       const tableJoins = this.reporter.connector.reports.find(r => r.type === table)!.joins;
       if (Object.keys(tableJoins).length) {
         this.fullTablesJoin(tableJoins); // recursive call
+
         joins[table].extra = tableJoins;
+        joins[table].depth = Math.max(...Object.values(tableJoins).map(j => j.depth!)) + 1; // max children depth + 1
+      } else {
+        joins[table].depth = 0; // leaf (no joins)
       }
     }
 
@@ -293,7 +297,13 @@ export class ReportQuery {
     return extra;
   }
 
-  joinInfo(type: string, schema: SchemaItem[], skip: string[] = [], concatJoinKeys = true, groupMetrics = false) {
+  joinInfo(
+    type: string,
+    schema: SchemaItem[],
+    skip: Set<string> = new Set(),
+    concatJoinKeys = true,
+    groupMetrics = false
+  ) {
     const tablesJoin = this.tablesJoin[type];
     const joinKeysNames = tablesJoin.keys;
     const joinKeys = joinKeysNames.map(k => '`' + this.reporter.connector.type + '_' + type + '`.`' + k + '`');
@@ -307,10 +317,15 @@ export class ReportQuery {
       }
     }
 
+    const usedTables = new Set<string>();
     const subSchemaNames = schema
       .map(c => {
-        const colType = c.tables.includes(type) ? type : c.tables.filter(ta => otherTables.has(ta))[0];
-        const col = '`' + this.reporter.connector.type + '_' + colType + '`.`' + c.requestColumn + '`';
+        let table = type;
+        if (!c.tables.includes(type)) {
+          table = c.tables.filter(ta => otherTables.has(ta))[0];
+          usedTables.add(table);
+        }
+        const col = '`' + this.reporter.connector.type + '_' + table + '`.`' + c.requestColumn + '`';
         if (groupMetrics && c.semantics && c.semantics.conceptType === 'METRIC') {
           return `SUM(${col}) as \`${c.name}\``;
         }
@@ -319,7 +334,7 @@ export class ReportQuery {
       .concat(concatJoinKeys ? joinKeys : []);
     const uniqueSubSchemaNames = Array.from(new Set(subSchemaNames)).join(', ');
 
-    const extraJoins = this.joinTables(type, tablesJoin, skip);
+    const extraJoins = this.joinTables(type, tablesJoin, usedTables, skip);
 
     return {joinKeysNames, joinKeys, uniqueSubSchemaNames, extraJoins};
   }
@@ -339,14 +354,9 @@ export class ReportQuery {
 
     console.log('subRequests', Object.keys(subRequests));
 
+    const skip = new Set(Object.keys(subRequests));
     Object.keys(subRequests).forEach(t => {
-      const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(
-        t,
-        subRequests[t],
-        Object.keys(subRequests),
-        false,
-        true
-      );
+      const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], skip, false, true);
       mainQuery.select += ', ' + uniqueSubSchemaNames;
 
       const joinContent = this.tablesJoin[t];
@@ -518,19 +528,49 @@ export class ReportQuery {
     return onStr;
   }
 
-  joinTables(name: string, obj: Dictionary, skip: string[]) {
-    let joins = '';
-    if (obj.extra) {
-      Object.keys(obj.extra)
-        .filter(t => skip.indexOf(t) === -1)
-        .forEach((t: string) => {
-          const keys = this.sqlJoinKeys(name, t, obj.extra[t].keys, obj.extra[t].filters);
-          joins += ` LEFT JOIN ${this.reporter.connector.type}_${t} ON ${keys}`;
-          if ('extra' in obj.extra[t]) {
-            joins += this.joinTables(t, obj.extra[t], skip);
-          }
-        });
+  joinTables(name: string, obj: Dictionary, usedTables: Set<string>, skip: Set<string>) {
+    const joins = this.joinTablesArray(name, obj, usedTables, skip);
+    return joins.map(({table, keys}) => `LEFT JOIN ${this.reporter.connector.type}_${table} ON ${keys}`).join(' ');
+  }
+
+  joinTablesArray(name: string, obj: Dictionary, usedTables: Set<string>, skip: Set<string>, shouldUpdate = true) {
+    let joins: {table: string; keys: string}[] = [];
+
+    if (usedTables.size === 0) {
+      return joins;
     }
+
+    if (obj.extra) {
+      const extra = Object.keys(obj.extra).sort((a, b) => obj.extra[a].depth - obj.extra[b].depth); // find optimal path
+      for (const t of extra) {
+        if (!skip.has(t)) {
+          const keys = this.sqlJoinKeys(name, t, obj.extra[t].keys, obj.extra[t].filters);
+          let join = [{table: t, keys}];
+          if ('extra' in obj.extra[t]) {
+            join = join.concat(this.joinTablesArray(t, obj.extra[t], usedTables, skip, false));
+          }
+
+          const joinTables = join.map(j => j.table);
+          const intersection = joinTables.filter(x => usedTables.has(x));
+
+          // we have value from this join
+          if (intersection.length > 0) {
+            // only update if we are at the top level (not in recursive call)
+            if (shouldUpdate) {
+              for (const table of joinTables) {
+                skip.add(table);
+              }
+              for (const table of intersection) {
+                usedTables.delete(table);
+              }
+            }
+
+            joins = joins.concat(join);
+          }
+        }
+      }
+    }
+
     return joins;
   }
 }

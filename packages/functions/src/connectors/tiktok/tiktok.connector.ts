@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -52,7 +52,7 @@ export interface TikTokSubAccount {
   balance: number;
 }
 
-export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthProvider, TikTokReportDataConfig> {
+export class TikTokConnector extends MigratedDataConnector<TikTokAccount, TikTokOAuthProvider, TikTokReportDataConfig> {
   configMainKey = 'account_id';
 
   lifetimeReporting: any = {

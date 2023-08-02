@@ -170,9 +170,6 @@ export class SQLDatabaseService {
 
     recordStream
       .on('result', res => {
-        if (res.Info === sql) {
-          console.log('Process ID:', res.Info, res.Id, res.State, res.Time);
-        }
         ++recordsNumber;
       })
       .on('error', (error: QueryError) => {

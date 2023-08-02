@@ -159,7 +159,13 @@ export class CleanupCron {
     const connections = await sql.streamQuery('SHOW FULL PROCESSLIST');
     const commands = [];
     const isFirebaseLongQueryCommands = [];
+    let showProcessListId = '';
     for await (const connection of connections) {
+      if (connection.Info === 'SHOW FULL PROCESSLIST') {
+        showProcessListId = connection.Id;
+        console.log('Process ID:', connection.Info, connection.Id, connection.State, connection.Time);
+        console.log(await sql.query(`SELECT * FROM INFORMATION_SCHEMA.PROCESSLIST WHERE ID = ${showProcessListId}`));
+      }
       const isAsleepLong = connection.Command === 'Sleep' && Number(connection.Time) > 60;
       const isFirebaseLongQuery =
         connection.Command !== 'Sleep' &&
@@ -188,6 +194,7 @@ export class CleanupCron {
         commands.push(`KILL ${connection.Id}`);
       }
     }
+    console.log(await sql.query(`SELECT * FROM INFORMATION_SCHEMA.PROCESSLIST WHERE ID = ${showProcessListId}`));
     console.log('Killing', commands.length, 'connections');
     if (commands.length) {
       await sql.query(commands.join('; '));

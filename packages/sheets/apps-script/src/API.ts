@@ -294,6 +294,8 @@ class API extends OAuth {
     reportId: string,
     isDebug: boolean
   ) {
+    console.log('Sheets: ' + 'Set table', data.length, schema.length, fieldNames.length, options.showHeaderColumns);
+
     // Build column names (optionally using explicit column names for multi-connector templates)
     let columns;
     if (fieldNames && fieldNames.length > 0 && fieldNames[0] == 'template') {
@@ -1560,5 +1562,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-  return '191'; // PRODUCTION: Change to the next deployed version of apps script
+  return '192'; // PRODUCTION: Change to the next deployed version of apps script
 }

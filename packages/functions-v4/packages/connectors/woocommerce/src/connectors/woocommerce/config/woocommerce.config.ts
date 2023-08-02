@@ -2,7 +2,7 @@ import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/conf
 import {WooCommerceAccount} from '../../../woocommerce.account';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {ConfigItem} from '@pma/shared/types/connector';
-import {ReportFilters} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 
 export class WooCommerceConnectorConfig extends ConnectorConfig {
   isCurrencySupported = true;
@@ -38,7 +38,7 @@ export class WooCommerceConnectorConfig extends ConnectorConfig {
   }
 }
 
-export function orderStatusReportFilter(orderStatus: string | string[]): ReportFilters | undefined {
+export function orderStatusReportFilter(orderStatus: string | string[]): ReportFilter | undefined {
   // config could be an array (Sheets) or a string (DS)
   const status = Array.isArray(orderStatus) ? orderStatus.join(',') : orderStatus;
   if (!status) {
@@ -47,13 +47,16 @@ export function orderStatusReportFilter(orderStatus: string | string[]): ReportF
 
   const statuses = new Set(status.split(','));
   return {
-    behaviorIncludeExclude: 'include',
-    behaviorAndOr: 'and',
-    conditions: [
+    conditionGroups: [
       {
-        field: 'status',
-        operator: 'in',
-        value: [...statuses],
+        includeExclude: 'include',
+        conditions: [
+          {
+            field: 'status',
+            operator: 'in',
+            value: [...statuses],
+          },
+        ],
       },
     ],
   };

@@ -453,7 +453,7 @@ export abstract class Scheduler {
       // v2 function name(s) can only contain lower case letters, numbers, hyphens, and not exceed 62 characters in length
       exportedFunctions.schedule = onSchedule(
         {
-          timeoutSeconds: MAX_TIMEOUT_SECONDS,
+          timeoutSeconds: 3600, // 1 hour
           memory: this.gen2Memory,
           maxInstances: 1,
           schedule: this.schedule,

@@ -28,22 +28,17 @@ describe('CampaignMonitorListsReport', () => {
 
   let report: CampaignMonitorListsReport;
   let dateRange: DateRange;
-
-  const config = {
-    type: 'lists',
-    list_id: '96d68d840eca9cd845d55a6c78e72873',
-    client_id: '6a15598527185158b2690e852073291a',
-  } as CampaignMonitorListsReportConfig;
+  let config = {} as CampaignMonitorListsReportConfig;
   let data: any[];
 
   beforeEach(() => {
     report = new CampaignMonitorListsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    // config = {
-    //   type: 'lists',
-    //   list_id: '96d68d840eca9cd845d55a6c78e72873',
-    //   client_id: '6a15598527185158b2690e852073291a',
-    // };
+    config = {
+      type: 'lists',
+      list_id: '96d68d840eca9cd845d55a6c78e72873',
+      client_id: '6a15598527185158b2690e852073291a',
+    };
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'listsReport.json'))));
   });
 
@@ -80,12 +75,11 @@ describe('CampaignMonitorListsReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(JSON.stringify(res)).toEqual(JSON.stringify(new DataResponse([])));
   });
 
   it('should get listsReport', async () => {
     setupMockReport(() => new DataResponse(data));
-    console.log('logging data from tests', data);
 
     const res = await report.report(account, dateRange, config);
 

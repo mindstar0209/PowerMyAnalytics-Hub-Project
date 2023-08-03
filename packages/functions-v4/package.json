@@ -41,7 +41,7 @@
     "firebase-functions": "^4.2.1",
     "node-fetch": "2.6.7",
     "parquets": "^0.10.10",
-    "puppeteer": "20.9.0",
+    "puppeteer": "18.0.0",
     "simple-oauth2": "^3.4.0",
     "uuid": "^9.0.0"
   },

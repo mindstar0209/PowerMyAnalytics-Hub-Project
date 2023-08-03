@@ -11,11 +11,15 @@ export class TikTokConnectorConfig extends ConnectorConfig {
     return adAccount.name;
   }
 
-  async config(account: TikTokAccount) {
+  async config(account: TikTokAccount, live = false) {
     const client = new TikTokAPIClient(account);
 
-    const advertisers = await client.accounts();
-    await accountsService.update(accountsService.id(account), {advertisers});
+    let advertisers = account.advertisers;
+    if (live ?? !advertisers) {
+      advertisers = await client.accounts();
+      await accountsService.update(accountsService.id(account), {advertisers});
+    }
+
     return [
       {
         type: 'SELECT_MULTIPLE',

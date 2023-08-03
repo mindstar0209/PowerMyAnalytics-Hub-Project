@@ -68,7 +68,8 @@ export class TikTokAPIClient {
       timeToWait = await this.APILockRetryTime();
       await wait(timeToWait);
     } while (timeToWait);
-    const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
+    let url = path.startsWith('http') ? path : `${this.apiUrl}${path}`;
+    url += `?${new URLSearchParams(otherParams)}`;
 
     console.info('requesting TikTok', url, this.account.token, otherParams);
 
@@ -88,13 +89,13 @@ export class TikTokAPIClient {
 
   async accounts(): Promise<TikTokSubAccount[]> {
     // https://ads.tiktok.com/marketing_api/docs?id=1738455508553729
-    const url = `${tokenHost}open_api/v1.3/oauth2/advertiser/get?secret=${process.env
-      .TIKTOK_CLIENT_SECRET!}&app_id=${clientId}`;
-    const res = await this.fetch(url, {headers: {'Access-Token': this.account.token.access_token}});
-    const json = await res.json();
-    this.handleErrors(res, json);
+    const url = `${tokenHost}open_api/v1.3/oauth2/advertiser/get`;
+    const res = await this.request(url, {
+      secret: process.env.TIKTOK_CLIENT_SECRET!,
+      app_id: clientId,
+    });
+    const ids = res.data.list.map((advertiser: any) => advertiser.advertiser_id);
 
-    const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
     let advertisers: any[] = [];
     if (ids.length) {
       await Promise.all(

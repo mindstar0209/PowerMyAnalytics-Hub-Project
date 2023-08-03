@@ -26,7 +26,7 @@ export class CampaignMonitorAutomationsReport extends BaseCampaignMonitorReport 
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorAutomationsReportConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 
-    super.validateClients(account, config);
+    await super.validateClients(account, config);
 
     const today = toShortISO(new Date());
 
@@ -34,8 +34,7 @@ export class CampaignMonitorAutomationsReport extends BaseCampaignMonitorReport 
     // https://www.campaignmonitor.com/api/v3-3/journeys/#getting-journey-summary
     const res = await client.getJourneysReport(config.journey_id);
 
-    console.log('logging res from report method in automations.report.ts', res);
-    const report = res.Emails.map((e: any) => {
+    const report = res.data.Emails.map((e: any) => {
       e.email_id = e.EmailID;
       delete e.EmailID;
       e.email_name = e.Name;

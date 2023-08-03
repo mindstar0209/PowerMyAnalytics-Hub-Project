@@ -26,7 +26,7 @@ export class CampaignMonitorListsReport extends BaseCampaignMonitorReport {
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorListsReportConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 
-    super.validateClients(account, config);
+    await super.validateClients(account, config);
 
     const today = toShortISO(new Date());
 

@@ -181,7 +181,7 @@ export class CleanupCron {
         Number(connection.Time) > 5;
 
       if (isFirebaseLongQuery) {
-        isFirebaseLongQueryCommands.push(connection.slice(0, 1000));
+        isFirebaseLongQueryCommands.push(JSON.stringify(connection).slice(0, 1000));
         try {
           await sql.query(`KILL ${connection.Id}`);
         } catch (e) {

@@ -97,8 +97,8 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     this.init();
   }
 
-  private fixKeys(apiName: any) {
-    return apiName.replace(':', '_');
+  private fixKeys(apiName: string) {
+    return apiName.replace(/\[/g, '_').replace(/]/g, '').replace(/ /g, '_').replace(/:/g, '_');
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
@@ -122,11 +122,11 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
       Object.keys(customDimensions).forEach((apiName: string) => {
         schema.push({
-          name: apiName,
+          name: this.fixKeys(apiName),
           tables: ['insights'],
           label: customDimensions[apiName],
           description: '',
-          requestColumn: apiName,
+          requestColumn: this.fixKeys(apiName),
           dataType: 'STRING',
           live: true,
           semantics: {
@@ -169,7 +169,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
       properties.map(async (p: GA4Property) => {
         p.customDimensions = {};
         (await this.getCustomEventDimensions(token, p.id)).map((cd: any) => {
-          const key = this.fixKeys(cd.apiName);
+          const key = cd.apiName;
           p.customDimensions[key] = cd.uiName;
         });
       })
@@ -245,9 +245,8 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           datesDimensions = GA4CachedFields[config.type]['datesDimensions'];
         } else {
           if (GA4Property.customDimensions) {
-            reqCustom = subsetFields(Object.keys(GA4Property.customDimensions), config.fields).map(cf =>
-              cf.replace('customEvent_', 'customEvent:')
-            ); // TODO check if customDimensions is empty array
+            const customPropertyKeys = Object.keys(GA4Property.customDimensions);
+            reqCustom = customPropertyKeys.filter(cs => config.fields?.includes(this.fixKeys(cs)));
           }
 
           requestDimensions = subsetFields(GA4Fields['dimensions'], config.fields).concat(reqCustom);
@@ -278,7 +277,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
             const custom: any = {};
             for (const [key, value] of Object.entries(fixed)) {
               if (key.includes('customEvent:')) {
-                const newKey = key.split('customEvent:')[1];
+                const newKey = this.fixKeys(key);
                 custom[newKey] = value;
                 delete fixed[key];
               }

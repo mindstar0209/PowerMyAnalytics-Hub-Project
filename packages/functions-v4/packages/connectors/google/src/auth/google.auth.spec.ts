@@ -57,6 +57,7 @@ describe('GoogleAuth', () => {
       expect(account.photoURL).toEqual(
         'https://lh3.googleusercontent.com/a/AAcHTtfIMB8HO8HIIucd8ml1NLxvOBSWutjGk8bDRdWiI75hHQ=s96-c'
       );
+      expect(account.dontOverrideTZ).toEqual(false);
     });
   });
 });

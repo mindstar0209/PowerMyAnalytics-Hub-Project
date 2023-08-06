@@ -17,7 +17,7 @@ describe('CampaignMonitorCampaignsReport', () => {
     name: 'Testy Tester',
     clients: [
       {
-        id: '111111111111111111111111111111111',
+        id: '6a15598527185158b2690e852073291a',
         currency: 'USD',
         name: 'Testy Tester',
         campaigns: ['ff4027240fbc69c8d129ada5cece7bd7', 'gdf654d65fg46fd546fgd54fgd65fd4'],
@@ -51,11 +51,11 @@ describe('CampaignMonitorCampaignsReport', () => {
     expect(queries).toEqual([
       {
         campaign_id: 'ff4027240fbc69c8d129ada5cece7bd7',
-        client_id: '111111111111111111111111111111111',
+        client_id: '6a15598527185158b2690e852073291a',
       },
       {
         campaign_id: 'gdf654d65fg46fd546fgd54fgd65fd4',
-        client_id: '111111111111111111111111111111111',
+        client_id: '6a15598527185158b2690e852073291a',
       },
     ]);
   });
@@ -81,15 +81,14 @@ describe('CampaignMonitorCampaignsReport', () => {
     account,
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorCampaignsReport(),
-    () => setupMockReport(() => new DataResponse(data))
+    () => setupMockReport(() => new DataResponse(data)),
+    'undefined',
+    {
+      type: 'campaigns',
+      campaign_id: 'ff4027240fbc69c8d129ada5cece7bd7',
+      client_id: '6a15598527185158b2690e852073291a',
+    }
   );
-
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new DataResponse([]));
-  });
 
   it('should get campaigns report', async () => {
     setupMockReport(() => new DataResponse(data));

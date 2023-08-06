@@ -7,14 +7,14 @@ import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
-import {OpenConnectorInDataStudio} from '@store/providers/providers.actions';
+import {OpenConnectorInLookerStudio} from '@store/providers/providers.actions';
 
 @Component({
-  selector: 'app-google-data-studio',
-  templateUrl: './google-data-studio.component.html',
-  styleUrls: ['./google-data-studio.component.scss'],
+  selector: 'app-google-looker-studio',
+  templateUrl: './google-looker-studio.component.html',
+  styleUrls: ['./google-looker-studio.component.scss'],
 })
-export class GoogleDataStudioComponent extends BaseComponent implements OnInit {
+export class GoogleLookerStudioComponent extends BaseComponent implements OnInit {
   @Select(state => state.connectors) connectorsState$: Observable<ConnectorsStateModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
@@ -80,12 +80,12 @@ export class GoogleDataStudioComponent extends BaseComponent implements OnInit {
     }
   }
 
-  openDataStudio(connector: ConnectorModel) {
+  openLookerStudio(connector: ConnectorModel) {
     // Do nothing if connector is unavailable
     if (connector.isUnavailable) {
       console.log('Connector is unavailable:', connector.type);
     } else {
-      this.store.dispatch(new OpenConnectorInDataStudio(connector));
+      this.store.dispatch(new OpenConnectorInLookerStudio(connector));
     }
   }
 }

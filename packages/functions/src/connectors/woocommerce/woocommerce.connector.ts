@@ -270,6 +270,7 @@ export class WooCommerceConnector extends MigratedDataConnector<WooCommerceAccou
             'last_name',
             'username',
             'is_paying_customer',
+            'role',
           ]);
           customerData.date = customerData.date_created;
 

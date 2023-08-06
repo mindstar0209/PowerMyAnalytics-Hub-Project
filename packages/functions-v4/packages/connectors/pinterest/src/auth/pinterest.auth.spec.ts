@@ -4,10 +4,11 @@ import {PinterestAPIClient} from '../api/pinterest.api';
 class MockPinterestAPI {
   async me() {
     return {
-      id: '123',
-      name: 'Testy',
-      full_name: 'Testy McTestface',
-      photoURL: 'https://s.pinimg.com/images/user/default_60.png',
+      id: '1234',
+      email: null,
+      username: 'power',
+      business_name: 'Testy McTestface',
+      profile_image: 'https://s.pinimg.com/images/user/default_60.png',
     };
   }
 }
@@ -39,23 +40,14 @@ describe('PinterestAuth', () => {
       expect(auth).toBeTruthy();
     });
 
-    it('should override "name" with "full_name"', async () => {
-      const account = await auth.account({});
-
-      expect(getClientSpy).toHaveBeenCalled();
-      expect(meSpy).toHaveBeenCalled();
-
-      expect(account.name).toEqual('Testy McTestface');
-    });
-
     it('should get the correct account object', async () => {
       const account = await auth.account({});
 
       expect(getClientSpy).toHaveBeenCalled();
       expect(meSpy).toHaveBeenCalled();
 
-      expect(account.id).toEqual('123');
-      expect(account.name).toEqual('Testy McTestface');
+      expect(account.id).toEqual('1234');
+      expect(account.name).toEqual('power (Testy McTestface)');
       expect(account.email).toEqual(null);
       expect(account.photoURL).toEqual('https://s.pinimg.com/images/user/default_60.png');
     });

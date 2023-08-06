@@ -32,7 +32,7 @@ export class ScheduleComponent implements OnInit {
     {name: 'Monthly', id: 'month', disabled: false},
     {name: 'Weekly', id: 'week', disabled: false},
     {name: 'Daily', id: 'day', disabled: false},
-    {name: 'Hourly  (Agency/Enterprise plans)', id: 'hour', disabled: true},
+    {name: 'Hourly  (Enterprise plan)', id: 'hour', disabled: true},
   ];
 
   refreshWeekDays = [

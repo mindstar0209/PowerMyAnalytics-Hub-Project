@@ -23,7 +23,7 @@ export class TemplateDialogComponent extends BaseComponent {
   template: TemplateModel;
 
   // Template links
-  linkDataStudio = 'https://datastudio.google.com/u/0/reporting/';
+  linkLookerStudio = 'https://lookerstudio.google.com/u/0/reporting/';
   linkGoogleSheets = 'https://docs.google.com/spreadsheets/d/';
 
   constructor(
@@ -47,10 +47,10 @@ export class TemplateDialogComponent extends BaseComponent {
 
     switch (this.template.platform) {
       case 'dataStudio':
-        url = this.linkDataStudio + this.template.templateId;
+        url = this.linkLookerStudio + this.template.templateId;
         break;
       case 'sheetsDataStudio':
-        url = this.linkDataStudio + this.template.templateId;
+        url = this.linkLookerStudio + this.template.templateId;
         break;
       case 'sheets':
         url = this.linkGoogleSheets + this.template.spreadsheetId;

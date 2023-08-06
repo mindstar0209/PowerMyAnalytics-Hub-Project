@@ -11,7 +11,8 @@ export function testConnectorReport(
   connector: Connector,
   report: ConnectorReport,
   setup: CallableFunction,
-  dateField?: string
+  dateField?: string,
+  config?: any
 ) {
   describe('Extended connector report spec', () => {
     let data: any[];
@@ -20,7 +21,10 @@ export function testConnectorReport(
     beforeAll(async () => {
       setup();
       dateRange = {start: new Date('2021-12-04'), end: new Date('2021-12-07')};
-      data = (await report.syncData({} as any, dateRange, {} as any)).map(datum => flatten(datum));
+    });
+
+    beforeEach(async () => {
+      data = (await report.syncData(account, dateRange, config ?? ({} as any))).map(datum => flatten(datum));
     });
 
     it('should not have id field', async () => {

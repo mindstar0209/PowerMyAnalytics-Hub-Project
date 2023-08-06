@@ -277,6 +277,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
             o.tags = o.tags.join(', ');
             if (o.customer) {
               o.customer.tags = o.customer.tags ? o.customer.tags.join(', ') : null;
+              o.customerID = this.extractId(o.customer.id);
             }
             o.payment_method = o.paymentGatewayNames.join(', ');
             delete o.paymentGatewayNames;
@@ -410,9 +411,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               .reduce((a: number, b: number) => a + b, 0);
             delete datum.taxLines;
 
-            const discounts = datum.totalDiscountSet ? Number(datum.totalDiscountSet.shopMoney.amount) : 0;
+            const discounts = datum.discountAllocations[0]
+              ? Number(datum.discountAllocations[0].allocatedAmountSet.shopMoney.amount)
+              : 0;
             datum.line_item_discount = -discounts; // in the UI the discounts data displayed with a negative sign
-            delete datum.totalDiscountSet;
+            delete datum.discountAllocations;
 
             const lineType = 'deliveryCategory' in datum ? 'shipping' : 'items';
             delete datum.deliveryCategory;

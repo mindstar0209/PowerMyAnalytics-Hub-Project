@@ -424,7 +424,7 @@ class ConnectorGenerator {
   }
 
   addSecretsToEnvironment() {
-    const envPath = '../functions-v4/.env';
+    const envPath = '../functions-v4/.env.local';
     let env = String(fs.readFileSync(envPath, 'utf8'));
     for (const [key, val] of Object.entries(this.secrets)) {
       env = env.replace(new RegExp(`^${key}=.+$`, 'm'), '').trim();

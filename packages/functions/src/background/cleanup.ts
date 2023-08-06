@@ -156,9 +156,9 @@ export class CleanupCron {
   }
 
   async killSleepingDatabaseConnections() {
-    const connections = await sql.query('SHOW FULL PROCESSLIST');
+    const connections = await sql.streamQuery('SHOW FULL PROCESSLIST');
     const commands = [];
-    for (const connection of connections) {
+    for await (const connection of connections) {
       const isAsleepLong = connection.Command === 'Sleep' && Number(connection.Time) > 60;
       const isFirebaseLongQuery =
         connection.Command !== 'Sleep' &&
@@ -183,16 +183,19 @@ export class CleanupCron {
         try {
           await sql.query(`KILL ${connection.Id}`);
         } catch (e) {
-          console.log('Failed to kill');
+          console.error('Failed to kill', e.message);
         }
       }
 
-      if (isAsleepLong || isMetaTableLock) {
+      if ((isAsleepLong || isMetaTableLock) && connection.User == 'firebase') {
+        // can kill only firebase connections "You are not owner of thread 43838"
         commands.push(`KILL ${connection.Id}`);
       }
     }
 
-    await sql.query(commands.join('; '));
+    if (commands.length) {
+      await sql.query(commands.join('; '));
+    }
   }
 
   exports() {
@@ -200,6 +203,11 @@ export class CleanupCron {
       timeoutSeconds: 540,
       memory: '2GB',
       maxInstances: 150,
+    };
+
+    const killSleepingDatabaseConnectionsOpts: functions.RuntimeOptions = {
+      ...opts,
+      memory: '4GB',
     };
 
     return {
@@ -224,7 +232,7 @@ export class CleanupCron {
         .timeZone('Europe/London')
         .onRun(() => this.deleteUnattachedAccounts()),
       killSleepingDatabaseConnections: functions
-        .runWith(opts)
+        .runWith(killSleepingDatabaseConnectionsOpts)
         .pubsub.schedule('* * * * *')
         .timeZone('Europe/London')
         .onRun(() => this.killSleepingDatabaseConnections()),

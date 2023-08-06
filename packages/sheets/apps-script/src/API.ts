@@ -339,8 +339,8 @@ class API extends OAuth {
     let formattingTextStyles: any[] = [];
     let formattingHorizontal: any[] = [];
     let formattingVertical: any[] = [];
-    let formattingWrap: any[] = [];
     let formattingNumber: any[] = [];
+    // let formattingWrap: any[] = [];
 
     const rangeFormattingCheck = rangeFormatting.getValues()[0];
     if (rangeFormattingCheck[0] !== '') {
@@ -348,8 +348,8 @@ class API extends OAuth {
       formattingTextStyles = rangeFormatting.getTextStyles();
       formattingHorizontal = rangeFormatting.getHorizontalAlignments();
       formattingVertical = rangeFormatting.getVerticalAlignments();
-      formattingWrap = rangeFormatting.getWraps(); // getWraps() incorrectly returns true by default even though text is not wrapped
       formattingNumber = rangeFormatting.getNumberFormats();
+      // formattingWrap = rangeFormatting.getWraps(); // getWraps() incorrectly returns true by default even though text is not wrapped
       console.log(
         'Sheets: ' + 'Formatting sampled from row, column:',
         row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns,
@@ -505,28 +505,14 @@ class API extends OAuth {
           // console.log('Sheets: ' + 'Formatting set for column BEGIN:', f.name, i, new Date().toISOString());
           try {
             if (formattingTextStyles.length > 0 && formattingTextStyles[0].length > i) {
-              const formatColumnStyles = [];
-              const formatColumnHorizontal = [];
-              const formatColumnVertical = [];
-              const formatColumnWrap = [];
-              const formatColumnNumber = [];
-
-              for (let r = 0; r < table.length; r++) {
-                formatColumnStyles.push([formattingTextStyles[0][i].copy().build()]);
-                formatColumnHorizontal.push([formattingHorizontal[0][i]]);
-                formatColumnVertical.push([formattingVertical[0][i]]);
-                formatColumnWrap.push([formattingWrap[0][i]]);
-                formatColumnNumber.push([formattingNumber[0][i]]);
-              }
-
-              colRange.setTextStyles(formatColumnStyles);
-              colRange.setHorizontalAlignments(formatColumnHorizontal);
-              colRange.setVerticalAlignments(formatColumnVertical);
-              //colRange.setWraps(formatColumnWrap); // Buggy
+              colRange.setTextStyle(formattingTextStyles[0][i]);
+              colRange.setHorizontalAlignment(formattingHorizontal[0][i]);
+              colRange.setVerticalAlignment(formattingVertical[0][i]);
+              //colRange.setWraps(formattingWrap[0][i]); // Buggy
 
               // Don't apply number formatting to date columns
               if (f.semantics.semanticGroup !== 'DATETIME') {
-                colRange.setNumberFormats(formatColumnNumber);
+                colRange.setNumberFormat(formattingNumber[0][i]);
               }
             }
           } catch (e) {
@@ -536,22 +522,6 @@ class API extends OAuth {
         }
       }
     });
-
-    // For templates, add datasource in additional column. TODO: remove when V1 templates are obsolete
-    if (false && fieldNames && fieldNames.length > 0) {
-      let sheetName = sheet.getSheetName();
-      let tableAdditional = [];
-
-      tableAdditional.push(['Source']);
-      for (let i = 0; i < table.length - 1; i++) {
-        // Table includes header
-        tableAdditional.push([sheetName]);
-      }
-
-      const columnDataSource = range.getLastColumn() + 1;
-      const rangeDataSource = sheet.getRange(row + rowOffsetHeaderDateRange, columnDataSource, table.length, 1);
-      rangeDataSource.setValues(tableAdditional);
-    }
   }
 
   spreadsheetGetCurrencyUnicode(countryCode: string): string {
@@ -1590,5 +1560,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-  return '188'; // PRODUCTION: Change to the next deployed version of apps script
+  return '194'; // PRODUCTION: Change to the next deployed version of apps script
 }

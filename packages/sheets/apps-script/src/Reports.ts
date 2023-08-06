@@ -639,7 +639,7 @@ class Reports {
     options: ReportOptions,
     friendly: string,
     templateId: string,
-    reportRowPosition: number = -1
+    reportRowPosition?: any
   ) {
     const stringDateRange = {
       start: dateRange.start instanceof Date ? getStringFromDate(dateRange.start) : dateRange.start.substr(0, 10),
@@ -679,7 +679,7 @@ class Reports {
 
     // Update the single report row. Rows and column indecies are 1-based
     let reportPosition = reportRowPosition;
-    if (reportRowPosition === -1) {
+    if (!reportRowPosition) {
       reportPosition = this.getReports(spreadsheetId, true).findIndex(r => r.ID == id);
     }
     const rowIndex = this.rowsInstructions.length + 2 + reportPosition;

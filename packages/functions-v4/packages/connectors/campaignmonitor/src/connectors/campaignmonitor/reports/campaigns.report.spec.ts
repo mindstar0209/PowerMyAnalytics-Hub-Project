@@ -62,9 +62,9 @@ describe('CampaignMonitorCampaignsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockCampaignMonitorAPI {
-      async getCampaignsReport(args: any[]) {
+      async getCampaignsReport(...args: any[]) {
         console.log('args', args);
-        return func(args);
+        return func(...args);
       }
       async getListCampaignsJourneys(...args: any[]) {
         return secondaryData;

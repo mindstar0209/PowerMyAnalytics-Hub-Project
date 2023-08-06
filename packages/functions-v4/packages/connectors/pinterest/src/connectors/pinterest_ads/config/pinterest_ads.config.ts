@@ -11,13 +11,13 @@ export class PinterestAdsConnectorConfig extends ConnectorConfig {
     const client = new PinterestAPIClient(account);
 
     const advertisers = await client.advertisers();
-    return advertisers
-      .filter((a: any) => a.status === 'ACTIVE')
-      .map((account: any) => ({
+    return advertisers.map((account: any) => {
+      return {
         id: account.id,
         name: account.name,
         currency: account.currency,
-      }));
+      };
+    });
   }
 
   async advertisersConfig(account: PinterestAccount): Promise<ConfigItem> {

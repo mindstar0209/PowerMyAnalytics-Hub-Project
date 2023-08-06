@@ -717,4 +717,8 @@ export class OrganizationsService {
 
     return usageFlattened;
   }
+
+  updateLastPaymentDate(organizationId: string, date: Date) {
+    return admin.firestore().collection('organizations').doc(organizationId).update({lastPaymentDate: date});
+  }
 }

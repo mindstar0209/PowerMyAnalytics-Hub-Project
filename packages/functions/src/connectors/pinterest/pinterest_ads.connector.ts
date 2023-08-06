@@ -219,23 +219,36 @@ export class PinterestAdsConnector extends DataConnector<
       );
     }
 
+    // Add currency field
+    schema.push({
+      name: 'currency',
+      tables: this.reportTypes,
+      label: 'Currency',
+      description: 'The currency of the account',
+      dataType: 'STRING',
+      dependencies: [this.configMainKey],
+      semantics: {
+        conceptType: 'DIMENSION',
+        semanticType: 'TEXT',
+      },
+    });
+
     return schema;
   }
 
   async accounts(token: Token): Promise<PinterestAdsSubAccount[]> {
-    const adAccountsReq = await this.provider.request('ads/v4/advertisers', token);
+    // https://developers.pinterest.com/docs/api/v5/#operation/ad_accounts/list
+    const adAccounts = await this.provider.requestSync('ad_accounts', token, {
+      page_size: 250,
+    });
 
-    const adAccounts = adAccountsReq.data;
-
-    return adAccounts
-      .filter((a: any) => a.status === 'ACTIVE')
-      .map((account: any) => {
-        return {
-          id: account.id,
-          name: account.name,
-          currency: account.currency,
-        };
-      });
+    return adAccounts.map((account: any) => {
+      return {
+        id: account.id,
+        name: account.name,
+        currency: account.currency,
+      };
+    });
   }
 
   getConfigName(account: PinterestAccount, config: any) {
@@ -310,13 +323,10 @@ export class PinterestAdsConnector extends DataConnector<
   async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
     let req: DataResponse;
     try {
-      req = await this.provider.request(
-        `ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`,
-        account.token,
-        {
-          token: reportInfo,
-        }
-      );
+      // https://developers.pinterest.com/docs/api/v5/#operation/analytics/get_report
+      req = await this.provider.request(`ad_accounts/${config.advertiser_id}/reports`, account.token, {
+        token: reportInfo,
+      });
     } catch (error) {
       console.error(error);
       if (error instanceof TooManyRequestsError) {
@@ -328,17 +338,19 @@ export class PinterestAdsConnector extends DataConnector<
     const reportStatus = req.data;
     console.log('reportStatus', reportStatus);
 
-    if (reportStatus.report_status === 'FINISHED') {
-      return reportStatus;
+    switch (reportStatus.report_status) {
+      case 'FINISHED':
+        return reportStatus;
+      case 'IN_PROGRESS':
+        return false;
+      case 'FAILED':
+      case 'DOES_NOT_EXIST':
+      case 'EXPIRED':
+      case 'CANCELLED':
+        throw new Error(`report status - ${reportStatus.report_status}`);
+      default:
+        throw new ServerError(`Explore report status - ${JSON.stringify(reportStatus.report_status)}`);
     }
-    if (reportStatus.report_status === 'IN_PROGRESS') {
-      return false;
-    }
-    if (reportStatus.report_status === 'FAILED') {
-      throw new Error('report status - FAILED');
-    }
-
-    throw new ServerError(`Explore report status - ${reportStatus.report_status}`);
   }
 
   async asyncReportData(
@@ -393,12 +405,13 @@ export class PinterestAdsConnector extends DataConnector<
       case 'campaigns':
       case 'ad_groups':
       case 'ads':
-        req = await this.provider.request(`ads/v4/advertisers/${config.advertiser_id}/${config.type}`, account.token, {
+        // https://developers.pinterest.com/docs/api/v5/#operation/campaigns/list
+        req = await this.provider.request(`ad_accounts/${config.advertiser_id}/${config.type}`, account.token, {
           page_size: 250,
           ...config.page,
         });
 
-        res = req.data.map((datum: any) => {
+        res = req.data.items.map((datum: any) => {
           datum[pinterestAdsKeys[config.type] as string] = datum.id;
 
           // build data
@@ -418,6 +431,19 @@ export class PinterestAdsConnector extends DataConnector<
             fixedKeys[pinterestAdsAnalyticsKeys[key]] = datum[key] ? datum[key] : null;
             delete datum[key];
           });
+
+          // preserve legacy key names (v5 -> v4) for all
+          datum.advertiser_id = datum.ad_account_id;
+          delete datum.ad_account_id;
+
+          // preserve legacy key names (v5 -> v4)
+          if (config.type === 'campaigns') {
+            datum.campaign_budget_optimization_enabled = datum.is_campaign_budget_optimization;
+            delete datum.is_campaign_budget_optimization;
+
+            datum.flexible_daily_budgets_enabled = datum.is_flexible_daily_budgets;
+            delete datum.is_flexible_daily_budgets;
+          }
 
           return {...fixedKeys, [config.type.slice(0, -1)]: datum};
         });
@@ -461,17 +487,18 @@ export class PinterestAdsConnector extends DataConnector<
         const body: Dictionary = {
           granularity,
           level: pinterestAdsAnalyticsLevel[config.type],
-          click_window_days: `DAYS_${click}`,
-          engagement_window_days: `DAYS_${engage}`,
-          view_window_days: `DAYS_${view}`,
+          click_window_days: Number(click),
+          engagement_window_days: Number(engage),
+          view_window_days: Number(view),
           conversion_report_time: config.conversion_report_time ? config.conversion_report_time : 'TIME_OF_AD_ACTION',
           start_date: toShortISO(dateRange.start),
           end_date: toShortISO(dateRange.end),
           columns: fields,
         };
 
+        // https://developers.pinterest.com/docs/api/v5/#operation/analytics/create_report
         const asyncReq = await this.provider.asyncRequest(
-          `ads/v4/advertisers/${config.advertiser_id}/delivery_metrics/async`,
+          `ad_accounts/${config.advertiser_id}/reports`,
           account.token,
           body
         );
@@ -497,6 +524,19 @@ export class PinterestAdsConnector extends DataConnector<
     pinterestAdsAttributionReportTypes.forEach(t => (tasks[t] = attributionsConfigs));
 
     return tasks;
+  }
+
+  async formatReportData(data: Dictionary[], account?: PinterestAccount, config?: any) {
+    if (account && config && config.fields.includes('currency')) {
+      const allAccounts: PinterestAdsSubAccount[] = account.advertisers || [];
+
+      const currencies: Dictionary = {};
+      allAccounts.map(a => (currencies[a.id] = a.currency));
+
+      data.forEach(datum => (datum['currency'] = currencies[datum[this.configMainKey]]));
+    }
+
+    return data;
   }
 
   private adAccountName(adAccount: PinterestAdsSubAccount) {

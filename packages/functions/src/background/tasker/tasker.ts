@@ -922,7 +922,7 @@ export class Tasker {
     const onRunOpts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
       memory: '4GB',
-      maxInstances: 700,
+      maxInstances: 350,
     };
 
     const cronOpts: functions.RuntimeOptions = {

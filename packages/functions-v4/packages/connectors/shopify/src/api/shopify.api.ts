@@ -420,9 +420,11 @@ export class ShopifyAPIClient {
                       amount
                     }
                   }
-                  totalDiscountSet {
-                    shopMoney {
-                      amount
+                  discountAllocations {
+                    allocatedAmountSet {
+                      shopMoney {
+                        amount
+                      }
                     }
                   }
                   taxLines

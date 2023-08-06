@@ -1,0 +1,62 @@
+[
+  {
+    "metrics": {
+      "result": "514209",
+      "real_time_conversion": "-",
+      "conversion": "0",
+      "clicks": "123727",
+      "impressions": "5900123",
+      "real_time_result": "514209",
+      "spend": "2827.690"
+    },
+    "dimensions": {
+      "advertiser_id": "7104045168843653122",
+      "platform": "ANDROID"
+    }
+  },
+  {
+    "metrics": {
+      "result": "0",
+      "real_time_conversion": "0",
+      "conversion": "0",
+      "clicks": "0",
+      "impressions": "0",
+      "real_time_result": "0",
+      "spend": "0.000"
+    },
+    "dimensions": {
+      "advertiser_id": "7104045168843653122",
+      "platform": "WAP"
+    }
+  },
+  {
+    "metrics": {
+      "result": "0",
+      "real_time_conversion": "0",
+      "conversion": "0",
+      "clicks": "17880",
+      "impressions": "2862282",
+      "real_time_result": "0",
+      "spend": "1078.490"
+    },
+    "dimensions": {
+      "advertiser_id": "7104045168843653122",
+      "platform": "IPHONE"
+    }
+  },
+  {
+    "metrics": {
+      "result": "0",
+      "real_time_conversion": "0",
+      "conversion": "0",
+      "clicks": "2705",
+      "impressions": "435444",
+      "real_time_result": "0",
+      "spend": "172.680"
+    },
+    "dimensions": {
+      "advertiser_id": "7104045168843653122",
+      "platform": "IPAD"
+    }
+  }
+]

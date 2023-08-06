@@ -146,7 +146,7 @@ export class AmazonMwsAuth extends TwoStepAuth<AmazonMwsAccount> {
       // Amazon SCPN authorization workflow ("Renew" #2867) https://developer-docs.amazon.com/sp-api/docs/amazon-seller-central-partner-network-authorization-workflow
       // if account and organization exists, add state and redirect (then amazon will send a standard token request)
       const accountId = req.query.selling_partner_id;
-      const accountOrgs = await accountsService.get(`amazonmws-${accountId as string}`);
+      const accountOrgs = await accountsService.listAccountOrganizations(`amazonmws-${accountId as string}`);
 
       const redirectUri =
         decodeURIComponent(req.query.amazon_callback_uri as string) +
@@ -154,7 +154,7 @@ export class AmazonMwsAuth extends TwoStepAuth<AmazonMwsAccount> {
         new URLSearchParams({
           redirect_uri: this.redirectUri,
           amazon_state: req.query.amazon_state as string,
-          state: this.getState(accountOrgs.id, res),
+          state: this.getState(accountOrgs[0].id, res),
         });
 
       res.redirect(redirectUri);

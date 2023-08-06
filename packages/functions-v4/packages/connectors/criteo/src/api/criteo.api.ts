@@ -3,12 +3,7 @@ import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import * as httpErrors from 'http-errors';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {CriteoCampaignsReportBody} from '../connectors/criteo/reports/campaigns.report';
-import {CriteoAccount} from '../criteo.account';
-
-interface CriteoSubAccount {
-  id: number;
-  name: string;
-}
+import {CriteoAccount, CriteoSubAccount} from '../criteo.account';
 
 export class CriteoAPIClient {
   private readonly accessToken: string;
@@ -74,7 +69,8 @@ export class CriteoAPIClient {
   }
 
   async advertisers(): Promise<CriteoSubAccount[]> {
-    const advertisers: any[] = (await this.request('2022-07/advertisers/me', 'advertisers')).data;
+    // https://developers.criteo.com/marketing-solutions/reference/apiportfolioget
+    const advertisers: any[] = (await this.request('2023-04/advertisers/me', 'advertisers')).data;
 
     return advertisers.map(a => ({
       id: a.id,
@@ -83,7 +79,8 @@ export class CriteoAPIClient {
   }
 
   async campaignsReport(body: CriteoCampaignsReportBody): Promise<DataResponse> {
-    const res = await this.request('2021-10/statistics/report', 'report', 'POST', body);
+    // https://developers.criteo.com/marketing-solutions/reference/getadsetreport
+    const res = await this.request('2023-04/statistics/report', 'report', 'POST', body);
 
     return new DataResponse(res.Rows);
   }

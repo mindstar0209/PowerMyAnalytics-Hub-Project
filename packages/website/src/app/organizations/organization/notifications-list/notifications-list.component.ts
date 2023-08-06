@@ -54,7 +54,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit,
   constructor(private store: Store, private router: Router) {
     super();
 
-    // Define notificaton groups
+    // Define notification groups
     this.notificationGroups = [
       {
         id: 'all',

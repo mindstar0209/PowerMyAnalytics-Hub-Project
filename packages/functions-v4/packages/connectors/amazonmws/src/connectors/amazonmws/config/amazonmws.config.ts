@@ -4,7 +4,7 @@ import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
 import {accountsService} from '@pma-functions/core/src/services';
 import * as httpErrors from 'http-errors';
 import {ConfigItem} from '@pma/shared/types/connector';
-import {ReportFilters} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {ReportFilter, ReportFilterConditionGroup} from '@pma/shared/types/filter/filter';
 
 export class AmazonMwsConnectorConfig extends ConnectorConfig {
   isCurrencySupported = true;
@@ -48,17 +48,16 @@ export class AmazonMwsConnectorConfig extends ConnectorConfig {
   }
 }
 
-export function orderStatusReportFilters(status: string | string[]): ReportFilters[] | undefined {
+export function orderStatusReportFilters(status: string | string[]): ReportFilter | undefined {
   // config could be an array (Sheets) or a string (DS)
   status = Array.isArray(status) ? status.join(',') : status;
   if (!status) {
     return undefined;
   }
 
-  const reportFilters: ReportFilters[] = [
+  const conditionGroups: ReportFilterConditionGroup[] = [
     {
-      behaviorIncludeExclude: 'include',
-      behaviorAndOr: 'and',
+      includeExclude: 'include',
       conditions: [
         {
           field: 'order_status',
@@ -71,9 +70,8 @@ export function orderStatusReportFilters(status: string | string[]): ReportFilte
 
   if (status.includes('Shipped')) {
     // all "Shipped..." statuses
-    reportFilters.push({
-      behaviorIncludeExclude: 'include',
-      behaviorAndOr: 'and',
+    conditionGroups.push({
+      includeExclude: 'include',
       conditions: [
         {
           field: 'order_status',
@@ -86,9 +84,8 @@ export function orderStatusReportFilters(status: string | string[]): ReportFilte
 
   if (status.includes('Pending')) {
     // all "Pending..." statuses
-    reportFilters.push({
-      behaviorIncludeExclude: 'include',
-      behaviorAndOr: 'and',
+    conditionGroups.push({
+      includeExclude: 'include',
       conditions: [
         {
           field: 'order_status',
@@ -98,5 +95,5 @@ export function orderStatusReportFilters(status: string | string[]): ReportFilte
       ],
     });
   }
-  return reportFilters;
+  return {conditionGroups};
 }

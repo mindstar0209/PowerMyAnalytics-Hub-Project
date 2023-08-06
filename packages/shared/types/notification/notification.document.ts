@@ -1,6 +1,6 @@
 import {
   AccountTokenExpiredNotification,
-  DataStudioTemplateErrorNotification,
+  LookerStudioTemplateErrorNotification,
   SqlConnectionInvalidNotification,
   InvitationNotification,
   RemovalNotification,
@@ -11,16 +11,16 @@ import {UserRole} from '../user';
 import {AdminDocumentReference} from '../document-reference';
 
 export type NotificationDocument =
-  | DataStudioTemplateErrorNotificationDocument
+  | LookerStudioTemplateErrorNotificationDocument
   | AccountTokenExpiredNotificationDocument
   | SqlConnectionInvalidNotificationDocument
   | GenericNotificationDocument
   | InvitationNotificationDocument
   | RemovalNotificationDocument;
 
-export interface DataStudioTemplateErrorNotificationDocument
+export interface LookerStudioTemplateErrorNotificationDocument
   extends BaseDocument,
-    DataStudioTemplateErrorNotification {}
+    LookerStudioTemplateErrorNotification {}
 
 export interface AccountTokenExpiredNotificationDocument extends BaseDocument, AccountTokenExpiredNotification {}
 

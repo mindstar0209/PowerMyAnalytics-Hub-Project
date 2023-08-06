@@ -7,6 +7,8 @@ import {amazonMWSMarketplaces} from '../constants';
 import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
 import {baseBuildData} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
+import {orderStatusReportFilters} from '../config/amazonmws.config';
 
 export class AmazonMwsOrdersReport extends BaseReports {
   type = 'orders';
@@ -80,7 +82,7 @@ export class AmazonMwsOrdersReport extends BaseReports {
     return client.childToParentAsin(marketplacesToAsins);
   }
 
-  // filters(config: AmazonMwsReportConfig): ReportFilters[] | undefined {
-  //   return orderStatusReportFilters(config.status!);
-  // }
+  filters(config: AmazonMwsReportConfig): ReportFilter | undefined {
+    return orderStatusReportFilters(config.status!);
+  }
 }

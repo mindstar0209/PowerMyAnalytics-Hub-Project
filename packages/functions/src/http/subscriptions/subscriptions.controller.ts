@@ -85,6 +85,8 @@ export class SubscriptionsController {
                 hubNotification
               );
             }
+          } else if (event.event_type === 'payment_thankyou') {
+            await organizationsService.updateLastPaymentDate(organizationId, new Date());
           }
         }
       }

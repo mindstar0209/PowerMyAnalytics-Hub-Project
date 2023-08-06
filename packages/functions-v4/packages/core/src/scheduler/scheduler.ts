@@ -343,9 +343,24 @@ export abstract class Scheduler {
 
     console.log('Enqueueing tasks');
     const queue = (name: string) => getFunctions().taskQueue(`${name}-tasks`);
-    await Promise.all(tasks.map(t => queue(t.queue ?? this.path).enqueue(t))); // TODO consider using Promise.allSettled
 
-    return tasks.length;
+    let succeeded = 0;
+    const tasksChunks = chunkArray(tasks, 1000); // connect EMFILE error, limit open sockets
+    for (const chunk of tasksChunks) {
+      await Promise.allSettled(chunk.map(t => queue(t.queue ?? this.path).enqueue(t))).then(results => {
+        for (const result of results) {
+          if (result.status === 'fulfilled') {
+            succeeded++;
+          } else {
+            console.error('Task enqueue error', result.reason); // TODO consider re-run failed enqueues
+          }
+        }
+      });
+    }
+
+    console.log('Enqueued', succeeded, 'tasks ot of', tasks.length);
+
+    return succeeded;
   }
 
   async logNewJobs(jobs: Job[]) {

@@ -27,12 +27,14 @@ export class CampaignMonitorCampaignsReport extends BaseCampaignMonitorReport {
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorCampaignsReportConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 
-    super.validateClients(account, config);
+    await super.validateClients(account, config);
 
     const today = toShortISO(new Date());
 
     // query one campaign
-    const report = await client.getCampaignsReport(config.campaign_id);
+    const res = await client.getCampaignsReport(config.campaign_id);
+
+    const report = res.data[0];
 
     report.date = today;
     report.campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
@@ -50,8 +52,6 @@ export class CampaignMonitorCampaignsReport extends BaseCampaignMonitorReport {
 
     delete report.WebVersionURL;
     delete report.WebVersionTextURL;
-
-    // const report = res.data[0];
 
     return new DataResponse([report]);
   }

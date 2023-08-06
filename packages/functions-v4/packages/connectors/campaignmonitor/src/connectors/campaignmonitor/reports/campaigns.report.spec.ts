@@ -62,8 +62,9 @@ describe('CampaignMonitorCampaignsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockCampaignMonitorAPI {
-      async getCampaignsReport(...args: any[]) {
-        return func(...args);
+      async getCampaignsReport(args: any[]) {
+        console.log('args', args);
+        return func(args);
       }
       async getListCampaignsJourneys(...args: any[]) {
         return secondaryData;
@@ -93,9 +94,9 @@ describe('CampaignMonitorCampaignsReport', () => {
   it('should get campaigns report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const returednQuery = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'reportHelper');
+    const campaignRaws = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'reportHelper');
 
-    returednQuery.mockImplementation(() => {
+    campaignRaws.mockImplementation(() => {
       return Promise.resolve([
         {
           WorldviewURL: 'http://powermyanalytics1.createsend.com/reports/wv/t/36B64ACD135708B02540EF23F30FEDED',
@@ -118,27 +119,17 @@ describe('CampaignMonitorCampaignsReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    const returenedEmptyQuery = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'reportHelper');
+    const emptyCampaignRaws = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'reportHelper');
 
-    returenedEmptyQuery.mockImplementation(() => {
+    emptyCampaignRaws.mockImplementation(() => {
       return Promise.resolve([] as any[]);
     });
 
     console.log('logging res', res);
     expect(res).toBeDefined();
-  });
-
-  it('should get campaigns report with SentDate', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    const returnedEmptyQuery = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'reportHelper');
-
-    returnedEmptyQuery.mockImplementation(() => {
-      return Promise.resolve([] as any[]);
-    });
-
-    const res = await report.report(account, dateRange, config);
-
-    console.log('logging res', res);
+    expect(res.data[0].date).toBeDefined();
+    expect(res.data[0].campaign_id_helper).toBeDefined();
+    expect(res.data[0].sent_date).toBeDefined();
+    expect(res.data).toBeDefined();
   });
 });

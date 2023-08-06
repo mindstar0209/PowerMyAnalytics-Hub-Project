@@ -8,7 +8,6 @@ import {PinterestAdsDeliveryMetricsReport, PinterestAdsDeliveryMetricsReportConf
 import {PinterestAuth} from '../../../auth/pinterest.auth';
 import {PinterestAPIClient} from '../../../api/pinterest.api';
 import * as httpErrors from 'http-errors';
-import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
 import {Bucket} from '@google-cloud/storage';
 
 class MockPinterestAdsDeliveryMetricsReport extends PinterestAdsDeliveryMetricsReport {
@@ -135,7 +134,7 @@ describe('PinterestAdsDeliveryMetricsReport', () => {
       setupMockReport(() => new DataResponse({report_status: 'FAILED'}));
 
       const statusPromise = report.asyncReportStatus(account, dateRange, config, 'some-token');
-      await expect(statusPromise).rejects.toThrow(new TryAgainSoonResetAuxiliaryError('report status - FAILED'));
+      await expect(statusPromise).rejects.toThrow('report status - FAILED');
     });
 
     it('should give a generic error when report info is unknown', async () => {

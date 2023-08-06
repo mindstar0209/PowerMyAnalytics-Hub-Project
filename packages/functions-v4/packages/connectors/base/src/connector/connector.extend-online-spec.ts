@@ -3,7 +3,7 @@ import {testAuthAccountOnline} from '../auth/auth.extend-online-spec';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConfigItem, Schema, SchemaItem} from '@pma/shared/types/connector';
 import {calcFormula} from '@pma-functions/shared/src/sum-objects/sum-objects';
-import {ConnectorReport, LifetimeConnectorReport} from './report/connector.report';
+import {ConnectorReport} from './report/connector.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../data-response/data-response';
 import {accountsService} from '@pma-functions/core/src/services';
@@ -282,23 +282,22 @@ export function testConnectorOnline(
           }
         });
 
-        let dates = new Set<string>([]);
-        if (!(report instanceof LifetimeConnectorReport)) {
-          dates = new Set([...dates, ...report.dateColumns]);
-        }
-
+        const dates = new Set(report.dateColumns);
         if (!(report.kind === 'invariant')) {
           for (const d of dates) {
             it(`should include index of query fields + ${d}`, () => {
               if (fields) {
                 const indexFields = [...fields, d];
                 const exists = indexExists(table, indexFields, indexSets);
-                if (!exists) {
-                  console.warn(
-                    `CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`
-                  );
-                }
                 expect(exists).toBeTruthy();
+
+                if (exists) {
+                  // date should be last in the index
+                  const indexArray = Array.from(exists);
+                  const dIndex = indexArray.indexOf(d);
+
+                  expect(dIndex).toEqual(indexArray.length - 1);
+                }
               }
             });
           }
@@ -312,9 +311,6 @@ export function testConnectorOnline(
           if (name === type) {
             it(`Should include index of fields: ${obj.keys.join(', ')} because of join`, async () => {
               const exists = indexExists(table, obj.keys, indexSets);
-              if (!exists) {
-                console.warn(`CREATE INDEX ${obj.keys.join('__')} ON ${table}(${obj.keys.join(',')}) USING BTREE;`);
-              }
               expect(exists).toBeTruthy();
             });
           }

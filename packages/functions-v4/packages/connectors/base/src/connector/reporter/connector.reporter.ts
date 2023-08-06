@@ -18,7 +18,7 @@ import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {SystemLogEntry, SystemLogsService} from '@pma-functions/core/src/services/system-logs/system-logs.service';
 import {intersect} from '@pma-functions/shared/src/intersect/intersect';
 import {dmaName2Code} from '@pma-functions/shared/src/dma/dma';
-import {applyFilters} from '@pma-functions/shared/src/filter/filter';
+import {applyFilters, doFiltersExist} from '@pma-functions/shared/src/filter/filter';
 import {aggregateMetricsFormulas, calcDimensionsFormulas} from '@pma-functions/shared/src/sum-objects/sum-objects';
 import {accountsService, organizationsService, sql} from '@pma-functions/core/src/services';
 import {OrganizationDocument, OrganizationDocumentBilling} from '@pma/shared/types/organization';
@@ -508,12 +508,13 @@ export class ConnectorReporter {
     const resFields = new Set(reportFields.filter(f => this.params.fields.has(f)));
 
     if (data.length > 0) {
-      data = await this.connector.formatReportData(data, this.account, this.params.config); // Format data by connector rules
+      const reportType = this.report ? this.report.type : undefined;
+      const formatConfig = {...this.params.config, fields: [...this.params.fields], type: reportType};
+      data = await this.connector.formatReportData(data, this.account, formatConfig); // Format data by connector rules
       data = this.formatData(data); // Fix data types and remove redundant fields
 
       // Filter on dimensions before aggregation
-      const filtersExist =
-        this.params.filters && this.params.filters.conditions && this.params.filters.conditions.length > 0;
+      const filtersExist = doFiltersExist(this.params.filters);
       const typeFilters = this.report ? this.report.filters(this.params.config) : null;
 
       if (this.params.options.aggregate) {
@@ -693,31 +694,6 @@ export class ConnectorReporter {
       },
     };
   }
-}
-
-export interface ReportFilterCondition {
-  field: string;
-  operator:
-    | 'equal'
-    | 'startsWith'
-    | 'contains'
-    | 'isWhiteSpace'
-    | 'regexMatch'
-    | 'regexMatchSensitive'
-    | 'in'
-    | 'exclude'
-    | '='
-    | '>'
-    | '>='
-    | '<'
-    | '<=';
-  value: any;
-}
-
-export interface ReportFilters {
-  behaviorIncludeExclude: 'none' | 'include' | 'exclude';
-  behaviorAndOr: 'and' | 'or';
-  conditions: ReportFilterCondition[];
 }
 
 export interface ReportResponse {

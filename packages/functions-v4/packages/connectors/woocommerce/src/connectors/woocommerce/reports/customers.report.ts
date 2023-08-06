@@ -37,6 +37,7 @@ export class WooCommerceCustomersReport extends LifetimeConnectorReport<
           'last_name',
           'username',
           'is_paying_customer',
+          'role',
         ]);
         customerData.date = customerData.date_created;
         customerData.customer_id = datum.id;

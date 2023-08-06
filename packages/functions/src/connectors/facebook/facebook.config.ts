@@ -12,8 +12,8 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
   clientId: '1459933777609153',
   clientSecret: 'a6be4a19730bdf78285f0bebc0a8298a',
   tokenHost: 'https://graph.facebook.com/',
-  tokenPath: 'v15.0/oauth/access_token',
-  authorizationHost: 'https://www.facebook.com/v15.0/',
+  tokenPath: 'v17.0/oauth/access_token',
+  authorizationHost: 'https://www.facebook.com/v17.0/',
   authorizationPath: 'dialog/oauth',
   authScope: [
     'email',
@@ -29,7 +29,7 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
     'pages_show_list',
   ],
   appAccessToken: '1459933777609153|ZqaLanxl5aZSk_6ZRBIOjVD_0pw',
-  apiUrl: 'https://graph.facebook.com/v15.0/',
+  apiUrl: 'https://graph.facebook.com/v17.0/',
 };
 
 // For facebook ads
@@ -329,7 +329,7 @@ export const attributionFields = {
     {key: 'offsite_conversion.fb_pixel_search', label: 'Website Searches Conversion Value'},
     {key: 'offsite_conversion.fb_pixel_view_content', label: 'Website Content Views Conversion Value'},
     {key: 'omni_view_content', label: 'Content Views Conversion Value'},
-    {key: 'onsite_conversion.find_location', label: 'Find Location Conversion Value'},
+    {key: 'onsite_conversion.find_location', label: 'Find Location Conversion Value (Action Value)'},
     {key: 'onsite_conversion.lead', label: 'On-Facebook Leads Conversion Value'},
     {key: 'onsite_conversion.purchase', label: 'On-Facebook Purchase Conversion Value'},
     {key: 'onsite_conversion.view_content', label: 'On-Facebook View Content Conversion Value'},
@@ -455,7 +455,7 @@ export const attributionFields = {
     {key: 'subscribe_mobile_app', label: 'Mobile App Subscriptions'},
     {key: 'subscribe_total', label: 'Subscriptions'},
     {key: 'subscribe_website', label: 'Website Subscriptions'},
-    {key: 'submit_application_on_facebook', label: 'On-Facebook Applications Submitted'},
+    {key: 'submit_application_on_facebook', label: 'On-Facebook Applications Submitted (Conversions)'},
     {key: 'submit_application_facebook_page', label: 'Applications Submitted (Facebook Page)'},
     {key: 'find_location_other', label: 'DEPRECATED - Find Location Other'},
     {key: 'customize_product_total', label: 'customize_product_total'},

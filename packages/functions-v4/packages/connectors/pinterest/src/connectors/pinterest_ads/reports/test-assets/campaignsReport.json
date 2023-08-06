@@ -1,0 +1,40 @@
+[
+  {
+    "id": "626744548091",
+    "ad_account_id": "549756331009",
+    "name": "2021-09-02 | Traffic | Keywords | Authentic Greek Fisherman's",
+    "status": "ACTIVE",
+    "objective_type": "CONSIDERATION",
+    "lifetime_spend_cap": 0,
+    "daily_spend_cap": 3000000,
+    "order_line_id": null,
+    "tracking_urls": null,
+    "created_time": 1630586650,
+    "updated_time": 1630586710,
+    "type": "campaign",
+    "start_time": 1630540800,
+    "end_time": 1630972800,
+    "is_flexible_daily_budgets": false,
+    "is_campaign_budget_optimization": true,
+    "summary_status": "COMPLETED"
+  },
+  {
+    "id": "626747424554",
+    "ad_account_id": "549756331009",
+    "name": "Greek Wedding Smashing Plates",
+    "status": "ACTIVE",
+    "objective_type": "CONSIDERATION",
+    "lifetime_spend_cap": 0,
+    "daily_spend_cap": 5000000,
+    "order_line_id": null,
+    "tracking_urls": null,
+    "created_time": 1668342828,
+    "updated_time": 1668342879,
+    "type": "campaign",
+    "start_time": 1668342780,
+    "end_time": 1670889600,
+    "is_flexible_daily_budgets": false,
+    "is_campaign_budget_optimization": true,
+    "summary_status": "COMPLETED"
+  }
+]

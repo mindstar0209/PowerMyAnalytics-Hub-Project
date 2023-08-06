@@ -87,7 +87,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   }
 
   reqConfig(req: express.Request) {
-    console.log('req', req.method, req.body);
+    console.log('req', req.method, JSON.stringify(req.body));
 
     // For POST requests
     if (req.body && 'config' in req.body) {

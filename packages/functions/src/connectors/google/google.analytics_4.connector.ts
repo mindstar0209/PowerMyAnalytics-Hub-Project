@@ -241,7 +241,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
         let requestDimensions: string[] = [];
         let requestMetrics: string[] = [];
         let datesDimensions: string[] = [];
-        let reqCustom: string[] = [];
+        let requestedCustom: string[] = [];
 
         if (!config.fields && GA4CachedTypes.includes(config.type)) {
           requestDimensions = GA4CachedFields[config.type]['dimensions'];
@@ -250,10 +250,10 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
         } else {
           if (GA4Property.customDimensions) {
             const customPropertyKeys = Object.keys(GA4Property.customDimensions);
-            reqCustom = customPropertyKeys.filter(cs => config.fields?.includes(this.fixKeys(cs)));
+            requestedCustom = customPropertyKeys.filter(cpk => config.fields?.includes(this.fixKeys(cpk)));
           }
 
-          requestDimensions = subsetFields(GA4Fields['dimensions'], config.fields).concat(reqCustom);
+          requestDimensions = subsetFields(GA4Fields['dimensions'], config.fields).concat(requestedCustom);
           requestMetrics = subsetFields(GA4Fields['metrics'], config.fields, ['sessions']);
           datesDimensions = subsetFields(GA4Fields['datesDimensions'], config.fields);
         }
@@ -276,7 +276,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           responseDimensions.forEach((d: any, i: any) => (fixed[d] = datum.dimensionValues[i].value));
           responseMetrics.forEach((m: any, i: any) => (fixed[m] = datum.metricValues[i].value));
 
-          if (reqCustom.length) {
+          if (requestedCustom.length) {
             const custom: any = {};
             for (const [key, value] of Object.entries(fixed)) {
               if (key.includes('customEvent:')) {

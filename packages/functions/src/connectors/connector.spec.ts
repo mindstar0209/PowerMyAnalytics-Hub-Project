@@ -399,7 +399,7 @@ export class DataConnectorTest {
 
         // function - returns true if sets equal
         const indexExists = (f: any[]) =>
-          indexSets.some((s: Set<any>) => {
+          indexSets.find((s: Set<any>) => {
             const union = new Set([...Array.from(s), ...f].map(s => s.toLowerCase()));
             return union.size === s.size && union.size === f.length;
           });
@@ -450,7 +450,7 @@ export class DataConnectorTest {
           (this.connector.datesConfig as any)[type].options
             .map(({value}: {value: string}) => value)
             .forEach((d: any) => dates.add(d));
-        } else if (!(type in this.connector.lifetimeReporting)) {
+        } else {
           dates.add(this.connector.dateColumn);
         }
 
@@ -467,6 +467,14 @@ export class DataConnectorTest {
                 );
               }
               expect(exists).toBeTruthy();
+
+              if (exists) {
+                // date should be last in the index
+                const indexArray = Array.from(exists);
+                const dIndex = indexArray.indexOf(d);
+
+                expect(dIndex).toEqual(indexArray.length - 1);
+              }
             });
           });
         }

@@ -9,4 +9,4 @@ While this repository is using packages, other repositories are still not-migrat
 
 - [pma-auth](https://github.com/AmitMY/pma-auth) - Manage all the issues using GitHub issues with ZenHub
 - [pma-google-sheets](https://github.com/AmitMY/pma-google-sheets) - Code for our Google Sheets & Microsoft Excel integration.
-- [pma-google-data-studio](https://github.com/AmitMY/pma-google-data-studio) - Code for our Google Data Studio integration.
+- [pma-google-data-studio](https://github.com/AmitMY/pma-google-data-studio) - Code for our Google Looker Studio integration.

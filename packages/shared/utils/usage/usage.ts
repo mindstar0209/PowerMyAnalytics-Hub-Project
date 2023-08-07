@@ -32,6 +32,20 @@ export function getAllAccountUsageOld(organization: Organization): ConnectorUsag
   return connections;
 }
 
+export function getOrganizationLastUsedDate(organization: Organization): Date {
+  // get the organization's last used date
+  const usageDates: Date[] = [];
+
+  for (const [, accountUsage] of mappify(organization.usage).entries()) {
+    for (const [, connectorUsage] of mappify(accountUsage).entries()) {
+      for (const [, subAccountUsage] of mappify(connectorUsage).entries()) {
+        usageDates.push(new Date(subAccountUsage.date));
+      }
+    }
+  }
+
+  return new Date(Math.max(...usageDates.map(d => d.getTime())));
+}
 export function getAllAccountUsage(organization: Organization): ConnectorUsage[] {
   // Get all account usage from newer organization property 'usage' (introduced November 2021)
   const connectorUsage: ConnectorUsage[] = [];

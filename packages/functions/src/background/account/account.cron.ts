@@ -4,12 +4,18 @@ import {OrganizationDocument} from '../../../../shared/types/organization';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {accountsService, organizationsService} from '../../services';
 
+/** Update the account usage only from live orgs.
+ * Without this function, for example, let say that account is connected with two organizations,
+ * if one org have usage with 100 sub-accounts and other have usage with 2 sub-accounts,
+ * and now the first organization is changing to inactive,
+ * the account usage will remain ~100,
+ * and we will run tasks for all of them for nothing **/
 export async function accountUsageCron() {
   const organizations = await organizationsService.listActive();
 
   // Usage accumulator
   const accountUsage: Dictionary<Dictionary<Dictionary<string>>> = {}; // account -> connector -> usage key -> val
-  const accountOrganizations: Dictionary<Array<FirebaseFirestore.DocumentReference>> = {}; // account -> connector -> usage key -> val
+  const accountOrganizations: Dictionary<Array<FirebaseFirestore.DocumentReference>> = {}; // account -> organizations ref array
 
   organizations.forEach(orgSnap => {
     const org = orgSnap.data() as OrganizationDocument;
@@ -41,10 +47,14 @@ export async function accountUsageCron() {
   for (const chunk of chunkArray(Object.entries(accountUsage), 100)) {
     await Promise.all(
       chunk.map(([accountId, usage]) => {
-        return accountsService.update(accountId, {
-          organizations: accountOrganizations[accountId],
-          usage,
-        });
+        return accountsService
+          .update(accountId, {
+            organizations: accountOrganizations[accountId],
+            usage,
+          })
+          .catch(e => {
+            console.warn('Error updating account', accountId, e);
+          });
       })
     );
   }

@@ -29,7 +29,7 @@ export class PageHeaderComponent extends BaseComponent implements OnInit {
 
   pageImages = {
     // Reports
-    reportsDataStudio: 'header-data-studio.svg',
+    reportsLookerStudio: 'header-data-studio.svg',
     reportsGoogleSheets: 'header-google-sheets.svg',
     reportsExcel: 'header-excel.svg',
     // Sources

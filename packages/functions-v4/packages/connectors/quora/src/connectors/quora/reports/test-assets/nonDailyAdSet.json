@@ -1,0 +1,257 @@
+[
+  {
+    "adSetId": 316659351216650,
+    "adSetName": "Google Data Studio",
+    "bidAmount": 82700,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351230021,
+    "adSetName": "Google Sheets",
+    "bidAmount": 75400,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351230065,
+    "adSetName": "Microsoft Excel",
+    "bidAmount": 39300,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351230074,
+    "adSetName": "Google Analytics",
+    "bidAmount": 61800,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351241316,
+    "adSetName": "Google Analytics",
+    "bidAmount": 87700,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351241318,
+    "adSetName": "Google Data Studio",
+    "bidAmount": 69300,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351241324,
+    "adSetName": "marketing reports",
+    "bidAmount": 62400,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351241330,
+    "adSetName": "social media reports",
+    "bidAmount": 60800,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351241333,
+    "adSetName": "PPC reports",
+    "bidAmount": 100100,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351241336,
+    "adSetName": "Google Sheets",
+    "bidAmount": 56200,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351241337,
+    "adSetName": "Microsoft Excel",
+    "bidAmount": 100100,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351241421,
+    "adSetName": "Google Data Studio",
+    "bidAmount": 90100,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351241446,
+    "adSetName": "Google Analytics",
+    "bidAmount": 50100,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351241463,
+    "adSetName": "Google Sheets",
+    "bidAmount": 70900,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  },
+  {
+    "adSetId": 316659351241473,
+    "adSetName": "Microsoft Excel",
+    "bidAmount": 50600,
+    "conversions": {
+      "Generic": 0,
+      "AppInstall": 0,
+      "Purchase": 0,
+      "GenerateLead": 0,
+      "CompleteRegistration": 0,
+      "AddPaymentInfo": 0,
+      "AddToCart": 0,
+      "AddToWishlist": 0,
+      "InitiateCheckout": 0,
+      "Search": 0
+    }
+  }
+]

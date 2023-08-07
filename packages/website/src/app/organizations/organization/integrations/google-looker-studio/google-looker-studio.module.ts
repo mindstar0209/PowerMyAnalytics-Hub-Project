@@ -1,6 +1,6 @@
 import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {GoogleDataStudioComponent} from './google-data-studio.component';
+import {GoogleLookerStudioComponent} from './google-looker-studio.component';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
@@ -14,7 +14,7 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 
 @NgModule({
-  declarations: [GoogleDataStudioComponent],
+  declarations: [GoogleLookerStudioComponent],
   imports: [
     CommonModule,
     SharedModule,
@@ -28,7 +28,7 @@ import {MatCheckboxModule} from '@angular/material/checkbox';
     RouterModule.forChild([
       {
         path: '',
-        component: GoogleDataStudioComponent,
+        component: GoogleLookerStudioComponent,
       },
     ]),
     TranslocoModule,
@@ -36,4 +36,4 @@ import {MatCheckboxModule} from '@angular/material/checkbox';
     MatCheckboxModule,
   ],
 })
-export class GoogleDataStudioModule {}
+export class GoogleLookerStudioModule {}

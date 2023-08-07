@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -52,7 +52,7 @@ export interface TikTokSubAccount {
   balance: number;
 }
 
-export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthProvider, TikTokReportDataConfig> {
+export class TikTokConnector extends MigratedDataConnector<TikTokAccount, TikTokOAuthProvider, TikTokReportDataConfig> {
   configMainKey = 'account_id';
 
   lifetimeReporting: any = {
@@ -259,6 +259,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     const url = `${this.provider.config.tokenHost}open_api/v1.3/oauth2/advertiser/get?secret=${this.provider.config.clientSecret}&app_id=${this.provider.config.clientId}`;
     const res = await fetch(url, {headers: {'Access-Token': token.access_token}});
     const json = await res.json();
+    this.provider.handleErrors(res, json);
 
     const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
     let advertisers: any[] = [];

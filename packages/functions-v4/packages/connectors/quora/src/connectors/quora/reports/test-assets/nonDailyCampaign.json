@@ -1,0 +1,23 @@
+[
+  {
+    "campaignId": 422212466350787,
+    "campaignName": "Topics",
+    "status": "PAUSED",
+    "dailyBudget": 100000,
+    "lifetimeBudget": null
+  },
+  {
+    "campaignId": 422212466375073,
+    "campaignName": "Questions",
+    "status": "RUNNING",
+    "dailyBudget": 250000,
+    "lifetimeBudget": null
+  },
+  {
+    "campaignId": 422212466375167,
+    "campaignName": "Keywords",
+    "status": "PAUSED",
+    "dailyBudget": 100000,
+    "lifetimeBudget": null
+  }
+]

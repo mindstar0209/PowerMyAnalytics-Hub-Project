@@ -13,7 +13,6 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {Request} from 'express';
-import {flatArrayList} from '../../utils/flat-array/flat-array';
 
 export type GA4Type =
   | 'insights'
@@ -99,7 +98,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   }
 
   private fixKeys(apiName: string) {
-    return apiName.replace(/\[/g, '_').replace(/]/g, '').replace(/ /g, '_').replace(/:/g, '_');
+    return apiName.replace(/\[/g, '_').replace(/]/g, '_').replace(/ /g, '_').replace(/:/g, '_');
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {

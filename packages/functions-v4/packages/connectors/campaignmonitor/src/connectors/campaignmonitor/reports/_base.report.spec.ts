@@ -22,8 +22,10 @@ describe('Base Dimensions Report', () => {
       id: 'testy-tester@testercloud-com',
       email: '',
       name: '',
-      clients: [],
+      clients: ['123456789', '987654321'],
     } as any;
-    expect(() => report.validateClients(badAccount, {client_id: '123', type: 'mock'})).toThrowError('Client not found');
+    expect(() => report.validateClients(badAccount, {client_id: '111111111', type: 'mock'})).rejects.toThrow(
+      'Client not found'
+    );
   });
 });

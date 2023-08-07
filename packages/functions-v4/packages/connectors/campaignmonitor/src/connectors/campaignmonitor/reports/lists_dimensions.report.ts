@@ -18,7 +18,7 @@ export class CampaignMonitorListsDimensionsReport extends CampaignMonitorBaseDim
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorBaseDimensionsConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 
-    super.validateClients(account, config);
+    await super.validateClients(account, config);
 
     const res = await client.getListCampaignsJourneys(config.client_id, 'lists');
 

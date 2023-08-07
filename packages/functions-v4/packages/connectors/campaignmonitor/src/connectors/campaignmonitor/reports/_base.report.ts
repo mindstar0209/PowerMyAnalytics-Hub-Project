@@ -14,7 +14,6 @@ export abstract class BaseCampaignMonitorReport extends LifetimeConnectorReport<
   type = '';
 
   async validateClients(account: CampaignMonitorAccount, config: CampaignMonitorBaseReportConfig) {
-    console.log('account.clients', account.clients, config);
     const adClient = (account.clients || []).find(a => a.id === config.client_id);
     if (!adClient) {
       throw new httpErrors.BadRequest('Client not found');

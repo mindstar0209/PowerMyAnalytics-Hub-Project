@@ -22,7 +22,7 @@ export class CampaignMonitorCampaignsDimensionsReport extends CampaignMonitorBas
       page: config.page ?? 1,
     };
 
-    super.validateClients(account, config);
+    await super.validateClients(account, config);
 
     const res = await client.getListCampaignsJourneys(config.client_id, 'campaigns', otherParams);
 

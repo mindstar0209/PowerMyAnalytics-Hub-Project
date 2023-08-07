@@ -5,7 +5,7 @@ import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 describe('GoogleEvents Connector', () => {
   const context: any = {
     connector: new GoogleEventsConnector(database(), firestore(), auth()),
-    accountId: 'google-', // TODO: Add testing account
+    accountId: 'google-100369494734555415588',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

@@ -7,7 +7,7 @@ import {
 } from './inventory_events_FBA.report';
 
 describe('AmazonMwsInventoryEventsFBAReport', () => {
-  const account = {id: '123456'} as unknown as AmazonMwsAccount;
+  const account = {id: '123'} as unknown as AmazonMwsAccount;
 
   let report: AmazonMwsInventoryEventsFBAReport;
   let dateRange: DateRange;
@@ -23,6 +23,12 @@ describe('AmazonMwsInventoryEventsFBAReport', () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([]);
+  });
+
+  it('should get the correct report queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{account_id: '123'}]);
   });
 
   it('should get an empty report', async () => {

@@ -27,7 +27,12 @@
         [matTooltip]="t('helpText.' + field.name) || field.helpText">
         <mat-label>{{ t(field.name) || field.displayName }}</mat-label>
         <ng-container [ngSwitch]="field.type">
-          <input *ngSwitchCase="'TEXTINPUT'" [formControlName]="field.name" [placeholder]="field.helpText" matInput />
+          <input
+            *ngSwitchCase="'TEXTINPUT'"
+            [type]="field.helpText.includes('password') ? 'password' : 'text'"
+            [formControlName]="field.name"
+            [placeholder]="field.helpText"
+            matInput />
 
           <mat-select *ngSwitchCase="'SELECT_SINGLE'" [formControlName]="field.name">
             <!-- Place the search input inside the mat-select component -->

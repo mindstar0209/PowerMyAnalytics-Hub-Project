@@ -294,6 +294,9 @@ class API extends OAuth {
     reportId: string,
     isDebug: boolean
   ) {
+    if (isDebug) {
+      console.log('Sheets: ' + 'setting table');
+    }
     // Build column names (optionally using explicit column names for multi-connector templates)
     let columns;
     if (fieldNames && fieldNames.length > 0 && fieldNames[0] == 'template') {
@@ -314,10 +317,18 @@ class API extends OAuth {
       table.push(columns);
     }
 
+    if (isDebug) {
+      console.log('Sheets: ' + 'building table data');
+    }
+
     // Build table data, optionally showing 'No data' when there is no data
     data.forEach(d => table.push(schema.map(f => d[f.name])));
     if (data.length == 0 && options.showNoData) {
       table.push(schema.map(f => 'No data'));
+    }
+
+    if (isDebug) {
+      console.log('Sheets: ' + 'building table data done');
     }
 
     // Set table range (excluding date-range header)
@@ -448,6 +459,9 @@ class API extends OAuth {
     }
     range.setValues(table);
 
+    if (isDebug) {
+      console.log('Sheets: ' + 'Decimal column indecies');
+    }
     // Set column formatting. https://developers.google.com/sheets/api/guides/formats
     // NOTE: Formula fields may not have the semanticType property
 
@@ -1560,5 +1574,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-  return '194'; // PRODUCTION: Change to the next deployed version of apps script
+  return '195'; // PRODUCTION: Change to the next deployed version of apps script
 }

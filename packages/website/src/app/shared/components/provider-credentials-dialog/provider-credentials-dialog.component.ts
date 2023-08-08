@@ -4,11 +4,12 @@ import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {AddProviderCredentialsAccount} from '@store/providers/providers.actions';
-import {Observable} from 'rxjs';
+import {Observable, of} from 'rxjs';
 import {ConfigItem} from '@pma/shared/types/connector';
-import {takeUntil, tap} from 'rxjs/operators';
+import {catchError, takeUntil, tap} from 'rxjs/operators';
 import {ProviderType} from '@pma/shared/types/connector-provider';
 import {ActivatedRoute} from '@angular/router';
+import {MatSnackBar} from '@angular/material/snack-bar';
 
 export interface ProviderDialogData {
   type: ProviderType;
@@ -29,7 +30,8 @@ export class ProviderCredentialsDialogComponent extends BaseComponent {
     @Inject(MAT_DIALOG_DATA) private data: ProviderDialogData,
     private dialogRef: MatDialogRef<ProviderCredentialsDialogComponent>,
     private store: Store,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private snackBar: MatSnackBar
   ) {
     super();
   }
@@ -45,18 +47,33 @@ export class ProviderCredentialsDialogComponent extends BaseComponent {
 
     const organizationId = this.store.snapshot().organizations.selectedId;
     if (this.data.callback) {
-      // If has explicit callback, for example 2-step-auth
+      // If it has explicit callback, for example, 2-step-auth
       this.data.callback(this.form.value);
       return this.dialogRef.close();
     } else {
-      // default behavior for client-credentials authentication
       this.store
         .dispatch(new AddProviderCredentialsAccount(this.data.type, organizationId, this.form.value))
         .pipe(
-          tap(() => this.dialogRef.close()),
+          tap(() => {
+            this.dialogRef.close();
+            this.openSnackBar('Connection successful!', 'Close');
+          }),
+          catchError(error => {
+            this.handleConnectionError(error);
+            return of(error);
+          }),
           takeUntil(this.ngUnsubscribe)
         )
         .subscribe();
     }
+  }
+  handleConnectionError(error: any) {
+    this.openSnackBar('Connection failed: ' + error, 'Close');
+  }
+
+  openSnackBar(message: string, action: string) {
+    this.snackBar.open(message, action, {
+      duration: 5000,
+    });
   }
 }

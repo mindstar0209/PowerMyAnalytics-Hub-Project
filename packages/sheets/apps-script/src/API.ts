@@ -355,6 +355,9 @@ class API extends OAuth {
 
     const rangeFormattingCheck = rangeFormatting.getValues()[0];
     if (rangeFormattingCheck[0] !== '') {
+      if (isDebug) {
+        console.log('Sheets: ' + 'sample format');
+      }
       isExistingFormatting = true;
       formattingTextStyles = rangeFormatting.getTextStyles();
       formattingHorizontal = rangeFormatting.getHorizontalAlignments();
@@ -1574,5 +1577,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-  return '195'; // PRODUCTION: Change to the next deployed version of apps script
+  return '196'; // PRODUCTION: Change to the next deployed version of apps script
 }

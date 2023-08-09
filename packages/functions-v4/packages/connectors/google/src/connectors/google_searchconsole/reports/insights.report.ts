@@ -57,7 +57,8 @@ export class GoogleSearchConsoleInsightsReport extends ConnectorReport<
       );
     }
 
-    const dimensions = subsetFields(GoogleSearchConsoleInsightsReportDimensions, config.fields);
+    const fields = config.fields ?? ['date']; // for testing
+    const dimensions = subsetFields(GoogleSearchConsoleInsightsReportDimensions, fields);
     if (
       config.aggregationType === 'BY_PROPERTY' &&
       (dimensions.includes('page') || dimensions.includes('search_appearance'))

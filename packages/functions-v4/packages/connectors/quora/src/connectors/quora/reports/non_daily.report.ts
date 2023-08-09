@@ -36,7 +36,7 @@ export class QuoraNonDailyReport extends BaseQuoraReport {
   buildParams(config: QuoraReportDataConfig, dateRange: DateRange) {
     const params = super.buildParams(config, dateRange);
 
-    const fields = config.fields ?? ['conversions'];
+    const fields = config.fields ?? ['conversions']; // for testing
     params.fields = subsetFields(
       this.quoraMetrics.concat(flatArrayList(Object.values(this.quoraFields))),
       fields,

@@ -29,7 +29,15 @@ export class CriteoAPIClient {
 
     // Must trim before parsing for `type=='report'`
     const text = await res.text();
-    const json = JSON.parse(text.trim());
+    let json: any;
+    try {
+      json = JSON.parse(text.trim());
+    } catch (e) {
+      console.error(e);
+      console.error(text);
+      console.error(text.trim());
+      throw new Error('Investigate unknown fetch error, not JSON');
+    }
 
     if ('message' in json) {
       if (json.message === 'You do not have access to this resource.') {

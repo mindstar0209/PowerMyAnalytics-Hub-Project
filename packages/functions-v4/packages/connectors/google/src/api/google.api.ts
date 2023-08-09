@@ -1,44 +1,56 @@
 import fetch from 'node-fetch';
 import {GoogleAccount} from '../google.account';
 import {wait} from '@pma/shared/utils/wait/wait';
-// import * as queryString from 'query-string';
-// import {DataResponse, PaginationComplexResponse} from "@pma-functions/connectors-base/src/data-response/data-response";
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {GoogleSearchConsoleInsightsReportQuery} from '../connectors/google_searchconsole/reports/insights.report';
 
 const httpErrors = require('http-errors');
+
+const googleApiUrls = {
+  authentication: 'https://www.googleapis.com/',
+  myBusiness: {
+    main: 'https://mybusiness.googleapis.com/v4/',
+    accounts: 'https://mybusinessaccountmanagement.googleapis.com/v1/',
+    locations: 'https://mybusinessbusinessinformation.googleapis.com/v1/',
+    insights: 'https://businessprofileperformance.googleapis.com/v1/',
+  },
+  ads: 'https://googleads.googleapis.com/v14/',
+  analytics: {
+    main: 'https://www.googleapis.com/analytics/v3/',
+    uploads: 'https://www.googleapis.com/upload/analytics/v3/',
+    report: 'https://analyticsreporting.googleapis.com/v4/',
+    multiChannelFunnels: 'https://analytics.googleapis.com/analytics/v3/',
+  },
+  GA4: {
+    main: 'https://analyticsadmin.googleapis.com/v1alpha/',
+    report: 'https://analyticsdata.googleapis.com/v1beta/properties/',
+  },
+  searchConsole: 'https://www.googleapis.com/webmasters/v3/',
+  youtube: {
+    data: 'https://www.googleapis.com/youtube/v3/',
+    analytics: 'https://youtubeanalytics.googleapis.com/v2/',
+  },
+  bigQuery: {
+    main: 'https://bigquery.googleapis.com/bigquery/v2/',
+  },
+};
 
 export class GoogleAPIClient {
   apiUrl = 'https://www.googleapis.com/';
 
   constructor(private account: GoogleAccount) {}
 
-  // private async requestSync(path: string, count: number | null = null, contentType?: string): Promise<any[]> {
-  //   let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
-  //   let data: any[] = [];
-  //   while (pagination) {
-  //     const response: DataResponse = await this.request(path, count, contentType, pagination.page);
-  //     data = data.concat(response.data);
-  //
-  //     pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
-  //   }
-  //   return data;
-  // }
-
-  async request(
+  private async request(
     path: string,
     headers: Dictionary = {},
     body: any = null,
     method = 'GET',
     otherParams: any = {},
-    backoffPower = -1,
-    objectName?: string
+    objectName?: string,
+    backoffPower = -1
   ): Promise<any> {
-    const url = path.startsWith('http') ? path : `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
-    // if (startIndex) {
-    //   const delimiter = url.indexOf('?') > -1 ? '&' : '?';
-    //   url = url + delimiter + 'start-index=' + startIndex;
-    // }
+    const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
 
     if (backoffPower > -1) {
       const waitSeconds = Math.pow(2, backoffPower) + Math.random();
@@ -80,11 +92,6 @@ export class GoogleAPIClient {
         throw new Error('Must supply type');
     }
 
-    // if (res.status === 204) {
-    //   // Success, no content
-    //   return null;
-    // }
-
     const json = await res.json();
 
     if ('error' in json) {
@@ -115,7 +122,7 @@ export class GoogleAPIClient {
       if (shouldRetry && backoffPower <= 4) {
         // Try again
         console.warn('Retrying -', json.error.message);
-        return this.request(path, headers, body, method, otherParams, backoffPower + 1, objectName);
+        return this.request(path, headers, body, method, otherParams, objectName, backoffPower + 1);
       }
 
       if (json.error.message === 'Request contains an invalid argument.') {
@@ -130,87 +137,56 @@ export class GoogleAPIClient {
       }
     }
 
-    // if ('totalResults' in json && json.totalResults === 0) {
-    //   // No need paginating over an empty result set.
-    //   return json;
-    // }
-
-    // TODO make complex pagination
-    // if ('nextPageToken' in json) {
-    //   console.log('in pagination nextPageToken');
-    //   let contentType;
-    //   if (url.includes('bigquery')) {
-    //     if (path.includes('tables')) {
-    //       contentType = 'tables';
-    //     } else if (path.includes('datasets')) {
-    //       contentType = 'datasets';
-    //     } else if (path.includes('projects')) {
-    //       contentType = 'projects';
-    //     } else {
-    //       contentType = Object.keys(json)[0];
-    //     }
-    //   } else {
-    //     contentType = Object.keys(json)[0];
-    //   }
-    //
-    //   const parsedUrl: any = queryString.parseUrl(url);
-    //   parsedUrl.query.pageToken = json.nextPageToken;
-    //   url = `${parsedUrl.url}?${new URLSearchParams(parsedUrl.query)}`;
-    //
-    //   const next = await this.request(url);
-    //   // const next = await this.request(path.split('?')[0] + '?' + 'pageToken=' + json.nextPageToken, token);
-    //   if (contentType in next) {
-    //     if (contentType in json) {
-    //       json[contentType] = json[contentType].concat(next[contentType]);
-    //     } else {
-    //       json[contentType] = next[contentType];
-    //     }
-    //   }
-    // }
-
-    // if ('nextLink' in json) {
-    //   // GA connector pagination - getting views
-    //   console.log('in pagination nextLink');
-    //   const contentType = 'rows' in json ? 'rows' : Object.keys(json)[0];
-    //   const next = await this.request(json.nextLink);
-    //   json[contentType] = json[contentType].concat(next[contentType]);
-    // }
-
-    // if (json.reports && json.reports.length > 0 && json.reports[0].nextPageToken) {
-    //   // GA connector pagination - reporting
-    //   console.log('in pagination');
-    //   const contentType = Object.keys(json)[0];
-    //   body.reportRequests[0]['pageToken'] = json.reports[0].nextPageToken;
-    //   const next = await this.request(path, body, 'POST');
-    //   json[contentType] = json[contentType].concat(next[contentType]);
-    // }
-    //
-    // if (body && json.rows && json.rows.length === body.limit) {
-    //   // GA4 connector pagination - reporting
-    //   console.log('in pagination');
-    //   body['offset'] = body.offset ? body.offset + body.limit : body.limit;
-    //   const next = await this.request(path, body, 'POST');
-    //   json['rows'] = json['rows'].concat(next['rows']);
-    // }
-
-    // if (paginationType) {
-    //   let rows = json[paginationType];
-    //   if (!startIndex) {
-    //     while (rows.length < json.totalResults) {
-    //       rows = rows.concat(await this.request(path, body, method, backoffPower, paginationType, rows.length));
-    //     }
-    //   } else {
-    //     return rows;
-    //   }
-    //   json[paginationType] = rows;
-    // }
-
     const extras: any[] = [];
+    if (body && body.rowLimit && json.rows && json.rows.length === body.rowLimit) {
+      // Google Search Console pagination
+      extras.push(new PaginationComplexResponse(body.startRow + body.rowLimit));
+    }
+
     return new DataResponse(objectName ? json[objectName] : json, extras);
   }
 
   async userInfo() {
     const userinfo = await this.request('oauth2/v3/userinfo?alt=json');
     return userinfo.data;
+  }
+
+  async sites(): Promise<string[]> {
+    this.apiUrl = googleApiUrls.searchConsole;
+
+    // https://developers.google.com/webmaster-tools/v1/sites/list
+    const sites = (await this.request('sites')).data;
+
+    if (sites.siteEntry) {
+      return sites.siteEntry.map((a: any) => a.siteUrl.replace(/\/$/g, '')); // remove '/' from the end of the siteUrl if exist
+    } else {
+      return [];
+    }
+  }
+
+  async sitemaps(siteUrl: string): Promise<DataResponse> {
+    this.apiUrl = googleApiUrls.searchConsole;
+
+    // https://developers.google.com/webmaster-tools/v1/sitemaps#resource
+    const sitemaps = (await this.request(`sites/${encodeURIComponent(siteUrl)}/sitemaps`)).data;
+    return new DataResponse(sitemaps.sitemap ?? []);
+  }
+
+  async searchAnalyticsQuery(siteUrl: string, body: GoogleSearchConsoleInsightsReportQuery): Promise<DataResponse> {
+    this.apiUrl = googleApiUrls.searchConsole;
+
+    // https://developers.google.com/webmaster-tools/v1/searchanalytics/query
+    const query = await this.request(
+      `sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`,
+      {
+        accept: 'application/json',
+      },
+      body,
+      'POST',
+      {},
+      'rows'
+    );
+
+    return new DataResponse(query.data ?? [], query.extras);
   }
 }

@@ -1,7 +1,8 @@
-import {auth, database, firestore} from '@pma-functions/core/src/firebase';
+import {auth, database, firestore, storage} from '@pma-functions/core/src/firebase';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {GoogleAuth} from './auth/google.auth';
-import {GoogleEventsConnector} from './connectors/google_events/google_events.connector';
+import {GoogleSearchConsoleConnector} from './connectors/google_searchconsole/google_searchconsole.connector';
+import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
 
 const providerAuth = new GoogleAuth();
 
@@ -9,8 +10,15 @@ export const google: Dictionary = {
   auth: providerAuth.exports(),
 };
 
-const googleEventsConnector = new GoogleEventsConnector(database(), firestore(), auth());
+const googleSearchConsoleConnector = new GoogleSearchConsoleConnector(database(), firestore(), auth());
+const googleSearchConsoleConnectorScheduler = new ConnectorScheduler(
+  googleSearchConsoleConnector,
+  database(),
+  firestore(),
+  storage()
+);
 
-google.events = {
-  http: googleEventsConnector.exports(),
+google.searchconsole = {
+  http: googleSearchConsoleConnector.exports(),
+  scheduler: googleSearchConsoleConnectorScheduler.exports(),
 };

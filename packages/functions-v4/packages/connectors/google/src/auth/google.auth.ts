@@ -2,8 +2,15 @@ import {UserGrantAuth} from '@pma-functions/connectors-base/src/auth/user-grant.
 import {Token} from '@pma-functions/connectors-base/src/account.document';
 import {GoogleAccount} from '../google.account';
 import {GoogleAPIClient} from '../api/google.api';
+import {flatArrayList} from '@pma-functions/shared/src/generator/generator';
+import {CONNECTOR_AUTH_SCOPES} from '../google.connector';
 
 export class GoogleAuth extends UserGrantAuth<GoogleAccount> {
+  additionalRedirectAuthFields = {
+    prompt: 'consent',
+    access_type: 'offline',
+  };
+
   /***
    * Authentication App:
    * https://console.developers.google.com/apis/credentials/consent/edit?project=offline-transactions&duration=P1D
@@ -20,8 +27,7 @@ export class GoogleAuth extends UserGrantAuth<GoogleAccount> {
       tokenPath: 'token',
       authorizationHost: 'https://accounts.google.com/o/oauth2/v2/',
       authorizationPath: 'auth',
-      authScope:
-        'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtubepartner https://www.googleapis.com/auth/yt-analytics-monetary.readonly https://www.googleapis.com/auth/bigquery https://www.googleapis.com/auth/bigquery.insertdata',
+      authScope: [...new Set(flatArrayList(Object.values(CONNECTOR_AUTH_SCOPES)))].join(' '),
     });
   }
 

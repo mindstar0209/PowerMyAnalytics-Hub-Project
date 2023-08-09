@@ -7,9 +7,8 @@ export interface GoogleAccount extends ProviderAccountDocument {
   // adsAccounts?: GoogleAdsSubAccount[];
   // analyticsAccounts?: GoogleAnalyticsViews[];
   // GA4Accounts?: GA4Property[];
-  // searchConsoleSites?: string[];
+  searchConsoleSites?: string[];
   // youTubeAccounts?: YouTubeChannel[];
-  // TODO add events sub accounts
 
   dontOverrideTZ: boolean;
 }

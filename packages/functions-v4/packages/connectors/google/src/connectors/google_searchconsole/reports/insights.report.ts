@@ -12,7 +12,7 @@ import {verifySite} from './utils';
 
 const iso = require('iso-3166-1');
 
-export interface GoogleSearchConsoleInsightsReportConfig extends ReportDataConfig {
+export interface GoogleSearchConsoleInsightsReportDataConfig extends ReportDataConfig {
   siteUrl: string;
   aggregationType: string;
   searchType: string;
@@ -34,13 +34,13 @@ const GoogleSearchConsoleInsightsReportDimensions = ['date', 'query', 'page', 'c
 
 export class GoogleSearchConsoleInsightsReport extends ConnectorReport<
   GoogleAccount,
-  GoogleSearchConsoleInsightsReportConfig
+  GoogleSearchConsoleInsightsReportDataConfig
 > {
   type = 'insights';
 
   queriesGroupKeys = ['siteUrl'];
 
-  async report(account: GoogleAccount, dateRange: DateRange, config: GoogleSearchConsoleInsightsReportConfig) {
+  async report(account: GoogleAccount, dateRange: DateRange, config: GoogleSearchConsoleInsightsReportDataConfig) {
     const client = GoogleAuth.getClient(account);
 
     verifySite(account, config);

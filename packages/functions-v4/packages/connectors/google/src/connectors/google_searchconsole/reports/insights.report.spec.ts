@@ -4,7 +4,7 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {GoogleAccount} from '../../../google.account';
 import {GoogleSearchConsoleConnector} from '../google_searchconsole.connector';
-import {GoogleSearchConsoleInsightsReport, GoogleSearchConsoleInsightsReportConfig} from './insights.report';
+import {GoogleSearchConsoleInsightsReport, GoogleSearchConsoleInsightsReportDataConfig} from './insights.report';
 import {GoogleAPIClient} from '../../../api/google.api';
 import {GoogleAuth} from '../../../auth/google.auth';
 
@@ -16,7 +16,7 @@ describe('GoogleSearchConsoleInsightsReport', () => {
 
   let report: GoogleSearchConsoleInsightsReport;
   let dateRange: DateRange;
-  let config: GoogleSearchConsoleInsightsReportConfig;
+  let config: GoogleSearchConsoleInsightsReportDataConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 

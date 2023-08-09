@@ -5,19 +5,19 @@ import {GoogleAccount} from '../../../google.account';
 import {GoogleAuth} from '../../../auth/google.auth';
 import {verifySite} from './utils';
 
-export interface GoogleSearchConsoleSitemapsReportConfig extends ReportDataConfig {
+export interface GoogleSearchConsoleInsightsReportDataConfig extends ReportDataConfig {
   siteUrl: string;
 }
 
 export class GoogleSearchConsoleSitemapsReport extends LifetimeConnectorReport<
   GoogleAccount,
-  GoogleSearchConsoleSitemapsReportConfig
+  GoogleSearchConsoleInsightsReportDataConfig
 > {
   type = 'sitemaps';
 
   groupKeys = ['path', 'siteUrl'];
 
-  async report(account: GoogleAccount, dateRange: DateRange, config: GoogleSearchConsoleSitemapsReportConfig) {
+  async report(account: GoogleAccount, dateRange: DateRange, config: GoogleSearchConsoleInsightsReportDataConfig) {
     const client = GoogleAuth.getClient(account);
 
     verifySite(account, config);

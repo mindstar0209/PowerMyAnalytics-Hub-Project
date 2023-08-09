@@ -1,7 +1,6 @@
 import fetch from 'node-fetch';
 import {GoogleAccount} from '../google.account';
 import {wait} from '@pma/shared/utils/wait/wait';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {GoogleSearchConsoleInsightsReportQuery} from '../connectors/google_searchconsole/reports/insights.report';
 
@@ -43,7 +42,6 @@ export class GoogleAPIClient {
 
   private async request(
     path: string,
-    headers: Dictionary = {},
     body: any = null,
     method = 'GET',
     otherParams: any = {},
@@ -60,7 +58,7 @@ export class GoogleAPIClient {
 
     if (!url.includes('bigquery')) {
       // hack, bigquery have a huge body payload
-      console.info('Requesting Google', url, this.account.token.access_token, headers, JSON.stringify(body), method);
+      console.info('Requesting Google', url, this.account.token.access_token, JSON.stringify(body), method);
     }
 
     let res;
@@ -73,7 +71,6 @@ export class GoogleAPIClient {
           headers: {
             authorization: 'Bearer ' + this.account.token.access_token,
             'content-type': 'application/json',
-            ...headers,
           },
           body: JSON.stringify(body),
           method,
@@ -122,7 +119,7 @@ export class GoogleAPIClient {
       if (shouldRetry && backoffPower <= 4) {
         // Try again
         console.warn('Retrying -', json.error.message);
-        return this.request(path, headers, body, method, otherParams, objectName, backoffPower + 1);
+        return this.request(path, body, method, otherParams, objectName, backoffPower + 1);
       }
 
       if (json.error.message === 'Request contains an invalid argument.') {
@@ -178,9 +175,6 @@ export class GoogleAPIClient {
     // https://developers.google.com/webmaster-tools/v1/searchanalytics/query
     const query = await this.request(
       `sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`,
-      {
-        accept: 'application/json',
-      },
       body,
       'POST',
       {},

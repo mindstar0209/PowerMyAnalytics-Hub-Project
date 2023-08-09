@@ -77,4 +77,56 @@ describe('Quora API', () => {
     expect(report).toBeDefined();
     expect(report.length).toBeGreaterThan(0);
   });
+
+  it('should get non_daily with ACCOUNT level report', async () => {
+    const report = await client.requestReport(adAccount.id, {
+      startDate: '2021-05-01',
+      endDate: '2023-05-31',
+      fields: 'conversions',
+      level: 'ACCOUNT',
+      conversionTypes: 'Generic',
+    });
+
+    expect(report).toBeDefined();
+    expect(report.length).toBeGreaterThan(0);
+  });
+
+  it('should get non_daily with CAMPAIGN level report', async () => {
+    const report = await client.requestReport(adAccount.id, {
+      startDate: '2021-05-01',
+      endDate: '2023-05-31',
+      fields: 'campaignId',
+      level: 'CAMPAIGN',
+      conversionTypes: 'Generic',
+    });
+
+    expect(report).toBeDefined();
+    expect(report.length).toBeGreaterThan(0);
+  });
+
+  it('should get non_daily with AD_SET level report', async () => {
+    const report = await client.requestReport(adAccount.id, {
+      startDate: '2021-05-01',
+      endDate: '2023-05-31',
+      fields: 'adSetId',
+      level: 'AD_SET',
+      conversionTypes: 'Generic',
+    });
+
+    expect(report).toBeDefined();
+    expect(report.length).toBeGreaterThan(0);
+  });
+
+  it('should get non_daily with AD level report', async () => {
+    const report = await client.requestReport(adAccount.id, {
+      startDate: '2021-05-01',
+      endDate: '2023-05-31',
+      fields: 'adId',
+      level: 'AD',
+      conversionTypes: 'Generic',
+    });
+
+    expect(report).toBeDefined();
+    expect(report.length).toBeGreaterThan(0);
+  });
 });

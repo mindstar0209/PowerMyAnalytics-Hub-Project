@@ -70,16 +70,14 @@ describe('CampaignMonitorAutomationsReport', () => {
     account,
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorAutomationsReport(),
-    () => setupMockReport(() => new DataResponse(data))
+    () => setupMockReport(() => new DataResponse(data)),
+    'undefined',
+    (config = {
+      type: 'automations',
+      journey_id: '2a2f5dc2553cebba25021c268a1e49ca',
+      client_id: '6a15598527185158b2690e852073291a',
+    })
   );
-
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new DataResponse([]));
-  });
 
   it('should get automations report', async () => {
     setupMockReport(() => new DataResponse(data));

@@ -36,7 +36,11 @@ describe('CampaignMonitorListsDimensionsReport', () => {
   beforeEach(() => {
     report = new CampaignMonitorListsDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'lists_dimensions', client_id: '123456', list_id: '96d68d840eca9cd845d55a6c78e72873'};
+    config = {
+      type: 'lists',
+      client_id: '6a15598527185158b2690e852073291a',
+      list_id: '96d68d840eca9cd845d55a6c78e72873',
+    };
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'listsDimensionsReport.json'))));
   });
 
@@ -66,7 +70,13 @@ describe('CampaignMonitorListsDimensionsReport', () => {
     account,
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorListsDimensionsReport(),
-    () => setupMockReport(() => new DataResponse(data))
+    () => setupMockReport(() => new DataResponse(data)),
+    'undefined',
+    {
+      type: 'lists',
+      client_id: '6a15598527185158b2690e852073291a',
+      list_id: '96d68d840eca9cd845d55a6c78e72873',
+    }
   );
 
   it('should get an empty report', async () => {

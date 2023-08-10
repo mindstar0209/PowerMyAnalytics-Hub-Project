@@ -2,7 +2,6 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
-import {toShortISO} from '@pma/shared/utils/date/date';
 import {BaseCampaignMonitorReport, CampaignMonitorBaseReportConfig} from './_base.report';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 
@@ -28,8 +27,6 @@ export class CampaignMonitorAutomationsReport extends BaseCampaignMonitorReport 
 
     await super.validateClients(account, config);
 
-    const today = toShortISO(new Date());
-
     // query one journey
     // https://www.campaignmonitor.com/api/v3-3/journeys/#getting-journey-summary
     const res = await client.getJourneysReport(config.journey_id);
@@ -41,7 +38,7 @@ export class CampaignMonitorAutomationsReport extends BaseCampaignMonitorReport 
       e.email_name = e.Name;
       delete e.Name;
       return {
-        date: today,
+        date: this.today,
         automation: e,
       };
     });

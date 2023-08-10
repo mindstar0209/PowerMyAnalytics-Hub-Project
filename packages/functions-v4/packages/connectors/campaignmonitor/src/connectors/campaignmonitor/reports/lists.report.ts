@@ -2,7 +2,6 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {BaseCampaignMonitorReport, CampaignMonitorBaseReportConfig} from './_base.report';
-import {toShortISO} from '@pma/shared/utils/date/date';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
@@ -28,13 +27,11 @@ export class CampaignMonitorListsReport extends BaseCampaignMonitorReport {
 
     await super.validateClients(account, config);
 
-    const today = toShortISO(new Date());
-
     // query one list
     // https://www.campaignmonitor.com/api/v3-3/lists/#list-stats
     const res = await client.getListsReport(config.list_id);
     const report = res.data.map((r: any) => {
-      r.date = today;
+      r.date = this.today;
       r.list_id = config.list_id;
       return r;
     });

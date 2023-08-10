@@ -3,7 +3,6 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {BaseCampaignMonitorReport, CampaignMonitorBaseReportConfig} from './_base.report';
-import {toShortISO} from '@pma/shared/utils/date/date';
 import {sql} from '@pma-functions/core/src/services';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 
@@ -29,15 +28,13 @@ export class CampaignMonitorCampaignsReport extends BaseCampaignMonitorReport {
 
     await super.validateClients(account, config);
 
-    const today = toShortISO(new Date());
-
     // query one campaign
     const res = await client.getCampaignsReport(config.campaign_id);
 
     console.log('logging campaigns report res', res);
     const report = res.data[0];
 
-    report.date = today;
+    report.date = this.today;
     report.campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
 
     // obtain campaign sent date (do not store during config, firebase document limit #2584)

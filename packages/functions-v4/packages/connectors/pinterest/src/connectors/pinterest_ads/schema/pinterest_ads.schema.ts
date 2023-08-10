@@ -1,4 +1,4 @@
-import {Schema, SchemaItem} from '@pma/shared/types/connector';
+import {Schema} from '@pma/shared/types/connector';
 import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
 import {PinterestAccount} from '../../../pinterest.account';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
@@ -67,19 +67,6 @@ export class PinterestAdsConnectorSchema extends ConnectorSchema {
         },
       });
     });
-
-    //Add currency field
-    schema.push({
-      name: 'currency',
-      label: 'Currency',
-      description: 'The currency of the account',
-      dataType: 'STRING',
-      dependencies: ['advertiser_id'],
-      semantics: {
-        conceptType: 'DIMENSION',
-        semanticType: 'TEXT',
-      },
-    } as SchemaItem);
 
     return schema;
   }

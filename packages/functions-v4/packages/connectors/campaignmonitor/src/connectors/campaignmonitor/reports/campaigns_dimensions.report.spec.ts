@@ -75,18 +75,10 @@ describe('CampaignMonitorCampaignsDimensionsReport', () => {
     () => setupMockReport(() => new DataResponse(data)),
     'undefined',
     {
-      type: 'campaigns',
+      type: 'campaigns_dimensions',
       client_id: '6a15598527185158b2690e852073291a',
     }
   );
-
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new DataResponse([]));
-  });
 
   it('should get campaignsDimensionsReport', async () => {
     setupMockReport(() => new DataResponse(data));

@@ -25,8 +25,9 @@ export class CampaignMonitorCampaignsDimensionsReport extends CampaignMonitorBas
     await super.validateClients(account, config);
 
     const res = await client.getListCampaignsJourneys(config.client_id, 'campaigns', otherParams);
+    console.log('logging campaigns_dimensions report res', res);
 
-    const report = res.data.Results.map((c: any) => ({
+    const report = res.data[0].Results.map((c: any) => ({
       campaign_id: c.CampaignID,
       campaign_name: c.Name,
       sent_date: c.SentDate,

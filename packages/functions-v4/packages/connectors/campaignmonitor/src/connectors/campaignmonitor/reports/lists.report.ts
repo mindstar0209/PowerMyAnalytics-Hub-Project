@@ -33,9 +33,11 @@ export class CampaignMonitorListsReport extends BaseCampaignMonitorReport {
     // query one list
     // https://www.campaignmonitor.com/api/v3-3/lists/#list-stats
     const res = await client.getListsReport(config.list_id);
-    const report = res.data;
-
-    report.length ? (report[0].date = today) : report.data;
+    const report = res.data.map((r: any) => {
+      r.date = today;
+      r.list_id = config.list_id;
+      return r;
+    });
 
     return new DataResponse(report);
   }

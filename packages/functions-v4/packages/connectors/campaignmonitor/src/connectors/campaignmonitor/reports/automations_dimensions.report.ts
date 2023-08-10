@@ -21,8 +21,9 @@ export class CampaignMonitorAutomationsDimensionsReport extends CampaignMonitorB
     await super.validateClients(account, config);
 
     const res = await client.getListCampaignsJourneys(config.client_id, 'journeys');
+    console.log('logging automations_dimensions report res', res);
 
-    const report = res.map((a: any) => ({
+    const report = res.data.map((a: any) => ({
       journey_id: a.JourneyID,
       journey_name: a.Name,
       journey_status: a.Status,

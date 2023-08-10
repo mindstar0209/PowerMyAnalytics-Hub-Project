@@ -33,8 +33,9 @@ export class CampaignMonitorAutomationsReport extends BaseCampaignMonitorReport 
     // query one journey
     // https://www.campaignmonitor.com/api/v3-3/journeys/#getting-journey-summary
     const res = await client.getJourneysReport(config.journey_id);
+    console.log('logging automations report res', res);
 
-    const report = res.data.Emails.map((e: any) => {
+    const report = res.data[0].Emails.map((e: any) => {
       e.email_id = e.EmailID;
       delete e.EmailID;
       e.email_name = e.Name;

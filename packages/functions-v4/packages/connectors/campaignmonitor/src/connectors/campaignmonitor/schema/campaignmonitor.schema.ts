@@ -5,7 +5,6 @@ import * as httpErrors from 'http-errors';
 
 export class CampaignMonitorConnectorSchema extends ConnectorSchema {
   getCurrency(config?: Dictionary<string>, account?: CampaignMonitorAccount) {
-    console.log('logging config from getCurrency method in schema', config);
     if (config?.currency) {
       return config.currency;
     }

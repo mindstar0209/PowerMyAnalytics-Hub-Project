@@ -1,18 +1,20 @@
-{
-  "JourneyID": "2a2f5dc2553cebba25021c268a1e49ca",
-  "Name": "Onboarding",
-  "TriggerType": "On Subscription",
-  "Status": "Not started",
-  "Emails": [
-    {
-      "EmailID": "d3bc98dae1ff8806eaad8cfcfe187821",
-      "Name": "Welcome",
-      "Bounced": 0,
-      "Clicked": 0,
-      "Opened": 0,
-      "Sent": 0,
-      "UniqueOpened": 0,
-      "Unsubscribed": 0
-    }
-  ]
-}
+[
+  {
+    "JourneyID": "2a2f5dc2553cebba25021c268a1e49ca",
+    "Name": "Onboarding",
+    "TriggerType": "On Subscription",
+    "Status": "Not started",
+    "Emails": [
+      {
+        "EmailID": "d3bc98dae1ff8806eaad8cfcfe187821",
+        "Name": "Welcome",
+        "Bounced": 0,
+        "Clicked": 0,
+        "Opened": 0,
+        "Sent": 0,
+        "UniqueOpened": 0,
+        "Unsubscribed": 0
+      }
+    ]
+  }
+]

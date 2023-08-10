@@ -27,9 +27,6 @@ export class CampaignMonitorAPIClient {
       headers = {authorization: 'Bearer ' + token.access_token};
     }
 
-    console.log('logging headers from request method in API', headers);
-    console.log('logging reqUrl from request method in API', reqUrl);
-
     const res = await fetch(reqUrl, {headers});
 
     const json = await res.json();
@@ -101,7 +98,6 @@ export class CampaignMonitorAPIClient {
       })
     );
 
-    console.log('logging clientsDetails from clients method in API', clientsDetails);
     return clientsDetails as CampaignMonitorSubAccount[];
   }
 
@@ -155,7 +151,6 @@ export class CampaignMonitorAPIClient {
     // https://www.campaignmonitor.com/api/v3-3/campaigns/#campaign-summary
     const res = await this.request(`campaigns/${campaign_id}/summary.json`);
     // fs.writeFileSync('./src/connectors/campaignmonitor/reports/test-assets/campaignsReport.json',JSON.stringify(res));
-    console.log('logging res from getCampaignsReport method in API', res);
 
     return res.data;
   }

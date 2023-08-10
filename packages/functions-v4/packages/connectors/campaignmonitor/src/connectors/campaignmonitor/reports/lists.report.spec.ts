@@ -68,12 +68,12 @@ describe('CampaignMonitorListsReport', () => {
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorListsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'date',
-    (config = {
-      type: 'undefined',
+    'undefined',
+    {
+      type: 'lists',
       list_id: '96d68d840eca9cd845d55a6c78e72873',
       client_id: '6a15598527185158b2690e852073291a',
-    })
+    }
   );
 
   it('should get an empty report', async () => {

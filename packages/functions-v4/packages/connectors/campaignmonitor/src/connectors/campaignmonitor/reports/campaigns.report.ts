@@ -34,6 +34,7 @@ export class CampaignMonitorCampaignsReport extends BaseCampaignMonitorReport {
     // query one campaign
     const res = await client.getCampaignsReport(config.campaign_id);
 
+    console.log('logging campaigns report res', res);
     const report = res.data[0];
 
     report.date = today;

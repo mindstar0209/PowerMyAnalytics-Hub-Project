@@ -102,6 +102,7 @@ class API extends OAuth {
           'matthew.kretman@powermyanalytics.com',
           'chris.araldi@powermyanalytics.com',
           'support@powermyanalytics.com',
+          'nofar.hammer@powermyanalytics.com',
         ].indexOf(email) > -1
       );
     } catch (e) {
@@ -339,6 +340,15 @@ class API extends OAuth {
     const range = sheet.getRange(row + rowOffsetHeaderDateRange, column, table.length, columns.length);
     //console.log('Sheets: ' + 'setTable', fieldNames, columns, schema, limit, table.length, columns.length);
 
+    if (isDebug) {
+      console.log(
+        'Sheets: ' + 'setTable rangeFormatting',
+        row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns,
+        column,
+        1,
+        columns.length
+      );
+    }
     // Retain column formatting by getting formatting from first data row (if data already exists)
     const rangeFormatting = sheet.getRange(
       row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns,
@@ -354,7 +364,7 @@ class API extends OAuth {
     // let formattingWrap: any[] = [];
 
     const rangeFormattingCheck = rangeFormatting.getValues()[0];
-    if (rangeFormattingCheck[0] !== '') {
+    if (rangeFormattingCheck.filter(v => v !== '').length > 0) {
       if (isDebug) {
         console.log('Sheets: ' + 'sample format');
       }
@@ -975,6 +985,15 @@ class API extends OAuth {
         }
       });
 
+      if (isDebug) {
+        console.log(
+          'Sheets: ' + 'Report handle null values in numeric fields:',
+          spreadsheetId,
+          reportId,
+          new Date().toISOString()
+        );
+      }
+
       // Handle null values in numeric fields
       schema.forEach((f: any) => {
         if (
@@ -1577,5 +1596,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-  return '196'; // PRODUCTION: Change to the next deployed version of apps script
+  return '199'; // PRODUCTION: Change to the next deployed version of apps script
 }

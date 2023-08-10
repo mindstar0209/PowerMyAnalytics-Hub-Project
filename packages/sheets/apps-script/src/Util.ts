@@ -1471,7 +1471,8 @@ async function triggerClockHandler(triggerId: string) {
         apiKey,
         isScheduledRefresh,
         isScheduledHourly,
-        isScheduledHourlyUpdateAll
+        isScheduledHourlyUpdateAll,
+        reportList
       );
 
       // Set date of last refresh (in timezone of spreadsheet)

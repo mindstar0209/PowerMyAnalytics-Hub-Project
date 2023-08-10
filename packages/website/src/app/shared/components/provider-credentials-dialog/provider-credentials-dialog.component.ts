@@ -4,9 +4,9 @@ import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {AddProviderCredentialsAccount} from '@store/providers/providers.actions';
-import {Observable, of} from 'rxjs';
+import {Observable} from 'rxjs';
 import {ConfigItem} from '@pma/shared/types/connector';
-import {catchError, takeUntil, tap} from 'rxjs/operators';
+import {takeUntil, tap} from 'rxjs/operators';
 import {ProviderType} from '@pma/shared/types/connector-provider';
 import {ActivatedRoute} from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -58,22 +58,15 @@ export class ProviderCredentialsDialogComponent extends BaseComponent {
             this.dialogRef.close();
             this.openSnackBar('Connection successful!', 'Close');
           }),
-          catchError(error => {
-            this.handleConnectionError(error);
-            return of(error);
-          }),
           takeUntil(this.ngUnsubscribe)
         )
         .subscribe();
     }
   }
-  handleConnectionError(error: any) {
-    this.openSnackBar('Connection failed: ' + error, 'Close');
-  }
 
   openSnackBar(message: string, action: string) {
     this.snackBar.open(message, action, {
-      duration: 5000,
+      duration: 7000,
     });
   }
 }

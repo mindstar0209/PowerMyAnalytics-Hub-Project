@@ -82,7 +82,7 @@ describe('Quora API', () => {
     const report = await client.requestReport(adAccount.id, {
       startDate: '2021-05-01',
       endDate: '2023-05-31',
-      fields: 'conversions',
+      fields: 'conversions,spend',
       level: 'ACCOUNT',
       conversionTypes: 'Generic',
     });
@@ -95,7 +95,7 @@ describe('Quora API', () => {
     const report = await client.requestReport(adAccount.id, {
       startDate: '2021-05-01',
       endDate: '2023-05-31',
-      fields: 'campaignId',
+      fields: 'campaignId,dailyBudget',
       level: 'CAMPAIGN',
       conversionTypes: 'Generic',
     });
@@ -108,7 +108,7 @@ describe('Quora API', () => {
     const report = await client.requestReport(adAccount.id, {
       startDate: '2021-05-01',
       endDate: '2023-05-31',
-      fields: 'adSetId',
+      fields: 'adSetId,bidAmount',
       level: 'AD_SET',
       conversionTypes: 'Generic',
     });
@@ -121,7 +121,7 @@ describe('Quora API', () => {
     const report = await client.requestReport(adAccount.id, {
       startDate: '2021-05-01',
       endDate: '2023-05-31',
-      fields: 'adId',
+      fields: 'adId,spend',
       level: 'AD',
       conversionTypes: 'Generic',
     });

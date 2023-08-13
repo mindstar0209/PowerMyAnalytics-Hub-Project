@@ -48,7 +48,7 @@ export class CampaignMonitorAPIClient {
     const extras: any[] = [];
 
     if (json.PageNumber < json.NumberOfPages) {
-      console.log('in pagination');
+      console.info('in pagination');
       extras.push(new PaginationComplexResponse((json.PageNumber += 1)));
     }
 
@@ -79,11 +79,11 @@ export class CampaignMonitorAPIClient {
       clients.map(async (client: any) => {
         // https://www.campaignmonitor.com/api/v3-3/clients/#getting-clients-details
         const details = await this.getClientDetails(client.ClientID);
-        const lists = (await this.getListCampaignsJourneys(client.ClientID, 'lists')).map((l: any) => l.ListID);
-        const campaigns = (await this.getListCampaignsJourneys(client.ClientID, 'campaigns')).Results.map(
+        const lists = (await this.getListCampaignsJourneys(client.ClientID, 'lists')).data.map((l: any) => l.ListID);
+        const campaigns = (await this.getListCampaignsJourneys(client.ClientID, 'campaigns')).data.Results.map(
           (a: any) => a.CampaignID
         );
-        const journeys = (await this.getListCampaignsJourneys(client.ClientID, 'journeys')).map(
+        const journeys = (await this.getListCampaignsJourneys(client.ClientID, 'journeys')).data.map(
           (a: any) => a.JourneyID
         );
 
@@ -131,35 +131,33 @@ export class CampaignMonitorAPIClient {
 
   async getListCampaignsJourneys(client_id: string, type: string, otherParams?: object) {
     if (otherParams) {
-      const res = await this.requestSync(`clients/${client_id}/${type}.json`, otherParams);
-      return res.data;
+      return this.requestSync(`clients/${client_id}/${type}.json`, otherParams);
     } else {
-      const res = await this.request(`clients/${client_id}/${type}.json`);
-      return res.data;
+      return this.request(`clients/${client_id}/${type}.json`);
     }
   }
 
   async getListsReport(list_id: string) {
+    // query one list
     // https://www.campaignmonitor.com/api/v3-3/lists/#list-stats
     const res = await this.request(`lists/${list_id}/stats.json`);
-    // fs.writeFileSync('./src/connectors/campaignmonitor/reports/test-assets/listsReport.json',JSON.stringify(res));
 
-    return res.data;
+    return new DataResponse([res.data]);
   }
 
   async getCampaignsReport(campaign_id: string) {
+    // query one campaign
     // https://www.campaignmonitor.com/api/v3-3/campaigns/#campaign-summary
     const res = await this.request(`campaigns/${campaign_id}/summary.json`);
-    // fs.writeFileSync('./src/connectors/campaignmonitor/reports/test-assets/campaignsReport.json',JSON.stringify(res));
 
-    return res.data;
+    return new DataResponse([res.data]);
   }
 
   async getJourneysReport(journey_id: string) {
+    // query one journey
     // https://www.campaignmonitor.com/api/v3-3/journeys/#getting-journey-summary
     const res = await this.request(`journeys/${journey_id}.json`);
-    // fs.writeFileSync('./src/connectors/campaignmonitor/reports/test-assets/journeysReport.json',JSON.stringify(res));
 
-    return res.data;
+    return new DataResponse([res.data]);
   }
 }

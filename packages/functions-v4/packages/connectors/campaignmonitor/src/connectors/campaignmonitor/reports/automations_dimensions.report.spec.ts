@@ -72,7 +72,18 @@ describe('CampaignMonitorAutomationsDimensionsReport', () => {
     account,
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorAutomationsDimensionsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
+    () =>
+      setupMockReport(
+        () =>
+          new DataResponse([
+            {
+              ListID: '21fbef3ac03c1f528e4329237e483027',
+              JourneyID: '2a2f5dc2553cebba25021c268a1e49ca',
+              Name: 'Onboarding',
+              Status: 'Not started',
+            },
+          ])
+      ),
     'undefined',
     {
       type: 'automations_dimensions',

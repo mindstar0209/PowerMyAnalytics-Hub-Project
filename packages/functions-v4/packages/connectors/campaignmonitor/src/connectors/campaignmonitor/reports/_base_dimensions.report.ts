@@ -14,6 +14,9 @@ export class CampaignMonitorBaseDimensionsReport extends DateInvariantConnectorR
 > {
   type = '';
 
+  dataAvailabilityDescription = 'Lifetime report - data is a snapshot of the current state';
+  dataAvailabilityDays = {start: 0, end: 0};
+
   async validateClients(account: CampaignMonitorAccount, config: CampaignMonitorBaseReportConfig) {
     const adClient = (account.clients || []).find(a => a.id === config.client_id);
     if (!adClient) {

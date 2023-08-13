@@ -69,23 +69,31 @@ describe('CampaignMonitor API', () => {
     const lists = await client.getListCampaignsJourneys('6a15598527185158b2690e852073291a', 'lists');
 
     expect(lists).toBeDefined();
-    expect(lists.every((datum: any) => datum['id'])).toBeDefined();
-    expect(lists.every((datum: any) => datum['name'])).toBeDefined();
+    expect(lists.data.every((datum: any) => datum['id'])).toBeDefined();
+    expect(lists.data.every((datum: any) => datum['name'])).toBeDefined();
   });
 
   it('should get campaigns information', async () => {
     const campaigns = await client.getListCampaignsJourneys('6a15598527185158b2690e852073291a', 'campaigns');
 
-    expect(campaigns.Results).toBeDefined();
-    expect(campaigns.Results.every((datum: any) => datum['CampaignID'])).toBeDefined();
-    expect(campaigns.Results.every((datum: any) => datum['Name'])).toBeDefined();
+    console.log('logging campaigns from API tests', campaigns);
+    expect(campaigns.data.Results).toBeDefined();
+    expect(campaigns.data.Results.every((datum: any) => datum['CampaignID'])).toBeDefined();
+    expect(campaigns.data.Results.every((datum: any) => datum['Name'])).toBeDefined();
   });
 
   it('should get journeys information', async () => {
     const journeys = await client.getListCampaignsJourneys('6a15598527185158b2690e852073291a', 'journeys');
 
     expect(journeys).toBeDefined();
-    expect(journeys.every((datum: any) => datum['id'])).toBeDefined();
-    expect(journeys.every((datum: any) => datum['name'])).toBeDefined();
+    expect(journeys.data.every((datum: any) => datum['id'])).toBeDefined();
+    expect(journeys.data.every((datum: any) => datum['name'])).toBeDefined();
   });
+  //
+  // fit('should get campaigns dimensions report', async () => {
+  //   const campaignsDimensions = await client.getListCampaignsJourneys('6a15598527185158b2690e852073291a', 'campaigns');
+  //   console.log('logging campaignsDimensions report from API tests',campaignsDimensions.data);
+  //
+  //   expect(campaignsDimensions).toBeDefined();
+  // });
 });

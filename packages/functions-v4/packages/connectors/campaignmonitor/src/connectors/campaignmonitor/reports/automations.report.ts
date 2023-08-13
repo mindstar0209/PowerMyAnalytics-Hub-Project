@@ -1,9 +1,9 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {BaseCampaignMonitorReport, CampaignMonitorBaseReportConfig} from './_base.report';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export interface CampaignMonitorAutomationsReportConfig extends CampaignMonitorBaseReportConfig {
   journey_id: string;
@@ -12,13 +12,7 @@ export interface CampaignMonitorAutomationsReportConfig extends CampaignMonitorB
 export class CampaignMonitorAutomationsReport extends BaseCampaignMonitorReport {
   type = 'automations';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-  snapshotDateColumn = 'date'; // TODO remove if default
-  dateColumns = ['date']; // TODO remove if default
   groupKeys = ['automation_email_id'];
-
-  maxReportDays = Infinity;
 
   joins = {automations_dimensions: {isUnique: true, keys: ['journey_id']}};
 
@@ -27,16 +21,14 @@ export class CampaignMonitorAutomationsReport extends BaseCampaignMonitorReport 
 
     await super.validateClients(account, config);
 
-    // query one journey
-    // https://www.campaignmonitor.com/api/v3-3/journeys/#getting-journey-summary
     const res = await client.getJourneysReport(config.journey_id);
-    console.log('logging automations report res', res);
 
-    const report = res.data[0].Emails.map((e: any) => {
+    const report = res.at(0).Emails.map((e: any) => {
       e.email_id = e.EmailID;
       delete e.EmailID;
       e.email_name = e.Name;
       delete e.Name;
+
       return {
         date: this.today,
         automation: e,

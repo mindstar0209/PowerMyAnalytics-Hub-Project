@@ -13,13 +13,8 @@ export interface CampaignMonitorCampaignsReportConfig extends CampaignMonitorBas
 export class CampaignMonitorCampaignsReport extends BaseCampaignMonitorReport {
   type = 'campaigns';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-  snapshotDateColumn = 'date'; // TODO remove if default
-  dateColumns = ['sent_date']; // TODO remove if default
+  dateColumns = ['sent_date'];
   groupKeys = ['campaign_id'];
-
-  maxReportDays = Infinity;
 
   joins = {campaigns_dimensions: {isUnique: true, keys: ['campaign_id']}};
 
@@ -28,11 +23,9 @@ export class CampaignMonitorCampaignsReport extends BaseCampaignMonitorReport {
 
     await super.validateClients(account, config);
 
-    // query one campaign
     const res = await client.getCampaignsReport(config.campaign_id);
 
-    console.log('logging campaigns report res', res);
-    const report = res.data[0];
+    const report = res.at(0);
 
     report.date = this.today;
     report.campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
@@ -45,7 +38,7 @@ export class CampaignMonitorCampaignsReport extends BaseCampaignMonitorReport {
     } else {
       const campaigns = await client.getListCampaignsJourneys(config.client_id, this.type);
 
-      report.sent_date = campaigns.Results.find((c: any) => c.CampaignID === config.campaign_id).SentDate;
+      report.sent_date = campaigns.data.Results.find((c: any) => c.CampaignID === config.campaign_id).SentDate;
     }
 
     delete report.WebVersionURL;

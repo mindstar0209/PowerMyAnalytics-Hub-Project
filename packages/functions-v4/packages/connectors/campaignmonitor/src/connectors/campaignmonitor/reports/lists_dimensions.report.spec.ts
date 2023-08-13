@@ -70,7 +70,20 @@ describe('CampaignMonitorListsDimensionsReport', () => {
     account,
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorListsDimensionsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
+    () =>
+      setupMockReport(
+        () =>
+          new DataResponse([
+            {
+              ListID: '96d68d840eca9cd845d55a6c78e72873',
+              Name: 'List Imported for My First Campaign',
+            },
+            {
+              ListID: '21fbef3ac03c1f528e4329237e483027',
+              Name: 'Users',
+            },
+          ])
+      ),
     'undefined',
     {
       type: 'lists_dimensions',

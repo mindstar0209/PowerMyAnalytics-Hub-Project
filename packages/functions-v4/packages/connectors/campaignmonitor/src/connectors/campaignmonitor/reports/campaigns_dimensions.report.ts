@@ -12,22 +12,21 @@ export interface CampaignMonitorCampaignsDimensionsReportConfig extends Campaign
 export class CampaignMonitorCampaignsDimensionsReport extends CampaignMonitorBaseDimensionsReport {
   type = 'campaigns_dimensions';
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default;
-
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorBaseDimensionsConfig) {
     const client = CampaignMonitorAuth.getClient(account);
+
+    await super.validateClients(account, config);
 
     const otherParams = {
       page: config.page ?? 1,
     };
 
-    await super.validateClients(account, config);
-
     const res = await client.getListCampaignsJourneys(config.client_id, 'campaigns', otherParams);
-    console.log('logging campaigns_dimensions report res', res);
 
-    const report = res.data[0].Results.map((c: any) => ({
+    // TODO: investigate why in one case data[0] not contains Results layer in extended tests
+    const reportData = res.data[0].Results ?? res.data;
+
+    const report = reportData.map((c: any) => ({
       campaign_id: c.CampaignID,
       campaign_name: c.Name,
       sent_date: c.SentDate,

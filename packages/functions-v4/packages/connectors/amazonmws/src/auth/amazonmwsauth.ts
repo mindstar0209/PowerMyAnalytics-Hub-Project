@@ -5,14 +5,15 @@ import {AmazonMwsAccount} from '../amazonmws.account';
 import {AmazonMwsAPIClient} from '../api/amazonmws.api';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConfigItem} from '@pma/shared/types/connector';
-import {amazonMWSMarketplaces} from '../connectors/amazonmws/constants';
+import {amazonMWSMarketplaces, clientId} from '../connectors/amazonmws/constants';
 import * as express from 'express';
 import * as httpErrors from 'http-errors';
 import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
 import * as oauth2 from 'simple-oauth2';
 import {accountsService} from '@pma-functions/core/src/services';
+import {DocumentReference} from '@firebase/firestore-types';
+import {OrganizationDocument} from '@pma/shared/types/organization';
 
-export const clientId = 'amzn1.application-oa2-client.6ab03c81472c47f691f0f56b3eeb032e';
 const application_id = 'amzn1.sp.solution.02320ae3-67cb-455b-ac17-7015e9c88e01';
 
 const amazonMwsCredentialsFields: ConfigItem[] = [
@@ -62,7 +63,7 @@ const amazonMwsCredentialsFields: ConfigItem[] = [
   },
 ];
 
-export class AmazonMwsAuth extends TwoStepAuth<AmazonMwsAccount> {
+export class Amazonmwsauth extends TwoStepAuth<AmazonMwsAccount> {
   /***
    * Authentication App: TODO url for app management
    * Admin Users: TODO admin user name and login email address
@@ -172,7 +173,11 @@ export class AmazonMwsAuth extends TwoStepAuth<AmazonMwsAccount> {
     return new AmazonMwsAPIClient(account as AmazonMwsAccount);
   }
 
-  async account(token: Token, extra?: Dictionary): Promise<any> {
+  async account(
+    token: Token,
+    organizationRef?: DocumentReference<OrganizationDocument>,
+    extra?: Dictionary
+  ): Promise<any> {
     if (!extra) {
       return {id: token.seller_id}; // for existing account, renew app access via UI #2867
     }

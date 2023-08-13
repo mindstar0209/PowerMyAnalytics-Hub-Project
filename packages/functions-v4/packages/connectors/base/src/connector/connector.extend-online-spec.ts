@@ -334,7 +334,7 @@ export function testConnectorOnline(
 
           expect(data).toBeInstanceOf(DataResponse);
         } else {
-          const config = reportQueries[0] ? reportQueries[0] : {};
+          const config = reportQueries[0];
           config.type = report.type;
           const data = await report.report(authContext.account, dateRange, config as any);
 

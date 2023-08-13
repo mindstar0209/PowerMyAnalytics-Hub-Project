@@ -4,14 +4,65 @@ import {AmazonMwsReportConfig, BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {amazonMWSMarketplaces} from '../constants';
-import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
 import {baseBuildData} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {ReportFilter} from '@pma/shared/types/filter/filter';
-import {orderStatusReportFilters} from '../config/amazonmws.config';
+import {ReportFilter, ReportFilterConditionGroup} from '@pma/shared/types/filter/filter';
+
+function orderStatusReportFilters(status: string | string[]): ReportFilter | undefined {
+  // config could be an array (Sheets) or a string (DS)
+  status = Array.isArray(status) ? status.join(',') : status;
+  if (!status) {
+    return undefined;
+  }
+
+  const conditionGroups: ReportFilterConditionGroup[] = [
+    {
+      includeExclude: 'include',
+      conditions: [
+        {
+          field: 'order_status',
+          operator: 'in',
+          value: status.split(','),
+        },
+      ],
+    },
+  ];
+
+  if (status.includes('Shipped')) {
+    // all "Shipped..." statuses
+    conditionGroups.push({
+      includeExclude: 'include',
+      conditions: [
+        {
+          field: 'order_status',
+          operator: 'startsWith',
+          value: 'Shipped',
+        },
+      ],
+    });
+  }
+
+  if (status.includes('Pending')) {
+    // all "Pending..." statuses
+    conditionGroups.push({
+      includeExclude: 'include',
+      conditions: [
+        {
+          field: 'order_status',
+          operator: 'startsWith',
+          value: 'Pending',
+        },
+      ],
+    });
+  }
+
+  return {conditionGroups};
+}
 
 export class AmazonMwsOrdersReport extends BaseReports {
   type = 'orders';
+  reportType = 'GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_GENERAL';
 
   maxReportDays = 30;
 
@@ -78,7 +129,7 @@ export class AmazonMwsOrdersReport extends BaseReports {
   }
 
   getChild(marketplacesToAsins: any, account: AmazonMwsAccount) {
-    const client = AmazonMwsAuth.getClient(account);
+    const client = Amazonmwsauth.getClient(account);
     return client.childToParentAsin(marketplacesToAsins);
   }
 

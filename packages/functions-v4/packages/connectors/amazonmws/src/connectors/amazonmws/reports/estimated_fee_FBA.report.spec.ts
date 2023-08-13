@@ -6,10 +6,10 @@ import {AmazonMwsEstimatedFeeReportConfig} from './_baseLifeTimeReports';
 import fs from 'fs';
 import path from 'path';
 import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
-import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {AmazonMwsConnector} from '../amazonmws.connector';
+import {AmazonMWSConnector} from '../amazonMWSConnector';
 
 describe('AmazonMwsEstimatedFeeFBAReport', () => {
   const account = {id: '123'} as unknown as AmazonMwsAccount;
@@ -36,7 +36,7 @@ describe('AmazonMwsEstimatedFeeFBAReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new AmazonMwsEstimatedFeeFBAReport(),
     () =>
       setupMockReport(
@@ -75,7 +75,7 @@ describe('AmazonMwsEstimatedFeeFBAReport', () => {
     }
 
     const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'downloadReport');
     return reportSpy;
   }
@@ -88,17 +88,10 @@ describe('AmazonMwsEstimatedFeeFBAReport', () => {
     }
 
     const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'listingsReports');
     return reportSpy;
   }
-
-  it('should throw error when config type is wrong', async () => {
-    config.type = 'mock';
-    await expect(() => report.report(account, dateRange, config)).rejects.toThrow(
-      `Report type: '${config.type}' is unknown`
-    );
-  });
 
   it('should get empty report', async () => {
     setupMockAsyncReport(() => new DataResponse([]));

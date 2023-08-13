@@ -5,7 +5,7 @@ import {baseBuildData} from './util';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
-import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
 import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
 
 class MockAmazonMwsBaseReport extends BaseReports {
@@ -68,7 +68,7 @@ describe('Base Insights Report', () => {
     }
 
     const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'downloadReport');
     return reportSpy;
   }
@@ -81,7 +81,7 @@ describe('Base Insights Report', () => {
     }
 
     const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'listingsReports');
     return reportSpy;
   }
@@ -92,13 +92,6 @@ describe('Base Insights Report', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new AsyncDataResponse('some-token'));
-  });
-
-  it('should throw error when config type is wrong', async () => {
-    config.type = 'mock';
-    await expect(() => report.report(account, dateRange, config)).rejects.toThrow(
-      `Report type: '${config.type}' is unknown`
-    );
   });
 
   it('should throw bad report data error', async () => {

@@ -11,6 +11,7 @@ export type AmazonMwsExcessInventoryFBAReportConfig = ReportDataConfig;
 
 export class AmazonMwsExcessInventoryFBAReport extends BaseLifeTimeReports {
   type = 'excess_inventory_FBA';
+  reportType = 'GET_FBA_INVENTORY_PLANNING_DATA'; // retrieve the newest snapshot date, this report is now combine the age_FBA and excess_inventory_FBA reports #3239
 
   groupKeys = ['account_id', 'sku', 'marketplace_id'];
   maxReportDays = Infinity;

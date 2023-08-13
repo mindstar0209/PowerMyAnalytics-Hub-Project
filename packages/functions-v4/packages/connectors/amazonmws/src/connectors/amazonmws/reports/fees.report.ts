@@ -3,7 +3,7 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
@@ -14,6 +14,7 @@ export interface AmazonMwsFeesReportConfig extends ReportDataConfig {
 export class AmazonMwsFeesReport extends ConnectorReport<AmazonMwsAccount, AmazonMwsFeesReportConfig> {
   type = 'fees';
 
+  asyncPollingWait = 2000;
   isCache = true;
   dataAvailabilityDescription = 'fees can fetch only 180 days back from today';
   dataAvailabilityDays = {start: 0, end: 179};
@@ -21,7 +22,7 @@ export class AmazonMwsFeesReport extends ConnectorReport<AmazonMwsAccount, Amazo
   isDateRangeExclusive = true;
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsFeesReportConfig) {
-    const client = AmazonMwsAuth.getClient(account);
+    const client = Amazonmwsauth.getClient(account);
 
     dateRange.start.setTime(dateRange.start.getTime() - dateRange.start.getTimezoneOffset() * 60 * 1000);
     dateRange.end.setTime(dateRange.end.getTime() - dateRange.end.getTimezoneOffset() * 60 * 1000);

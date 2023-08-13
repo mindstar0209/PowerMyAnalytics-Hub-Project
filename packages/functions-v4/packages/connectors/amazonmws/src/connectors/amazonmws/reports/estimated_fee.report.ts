@@ -8,6 +8,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 
 export class AmazonMwsEstimatedFeeReport extends BaseLifeTimeReports {
   type = 'estimated_fee';
+  reportType = 'GET_REFERRAL_FEE_PREVIEW_REPORT';
 
   groupKeys = ['account_id', 'seller_sku', 'marketplace_id'];
   maxReportDays = Infinity;

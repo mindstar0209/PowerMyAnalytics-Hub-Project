@@ -9,6 +9,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 
 export class AmazonMwsInventoryFBAReport extends BaseDataInvariantReports {
   type = 'inventory_FBA';
+  reportType = 'GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA';
 
   maxReportDays = Infinity;
   joins = {estimated_fee_FBA: {keys: ['sku'], onlyLastRow: true}};

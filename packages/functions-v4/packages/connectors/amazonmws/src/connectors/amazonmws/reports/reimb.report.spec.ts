@@ -5,10 +5,10 @@ import {AmazonMwsReimbReport} from './reimb.report';
 import fs from 'fs';
 import path from 'path';
 import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
-import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
 import {AmazonMwsReportConfig} from './_baseReports';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {AmazonMwsConnector} from '../amazonmws.connector';
+import {AmazonMWSConnector} from '../amazonMWSConnector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 describe('AmazonMwsReimbReport', () => {
@@ -35,7 +35,7 @@ describe('AmazonMwsReimbReport', () => {
     }
 
     const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'downloadReport');
     return reportSpy;
   }
@@ -48,7 +48,7 @@ describe('AmazonMwsReimbReport', () => {
     }
 
     const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'listingsReports');
     return reportSpy;
   }
@@ -56,7 +56,7 @@ describe('AmazonMwsReimbReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new AmazonMwsReimbReport(),
     () =>
       setupMockReport(

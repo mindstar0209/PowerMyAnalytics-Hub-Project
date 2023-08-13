@@ -7,6 +7,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 
 export class AmazonMwsReimbReport extends BaseReports {
   type = 'reimb';
+  reportType = 'GET_FBA_REIMBURSEMENTS_DATA';
 
   maxReportDays = 60;
 

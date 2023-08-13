@@ -2,9 +2,9 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {asyncData, asyncStatus, validateReportType} from './util';
+import {asyncData, asyncStatus} from './util';
 
 export interface AmazonMwsReportConfig extends ReportDataConfig {
   marketplace_id?: string;
@@ -13,7 +13,9 @@ export interface AmazonMwsReportConfig extends ReportDataConfig {
 
 export abstract class BaseReports extends ConnectorReport<AmazonMwsAccount, AmazonMwsReportConfig> {
   type = '';
+  reportType = '';
 
+  asyncPollingWait = 2000;
   isCache = true;
   isDateRangeExclusive = true;
   isBackfill = false;
@@ -43,10 +45,8 @@ export abstract class BaseReports extends ConnectorReport<AmazonMwsAccount, Amaz
   }
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
-    validateReportType(config);
-
-    const client = AmazonMwsAuth.getClient(account);
-    return await client.listingsReports(config.type, dateRange);
+    const client = Amazonmwsauth.getClient(account);
+    return await client.listingsReports(dateRange, this.reportType);
   }
 
   queries(account: AmazonMwsAccount) {

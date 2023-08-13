@@ -7,6 +7,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 
 export class AmazonMwsReturnsFBAReport extends BaseReports {
   type = 'returns_FBA';
+  reportType = 'GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA';
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
     return await super.report(account, dateRange, config);

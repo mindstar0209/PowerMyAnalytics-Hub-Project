@@ -12,6 +12,7 @@ export class AmazonMwsInventoryEventsFBAReport extends ConnectorReport<
   AmazonMwsInventoryEventsFBAReportConfig
 > {
   type = 'inventory_events_FBA';
+  reportType = 'GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA';
 
   isBackfill = false;
   dataAvailabilityDescription = 'deprecated report';

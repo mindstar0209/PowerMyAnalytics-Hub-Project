@@ -3,11 +3,11 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsConnector} from '../amazonmws.connector';
+import {AmazonMWSConnector} from '../amazonMWSConnector';
 import {AmazonMwsFeesReport, AmazonMwsFeesReportConfig} from './fees.report';
 import path from 'path';
 import * as fs from 'fs';
-import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
 import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
 
 describe('AmazonMwsFeesReport', () => {
@@ -46,7 +46,7 @@ describe('AmazonMwsFeesReport', () => {
     }
 
     const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(AmazonMwsAuth, 'getClient').mockImplementation(() => api);
+    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'fees');
     return reportSpy;
   }
@@ -54,7 +54,7 @@ describe('AmazonMwsFeesReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new AmazonMwsFeesReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

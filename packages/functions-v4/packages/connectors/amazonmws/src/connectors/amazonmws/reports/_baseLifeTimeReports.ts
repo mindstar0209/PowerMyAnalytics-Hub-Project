@@ -4,7 +4,7 @@ import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connec
 import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {AmazonMwsReportConfig} from './_baseReports';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {asyncData, asyncStatus, getMarketplaceReport, validateReportType} from './util';
+import {asyncData, asyncStatus, getMarketplaceReport} from './util';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export interface AmazonMwsEstimatedFeeReportConfig extends ReportDataConfig {
@@ -16,7 +16,9 @@ export abstract class BaseLifeTimeReports extends LifetimeConnectorReport<
   AmazonMwsEstimatedFeeReportConfig
 > {
   type = '';
+  reportType = '';
 
+  asyncPollingWait = 2000;
   isCache = true;
   groupKeys = [''];
   maxReportDays = Infinity;
@@ -49,9 +51,7 @@ export abstract class BaseLifeTimeReports extends LifetimeConnectorReport<
   }
 
   async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsEstimatedFeeReportConfig) {
-    validateReportType(config);
-
-    return await getMarketplaceReport(account, config);
+    return await getMarketplaceReport(account, config, this.reportType);
   }
 
   queries(account: AmazonMwsAccount): Dictionary[] {

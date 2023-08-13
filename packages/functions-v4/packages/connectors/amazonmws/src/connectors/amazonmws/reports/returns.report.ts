@@ -2,12 +2,20 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonMwsAccount} from '../../../amazonmws.account';
 import {AmazonMwsReportConfig, BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
-import {amazonMWSReturnsDictionary} from '../constants';
 import {baseBuildData} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+
+const amazonMWSReturnsDictionary: Dictionary<string> = {
+  'Item Name': 'Item name',
+  'Order Amount': 'Order amount',
+  'SafeT Action reason': 'SafeT action reason',
+  'Refunded Amount': 'Refunded amount',
+};
 
 export class AmazonMwsReturnsReport extends BaseReports {
   type = 'returns';
+  reportType = 'GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE';
 
   maxReportDays = 60;
 

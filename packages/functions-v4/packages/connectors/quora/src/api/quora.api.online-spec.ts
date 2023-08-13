@@ -64,7 +64,7 @@ describe('Quora API', () => {
     expect(adAccountFromAPI!.currency).toEqual(adAccount.currency);
   });
 
-  it('should get report', async () => {
+  it('should get daily report', async () => {
     const report = await client.requestReport(adAccount.id, {
       startDate: '2021-05-01',
       endDate: '2023-05-31',

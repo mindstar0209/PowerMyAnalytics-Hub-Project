@@ -47,10 +47,7 @@ describe('CampaignMonitorListsDimensionsReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([
-      {client_id: '6a15598527185158b2690e852073291a', list_id: '96d68d840eca9cd845d55a6c78e72873'},
-      {client_id: '6a15598527185158b2690e852073291a', list_id: 'gdf654d65fg46fd546fgd54fgd65fd4'},
-    ]);
+    expect(queries).toEqual([{client_id: '6a15598527185158b2690e852073291a'}]);
   });
 
   function setupMockReport(func: CallableFunction) {

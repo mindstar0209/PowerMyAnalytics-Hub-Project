@@ -50,8 +50,8 @@ describe('CampaignMonitorCampaignsDimensionsReport', () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([
-      {campaign_id: '96d68d840eca9cd845d55a6c78e72873', client_id: '6a15598527185158b2690e852073291a'},
-      {campaign_id: 'gdf654d65fg46fd546fgd54fgd65fd4', client_id: '654fdg65fd46g54f6d56f54g6d5f46gd'},
+      {client_id: '6a15598527185158b2690e852073291a'},
+      {client_id: '654fdg65fd46g54f6d56f54g6d5f46gd'},
     ]);
   });
 
@@ -83,7 +83,7 @@ describe('CampaignMonitorCampaignsDimensionsReport', () => {
   it('should get campaignsDimensionsReport', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const res = await report.report(account, dateRange, config);
+    const res: DataResponse = await report.report(account, dateRange, config);
 
     expect(res.data[0].campaign_id).toBe('ff4027240fbc69c8d129ada5cece7bd7');
     expect(res.data[0].campaign_name).toBe('My First Campaign');

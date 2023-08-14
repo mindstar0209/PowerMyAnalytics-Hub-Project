@@ -76,7 +76,6 @@ describe('CampaignMonitor API', () => {
   it('should get campaigns information', async () => {
     const campaigns = await client.getListCampaignsJourneys('6a15598527185158b2690e852073291a', 'campaigns');
 
-    console.log('logging campaigns from API tests', campaigns);
     expect(campaigns.data.Results).toBeDefined();
     expect(campaigns.data.Results.every((datum: any) => datum['CampaignID'])).toBeDefined();
     expect(campaigns.data.Results.every((datum: any) => datum['Name'])).toBeDefined();
@@ -89,11 +88,4 @@ describe('CampaignMonitor API', () => {
     expect(journeys.data.every((datum: any) => datum['id'])).toBeDefined();
     expect(journeys.data.every((datum: any) => datum['name'])).toBeDefined();
   });
-  //
-  // fit('should get campaigns dimensions report', async () => {
-  //   const campaignsDimensions = await client.getListCampaignsJourneys('6a15598527185158b2690e852073291a', 'campaigns');
-  //   console.log('logging campaignsDimensions report from API tests',campaignsDimensions.data);
-  //
-  //   expect(campaignsDimensions).toBeDefined();
-  // });
 });

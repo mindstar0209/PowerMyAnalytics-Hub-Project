@@ -3,17 +3,14 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import * as httpErrors from 'http-errors';
 import {CampaignMonitorAccount, CampaignMonitorSubAccount} from '../campaignmonitor.account';
 import {base64encode} from '@pma/shared/utils/base64/base64';
-import {api_version} from '../connectors/campaignmonitor/constants';
-
-// import * as fs from "fs";
 
 export class CampaignMonitorAPIClient {
-  apiUrl = `https://api.createsend.com/api/${api_version}/`;
+  apiUrl = `https://api.createsend.com/api/v3.3/`;
 
   constructor(private account: CampaignMonitorAccount) {}
 
   async request(path: string, otherParams?: any) {
-    const reqUrl = this.apiUrl + path + '?' + new URLSearchParams(otherParams);
+    const reqUrl = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
     const token = this.account.token;
 
     console.info('Requesting Campaign Monitor', reqUrl, token, otherParams);
@@ -28,7 +25,6 @@ export class CampaignMonitorAPIClient {
     }
 
     const res = await fetch(reqUrl, {headers});
-
     const json = await res.json();
 
     if (!res.ok) {
@@ -68,8 +64,10 @@ export class CampaignMonitorAPIClient {
       );
 
       data = data.concat(response.data['Results']);
+
       pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
     }
+
     return new DataResponse(data);
   }
 

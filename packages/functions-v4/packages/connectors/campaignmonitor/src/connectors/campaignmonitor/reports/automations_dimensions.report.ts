@@ -2,7 +2,6 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {CampaignMonitorBaseDimensionsConfig, CampaignMonitorBaseDimensionsReport} from './_base_dimensions.report';
-import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 
 export type CampaignMonitorAutomationsDimensionsReportConfig = CampaignMonitorBaseDimensionsConfig & {
   journey_id: string;
@@ -23,13 +22,5 @@ export class CampaignMonitorAutomationsDimensionsReport extends CampaignMonitorB
       journey_name: a.Name,
       journey_status: a.Status,
     }));
-  }
-
-  queries(account: CampaignMonitorAccount) {
-    const clients = account.clients || [];
-
-    return flatArrayList(
-      clients.map(client => (client.journeys || []).map(j => ({journey_id: j, client_id: client.id})))
-    );
   }
 }

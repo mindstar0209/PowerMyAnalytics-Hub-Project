@@ -47,12 +47,7 @@ describe('CampaignMonitorAutomationsDimensionsReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([
-      {
-        client_id: '6a15598527185158b2690e852073291a',
-        journey_id: '2a2f5dc2553cebba25021c268a1e49ca',
-      },
-    ]);
+    expect(queries).toEqual([{client_id: '6a15598527185158b2690e852073291a'}]);
   });
 
   function setupMockReport(func: CallableFunction) {

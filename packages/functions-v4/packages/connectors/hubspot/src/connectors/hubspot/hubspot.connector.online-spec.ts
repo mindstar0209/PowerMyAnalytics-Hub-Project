@@ -1,0 +1,13 @@
+import {HubspotConnector} from './hubspot.connector';
+import {testConnectorOnline} from '@pma-functions/connectors-base/src/connector/connector.extend-online-spec';
+import {auth, database, firestore} from '@pma-functions/core/src/firebase';
+
+describe('Hubspot Connector', () => {
+  const context: any = {
+    connector: new HubspotConnector(database(), firestore(), auth()),
+    accountId: 'hubspot-', // TODO: Add testing account
+    organizationId: 'LythOlpWZHzQFv6XPeRV',
+  };
+
+  testConnectorOnline(context);
+});

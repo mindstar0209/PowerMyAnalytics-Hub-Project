@@ -450,7 +450,7 @@ class ConnectorGenerator {
   }
 }
 
-async function main(connectorType = 'shareasale', connectorName = 'Shareasale', providerName = 'Shareasale') {
+async function main(connectorType = 'hubspot', connectorName = 'Hubspot', providerName = 'Hubspot') {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 
   const generator = new ConnectorGenerator(connector, connectorName, providerName);

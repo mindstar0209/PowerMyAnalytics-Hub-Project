@@ -11,7 +11,7 @@ export class CampaignMonitorConnectorSchema extends ConnectorSchema {
 
     if (account && config) {
       const relevantAccountIds = config.client_id as unknown as Set<string>;
-      console.log('relevantAccountIds', relevantAccountIds);
+      console.info('relevantAccountIds', relevantAccountIds);
 
       const allAccounts = account.clients ?? [];
       const accounts = allAccounts.filter(({id}) => relevantAccountIds.has(id));

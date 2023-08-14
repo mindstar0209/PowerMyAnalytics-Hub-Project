@@ -17,6 +17,10 @@ describe('Base Dimensions Report', () => {
     expect(report).toBeDefined();
   });
 
+  it('should have today set', () => {
+    expect(report.today).toBeDefined();
+  });
+
   it('should throw bad request if client not found', async () => {
     const badAccount = {
       id: 'testy-tester@testercloud-com',

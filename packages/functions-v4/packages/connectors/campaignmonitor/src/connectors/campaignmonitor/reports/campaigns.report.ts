@@ -23,7 +23,11 @@ export class CampaignMonitorCampaignsReport extends BaseCampaignMonitorReport {
 
     await super.validateClients(account, config);
 
-    const res = await client.getCampaignsReport(config.campaign_id);
+    const otherParams = {
+      page: config.page ?? 1,
+    };
+
+    const res = await client.getCampaignsReport(config.campaign_id, otherParams);
 
     const report = res.at(0);
 

@@ -3,8 +3,8 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {dayTime} from '../../../../shared/utils/date/date';
 
 export function splitDateRange(dateRange: DateRange, dateSensitive?: any, type?: string): DateRange[] {
-  if (!canSplitTime(dateRange)) {
-    throw new Error('Start date must be before end date');
+  if (!validateDateRange(dateRange)) {
+    throw new Error('splitDateRange: Start date must be before end date');
   }
   const daysGap = !dateSensitive ? 60 : isNaN(dateSensitive) ? dateSensitive[type || ''] || 60 : dateSensitive;
 
@@ -81,7 +81,7 @@ export function equallySplitTime(dateRange_: DateRange<string | Date>) {
   ];
 }
 
-export function canSplitTime(dateRange: DateRange<string | Date>) {
+export function validateDateRange(dateRange: DateRange<string | Date>) {
   const additionalBuffer = 2000; // 2sec between the 'datetime's
 
   return new Date(dateRange.end).getTime() - new Date(dateRange.start).getTime() >= additionalBuffer;

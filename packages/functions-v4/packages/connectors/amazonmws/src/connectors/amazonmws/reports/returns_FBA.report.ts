@@ -5,7 +5,6 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 
 export class AmazonMwsReturnsFBAReport extends BaseReports {
   type = 'returns_FBA';
-  reportType = 'GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA';
 
   async buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {
     return res.map((datum: any) => {

@@ -33,7 +33,6 @@ const amazonMWSFeedbackDictionary: Dictionary<string> = {
 
 export class AmazonMwsFeedbackReport extends BaseReports {
   type = 'feedback';
-  reportType = 'GET_SELLER_FEEDBACK_DATA';
 
   joins = {orders: {isUnique: true, keys: ['amazon_order_id']}};
 

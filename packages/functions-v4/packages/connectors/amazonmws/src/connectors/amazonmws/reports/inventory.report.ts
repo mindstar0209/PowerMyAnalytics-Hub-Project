@@ -238,7 +238,6 @@ const amazonMWSInventoryDictionary: Dictionary<string> = {
 
 export class AmazonMwsInventoryReport extends BaseDataInvariantReports {
   type = 'inventory';
-  reportType = 'GET_MERCHANT_LISTINGS_DATA';
 
   maxReportDays = Infinity;
   isBackfill = false;

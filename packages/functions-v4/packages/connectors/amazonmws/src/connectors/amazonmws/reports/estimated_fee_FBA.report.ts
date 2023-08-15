@@ -9,7 +9,6 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 
 export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
   type = 'estimated_fee_FBA';
-  reportType = 'GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA';
 
   groupKeys = ['account_id', 'sku'];
   maxReportDays = Infinity;

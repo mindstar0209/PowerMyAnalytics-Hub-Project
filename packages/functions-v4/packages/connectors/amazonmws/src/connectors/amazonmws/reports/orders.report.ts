@@ -60,7 +60,6 @@ function orderStatusReportFilters(status: string | string[]): ReportFilter | und
 
 export class AmazonMwsOrdersReport extends BaseReports {
   type = 'orders';
-  reportType = 'GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_GENERAL';
 
   maxReportDays = 30;
 

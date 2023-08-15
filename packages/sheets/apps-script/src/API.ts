@@ -364,7 +364,7 @@ class API extends OAuth {
     // let formattingWrap: any[] = [];
 
     const rangeFormattingCheck = rangeFormatting.getValues()[0];
-    if (rangeFormattingCheck.filter(v => v !== '').length > 0) {
+    if (rangeFormattingCheck.some(v => v !== '')) {
       if (isDebug) {
         console.log('Sheets: ' + 'sample format');
       }

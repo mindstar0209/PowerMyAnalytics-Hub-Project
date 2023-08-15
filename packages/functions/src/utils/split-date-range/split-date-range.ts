@@ -3,6 +3,9 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {dayTime} from '../../../../shared/utils/date/date';
 
 export function splitDateRange(dateRange: DateRange, dateSensitive?: any, type?: string): DateRange[] {
+  if (!canSplitTime(dateRange)) {
+    throw new Error('Start date must be before end date');
+  }
   const daysGap = !dateSensitive ? 60 : isNaN(dateSensitive) ? dateSensitive[type || ''] || 60 : dateSensitive;
 
   const startDate = moment(dateRange.start).add(-1, 'day').toDate();

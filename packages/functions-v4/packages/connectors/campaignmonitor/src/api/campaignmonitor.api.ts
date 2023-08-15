@@ -143,10 +143,10 @@ export class CampaignMonitorAPIClient {
     return new DataResponse([res.data]);
   }
 
-  async getCampaignsReport(campaign_id: string, otherParams?: object) {
+  async getCampaignsReport(campaign_id: string) {
     // query one campaign
     // https://www.campaignmonitor.com/api/v3-3/campaigns/#campaign-summary
-    const res = await this.requestSync(`campaigns/${campaign_id}/summary.json`, otherParams);
+    const res = await this.request(`campaigns/${campaign_id}/summary.json`);
 
     return new DataResponse([res.data]);
   }

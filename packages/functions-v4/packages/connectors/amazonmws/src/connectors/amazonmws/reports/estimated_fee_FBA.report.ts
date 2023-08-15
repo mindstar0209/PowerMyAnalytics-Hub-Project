@@ -1,10 +1,10 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsEstimatedFeeReportConfig, BaseLifeTimeReports} from './_baseLifeTimeReports';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
+import {AmazonMWSMarketplaceReportConfig, BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
-import {baseBuildData, fixDate} from './util';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
+import {currentDateTime} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
@@ -14,15 +14,13 @@ export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
   groupKeys = ['account_id', 'sku'];
   maxReportDays = Infinity;
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsEstimatedFeeReportConfig) {
-    const client = Amazonmwsauth.getClient(account);
-    return await client.listingsReports(dateRange, this.reportType);
+  async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSMarketplaceReportConfig) {
+    const client = AmazonMWSAuth.getClient(account);
+    return await client.reports(config.type, dateRange);
   }
 
-  buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res);
-
-    const today = fixDate();
+  buildDataReport(res: DataResponse, config: any, account: AmazonMWSAccount) {
+    const today = currentDateTime();
 
     return res.map((datum: any) => {
       const fixed = fixKeysName(datum);
@@ -36,7 +34,7 @@ export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
     });
   }
 
-  reportQueries(account: AmazonMwsAccount): Dictionary[] {
+  queries(account: AmazonMWSAccount): Dictionary[] {
     const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
     if (!isFBA) {
       return [];

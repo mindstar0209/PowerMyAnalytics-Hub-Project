@@ -1,18 +1,16 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsReturnsReport} from './returns.report';
 import {AmazonMwsReportConfig} from './_baseReports';
 import fs from 'fs';
 import path from 'path';
-import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
-import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {AmazonMWSConnector} from '../amazonMWSConnector';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
+import {testAmazonMWSBaseReport} from './_baseReports.spec';
 
 describe('AmazonMwsReturnsReport', () => {
-  const account = {id: '123'} as unknown as AmazonMwsAccount;
+  const account = {id: '123'} as unknown as AmazonMWSAccount;
 
   let report: AmazonMwsReturnsReport;
   let dateRange: DateRange;
@@ -24,7 +22,6 @@ describe('AmazonMwsReturnsReport', () => {
     report = new AmazonMwsReturnsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'returns'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/returnsReport.json'))));
   });
 
   function setupMockAsyncReport(func: CallableFunction) {
@@ -34,53 +31,16 @@ describe('AmazonMwsReturnsReport', () => {
       }
     }
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'downloadReport');
     return reportSpy;
   }
 
-  function setupMockReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
-      async listingsReports(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'listingsReports');
-    return reportSpy;
-  }
-
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AmazonMwsReturnsReport(),
-    () =>
-      setupMockReport(
-        () =>
-          new DataResponse([
-            {
-              Order_date: '2023-06-17',
-              Item_name: 'Forest Décor Bear',
-              amazon_order_id: '112-4765904-4648011',
-              asin: 'B078K99SP5',
-              date: '2023-06-25',
-            },
-            {
-              Order_date: '2023-05-20',
-              Item_name: 'Black Forest Décor Bear',
-              amazon_order_id: '112-4757901-4649019',
-              asin: 'B07X15VCF1',
-              date: '2023-06-25',
-            },
-          ])
-      ),
-    'undefined',
-    {type: 'returns'}
-  );
+  describe('asyncReportData', () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/returnsReport.json'))));
+    testAmazonMWSBaseReport(account, new AmazonMwsReturnsReport(), data, {type: 'returns'});
+  });
 
   it('should get empty report', async () => {
     setupMockAsyncReport(() => new DataResponse([]));

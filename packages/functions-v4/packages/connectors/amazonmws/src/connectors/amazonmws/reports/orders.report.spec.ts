@@ -1,18 +1,18 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsOrdersReport} from './orders.report';
 import {AmazonMwsReportConfig} from './_baseReports';
 import fs from 'fs';
 import path from 'path';
-import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
-import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
+import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {AmazonMWSConnector} from '../amazonMWSConnector';
+import {AmazonMWSConnector} from '../amazonmws.connector';
 
 describe('AmazonMwsOrdersReport', () => {
-  const account = {id: '123'} as unknown as AmazonMwsAccount;
+  const account = {id: '123'} as unknown as AmazonMWSAccount;
 
   let report: AmazonMwsOrdersReport;
   let dateRange: DateRange;
@@ -59,22 +59,22 @@ describe('AmazonMwsOrdersReport', () => {
       }
     }
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'downloadReport');
     return reportSpy;
   }
 
   function setupMockReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
-      async listingsReports(...args: any[]) {
+      async reports(...args: any[]) {
         return func(...args);
       }
     }
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'listingsReports');
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'reports');
     return reportSpy;
   }
 

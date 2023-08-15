@@ -1,4 +1,4 @@
-import {AmazonMWSConnector} from './amazonMWSConnector';
+import {AmazonMWSConnector} from './amazonmws.connector';
 import {testConnector} from '@pma-functions/connectors-base/src/connector/connector.extend-spec';
 import {setupFirebaseTestEnvironment, TestEnvironmentContext} from '@pma-functions/core/src/firebase.extend-spec';
 

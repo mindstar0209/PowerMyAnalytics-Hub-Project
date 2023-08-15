@@ -1,27 +1,21 @@
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
-import {AmazonMwsEstimatedFeeReportConfig, BaseLifeTimeReports} from './_baseLifeTimeReports';
+import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {amazonMWSMarketplaces} from '../constants';
-import {baseBuildData, fixDate} from './util';
+import {baseBuildData, currentDateTime, marketplace} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMwsEstimatedFeeReport extends BaseLifeTimeReports {
   type = 'estimated_fee';
-  reportType = 'GET_REFERRAL_FEE_PREVIEW_REPORT';
 
   groupKeys = ['account_id', 'seller_sku', 'marketplace_id'];
   maxReportDays = Infinity;
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsEstimatedFeeReportConfig) {
-    return await super.report(account, dateRange, config);
-  }
+  buildDataReport(res: DataResponse, config: any, account: AmazonMWSAccount) {
+    baseBuildData(res, ['price']);
+    const marketplaceName = marketplace(config.marketplace_id);
 
-  buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res);
-    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
-
-    const today = fixDate();
+    const today = currentDateTime();
 
     return res.map((datum: any) => {
       const fixed = fixKeysName(datum);
@@ -35,7 +29,7 @@ export class AmazonMwsEstimatedFeeReport extends BaseLifeTimeReports {
     });
   }
 
-  reportQueries(account: AmazonMwsAccount) {
+  queries(account: AmazonMWSAccount) {
     const marketplaces = account.marketplaces || [];
 
     const isSupported = (m: string, t: string) => {

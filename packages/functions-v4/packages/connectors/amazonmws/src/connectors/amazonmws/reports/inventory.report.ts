@@ -1,10 +1,9 @@
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsDateInvariantReportConfig, BaseDataInvariantReports} from './_baseDateInvariantReports';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
+import {BaseDataInvariantReports} from './_baseDateInvariantReports';
 import {amazonMWSMarketplaces} from '../constants';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import * as httpErrors from 'http-errors';
-import {baseBuildData, fixDate} from './util';
+import {baseBuildData, currentDateTime, marketplace} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
@@ -245,17 +244,13 @@ export class AmazonMwsInventoryReport extends BaseDataInvariantReports {
   isBackfill = false;
   joins = {estimated_fee: {keys: ['seller_sku', 'marketplace_id'], onlyLastRow: true}};
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsDateInvariantReportConfig) {
-    return await super.report(account, dateRange, config);
-  }
-
-  buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res);
+  buildDataReport(res: DataResponse, config: any, account: AmazonMWSAccount) {
+    baseBuildData(res, ['price']);
 
     const firstRow = res.at(0);
-    const today = fixDate();
+    const today = currentDateTime();
 
-    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
+    const marketplaceName = marketplace(config.marketplace_id);
     // Translate columns names: Spanish | German | French | Italian
     if (firstRow['ASIN 1'] || !firstRow['price']) {
       res.map((datum: any) => {
@@ -298,7 +293,7 @@ export class AmazonMwsInventoryReport extends BaseDataInvariantReports {
     });
   }
 
-  reportQueries(account: AmazonMwsAccount) {
+  queries(account: AmazonMWSAccount) {
     const marketplaces = account.marketplaces || [];
 
     const isSupported = (m: string, t: string) => {

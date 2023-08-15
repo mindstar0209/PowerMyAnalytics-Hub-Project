@@ -6,7 +6,7 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {AmazonMwsProvider} from '../../provider/amazonmws.provider';
 import {AmazonMwsConnectorConfig} from './config/amazonmws.config';
 import {AmazonMwsConnectorSchema} from './schema/amazonmws.schema';
-import {AmazonMwsAccount} from '../../amazonmws.account';
+import {AmazonMWSAccount} from '../../amazonmws.account';
 import {AmazonMwsOrdersReport} from './reports/orders.report';
 import {AmazonMwsFeesReport} from './reports/fees.report';
 import {AmazonMwsReturnsReport} from './reports/returns.report';
@@ -140,11 +140,13 @@ const amazonMWSReturnReason: Dictionary<string> = {
   'TA-UND-BY_CUSTOMER': 'Return to sender - by customer',
 };
 
-export class AmazonMWSConnector extends Connector<AmazonMwsAccount> {
+export class AmazonMWSConnector extends Connector<AmazonMWSAccount> {
   type = 'amazonmws';
 
   provider = new AmazonMwsProvider();
-  metadata = new Metadata(this.type, 'Amazon Seller Central', this.provider.metadata.color, {websiteType: 'amazon'});
+  metadata = new Metadata(this.type, 'Amazon Seller Central', this.provider.metadata.color, {
+    websiteType: 'amazon/amazon',
+  });
 
   config = new AmazonMwsConnectorConfig();
 
@@ -179,7 +181,7 @@ export class AmazonMWSConnector extends Connector<AmazonMwsAccount> {
     this.init();
   }
 
-  async formatReportData(data: Dictionary[], account: AmazonMwsAccount) {
+  async formatReportData(data: Dictionary[], account: AmazonMWSAccount) {
     if (data.length === 0) {
       return [];
     }

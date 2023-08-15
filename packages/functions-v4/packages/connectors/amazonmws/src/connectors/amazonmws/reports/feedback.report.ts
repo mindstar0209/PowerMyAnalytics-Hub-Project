@@ -1,10 +1,8 @@
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsReportConfig, BaseReports} from './_baseReports';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
+import {BaseReports} from './_baseReports';
 import {amazonMWSMarketplaces} from '../constants';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {baseBuildData} from './util';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 const amazonMWSFeedbackDictionary: Dictionary<string> = {
@@ -39,13 +37,7 @@ export class AmazonMwsFeedbackReport extends BaseReports {
 
   joins = {orders: {isUnique: true, keys: ['amazon_order_id']}};
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
-    return await super.report(account, dateRange, config);
-  }
-
-  async buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res);
-
+  async buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {
     const firstRow = res.at(0);
     // define marketplace for converting date
     // spanish feedback but the default market place is USA, convert date like Spain

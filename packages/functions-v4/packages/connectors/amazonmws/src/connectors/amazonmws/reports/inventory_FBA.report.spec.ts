@@ -1,26 +1,24 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsInventoryFBAReport} from './inventory_FBA.report';
 import fs from 'fs';
 import path from 'path';
-import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
-import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
-import {AmazonMwsEstimatedFeeReportConfig} from './_baseLifeTimeReports';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {AmazonMWSConnector} from '../amazonMWSConnector';
+import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
+import {AmazonMWSMarketplaceReportConfig} from './_baseLifeTimeReports';
+import {testAmazonMWSBaseReport} from './_baseReports.spec';
 
 describe('AmazonMwsInventoryFBAReport', () => {
   const account = {
     id: '123',
     marketplace: 'ATVPDKIKX0DER',
     marketplaces: ['A1AM78C64UM0Y8', 'A2EUQ1WTGCTBG2', 'ATVPDKIKX0DER'],
-  } as unknown as AmazonMwsAccount;
+  } as unknown as AmazonMWSAccount;
 
   let report: AmazonMwsInventoryFBAReport;
   let dateRange: DateRange;
-  let config: AmazonMwsEstimatedFeeReportConfig;
+  let config: AmazonMWSMarketplaceReportConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 
@@ -28,53 +26,16 @@ describe('AmazonMwsInventoryFBAReport', () => {
     report = new AmazonMwsInventoryFBAReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'inventory_FBA', marketplace_id: 'ATVPDKIKX0DER'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/inventoryFbaReport.json'))));
   });
 
   it('should get the correct queries', async () => {
-    const queries = report.reportQueries(account as any);
+    const queries = report.queries(account as any);
 
     expect(queries).toEqual([
       {account_id: '123', marketplace_id: 'A1AM78C64UM0Y8'},
       {account_id: '123', marketplace_id: 'A2EUQ1WTGCTBG2'},
       {account_id: '123', marketplace_id: 'ATVPDKIKX0DER'},
     ]);
-  });
-
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AmazonMwsInventoryFBAReport(),
-    () =>
-      setupMockReport(
-        () =>
-          new DataResponse([
-            {
-              amazon_order_id: '111-9093152-1473832',
-              sku: 'FF-LQFE-ZF3H',
-              asin: 'B08GL31NQS',
-              currency_unit: 'USD',
-              date: '2023-06-28T23:07:25+00:00',
-            },
-            {
-              amazon_order_id: '114-1783590-9931400',
-              sku: 'DV-HTG-DT1-BK',
-              asin: 'B0B1LFXC9W',
-              currency_unit: 'USD',
-              date: '2023-06-28T17:03:53+00:00',
-            },
-          ])
-      ),
-    'undefined',
-    {type: 'inventory_FBA', marketplace_id: 'ATVPDKIKX0DER'}
-  );
-
-  it('should get empty queries', async () => {
-    account.isFBA = 'false';
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([]);
   });
 
   function setupMockAsyncReport(func: CallableFunction) {
@@ -84,24 +45,26 @@ describe('AmazonMwsInventoryFBAReport', () => {
       }
     }
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'downloadReport');
     return reportSpy;
   }
 
-  function setupMockReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
-      async listingsMarketplaceReport(...args: any[]) {
-        return func(...args);
-      }
-    }
+  describe('asyncReportData', () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/inventoryFbaReport.json'))));
+    testAmazonMWSBaseReport(account, new AmazonMwsInventoryFBAReport(), data, {
+      type: 'inventory_FBA',
+      marketplace_id: 'ATVPDKIKX0DER',
+    });
+  });
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'listingsMarketplaceReport');
-    return reportSpy;
-  }
+  it('should get empty queries', async () => {
+    account.isFBA = 'false';
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
+  });
 
   it('should get empty report', async () => {
     setupMockAsyncReport(() => new DataResponse([]));

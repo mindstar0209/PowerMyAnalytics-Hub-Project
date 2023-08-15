@@ -1,40 +1,37 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsReportConfig} from './_baseReports';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {asyncData, asyncStatus, getMarketplaceReport} from './util';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {asyncReportDataUtil, asyncReportStatusUtil, getMarketplaceReport, validateReportType} from './util';
 
 export interface AmazonMwsDateInvariantReportConfig extends ReportDataConfig {
-  marketplace_id?: string;
+  marketplace_id: string;
 }
 
 export abstract class BaseDataInvariantReports extends DateInvariantConnectorReport<
-  AmazonMwsAccount,
+  AmazonMWSAccount,
   AmazonMwsDateInvariantReportConfig
 > {
   type = '';
-  reportType = '';
 
   asyncPollingWait = 2000;
-  isCache = true;
+  isLive = false;
+  abstract buildDataReport(res: DataResponse, config: AmazonMwsReportConfig, account: AmazonMWSAccount): DataResponse;
 
-  abstract buildDataReport(res: DataResponse, config: AmazonMwsReportConfig, account: AmazonMwsAccount): DataResponse;
-
-  async asyncReportStatus(account: AmazonMwsAccount, dateRange: DateRange, config: any, reportInfo: any) {
-    return asyncStatus(account, dateRange, config, reportInfo);
+  async asyncReportStatus(account: AmazonMWSAccount, dateRange: DateRange, config: any, reportInfo: any) {
+    return asyncReportStatusUtil(account, dateRange, config, reportInfo);
   }
 
   async asyncReportData(
-    account: AmazonMwsAccount,
+    account: AmazonMWSAccount,
     dateRange: DateRange,
     config: AmazonMwsDateInvariantReportConfig,
     reportInfo: string,
     reportStatus: any
   ): Promise<any> {
-    const res = await asyncData(account, dateRange, config, reportInfo, reportStatus);
+    const res = await asyncReportDataUtil(account, dateRange, config, reportInfo, reportStatus);
     if (res.length === 0) {
       return res;
     }
@@ -42,11 +39,9 @@ export abstract class BaseDataInvariantReports extends DateInvariantConnectorRep
     return this.buildDataReport(res, config, account);
   }
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsDateInvariantReportConfig) {
-    return getMarketplaceReport(account, config, this.reportType);
-  }
+  async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMwsDateInvariantReportConfig) {
+    validateReportType(config);
 
-  queries(account: AmazonMwsAccount): Dictionary[] {
-    return [];
+    return getMarketplaceReport(account, config);
   }
 }

@@ -1,83 +1,49 @@
-import {AmazonMwsReportConfig} from './_baseReports';
-import {AsyncDataResponse, DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {baseBuildData, fixDate} from './util';
-import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
+import {AsyncDataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
-import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
-import {amazonMWSMarketplaces} from '../constants';
+import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {AmazonMwsDateInvariantReportConfig, BaseDataInvariantReports} from './_baseDateInvariantReports';
 
 class MockAmazonMwsDataInvariantBaseReport extends BaseDataInvariantReports {
-  type = 'inventory_FBA';
+  type = 'mock';
 
-  buildDataReport(
-    res: DataResponse,
-    config: AmazonMwsDateInvariantReportConfig,
-    account: AmazonMwsAccount
-  ): DataResponse {
-    baseBuildData(res);
-
-    const today = fixDate();
-
-    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
-
-    return res.map((datum: any) => {
-      const fixed = fixKeysName(datum);
-      fixed.date = today;
-      fixed.marketplace_name = marketplaceName;
-
-      return fixed;
-    });
+  buildDataReport(): any {
+    return null;
   }
 }
 
 describe('Base Insights Report', () => {
-  const account = {id: '123'} as unknown as AmazonMwsAccount;
+  const account = {id: '123'} as unknown as AmazonMWSAccount;
 
   let report: BaseDataInvariantReports;
   let dateRange: DateRange;
-  let config: AmazonMwsReportConfig;
+  let config: AmazonMwsDateInvariantReportConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new MockAmazonMwsDataInvariantBaseReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'estimated_fee'};
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([]);
+    config = {type: 'estimated_fee', marketplace_id: 'A1AM78C64UM0Y8'};
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
-      async listingsMarketplaceReport(...args: any[]) {
+      async marketplaceReport(...args: any[]) {
         return func(...args);
       }
     }
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'listingsMarketplaceReport');
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'marketplaceReport');
     return reportSpy;
   }
 
   it('report should get async report', async () => {
     setupMockReport(() => new AsyncDataResponse('some-token'));
-    config.marketplace_id = 'A1AM78C64UM0Y8';
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new AsyncDataResponse('some-token'));
-  });
-
-  it('should throw error when there is no marketplace_id', async () => {
-    setupMockReport(() => new DataResponse([]));
-    await expect(() => report.report(account, dateRange, config)).rejects.toThrow(
-      'Listings report must have marketplace_id'
-    );
   });
 });

@@ -1,11 +1,10 @@
-import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsEstimatedFeeReportConfig, BaseLifeTimeReports} from './_baseLifeTimeReports';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
+import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {amazonMWSFieldsLegacyToAPI, amazonMWSMarketplaces} from '../constants';
-import {baseBuildData} from './util';
 import {FieldsMapper} from '@pma-functions/shared/src/fields-mapper/fields-mapper';
+import {marketplace} from './util';
 
 export type AmazonMwsExcessInventoryFBAReportConfig = ReportDataConfig;
 
@@ -19,14 +18,8 @@ export class AmazonMwsExcessInventoryFBAReport extends BaseLifeTimeReports {
 
   fieldsMapper = new FieldsMapper(amazonMWSFieldsLegacyToAPI);
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsEstimatedFeeReportConfig) {
-    return await super.report(account, dateRange, config);
-  }
-
-  buildDataReport(res: any, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res);
-
-    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
+  buildDataReport(res: any, config: any, account: AmazonMWSAccount) {
+    const marketplaceName = marketplace(config.marketplace_id);
 
     return this.fieldsMapper.buildData(res).map((datum: any) => {
       const fixed = fixKeysName(datum, true);
@@ -53,7 +46,7 @@ export class AmazonMwsExcessInventoryFBAReport extends BaseLifeTimeReports {
     }) as any;
   }
 
-  reportQueries(account: AmazonMwsAccount) {
+  queries(account: AmazonMWSAccount) {
     const marketplaces = account.marketplaces || [];
     const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
     if (!isFBA) {

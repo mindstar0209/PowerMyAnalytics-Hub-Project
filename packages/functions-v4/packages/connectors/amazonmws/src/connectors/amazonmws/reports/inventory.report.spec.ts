@@ -1,26 +1,25 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsInventoryReport} from './inventory.report';
 import fs from 'fs';
 import path from 'path';
-import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
-import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {AmazonMWSConnector} from '../amazonMWSConnector';
-import {AmazonMwsReportConfig} from './_baseReports';
+import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
+import {AmazonMWSMarketplaceReportConfig} from './_baseLifeTimeReports';
+import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
+import {testAmazonMWSBaseReport} from './_baseReports.spec';
 
 describe('AmazonMwsInventoryReport', () => {
   const account = {
     id: '123',
     marketplace: 'ATVPDKIKX0DER',
     marketplaces: ['A1AM78C64UM0Y8', 'A2EUQ1WTGCTBG2', 'ATVPDKIKX0DER'],
-  } as unknown as AmazonMwsAccount;
+  } as unknown as AmazonMWSAccount;
 
   let report: AmazonMwsInventoryReport;
   let dateRange: DateRange;
-  let config: AmazonMwsReportConfig;
+  let config: AmazonMWSMarketplaceReportConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 
@@ -28,11 +27,10 @@ describe('AmazonMwsInventoryReport', () => {
     report = new AmazonMwsInventoryReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'inventory', marketplace_id: 'ATVPDKIKX0DER'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/inventoryReport.json'))));
   });
 
   it('should get the correct queries', async () => {
-    const queries = report.reportQueries(account as any);
+    const queries = report.queries(account as any);
 
     expect(queries).toEqual([
       {account_id: '123', marketplace_id: 'A1AM78C64UM0Y8'},
@@ -48,51 +46,19 @@ describe('AmazonMwsInventoryReport', () => {
       }
     }
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'downloadReport');
     return reportSpy;
   }
 
-  function setupMockReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
-      async listingsMarketplaceReport(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'listingsMarketplaceReport');
-    return reportSpy;
-  }
-
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AmazonMwsInventoryReport(),
-    () =>
-      setupMockReport(
-        () =>
-          new DataResponse([
-            {
-              seller_sku: '0550-01001',
-              date: '2023-07-11T21:00:00.000Z',
-              marketplace_name: 'United States',
-              asin: 'B005UQKGZS',
-            },
-            {
-              seller_sku: '1101-05002',
-              date: '2023-07-11T21:00:00.000Z',
-              marketplace_name: 'United States',
-              asin: 'B00N30JS8Y',
-            },
-          ])
-      ),
-    'undefined',
-    {type: 'inventory', marketplace_id: 'ATVPDKIKX0DER'}
-  );
+  describe('asyncReportData', () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/inventoryReport.json'))));
+    testAmazonMWSBaseReport(account, new AmazonMwsInventoryReport(), data, {
+      type: 'inventory',
+      marketplace_id: 'ATVPDKIKX0DER',
+    });
+  });
 
   it('should get empty report', async () => {
     setupMockAsyncReport(() => new DataResponse([]));
@@ -148,6 +114,29 @@ describe('AmazonMwsInventoryReport', () => {
 
     await expect(() => report.asyncReportData(account, dateRange, config, '', reportStatus)).rejects.toThrow(
       new Error('quantity should be a number')
+    );
+  });
+
+  it('should throw bad report data error', async () => {
+    setupMockAsyncReport(
+      () =>
+        new DataResponse([
+          {
+            'seller-sku': '0550-01001',
+            'item-name': 'Ouzo Candies - Ibis',
+            price: '22.2',
+          },
+          {
+            'seller-sku': '0550-01001',
+            'item-name': 'Ouzo Candies - Ibis',
+            price: 'xyz',
+          },
+        ])
+    );
+    const reportStatus = {processingStatus: 'DONE'};
+
+    await expect(() => report.asyncReportData(account, dateRange, config, '', reportStatus)).rejects.toThrow(
+      new TryAgainSoonResetAuxiliaryError('Bad report data, please try again later')
     );
   });
 });

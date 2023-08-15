@@ -1,11 +1,9 @@
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsReportConfig, BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {amazonMWSMarketplaces} from '../constants';
-import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
-import {baseBuildData} from './util';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportFilter, ReportFilterConditionGroup} from '@pma/shared/types/filter/filter';
 
@@ -74,13 +72,7 @@ export class AmazonMwsOrdersReport extends BaseReports {
     fees: {keys: ['amazon_order_id', 'sku'], filters: [['category', '=', 'ItemFees']]},
   };
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
-    return await super.report(account, dateRange, config);
-  }
-
-  async buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res);
-
+  async buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {
     res.map((datum: any) => {
       const fixed = fixKeysName(datum);
       fixed.date = fixed.purchase_date;
@@ -128,8 +120,8 @@ export class AmazonMwsOrdersReport extends BaseReports {
     return res;
   }
 
-  getChild(marketplacesToAsins: any, account: AmazonMwsAccount) {
-    const client = Amazonmwsauth.getClient(account);
+  getChild(marketplacesToAsins: any, account: AmazonMWSAccount) {
+    const client = AmazonMWSAuth.getClient(account);
     return client.childToParentAsin(marketplacesToAsins);
   }
 

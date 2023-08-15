@@ -1,14 +1,15 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
+import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
 import {accountsService} from '@pma-functions/core/src/services';
 import * as httpErrors from 'http-errors';
 import {ConfigItem} from '@pma/shared/types/connector';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 
 export class AmazonMwsConnectorConfig extends ConnectorConfig {
   isCurrencySupported = true;
 
-  async config(account: AmazonMwsAccount) {
+  async config(account: AmazonMWSAccount) {
     if (account.token.keys) {
       // #1663 added 2021-05-06
       throw new httpErrors.Unauthorized(
@@ -17,10 +18,8 @@ export class AmazonMwsConnectorConfig extends ConnectorConfig {
     }
 
     try {
-      const client = new AmazonMwsAPIClient(account);
-      let marketplaces = account.marketplaces ?? [];
-
-      marketplaces = await client.userMarketplaces();
+      const client = new AmazonMWSAPIClient(account, AmazonMWSAuth.sellingPartnerAPIClient(account));
+      const marketplaces = await client.userMarketplaces();
       await accountsService.update(accountsService.id(account), {marketplaces});
     } catch (e) {
       if (!account.marketplaces) {

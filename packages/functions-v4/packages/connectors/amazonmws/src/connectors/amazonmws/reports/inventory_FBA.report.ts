@@ -1,10 +1,8 @@
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {BaseDataInvariantReports} from './_baseDateInvariantReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {amazonMWSMarketplaces} from '../constants';
-import {AmazonMwsEstimatedFeeReportConfig} from './_baseLifeTimeReports';
-import {baseBuildData, fixDate} from './util';
+import {currentDateTime, marketplace} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMwsInventoryFBAReport extends BaseDataInvariantReports {
@@ -14,15 +12,10 @@ export class AmazonMwsInventoryFBAReport extends BaseDataInvariantReports {
   maxReportDays = Infinity;
   joins = {estimated_fee_FBA: {keys: ['sku'], onlyLastRow: true}};
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsEstimatedFeeReportConfig) {
-    return await super.report(account, dateRange, config);
-  }
-  buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res);
+  buildDataReport(res: DataResponse, config: any, account: AmazonMWSAccount) {
+    const today = currentDateTime();
 
-    const today = fixDate();
-
-    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
+    const marketplaceName = marketplace(config.marketplace_id);
 
     return res.map((datum: any) => {
       const fixed = fixKeysName(datum);
@@ -33,12 +26,14 @@ export class AmazonMwsInventoryFBAReport extends BaseDataInvariantReports {
     });
   }
 
-  reportQueries(account: AmazonMwsAccount) {
-    const marketplaces = account.marketplaces || [];
+  queries(account: AmazonMWSAccount) {
     const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
     if (!isFBA) {
       return [];
     }
+
+    const marketplaces = account.marketplaces || [];
+
     const isSupported = (m: string, t: string) => {
       const s = amazonMWSMarketplaces[m] ? amazonMWSMarketplaces[m].unSupportedReports : null;
       return !s || !s.has(t);

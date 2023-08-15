@@ -1,8 +1,6 @@
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsReportConfig, BaseReports} from './_baseReports';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
+import {BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
-import {baseBuildData} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
@@ -19,13 +17,7 @@ export class AmazonMwsReturnsReport extends BaseReports {
 
   maxReportDays = 60;
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
-    return await super.report(account, dateRange, config);
-  }
-
-  async buildDataReport(res: DataResponse, config: any, account: AmazonMwsAccount) {
-    baseBuildData(res);
-
+  async buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {
     if (res.at(0)['Item Name']) {
       res.map((datum: any) => {
         const translated: any = {};

@@ -1,18 +1,16 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsReturnsFBAReport} from './returns_FBA.report';
 import {AmazonMwsReportConfig} from './_baseReports';
 import fs from 'fs';
 import path from 'path';
-import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
-import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {AmazonMWSConnector} from '../amazonMWSConnector';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
+import {testAmazonMWSBaseReport} from './_baseReports.spec';
 
 describe('AmazonMwsReturnsFBAReport', () => {
-  const account = {id: '123'} as unknown as AmazonMwsAccount;
+  const account = {id: '123'} as unknown as AmazonMWSAccount;
 
   let report: AmazonMwsReturnsFBAReport;
   let dateRange: DateRange;
@@ -24,46 +22,13 @@ describe('AmazonMwsReturnsFBAReport', () => {
     report = new AmazonMwsReturnsFBAReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'returns_FBA'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/returnsFbaReport.json'))));
   });
 
   it('should get the correct queries', async () => {
-    const queries = report.reportQueries(account as any);
+    const queries = report.queries(account as any);
 
     expect(queries).toEqual([{account_id: '123'}]);
   });
-
-  it('should get empty queries', async () => {
-    account.isFBA = 'false';
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([]);
-  });
-
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AmazonMwsReturnsFBAReport(),
-    () =>
-      setupMockReport(
-        () =>
-          new DataResponse([
-            {
-              sku: '191793348957',
-              asin: 'B00L2H3B1U',
-              date: '2023-06-28T17:39:38+05:30',
-            },
-            {
-              sku: '191793291338',
-              asin: 'B01GUL14PM',
-              date: '2023-06-28T17:17:49+05:30',
-            },
-          ])
-      ),
-    'undefined',
-    {type: 'returns_FBA'}
-  );
 
   function setupMockAsyncReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
@@ -72,24 +37,23 @@ describe('AmazonMwsReturnsFBAReport', () => {
       }
     }
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'downloadReport');
     return reportSpy;
   }
 
-  function setupMockReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
-      async listingsReports(...args: any[]) {
-        return func(...args);
-      }
-    }
+  describe('asyncReportData', () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/returnsFbaReport.json'))));
+    testAmazonMWSBaseReport(account, new AmazonMwsReturnsFBAReport(), data, {type: 'returns_FBA'});
+  });
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'listingsReports');
-    return reportSpy;
-  }
+  it('should get empty queries', async () => {
+    account.isFBA = 'false';
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
+  });
 
   it('should get empty report', async () => {
     setupMockAsyncReport(() => new DataResponse([]));

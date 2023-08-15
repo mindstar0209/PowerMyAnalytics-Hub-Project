@@ -3,22 +3,17 @@ import {
   DataResponse,
   PaginationComplexResponse,
 } from '@pma-functions/connectors-base/src/data-response/data-response';
-import {AmazonMwsAccount} from '../amazonmws.account';
+import {AmazonMWSAccount} from '../amazonmws.account';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
-import {amazonMWSMarketplaces, clientId} from '../connectors/amazonmws/constants';
+import {amazonMWSMarketplaces, amazonMWSReportTypeName} from '../connectors/amazonmws/constants';
 import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import * as httpErrors from 'http-errors';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 
-const SellingPartnerAPI = require('amazon-sp-api');
-
-export class AmazonMwsAPIClient {
-  aws_access_key_id = 'AKIAQMI26I5PM3AOTZOK';
-  aws_selling_partner_role = 'arn:aws:iam::026363184990:role/SellingPartnerAPIRole';
-
-  constructor(private account: AmazonMwsAccount) {}
+export class AmazonMWSAPIClient {
+  constructor(private account: AmazonMWSAccount, private client: any) {}
 
   async request(type: string, method: string, otherParams = {}) {
     if (this.account.token.keys) {
@@ -30,10 +25,9 @@ export class AmazonMwsAPIClient {
 
     console.info('requesting Amazon SP', this.account.token, type, method, otherParams);
 
-    const sellingPartner = this.client();
-    let json;
+    let json, data;
     try {
-      json = await sellingPartner.callAPI(otherParams);
+      json = await this.client.callAPI(otherParams);
     } catch (e) {
       console.error(e);
       if (
@@ -61,9 +55,17 @@ export class AmazonMwsAPIClient {
     }
 
     const extras = [];
-    if (json.NextToken) {
-      // fees pagination
-      extras.push(new PaginationComplexResponse(json.NextToken));
+    let nextToken;
+    switch (type) {
+      case 'finances': // fees request (only shipment events)
+        nextToken = json.NextToken;
+        data = json.FinancialEvents.ShipmentEventList;
+        json = Array.isArray(data) ? data : [data]; // if one item it is an object, not array
+        if (nextToken) {
+          // fees pagination
+          extras.push(new PaginationComplexResponse(nextToken));
+        }
+        break;
     }
 
     return new DataResponse(json, extras);
@@ -109,29 +111,6 @@ export class AmazonMwsAPIClient {
       marketplacesReq.data.map((m: any) => m.marketplace.id),
       Object.keys(amazonMWSMarketplaces)
     );
-  }
-
-  client() {
-    const marketplace = this.account.marketplace; // default marketplace
-
-    return new SellingPartnerAPI({
-      region: amazonMWSMarketplaces[marketplace].region,
-      refresh_token: 'Mock', // our system refresh tokens, do not want to share this for nothing
-      access_token: this.account.token.access_token,
-      credentials: {
-        SELLING_PARTNER_APP_CLIENT_ID: clientId,
-        SELLING_PARTNER_APP_CLIENT_SECRET: 'Mock',
-        AWS_ACCESS_KEY_ID: this.aws_access_key_id,
-        AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY!,
-        AWS_SELLING_PARTNER_ROLE: this.aws_selling_partner_role,
-      },
-      options: {
-        auto_request_throttled: false,
-      },
-      endpoints_versions: {
-        reports: '2021-06-30',
-      },
-    });
   }
 
   async childToParentAsin(marketplacesToAsins: any) {
@@ -201,7 +180,7 @@ export class AmazonMwsAPIClient {
   }
 
   async fees(otherParams: any) {
-    const req: DataResponse = await this.requestSync('finances', 'search', {
+    const req = await this.requestSync('finances', 'search', {
       operation: 'finances.listFinancialEvents',
       ...otherParams,
     });
@@ -209,33 +188,34 @@ export class AmazonMwsAPIClient {
     if (!req.data) {
       return new DataResponse([]);
     }
-    const data = req.data[0].FinancialEvents.ShipmentEventList;
-    const json = Array.isArray(data) ? data : [data]; // if one item it is an object, not array
 
-    return new DataResponse(json, req.extras);
+    return req;
   }
-
-  async listingsMarketplaceReport(marketplace_id: string, reportType: string) {
+  async createReport(body: any) {
     const req = await this.request('reports', 'submit', {
       operation: 'reports.createReport',
-      body: {
-        reportType,
-        marketplaceIds: [marketplace_id],
-      },
+      body: body,
     });
     return new AsyncDataResponse(req.data.reportId);
   }
 
-  async listingsReports(dateRange: DateRange, reportType: string) {
-    const req = await this.request('reports', 'submit', {
-      operation: 'reports.createReport',
-      body: {
-        reportType,
-        dataStartTime: dateRange.start,
-        dataEndTime: dateRange.end,
-        marketplaceIds: this.account.marketplaces,
-      },
-    });
-    return new AsyncDataResponse(req.data.reportId);
+  async marketplaceReport(type: string, marketplace_id: string) {
+    const body = {
+      reportType: amazonMWSReportTypeName[type],
+      marketplaceIds: [marketplace_id],
+    };
+
+    return this.createReport(body);
+  }
+
+  async reports(type: string, dateRange: DateRange) {
+    const body = {
+      reportType: amazonMWSReportTypeName[type],
+      dataStartTime: dateRange.start,
+      dataEndTime: dateRange.end,
+      marketplaceIds: this.account.marketplaces,
+    };
+
+    return this.createReport(body);
   }
 }

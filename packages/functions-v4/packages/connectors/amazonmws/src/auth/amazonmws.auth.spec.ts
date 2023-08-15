@@ -1,10 +1,11 @@
-import {Amazonmwsauth} from './amazonmwsauth';
+import {AmazonMWSAuth} from './amazonmws.auth';
+import {Token} from 'simple-oauth2';
 
 describe('AmazonMwsAuth', () => {
-  let auth: Amazonmwsauth;
+  let auth: AmazonMWSAuth;
 
   beforeEach(() => {
-    auth = new Amazonmwsauth();
+    auth = new AmazonMWSAuth();
   });
 
   it('should create', () => {
@@ -12,7 +13,12 @@ describe('AmazonMwsAuth', () => {
   });
 
   it('should throw error for missing account token', () => {
-    expect(() => Amazonmwsauth.getClient({})).toThrow(new Error('Missing account token'));
+    expect(() => AmazonMWSAuth.getClient({marketplace: 'abc'})).toThrow(new Error('Missing account token'));
+  });
+
+  it('should throw error for missing default marketplace', () => {
+    const token: Token = ['some token'];
+    expect(() => AmazonMWSAuth.getClient({token})).toThrow(new Error('Missing account default marketplace'));
   });
 
   it('should get the correct account object', async () => {

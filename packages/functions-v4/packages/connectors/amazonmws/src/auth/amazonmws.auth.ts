@@ -1,8 +1,8 @@
 import {TwoStepAuth} from '@pma-functions/connectors-base/src/auth/two-step.auth';
 import {AuthDetails} from '@pma-functions/connectors-base/src/auth/client-credentials.auth';
 import {Token} from '@pma-functions/connectors-base/src/account.document';
-import {AmazonMwsAccount} from '../amazonmws.account';
-import {AmazonMwsAPIClient} from '../api/amazonmws.api';
+import {AmazonMWSAccount} from '../amazonmws.account';
+import {AmazonMWSAPIClient} from '../api/amazonmws.api';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {amazonMWSMarketplaces, clientId} from '../connectors/amazonmws/constants';
@@ -13,6 +13,8 @@ import * as oauth2 from 'simple-oauth2';
 import {accountsService} from '@pma-functions/core/src/services';
 import {DocumentReference} from '@firebase/firestore-types';
 import {OrganizationDocument} from '@pma/shared/types/organization';
+
+const SellingPartnerAPI = require('amazon-sp-api');
 
 const application_id = 'amzn1.sp.solution.02320ae3-67cb-455b-ac17-7015e9c88e01';
 
@@ -63,11 +65,11 @@ const amazonMwsCredentialsFields: ConfigItem[] = [
   },
 ];
 
-export class Amazonmwsauth extends TwoStepAuth<AmazonMwsAccount> {
+export class AmazonMWSAuth extends TwoStepAuth<AmazonMWSAccount> {
   /***
-   * Authentication App: TODO url for app management
-   * Admin Users: TODO admin user name and login email address
-   * Can emulate redirect: TODO (example: No, app can only set up 1 redirect)
+   * Authentication App: https://sellercentral.amazon.com/sellingpartner/developerconsole/ref=xx_DevCon_dnav_xx
+   * Admin Users: contactus@powermyanalytics.com
+   * Can emulate redirect: No
    */
 
   authDetails: AuthDetails = new AuthDetails(this.type, amazonMwsCredentialsFields);
@@ -165,12 +167,40 @@ export class Amazonmwsauth extends TwoStepAuth<AmazonMwsAccount> {
     }
   }
 
-  static getClient(account: Partial<AmazonMwsAccount>) {
+  static sellingPartnerAPIClient(account: Partial<AmazonMWSAccount>) {
+    const marketplace = account.marketplace; // default marketplace
+    if (!marketplace) {
+      throw new Error('Missing account default marketplace');
+    }
+
     if (!account.token) {
       throw new Error('Missing account token');
     }
 
-    return new AmazonMwsAPIClient(account as AmazonMwsAccount);
+    return new SellingPartnerAPI({
+      region: amazonMWSMarketplaces[marketplace].region,
+      refresh_token: 'Mock', // our system refresh tokens, do not want to share this for nothing
+      access_token: account.token.access_token,
+      credentials: {
+        SELLING_PARTNER_APP_CLIENT_ID: clientId,
+        SELLING_PARTNER_APP_CLIENT_SECRET: 'Mock',
+        AWS_ACCESS_KEY_ID: 'AKIAQMI26I5PM3AOTZOK',
+        AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY!,
+        AWS_SELLING_PARTNER_ROLE: 'arn:aws:iam::026363184990:role/SellingPartnerAPIRole',
+      },
+      options: {
+        auto_request_throttled: false,
+      },
+      endpoints_versions: {
+        reports: '2021-06-30',
+      },
+    });
+  }
+
+  static getClient(account: Partial<AmazonMWSAccount>) {
+    const client = this.sellingPartnerAPIClient(account);
+
+    return new AmazonMWSAPIClient(account as AmazonMWSAccount, client);
   }
 
   async account(
@@ -181,6 +211,7 @@ export class Amazonmwsauth extends TwoStepAuth<AmazonMwsAccount> {
     if (!extra) {
       return {id: token.seller_id}; // for existing account, renew app access via UI #2867
     }
+
     return {
       id: token.seller_id,
       name: `${extra.name} (${token.seller_id})`,

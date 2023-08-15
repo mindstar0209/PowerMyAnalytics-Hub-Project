@@ -1,31 +1,31 @@
-import {AmazonMwsAccount} from '../../../amazonmws.account';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {AmazonMwsReportConfig} from './_baseReports';
-import {AmazonMwsEstimatedFeeReportConfig} from './_baseLifeTimeReports';
+import {AmazonMWSMarketplaceReportConfig} from './_baseLifeTimeReports';
+import {amazonMWSMarketplaces, amazonMWSReportTypeName} from '../constants';
 
-export async function getMarketplaceReport(
-  account: AmazonMwsAccount,
-  config: AmazonMwsEstimatedFeeReportConfig,
-  reportType: string
-) {
-  if (config.marketplace_id) {
-    const client = Amazonmwsauth.getClient(account);
-    return await client.listingsMarketplaceReport(config.marketplace_id, reportType);
-  } else {
-    throw new Error('Listings report must have marketplace_id');
+export function validateReportType(config: any) {
+  if (!(config.type in amazonMWSReportTypeName)) {
+    throw new Error(`Report type: '${config.type}' is unknown`);
   }
 }
 
-export async function asyncStatus(
-  account: AmazonMwsAccount,
+export async function getMarketplaceReport(account: AmazonMWSAccount, config: AmazonMWSMarketplaceReportConfig) {
+  const client = AmazonMWSAuth.getClient(account);
+
+  return client.marketplaceReport(config.type, config.marketplace_id);
+}
+
+export async function asyncReportStatusUtil(
+  account: AmazonMWSAccount,
   dateRange: DateRange,
   config: AmazonMwsReportConfig,
   reportInfo: any
 ) {
-  const client = Amazonmwsauth.getClient(account);
+  const client = AmazonMWSAuth.getClient(account);
 
   const reportStatus = await client.getReportStatus(reportInfo);
   if (reportStatus.processingStatus === 'DONE' || reportStatus.processingStatus === 'CANCELLED') {
@@ -39,8 +39,8 @@ export async function asyncStatus(
   return false;
 }
 
-export async function asyncData(
-  account: AmazonMwsAccount,
+export async function asyncReportDataUtil(
+  account: AmazonMWSAccount,
   dateRange: DateRange,
   config: AmazonMwsReportConfig,
   reportInfo: string,
@@ -50,25 +50,28 @@ export async function asyncData(
     console.info('Report has no data');
     return new DataResponse([]);
   }
-  const client = Amazonmwsauth.getClient(account);
+  const client = AmazonMWSAuth.getClient(account);
 
   return client.downloadReport(reportStatus);
 }
 
-export function fixDate() {
+export const currentDateTime = () => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
   return today;
-}
+};
 
-export function baseBuildData(res: DataResponse) {
+export const marketplace = (marketplace_id: string) => {
+  return marketplace_id ? amazonMWSMarketplaces[marketplace_id].name : null;
+};
+
+export const baseBuildData = (res: DataResponse, fields: string[] = ['Business Price']) => {
   // Make sure there are no shifted, bad reports resulted
   res.forEach((datum: any) => {
-    const isShiftedPrice = datum.price && isNaN(datum.price);
-    const isShiftedBusinessPrice = datum['Business Price'] in datum && isNaN(datum['Business Price']);
-    if (isShiftedPrice || isShiftedBusinessPrice) {
+    const isShifted = fields.some(field => datum[field] && isNaN(datum[field]));
+    if (isShifted) {
       throw new TryAgainSoonResetAuxiliaryError('Bad report data, please try again later');
     }
   });
-}
+};

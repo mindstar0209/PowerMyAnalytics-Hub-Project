@@ -1,26 +1,24 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsEstimatedFeeReport} from './estimated_fee.report';
 import fs from 'fs';
 import path from 'path';
-import {AmazonMwsAPIClient} from '../../../api/amazonmws.api';
-import {Amazonmwsauth} from '../../../auth/amazonmwsauth';
-import {AmazonMwsEstimatedFeeReportConfig} from './_baseLifeTimeReports';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {AmazonMWSConnector} from '../amazonMWSConnector';
+import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
+import {AmazonMWSMarketplaceReportConfig} from './_baseLifeTimeReports';
+import {testAmazonMWSBaseReport} from './_baseReports.spec';
 
 describe('AmazonMwsEstimatedFeeReport', () => {
   const account = {
     id: '123',
     marketplace: 'ATVPDKIKX0DER',
     marketplaces: ['A1AM78C64UM0Y8', 'A2EUQ1WTGCTBG2', 'ATVPDKIKX0DER'],
-  } as unknown as AmazonMwsAccount;
+  } as unknown as AmazonMWSAccount;
 
   let report: AmazonMwsEstimatedFeeReport;
   let dateRange: DateRange;
-  let config: AmazonMwsEstimatedFeeReportConfig;
+  let config: AmazonMWSMarketplaceReportConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 
@@ -32,7 +30,7 @@ describe('AmazonMwsEstimatedFeeReport', () => {
   });
 
   it('should get the correct queries', async () => {
-    const queries = report.reportQueries(account as any);
+    const queries = report.queries(account as any);
 
     expect(queries).toEqual([
       {account_id: '123', marketplace_id: 'A1AM78C64UM0Y8'},
@@ -41,35 +39,6 @@ describe('AmazonMwsEstimatedFeeReport', () => {
     ]);
   });
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AmazonMwsEstimatedFeeReport(),
-    () =>
-      setupMockReport(
-        () =>
-          new DataResponse([
-            {
-              seller_sku: '0550-01001',
-              asin: null,
-              item_name: 'Ouzo Candies - Ibis',
-              date: '2023-07-11T21:00:00.000Z',
-              marketplace_name: 'United States',
-            },
-            {
-              seller_sku: '1050-03003',
-              asin: 'B00U9VQL6C',
-              item_name: 'Greek Mountain Tea',
-              date: '2023-07-11T21:00:00.000Z',
-              marketplace_name: 'United States',
-            },
-          ])
-      ),
-    'undefined',
-    {type: 'estimated_fee', marketplace_id: 'ATVPDKIKX0DER'}
-  );
-
   function setupMockAsyncReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
       async downloadReport(...args: any[]) {
@@ -77,24 +46,19 @@ describe('AmazonMwsEstimatedFeeReport', () => {
       }
     }
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
+    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'downloadReport');
     return reportSpy;
   }
 
-  function setupMockReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
-      async listingsMarketplaceReport(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMwsAPIClient;
-    jest.spyOn(Amazonmwsauth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'listingsMarketplaceReport');
-    return reportSpy;
-  }
+  describe('asyncReportData', () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/estimatedFeeReport.json'))));
+    testAmazonMWSBaseReport(account, new AmazonMwsEstimatedFeeReport(), data, {
+      type: 'estimated_fee',
+      marketplace_id: 'ATVPDKIKX0DER',
+    });
+  });
 
   it('should get empty report', async () => {
     setupMockAsyncReport(() => new DataResponse([]));

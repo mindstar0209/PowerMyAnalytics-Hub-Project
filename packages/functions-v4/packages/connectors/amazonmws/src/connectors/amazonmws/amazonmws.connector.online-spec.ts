@@ -1,4 +1,4 @@
-import {AmazonMWSConnector} from './amazonMWSConnector';
+import {AmazonMWSConnector} from './amazonmws.connector';
 import {testConnectorOnline} from '@pma-functions/connectors-base/src/connector/connector.extend-online-spec';
 import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 

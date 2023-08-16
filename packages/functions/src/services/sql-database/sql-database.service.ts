@@ -203,9 +203,7 @@ export class SQLDatabaseService {
     return new Promise(async (resolve, reject) => {
       const now = Date.now();
       if (log) {
-        for (let i = 0; i < rawSql.length / 1000; i++) {
-          console.info('SQL Executing', rawSql.slice(i * 1000, (i + 1) * 1000));
-        }
+        console.info('SQL Executing', rawSql.slice(0, 1000));
       }
       (await this.db).query({...options, sql: rawSql, values}, function (err: QueryError | null, res?: any) {
         if (log) {

@@ -156,32 +156,41 @@ export class CleanupCron {
   }
 
   async killSleepingDatabaseConnections() {
-    const connections = await sql.streamQuery('SHOW FULL PROCESSLIST');
+    const query = `
+    SELECT * FROM (SELECT Id, User, Host, DB, Command, Time, State, SUBSTRING(Info, 0, 10000) AS ShortInfo,
+    
+    CASE
+        WHEN Command = 'Sleep' AND Time > 60 THEN true
+        ELSE false
+    END AS isAsleepLong,
+
+    CASE
+        WHEN Command != 'Sleep'
+             AND State != 'Waiting for table metadata lock'
+             AND Info NOT LIKE 'ALTER TABLE%'
+             AND User = 'firebase'
+             AND Time > 600 THEN true
+        ELSE false
+    END AS isFirebaseLongQuery,
+
+    CASE
+        WHEN State = 'Waiting for table metadata lock'
+             AND Info LIKE '%pma-meta%'   
+             AND Info NOT LIKE 'ALTER TABLE%'   
+             AND Time > 5 THEN true
+        ELSE false
+    END AS isMetaTableLock
+    
+    FROM information_schema.processlist) processes
+    WHERE isFirebaseLongQuery = true OR ((isAsleepLong = true OR isMetaTableLock = true) AND User = 'firebase')
+    `;
+
+    const connections = await sql.streamQuery(query);
     const commands = [];
     const isFirebaseLongQueryCommands = [];
-    let showProcessListId = '';
     for await (const connection of connections) {
-      if (connection.Info === 'SHOW FULL PROCESSLIST') {
-        showProcessListId = connection.Id;
-        console.log('Process ID:', connection.Info, connection.Id, connection.State, connection.Time);
-        console.log(await sql.query(`SELECT * FROM INFORMATION_SCHEMA.PROCESSLIST WHERE ID = ${showProcessListId}`));
-      }
-      const isAsleepLong = connection.Command === 'Sleep' && Number(connection.Time) > 60;
-      const isFirebaseLongQuery =
-        connection.Command !== 'Sleep' &&
-        connection.State !== 'Waiting for table metadata lock' &&
-        !connection.Info?.startsWith('ALTER TABLE') &&
-        connection.User == 'firebase' &&
-        Number(connection.Time) > 600;
-
-      const isMetaTableLock =
-        connection.State === 'Waiting for table metadata lock' &&
-        !connection.Info?.startsWith('ALTER TABLE') &&
-        connection.Info?.includes('pma-meta') &&
-        Number(connection.Time) > 5;
-
-      if (isFirebaseLongQuery) {
-        isFirebaseLongQueryCommands.push(JSON.stringify(connection).slice(0, 1000));
+      if (connection.isFirebaseLongQuery) {
+        isFirebaseLongQueryCommands.push(JSON.stringify(connection));
         try {
           await sql.query(`KILL ${connection.Id}`);
         } catch (e) {
@@ -189,12 +198,11 @@ export class CleanupCron {
         }
       }
 
-      if ((isAsleepLong || isMetaTableLock) && connection.User == 'firebase') {
+      if ((connection.isAsleepLong || connection.isMetaTableLock) && connection.User == 'firebase') {
         // can kill only firebase connections "You are not owner of thread 43838"
         commands.push(`KILL ${connection.Id}`);
       }
     }
-    console.log(await sql.query(`SELECT * FROM INFORMATION_SCHEMA.PROCESSLIST WHERE ID = ${showProcessListId}`));
     console.log('Killing', commands.length, 'connections');
     if (commands.length) {
       await sql.query(commands.join('; '));

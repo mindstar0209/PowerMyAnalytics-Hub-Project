@@ -46,7 +46,6 @@ export class SQLDatabaseService {
           multipleStatements: true,
         });
         process.on('exit', () => pool.end());
-
         resolve(pool);
       } catch (err) {
         console.error(err);
@@ -169,7 +168,7 @@ export class SQLDatabaseService {
     }
 
     recordStream
-      .on('result', res => {
+      .on('result', () => {
         ++recordsNumber;
       })
       .on('error', (error: QueryError) => {

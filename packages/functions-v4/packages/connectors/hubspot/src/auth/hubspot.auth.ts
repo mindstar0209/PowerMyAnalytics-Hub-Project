@@ -20,7 +20,6 @@ export class HubspotAuth extends UserGrantAuth<HubspotAccount> {
       authorizationPath: 'authorize',
       authScope:
         'crm.schemas.deals.read crm.objects.owners.read crm.objects.companies.read crm.lists.read crm.objects.deals.read crm.schemas.contacts.read crm.objects.contacts.read crm.schemas.companies.read content business-intelligence forms',
-      apiUrl: 'https://api.hubapi.com/',
     });
   }
 
@@ -34,29 +33,26 @@ export class HubspotAuth extends UserGrantAuth<HubspotAccount> {
 
   async account(token: Token) {
     const client = HubspotAuth.getClient({token});
-    // TODO fix account method if needed
     // scopes and domain
-    const accessReq = await this.request(`oauth/v1/access-tokens/${token.access_token}`, token, 'access token data');
+    const accessReq = await client.accessTokensRequest(token.access_token);
     const access = accessReq.data;
     // account data
-    const ownerReq = await this.request('owners/v2/owners', token, 'owners');
-    const owner = ownerReq.data.find(e => e.email === access.user.toLowerCase());
+    const ownerReq = await client.owners();
+    const owner = ownerReq.data.find((e: any) => e.email === access.user.toLowerCase());
     delete owner.portalId;
     // timezone and currency
-    const meReq = await this.request('integrations/v1/me', token, 'me');
+    const meReq = await client.me();
     const me = meReq.data;
-    return Object.assign(
-      {
-        id: String(access.hub_id),
-        name: owner.firstName + ' ' + owner.lastName + ' - ' + access.hub_domain,
-        email: owner.email,
-        photoURL: null,
-        domain: access.hub_domain,
-        scopes: access.scopes,
-        timezone: me.timeZone,
-        currency: me.currency,
-      },
-      owner
-    );
+    return {
+      id: String(access.hub_id),
+      name: `${owner.firstName} ${owner.lastName} - ${access.hub_domain}`,
+      email: owner.email,
+      photoURL: null,
+      domain: access.hub_domain,
+      scopes: access.scopes,
+      timezone: me.timeZone,
+      currency: me.currency,
+      ...owner,
+    };
   }
 }

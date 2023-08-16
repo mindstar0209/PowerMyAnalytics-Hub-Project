@@ -69,3 +69,10 @@ export class ExportError extends Error {
     this.messages = errors;
   }
 }
+export class AuthorizationError extends UnrecoverableError {
+  code = 401;
+
+  constructor(message?: string) {
+    super(message ? `Authorization Error - ${message}` : 'Authorization Error');
+  }
+}

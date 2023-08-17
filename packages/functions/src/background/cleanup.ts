@@ -157,7 +157,7 @@ export class CleanupCron {
 
   async killSleepingDatabaseConnections() {
     const query = `
-    SELECT * FROM (SELECT Id, User, Host, DB, Command, Time, State, SUBSTRING(Info, 0, 10000) AS ShortInfo,
+    SELECT * FROM (SELECT Id, User, Host, DB, Command, Time, State, SUBSTRING(Info, 1, 10000) AS ShortInfo,
     
     CASE
         WHEN Command = 'Sleep' AND Time > 60 THEN true

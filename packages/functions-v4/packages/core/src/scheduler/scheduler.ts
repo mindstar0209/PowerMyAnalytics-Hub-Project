@@ -347,12 +347,22 @@ export abstract class Scheduler {
     let succeeded = 0;
     const tasksChunks = chunkArray(tasks, 1000); // connect EMFILE error, limit open sockets
     for (const chunk of tasksChunks) {
-      await Promise.allSettled(chunk.map(t => queue(t.queue ?? this.path).enqueue(t))).then(results => {
+      const promises = chunk.map(async t => {
+        const queuePath = t.queue ?? this.path;
+
+        // try to enqueue 3 times
+        await queue(queuePath)
+          .enqueue(t)
+          .catch(async () => await queue(queuePath).enqueue(t))
+          .catch(async () => await queue(queuePath).enqueue(t));
+      });
+
+      await Promise.allSettled(promises).then(results => {
         for (const result of results) {
           if (result.status === 'fulfilled') {
             succeeded++;
           } else {
-            console.error('Task enqueue error', result.reason); // TODO consider re-run failed enqueues
+            console.error('Task enqueue error', result.reason);
           }
         }
       });

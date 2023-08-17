@@ -501,6 +501,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       if (reportStatus.errorCode === 'ACCESS_DENIED') {
         throw new UnrecoverableError(reportStatus.status + ' - ' + reportStatus.errorCode);
       }
+      //temp fix for #3982
+      if (reportStatus.errorCode === 'INTERNAL_SERVER_ERROR') {
+        throw new UnrecoverableError(reportStatus.status + ' - ' + reportStatus.errorCode);
+      }
 
       const dRange = {...dateRange, exclusive: this.dateRangeExclusive.has(config.type)};
 

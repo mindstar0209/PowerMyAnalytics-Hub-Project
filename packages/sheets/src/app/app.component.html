@@ -267,7 +267,7 @@
       </mat-form-field>
 
       <!-- Description -->
-      <mat-form-field class="layout_width_100 font-14" appearance="outline">
+      <mat-form-field class="layout_width_100 font-14" appearance="fill">
         <mat-label>Description of problem</mat-label>
         <textarea matInput placeholder="" formControlName="bugDescription" rows="5"></textarea>
         <mat-error *ngIf="bugForm.controls['bugDescription'].invalid">The description is required</mat-error>

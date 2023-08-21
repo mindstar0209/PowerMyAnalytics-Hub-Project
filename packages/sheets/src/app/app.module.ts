@@ -22,6 +22,11 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatListModule} from '@angular/material/list';
 import {MatIconModule} from '@angular/material/icon';
 import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatInputModule} from '@angular/material/input';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatLineModule} from '@angular/material/core';
+import {MatExpansionModule} from '@angular/material/expansion';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 
 @NgModule({
   declarations: [AppComponent],
@@ -42,6 +47,15 @@ import {MatTooltipModule} from '@angular/material/tooltip';
     MatListModule,
     MatIconModule,
     MatTooltipModule,
+    MatInputModule,
+    MatCheckboxModule,
+    MatLineModule,
+    MatExpansionModule,
+    ReactiveFormsModule,
+    FormsModule,
+    MatButtonModule,
+    MatTooltipModule,
+    MatButtonModule,
   ],
   bootstrap: [AppComponent],
 })

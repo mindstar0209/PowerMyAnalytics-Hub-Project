@@ -38,8 +38,28 @@
 
 /* Reports list */
 
+.fix-list-container {
+  min-height: 72px;
+  height: 72px;
+}
+
+.fix-list {
+  display: flex;
+  height: 72px;
+  padding: 0;
+  flex-direction: column;
+}
+
+.fix-icon {
+  align-self: center !important;
+}
+
+.color-accent {
+  color: #0066ff; /* Replace with your desired color value for report names */
+}
+
 .reports-list-loading {
-  margin: 0 16px;
+  margin: 0px;
 }
 
 .report-list-header {
@@ -71,7 +91,7 @@
 /* Report editing panels */
 
 .mat-expansion-panel-header {
-  padding: 11px !important;
+  padding: 0px 12px !important;
 }
 
 .mat-expansion-panel-header-description {
@@ -110,12 +130,12 @@
 .report-header {
   position: relative;
   top: 2px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
 }
 
 .report-header-template {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: normal;
 }
 

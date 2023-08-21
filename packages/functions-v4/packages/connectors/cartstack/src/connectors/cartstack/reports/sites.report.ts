@@ -6,6 +6,7 @@ import {CartStackAuth} from '../../../auth/cartstack.auth';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {ProviderAccount} from '@pma/shared/types/account';
 import {toShortISO} from '@pma/shared/utils/date/date';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export type CartStackSitesReportConfig = ReportDataConfig;
 
@@ -24,17 +25,17 @@ export class CartStackSitesReport extends ConnectorReport<CartStackAccount, Cart
 
     // generate null rows for dates that not in the report
     const paddingDays: any[] = [{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}];
+    const siteURL = sites.at(0).site.URL;
 
-    return sites
-      .map((datum: any) => {
-        const fixed = fixKeysName(datum);
-        fixed.date = fixed.Date;
-        delete fixed.Date;
-        fixed.Arrived_Count = fixed.Email_Sent - fixed.Bounce_Count;
-
-        return fixed;
-      })
-      .concat(paddingDays);
+    const report = sites.at(0).dashboard.daily.map((datum: any) => {
+      const fixed = fixKeysName(datum);
+      fixed.site_url = siteURL;
+      fixed.date = fixed.Date;
+      delete fixed.Date;
+      fixed.Arrived_Count = fixed.Email_Sent - fixed.Bounce_Count;
+      return fixed;
+    });
+    return new DataResponse(report).concat(paddingDays);
   }
 
   queries(account: ProviderAccount) {

@@ -13,7 +13,7 @@ import path from 'path';
 
 describe('CartStackSitesReport', () => {
   let report: CartStackSitesReport;
-  let account: CartStackAccount = {id: '123456'} as unknown as CartStackAccount;
+  const account: CartStackAccount = {id: '123456'} as unknown as CartStackAccount;
   let dateRange: DateRange;
   let config: CartStackSitesReportConfig;
   let data: any;
@@ -78,8 +78,11 @@ describe('CartStackSitesReport', () => {
     setupMockReport(() => new DataResponse(data));
     dateRange = {start: new Date('2021-12-04'), end: new Date('2021-12-07')};
     const req = await report.report(account, dateRange, config);
-    console.log('qqq', req.data[0]);
-    expect(req.data[0]['Arrived_Count']).toEqual(1);
+
+    expect(req.data[0]['Arrived_Count']).toEqual(0);
+    expect(req.data[0]).toHaveProperty('site_url');
+    expect(req.data[0]).toHaveProperty('date');
+    expect(req.data[0]).not.toHaveProperty('Date');
   });
 
   it('should create padding days ', async () => {

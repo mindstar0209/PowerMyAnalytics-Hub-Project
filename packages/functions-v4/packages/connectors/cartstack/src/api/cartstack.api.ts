@@ -69,18 +69,11 @@ export class CartStackAPIClient {
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
-    const report = await this.dashboardStats({
+    const site = await this.dashboardStats({
       startdate: start,
       enddate: end,
       returntype: 'day',
     });
-    const siteURL = report.data.site.URL;
-    return new DataResponse(
-      report.data.dashboard.daily.map((datum: any) => {
-        const fixed = datum;
-        fixed.site_url = siteURL;
-        return fixed;
-      })
-    );
+    return new DataResponse([site.data]);
   }
 }

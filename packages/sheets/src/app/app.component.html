@@ -260,7 +260,7 @@
       (ngSubmit)="bugReportSubmit()"
       (keydown.enter)="$event.preventDefault()">
       <!-- Subject -->
-      <mat-form-field class="layout_width_100 font-14" appearance="outline">
+      <mat-form-field class="layout_width_100 font-14">
         <mat-label>Subject</mat-label>
         <input matInput placeholder="" formControlName="bugSubject" />
         <mat-error *ngIf="bugForm.controls['bugSubject'].invalid">The subject is required</mat-error>

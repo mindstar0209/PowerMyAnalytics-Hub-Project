@@ -414,7 +414,7 @@
   <mat-list *ngIf="!reportsService.isReportListLoading">
     <mat-list-item *ngFor="let report of reportsService.reportList">
       <!-- Report list item -->
-      <span matLine class="font-14">
+      <span matListItemTitle class="font-14">
         <span matTooltip="{{ report.Sheet + ':' + report.Cell }}" matTooltipPosition="below">{{
           report.Sheet + ':' + report.Cell
         }}</span>
@@ -429,13 +429,13 @@
 
         <span class="report-list-item-italic">{{ getReportConnectorName(report) }}</span>
       </span>
-      <span matLine class="font-14 color-accent" matTooltip="{{ report.Name }}" matTooltipPosition="below">
-        {{ report.Name }}
-      </span>
-
+      <span matListItemLine class="font-14 color-accent" matTooltip="{{ report.Name }}" matTooltipPosition="below">{{
+        report.Name
+      }}</span>
       <!-- Report list item commands -->
-      <div class="layout_spacer"></div>
-      <mat-icon [matMenuTriggerFor]="menuReport" class="cursor-pointer">more_vert</mat-icon>
+      <span matListItemMeta class="fix-icon">
+        <mat-icon [matMenuTriggerFor]="menuReport" class="cursor-pointer">more_vert</mat-icon>
+      </span>
       <mat-menu #menuReport="matMenu">
         <button mat-menu-item (click)="previewReport(report); previewScrollTo(toolbar)">Summary</button>
 

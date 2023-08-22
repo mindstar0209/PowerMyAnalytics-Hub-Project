@@ -38,7 +38,7 @@ export class ShopifyLineItemsReport extends ShopifyBaseReport {
     delete datum.vendor;
 
     datum.line_item_amount = Number(datum.originalUnitPriceSet?.shopMoney.amount);
-    datum.line_item_gross_amount = Number(datum.originalTotalSet?.shopMoney.amount);
+    datum.line_item_gross_amount = Number(datum.originalTotalSet?.shopMoney.amount) - datum.line_item_taxes;
     delete datum.originalUnitPriceSet;
     delete datum.originalTotalSet;
 

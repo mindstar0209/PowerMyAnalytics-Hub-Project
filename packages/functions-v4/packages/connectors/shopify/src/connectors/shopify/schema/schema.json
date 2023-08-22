@@ -12,18 +12,6 @@
     }
   },
   {
-    "name": "line_item_net_amount",
-    "tables": ["line_items"],
-    "label": "Line Item Net Amount",
-    "description": "Line Item Net Amount = Line Item Amount - Line Item Taxes - Line Item Discount",
-    "dataType": "NUMBER",
-    "formula": "line_item_amount - line_item_discount - line_item_taxes",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY"
-    }
-  },
-  {
     "name": "num_of_orders",
     "tables": ["line_items", "orders", "orders_dimensions"],
     "label": "Orders",

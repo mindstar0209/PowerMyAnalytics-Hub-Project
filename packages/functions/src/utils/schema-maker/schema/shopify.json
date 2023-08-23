@@ -12,6 +12,43 @@
     }
   },
   {
+    "name": "line_item_gross_formula",
+    "tables": ["line_items"],
+    "label": "Line Item Gross Formula",
+    "description": "",
+    "dataType": "NUMBER",
+    "formula": "line_item_gross_amount - line_item_taxes",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "line_item_net_amount",
+    "tables": ["line_items"],
+    "label": "Net Sales (Line Items)",
+    "description": "Line Item Net Amount = Line Item Amount - Line Item Taxes - Line Item Discount",
+    "dataType": "NUMBER",
+    "dependencies": ["line_item_gross_formula", "line_item_discount"],
+    "formula": "line_item_gross_formula + line_item_discount",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "line_item_total_amount",
+    "tables": ["line_items"],
+    "label": "Total Sales (Line Items)",
+    "description": "Equates to gross sales - discounts - returns + taxes + duties + shipping charges.",
+    "dataType": "NUMBER",
+    "formula": "line_item_net_amount + line_item_taxes",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
     "name": "num_of_orders",
     "tables": ["line_items", "orders", "orders_dimensions"],
     "label": "Orders",

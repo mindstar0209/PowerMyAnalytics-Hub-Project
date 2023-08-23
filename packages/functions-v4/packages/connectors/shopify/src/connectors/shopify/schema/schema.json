@@ -29,7 +29,6 @@
     "label": "Net Sales (Line Items)",
     "description": "Line Item Net Amount = Line Item Amount - Line Item Taxes - Line Item Discount",
     "dataType": "NUMBER",
-    "dependencies": ["line_item_gross_formula", "line_item_discount"],
     "formula": "line_item_gross_formula + line_item_discount",
     "semantics": {
       "conceptType": "METRIC",

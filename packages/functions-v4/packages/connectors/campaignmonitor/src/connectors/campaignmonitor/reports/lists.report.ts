@@ -15,6 +15,8 @@ export class CampaignMonitorListsReport extends BaseCampaignMonitorReport {
 
   joins = {lists_dimensions: {isUnique: true, keys: ['list_id']}};
 
+  isQueriesOptional = true;
+
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorListsReportConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 

@@ -2,6 +2,7 @@ import * as soap from 'soap';
 import {
   bingAuthenticationConfig,
   bingDimensionsReportTypeName,
+  bingFieldsLegacyToAPI,
   bingReportTypeName,
   bingReportTypes,
   bingReportTypesRequiredFields,
@@ -29,6 +30,7 @@ import {DataConnectorReport, ReportRequestParams} from '../base/report/base.repo
 import {dayTime} from '../../../../shared/utils/date/date';
 import {accountsService} from '../../services';
 import * as express from 'express';
+import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 export type BingType =
   | 'account'
@@ -110,6 +112,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     'keywords_dimensions',
   ]);
   tablesPriority = [
+    'keywords_dimensions',
+    'ads_dimensions',
+    'adgroups_dimensions',
+    'campaigns_dimensions',
     'account',
     'campaigns',
     'adgroups',
@@ -124,10 +130,6 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     'demographics_professional',
     'geographic',
     'competition',
-    'keywords_dimensions',
-    'ads_dimensions',
-    'adgroups_dimensions',
-    'campaigns_dimensions',
   ];
   tablesJoin = {
     campaigns: {
@@ -158,7 +160,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       campaigns: {
         canUseQuery: true,
         isUnique: true,
-        keys: ['CampaignId'],
+        keys: ['CampaignId', 'TimePeriod'],
         extra: {
           campaigns_dimensions: campaignsDimensionsJoin,
         },
@@ -217,6 +219,8 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   };
 
   reportTypes: string[] = Object.keys(bingReportTypeName);
+
+  fieldsMapper = new FieldsMapper(bingFieldsLegacyToAPI);
 
   constructor() {
     super('bing', new MicrosoftOAuthProvider());
@@ -532,7 +536,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           dateRange.start,
           dateRange.end,
           bingReportTypeName[config.type],
-          config.fields
+          config.fields ? this.fieldsMapper.translate(config.fields) : undefined
         );
         reportId = reportDetails[0].ReportRequestId;
       } while (!reportId);
@@ -651,8 +655,8 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       if (config.type === 'goals') {
         // fix names to deprecated names (V13 to V12 names)
         data = data.map(datum => {
-          datum.Conversions = datum.AllConversions;
-          delete datum.AllConversions;
+          datum.Conversions = datum.AllConversionsQualified;
+          delete datum.AllConversionsQualified;
           datum.Revenue = datum.AllRevenue;
           delete datum.AllRevenue;
 
@@ -667,6 +671,9 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           return datum;
         });
       }
+
+      // translate fields to the old API names
+      data = this.fieldsMapper.buildData(data);
 
       return new DataResponse(data);
     } else {

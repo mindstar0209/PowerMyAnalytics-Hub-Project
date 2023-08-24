@@ -14,6 +14,8 @@ export class ShipStationOrdersDimensionsReport extends ShipStationOrdersAndLineI
   type = 'orders_dimensions';
   isCache = true;
 
+  parent = new ShipStationOrdersAndLineItemsReport();
+
   async report(account: ShipStationAccount, dateRange: DateRange, config: ShipStationOrdersDimensionsReportConfig) {
     const report = await super.report(account, dateRange, config);
     return new DataResponse(report.data.orders_dimensions, report.extras);

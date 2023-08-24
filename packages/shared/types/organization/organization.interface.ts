@@ -27,10 +27,13 @@ export interface SubscriptionPlan {
   businessLocations?: number;
   spreadsheets: number;
   monthlyPrice: number;
+  monthlyPriceVolume?: Dictionary<number>;
   yearlyPrice: number;
-  volumePricing?: number | Dictionary<number>;
+  yearlyPriceVolume?: Dictionary<number>;
   accountAddonId: string;
   locationAddonId?: string;
+  dataSourceAddonId: string;
+  accountsOverageMax: boolean;
   hidden?: boolean;
 }
 
@@ -113,6 +116,11 @@ export interface OrganizationSQLDatabase<Time = Date> {
   database: string;
   user: string;
   password: string;
+  ssl?: {
+    ca: string;
+    key: string;
+    cert: string;
+  };
   status?: {
     isValid: boolean;
     lastCheck: Time;

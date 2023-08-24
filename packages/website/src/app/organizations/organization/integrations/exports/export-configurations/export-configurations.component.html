@@ -48,8 +48,11 @@
                 </button>
               </mat-form-field>
 
-              <!-- Add Export TODO: [disabled]="!isPlanEnterprise" -->
-              <button mat-flat-button class="button-standard button-large" (click)="exportEdit()" [disabled]="false">
+              <button
+                mat-flat-button
+                class="button-standard button-large"
+                (click)="exportEdit()"
+                [disabled]="!isPlanEnterprise">
                 <mat-icon class="button-icon">add</mat-icon>
                 {{ t('exportCreate') }}
               </button>

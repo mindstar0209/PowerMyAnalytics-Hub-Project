@@ -31,12 +31,13 @@ import {
 import {monthTime, toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
-import {AsyncDataResponse, DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {ReportFilter} from '../../../../shared/types/filter/filter';
 import {accountsService} from '../../services';
+import {DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
 
 export interface FacebookAdAccount {
   id: string;
@@ -513,6 +514,16 @@ export class FacebookAdsConnector extends DataConnector<
     const schemaDict: Dictionary<SchemaItem> = {};
     schema.forEach(item => (schemaDict[item.name] = item));
 
+    // get the metadata and add the dummy data for the inner _raw fields
+    const [, metadataDict] = await this.schemaMaker.getMetadata(DEFAULT_LANG);
+
+    // for each item in the schemaDict, add dummy data from metadataDict
+    Object.entries(schemaDict).forEach(([name]) => {
+      if (metadataDict[name] && 'dummy' in metadataDict[name]) {
+        schemaDict[name].dummy = metadataDict[name].dummy;
+      }
+    });
+
     const addCostPerItem = (name: string, item: SchemaItem) => {
       schemaDict[name] = {
         name: name,
@@ -565,7 +576,7 @@ export class FacebookAdsConnector extends DataConnector<
         } else if (nameS in schemaDict) {
           otherItem = schemaDict[nameS];
         } else {
-          console.error("Couldn't find a match for", k, name);
+          console.info("Couldn't find a match for", k, name);
         }
 
         if (otherItem) {
@@ -907,33 +918,33 @@ export class FacebookAdsConnector extends DataConnector<
           );
         } catch (e) {
           // Ads can fail if requesting preview link.
-          if (fields.includes('preview_shareable_link')) {
+          if (e.message === 'Unsupported request - method type: get' && fields.includes('preview_shareable_link')) {
             // https://github.com/Power-My-Analytics/issues/issues/2401
-            if (limit === 1) {
-              fields = fields.filter(f => f !== 'preview_shareable_link');
-              ads = await this.provider.request(
-                config.account + '/ads',
-                account.token,
-                fields,
-                {
-                  effective_status: effectiveStatus,
-                  limit,
-                },
-                false,
-                after
-              );
-            } else {
-              // split until got into a single ad that errored with preview_shareable_link
-              return new DataResponse(
-                [],
-                [
-                  new PaginationComplexResponse({
-                    ...config.page,
-                    limit: Math.floor(limit / 2),
-                  }),
-                ]
-              );
-            }
+            // if (limit === 1) { This solution is in comment because it split to a lot of tasks of 1 ad and it never ends
+            fields = fields.filter(f => f !== 'preview_shareable_link');
+            ads = await this.provider.request(
+              config.account + '/ads',
+              account.token,
+              fields,
+              {
+                effective_status: effectiveStatus,
+                limit,
+              },
+              false,
+              after
+            );
+            // } else {
+            //   // split until got into a single ad that errored with preview_shareable_link
+            //   return new DataResponse(
+            //     [],
+            //     [
+            //       new PaginationComplexResponse({
+            //         ...config.page,
+            //         limit: Math.floor(limit / 2),
+            //       }),
+            //     ]
+            //   );
+            // }
           } else {
             throw e;
           }

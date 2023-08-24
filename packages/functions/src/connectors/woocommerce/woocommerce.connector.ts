@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {WooCommerceAccount, WooCommerceOAuthProvider} from './woocommerce.oauth';
@@ -15,7 +15,7 @@ export interface WooCommerceReportDataConfig extends ReportDataConfig {
   page?: number;
 }
 
-export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooCommerceOAuthProvider> {
+export class WooCommerceConnector extends MigratedDataConnector<WooCommerceAccount, WooCommerceOAuthProvider> {
   mainKey = 'siteId';
   firstCronDays = 90;
   isCurrencySupported = true;
@@ -270,6 +270,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
             'last_name',
             'username',
             'is_paying_customer',
+            'role',
           ]);
           customerData.date = customerData.date_created;
 

@@ -2,6 +2,7 @@ import fetch from 'node-fetch';
 import {Token} from 'simple-oauth2';
 import {AuthorizationError, BadRequestError, CodedError, TooManyRequestsError} from '../../utils/errors/errors';
 import {wait} from '../../../../shared/utils/wait/wait';
+import * as queryString from 'query-string';
 
 export class GoogleAPIClient {
   constructor(private apiUrl: string) {}
@@ -81,7 +82,7 @@ export class GoogleAPIClient {
       if (json.error.message.indexOf('Exhausted property tokens for a project per hour') !== -1) {
         const propertyId = path.split(':runReport')[0];
         throw new TooManyRequestsError(
-          `GA4 API Quota exceeded for ${propertyId}. See this article for more information: https://support.powermyanalytics.com/portal/en/kb/articles/community-connector-error-there-was-an-error-caused-by-this-connector`
+          `GA4 API Quota exceeded for property id: ${propertyId}. | See this article for more information: https://support.powermyanalytics.com/portal/en/kb/articles/community-connector-error-there-was-an-error-caused-by-this-connector`
         );
       }
       if (Array.isArray(json.error.errors) && json.error.errors.length > 0) {
@@ -119,14 +120,34 @@ export class GoogleAPIClient {
     // TODO make complex pagination
     if ('nextPageToken' in json) {
       console.log('in pagination nextPageToken');
-      const contentType = 'tables' in json ? 'tables' : Object.keys(json)[0];
+      let contentType;
+      if (url.includes('bigquery')) {
+        if (path.includes('tables')) {
+          contentType = 'tables';
+        } else if (path.includes('datasets')) {
+          contentType = 'datasets';
+        } else if (path.includes('projects')) {
+          contentType = 'projects';
+        } else {
+          contentType = Object.keys(json)[0];
+        }
+      } else {
+        contentType = Object.keys(json)[0];
+      }
 
-      const delimiter = url.indexOf('?') > -1 ? '&' : '?';
-      url = url + delimiter + 'pageToken=' + json.nextPageToken;
+      const parsedUrl: any = queryString.parseUrl(url);
+      parsedUrl.query.pageToken = json.nextPageToken;
+      url = `${parsedUrl.url}?${new URLSearchParams(parsedUrl.query)}`;
 
       const next = await this.request(url, token);
       // const next = await this.request(path.split('?')[0] + '?' + 'pageToken=' + json.nextPageToken, token);
-      json[contentType] = json[contentType].concat(next[contentType]);
+      if (contentType in next) {
+        if (contentType in json) {
+          json[contentType] = json[contentType].concat(next[contentType]);
+        } else {
+          json[contentType] = next[contentType];
+        }
+      }
     }
 
     if ('nextLink' in json) {

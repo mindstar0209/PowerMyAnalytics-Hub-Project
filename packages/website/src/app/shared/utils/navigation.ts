@@ -42,11 +42,11 @@ export const menuGroups: NavItemGroup[] = [
     groupRouteIsOrganization: true,
     groupItems: [
       {
-        titleKey: 'reports.dataStudio',
-        route: 'google-data-studio',
-        iconImage: 'google-data-studio.png',
+        titleKey: 'reports.lookerStudio',
+        route: 'google-looker-studio',
+        iconImage: 'google-looker-studio.svg',
         image: 'header-data-studio.svg',
-        textKey: 'reportsDataStudio',
+        textKey: 'reportsLookerStudio',
       },
       {
         titleKey: 'reports.googleSheets',

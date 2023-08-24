@@ -4,7 +4,6 @@ import {OnWriteDocument} from '../on-write.documennt';
 import {OrganizationDocument, OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {admin} from '../../firebase';
-import {ServerError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {InitialTask} from '../tasker/tasker';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
@@ -54,7 +53,9 @@ export class OnWriteAccount extends OnWriteDocument {
         .filter(c => !c.configMainKey)
         .map(async c => {
           const defaultDateRange = this.initialDateRange(c);
-          tasks = tasks.concat(await c.getAccountTasks(account, defaultDateRange, false));
+
+          const queries = c.queries(account);
+          tasks = tasks.concat(c.getAccountTasks(account, defaultDateRange, queries, false));
         })
     );
 
@@ -232,16 +233,13 @@ export class OnWriteAccount extends OnWriteDocument {
   }
 
   private getAccountConnectors(account: ProviderAccountDocument) {
-    const connectors = ConnectorsList.filter(p => p.provider.type === account.type);
-    if (connectors.length === 0) {
-      throw new ServerError(`Missing connectors with provider for account type '${account.type}'`);
-    }
-    return connectors;
+    return ConnectorsList.filter(p => p.provider.type === account.type);
   }
 }
 
-export const onWriteAccount = functions.firestore
-  .document('accounts/{id}')
+export const onWriteAccount = functions
+  .runWith({memory: '512MB'})
+  .firestore.document('accounts/{id}')
   .onWrite((snap: functions.Change<DocumentSnapshot>, context: functions.EventContext) =>
     new OnWriteAccount().init(snap, context)
   );

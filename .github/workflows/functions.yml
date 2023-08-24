@@ -21,20 +21,20 @@ jobs:
     name: Install Dependencies
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v3
 
   functions-build:
     name: Build Code
     runs-on: ubuntu-latest
     needs: functions-dependencies
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v3
 
       - uses: ./.github/actions/dependencies
 
       - name: Build code
         working-directory: packages/functions
-        run: npm run build
+        run: npm run build:v3
 
       - name: Archive lib
         uses: actions/upload-artifact@v2

@@ -15,7 +15,7 @@ describe('AdRollConnectorSchema', () => {
   };
 
   beforeEach(() => {
-    schema = new AdRollConnectorSchema('adroll', testEnvironment.database, []);
+    schema = new AdRollConnectorSchema('adroll', testEnvironment.database, [], new Set());
     account = {
       advertisables: [
         {eid: '123', name: '123-test', currency: 'ILS'},

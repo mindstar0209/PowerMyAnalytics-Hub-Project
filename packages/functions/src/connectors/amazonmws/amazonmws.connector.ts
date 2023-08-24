@@ -184,6 +184,12 @@ export class AmazonMWSConnector extends DataConnector<
         conceptType: 'DIMENSION',
         semanticGroup: 'TEXT',
       },
+      faker: {
+        class: 'CUSTOM',
+        customCsv:
+          'apparel too large, apparel too small, did not like color, accidental order, better price available, changed mind, damaged during shipping, defective or does not work, incompatible or not useful, incorrect item recieved, missing parts or accessories, no longer needed or wanted, not as described, performance or quality not adequate, unauthorized purchase',
+        subclass: 'word',
+      },
     });
 
     return schema;
@@ -741,6 +747,10 @@ export class AmazonMWSConnector extends DataConnector<
         throw new Error('Listings report must have marketplace_id');
       }
     } else {
+      if (config.type === 'inventory_events_FBA') {
+        return new DataResponse([]); // TODO report is deprecated #3800
+      }
+
       req = await this.provider.request(account, 'reports', 'submit', {
         operation: 'reports.createReport',
         body: {

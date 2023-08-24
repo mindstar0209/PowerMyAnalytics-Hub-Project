@@ -1,4 +1,4 @@
-import {Organization, OrganizationAccountUsage, ConnectorUsage, OrganizationModel} from '../../types/organization';
+import {ConnectorUsage, Organization, OrganizationAccountUsage, OrganizationModel} from '../../types/organization';
 import {isEqual} from 'lodash';
 
 export function getAllAccountUsageOld(organization: Organization): ConnectorUsage[] {
@@ -32,21 +32,30 @@ export function getAllAccountUsageOld(organization: Organization): ConnectorUsag
   return connections;
 }
 
+export function getOrganizationLastUsedDate(organization: Organization): Date {
+  // get the organization's last used date
+  const usageDates: Date[] = [];
+
+  for (const [, accountUsage] of mappify(organization.usage).entries()) {
+    for (const [, connectorUsage] of mappify(accountUsage).entries()) {
+      for (const [, subAccountUsage] of mappify(connectorUsage).entries()) {
+        usageDates.push(new Date(subAccountUsage.date));
+      }
+    }
+  }
+
+  return new Date(Math.max(...usageDates.map(d => d.getTime())));
+}
 export function getAllAccountUsage(organization: Organization): ConnectorUsage[] {
   // Get all account usage from newer organization property 'usage' (introduced November 2021)
   const connectorUsage: ConnectorUsage[] = [];
 
   // Ensure connections property is a Map
-  let connectionsMap = organization.connections;
-  if (!(organization.connections instanceof Map)) {
-    connectionsMap = new Map(Object.entries(organization.connections));
-  }
-
-  connectionsMap.forEach((connection, accountId) => {
+  for (const [accountId, connection] of mappify(organization.connections).entries()) {
     const accountUsageByConnector = getAccountUsage(organization, accountId);
 
-    accountUsageByConnector.forEach((accountUsage, connector) => {
-      Object.entries(accountUsage).forEach(([subAccountId, subAccountUsage]: [string, OrganizationAccountUsage]) => {
+    for (const [connector, accountUsage] of mappify(accountUsageByConnector).entries()) {
+      for (const [subAccountId, subAccountUsage] of mappify(accountUsage).entries()) {
         connectorUsage.push({
           accountId,
           account: connection.data,
@@ -57,11 +66,18 @@ export function getAllAccountUsage(organization: Organization): ConnectorUsage[]
           usageName: subAccountUsage.name,
           usageIsActive: subAccountUsage.isActive,
         });
-      });
-    });
-  });
+      }
+    }
+  }
 
   return connectorUsage;
+}
+
+function mappify(obj: any | Map<any, any>) {
+  if (obj instanceof Map) {
+    return obj;
+  }
+  return new Map(Object.entries(obj));
 }
 
 function getAccountUsage(
@@ -76,22 +92,18 @@ function getAccountUsage(
   >();
 
   if (organization.usage) {
-    Object.entries(organization.usage).forEach(
-      ([connector, accounts]: [string, Map<string, Map<string, OrganizationAccountUsage>>]) => {
-        // Search the connector if its name begins with the account provider name
-        const provider = accountIdSearch.split('-')[0];
+    for (const [connector, accounts] of mappify(organization.usage).entries()) {
+      // Search the connector if its name begins with the account provider name
+      const provider = accountIdSearch.split('-')[0];
 
-        if (connector.indexOf(provider) > -1) {
-          Object.entries(accounts).forEach(
-            ([accountId, accountUsage]: [string, Map<string, OrganizationAccountUsage>]) => {
-              if (accountId === accountIdSearch) {
-                accountUsageSearch.set(connector, accountUsage);
-              }
-            }
-          );
+      if (connector.indexOf(provider) > -1) {
+        for (const [accountId, accountUsage] of mappify(accounts).entries()) {
+          if (accountId === accountIdSearch) {
+            accountUsageSearch.set(connector, accountUsage);
+          }
         }
       }
-    );
+    }
   }
 
   return accountUsageSearch;

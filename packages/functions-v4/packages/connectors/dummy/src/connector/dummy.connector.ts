@@ -32,9 +32,13 @@ export class DummyConnector extends Connector {
     return {};
   }
 
-  async getSchema({connector, seed}: Dictionary, isCache = true): Promise<SchemaItem[]> {
+  async getSchema({connector, seed, magnitude}: Dictionary, isCache = true): Promise<SchemaItem[]> {
     if (seed && isNaN(seed)) {
       throw new httpErrors.BadRequest('Dummy seed must be a number.');
+    }
+
+    if (magnitude && isNaN(magnitude)) {
+      throw new httpErrors.BadRequest('Dummy magnitude must be a number.');
     }
 
     const cId = connector.replace(/_/g, '-');
@@ -52,12 +56,14 @@ export class DummyConnector extends Connector {
 
     const isCache = req.query.nocache ? false : true;
     const schema = await this.getSchema(config, isCache);
-    const params = ConnectorReporter.reportRequestParams(req, config);
+    const params = ConnectorReporter.reportRequestParams(req, res, config);
 
     const relevantSchema = schema.filter(({name}) => params.fields.has(name));
 
+    const dataSourceLogo = config.dataSourceLogo ? 'providers/' + config.dataSourceLogo : undefined;
+
     const seed = config.seed ?? Math.floor(Date.now() / 10000); // New seed every 10 seconds
-    const data = new DummyData(seed).data(relevantSchema, params.dateRange);
+    const data = new DummyData(seed, config.magnitude, dataSourceLogo).data(relevantSchema, params.dateRange);
 
     res.send({data, schema: relevantSchema});
   }

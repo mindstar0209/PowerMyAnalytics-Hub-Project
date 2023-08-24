@@ -1,4 +1,4 @@
-import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} from './connector.report';
+import {ConnectorReport, LifetimeConnectorReport} from './connector.report';
 import {Connector} from '../connector';
 import {ProviderAccountDocument} from '../../account.document';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
@@ -11,7 +11,8 @@ export function testConnectorReport(
   connector: Connector,
   report: ConnectorReport,
   setup: CallableFunction,
-  dateField?: string
+  dateField?: string,
+  config?: any
 ) {
   describe('Extended connector report spec', () => {
     let data: any[];
@@ -20,14 +21,17 @@ export function testConnectorReport(
     beforeAll(async () => {
       setup();
       dateRange = {start: new Date('2021-12-04'), end: new Date('2021-12-07')};
-      data = (await report.syncData({} as any, dateRange, {} as any)).map(datum => flatten(datum));
+    });
+
+    beforeEach(async () => {
+      data = (await report.syncData(account, dateRange, config ?? ({} as any))).map(datum => flatten(datum));
     });
 
     it('should not have id field', async () => {
       expect(data.every((datum: any) => !('id' in datum))).toBeTruthy();
     });
 
-    if (!(report instanceof DateInvariantConnectorReport)) {
+    if (!(report.kind === 'invariant')) {
       it('should include dateColumns', async () => {
         const dateColumnsClone = Array.from(report.dateColumns);
 
@@ -52,7 +56,7 @@ export function testConnectorReport(
         for (const joinFields of joinsFields) {
           const joinFieldsNotInQueries = joinFields.filter(j => !queriesKeys.has(j));
 
-          expect(data.every((datum: any) => joinFieldsNotInQueries.every(key => datum[key]))).toBeTruthy();
+          expect(data.every((datum: any) => joinFieldsNotInQueries.every(key => key in datum))).toBeTruthy();
         }
       }
     });

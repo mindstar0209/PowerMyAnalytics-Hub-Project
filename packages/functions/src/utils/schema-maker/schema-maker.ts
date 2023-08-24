@@ -5,7 +5,7 @@ import {DataConnector} from '../../connectors/base/base.connector';
 import {admin} from '../../firebase';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {SchemaItem} from '../../../../shared/types/connector';
-import {cachedMethod} from '../cached-method/cached-method';
+import {cachedMethod} from '../../../../shared/utils/cached-method/cached-method';
 import {isEqual} from 'lodash';
 import {sql} from '../../services';
 
@@ -514,7 +514,14 @@ export class ConnectorSchema {
     });
 
     // Metadata from Database
-    const newMetadata: Dictionary<{label: string; description: string; isHidden: boolean; isAdvanced: boolean}> = {};
+    /* Ideally the new metadata should start with empty object,
+     * This is a temporary fix and was handle correctly in v4, with this fix it will not remove the old metric from the rtdb
+     * We can remove the old metric from the rtdb manually
+     */
+    const newMetadata: Dictionary<{label: string; description: string; isHidden: boolean; isAdvanced: boolean}> = {
+      ...metadata,
+    };
+
     columns.forEach((c: any) => {
       newMetadata[c.name] = {
         ...metadata[c.name],
@@ -638,9 +645,9 @@ function listJoinTables(obj: Dictionary) {
 const fakerMapping: Dictionary = {
   'undefined URL': {class: 'internet', subclass: 'url'},
   'undefined TEXT': {class: 'lorem', subclass: 'word'},
-  'undefined COUNTRY_CODE': {class: 'address', subclass: 'countryCode'},
-  'undefined CITY': {class: 'address', subclass: 'city'},
-  'undefined COUNTRY': {class: 'address', subclass: 'country'},
-  'undefined IMAGE': {class: 'image', subclass: 'imageUrl'},
+  'undefined COUNTRY_CODE': {class: 'location', subclass: 'countryCode'},
+  'undefined CITY': {class: 'location', subclass: 'city'},
+  'undefined COUNTRY': {class: 'location', subclass: 'country'},
+  'undefined IMAGE': {class: 'image', subclass: 'url'},
   'DATETIME MONTH': {class: 'date', subclass: 'month'},
 };

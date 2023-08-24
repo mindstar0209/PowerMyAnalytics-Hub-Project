@@ -4,7 +4,7 @@
 
 export const environmentDev = {
   production: false,
-  apiEndpoint: 'http://127.0.0.1:5000/power-my-analytics/us-central1',
+  apiEndpoint: 'http://127.0.0.1:5100/power-my-analytics/us-central1',
   firebase: {
     apiKey: 'AIzaSyAf9M-DtkkSoOk5n2vHsXgEDQPpVP_m--s',
     authDomain: 'power-my-analytics.firebaseapp.com',
@@ -32,8 +32,8 @@ export const environmentProd = {
   },
 };
 
-// export const environment = environmentProd;
-export const environment = environmentDev;
+export const environment = environmentProd;
+// export const environment = environmentDev;
 /*
  * For easier debugging in development mode, you can import the following file
  * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.

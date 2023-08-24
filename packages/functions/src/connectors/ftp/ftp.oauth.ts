@@ -4,12 +4,68 @@ import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/b
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
+import {Readable} from 'stream';
 
 const ftp = require('basic-ftp');
 const md5 = require('js-md5');
+const Sftp = require('ssh2-sftp-client');
 
 export type FTPAccount = ProviderAccountDocument;
 
+class FTPClient extends ftp.Client {
+  constructor() {
+    super();
+  }
+
+  async uploadFrom(data: string, dest: string) {
+    const stream = new Readable();
+    stream.push(data);
+    stream.push(null);
+    await super.uploadFrom(stream, dest);
+  }
+}
+
+class SFTPClient {
+  client: any;
+  wd = '';
+  constructor(_client: any) {
+    this.client = _client;
+  }
+
+  // This method will create the folder in the remote directory if it doesn't exist, will do nothing if exists.
+  // ensure that this behaviour is acceptable for your use case;
+  async ensureDir(remoteDir: string) {
+    try {
+      this.wd = remoteDir;
+      return this.client.mkdir(remoteDir, true);
+    } catch (e) {
+      console.error(e);
+      throw e;
+    }
+  }
+
+  async clearWorkingDir() {
+    // do nothing.
+  }
+
+  async uploadFrom(data: string, dest: string) {
+    try {
+      return new Promise((resolve, reject) => {
+        console.log('uploading', `${this.wd}/${dest}`);
+        const stream = this.client.createWriteStream(`${this.wd}/${dest}`);
+        stream.on('close', () => {
+          console.log('upload complete');
+          resolve(true);
+        });
+        stream.write(data);
+        stream.end();
+      });
+    } catch (e) {
+      console.error(e);
+      throw e;
+    }
+  }
+}
 export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccount> {
   title = 'FTP';
   color = {base: '#ff0000', contrast: 'white'};
@@ -21,6 +77,23 @@ export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccou
       displayName: 'Connect your FTP Server',
       options: [{label: 'PMA interacts with your FTP Server from the IP: 35.188.118.242', value: ''}],
     },
+    {
+      type: 'SELECT_SINGLE',
+      name: 'ftpType',
+      displayName: 'FTP Type',
+      helpText: 'Select the type of the FTP Server',
+      options: [
+        {
+          label: `FTP`,
+          value: 'ftp',
+        },
+        {
+          label: `SFTP`,
+          value: 'sftp',
+        },
+      ],
+    },
+
     {
       type: 'TEXTINPUT',
       name: 'name',
@@ -53,12 +126,39 @@ export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccou
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
     const password = encrypt(code.password);
-    const token = {host: code.host, user: code.user, password: password, name: code.name};
+    const token = {ftpType: code.ftpType, host: code.host, user: code.user, password: password, name: code.name};
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
   async connect(token: oauth2.Token) {
-    const client = new ftp.Client();
+    if (token.ftpType === 'sftp') {
+      return this.connectSftp(token);
+    } else {
+      return this.connectFtp(token);
+    }
+  }
+
+  async connectSftp(token: oauth2.Token) {
+    const client = new Sftp();
+    console.log('SFTP connect:', token.host, token.user);
+    const [host, port] = token.host.split(':');
+    const password = decrypt(token.password);
+    try {
+      const connection = await client.connect({
+        host: host,
+        port: port ?? '22',
+        username: token.user,
+        password,
+      });
+      return new SFTPClient(connection);
+    } catch (e) {
+      console.log('SFTP connect error:', e);
+      throw e;
+    }
+  }
+
+  async connectFtp(token: oauth2.Token) {
+    const client = new FTPClient();
     // client.ftp.verbose = true
     console.log('FTP connect:', token.host, token.user);
     await client.access({

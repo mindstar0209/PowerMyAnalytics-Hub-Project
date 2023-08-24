@@ -11,8 +11,6 @@ const shipstationConnectorScheduler = new ConnectorScheduler(shipstationConnecto
 export const shipstation = {
   auth: providerAuth.exports(),
 
-  shipstation: {
-    http: shipstationConnector.exports(),
-    scheduler: shipstationConnectorScheduler.exports(),
-  },
+  http: shipstationConnector.exports(),
+  scheduler: shipstationConnectorScheduler.exports(),
 };

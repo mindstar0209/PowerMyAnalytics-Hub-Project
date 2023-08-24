@@ -16,13 +16,14 @@ import {ConnectorReporter} from './reporter/connector.reporter';
 import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
 import {optionalMiddleware} from '@pma-functions/http/src/optional.middleware';
 import {accountMiddleware} from '@pma-functions/http/src/account.middleware';
-import {anyAuthMiddleware, jwtAuthMiddleware} from '@pma-functions/http/src/auth.middleware';
+import {anyAuthMiddleware} from '@pma-functions/http/src/auth.middleware';
 import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
 import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
 import * as httpErrors from 'http-errors';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
+import {MAX_TIMEOUT_SECONDS} from 'firebase-functions';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -68,7 +69,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     }
 
     if (!this.schema) {
-      this.schema = new this.schemaClass(this.type, this.database, this.customSchema);
+      const dates = this.reportsDateColumns();
+      this.schema = new this.schemaClass(this.type, this.database, this.customSchema, dates);
     }
   }
 
@@ -80,8 +82,12 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     return data;
   }
 
+  private reportsDateColumns(): Set<string> {
+    return new Set(this.reports.filter(r => r.dateColumns.length > 0).map(r => r.dateColumns[0]));
+  }
+
   reqConfig(req: express.Request) {
-    console.log('req', req.method, req.body);
+    console.log('req', req.method, JSON.stringify(req.body));
 
     // For POST requests
     if (req.body && 'config' in req.body) {
@@ -166,20 +172,18 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     return joins;
   }
 
-  async getSchema(config: Dictionary, hideFields = true, lang?: string, account?: T): Promise<SchemaItem[]> {
-    const dbColumns = await this.schema.columns();
-    let schemaItems = this.schema.columnsSchemaItems(dbColumns);
-
-    // Add schema date columns
-    const dates = new Set(this.reports.filter(r => r.dateColumns.length > 0).map(r => r.dateColumns[0]));
-    for (const date of dates) {
-      schemaItems.push(...this.schema.dateSchemaItems(schemaItems, date));
-    }
-    schemaItems = await this.schema.internationalize(schemaItems, lang, hideFields);
-    // TODO cache up to here
+  async getSchema(
+    config: Dictionary,
+    hideFields = true,
+    isCached = true,
+    lang?: string,
+    account?: T
+  ): Promise<SchemaItem[]> {
+    let schemaItems = await this.schema.getCachedConstantSchema(hideFields, isCached, lang);
 
     schemaItems = await this.schema.customize(schemaItems as Schema, config, account);
 
+    this.schema.applyFaker(schemaItems);
     this.schema.applyCurrency(schemaItems, config, account);
     this.schema.applyJoins(schemaItems, this.joinPaths());
 
@@ -191,7 +195,9 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     const isAdmin = req && res.locals.userSnapshot ? Boolean(res.locals.userSnapshot.get('isAdmin')) : false;
     const config = this.optionalReqConfig(req);
     const account = res.locals.accountSnapshot ? res.locals.accountSnapshot.data() : undefined;
-    const schema = await this.getSchema(config, !isAdmin, lang, account);
+
+    const isCache = !req || !req.query.nocache;
+    const schema = await this.getSchema(config, !isAdmin, isCache, lang, account);
     res.json(schema);
   }
 
@@ -218,9 +224,11 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
       );
     }
 
+    const account = await this.getAccount(res);
+
     const config = this.reqConfig(req);
-    const schema = await this.getSchema(config, false);
-    const params = ConnectorReporter.reportRequestParams(req, config);
+    const schema = await this.getSchema(config, false, true, undefined, account);
+    const params = ConnectorReporter.reportRequestParams(req, res, config);
     const reqParams = {
       uid: res.locals.uid,
       executionId: req.header('function-execution-id'),
@@ -228,7 +236,6 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     };
 
     const organization = res.locals.organizationSnapshot;
-    const account = await this.getAccount(res);
 
     const report = new ConnectorReporter(this, organization, account, params, reqParams, schema);
     await report.log();
@@ -263,7 +270,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   exportReportEndpoint(app: core.Express): void {
     const middleware = [
       compression({memLevel: 6}), // Compress the response, firebase only allows 10MB
-      jwtAuthMiddleware(this.firestore!),
+      anyAuthMiddleware(this.firestore!, this.auth!),
       organizationMiddleware,
       pageViewMiddleware(this.type, 'report', 'Report ' + this.metadata.title),
       accountMiddleware(this.firestore!),
@@ -306,17 +313,16 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     app.use(errorMiddleware);
 
     const opts: functions.RuntimeOptions = {
-      timeoutSeconds: 60,
-      memory: '1GB',
-      secrets: this.secrets,
+      timeoutSeconds: MAX_TIMEOUT_SECONDS,
+      memory: '4GB',
+      secrets: this.secrets.concat(['INTERNAL_ROUTING_KEY']),
+      invoker: 'public',
     };
     return functions.runWith(opts).https.onRequest(app as any);
   }
 }
 
 //   readonly queriesGroupKeys?: string[]; // used to group different queries TODO
-//
-//   readonly childTables: TypedDictionary<S['type'], S['type'][]> = {};
 
 //   protected readonly tasksManagementParallelCounter: number | null = null;
 //   protected readonly minTaskDays: number = 2;

@@ -5,11 +5,12 @@ import {
   GetConnectorSchemaCompetitor,
   GetConnectorSchemaInformation,
   UpdateSchemaField,
+  RemoveSchemaField,
 } from '@store/connector/connector.actions';
 import {BehaviorSubject, combineLatest, Observable} from 'rxjs';
 import {CompetitorInfo, ConnectorStateModel, SchemaInfo} from '@store/connector/connector.state';
 import {MatTableDataSource} from '@angular/material/table';
-import {SchemaItem} from '@pma/shared/types/connector';
+import {DummyValue, SchemaItem} from '@pma/shared/types/connector';
 import {MatSort} from '@angular/material/sort';
 import {MatPaginator} from '@angular/material/paginator';
 import {BaseComponent} from '@shared/components/base/base.component';
@@ -21,6 +22,7 @@ import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
+import {faker} from '@faker-js/faker';
 
 interface ExtendedSchemaItem extends SchemaItem {
   dependents: Set<string>;
@@ -57,8 +59,6 @@ function union(setA: Set<string>, setB: Set<string>) {
   }
   return unionSet;
 }
-
-const faker = require('faker/locale/en');
 
 @Component({
   selector: 'app-schema',
@@ -137,14 +137,45 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   isAdmin = false;
   isEditing = false;
 
+  // DEFAULTS && CUSTOMS constants
+  DEFAULT_VALUE = 'DEFAULT';
+  CUSTOM_VALUE = 'CUSTOM';
+
   // Faker for dummy data
-  fakerClassesExclude = ['locales', 'locale', 'localeFallback', 'definitions', 'fake', 'unique'];
+  fakerClassesExclude = ['definitions', '_defaultRefDate', '_mersenne', 'rawDefinitions'];
   fakerClasses: string[] = [];
   fakerClass: string;
+  // Exclude deprecated faker subclasses
+  fakerSubclassesExclude = {
+    random: [
+      'number',
+      'float',
+      'uuid',
+      'boolean',
+      'hexaDecimal',
+      'arrayElement',
+      'arrayElements',
+      'objectElement',
+      'image',
+    ],
+    datatype: ['hexaDecimal', 'number'],
+  };
+  fakerDefualtSubclassesExclude = ['faker', 'fake'];
   fakerSubclasses: string[] = [];
   fakerSubclass: string;
   fakerCustomCsv: string;
   fakerFieldEdit = '';
+
+  // Custom dummy data
+  dummyClasses = [this.DEFAULT_VALUE, this.CUSTOM_VALUE];
+  dummyClass: string;
+  dummyRoundValues = [
+    {value: true, viewValue: 'Yes'},
+    {value: false, viewValue: 'No'},
+  ];
+  dummyMean: number = 0;
+  dummyRound: boolean = false;
+  dummyFieldEdit = '';
 
   // Competitor field mapping
   isCompetitorMapping = false;
@@ -775,6 +806,12 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     });
   }
 
+  private removeSchemaField(name: string, field: string) {
+    this.store.dispatch(new RemoveSchemaField(this.type, this.language.value, name, field)).subscribe(() => {
+      this.snackBar.open('✅ Saved', null, {duration: 3000});
+    });
+  }
+
   change(item: ExtendedSchemaItem, field: string, value: any) {
     // console.log('Admin edit:', item.name, field, value);
 
@@ -799,11 +836,87 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.updateSchemaField(item.name, field, value);
   }
 
+  dummyEdit(field: any) {
+    this.dummyFieldEdit = field.name;
+    this.dummyClass = field?.dummy?.default ? this.CUSTOM_VALUE : this.DEFAULT_VALUE;
+    this.dummyMean = field?.dummy?.mean;
+    this.dummyRound = field?.dummy?.round;
+  }
+
+  dummyCancel() {
+    this.dummyFieldEdit = '';
+  }
+
+  dummySave(field: any) {
+    // If the field is not numeric and has formula, then don't save the dummy field
+    if (field.formula || !['NUMERIC', 'CURRENCY'].includes(field.semantics.semanticGroup || '') || field.collection) {
+      this.dummyFieldEdit = '';
+      return;
+    }
+    // If the dummy field is not defined, then don't save the dummy field
+    if (this.dummyClass === this.DEFAULT_VALUE && !field.dummy) {
+      this.dummyFieldEdit = '';
+      return;
+    }
+    if (typeof this.dummyMean !== 'number') {
+      this.snackBar.open('Provide a numerical mean value', null, {duration: 3000});
+      return;
+    }
+    if (typeof this.dummyRound !== 'boolean') {
+      this.snackBar.open('Provide a boolean round value', null, {duration: 3000});
+      return;
+    }
+
+    let dummyValue: DummyValue;
+
+    if (this.dummyClass === this.DEFAULT_VALUE) {
+      if (!field.dummy.default) {
+        this.dummyFieldEdit = '';
+        return;
+      }
+      dummyValue = {
+        mean: field.dummy.default.mean,
+        round: field.dummy.default.round,
+      };
+    } else if (this.dummyClass === this.CUSTOM_VALUE) {
+      dummyValue = {
+        mean: Number(this.dummyMean),
+        round: Boolean(this.dummyRound),
+      };
+      if (!field.dummy) {
+        dummyValue.default = {mean: 0, round: false};
+      } else if (
+        !field.dummy.default &&
+        !(field.dummy.mean === this.dummyMean && field.dummy.round === this.dummyRound)
+      ) {
+        // If the custom value is not the same as the default, then don't save the custom value
+        dummyValue.default = {mean: field.dummy.mean, round: field.dummy.round};
+      } else if (field.dummy.default) {
+        dummyValue.default = field.dummy.default;
+      }
+    }
+
+    this.updateSchemaField(this.dummyFieldEdit, 'dummy', dummyValue);
+    field.dummy = dummyValue;
+    this.dummyFieldEdit = '';
+  }
+
+  fakerGetSubclasses() {
+    if (this.fakerClass !== this.CUSTOM_VALUE && this.fakerClass !== this.DEFAULT_VALUE) {
+      this.fakerSubclasses = Object.keys(faker[this.fakerClass]).filter(
+        c =>
+          ![...(this.fakerSubclassesExclude[this.fakerClass] ?? []), ...this.fakerDefualtSubclassesExclude].includes(c)
+      );
+    }
+    return this.fakerSubclasses;
+  }
+
   fakerEdit(field: any) {
     this.fakerClasses = Object.keys(faker)
       .filter(c => this.fakerClassesExclude.indexOf(c) === -1)
       .sort((a, b) => (a < b ? -1 : 1));
-    this.fakerClasses.unshift('CUSTOM');
+    this.fakerClasses.unshift(this.CUSTOM_VALUE);
+    this.fakerClasses.unshift(this.DEFAULT_VALUE);
 
     this.fakerFieldEdit = field.name;
 
@@ -812,23 +925,25 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       this.fakerSubclass = field.faker.subclass;
       this.fakerCustomCsv = field.faker.customCsv;
 
-      if (this.fakerClass !== 'CUSTOM') {
-        this.fakerSubclasses = Object.keys(faker[this.fakerClass]).sort((a, b) => (a < b ? -1 : 1));
+      if (this.fakerClass !== this.CUSTOM_VALUE && this.fakerClass !== this.DEFAULT_VALUE) {
+        this.fakerSubclasses = this.fakerGetSubclasses().sort((a, b) => (a < b ? -1 : 1));
+      }
+    } else if (this.fakerClass === this.CUSTOM_VALUE) {
+      this.fakerClass = this.fakerClasses[1];
+      this.fakerCustomCsv = '';
+
+      if (this.fakerClass !== this.CUSTOM_VALUE && this.fakerClass !== this.DEFAULT_VALUE) {
+        this.fakerSubclasses = this.fakerGetSubclasses().sort((a, b) => (a < b ? -1 : 1));
+        this.fakerSubclass = this.fakerSubclasses.length > 0 ? this.fakerSubclasses[0] : undefined;
       }
     } else {
       this.fakerClass = this.fakerClasses[0];
-      this.fakerCustomCsv = '';
-
-      if (this.fakerClass !== 'CUSTOM') {
-        this.fakerSubclasses = Object.keys(faker[this.fakerClass]).sort((a, b) => (a < b ? -1 : 1));
-        this.fakerSubclass = this.fakerSubclasses.length > 0 ? this.fakerSubclasses[0] : undefined;
-      }
     }
   }
 
   fakerSetClass() {
-    if (this.fakerClass !== 'CUSTOM') {
-      this.fakerSubclasses = Object.keys(faker[this.fakerClass]);
+    if (this.fakerClass !== this.CUSTOM_VALUE && this.fakerClass !== this.DEFAULT_VALUE) {
+      this.fakerGetSubclasses();
       this.fakerSubclass = this.fakerSubclasses.length > 0 ? this.fakerSubclasses[0] : undefined;
       this.fakerCustomCsv = '';
     }
@@ -849,14 +964,26 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   }
 
   fakerSave(field: any) {
-    if (this.fakerClass === 'CUSTOM' && this.fakerCustomCsv === '') {
+    if (this.fakerClass === this.CUSTOM_VALUE && this.fakerCustomCsv === '') {
       this.snackBar.open('Provide custom values separated by commas', null, {duration: 3000});
+      return;
+    }
+
+    if (this.fakerClass === this.DEFAULT_VALUE) {
+      if (!field.faker || this.fakerFieldEdit === '') {
+        this.fakerFieldEdit = '';
+        return;
+      }
+      console.log('Faker removed:', this.type, this.language.value, this.fakerFieldEdit, 'faker');
+      this.removeSchemaField(this.fakerFieldEdit, 'faker');
+      delete field.faker;
+      this.fakerFieldEdit = '';
       return;
     }
 
     const fakerValue = {
       class: this.fakerClass,
-      subclass: this.fakerSubclass || 'CUSTOM',
+      subclass: this.fakerSubclass || this.CUSTOM_VALUE,
       customCsv: this.fakerCustomCsv,
     };
 
@@ -872,9 +999,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     console.log('Faker functions:', Object.keys(faker));
     console.log('Faker functions animal:', Object.keys(faker.animal));
 
-    const randomName = faker.name.findName(); // Rowan Nikolaus
+    const randomName = faker.person.fullName(); // Rowan Nikolaus
     const randomEmail = faker.internet.email(); // Kassandra.Haley@erich.biz
-    const randomCard = faker.helpers.createCard(); // random contact card containing many properties
+    const randomCard = faker.finance.creditCardNumber(); // random card number
     console.log('Faker test:', randomName, randomEmail, randomCard);
   }
 

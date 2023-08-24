@@ -39,7 +39,13 @@ export class DatabaseService {
   }
 
   private manageOpenConnections() {
-    process.on('exit', () => this.db.end());
+    process.on('exit', () => {
+      try {
+        this.db.end();
+      } catch (err) {
+        console.warn('Connection pool is already closed');
+      }
+    });
   }
 
   static async getOrganizationDatabase(organizationId: string) {
@@ -136,6 +142,54 @@ export class DatabaseService {
     return '(' + Array.from(new Set(keys.map(k => DatabaseService.buildWhere(k, table)))).join(') OR (') + ')';
   }
 
+  /**
+   *   Usage example:
+   *   asyncGenerator = db.streamQuery("SELECT ...");
+   *   mappedAsyncGenerator = mapAsyncGenerator(generator, (record) => 2)
+   *   filteredAsyncGenerator = filterAsyncGenerator(fixedBlaBla, (record) => record > 1)
+   *
+   *   for await (const row of generator) {
+   *      i++;
+   *   }
+   *   or
+   *   asArray = asyncGeneratorToArray(generator);
+   *    */
+
+  async *streamQuery(sql: string, log = true, options: Partial<QueryOptions> = {}): AsyncGenerator<any> {
+    const currentDate = Date.now();
+    const query = this.db.query({...options, sql: sql});
+    const recordStream = query.stream({highWaterMark: 1000});
+    let recordsNumber = 0;
+
+    recordStream
+      .on('result', () => {
+        ++recordsNumber;
+      })
+      .on('error', (error: QueryError) => {
+        console.log(`got error on ${recordsNumber} record`);
+      })
+      .on('end', () => {
+        if (log) {
+          const executedSql = sql.slice(0, 1000);
+          console.info('SQL stream Executed', {
+            seconds: (Date.now() - currentDate) / 1000,
+            truncated: executedSql,
+            config: {database: this.config.database, host: this.config.host},
+          });
+          console.log(`ended with ${recordsNumber} records`);
+        }
+      });
+
+    let index = 0;
+    for await (const record of recordStream) {
+      if (log && index % 100000 == 0) {
+        console.log('QUERY STREAM', index);
+      }
+      index++;
+      yield record;
+    }
+  }
+
   query(rawSql: string, values: any[][] = [], log = true, options: Partial<QueryOptions> = {}): Promise<any[]> {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this;
@@ -151,6 +205,7 @@ export class DatabaseService {
           const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.
           console.info('SQL Executed', {
             seconds: (Date.now() - now) / 1000,
+            status: err ? 'error' : 'success',
             truncated: executedSql,
             config: {database: that.config.database, host: that.config.host},
           });
@@ -362,7 +417,12 @@ export class DatabaseService {
   }
 
   async destroy(isConnected = true) {
-    this.db.end();
+    try {
+      this.db.end();
+    } catch (err) {
+      console.warn('Connection pool is already closed');
+    }
+
     if (this.destructor) {
       await this.destructor(isConnected);
     }

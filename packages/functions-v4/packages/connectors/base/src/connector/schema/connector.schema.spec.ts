@@ -6,7 +6,7 @@ describe('ConnectorSchema', () => {
 
   let schema: ConnectorSchema;
   beforeEach(() => {
-    schema = new ConnectorSchema('test', testEnvironment.database, []);
+    schema = new ConnectorSchema('test', testEnvironment.database, [], new Set(['date', 'date1']));
   });
 
   it('should create', () => {
@@ -56,6 +56,47 @@ describe('ConnectorSchema', () => {
         );
       const columns = await schema.columns();
       expect(columns[0].dataType).toEqual('abc');
+    });
+
+    it('should maintain legacy date column', async () => {
+      jest
+        .spyOn(schema, 'informationSchemaColumns')
+        .mockImplementation(() =>
+          Promise.resolve([
+            {COLUMN_NAME: 'date', DATA_TYPE: 'datetime', COLUMN_COMMENTS: '', TABLE_NAMES: 'test_a,test_b'},
+          ])
+        );
+      const columns = await schema.getConstantSchema(false);
+
+      const date = columns.find(c => c.name === 'date');
+      expect(date).toBeDefined();
+      expect(date!.label.includes('Date And Time')).toBeTruthy();
+
+      const dateActual = columns.find(c => c.name === 'date_actual');
+      expect(dateActual).toBeDefined();
+      expect(dateActual!.label === 'Date').toBeTruthy();
+
+      const yearQuarter = columns.find(c => c.name === 'year_quarter');
+      expect(yearQuarter).toBeDefined();
+      expect(yearQuarter!.formula!.includes('_year')).not.toBeTruthy();
+    });
+
+    it('should create other date columns based on database date columns', async () => {
+      jest.spyOn(schema, 'informationSchemaColumns').mockImplementation(() =>
+        Promise.resolve([
+          {COLUMN_NAME: 'date', DATA_TYPE: 'datetime', COLUMN_COMMENTS: '', TABLE_NAMES: 'test_a,test_b'},
+          {COLUMN_NAME: 'date1', DATA_TYPE: 'date', COLUMN_COMMENTS: '', TABLE_NAMES: 'test_a'},
+        ])
+      );
+      const columns = await schema.getConstantSchema(false);
+
+      const date = columns.find(c => c.name === 'date1');
+      expect(date).toBeDefined();
+
+      const yearQuarter = columns.find(c => c.name === 'date1_year_quarter');
+      expect(yearQuarter).toBeDefined();
+      expect(yearQuarter!.label === 'Year Quarter (Date1)').toBeTruthy();
+      expect(yearQuarter!.formula!.includes('date1_year')).toBeTruthy();
     });
   });
 });

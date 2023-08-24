@@ -13,7 +13,12 @@ export class DummyDataMonitor extends Monitor {
   // Update dummy data for connector metrics in realtime database
   types = ['dummy'];
 
-  metricAggregator: 'mean' | 'median' = 'mean';
+  metricSum = 'sum';
+  metricLength = 'length';
+  metricIsRound = 'isRound';
+  // We are only using mean value for now, if you want to use median, add the following and implement in the code
+  // metricAggregator: 'mean' | 'median' = 'mean';
+  metricAggregator = 'mean';
   overwriteExistingDummy = false;
   rowsSampleSize = 20000;
 
@@ -49,25 +54,25 @@ export class DummyDataMonitor extends Monitor {
       }
 
       const rows = await this.sampleTableRows(tableName, metrics);
+      const dummyData = await this.getDummyDataForMetrics(metrics, rows);
 
-      for (const metric of metrics) {
-        const dummyData = this.getDummyDataForMetric(metric, rows);
-
-        if (!('mean' in dummyData)) {
-          console.log(`${logPrefix} Table '${tableName}', metric '${metric.name}' had no sample values`);
+      for (const key of Object.keys(dummyData)) {
+        const data = dummyData[key];
+        if (!('mean' in data)) {
+          console.log(`${logPrefix} Table '${tableName}', metric '${key}' had no sample values`);
           continue;
         }
 
         // When a metric is contained in multiple tables, prefer the largest value
-        if (!(metric.name in metricsValues)) {
-          metricsValues[metric.name] = [];
+        if (!(key in metricsValues)) {
+          metricsValues[key] = [];
         }
-        metricsValues[metric.name].push(dummyData.mean);
+        metricsValues[key].push(data.mean);
 
-        if (dummyData.mean >= Math.max(...metricsValues[metric.name])) {
-          await this.updateDummyData(connectorType, metric.name, dummyData);
-          // console.log(`${logPrefix} Table '${tableName}', metric '${metric.name}' updated:`, dummyData);
-          metricsUpdated.add(metric.name);
+        if (data.mean >= Math.max(...metricsValues[key])) {
+          await this.updateDummyData(connectorType, key, data);
+          console.log(`${logPrefix} Table '${tableName}', metric '${key}' updated:`, data);
+          metricsUpdated.add(key);
         }
       }
     }
@@ -92,13 +97,57 @@ export class DummyDataMonitor extends Monitor {
     );
   }
 
-  async sampleTableRows(tableName: string, metrics: Schema) {
+  // This function is used to get the dummy data for the metrics that's stored in a json raw field
+  async extractData(datum: Dictionary) {
+    // Expand attribution fields
+    for (const field of Object.keys(datum)) {
+      if (field.endsWith('_raw')) {
+        const prefix = field.substring(0, field.length - '_raw'.length);
+        const expanded: any = JSON.parse(datum[field]);
+        if (expanded !== null) {
+          Object.entries(expanded).forEach(([key, values]: [string, any]) => {
+            // facebook ads
+            const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
+            const fieldKey = `${prefix}_${cleanKey}`;
+            datum[fieldKey] = values.inline || values.value;
+          });
+        }
+        // Remove auxiliary fields
+        delete datum[field];
+      }
+    }
+    return datum;
+  }
+
+  async *sampleTableRows(tableName: string, metrics: Schema): AsyncGenerator<Promise<any>> {
+    const auxFields: Set<string> = new Set<string>();
+
+    // Add auxiliary fields for dependencies
+    for (const field of metrics) {
+      if (field.dependencies) {
+        field.dependencies.forEach(d => auxFields.add(d));
+      }
+    }
+
     // Get random sample rows from the table
-    const querySelectList = metrics
+    let querySelectList = metrics
+      .filter(f => !f.dependencies)
       .map(f => (f.requestColumn ? f.requestColumn : f.name))
       .filter(f => !f.toLocaleLowerCase().startsWith('dimension') && !f.toLocaleLowerCase().startsWith('metric')) // google_analytics
       .map(f => `a.\`${f}\``)
       .join(', ');
+
+    // Add auxiliary fields
+    if (auxFields.size > 0) {
+      const queryAuxFieldList = Array.from(auxFields)
+        .map(f => `a.\`${f}\``)
+        .join(', ');
+      if (querySelectList.length > 0) {
+        querySelectList = querySelectList + ', ' + queryAuxFieldList;
+      } else {
+        querySelectList = queryAuxFieldList;
+      }
+    }
 
     const query = `SELECT @min := MIN(id), @max := MAX(id) FROM ${tableName};
       SELECT ${querySelectList} FROM ${tableName} AS a
@@ -109,43 +158,77 @@ export class DummyDataMonitor extends Monitor {
         ) b on b.id = a.id
       LIMIT ${this.rowsSampleSize};`;
 
-    const result = await sql.query(query);
-    const [_, rows] = result; // Sample rows are contained in 2nd query in the batch
-    console.log('Rows in sample:', rows.length);
-    return rows;
+    const results = await sql.streamQuery(query);
+    let resultLength = 0;
+    let firstItem = true;
+    for await (const datum of results) {
+      if (firstItem) {
+        // Sample rows are contained in 2nd query in the batch
+        firstItem = false;
+        continue;
+      }
+      resultLength++;
+      // Extract the data which holds json objects
+      yield await this.extractData(datum);
+    }
+    console.log('Rows in sample:', resultLength);
   }
 
-  getDummyDataForMetric(metric: SchemaItem, sampleRows: any[]): DummyValue {
-    const values = sampleRows.map((row: any) => row[metric.name]).filter(Boolean);
+  async getDummyDataForMetrics(
+    metrics: SchemaItem[],
+    sampleRows: AsyncGenerator<any>
+  ): Promise<Dictionary<DummyValue>> {
+    const metricValues: Dictionary<Dictionary<any>> = {};
+    const dummyValues: Dictionary<DummyValue> = {};
 
-    if (values.length === 0) {
-      return {} as DummyValue;
+    for await (const row of sampleRows) {
+      for (const metric of metrics) {
+        if (!(metric.name in metricValues)) {
+          metricValues[metric.name] = {
+            [this.metricSum]: 0,
+            [this.metricLength]: 0,
+            [this.metricIsRound]: true,
+          };
+        }
+
+        const val = row[metric.name];
+        if (Boolean(val)) {
+          if (!Number.isInteger(val)) {
+            metricValues[metric.name][this.metricIsRound] = false;
+          }
+          metricValues[metric.name][this.metricSum] += val;
+          metricValues[metric.name][this.metricLength]++;
+        }
+      }
     }
 
-    return this.calculateDummyData(values);
+    for (const key of Object.keys(metricValues)) {
+      dummyValues[key] = {} as DummyValue;
+      if (metricValues[key][this.metricLength] !== 0) {
+        dummyValues[key] = this.calculateDummyData(metricValues[key]);
+      }
+      delete metricValues[key];
+    }
+
+    return dummyValues;
   }
 
-  calculateDummyData(values: number[]): any {
-    // Median
-    values.sort((a, b) => a - b);
-    const medianIndex = Math.floor((values.length - 1) / 2);
-    const median = values[medianIndex];
-
+  // At this moment we are not using the median value
+  // If we need it, we should hold bucket on the metricValues
+  // which will hold how many values we had from each value and then calculate the median
+  calculateDummyData(values: Dictionary<any>): any {
     // Mean
-    const sum = values.reduce((accumulator: number, current: number) => accumulator + current, 0);
-    const mean = sum / values.length;
+    const mean = values[this.metricSum] / values[this.metricLength];
+    let dummyValue;
 
     // Round value when all values in sample are integers
-    let dummyValue = this.metricAggregator === 'mean' ? mean : median;
-    let isRound = false;
-    if (values.every((n: number) => Number.isInteger(n))) {
-      dummyValue = Math.round(dummyValue);
-      isRound = true;
+    if (values[this.metricIsRound]) {
+      dummyValue = Math.round(mean);
     } else {
-      dummyValue = Number(dummyValue.toFixed(2));
+      dummyValue = Number(mean.toFixed(2));
     }
 
-    const dummyData = {mean: dummyValue, round: isRound};
+    const dummyData = {mean: dummyValue, round: values[this.metricIsRound]};
     return dummyData;
   }
 

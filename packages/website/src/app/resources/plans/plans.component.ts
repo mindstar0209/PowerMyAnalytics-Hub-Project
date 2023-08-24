@@ -465,8 +465,9 @@ export class PlansComponent extends BaseComponent implements OnInit {
         }
 
         rowTotals.addonAccountPrice = estimate.addonAccountPrice;
+        rowTotals.addonDataSourcesPrice = estimate.addonDataSourcesPrice;
         rowTotals.addonLocationPrice = estimate.addonLocationPrice;
-        rowTotals.rowLabel = this.transloco.translate(this.translationPathRoot + 'planCode.' + estimate.planCode);
+        rowTotals.rowLabel = this.transloco.translate(this.translationPathRoot + 'plans.' + estimate.planCode);
         rowTotals.total = estimate.totals.totalGrand;
         rowTotals.isLeastCost = false;
         estimateRows.push(rowTotals);

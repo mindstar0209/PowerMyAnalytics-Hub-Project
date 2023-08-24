@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -40,7 +40,7 @@ export interface QuoraAccountsCampaign {
   name: string;
 }
 
-export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvider> {
+export class QuoraConnector extends MigratedDataConnector<QuoraAccount, QuoraOAuthProvider> {
   configMainKey = 'account_id';
 
   dontFetch = new Set(['non_daily']);
@@ -210,19 +210,14 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
         fields = subsetFields(quoraMetrics, config.fields, quoraRequiredFields);
 
-        req = await this.provider.request(
-          config.page || `accounts/${config.account_id}`,
-          account.token,
-          'campaigns',
-          {
-            level: 'ACCOUNT',
-            fields: fields.join(','),
-            attributionWindows,
-            conversionTypes: quoraConversionTypes.join(','),
-            ...otherParams,
-          },
-          Boolean(config.page)
-        );
+        req = await this.provider.request(`accounts/${config.account_id}`, account.token, 'campaigns', {
+          level: 'ACCOUNT',
+          fields: fields.join(','),
+          attributionWindows,
+          conversionTypes: quoraConversionTypes.join(','),
+          ...otherParams,
+          offset: config.page || 0,
+        });
         res = req.data.data;
 
         report = res.map((datum: any) => {
@@ -243,19 +238,14 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
           quoraRequiredFields
         );
 
-        req = await this.provider.request(
-          config.page || `accounts/${config.account_id}`,
-          account.token,
-          'campaigns',
-          {
-            level: this.reportLevel(fields),
-            fields: fields.join(','),
-            attributionWindows,
-            conversionTypes: quoraConversionTypes.join(','),
-            ...otherParams,
-          },
-          Boolean(config.page)
-        );
+        req = await this.provider.request(`accounts/${config.account_id}`, account.token, 'campaigns', {
+          level: this.reportLevel(fields),
+          fields: fields.join(','),
+          attributionWindows,
+          conversionTypes: quoraConversionTypes.join(','),
+          ...otherParams,
+          offset: config.page || 0,
+        });
         res = req.data.data;
 
         report = res.map((datum: any) => {

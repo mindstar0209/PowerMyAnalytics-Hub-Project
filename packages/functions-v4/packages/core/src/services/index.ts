@@ -21,7 +21,7 @@ export const organizationsService = new OrganizationsService();
 export const accountsService = new AccountsService();
 export const notificationsService = new NotificationsService();
 
-// DatabaseService.init(organizationsService, logsService);
+DatabaseService.init(organizationsService);
 
 export const sql = new DatabaseService(DatabaseServiceConfig);
 SystemLogsService.init(sql);

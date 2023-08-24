@@ -19,6 +19,11 @@
     "@pma-functions/connectors-shopify": "file:../connectors/shopify",
     "@pma-functions/connectors-cartstack": "file:../connectors/cartstack",
     "@pma-functions/connectors-ebay": "file:../connectors/ebay",
-    "@pma-functions/connectors-shipstation": "file:../connectors/shipstation"
+    "@pma-functions/connectors-shipstation": "file:../connectors/shipstation",
+    "@pma-functions/connectors-bigcommerce": "file:../connectors/bigcommerce",
+    "@pma-functions/connectors-outbrain": "file:../connectors/outbrain",
+    "@pma-functions/connectors-woocommerce": "file:../connectors/woocommerce",
+    "@pma-functions/connectors-tiktok": "file:../connectors/tiktok",
+    "@pma-functions/connectors-quora": "file:../connectors/quora"
   }
 }

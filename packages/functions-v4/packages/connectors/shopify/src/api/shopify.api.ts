@@ -420,9 +420,11 @@ export class ShopifyAPIClient {
                       amount
                     }
                   }
-                  totalDiscountSet {
-                    shopMoney {
-                      amount
+                  discountAllocations {
+                    allocatedAmountSet {
+                      shopMoney {
+                        amount
+                      }
                     }
                   }
                   taxLines
@@ -476,6 +478,7 @@ export class ShopifyAPIClient {
             publishedAt
             title
             status
+            tags
             totalVariants
             totalInventory
             updatedAt`;

@@ -12,11 +12,18 @@ import * as shopifyConnectorsFunctions from '@pma-functions/connectors-shopify';
 import * as cartstackConnectorFunctions from '@pma-functions/connectors-cartstack';
 import * as ebayConnectorFunctions from '@pma-functions/connectors-ebay';
 import * as shipstationConnectorFunctions from '@pma-functions/connectors-shipstation';
+import * as bigcommerceConnectorFunctions from '@pma-functions/connectors-bigcommerce';
+import * as outbrainConnectorFunctions from '@pma-functions/connectors-outbrain';
+import * as woocommerceConnectorFunctions from '@pma-functions/connectors-woocommerce';
+import * as tiktokConnectorFunctions from '@pma-functions/connectors-tiktok';
+import * as quoraConnectorFunctions from '@pma-functions/connectors-quora';
 
 servicesInitFirebase(firestore());
 
 export * from '@pma-functions/templates';
 export * from '@pma-functions/monitoring';
+export * from '@pma-functions/warehouse';
+// export * from '@pma-functions/aggregators';
 
 export const connectors = {
   ...adrollConnectorsFunctions,
@@ -30,4 +37,9 @@ export const connectors = {
   ...cartstackConnectorFunctions,
   ...ebayConnectorFunctions,
   ...shipstationConnectorFunctions,
+  ...bigcommerceConnectorFunctions,
+  ...outbrainConnectorFunctions,
+  ...woocommerceConnectorFunctions,
+  ...tiktokConnectorFunctions,
+  ...quoraConnectorFunctions,
 };

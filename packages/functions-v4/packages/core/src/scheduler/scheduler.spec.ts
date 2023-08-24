@@ -3,7 +3,7 @@ import {setupFirebaseTestEnvironment} from '../firebase.extend-spec';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {Storage} from '@google-cloud/storage';
-import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
+import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 
 const MOCK_DATES = {start: new Date(), end: new Date(), exclusive: false};
 
@@ -34,7 +34,7 @@ describe('Scheduler', () => {
 
     const exports = scheduler.exports();
 
-    (expect(exports) as any).toHaveProperty('periodicJobs');
+    (expect(exports) as any).toHaveProperty('schedule');
   });
 
   it('scheduler without a schedule should not export a "periodicJobs" function', async () => {
@@ -43,7 +43,7 @@ describe('Scheduler', () => {
 
     const exports = scheduler.exports();
 
-    (expect(exports) as any).not.toHaveProperty('periodicJobs');
+    (expect(exports) as any).not.toHaveProperty('schedule');
   });
 
   it('preRun should update database management', async () => {
@@ -68,7 +68,7 @@ describe('Scheduler', () => {
 
   it('canRun should stop tasks from running if false', async () => {
     class MockScheduler extends MockSchedulerBase {
-      canRun(task: Task) {
+      async canRun(task: Task) {
         return false;
       }
     }
@@ -85,15 +85,41 @@ describe('Scheduler', () => {
     const task: Task = {refId: '123', dates: MOCK_DATES, tracker: '123-tracker'} as any;
     await scheduler.trackTasks([task], true);
 
-    const trackerRef = scheduler.trackerRef.child(task.tracker!);
+    const trackerRef = scheduler.ref.child(task.tracker!);
     const trackerSnap1 = await trackerRef.get();
     expect(trackerSnap1.val()).toEqual(1);
 
-    const spy = jest.spyOn(scheduler, 'wrapPostRun');
+    const spy = jest.spyOn(scheduler, 'successPostRun');
     await scheduler.wrapRun(task);
     expect(spy).toHaveBeenCalled();
 
     const trackerSnap2 = await trackerRef.get();
     expect(trackerSnap2.exists()).toEqual(false);
+  });
+
+  it('Finished with error task should not update tracker', async () => {
+    const scheduler = new MockSchedulerBase();
+
+    const task: Task = {refId: '123', dates: MOCK_DATES, tracker: '123-tracker'} as any;
+    await scheduler.trackTasks([task], true);
+
+    const trackerRef = scheduler.ref.child(task.tracker!);
+    const trackerSnap1 = await trackerRef.get();
+    expect(trackerSnap1.val()).toEqual(1);
+
+    const runSpy = jest.spyOn(scheduler, 'run').mockImplementation(() => {
+      throw new UnrecoverableError();
+    });
+    const failurePostRunSpy = jest.spyOn(scheduler, 'failurePostRun');
+    const createTasksSpy = jest.spyOn(scheduler, 'createTasks');
+
+    await scheduler.wrapRun(task);
+
+    expect(runSpy).toHaveBeenCalled();
+    expect(failurePostRunSpy).toHaveBeenCalled();
+    expect(createTasksSpy).not.toHaveBeenCalled();
+
+    const trackerSnap2 = await trackerRef.get();
+    expect(trackerSnap2.val()).toEqual(1);
   });
 });

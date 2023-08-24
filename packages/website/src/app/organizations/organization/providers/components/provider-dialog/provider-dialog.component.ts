@@ -78,20 +78,28 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
     this.providersService.addAccount(this.data.type);
   }
 
+  async sampleData() {
+    this.redirectThirdParty(true);
+  }
+
   close() {
     return this.dialogRef.close();
   }
 
-  private redirectThirdParty() {
+  private redirectThirdParty(sampleData = false) {
     this.route.queryParams
       .pipe(
         first(),
         filter(params => params.redirect_uri && params.state && params.scope),
         switchMap(params => {
-          return this.connections$.pipe(
-            filter(connections => connections.length > 0),
-            tap(() => this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state)))
-          );
+          if (!sampleData) {
+            return this.connections$.pipe(
+              filter(connections => connections.length > 0),
+              tap(() => this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state)))
+            );
+          } else {
+            return this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state));
+          }
         }),
         takeUntil(this.ngUnsubscribe)
       )

@@ -8,6 +8,7 @@ export interface ReportDefinitionModel extends BaseModel, Report {
   ownerEmail: string;
   ownerDisplayName: string;
   ownerPhotoURL: string;
+  templateName: string;
 }
 
 export interface ReportGroupModel extends BaseModel, ReportGroup {

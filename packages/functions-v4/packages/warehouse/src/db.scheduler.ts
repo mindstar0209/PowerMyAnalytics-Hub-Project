@@ -1,28 +1,20 @@
-import {Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
+import {DbTaskParams, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {File} from '@google-cloud/storage';
-
-import {Storage} from '@google-cloud/storage';
+import {Bucket, File, Storage} from '@google-cloud/storage';
 import {CodedError, TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
-import {flatArrayList, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
+import {flatArrayList, isIterable, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {mysqlDate} from '@pma/shared/utils/date/date';
+import {dayTime, mysqlDate} from '@pma/shared/utils/date/date';
 import {sql} from '@pma-functions/core/src/services';
 import {FirebaseFirestore} from '@firebase/firestore-types';
+import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {memoryLog} from '@pma/shared/utils/inspect/memory';
 
-export interface DbTaskParams {
-  table: string;
-  /*
-  none: runner.noOverride.has(query.subType)
-  all: runner.dateRangeInvariant.has(query.subType)
-  dates: otherwise
-   */
-  override: 'all' | 'dates' | 'none';
-  dateColumn: string;
-}
+const md5 = require('js-md5');
 
 interface FileMetadata {
   start: string;
@@ -138,6 +130,9 @@ export class DbScheduler extends Scheduler {
     }
 
     const params = task.query?.params as DbTaskParams;
+    if (!params) {
+      throw new UnrecoverableError('Database task created, but no params supplied');
+    }
 
     const trackerFiles = await this.getTrackerFiles(tracker);
     console.log('Files found', trackerFiles.length);
@@ -148,6 +143,7 @@ export class DbScheduler extends Scheduler {
     const filesMetadata = await this.getFilesMetadata(trackerFiles);
 
     const db = await this.getDatabase(task);
+
     if (params.override !== 'none') {
       await this.deleteExistingData(db, params, filesMetadata, dataTask.query || {});
     }
@@ -223,5 +219,81 @@ export class DbScheduler extends Scheduler {
     }
 
     return flatArrayList(files);
+  }
+}
+
+// create db task util
+export function dbTask(t: Task, orgId?: string) {
+  const dbT: Partial<Task> = {
+    type: 'db',
+    queue: 'db',
+    dates: t.dates,
+    jobId: t.jobId, // Continue parent's job
+    query: t,
+    tracker: `${t.tracker}/db`,
+  };
+
+  if (orgId) {
+    // Organization warehouse
+    dbT.refId = orgId;
+    dbT.collection = 'organizations';
+  }
+
+  return dbT as Task;
+}
+
+export function chunkDateRange(chunk: Dictionary[], params: DbTaskParams): DateRange {
+  if (params.override === 'all') {
+    return {
+      start: new Date(0),
+      end: new Date(Date.now() + dayTime),
+    };
+  }
+
+  const dates = chunk.map(d => new Date(d[params.dateColumn]).getTime());
+  return {
+    start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
+    end: new Date(dates.reduce((a, b) => Math.max(a, b), -Infinity)), // Max date - Math.max causes call stack exceeded
+  };
+}
+
+export function chunkId(chunk: Dictionary[], groupKeys?: string[]): string {
+  if (groupKeys) {
+    const keysValue = groupKeys.map(k => chunk.map(c => c[k]));
+    return md5(JSON.stringify(keysValue));
+  }
+  return md5(JSON.stringify(chunk));
+}
+
+export async function saveToFile(report: DataResponse, task: Task, bucket: Bucket, chunkGroupKeys?: string[]) {
+  // Is the report a complex one, creating multiple tables?
+  const reportData: Dictionary<any[]> = isIterable(report.data) ? {'': report.data} : report.data;
+
+  for (const [type, data] of Object.entries(reportData)) {
+    const chunkBasePath = type === '' ? task.tracker : task.tracker + '/' + type;
+    const now = new Date();
+
+    memoryLog('Saving data to file');
+    const chunks = chunkArrayIterator(data, 10000);
+    for (const chunk of chunks) {
+      // Get chunk date range for metadata
+      const currentChunkDateRange: DateRange = chunkDateRange(chunk, task.params!);
+      const metadata: Dictionary<string> = {
+        start: currentChunkDateRange.start.toISOString(),
+        end: currentChunkDateRange.end.toISOString(),
+      };
+
+      if (chunk.length > 0) {
+        // Save data to file
+        memoryLog('Saving chunk');
+        const currentChunkId = chunkId(chunk, chunkGroupKeys);
+
+        // Add query parameters and dataFreshness date
+        chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
+
+        const file = bucket.file(`${chunkBasePath}/${currentChunkId}.json`);
+        await file.save(JSON.stringify(chunk), {gzip: true, metadata: {metadata}});
+      }
+    }
   }
 }

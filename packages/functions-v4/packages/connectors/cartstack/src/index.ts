@@ -11,8 +11,6 @@ const cartStackConnectorScheduler = new ConnectorScheduler(cartStackConnector, d
 export const cartstack = {
   auth: providerAuth.exports(),
 
-  cartstack: {
-    http: cartStackConnector.exports(),
-    scheduler: cartStackConnectorScheduler.exports(),
-  },
+  http: cartStackConnector.exports(),
+  scheduler: cartStackConnectorScheduler.exports(),
 };

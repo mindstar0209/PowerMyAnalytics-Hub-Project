@@ -18,4 +18,4 @@ const GoogleAnalyticsConfigStaging = {
   },
 };
 export const GoogleAnalyticsConfig =
-  process.env.NODE_ENV === 'production' ? GoogleAnalyticsConfigProduction : GoogleAnalyticsConfigStaging;
+  process.env.GCLOUD_PROJECT === 'power-my-analytics' ? GoogleAnalyticsConfigProduction : GoogleAnalyticsConfigStaging;

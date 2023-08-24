@@ -15,7 +15,7 @@ export interface PinterestAsyncReportInfo {
 }
 
 export class PinterestAPIClient {
-  apiUrl = 'https://api.pinterest.com/';
+  apiUrl = 'https://api.pinterest.com/v5/';
 
   constructor(private account: PinterestAccount) {}
 
@@ -67,7 +67,7 @@ export class PinterestAPIClient {
     const json = await res.json();
     console.info('Async response', json);
 
-    return new AsyncDataResponse(json.data.token);
+    return new AsyncDataResponse(json.token);
   }
 
   async request(path: string, params = {}) {
@@ -91,28 +91,47 @@ export class PinterestAPIClient {
     if (json.bookmark) {
       extras.push(new PaginationComplexResponse({bookmark: json.bookmark}));
     }
-    return new DataResponse(json.data, extras);
+
+    return new DataResponse(json, extras);
+  }
+
+  async requestSync(path: string, otherParams: any = {}): Promise<any[]> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(undefined);
+    let data: any[] = [];
+    while (pagination) {
+      const response: DataResponse = await this.request(path, {...otherParams, ...pagination.page});
+
+      data = data.concat(response.data.items);
+
+      pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
+    }
+
+    return data;
   }
 
   async me() {
-    const res = await this.request('v3/users/me');
+    const res = await this.request('user_account');
     return res.data;
   }
 
   async advertisers(): Promise<PinterestAdsSubAccount[]> {
-    const res = await this.request('ads/v4/advertisers');
-    return res.data;
+    // https://developers.pinterest.com/docs/api/v5/#operation/ad_accounts/list
+    return await this.requestSync('ad_accounts', {page_size: 250});
   }
 
   async dimensions(advertiserId: string, type: 'ads' | 'campaigns' | 'ad_groups', params: any) {
-    return this.request(`ads/v4/advertisers/${advertiserId}/${type}`, params);
+    // https://developers.pinterest.com/docs/api/v5/#operation/campaigns/list
+    const res = await this.request(`ad_accounts/${advertiserId}/${type}`, params);
+    return new DataResponse(res.data.items, res.extras);
   }
 
   private asyncReportUrl(advertiserId: string) {
-    return `ads/v4/advertisers/${advertiserId}/delivery_metrics/async`;
+    // https://developers.pinterest.com/docs/api/v5/#operation/analytics/get_report
+    return `ad_accounts/${advertiserId}/reports`;
   }
 
   async asyncDeliveryMetrics(advertiserId: string, body: any) {
+    // https://developers.pinterest.com/docs/api/v5/#operation/analytics/create_report
     return this.asyncRequest(this.asyncReportUrl(advertiserId), body);
   }
 

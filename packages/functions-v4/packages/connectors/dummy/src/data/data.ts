@@ -3,15 +3,18 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import moment from 'moment-timezone';
-
-const faker = require('faker');
+import {faker} from '@faker-js/faker';
 
 export class DummyData {
   _seed = this.initialSeed;
 
   private idValues: string[] = [];
 
-  constructor(private initialSeed: number = 42) {
+  constructor(
+    private initialSeed: number = 42,
+    private magnitude: number = 100,
+    private dataSourceLogo: string = 'pma-logo'
+  ) {
     this.generateIdValues();
   }
 
@@ -28,15 +31,16 @@ export class DummyData {
     return this.hashTable[str];
   }
 
-  generateIdValues() {
+  generateIdValues(length = 100) {
     // Generate fixed values for ID fields
     let id = 1127197401;
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < length; i++) {
       this.idValues.push((id++).toString());
     }
   }
 
+  // return the number between [0,1]
   random() {
     // Pseudorandom function https://stackoverflow.com/questions/521295/seeding-the-random-number-generator-in-javascript
     const x = Math.sin(this._seed) * 10000;
@@ -44,7 +48,7 @@ export class DummyData {
   }
 
   randomItem(array: Array<any>) {
-    const index = Math.floor(this.random() * (array.length - 1));
+    const index = Math.floor(this.random() * array.length);
     return array[index];
   }
 
@@ -61,19 +65,19 @@ export class DummyData {
     }
 
     // Return a number between 80% and 120%
-    const value = mean * 0.8 + this.random() * (mean * 0.4);
+    const value = (mean * 0.8 + this.random() * (mean * 0.4)) * (this.magnitude / 100);
 
     if (round) {
       return Math.round(value);
     }
-    return value;
+    return Number(value.toFixed(2));
   }
 
   dimension(type?: string): string {
     faker.seed(this._seed);
 
     const fakerType = type || 'lorem.words';
-    let func = faker;
+    let func: any = faker;
     for (const k of fakerType.split('.')) {
       func = func[k]; // faker.lorem.words();
     }
@@ -85,7 +89,7 @@ export class DummyData {
     return result;
   }
 
-  data(items: SchemaItem[], dateRange: DateRange, rowsPerDay = 10): any[] {
+  data(items: SchemaItem[], dateRange: DateRange, rowsPerDay = 100): any[] {
     const rows: any[] = [];
     // Create rows for each day
     for (const {start} of splitDateRange(dateRange, 1)) {
@@ -103,6 +107,8 @@ export class DummyData {
             row[item.name] = '111111111';
           } else if (item.name === 'Payment') {
             row[item.name] = 'https://www.powermyanalytics.com/';
+          } else if (item.name === 'dataSourceLogo') {
+            row[item.name] = `https://hub.powermyanalytics.com/assets/images/${this.dataSourceLogo}.png`;
           } else if (
             item.semantics?.semanticGroup &&
             item.semantics?.semanticGroup === 'DATETIME' &&
@@ -123,7 +129,7 @@ export class DummyData {
           } else if (item.name.toLowerCase().endsWith('_id')) {
             // ID fields use values from a fixed set
             row[item.name] = this.randomItem(this.idValues);
-          } else if (item.dataType === 'NUMBER') {
+          } else if (item.dataType === 'NUMBER' && item.semantics?.conceptType === 'METRIC') {
             row[item.name] = this.metric(item.dummy?.mean, item.dummy?.round ?? true);
           } else {
             // Dimension
@@ -133,6 +139,11 @@ export class DummyData {
             } else {
               const type = item.faker ? [item.faker.class, item.faker.subclass].join('.') : undefined;
               row[item.name] = this.dimension(type);
+
+              // In some cases the faker value will be a number, but the schema expects a string
+              if (item.dataType === 'STRING' && typeof row[item.name] === 'number') {
+                row[item.name] = String(row[item.name]);
+              }
             }
           }
         }

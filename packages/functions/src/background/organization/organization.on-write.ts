@@ -10,7 +10,7 @@ import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
 import {accountsService, organizationsService, subscriptionService, emailsService} from '../../services';
 import {Analytics} from '../../utils/ga/ga';
-
+import * as sanitizeHtml from 'sanitize-html';
 export class OnWriteOrganization extends OnWriteDocument {
   entity = 'Organization';
 
@@ -28,10 +28,26 @@ export class OnWriteOrganization extends OnWriteDocument {
   ];
 
   async onCreate(): Promise<any> {
+    console.log('on create is running');
+    const orgOrgName = this.snapshot.after.get('name');
+    const organizationName = sanitizeHtml(this.snapshot.after.get('name'));
+    if (orgOrgName !== organizationName) {
+      await this.snapshot.after.ref.update({name: organizationName});
+      console.log('Organization created after sanitization', this.snapshot.after.id);
+    }
     return Promise.all([super.onCreate(), organizationsService.patchUsersData(this.snapshot.after)]);
   }
 
   async onUpdate(): Promise<any> {
+    console.log('on update is running');
+    const orgOrgName = this.snapshot.after.get('name');
+    const organizationName = sanitizeHtml(orgOrgName);
+    if (orgOrgName !== organizationName) {
+      {
+        await this.snapshot.after.ref.update({name: organizationName});
+        console.log('Organization updated after sanitization', this.snapshot.after.id);
+      }
+    }
     return this.correctBilling();
   }
 
@@ -226,10 +242,14 @@ export class OnWriteOrganization extends OnWriteDocument {
     addonsNew[billing.plan.accountAddonId] += billing.addons.accounts;
     addonsNew[billing.plan.locationAddonId ?? 'location'] += billing.addons.businessLocations;
 
+    addonsNew[billing.plan.dataSourceAddonId] += billing.addons.dataSources;
+
     const didAddonsChange = !isEqual(addonsNew, org.billing.addons);
 
-    // For monthy plans update Zoho end-of-term if the plan code or addons changed.
-    // For yearly plans update Zoho immediately if the plan code changed. Otherwise update Zoho end-of-term for addon changes.
+    // For monthly plans update Zoho end-of-term if the plan code or addons changed.
+    // For yearly plans update Zoho immediately if the plan code changed.
+    // Otherwise, update Zoho end-of-term for addon changes.
+
     const isPlanChanged = orgBefore.billing.planCode !== org.billing.planCode;
     const isPlanChanged23 = !orgBefore.billing.planCode.includes('23') && org.billing.planCode.includes('23');
     const isYearly = orgBefore.billing.planCode.indexOf('YRLY') > -1 || org.billing.planCode.indexOf('YRLY') > -1;

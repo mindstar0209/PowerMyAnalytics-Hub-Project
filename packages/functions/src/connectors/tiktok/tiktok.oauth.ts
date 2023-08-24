@@ -6,7 +6,6 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import * as oauth2 from 'simple-oauth2';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {TikTokSubAccount} from './tiktok.connector';
-import {TryAgainSoonError} from '../../utils/errors/errors';
 import {admin} from '../../firebase';
 import {wait} from '../../../../shared/utils/wait/wait';
 
@@ -89,6 +88,16 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
     });
   }
 
+  handleErrors(res: any, json: any) {
+    if (!res.ok) {
+      console.error('json', json);
+      throw new Error(JSON.stringify(json));
+    } else if (json.code !== 0) {
+      console.error('json', json);
+      throw new Error(`${json.code}: ${json.message}`);
+    }
+  }
+
   async request(path: string, token: oauth2.Token, otherParams: any = {}): Promise<DataResponse> {
     // Limit request rate
     let timeToWait;
@@ -102,21 +111,8 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
     console.info('requesting TikTok', url, token, otherParams);
 
     const res = await fetch(url, {headers: {'Access-Token': token.access_token}});
-    const text = this.fixIds(await res.text());
-
-    const json = JSON.parse(text);
-
-    if (!res.ok) {
-      console.error('json', json);
-      throw new Error(JSON.stringify(json));
-    } else if (json.code !== 0) {
-      console.error('json', json);
-      if (json.code === '40100') {
-        // Request too frequent
-        throw new TryAgainSoonError(json.message);
-      }
-      throw new Error(`${json.code}: ${json.message}`);
-    }
+    const json = await res.json();
+    this.handleErrors(res, json);
 
     const extras = [];
     const pageInfo = json.data.page_info;
@@ -128,10 +124,11 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
   }
 
   async account(token: oauth2.Token) {
+    // https://ads.tiktok.com/marketing_api/docs?id=1739665513181185
     const accountReq = await this.request('user/info/', token, 'profile');
     const account = accountReq.data;
     return {
-      id: account.id,
+      id: account.core_user_id,
       name: account.display_name,
       email: account.email,
       photoURL: null,

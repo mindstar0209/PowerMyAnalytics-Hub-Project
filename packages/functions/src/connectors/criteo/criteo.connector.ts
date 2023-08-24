@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
@@ -24,15 +24,15 @@ export type CriteoType = 'campaigns';
 
 export interface CriteoReportDataConfig extends ReportDataConfig {
   type: CriteoType;
-  account_id: number;
+  account_id: string;
 }
 
 export interface CriteoSubAccount {
-  id: number;
+  id: string;
   name: string;
 }
 
-export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthProvider, CriteoReportDataConfig> {
+export class CriteoConnector extends MigratedDataConnector<CriteoAccount, CriteoOAuthProvider, CriteoReportDataConfig> {
   configMainKey = 'account_id';
 
   minTaskDays = 4; // Criteo data changes after some time
@@ -92,7 +92,8 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
   }
 
   async advertisers(token: Token): Promise<CriteoSubAccount[]> {
-    const advertisers: any[] = (await this.provider.request('2022-07/advertisers/me', token, 'advertisers')).data;
+    // https://developers.criteo.com/marketing-solutions/reference/apiportfolioget
+    const advertisers: any[] = (await this.provider.request('2023-04/advertisers/me', token, 'advertisers')).data;
 
     return advertisers.map(a => ({
       id: a.id,
@@ -102,7 +103,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
 
   getConfigName(account: CriteoAccount, config: any) {
     const accounts = account.advertisers || [];
-    const adAccount = accounts.find(a => a.id === Number(config[this.configMainKey]));
+    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
     if (!adAccount) {
       return super.getConfigName(account, config);
     }
@@ -163,8 +164,9 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
           criteoRequiredMetrics
         );
 
-        const res = await this.provider.request('2022-07/statistics/report', account.token, 'report', 'POST', {
-          advertiserIds: String(config.account_id),
+        // https://developers.criteo.com/marketing-solutions/reference/getadsetreport
+        const res = await this.provider.request('2023-04/statistics/report', account.token, 'report', 'POST', {
+          advertiserIds: config.account_id,
           currency: account.currency,
           startDate: toShortISO(start),
           endDate: toShortISO(end),

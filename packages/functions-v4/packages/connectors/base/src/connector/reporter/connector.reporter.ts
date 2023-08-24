@@ -6,7 +6,7 @@
 
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ConnectorReport, DateInvariantConnectorReport, LifetimeConnectorReport} from '../report/connector.report';
+import {ConnectorReport, LifetimeConnectorReport} from '../report/connector.report';
 import {Schema} from '@pma/shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {ProviderAccountDocument} from '../../account.document';
@@ -18,7 +18,7 @@ import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {SystemLogEntry, SystemLogsService} from '@pma-functions/core/src/services/system-logs/system-logs.service';
 import {intersect} from '@pma-functions/shared/src/intersect/intersect';
 import {dmaName2Code} from '@pma-functions/shared/src/dma/dma';
-import {applyFilters} from '@pma-functions/shared/src/filter/filter';
+import {applyFilters, doFiltersExist} from '@pma-functions/shared/src/filter/filter';
 import {aggregateMetricsFormulas, calcDimensionsFormulas} from '@pma-functions/shared/src/sum-objects/sum-objects';
 import {accountsService, organizationsService, sql} from '@pma-functions/core/src/services';
 import {OrganizationDocument, OrganizationDocumentBilling} from '@pma/shared/types/organization';
@@ -27,6 +27,7 @@ import {ConnectorReporterCollection} from './connector.reporter.collection';
 import {Connector} from '../connector';
 import * as httpErrors from 'http-errors';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
+import {SubscriptionsService} from '@pma-functions/core/src/services/subscriptions/zoho.service';
 
 export interface ReportDataConfig {
   type: string;
@@ -146,6 +147,10 @@ export class ConnectorReporter {
   }
 
   async updateUserUsage() {
+    if (this.params.options.ignoreUsage) {
+      return;
+    }
+
     const accountId = accountsService.id(this.account);
     const connections = this.organization.get('connections');
 
@@ -206,7 +211,7 @@ export class ConnectorReporter {
     this.lifetimeReporting = !isDateSegmented && this.report instanceof LifetimeConnectorReport;
     this.forcedLive = (this.params.options && this.params.options.live) || this.schema.reportSchema.some(c => c.live);
     this.forcedCache = !this.report.isLive;
-    this.isDateInvariant = this.report instanceof DateInvariantConnectorReport;
+    this.isDateInvariant = this.report.kind === 'invariant';
 
     // Init coverage for all queries
     // TODO (in the future!) group by instead of independent queries
@@ -223,9 +228,11 @@ export class ConnectorReporter {
 
     let table: string;
     try {
-      table = this.sharedTables(this.schema.requestSchema.map(f => f.tables));
+      const reqSchemaTables = this.schema.requestSchema.map(f => f.tables);
+      table = this.sharedTables(reqSchemaTables);
     } catch (e) {
-      table = this.sharedTables(this.schema.requestSchema.map(f => f.tables.concat(f.join || [])));
+      const reqSchemaJoins = this.schema.requestSchema.map(f => f.join ?? []);
+      table = this.sharedTables(reqSchemaJoins, true);
     }
     const report = this.connector.reports.find(r => r.type === table);
     if (!report) {
@@ -234,15 +241,20 @@ export class ConnectorReporter {
     return report;
   }
 
-  sharedTables(tables: string[][]) {
+  sharedTables(tables: string[][], isJoin = false) {
     const paths = this.connector.joinPaths();
     for (const [reportType, path] of Object.entries(paths)) {
-      const isPossible = tables.every(ts => intersect(path, ts).length > 0);
+      const pathTables = isJoin ? path : [path[0]];
+      const isPossible = tables.every(ts => intersect(pathTables, ts).length > 0);
       if (isPossible) {
         return reportType;
       }
     }
-    throw new Error('No type could satisfy the desired tables combination');
+
+    // No type could satisfy the desired tables combination
+    throw new httpErrors.BadRequest(
+      "Can't mix and match fields from different tables | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
+    );
   }
 
   async initQueries(): Promise<ReportQuery[]> {
@@ -425,11 +437,10 @@ export class ConnectorReporter {
 
     const billing = this.organization.get('billing') as OrganizationDocumentBilling;
     extra.Subscription = billing.subscriptionId.slice(-8);
-    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.connector.metadata.logo}.svg`;
+    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.connector.metadata.logo}.png`;
 
-    // TODO SubscriptionsService
-    // extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
-    // extra.Payment = SubscriptionsService.paymentURL(this.organization);
+    extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
+    extra.Payment = SubscriptionsService.paymentURL(this.organization);
 
     // Filter out extra fields that weren't requested
     Object.keys(extra)
@@ -497,12 +508,13 @@ export class ConnectorReporter {
     const resFields = new Set(reportFields.filter(f => this.params.fields.has(f)));
 
     if (data.length > 0) {
-      data = await this.connector.formatReportData(data, this.account, this.params.config); // Format data by connector rules
+      const reportType = this.report ? this.report.type : undefined;
+      const formatConfig = {...this.params.config, fields: [...this.params.fields], type: reportType};
+      data = await this.connector.formatReportData(data, this.account, formatConfig); // Format data by connector rules
       data = this.formatData(data); // Fix data types and remove redundant fields
 
       // Filter on dimensions before aggregation
-      const filtersExist =
-        this.params.filters && this.params.filters.conditions && this.params.filters.conditions.length > 0;
+      const filtersExist = doFiltersExist(this.params.filters);
       const typeFilters = this.report ? this.report.filters(this.params.config) : null;
 
       if (this.params.options.aggregate) {
@@ -652,7 +664,7 @@ export class ConnectorReporter {
     return 'filters' in req.query ? JSON.parse(req.query.filters as string) : {};
   }
 
-  static reportRequestParams(req: express.Request, config: Dictionary): ReportParams {
+  static reportRequestParams(req: express.Request, res: express.Response, config: Dictionary): ReportParams {
     if ('currency' in config) {
       delete config.currency;
     }
@@ -677,34 +689,11 @@ export class ConnectorReporter {
       options: {
         ...options,
         aggregate: 'aggregate' in req.query,
+        internal: 'internal' in res.locals,
+        ignoreUsage: 'ignoreUsage' in res.locals,
       },
     };
   }
-}
-
-export interface ReportFilterCondition {
-  field: string;
-  operator:
-    | 'equal'
-    | 'startsWith'
-    | 'contains'
-    | 'isWhiteSpace'
-    | 'regexMatch'
-    | 'regexMatchSensitive'
-    | 'in'
-    | 'exclude'
-    | '='
-    | '>'
-    | '>='
-    | '<'
-    | '<=';
-  value: any;
-}
-
-export interface ReportFilters {
-  behaviorIncludeExclude: 'none' | 'include' | 'exclude';
-  behaviorAndOr: 'and' | 'or';
-  conditions: ReportFilterCondition[];
 }
 
 export interface ReportResponse {

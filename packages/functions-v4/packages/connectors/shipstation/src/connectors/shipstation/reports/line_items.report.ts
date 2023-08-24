@@ -19,6 +19,8 @@ export class ShipStationLineItemsReport extends ShipStationOrdersAndLineItemsRep
 
   joins = {orders_dimensions: {isUnique: true, keys: ['orderId', 'account_id']}};
 
+  parent = new ShipStationOrdersAndLineItemsReport();
+
   async report(account: ShipStationAccount, dateRange: DateRange, config: ShipStationLineItemsReportConfig) {
     const report = await super.report(account, dateRange, config);
     return new DataResponse(report.data.line_items, report.extras);

@@ -39,6 +39,19 @@
     }
   },
   {
+    "name": "INTERACTIONS",
+    "tables": ["insights"],
+    "label": "Total Business Profile Interactions",
+    "description": "Interactions = Activity + Business Massages + Business Booking",
+    "dataType": "NUMBER",
+    "formula": "ACTIVITY + BUSINESS_BOOKINGS + BUSINESS_CONVERSATIONS",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMBER",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
     "name": "TOTAL_SEARCHES",
     "tables": ["insights"],
     "label": "Deprecated - Total Searches",

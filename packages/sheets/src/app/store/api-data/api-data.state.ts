@@ -20,6 +20,7 @@ import {ReportFilterDocument} from '../../types/report.types';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatSpinner} from '@angular/material/progress-spinner';
+import {DUMMY_ACCOUNT_ID} from '@pma/shared/utils/url/url';
 
 export interface APIDataModel {
   connectors: any[];

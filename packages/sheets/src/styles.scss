@@ -353,3 +353,26 @@ body {
 .layout_flex_align_items_top {
   align-items: top;
 }
+
+.mat-mdc-form-field .mat-mdc-form-field-flex {
+  background-color: white !important;
+}
+
+.mdc-text-field--filled:not(.mdc-text-field--disabled) {
+  background-color: white !important;
+}
+
+.fix-background-color {
+  background-color: #eceff1 !important;
+  .mat-mdc-form-field .mat-mdc-form-field-flex {
+    background-color: #eceff1 !important;
+  }
+}
+
+.mat-mdc-radio-button .mdc-radio {
+  padding: 4px !important;
+}
+
+.mat-mdc-slide-toggle {
+  margin: 0 7px 0 10px !important;
+}

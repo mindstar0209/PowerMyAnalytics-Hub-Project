@@ -52,6 +52,13 @@
 
 .fix-icon {
   align-self: center !important;
+  .mat-icon {
+    color: #1d1d20;
+  }
+  .mat-mdc-raised-button {
+    font-size: 24px !important;
+  }
+  overflow: visible;
 }
 
 .color-accent {

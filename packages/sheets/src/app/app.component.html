@@ -76,7 +76,7 @@
       <!-- Bug report -->
       <button
         mat-raised-button
-        class="button-standard button-margin"
+        class="button-standard button-margin button-icon"
         *ngIf="pmaService.isSignedIn && !isAdminSettingApiKey && appState === appStateValue.None"
         matTooltip="Request support"
         matTooltipPosition="below"
@@ -304,7 +304,7 @@
       <div class="layout_spacer"></div>
       <button
         mat-raised-button
-        class="button-standard"
+        class="button-standard button-margin button-icon"
         matTooltip="Add report"
         matTooltipPosition="below"
         [matMenuTriggerFor]="menuCommands">
@@ -347,7 +347,7 @@
         [matMenuTriggerFor]="menuCommandsRefresh"
         mat-raised-button
         *ngIf="platform != 'hub'"
-        class="button-standard button-margin"
+        class="button-standard button-margin fix-toolbar-icon"
         matTooltip="Refresh reports"
         matTooltipPosition="below">
         <mat-icon class="button-icon">refresh</mat-icon>
@@ -369,7 +369,7 @@
       <button
         mat-raised-button
         *ngIf="platform === 'sheets' && reportsService.reportList.length > 0"
-        class="button-standard button-margin"
+        class="button-standard button-margin fix-toolbar-icon"
         matTooltip="Schedule refresh"
         matTooltipPosition="below"
         (click)="schedulePrepare()">
@@ -379,7 +379,7 @@
       <!-- Sort list -->
       <button
         mat-raised-button
-        class="button-standard button-margin"
+        class="button-standard button-margin fix-toolbar-icon"
         matTooltip="Sort reports"
         matTooltipPosition="below"
         [matMenuTriggerFor]="menuCommandsSort">

@@ -138,20 +138,20 @@ body {
 }
 
 .button-standard:not([disabled]) {
-  color: white;
-  background-color: $color-accent;
+  color: white !important;
+  background-color: $color-accent !important;
 
   &:hover {
-    background-color: $color-accent-light;
+    background-color: $color-accent-dark !important;
   }
 }
 
 .button-warn:not([disabled]) {
-  color: white;
-  background-color: mat.get-color-from-palette($app-warn, 500);
+  color: white !important;
+  background-color: mat.get-color-from-palette($app-warn, 500) !important;
 
   &:hover {
-    background-color: mat.get-color-from-palette($app-warn, 300);
+    background-color: mat.get-color-from-palette($app-warn, 900) !important;
   }
 }
 

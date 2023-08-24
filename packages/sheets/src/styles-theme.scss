@@ -1,5 +1,6 @@
 @use '@angular/material' as mat;
-
+@include mat.core();
+@include mat.legacy-core();
 @import 'variables';
 @import 'font';
 @include mat.all-component-themes($pma-theme);

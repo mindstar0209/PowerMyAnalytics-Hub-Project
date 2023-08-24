@@ -12,9 +12,9 @@
     }
   },
   {
-    "name": "line_item_gross_formula",
+    "name": "line_item_gross_amount_formula",
     "tables": ["line_items"],
-    "label": "Line Item Gross Formula",
+    "label": "Line Item Gross Amount (formula)",
     "description": "",
     "dataType": "NUMBER",
     "formula": "line_item_gross_amount - line_item_taxes",
@@ -27,7 +27,7 @@
     "name": "line_item_net_amount",
     "tables": ["line_items"],
     "label": "Net Sales (Line Items)",
-    "description": "Line Item Net Amount = Line Item Amount - Line Item Taxes - Line Item Discount",
+    "description": "Line Item Net Amount = Line Item Amount - Line Item Discount",
     "dataType": "NUMBER",
     "formula": "line_item_gross_formula + line_item_discount",
     "semantics": {

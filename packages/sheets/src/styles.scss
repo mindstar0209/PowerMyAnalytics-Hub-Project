@@ -355,17 +355,17 @@ body {
 }
 
 .mat-mdc-form-field .mat-mdc-form-field-flex {
-  background-color: white !important;
+  background-color: transparent !important;
 }
 
 .mdc-text-field--filled:not(.mdc-text-field--disabled) {
-  background-color: white !important;
+  background-color: transparent !important;
 }
 
 .fix-background-color {
-  background-color: #eceff1 !important;
+  background-color: transparent !important;
   .mat-mdc-form-field .mat-mdc-form-field-flex {
-    background-color: #eceff1 !important;
+    background-color: transparent !important;
   }
 }
 

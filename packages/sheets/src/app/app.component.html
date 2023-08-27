@@ -507,10 +507,10 @@
   <!-- Create/update report controls (not used for templates)-->
   <div
     *ngIf="!template || (template && template.action === 'none')"
-    class="layout_flex_row_center layout_flex_align_items_center report-create-update fix-background-color">
-    <mat-form-field appearance="outline" class="report-name-input fix-background-color">
-      <mat-label class="fix-background-color">Report Name</mat-label>
-      <input matInput [(ngModel)]="reportName" class="fix-background-color" />
+    class="layout_flex_row_center layout_flex_align_items_center report-create-update">
+    <mat-form-field appearance="outline" class="report-name-input">
+      <mat-label class="">Report Name</mat-label>
+      <input matInput [(ngModel)]="reportName" class="" />
     </mat-form-field>
 
     <div class="layout_spacer"></div>

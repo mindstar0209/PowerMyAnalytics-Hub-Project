@@ -108,7 +108,7 @@ describe('Quora API', () => {
     const report = await client.requestReport(adAccount.id, {
       startDate: '2021-05-01',
       endDate: '2023-05-31',
-      fields: 'adSetId,bidAmount',
+      fields: 'adSetId,spend',
       level: 'AD_SET',
       conversionTypes: 'Generic',
     });

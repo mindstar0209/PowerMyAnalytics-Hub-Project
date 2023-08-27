@@ -113,11 +113,9 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
       let customDimensions: Dictionary = {};
       properties.forEach((p: GA4Property) => {
+        // accumulate properties' custom dimensions
         if (p.customDimensions) {
           customDimensions = {...customDimensions, ...p.customDimensions};
-          for (const [apiName, uiName] of Object.entries(p.customDimensions)) {
-            customDimensions[apiName] = uiName;
-          }
         }
       });
 

@@ -303,6 +303,15 @@ export class LinkedInCompaniesConnector extends DataConnector<
   ): Promise<DataResponse> {
     const url = this.provider.config.apiUrl + path;
 
+    // timeRange added to align API provider request structure https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-2023-01&tabs=http#tabpanel_1_http
+    // issue #3997
+    const timeRange = '';
+    // timeRange extraction from otherParams to avoid it from being encoded in the queryString
+    if (otherParams.timeRange) {
+      timeRange.concat('&timeRange=', otherParams.timeRange);
+      delete otherParams.timeRange;
+    }
+
     console.info('requesting LinkedIn Companies', url, token.access_token, type, otherParams, headers);
 
     const res = await fetch(url, {
@@ -313,7 +322,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
         'x-http-method-override': 'GET',
       },
       method: 'POST',
-      body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams),
+      body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams) + timeRange,
     });
     const json = await res.json();
 
@@ -846,8 +855,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
                               entity: `${video.id}`,
                               type: metric,
                               aggregation: 'DAY',
-                              'timeRange.start': dateRange.start.getTime(),
-                              'timeRange.end': dateRange.end.getTime(),
+                              timeRange: `(start:${dateRange.start.getTime()},end:${dateRange.end.getTime()})`,
                             },
                             {
                               ...LinkedInApiVersionHeaders,

@@ -929,7 +929,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
                             }
                           );
                         } catch (e) {
-                          // linkedin error in some cases of videos for unknown reason, maybe the six months limit (https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-unversioned&tabs=http#retrieve-analytics-data-for-a-video-entity)
+                          // linkedin error in some cases of videos for unknown reason, maybe the six months limit (https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-2023-01&tabs=http#retrieve-analytics-data-for-a-video-entity)
                           if (e.message.includes('404') || e.message.includes('no video asset is found')) {
                             return {};
                           }

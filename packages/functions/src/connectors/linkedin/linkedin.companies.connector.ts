@@ -303,14 +303,6 @@ export class LinkedInCompaniesConnector extends DataConnector<
   ): Promise<DataResponse> {
     const url = this.provider.config.apiUrl + path;
 
-    // issue #3997
-    const timeRange = '';
-    // timeRange extraction from otherParams to avoid it from being encoded in the queryString
-    if (otherParams.timeRange) {
-      timeRange.concat('&timeRange=', otherParams.timeRange);
-      delete otherParams.timeRange;
-    }
-
     console.info('requesting LinkedIn Companies', url, token.access_token, type, otherParams, headers);
 
     const res = await fetch(url, {
@@ -321,7 +313,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
         'x-http-method-override': 'GET',
       },
       method: 'POST',
-      body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams) + timeRange,
+      body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams),
     });
     const json = await res.json();
 
@@ -844,18 +836,20 @@ export class LinkedInCompaniesConnector extends DataConnector<
                       LinkedInCompaniesVideoMetrics.map(async metric => {
                         let videoMetricArrayRes;
                         try {
+                          const params = new URLSearchParams({
+                            q: 'entity',
+                            entity: `${video.id}`,
+                            type: metric,
+                            aggregation: 'DAY',
+                          });
+                          const otherParams = `${params.toString()}&timeRange=(start:${dateRange.start.getTime()},end:${dateRange.end.getTime()})`; // #3997 timeRange must not be encoded
+
                           // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-2023-01&tabs=http#tabpanel_1_http
                           videoMetricArrayRes = await this.request(
                             '/rest/videoAnalytics',
                             account.token,
                             'ugc_videoAnalytics',
-                            {
-                              q: 'entity',
-                              entity: `${video.id}`,
-                              type: metric,
-                              aggregation: 'DAY',
-                              timeRange: `(start:${dateRange.start.getTime()},end:${dateRange.end.getTime()})`,
-                            },
+                            otherParams,
                             {
                               ...LinkedInApiVersionHeaders,
                               ...LinkedInApiProtocolVersionHeaders,

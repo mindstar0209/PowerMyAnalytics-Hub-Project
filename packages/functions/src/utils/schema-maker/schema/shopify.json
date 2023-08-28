@@ -64,8 +64,8 @@
     "name": "AOV",
     "tables": ["orders"],
     "label": "Average order value",
-    "description": "The Average order value, Total value of all orders—including taxes, shipping, and discounts, without subtracting the value of returns—divided by the total number of orders.",
-    "formula": "SUM(order_total_amount)/SUM(num_of_orders)",
+    "description": "Equates to gross sales (excluding adjustments) - discounts (excluding adjustments) / number of orders. Adjustments include all edits, exchanges, or returns that are made to an order after it's initially created.",
+    "formula": "SUM(order_net_amount)/SUM(num_of_orders)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

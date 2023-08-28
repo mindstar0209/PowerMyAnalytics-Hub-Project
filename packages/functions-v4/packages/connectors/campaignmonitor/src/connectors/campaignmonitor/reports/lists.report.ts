@@ -3,6 +3,7 @@ import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {BaseCampaignMonitorReport, CampaignMonitorBaseReportConfig} from './_base.report';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export interface CampaignMonitorListsReportConfig extends CampaignMonitorBaseReportConfig {
   list_id: string;
@@ -24,11 +25,11 @@ export class CampaignMonitorListsReport extends BaseCampaignMonitorReport {
 
     const res = await client.getListsReport(config.list_id);
 
-    return res.map((r: any) => {
-      r.date = this.today;
-      r.list_id = config.list_id;
-      return r;
-    });
+    if (res.data.length) {
+      res.data[0].date = this.today;
+    }
+
+    return new DataResponse(res.data);
   }
 
   queries(account: CampaignMonitorAccount) {

@@ -303,7 +303,6 @@ export class LinkedInCompaniesConnector extends DataConnector<
   ): Promise<DataResponse> {
     const url = this.provider.config.apiUrl + path;
 
-    // timeRange added to align API provider request structure https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-2023-01&tabs=http#tabpanel_1_http
     // issue #3997
     const timeRange = '';
     // timeRange extraction from otherParams to avoid it from being encoded in the queryString
@@ -845,7 +844,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
                       LinkedInCompaniesVideoMetrics.map(async metric => {
                         let videoMetricArrayRes;
                         try {
-                          // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-2022-09&tabs=http#retrieve-analytics-data-for-a-video-entity
+                          // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-2023-01&tabs=http#tabpanel_1_http
                           videoMetricArrayRes = await this.request(
                             '/rest/videoAnalytics',
                             account.token,

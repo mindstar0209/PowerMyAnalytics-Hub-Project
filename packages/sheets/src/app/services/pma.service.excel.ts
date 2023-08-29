@@ -309,11 +309,14 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       '&accountId=' +
       encodeURIComponent(accountId);
 
+    // config is non-extensible in angular case
+    const configCopy = {...config};
+
     if (accountId === DUMMY_ACCOUNT_ID) {
-      config.connector = connector;
+      configCopy.connector = connector;
     }
 
-    const configPost = {config};
+    const configPost = {config: configCopy};
     return this.makeRequest(url, 'post', configPost);
   }
 
@@ -356,11 +359,14 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       fields.join(',') +
       '&aggregate=1';
 
+    // config is non-extensible in angular case
+    const configCopy = {...config};
+
     if (accountId === DUMMY_ACCOUNT_ID) {
-      config.connector = connector;
+      configCopy.connector = connector;
     }
 
-    const body = {config, filters: filtersSimple};
+    const body = {config: configCopy, filters: filtersSimple};
     return this.makeRequest(url, 'post', body);
   }
 

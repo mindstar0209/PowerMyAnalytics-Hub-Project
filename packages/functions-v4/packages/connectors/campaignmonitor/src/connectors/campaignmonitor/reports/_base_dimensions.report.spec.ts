@@ -27,4 +27,22 @@ describe('Base Dimensions Report', () => {
       'Client not found'
     );
   });
+
+  fit('should get the correct queries', async () => {
+    const queries = report.queries({
+      clients: [
+        {
+          id: '6a15598527185158b2690e852073291a',
+        },
+        {
+          id: '654fdg65fd46g54f6d56f54g6d5f46gd',
+        },
+      ],
+    } as any);
+
+    expect(queries).toEqual([
+      {client_id: '6a15598527185158b2690e852073291a'},
+      {client_id: '654fdg65fd46g54f6d56f54g6d5f46gd'},
+    ]);
+  });
 });

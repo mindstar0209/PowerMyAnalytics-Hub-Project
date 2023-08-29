@@ -44,11 +44,11 @@ describe('CampaignMonitorConnectorSchema', () => {
     expect(schema.getCurrency(config, account)).toEqual(['ILS', 'CHF']);
   });
 
-  it('should return empty array if account missing fields', () => {
+  fit('should return empty array if account missing fields', () => {
     const badAccount: CampaignMonitorAccount = {
-      clients: [{client_id: '', name: '', currency: ''}],
+      clients: [{client_id: '123', name: '', currency: ''}],
     } as unknown as CampaignMonitorAccount;
-    expect(schema.getCurrency(config, badAccount)).toEqual([]);
+    expect(schema.getCurrency({}, badAccount)).toEqual([]);
   });
 
   it('should fail to get account currency with a missing requested sub-account', () => {

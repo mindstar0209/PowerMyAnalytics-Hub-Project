@@ -85,6 +85,10 @@ describe('CampaignMonitorAutomationsReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res.data[0].date).toEqual(toShortISO(new Date()));
+
+    expect(res.data[0]).not.toHaveProperty('EmailID');
+    expect(res.data[0]).not.toHaveProperty('Name');
+
     expect(res.data[0].automation.email_id).toEqual('d3bc98dae1ff8806eaad8cfcfe187821');
     expect(res.data[0].automation.email_name).toEqual('Welcome');
   });

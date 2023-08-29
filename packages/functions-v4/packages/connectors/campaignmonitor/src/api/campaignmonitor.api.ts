@@ -71,6 +71,20 @@ export class CampaignMonitorAPIClient {
     return new DataResponse(data);
   }
 
+  async getClients() {
+    // https://www.campaignmonitor.com/api/v3-3/account/#getting-your-clients
+    const res = await this.request('clients.json');
+
+    return res.data;
+  }
+
+  async getClientDetails(client_id: string) {
+    // https://www.campaignmonitor.com/api/v3-3/clients/#getting-clients-details
+    const res = await this.request(`clients/${client_id}.json`, 'client');
+
+    return res.data;
+  }
+
   async clients(): Promise<CampaignMonitorSubAccount[]> {
     const clients = await this.getClients();
     const clientsDetails = await Promise.all(
@@ -99,13 +113,6 @@ export class CampaignMonitorAPIClient {
     return clientsDetails as CampaignMonitorSubAccount[];
   }
 
-  async getClients() {
-    // https://www.campaignmonitor.com/api/v3-3/account/#getting-your-clients
-    const res = await this.request('clients.json');
-
-    return res.data;
-  }
-
   async getPrimaryContact() {
     // https://www.campaignmonitor.com/api/v3-3/account/#getting-primary-contact
     const res = await this.request('primarycontact.json', 'profile');
@@ -116,13 +123,6 @@ export class CampaignMonitorAPIClient {
   async getPrimaryDetails(primaryEmail: string) {
     // https://www.campaignmonitor.com/api/v3-3/account/#getting-administrators
     const res = await this.request('admins.json', {email: primaryEmail});
-
-    return res.data;
-  }
-
-  async getClientDetails(client_id: string) {
-    // https://www.campaignmonitor.com/api/v3-3/clients/#getting-clients-details
-    const res = await this.request(`clients/${client_id}.json`, 'client');
 
     return res.data;
   }

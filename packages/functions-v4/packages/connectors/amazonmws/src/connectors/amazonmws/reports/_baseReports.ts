@@ -4,7 +4,7 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {asyncReportDataUtil, asyncReportStatusUtil, validateReportType} from './util';
+import {asyncReportDataUtil, asyncReportStatusUtil} from './util';
 
 export interface AmazonMwsReportConfig extends ReportDataConfig {
   marketplace_id?: string;
@@ -45,8 +45,6 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
   }
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
-    validateReportType(config);
-
     const client = AmazonMWSAuth.getClient(account);
     return client.reports(config.type, dateRange);
   }

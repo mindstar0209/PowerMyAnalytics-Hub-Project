@@ -4,7 +4,7 @@ import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/c
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsReportConfig} from './_baseReports';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {asyncReportDataUtil, asyncReportStatusUtil, getMarketplaceReport, validateReportType} from './util';
+import {asyncReportDataUtil, asyncReportStatusUtil, getMarketplaceReport} from './util';
 
 export interface AmazonMwsDateInvariantReportConfig extends ReportDataConfig {
   marketplace_id: string;
@@ -40,8 +40,6 @@ export abstract class BaseDataInvariantReports extends DateInvariantConnectorRep
   }
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMwsDateInvariantReportConfig) {
-    validateReportType(config);
-
     return getMarketplaceReport(account, config);
   }
 }

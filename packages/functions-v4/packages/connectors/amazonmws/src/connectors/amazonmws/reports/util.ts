@@ -5,13 +5,7 @@ import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors'
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {AmazonMwsReportConfig} from './_baseReports';
 import {AmazonMWSMarketplaceReportConfig} from './_baseLifeTimeReports';
-import {amazonMWSMarketplaces, amazonMWSReportTypeName} from '../constants';
-
-export function validateReportType(config: any) {
-  if (!(config.type in amazonMWSReportTypeName)) {
-    throw new Error(`Report type: '${config.type}' is unknown`);
-  }
-}
+import {amazonMWSMarketplaces} from '../constants';
 
 export async function getMarketplaceReport(account: AmazonMWSAccount, config: AmazonMWSMarketplaceReportConfig) {
   const client = AmazonMWSAuth.getClient(account);

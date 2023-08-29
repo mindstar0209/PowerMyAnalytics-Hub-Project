@@ -2,7 +2,7 @@ import {AmazonMWSAPIClient} from './amazonmws.api';
 import {AmazonMWSAccount} from '../amazonmws.account';
 import {AmazonMWSAuth} from '../auth/amazonmws.auth';
 
-describe('amazonmws offline tests', () => {
+describe('amazonMWS API (offline)', () => {
   let client: AmazonMWSAPIClient;
   let account: AmazonMWSAccount;
 
@@ -35,7 +35,7 @@ describe('amazonmws offline tests', () => {
 
   beforeEach(() => {
     account = {token: 'some token', marketplace: 'ATVPDKIKX0DER'} as unknown as AmazonMWSAccount;
-    client = new AmazonMWSAPIClient(account, AmazonMWSAuth.sellingPartnerAPIClient(account));
+    client = new AmazonMWSAPIClient(account, AmazonMWSAuth.getClient(account));
   });
 
   it('should return only supported marketplaces', async () => {
@@ -43,5 +43,6 @@ describe('amazonmws offline tests', () => {
     const userMarketplaces = await client.userMarketplaces();
 
     expect(userMarketplaces.includes('A1MQXOICRS2Z7M')).not.toBeTruthy();
+    expect(userMarketplaces.length).toBeGreaterThan(0);
   });
 });

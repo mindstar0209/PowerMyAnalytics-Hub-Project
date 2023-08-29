@@ -105,8 +105,7 @@ export class AmazonMWSAPIClient {
     const marketplacesReq: DataResponse = await this.request('sellers', 'search', {
       operation: 'sellers.getMarketplaceParticipations',
     });
-    const util = require('util');
-    console.log(util.inspect(marketplacesReq, {showHidden: false, depth: null}));
+
     return subsetFields(
       marketplacesReq.data.map((m: any) => m.marketplace.id),
       Object.keys(amazonMWSMarketplaces)
@@ -141,6 +140,14 @@ export class AmazonMWSAPIClient {
       })
     );
     return marketplacesToAsins;
+  }
+
+  async createReport(body: any) {
+    const req = await this.request('reports', 'submit', {
+      operation: 'reports.createReport',
+      body: body,
+    });
+    return new AsyncDataResponse(req.data.reportId);
   }
 
   async getReportStatus(reportInfo: any) {
@@ -191,15 +198,8 @@ export class AmazonMWSAPIClient {
 
     return req;
   }
-  async createReport(body: any) {
-    const req = await this.request('reports', 'submit', {
-      operation: 'reports.createReport',
-      body: body,
-    });
-    return new AsyncDataResponse(req.data.reportId);
-  }
 
-  async marketplaceReport(type: string, marketplace_id: string) {
+  async spByMarketplaceReport(type: string, marketplace_id: string) {
     const body = {
       reportType: amazonMWSReportTypeName[type],
       marketplaceIds: [marketplace_id],
@@ -208,7 +208,7 @@ export class AmazonMWSAPIClient {
     return this.createReport(body);
   }
 
-  async reports(type: string, dateRange: DateRange) {
+  async spReports(type: string, dateRange: DateRange) {
     const body = {
       reportType: amazonMWSReportTypeName[type],
       dataStartTime: dateRange.start,

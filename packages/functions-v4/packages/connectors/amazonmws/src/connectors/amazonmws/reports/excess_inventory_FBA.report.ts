@@ -2,9 +2,23 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
-import {amazonMWSFieldsLegacyToAPI, amazonMWSMarketplaces} from '../constants';
+import {amazonMWSMarketplaces} from '../constants';
 import {FieldsMapper} from '@pma-functions/shared/src/fields-mapper/fields-mapper';
 import {marketplace} from './util';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+
+// Preserve legacy fields names -> API new names (GET_FBA_INVENTORY_PLANNING_DATA replace both age report and excess inventory report)
+const amazonMWSFieldsLegacyToAPI: Dictionary<string> = {
+  total_quantity_sellable: 'available',
+  qty_with_removals_in_progress: 'pending-removal-quantity',
+  units_shipped_last_7_days: 'units-shipped-t7',
+  units_shipped_last_30_days: 'units-shipped-t30',
+  units_shipped_last_60_days: 'units-shipped-t60',
+  units_shipped_last_90_days: 'units-shipped-t90',
+  lowest_price_includes_shipping: 'lowest-price-new-plus-shipping',
+  estimated_excess: 'estimated-excess-quantity',
+  buybox_price: 'featuredoffer-price',
+};
 
 export type AmazonMwsExcessInventoryFBAReportConfig = ReportDataConfig;
 

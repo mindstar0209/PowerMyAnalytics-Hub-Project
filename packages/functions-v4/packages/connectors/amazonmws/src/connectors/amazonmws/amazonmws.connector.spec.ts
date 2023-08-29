@@ -4,7 +4,7 @@ import {setupFirebaseTestEnvironment, TestEnvironmentContext} from '@pma-functio
 
 type TestEnvironment = TestEnvironmentContext & {connector: AmazonMWSConnector};
 
-describe('AmazonMws Connector', () => {
+describe('AmazonMWS Connector', () => {
   const testEnvironment = setupFirebaseTestEnvironment() as TestEnvironment;
 
   beforeEach(() => {

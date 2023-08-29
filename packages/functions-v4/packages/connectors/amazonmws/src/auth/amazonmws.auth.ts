@@ -5,7 +5,7 @@ import {AmazonMWSAccount} from '../amazonmws.account';
 import {AmazonMWSAPIClient} from '../api/amazonmws.api';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConfigItem} from '@pma/shared/types/connector';
-import {amazonMWSMarketplaces, clientId} from '../connectors/amazonmws/constants';
+import {amazonMWSMarketplaces} from '../connectors/amazonmws/constants';
 import * as express from 'express';
 import * as httpErrors from 'http-errors';
 import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
@@ -17,6 +17,7 @@ import {OrganizationDocument} from '@pma/shared/types/organization';
 const SellingPartnerAPI = require('amazon-sp-api');
 
 const application_id = 'amzn1.sp.solution.02320ae3-67cb-455b-ac17-7015e9c88e01';
+const AmazonMWSClientId = 'amzn1.application-oa2-client.6ab03c81472c47f691f0f56b3eeb032e';
 
 const amazonMwsCredentialsFields: ConfigItem[] = [
   {
@@ -76,7 +77,7 @@ export class AmazonMWSAuth extends TwoStepAuth<AmazonMWSAccount> {
 
   constructor() {
     super('amazonmws', {
-      clientId,
+      clientId: AmazonMWSClientId,
       clientSecret: process.env.AMAZONMWS_CLIENT_SECRET!,
       tokenHost: 'https://api.amazon.com',
       tokenPath: '/auth/o2/token',
@@ -182,7 +183,7 @@ export class AmazonMWSAuth extends TwoStepAuth<AmazonMWSAccount> {
       refresh_token: 'Mock', // our system refresh tokens, do not want to share this for nothing
       access_token: account.token.access_token,
       credentials: {
-        SELLING_PARTNER_APP_CLIENT_ID: clientId,
+        SELLING_PARTNER_APP_CLIENT_ID: AmazonMWSClientId,
         SELLING_PARTNER_APP_CLIENT_SECRET: 'Mock',
         AWS_ACCESS_KEY_ID: 'AKIAQMI26I5PM3AOTZOK',
         AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY!,

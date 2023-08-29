@@ -15,7 +15,7 @@ export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSMarketplaceReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
-    return await client.reports(config.type, dateRange);
+    return await client.spReports(config.type, dateRange);
   }
 
   buildDataReport(res: DataResponse, config: any, account: AmazonMWSAccount) {

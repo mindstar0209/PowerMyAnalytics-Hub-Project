@@ -10,7 +10,7 @@ import {amazonMWSMarketplaces} from '../constants';
 export async function getMarketplaceReport(account: AmazonMWSAccount, config: AmazonMWSMarketplaceReportConfig) {
   const client = AmazonMWSAuth.getClient(account);
 
-  return client.marketplaceReport(config.type, config.marketplace_id);
+  return client.spByMarketplaceReport(config.type, config.marketplace_id);
 }
 
 export async function asyncReportStatusUtil(

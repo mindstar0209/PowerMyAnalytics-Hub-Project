@@ -35,14 +35,14 @@ describe('Base Insights Report', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
-      async marketplaceReport(...args: any[]) {
+      async spByMarketplaceReport(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
     jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'marketplaceReport');
+    reportSpy = jest.spyOn(api, 'spByMarketplaceReport');
     return reportSpy;
   }
 

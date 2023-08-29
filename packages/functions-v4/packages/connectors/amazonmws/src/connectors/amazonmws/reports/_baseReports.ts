@@ -46,7 +46,7 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
-    return client.reports(config.type, dateRange);
+    return client.spReports(config.type, dateRange);
   }
 
   queries(account: AmazonMWSAccount) {

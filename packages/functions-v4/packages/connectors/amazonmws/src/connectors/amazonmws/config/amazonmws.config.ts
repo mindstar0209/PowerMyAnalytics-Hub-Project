@@ -1,6 +1,5 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
 import {accountsService} from '@pma-functions/core/src/services';
 import * as httpErrors from 'http-errors';
 import {ConfigItem} from '@pma/shared/types/connector';
@@ -18,7 +17,7 @@ export class AmazonMwsConnectorConfig extends ConnectorConfig {
     }
 
     try {
-      const client = new AmazonMWSAPIClient(account, AmazonMWSAuth.sellingPartnerAPIClient(account));
+      const client = AmazonMWSAuth.getClient(account);
       const marketplaces = await client.userMarketplaces();
       await accountsService.update(accountsService.id(account), {marketplaces});
     } catch (e) {

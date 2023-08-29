@@ -49,14 +49,14 @@ describe('Base Report', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
-      async reports(...args: any[]) {
+      async spReports(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
     jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'reports');
+    reportSpy = jest.spyOn(api, 'spReports');
     return reportSpy;
   }
 
@@ -156,13 +156,13 @@ export function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, 
 }
 
 export function setupMockAsyncReport(func: CallableFunction) {
-  class MockAmazonMwsAPI {
+  class MockAmazonMWSAPI {
     async downloadReport(...args: any[]) {
       return func(...args);
     }
   }
 
-  const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+  const api = new MockAmazonMWSAPI() as unknown as AmazonMWSAPIClient;
   jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
   const reportSpy: jest.SpyInstance = jest.spyOn(api, 'downloadReport');
   return reportSpy;

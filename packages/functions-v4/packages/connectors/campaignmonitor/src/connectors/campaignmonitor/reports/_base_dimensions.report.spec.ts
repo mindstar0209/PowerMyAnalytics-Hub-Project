@@ -28,7 +28,7 @@ describe('Base Dimensions Report', () => {
     );
   });
 
-  fit('should get the correct queries', async () => {
+  it('should get the correct queries', async () => {
     const queries = report.queries({
       clients: [
         {

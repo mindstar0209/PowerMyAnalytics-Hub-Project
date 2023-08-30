@@ -30,7 +30,7 @@ describe('CampaignMonitorCampaignsReport', () => {
   let config: CampaignMonitorCampaignsReportConfig;
   let data: any[];
   let helperData: any[];
-  // let infoData: any[];
+  let infoData: any[];
 
   beforeEach(() => {
     report = new CampaignMonitorCampaignsReport();
@@ -42,7 +42,9 @@ describe('CampaignMonitorCampaignsReport', () => {
     };
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'campaignsReport.json'))));
     helperData = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'campaignsReportHelper.json'))));
-    // infoData = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'campaignsReportInfoHelper.json'))));
+    infoData = JSON.parse(
+      String(fs.readFileSync(path.join(__dirname, 'test-assets', 'campaignsReportInfoHelper.json')))
+    );
   });
 
   it('should get the correct queries', async () => {
@@ -106,24 +108,74 @@ describe('CampaignMonitorCampaignsReport', () => {
     expect(res.data[0].campaign_id_helper).toBeDefined();
     expect(res.data[0].sent_date).toBeDefined();
     expect(res.data).toBeDefined();
+
+    expect(res.data[0]).not.toContain('WebVersionURL');
+    expect(res.data[0]).not.toHaveProperty('WebVersionTextURL');
   });
 
-  // fit('should get campaigns report without getting sent_date from SQL', async () => {
-  //   setupMockReport(() => new DataResponse(data));
-  //
-  //   const emptyCampaignRaws = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'reportHelper');
-  //
-  //   emptyCampaignRaws.mockImplementation(() => {
-  //     return Promise.resolve([] as any[]);
-  //   });
-  //
-  //   const resWithoutSentDate = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'report');
-  //
-  //   resWithoutSentDate.mockImplementation(() => {
-  //     return Promise.resolve(new DataResponse(data));
-  //   });
-  //
-  //   const helperInfoData = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'getListCampaignsJourneys');
-  //
-  // });
+  describe('should get campaigns report without getting sent_date from SQL query', () => {
+    function setupMockReport(func: CallableFunction) {
+      class MockCampaignMonitorAPI {
+        async getCampaignsReport(...args: any[]) {
+          return func(...args);
+        }
+
+        async reportHelper(...args: any[]) {
+          return [];
+        }
+
+        async getListCampaignsJourneys(...args: any[]) {
+          return infoData;
+        }
+      }
+
+      const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
+      jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
+      return jest.spyOn(api, 'getCampaignsReport');
+    }
+
+    const testEnvironment = setupFirebaseTestEnvironment();
+    testConnectorReport(
+      account,
+      new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+      new CampaignMonitorCampaignsReport(),
+      () => setupMockReport(() => new DataResponse(data)),
+      'undefined',
+      {
+        type: 'campaigns',
+        campaign_id: 'ff4027240fbc69c8d129ada5cece7bd7',
+        client_id: '6a15598527185158b2690e852073291a',
+      }
+    );
+
+    it('report should work', async () => {
+      setupMockReport(() => new DataResponse(data));
+
+      const resWithoutSentDate = jest.spyOn(CampaignMonitorAPIClient.prototype, 'getCampaignsReport');
+      resWithoutSentDate.mockImplementation(() => {
+        return Promise.resolve(new DataResponse(data));
+      });
+
+      const emptyCampaignRaws = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'reportHelper');
+      emptyCampaignRaws.mockImplementation(() => {
+        return Promise.resolve([] as any[]);
+      });
+
+      const helperInfoData = jest.spyOn(CampaignMonitorAPIClient.prototype, 'getListCampaignsJourneys');
+      helperInfoData.mockImplementation(() => {
+        return Promise.resolve(new DataResponse(infoData));
+      });
+
+      const res = await report.report(account, dateRange, config);
+
+      expect(res).toBeDefined();
+      expect(res.data[0].date).toBeDefined();
+      expect(res.data[0].campaign_id_helper).toBeDefined();
+      expect(res.data[0].sent_date).toBeDefined();
+      expect(res.data).toBeDefined();
+
+      expect(res.data[0]).not.toContain('WebVersionURL');
+      expect(res.data[0]).not.toHaveProperty('WebVersionTextURL');
+    });
+  });
 });

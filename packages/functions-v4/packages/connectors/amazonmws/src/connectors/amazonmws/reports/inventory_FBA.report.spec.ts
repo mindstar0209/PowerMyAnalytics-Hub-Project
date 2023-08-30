@@ -4,10 +4,8 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsInventoryFBAReport} from './inventory_FBA.report';
 import fs from 'fs';
 import path from 'path';
-import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
-import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {AmazonMWSMarketplaceReportConfig} from './_baseLifeTimeReports';
-import {testAmazonMWSBaseReport} from './_baseReports.spec';
+import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 
 describe('AmazonMwsInventoryFBAReport', () => {
   const account = {
@@ -20,7 +18,6 @@ describe('AmazonMwsInventoryFBAReport', () => {
   let dateRange: DateRange;
   let config: AmazonMWSMarketplaceReportConfig;
   let data: any[];
-  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new AmazonMwsInventoryFBAReport();
@@ -38,19 +35,6 @@ describe('AmazonMwsInventoryFBAReport', () => {
     ]);
   });
 
-  function setupMockAsyncReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
-      async downloadReport(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
-    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'downloadReport');
-    return reportSpy;
-  }
-
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/inventoryFbaReport.json'))));
     testAmazonMWSBaseReport(account, new AmazonMwsInventoryFBAReport(), data, {
@@ -67,7 +51,7 @@ describe('AmazonMwsInventoryFBAReport', () => {
   });
 
   it('should get empty report', async () => {
-    setupMockAsyncReport(() => new DataResponse([]));
+    setupMockAsyncReportDownload(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
@@ -76,15 +60,12 @@ describe('AmazonMwsInventoryFBAReport', () => {
   });
 
   it('should build data for inventory fba report', async () => {
-    setupMockAsyncReport(() => new DataResponse(data));
+    setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
-    const regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
-    const date = res.data[0].date.toISOString();
 
     expect(res.data[0].marketplace_name).toEqual('United States');
     expect(res.data[0]).toHaveProperty('product_name');
-    expect(regex.test(date)).toBe(true);
   });
 });

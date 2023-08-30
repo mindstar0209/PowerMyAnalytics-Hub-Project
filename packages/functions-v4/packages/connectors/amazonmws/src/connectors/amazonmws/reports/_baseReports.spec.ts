@@ -1,4 +1,4 @@
-import {AmazonMwsReportConfig, BaseReports} from './_baseReports';
+import {AmazonMWSReportConfig, BaseReports} from './_baseReports';
 import {AsyncDataResponse, DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
@@ -13,9 +13,9 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {AmazonMWSConnector} from '../amazonmws.connector';
 
 class MockAmazonMwsBaseReport extends BaseReports {
-  type = 'returns_FBA';
+  type = 'mock';
 
-  buildData(res: DataResponse, config: AmazonMwsReportConfig, account: AmazonMWSAccount): DataResponse | Promise<any> {
+  buildData(res: DataResponse, config: AmazonMWSReportConfig, account: AmazonMWSAccount): DataResponse | Promise<any> {
     return res.map((datum: any) => {
       const fixed = fixKeysName(datum);
       fixed.date = fixed.approval_date;
@@ -30,7 +30,7 @@ describe('Base Report', () => {
 
   let report: BaseReports;
   let dateRange: DateRange;
-  let config: AmazonMwsReportConfig;
+  let config: AmazonMWSReportConfig;
   let reportSpy: jest.SpyInstance;
   let data: any[];
 
@@ -60,7 +60,7 @@ describe('Base Report', () => {
     return reportSpy;
   }
 
-  it('report should get async report', async () => {
+  it('should create async report', async () => {
     setupMockReport(() => new AsyncDataResponse('some-token'));
 
     const res = await report.report(account, dateRange, config);
@@ -96,7 +96,7 @@ describe('Base Report', () => {
       setupMockReport(() => reportStatus);
 
       const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
-      expect(status).toEqual({processingStatus: 'CANCELLED'});
+      expect(status).toEqual(reportStatus);
     });
 
     it('should return the report info if its status is "DONE', async () => {
@@ -104,11 +104,11 @@ describe('Base Report', () => {
       setupMockReport(() => reportStatus);
 
       const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
-      expect(status).toEqual({processingStatus: 'DONE'});
+      expect(status).toEqual(reportStatus);
     });
 
     it('should return false when async does not finish', async () => {
-      const reportStatus = {};
+      const reportStatus = {processingStatus: 'IN_PROGRESS'};
       setupMockReport(() => reportStatus);
 
       const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
@@ -118,7 +118,7 @@ describe('Base Report', () => {
 
   describe('asyncReportData', () => {
     it('should get empty report', async () => {
-      setupMockAsyncReport(() => new DataResponse([]));
+      setupMockAsyncReportDownload(() => new DataResponse([]));
       const reportStatus = {processingStatus: 'CANCELLED'};
 
       const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
@@ -128,9 +128,10 @@ describe('Base Report', () => {
 
     it('should get empty report', async () => {
       const reportStatus = {processingStatus: 'DONE', reportDocumentId: 'abc'};
-      setupMockAsyncReport(() => new DataResponse(data));
+      const reportInfo = 'undefined';
+      setupMockAsyncReportDownload(() => new DataResponse(data));
 
-      const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+      const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
       expect(res).toBeInstanceOf(DataResponse);
     });
@@ -149,13 +150,13 @@ export function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, 
     account,
     new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     report,
-    () => setupMockAsyncReport(() => new DataResponse(data)),
-    'undefined',
+    () => setupMockAsyncReportDownload(() => new DataResponse(data)),
+    undefined,
     type
   );
 }
 
-export function setupMockAsyncReport(func: CallableFunction) {
+export function setupMockAsyncReportDownload(func: CallableFunction) {
   class MockAmazonMWSAPI {
     async downloadReport(...args: any[]) {
       return func(...args);

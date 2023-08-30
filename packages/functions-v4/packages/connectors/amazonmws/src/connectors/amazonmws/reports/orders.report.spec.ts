@@ -2,7 +2,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsOrdersReport} from './orders.report';
-import {AmazonMwsReportConfig} from './_baseReports';
+import {AmazonMWSReportConfig} from './_baseReports';
 import fs from 'fs';
 import path from 'path';
 import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
@@ -10,13 +10,14 @@ import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {AmazonMWSConnector} from '../amazonmws.connector';
+import {setupMockAsyncReportDownload} from './_baseReports.spec';
 
 describe('AmazonMwsOrdersReport', () => {
   const account = {id: '123'} as unknown as AmazonMWSAccount;
 
   let report: AmazonMwsOrdersReport;
   let dateRange: DateRange;
-  let config: AmazonMwsReportConfig;
+  let config: AmazonMWSReportConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 
@@ -52,19 +53,6 @@ describe('AmazonMwsOrdersReport', () => {
     {type: 'orders'}
   );
 
-  function setupMockAsyncReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
-      async downloadReport(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
-    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'downloadReport');
-    return reportSpy;
-  }
-
   function setupMockReport(func: CallableFunction) {
     class MockAmazonMwsAPI {
       async spReports(...args: any[]) {
@@ -79,7 +67,7 @@ describe('AmazonMwsOrdersReport', () => {
   }
 
   it('should get empty report', async () => {
-    setupMockAsyncReport(() => new DataResponse([]));
+    setupMockAsyncReportDownload(() => new DataResponse([]));
 
     const reportStatus = {processingStatus: 'DONE'};
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
@@ -88,12 +76,12 @@ describe('AmazonMwsOrdersReport', () => {
   });
 
   it('should build data for order report', async () => {
-    setupMockAsyncReport(() => new DataResponse(data));
+    setupMockAsyncReportDownload(() => new DataResponse(data));
     const mockChildToParentAsin = {
       B00A019X3E: 'B09HQD6H5C',
       B00BKIDX4Q: 'B09FJ29WQK',
     };
-    const mock = jest.spyOn(AmazonMwsOrdersReport.prototype, 'getChild');
+    const mock = jest.spyOn(AmazonMwsOrdersReport.prototype, 'getParentAsins');
     mock.mockResolvedValue(mockChildToParentAsin);
 
     const reportStatus = {processingStatus: 'DONE'};

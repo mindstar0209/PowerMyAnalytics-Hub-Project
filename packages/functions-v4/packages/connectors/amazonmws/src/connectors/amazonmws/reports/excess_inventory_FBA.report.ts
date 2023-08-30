@@ -4,7 +4,6 @@ import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {amazonMWSMarketplaces} from '../constants';
 import {FieldsMapper} from '@pma-functions/shared/src/fields-mapper/fields-mapper';
-import {marketplace} from './util';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 // Preserve legacy fields names -> API new names (GET_FBA_INVENTORY_PLANNING_DATA replace both age report and excess inventory report)
@@ -26,13 +25,12 @@ export class AmazonMwsExcessInventoryFBAReport extends BaseLifeTimeReports {
   type = 'excess_inventory_FBA';
 
   groupKeys = ['account_id', 'sku', 'marketplace_id'];
-  maxReportDays = Infinity;
   joins = {inventory_FBA: {isUnique: true, keys: ['sku', 'marketplace_id']}};
 
   fieldsMapper = new FieldsMapper(amazonMWSFieldsLegacyToAPI);
 
   buildDataReport(res: any, config: any, account: AmazonMWSAccount) {
-    const marketplaceName = marketplace(config.marketplace_id);
+    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
 
     return this.fieldsMapper.buildData(res).map((datum: any) => {
       const fixed = fixKeysName(datum, true);

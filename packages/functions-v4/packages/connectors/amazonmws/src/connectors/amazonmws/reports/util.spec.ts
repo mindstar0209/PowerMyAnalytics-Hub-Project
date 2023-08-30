@@ -1,5 +1,5 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {baseBuildData, marketplace} from './util';
+import {verifyReportStructure} from './util';
 import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
 
 describe('amazon util', () => {
@@ -14,19 +14,7 @@ describe('amazon util', () => {
         price: 'abc',
       },
     ]);
-    const fields = ['seller-sku', 'price'];
-    expect(() => baseBuildData(data, fields)).toThrow(TryAgainSoonResetAuxiliaryError);
-  });
-
-  it('should return market place name', async () => {
-    const marketplaceName = marketplace('ATVPDKIKX0DER');
-
-    expect(marketplaceName).toEqual('United States');
-  });
-
-  it('should return null', async () => {
-    const marketplaceName = marketplace('');
-
-    expect(marketplaceName).toEqual(null);
+    const fields = ['price'];
+    expect(() => verifyReportStructure(data, fields)).toThrow(TryAgainSoonResetAuxiliaryError);
   });
 });

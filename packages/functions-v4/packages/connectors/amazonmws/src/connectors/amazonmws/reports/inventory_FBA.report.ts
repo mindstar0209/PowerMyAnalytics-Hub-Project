@@ -2,7 +2,7 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {BaseDataInvariantReports} from './_baseDateInvariantReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {amazonMWSMarketplaces} from '../constants';
-import {currentDateTime, marketplace} from './util';
+import {currentDateTime} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMwsInventoryFBAReport extends BaseDataInvariantReports {
@@ -11,10 +11,10 @@ export class AmazonMwsInventoryFBAReport extends BaseDataInvariantReports {
   maxReportDays = Infinity;
   joins = {estimated_fee_FBA: {keys: ['sku'], onlyLastRow: true}};
 
-  buildDataReport(res: DataResponse, config: any, account: AmazonMWSAccount) {
+  buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {
     const today = currentDateTime();
 
-    const marketplaceName = marketplace(config.marketplace_id);
+    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
 
     return res.map((datum: any) => {
       const fixed = fixKeysName(datum);

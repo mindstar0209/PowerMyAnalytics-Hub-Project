@@ -6,14 +6,13 @@ import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {asyncReportDataUtil, asyncReportStatusUtil} from './util';
 
-export interface AmazonMwsReportConfig extends ReportDataConfig {
+export interface AmazonMWSReportConfig extends ReportDataConfig {
   marketplace_id?: string;
   status?: string | string[];
 }
 
-export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, AmazonMwsReportConfig> {
-  type = '';
-  reportType = '';
+export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, AmazonMWSReportConfig> {
+  abstract type: string;
 
   asyncPollingWait = 2000;
   isLive = false;
@@ -22,7 +21,7 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
 
   abstract buildData(
     res: DataResponse,
-    config: AmazonMwsReportConfig,
+    config: AmazonMWSReportConfig,
     account: AmazonMWSAccount
   ): DataResponse | Promise<any>;
 
@@ -33,7 +32,7 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
   async asyncReportData(
     account: AmazonMWSAccount,
     dateRange: DateRange,
-    config: AmazonMwsReportConfig,
+    config: AmazonMWSReportConfig,
     reportInfo: string,
     reportStatus: any
   ): Promise<any> {
@@ -44,7 +43,7 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
     return this.buildData(res, config, account);
   }
 
-  async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMwsReportConfig) {
+  async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
     return client.spReports(config.type, dateRange);
   }

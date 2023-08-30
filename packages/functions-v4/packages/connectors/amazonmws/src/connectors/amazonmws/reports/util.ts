@@ -3,9 +3,8 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {AmazonMwsReportConfig} from './_baseReports';
+import {AmazonMWSReportConfig} from './_baseReports';
 import {AmazonMWSMarketplaceReportConfig} from './_baseLifeTimeReports';
-import {amazonMWSMarketplaces} from '../constants';
 
 export async function getMarketplaceReport(account: AmazonMWSAccount, config: AmazonMWSMarketplaceReportConfig) {
   const client = AmazonMWSAuth.getClient(account);
@@ -16,7 +15,7 @@ export async function getMarketplaceReport(account: AmazonMWSAccount, config: Am
 export async function asyncReportStatusUtil(
   account: AmazonMWSAccount,
   dateRange: DateRange,
-  config: AmazonMwsReportConfig,
+  config: AmazonMWSReportConfig,
   reportInfo: any
 ) {
   const client = AmazonMWSAuth.getClient(account);
@@ -36,7 +35,7 @@ export async function asyncReportStatusUtil(
 export async function asyncReportDataUtil(
   account: AmazonMWSAccount,
   dateRange: DateRange,
-  config: AmazonMwsReportConfig,
+  config: AmazonMWSReportConfig,
   reportInfo: string,
   reportStatus: any
 ): Promise<any> {
@@ -56,11 +55,7 @@ export const currentDateTime = () => {
   return today;
 };
 
-export const marketplace = (marketplace_id: string) => {
-  return marketplace_id ? amazonMWSMarketplaces[marketplace_id].name : null;
-};
-
-export const baseBuildData = (res: DataResponse, fields: string[] = ['Business Price']) => {
+export function verifyReportStructure(res: DataResponse, fields: string[] = ['Business Price']) {
   // Make sure there are no shifted, bad reports resulted
   res.forEach((datum: any) => {
     const isShifted = fields.some(field => datum[field] && isNaN(datum[field]));
@@ -68,4 +63,4 @@ export const baseBuildData = (res: DataResponse, fields: string[] = ['Business P
       throw new TryAgainSoonResetAuxiliaryError('Bad report data, please try again later');
     }
   });
-};
+}

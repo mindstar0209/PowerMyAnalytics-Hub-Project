@@ -1,62 +1,11 @@
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {AmazonMwsReportConfig, BaseReports} from './_baseReports';
+import {AmazonMWSReportConfig, BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {amazonMWSMarketplaces} from '../constants';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportFilter, ReportFilterConditionGroup} from '@pma/shared/types/filter/filter';
-
-function orderStatusReportFilters(status: string | string[]): ReportFilter | undefined {
-  // config could be an array (Sheets) or a string (DS)
-  status = Array.isArray(status) ? status.join(',') : status;
-  if (!status) {
-    return undefined;
-  }
-
-  const conditionGroups: ReportFilterConditionGroup[] = [
-    {
-      includeExclude: 'include',
-      conditions: [
-        {
-          field: 'order_status',
-          operator: 'in',
-          value: status.split(','),
-        },
-      ],
-    },
-  ];
-
-  if (status.includes('Shipped')) {
-    // all "Shipped..." statuses
-    conditionGroups.push({
-      includeExclude: 'include',
-      conditions: [
-        {
-          field: 'order_status',
-          operator: 'startsWith',
-          value: 'Shipped',
-        },
-      ],
-    });
-  }
-
-  if (status.includes('Pending')) {
-    // all "Pending..." statuses
-    conditionGroups.push({
-      includeExclude: 'include',
-      conditions: [
-        {
-          field: 'order_status',
-          operator: 'startsWith',
-          value: 'Pending',
-        },
-      ],
-    });
-  }
-
-  return {conditionGroups};
-}
 
 export class AmazonMwsOrdersReport extends BaseReports {
   type = 'orders';
@@ -109,7 +58,7 @@ export class AmazonMwsOrdersReport extends BaseReports {
       return res;
     }
 
-    const childToParentAsin = await this.getChild(marketplacesToAsins, account);
+    const childToParentAsin = await this.getParentAsins(marketplacesToAsins, account);
 
     // update order parent asin
     res.forEach((datum: any) => {
@@ -119,12 +68,63 @@ export class AmazonMwsOrdersReport extends BaseReports {
     return res;
   }
 
-  getChild(marketplacesToAsins: any, account: AmazonMWSAccount) {
+  getParentAsins(marketplacesToAsins: any, account: AmazonMWSAccount) {
     const client = AmazonMWSAuth.getClient(account);
     return client.childToParentAsin(marketplacesToAsins);
   }
 
-  filters(config: AmazonMwsReportConfig): ReportFilter | undefined {
+  filters(config: AmazonMWSReportConfig): ReportFilter | undefined {
+    function orderStatusReportFilters(status: string | string[]): ReportFilter | undefined {
+      // config could be an array (Sheets) or a string (DS)
+      status = Array.isArray(status) ? status.join(',') : status;
+      if (!status) {
+        return undefined;
+      }
+
+      const conditionGroups: ReportFilterConditionGroup[] = [
+        {
+          includeExclude: 'include',
+          conditions: [
+            {
+              field: 'order_status',
+              operator: 'in',
+              value: status.split(','),
+            },
+          ],
+        },
+      ];
+
+      if (status.includes('Shipped')) {
+        // all "Shipped..." statuses
+        conditionGroups.push({
+          includeExclude: 'include',
+          conditions: [
+            {
+              field: 'order_status',
+              operator: 'startsWith',
+              value: 'Shipped',
+            },
+          ],
+        });
+      }
+
+      if (status.includes('Pending')) {
+        // all "Pending..." statuses
+        conditionGroups.push({
+          includeExclude: 'include',
+          conditions: [
+            {
+              field: 'order_status',
+              operator: 'startsWith',
+              value: 'Pending',
+            },
+          ],
+        });
+      }
+
+      return {conditionGroups};
+    }
+
     return orderStatusReportFilters(config.status!);
   }
 }

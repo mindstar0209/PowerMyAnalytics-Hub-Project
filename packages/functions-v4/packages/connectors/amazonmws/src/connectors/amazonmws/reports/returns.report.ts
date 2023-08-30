@@ -11,7 +11,7 @@ const amazonMWSReturnsDictionary: Dictionary<string> = {
   'Refunded Amount': 'Refunded amount',
 };
 
-export class AmazonMwsReturnsReport extends BaseReports {
+export class AmazonMWSReturnsReport extends BaseReports {
   type = 'returns';
 
   maxReportDays = 60;

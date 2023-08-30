@@ -1,17 +1,17 @@
 import {Schema} from '@pma/shared/types/connector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {AmazonMwsConnectorSchema} from './amazonmws.schema';
+import {AmazonMWSConnectorSchema} from './amazonmws.schema';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 describe('AmazonMwsConnectorSchema', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
 
-  let schema: AmazonMwsConnectorSchema;
+  let schema: AmazonMWSConnectorSchema;
   let account: AmazonMWSAccount;
   const config: Dictionary<any> = {};
   beforeEach(() => {
-    schema = new AmazonMwsConnectorSchema('amazonmws', testEnvironment.database, [], new Set());
+    schema = new AmazonMWSConnectorSchema('amazonmws', testEnvironment.database, [], new Set());
     account = {} as unknown as AmazonMWSAccount;
   });
 

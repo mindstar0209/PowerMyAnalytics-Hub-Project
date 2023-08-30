@@ -2,7 +2,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {AmazonMwsReportConfig} from './_baseReports';
+import {AmazonMWSReportConfig} from './_baseReports';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {asyncReportDataUtil, asyncReportStatusUtil, getMarketplaceReport} from './util';
 
@@ -14,11 +14,12 @@ export abstract class BaseDataInvariantReports extends DateInvariantConnectorRep
   AmazonMWSAccount,
   AmazonMwsDateInvariantReportConfig
 > {
-  type = '';
+  abstract type: string;
 
   asyncPollingWait = 2000;
   isLive = false;
-  abstract buildDataReport(res: DataResponse, config: AmazonMwsReportConfig, account: AmazonMWSAccount): DataResponse;
+
+  abstract buildData(res: DataResponse, config: AmazonMWSReportConfig, account: AmazonMWSAccount): DataResponse;
 
   async asyncReportStatus(account: AmazonMWSAccount, dateRange: DateRange, config: any, reportInfo: any) {
     return asyncReportStatusUtil(account, dateRange, config, reportInfo);
@@ -36,7 +37,7 @@ export abstract class BaseDataInvariantReports extends DateInvariantConnectorRep
       return res;
     }
 
-    return this.buildDataReport(res, config, account);
+    return this.buildData(res, config, account);
   }
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMwsDateInvariantReportConfig) {

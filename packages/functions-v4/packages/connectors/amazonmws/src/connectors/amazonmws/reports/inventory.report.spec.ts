@@ -4,11 +4,9 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsInventoryReport} from './inventory.report';
 import fs from 'fs';
 import path from 'path';
-import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
-import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {AmazonMWSMarketplaceReportConfig} from './_baseLifeTimeReports';
 import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
-import {testAmazonMWSBaseReport} from './_baseReports.spec';
+import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 
 describe('AmazonMwsInventoryReport', () => {
   const account = {
@@ -21,7 +19,6 @@ describe('AmazonMwsInventoryReport', () => {
   let dateRange: DateRange;
   let config: AmazonMWSMarketplaceReportConfig;
   let data: any[];
-  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new AmazonMwsInventoryReport();
@@ -39,19 +36,6 @@ describe('AmazonMwsInventoryReport', () => {
     ]);
   });
 
-  function setupMockAsyncReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
-      async downloadReport(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
-    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'downloadReport');
-    return reportSpy;
-  }
-
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/inventoryReport.json'))));
     testAmazonMWSBaseReport(account, new AmazonMwsInventoryReport(), data, {
@@ -61,7 +45,7 @@ describe('AmazonMwsInventoryReport', () => {
   });
 
   it('should get empty report', async () => {
-    setupMockAsyncReport(() => new DataResponse([]));
+    setupMockAsyncReportDownload(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
@@ -70,23 +54,20 @@ describe('AmazonMwsInventoryReport', () => {
   });
 
   it('should build data for inventory report', async () => {
-    setupMockAsyncReport(() => new DataResponse(data));
+    setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
-    const regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
-    const date = res.data[0].date.toISOString();
 
     expect(res.data[0].marketplace_name).toEqual('United States');
     expect(res.data[0]).toHaveProperty('asin');
     expect(res.data[0]).toHaveProperty('inventory_quantity');
     expect(res.data[0]).not.toHaveProperty('asin1');
     expect(res.data[0]).not.toHaveProperty('quantity');
-    expect(regex.test(date)).toBe(true);
   });
 
   it('should translate the report', async () => {
-    setupMockAsyncReport(
+    setupMockAsyncReportDownload(
       () =>
         new DataResponse([
           {
@@ -109,7 +90,7 @@ describe('AmazonMwsInventoryReport', () => {
 
   it('should throw error when return quantity field is no number', async () => {
     data[0]['quantity'] = 'string';
-    setupMockAsyncReport(() => new DataResponse(data));
+    setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
 
     await expect(() => report.asyncReportData(account, dateRange, config, '', reportStatus)).rejects.toThrow(
@@ -118,7 +99,7 @@ describe('AmazonMwsInventoryReport', () => {
   });
 
   it('should throw bad report data error', async () => {
-    setupMockAsyncReport(
+    setupMockAsyncReportDownload(
       () =>
         new DataResponse([
           {

@@ -5,14 +5,14 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {AmazonMwsProvider} from '../../provider/amazonmws.provider';
 import {AmazonMwsConnectorConfig} from './config/amazonmws.config';
-import {AmazonMwsConnectorSchema} from './schema/amazonmws.schema';
+import {AmazonMWSConnectorSchema} from './schema/amazonmws.schema';
 import {AmazonMWSAccount} from '../../amazonmws.account';
 import {AmazonMwsOrdersReport} from './reports/orders.report';
 import {AmazonMwsFeesReport} from './reports/fees.report';
-import {AmazonMwsReturnsReport} from './reports/returns.report';
+import {AmazonMWSReturnsReport} from './reports/returns.report';
 import {AmazonMwsReimbReport} from './reports/reimb.report';
 import {AmazonMwsEstimatedFeeFBAReport} from './reports/estimated_fee_FBA.report';
-import {AmazonMwsReturnsFBAReport} from './reports/returns_FBA.report';
+import {AmazonMWSReturnsFBAReport} from './reports/returns_FBA.report';
 import {AmazonMwsFeedbackReport} from './reports/feedback.report';
 import {AmazonMwsInventoryEventsFBAReport} from './reports/inventory_events_FBA.report';
 import {AmazonMwsInventoryReport} from './reports/inventory.report';
@@ -33,16 +33,16 @@ export class AmazonMWSConnector extends Connector<AmazonMWSAccount> {
   config = new AmazonMwsConnectorConfig();
 
   customSchema = require('./schema/schema.json');
-  schemaClass = AmazonMwsConnectorSchema;
+  schemaClass = AmazonMWSConnectorSchema;
   secrets = ['AMAZONMWS_CLIENT_SECRET'];
 
   reports = [
     new AmazonMwsOrdersReport(),
     new AmazonMwsFeesReport(),
-    new AmazonMwsReturnsReport(),
+    new AmazonMWSReturnsReport(),
     new AmazonMwsReimbReport(),
     new AmazonMwsEstimatedFeeFBAReport(),
-    new AmazonMwsReturnsFBAReport(),
+    new AmazonMWSReturnsFBAReport(),
     new AmazonMwsFeedbackReport(),
     new AmazonMwsInventoryEventsFBAReport(),
     new AmazonMwsInventoryReport(),

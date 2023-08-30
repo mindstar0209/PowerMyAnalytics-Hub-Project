@@ -4,10 +4,8 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsEstimatedFeeReport} from './estimated_fee.report';
 import fs from 'fs';
 import path from 'path';
-import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
-import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {AmazonMWSMarketplaceReportConfig} from './_baseLifeTimeReports';
-import {testAmazonMWSBaseReport} from './_baseReports.spec';
+import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 
 describe('AmazonMwsEstimatedFeeReport', () => {
   const account = {
@@ -20,7 +18,6 @@ describe('AmazonMwsEstimatedFeeReport', () => {
   let dateRange: DateRange;
   let config: AmazonMWSMarketplaceReportConfig;
   let data: any[];
-  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new AmazonMwsEstimatedFeeReport();
@@ -39,19 +36,6 @@ describe('AmazonMwsEstimatedFeeReport', () => {
     ]);
   });
 
-  function setupMockAsyncReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
-      async downloadReport(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
-    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'downloadReport');
-    return reportSpy;
-  }
-
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/estimatedFeeReport.json'))));
     testAmazonMWSBaseReport(account, new AmazonMwsEstimatedFeeReport(), data, {
@@ -61,7 +45,7 @@ describe('AmazonMwsEstimatedFeeReport', () => {
   });
 
   it('should get empty report', async () => {
-    setupMockAsyncReport(() => new DataResponse([]));
+    setupMockAsyncReportDownload(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
@@ -70,15 +54,12 @@ describe('AmazonMwsEstimatedFeeReport', () => {
   });
 
   it('should build data for estimated fee report', async () => {
-    setupMockAsyncReport(() => new DataResponse(data));
+    setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
-    const regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
-    const date = res.data[0].date.toISOString();
 
     expect(res.data[0]).toHaveProperty('seller_sku');
     expect(res.data[0].asin).toEqual(null);
-    expect(regex.test(date)).toBe(true);
   });
 });

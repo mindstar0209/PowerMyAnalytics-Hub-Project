@@ -39,7 +39,7 @@ export class AmazonMwsFeedbackReport extends BaseReports {
   async buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {
     const firstRow = res.at(0);
     // define marketplace for converting date
-    // spanish feedback but the default market place is USA, convert date like Spain
+    // spanish feedback but the default marketplace is USA, convert date like Spain
     const marketPlace = firstRow['Fecha'] ? 'A1RKKUPIHCS9HS' : account.marketplace;
 
     // translate

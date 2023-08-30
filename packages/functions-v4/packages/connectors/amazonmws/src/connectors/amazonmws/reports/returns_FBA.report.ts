@@ -3,7 +3,7 @@ import {BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export class AmazonMwsReturnsFBAReport extends BaseReports {
+export class AmazonMWSReturnsFBAReport extends BaseReports {
   type = 'returns_FBA';
 
   async buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {

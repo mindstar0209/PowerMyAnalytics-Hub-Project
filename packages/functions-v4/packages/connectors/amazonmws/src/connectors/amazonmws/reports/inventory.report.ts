@@ -3,7 +3,7 @@ import {BaseDataInvariantReports} from './_baseDateInvariantReports';
 import {amazonMWSMarketplaces} from '../constants';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import * as httpErrors from 'http-errors';
-import {baseBuildData, currentDateTime, marketplace} from './util';
+import {verifyReportStructure, currentDateTime} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
@@ -243,13 +243,13 @@ export class AmazonMwsInventoryReport extends BaseDataInvariantReports {
   isBackfill = false;
   joins = {estimated_fee: {keys: ['seller_sku', 'marketplace_id'], onlyLastRow: true}};
 
-  buildDataReport(res: DataResponse, config: any, account: AmazonMWSAccount) {
-    baseBuildData(res, ['price']);
+  buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {
+    verifyReportStructure(res, ['price']);
 
     const firstRow = res.at(0);
     const today = currentDateTime();
 
-    const marketplaceName = marketplace(config.marketplace_id);
+    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
     // Translate columns names: Spanish | German | French | Italian
     if (firstRow['ASIN 1'] || !firstRow['price']) {
       res.map((datum: any) => {

@@ -3,7 +3,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 
-export class AmazonMwsConnectorSchema extends ConnectorSchema {
+export class AmazonMWSConnectorSchema extends ConnectorSchema {
   async customize(schema: Schema, config?: Dictionary<string>, account?: AmazonMWSAccount) {
     schema.push({
       name: 'reason_',

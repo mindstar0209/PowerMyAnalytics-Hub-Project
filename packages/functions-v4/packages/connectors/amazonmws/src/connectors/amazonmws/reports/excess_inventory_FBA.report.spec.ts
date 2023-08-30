@@ -4,10 +4,8 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMwsExcessInventoryFBAReport} from './excess_inventory_FBA.report';
 import fs from 'fs';
 import path from 'path';
-import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
-import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {AmazonMWSMarketplaceReportConfig} from './_baseLifeTimeReports';
-import {testAmazonMWSBaseReport} from './_baseReports.spec';
+import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 
 describe('AmazonMwsExcessInventoryFBAReport', () => {
   const account = {
@@ -20,7 +18,6 @@ describe('AmazonMwsExcessInventoryFBAReport', () => {
   let dateRange: DateRange;
   let config: AmazonMWSMarketplaceReportConfig;
   let data: any[];
-  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new AmazonMwsExcessInventoryFBAReport();
@@ -33,19 +30,6 @@ describe('AmazonMwsExcessInventoryFBAReport', () => {
 
     expect(queries).toEqual([{account_id: '123', marketplace_id: 'ATVPDKIKX0DER'}]);
   });
-
-  function setupMockAsyncReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
-      async downloadReport(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
-    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'downloadReport');
-    return reportSpy;
-  }
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/excessInventoryFbaReport.json'))));
@@ -63,7 +47,7 @@ describe('AmazonMwsExcessInventoryFBAReport', () => {
   });
 
   it('should build data for excess inventory fba report', async () => {
-    setupMockAsyncReport(() => new DataResponse(data));
+    setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);

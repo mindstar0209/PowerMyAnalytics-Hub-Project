@@ -317,6 +317,7 @@ export class AmazonMWSConnector extends DataConnector<
 
     switch (type) {
       case 'GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_GENERAL': // orders
+        console.log(222222, res);
         report = res.map((datum: any) => {
           const fixed = fixKeysName(datum);
           fixed.date = fixed.purchase_date;
@@ -636,6 +637,7 @@ export class AmazonMWSConnector extends DataConnector<
     }
 
     const reportStatus = req.data;
+    console.log(1111111, reportStatus);
     if (reportStatus.processingStatus === 'DONE' || reportStatus.processingStatus === 'CANCELLED') {
       // CANCELLED is equal to "done no data"
       return reportStatus;

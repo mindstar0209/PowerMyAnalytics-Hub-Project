@@ -2,18 +2,17 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {amazonMWSMarketplaces} from '../constants';
-import {baseBuildData, currentDateTime, marketplace} from './util';
+import {verifyReportStructure, currentDateTime} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMwsEstimatedFeeReport extends BaseLifeTimeReports {
   type = 'estimated_fee';
 
   groupKeys = ['account_id', 'seller_sku', 'marketplace_id'];
-  maxReportDays = Infinity;
 
   buildDataReport(res: DataResponse, config: any, account: AmazonMWSAccount) {
-    baseBuildData(res, ['price']);
-    const marketplaceName = marketplace(config.marketplace_id);
+    verifyReportStructure(res, ['price']);
+    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
 
     const today = currentDateTime();
 

@@ -11,7 +11,6 @@ export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
   type = 'estimated_fee_FBA';
 
   groupKeys = ['account_id', 'sku'];
-  maxReportDays = Infinity;
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSMarketplaceReportConfig) {
     const client = AmazonMWSAuth.getClient(account);

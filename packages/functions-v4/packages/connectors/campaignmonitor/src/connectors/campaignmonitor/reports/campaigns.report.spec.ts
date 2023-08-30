@@ -68,8 +68,12 @@ describe('CampaignMonitorCampaignsReport', () => {
         return func(...args);
       }
 
-      async getListCampaignsJourneys(...args: any[]) {
+      async reportHelper(...args: any[]) {
         return helperData;
+      }
+
+      async getListCampaignsJourneys(...args: any[]) {
+        return infoData;
       }
     }
 
@@ -95,10 +99,19 @@ describe('CampaignMonitorCampaignsReport', () => {
   it('should get campaigns report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const campaignRaws = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'reportHelper');
+    const resWithoutSentDate = jest.spyOn(CampaignMonitorAPIClient.prototype, 'getCampaignsReport');
+    resWithoutSentDate.mockImplementation(() => {
+      return Promise.resolve(new DataResponse(data));
+    });
 
-    campaignRaws.mockImplementation(() => {
+    const emptyCampaignRaws = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'reportHelper');
+    emptyCampaignRaws.mockImplementation(() => {
       return Promise.resolve(helperData as any[]);
+    });
+
+    const helperInfoData = jest.spyOn(CampaignMonitorAPIClient.prototype, 'getListCampaignsJourneys');
+    helperInfoData.mockImplementation(() => {
+      return Promise.resolve(new DataResponse(infoData));
     });
 
     const res = await report.report(account, dateRange, config);

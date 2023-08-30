@@ -552,7 +552,7 @@ describe('Aggregate Metrics Formulas', () => {
     ];
     const metrics = ['actions_custom_total_act_2050373565062583', 'actions_custom_total'];
     const auxDimensions = new Set(metrics);
-    const formula = {actions_custom_total: 'actions_custom_total_act_2050373565062583 + 0'};
+    const formula = {actions_custom_total: 'SUM(actions_custom_total_act_2050373565062583)'};
     const aggregatedMetrics = aggregateMetricsFormulas(array, metrics, auxDimensions, formula);
     expect(aggregatedMetrics[0].actions_custom_total).toBe(9);
   });
@@ -577,7 +577,8 @@ describe('Aggregate Metrics Formulas', () => {
     ];
     const auxDimensions = new Set(metrics);
     const formula = {
-      actions_custom_total: 'actions_custom_total_act_2050373565062583 + actions_custom_total_act_2050373565062584',
+      actions_custom_total:
+        'SUM(actions_custom_total_act_2050373565062583 + actions_custom_total_act_2050373565062584)',
     };
     const aggregatedMetrics = aggregateMetricsFormulas(array, metrics, auxDimensions, formula);
     expect(aggregatedMetrics[0].actions_custom_total).toBe(13);

@@ -376,6 +376,10 @@ export class AmazonAdsConnector extends DataConnector<
     return data.map(datum => {
       datum.campaignName = datum.name;
       delete datum.name;
+
+      datum.campaignTargetingType = datum.targetingType; // #3527
+      delete datum.targetingType;
+
       delete datum.bidding;
       delete datum.creative;
 
@@ -428,6 +432,7 @@ export class AmazonAdsConnector extends DataConnector<
           },
           null,
           {
+            count: 5000, // max 5000
             startIndex: config.page || 0,
           }
         );
@@ -528,6 +533,7 @@ export class AmazonAdsConnector extends DataConnector<
               ];
               break;
             case 'performance_asins':
+              metrics = amazonAdsAsinsReportMetrics['sp'] as string[];
               groupBy = ['asin'];
               reportTypeId = 'spPurchasedProduct';
               filters = [
@@ -584,9 +590,6 @@ export class AmazonAdsConnector extends DataConnector<
             case 'performance_placement':
               body['segment'] = 'placement';
               recordType = 'campaigns';
-              break;
-            case 'performance_targets':
-              body['segment'] = 'query';
               break;
             case 'performance_productAds':
               if (profile.type === 'seller') {

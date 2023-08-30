@@ -440,7 +440,7 @@ export class FacebookAdsConnector extends DataConnector<
             description: 'Sum of all custom metrics.',
             dataType: 'NUMBER',
             formula: Object.keys(fbAccount.custom)
-              .map(c => `SUM(actions_' + ${c})`)
+              .map(c => `SUM(actions_${c})`)
               .join(' + '),
             semantics: {
               conceptType: 'METRIC',
@@ -457,7 +457,7 @@ export class FacebookAdsConnector extends DataConnector<
         label: 'Website Conversions',
         description: 'Sum of all custom metrics for all accounts.',
         dataType: 'NUMBER',
-        formula: `SUM(${fbAccounts.map((c: FacebookAdAccount) => 'actions_custom_total_' + c.id).join(' + ')})`,
+        formula: fbAccounts.map((c: FacebookAdAccount) => `SUM(actions_custom_total_${c.id})`).join(' + '),
         semantics: {
           conceptType: 'METRIC',
           semanticGroup: 'NUMERIC',

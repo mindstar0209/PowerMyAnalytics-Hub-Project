@@ -74,6 +74,12 @@ const adgroupsDimensionsJoin = {
   },
 };
 
+const dateRangeSensitiveByCampaignType = {
+  sp: 30,
+  sb: 1,
+  sd: 1,
+};
+
 export class AmazonAdsConnector extends DataConnector<
   AmazonAdsAccount,
   AmazonAdsOAuthProvider,
@@ -84,15 +90,18 @@ export class AmazonAdsConnector extends DataConnector<
   configMainKey = 'profile_id';
 
   dateRangeInvariant = new Set<AmazonAdsType>(['campaigns', 'adGroups']);
+
+  // date range must be one day for non sp campaigns
+  dateRangeSensitiveSecondaryKey = 'campaignType';
   dateRangeSensitive = {
-    performance_campaigns: 1, // date range must be one day
-    performance_adGroups: 1,
-    performance_productAds: 1,
-    performance_ads: 1,
-    performance_keywords: 1,
-    performance_placement: 1,
-    performance_asins: 1,
-    performance_targets: 1,
+    performance_campaigns: dateRangeSensitiveByCampaignType,
+    performance_adGroups: dateRangeSensitiveByCampaignType,
+    performance_productAds: dateRangeSensitiveByCampaignType,
+    performance_ads: dateRangeSensitiveByCampaignType,
+    performance_keywords: dateRangeSensitiveByCampaignType,
+    performance_placement: dateRangeSensitiveByCampaignType,
+    performance_asins: dateRangeSensitiveByCampaignType,
+    performance_targets: dateRangeSensitiveByCampaignType,
   };
 
   tablesPriority: AmazonAdsType[] = [

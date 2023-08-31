@@ -15,11 +15,7 @@ export class CampaignMonitorCampaignsDimensionsReport extends CampaignMonitorBas
 
     await super.validateClients(account, config);
 
-    const otherParams = {
-      page: config.page ?? 1,
-    };
-
-    const res = await client.getListCampaignsJourneys(config.client_id, 'campaigns', otherParams);
+    const res = await client.asyncCampaignsDimensionsReport(config.client_id, 'campaigns');
 
     return res.map((c: any) => ({
       campaign_id: c.CampaignID,

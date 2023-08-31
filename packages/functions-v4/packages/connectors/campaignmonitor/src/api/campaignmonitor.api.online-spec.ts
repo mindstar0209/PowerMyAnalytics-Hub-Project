@@ -88,4 +88,13 @@ describe('CampaignMonitor API', () => {
     expect(journeys.data.every((datum: any) => datum['id'])).toBeDefined();
     expect(journeys.data.every((datum: any) => datum['name'])).toBeDefined();
   });
+
+  it('should use requestSync method for campaignsDimensions report', async () => {
+    const campaignsDimensions = await client.asyncCampaignsDimensionsReport(
+      '6a15598527185158b2690e852073291a',
+      'campaigns'
+    );
+
+    expect(campaignsDimensions.data).toBeDefined();
+  });
 });

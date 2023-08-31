@@ -51,17 +51,14 @@ export class CampaignMonitorAPIClient {
     return new DataResponse(json, extras);
   }
 
-  async requestSync(path: string, otherParams = {}) {
+  private async requestSync(path: string) {
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(undefined);
     let data: any[] = [];
     while (pagination) {
-      const response: DataResponse = await this.request(
-        path,
-        otherParams || {
-          page: 1 || pagination.page,
-          pageSize: 1000,
-        }
-      );
+      const response: DataResponse = await this.request(path, {
+        page: pagination.page ?? 1,
+        pageSize: 1000,
+      });
 
       data = data.concat(response.data['Results']);
 
@@ -80,7 +77,7 @@ export class CampaignMonitorAPIClient {
 
   async getClientDetails(client_id: string) {
     // https://www.campaignmonitor.com/api/v3-3/clients/#getting-clients-details
-    const res = await this.request(`clients/${client_id}.json`, 'client');
+    const res = await this.request(`clients/${client_id}.json`);
 
     return res.data;
   }
@@ -127,12 +124,16 @@ export class CampaignMonitorAPIClient {
     return res.data;
   }
 
-  async getListCampaignsJourneys(client_id: string, type: string, otherParams?: object) {
-    if (otherParams) {
-      return this.requestSync(`clients/${client_id}/${type}.json`, otherParams);
-    } else {
-      return this.request(`clients/${client_id}/${type}.json`);
-    }
+  private asyncReportUrl(client_id: string, type: string) {
+    return `clients/${client_id}/${type}.json`;
+  }
+
+  async getListCampaignsJourneys(client_id: string, type: string) {
+    return this.request(this.asyncReportUrl(client_id, type));
+  }
+
+  async asyncCampaignsDimensionsReport(client_id: string, type: string) {
+    return this.requestSync(this.asyncReportUrl(client_id, type));
   }
 
   async getListsReport(list_id: string) {

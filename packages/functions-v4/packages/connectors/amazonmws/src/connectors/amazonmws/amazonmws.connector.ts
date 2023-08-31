@@ -3,7 +3,7 @@ import {Metadata} from '@pma-functions/connectors-base/src/metadata/metadata';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {AmazonMWSProvider} from '../../provider/amazonMWSProvider';
+import {AmazonMWSProvider} from '../../provider/amazonmws.provider';
 import {AmazonMWSConnectorConfig} from './config/amazonmws.config';
 import {AmazonMWSConnectorSchema} from './schema/amazonmws.schema';
 import {AmazonMWSAccount} from '../../amazonmws.account';

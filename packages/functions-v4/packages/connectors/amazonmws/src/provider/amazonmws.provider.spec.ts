@@ -1,4 +1,4 @@
-import {AmazonMWSProvider} from './amazonMWSProvider';
+import {AmazonMWSProvider} from './amazonmws.provider';
 
 describe('AmazonMWS Provider', () => {
   let provider: AmazonMWSProvider;

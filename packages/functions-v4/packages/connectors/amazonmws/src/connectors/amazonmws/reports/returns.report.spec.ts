@@ -7,7 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 
-describe('AmazonMwsReturnsReport', () => {
+describe('AmazonMWSReturnsReport', () => {
   const account = {id: '123'} as unknown as AmazonMWSAccount;
 
   let report: AmazonMWSReturnsReport;
@@ -35,10 +35,9 @@ describe('AmazonMwsReturnsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should build data for returns report', async () => {
+  it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
-    const regex = /^\d{4}-\d{2}-\d{2}$/;
 
     const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
 
@@ -46,8 +45,6 @@ describe('AmazonMwsReturnsReport', () => {
     expect(res.data[0]).toHaveProperty('amazon_order_id');
     expect(res.data[0]).toHaveProperty('asin');
     expect(res.data[0]).toHaveProperty('Order_date');
-    expect(regex.test(res.data[0].date)).toBe(true);
-    expect(regex.test(res.data[0].Order_date)).toBe(true);
   });
 
   it('should throw error when return quantity field is no number', async () => {

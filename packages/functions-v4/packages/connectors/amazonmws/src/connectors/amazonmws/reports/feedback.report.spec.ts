@@ -1,29 +1,29 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {AmazonMwsFeedbackReport} from './feedback.report';
+import {AmazonMWSFeedbackReport} from './feedback.report';
 import {AmazonMWSReportConfig} from './_baseReports';
 import fs from 'fs';
 import path from 'path';
 import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 
-describe('AmazonMwsFeedbackReport', () => {
+describe('AmazonMWSFeedbackReport', () => {
   const account = {id: '123', marketplace: 'ATVPDKIKX0DER'} as unknown as AmazonMWSAccount;
 
-  let report: AmazonMwsFeedbackReport;
+  let report: AmazonMWSFeedbackReport;
   let dateRange: DateRange;
   let config: AmazonMWSReportConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new AmazonMwsFeedbackReport();
+    report = new AmazonMWSFeedbackReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'feedback'};
   });
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/feedbackReport.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMwsFeedbackReport(), data, {type: 'feedback'});
+    testAmazonMWSBaseReport(account, new AmazonMWSFeedbackReport(), data, {type: 'feedback'});
   });
 
   it('should get empty report', async () => {
@@ -50,7 +50,7 @@ describe('AmazonMwsFeedbackReport', () => {
     expect(res.data[0].date).toEqual('2023-06-28');
   });
 
-  it('should build data for feedback report', async () => {
+  it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
 
     const reportStatus = {processingStatus: 'DONE'};

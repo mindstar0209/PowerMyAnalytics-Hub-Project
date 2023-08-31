@@ -3,10 +3,13 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
-import {AmazonMWSMarketplaceReportConfig, BaseLifeTimeReports} from './_baseLifeTimeReports';
+import {BaseLifeTimeReports} from './_baseLifeTimeReports';
+import {AmazonMWSByMarketplaceReportConfig} from './util';
 
-class MockAmazonMwsLifeTimeBaseReport extends BaseLifeTimeReports {
+class MockAmazonMWSLifeTimeBaseReport extends BaseLifeTimeReports {
   type = 'mock';
+  reportType = 'mock';
+
   groupKeys = ['mock'];
   buildDataReport(): any {
     return null;
@@ -18,23 +21,23 @@ describe('Base Lifetime Report', () => {
 
   let report: BaseLifeTimeReports;
   let dateRange: DateRange;
-  let config: AmazonMWSMarketplaceReportConfig;
+  let config: AmazonMWSByMarketplaceReportConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    report = new MockAmazonMwsLifeTimeBaseReport();
+    report = new MockAmazonMWSLifeTimeBaseReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'estimated_fee', marketplace_id: 'A1AM78C64UM0Y8'};
   });
 
   function setupMockReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
+    class MockAmazonMWSAPI {
       async spByMarketplaceReport(...args: any[]) {
         return func(...args);
       }
     }
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+    const api = new MockAmazonMWSAPI() as unknown as AmazonMWSAPIClient;
     jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'spByMarketplaceReport');
     return reportSpy;

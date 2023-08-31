@@ -19,7 +19,7 @@ const SellingPartnerAPI = require('amazon-sp-api');
 const application_id = 'amzn1.sp.solution.02320ae3-67cb-455b-ac17-7015e9c88e01';
 const AmazonMWSClientId = 'amzn1.application-oa2-client.6ab03c81472c47f691f0f56b3eeb032e';
 
-const amazonMwsCredentialsFields: ConfigItem[] = [
+const amazonMWSCredentialsFields: ConfigItem[] = [
   {
     type: 'INFO_LIST',
     name: 'amazonspInstructions',
@@ -73,7 +73,7 @@ export class AmazonMWSAuth extends TwoStepAuth<AmazonMWSAccount> {
    * Can emulate redirect: No
    */
 
-  authDetails: AuthDetails = new AuthDetails(this.type, amazonMwsCredentialsFields);
+  authDetails: AuthDetails = new AuthDetails(this.type, amazonMWSCredentialsFields);
 
   constructor() {
     super('amazonmws', {

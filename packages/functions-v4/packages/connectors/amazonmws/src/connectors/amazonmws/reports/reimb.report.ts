@@ -3,8 +3,9 @@ import {BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export class AmazonMwsReimbReport extends BaseReports {
+export class AmazonMWSReimbReport extends BaseReports {
   type = 'reimb';
+  reportType = 'GET_FBA_REIMBURSEMENTS_DATA';
 
   maxReportDays = 60;
 

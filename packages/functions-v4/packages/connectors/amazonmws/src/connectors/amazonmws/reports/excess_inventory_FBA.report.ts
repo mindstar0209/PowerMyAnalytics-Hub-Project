@@ -2,27 +2,17 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
-import {amazonMWSMarketplaces} from '../constants';
+import {amazonMWSFieldsLegacyToAPI, amazonMWSMarketplaces} from '../constants';
 import {FieldsMapper} from '@pma-functions/shared/src/fields-mapper/fields-mapper';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {queriesByMarketplace} from './util';
 
-// Preserve legacy fields names -> API new names (GET_FBA_INVENTORY_PLANNING_DATA replace both age report and excess inventory report)
-const amazonMWSFieldsLegacyToAPI: Dictionary<string> = {
-  total_quantity_sellable: 'available',
-  qty_with_removals_in_progress: 'pending-removal-quantity',
-  units_shipped_last_7_days: 'units-shipped-t7',
-  units_shipped_last_30_days: 'units-shipped-t30',
-  units_shipped_last_60_days: 'units-shipped-t60',
-  units_shipped_last_90_days: 'units-shipped-t90',
-  lowest_price_includes_shipping: 'lowest-price-new-plus-shipping',
-  estimated_excess: 'estimated-excess-quantity',
-  buybox_price: 'featuredoffer-price',
-};
+export interface AmazonMWSExcessInventoryFBAReportConfig extends ReportDataConfig {
+  marketplace_id: string;
+}
 
-export type AmazonMwsExcessInventoryFBAReportConfig = ReportDataConfig;
-
-export class AmazonMwsExcessInventoryFBAReport extends BaseLifeTimeReports {
+export class AmazonMWSExcessInventoryFBAReport extends BaseLifeTimeReports {
   type = 'excess_inventory_FBA';
+  reportType = 'GET_FBA_INVENTORY_PLANNING_DATA'; // retrieve the newest snapshot date, this report is now combine the age_FBA and excess_inventory_FBA reports #3239
 
   groupKeys = ['account_id', 'sku', 'marketplace_id'];
   joins = {inventory_FBA: {isUnique: true, keys: ['sku', 'marketplace_id']}};
@@ -58,21 +48,6 @@ export class AmazonMwsExcessInventoryFBAReport extends BaseLifeTimeReports {
   }
 
   queries(account: AmazonMWSAccount) {
-    const marketplaces = account.marketplaces || [];
-    const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
-    if (!isFBA) {
-      return [];
-    }
-    const isSupported = (m: string, t: string) => {
-      const s = amazonMWSMarketplaces[m] ? amazonMWSMarketplaces[m].unSupportedReports : null;
-      return !s || !s.has(t);
-    };
-
-    return marketplaces
-      .filter(m => isSupported(m, 'excess_inventory_FBA'))
-      .map(c => ({
-        ['account_id']: account.id,
-        marketplace_id: c,
-      })); // single marketplace per request
+    return queriesByMarketplace(account, 'excess_inventory_FBA');
   }
 }

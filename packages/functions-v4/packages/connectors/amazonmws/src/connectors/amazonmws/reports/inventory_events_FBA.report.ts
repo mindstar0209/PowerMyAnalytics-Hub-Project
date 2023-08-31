@@ -5,19 +5,20 @@ import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/repo
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export type AmazonMwsInventoryEventsFBAReportConfig = ReportDataConfig;
+export type AmazonMWSInventoryEventsFBAReportConfig = ReportDataConfig;
 
-export class AmazonMwsInventoryEventsFBAReport extends ConnectorReport<
+export class AmazonMWSInventoryEventsFBAReport extends ConnectorReport<
   AmazonMWSAccount,
-  AmazonMwsInventoryEventsFBAReportConfig
+  AmazonMWSInventoryEventsFBAReportConfig
 > {
   type = 'inventory_events_FBA';
+  reportType = 'GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA';
 
   isBackfill = false;
   dataAvailabilityDescription = 'deprecated report';
   maxReportDays = 60; // no limit by amazon, just to prevent timeout...
 
-  async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMwsInventoryEventsFBAReportConfig) {
+  async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSInventoryEventsFBAReportConfig) {
     return new DataResponse([]); // TODO report is deprecated #3800
   }
 

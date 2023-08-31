@@ -4,23 +4,23 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMWSConnector} from '../amazonmws.connector';
-import {AmazonMwsFeesReport, AmazonMwsFeesReportConfig} from './fees.report';
+import {AmazonMWSFeesReport, AmazonMWSFeesReportConfig} from './fees.report';
 import path from 'path';
 import * as fs from 'fs';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
 
-describe('AmazonMwsFeesReport', () => {
+describe('AmazonMWSFeesReport', () => {
   const account = {id: '123'} as unknown as AmazonMWSAccount;
 
-  let report: AmazonMwsFeesReport;
+  let report: AmazonMWSFeesReport;
   let dateRange: DateRange;
-  let config: AmazonMwsFeesReportConfig;
+  let config: AmazonMWSFeesReportConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    report = new AmazonMwsFeesReport();
+    report = new AmazonMWSFeesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'fees'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/feesReport.json'))));
@@ -33,13 +33,13 @@ describe('AmazonMwsFeesReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
+    class MockAmazonMWSAPI {
       async fees(...args: any[]) {
         return func(...args);
       }
     }
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+    const api = new MockAmazonMWSAPI() as unknown as AmazonMWSAPIClient;
     jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'fees');
     return reportSpy;
@@ -49,7 +49,7 @@ describe('AmazonMwsFeesReport', () => {
   testConnectorReport(
     account,
     new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AmazonMwsFeesReport(),
+    new AmazonMWSFeesReport(),
     () => setupMockReport(() => new DataResponse(data))
   );
 
@@ -61,7 +61,7 @@ describe('AmazonMwsFeesReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should build data report', async () => {
+  it('should build data', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);

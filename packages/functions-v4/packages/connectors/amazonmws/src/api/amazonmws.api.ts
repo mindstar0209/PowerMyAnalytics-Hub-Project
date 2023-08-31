@@ -5,7 +5,7 @@ import {
 } from '@pma-functions/connectors-base/src/data-response/data-response';
 import {AmazonMWSAccount} from '../amazonmws.account';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
-import {amazonMWSMarketplaces, amazonMWSReportTypeName} from '../connectors/amazonmws/constants';
+import {amazonMWSMarketplaces} from '../connectors/amazonmws/constants';
 import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import * as httpErrors from 'http-errors';
 import {DateRange} from '@pma/shared/interfaces/date-range';
@@ -151,27 +151,12 @@ export class AmazonMWSAPIClient {
   }
 
   async getReportStatus(reportInfo: any) {
-    let req: DataResponse;
-    try {
-      req = await this.request('reports', 'search', {
-        operation: 'reports.getReport',
-        path: {
-          reportId: reportInfo,
-        },
-      });
-    } catch (error) {
-      console.error(error);
-      if (
-        error.code === 'RequestThrottled' ||
-        error.message.includes('RequestThrottled') ||
-        error.message.includes('Request is throttled') ||
-        error.message.includes('You exceeded your quota')
-      ) {
-        return false;
-      }
-      throw error;
-    }
-    return req.data;
+    return this.request('reports', 'search', {
+      operation: 'reports.getReport',
+      path: {
+        reportId: reportInfo,
+      },
+    });
   }
 
   async downloadReport(reportStatus: any) {
@@ -199,18 +184,18 @@ export class AmazonMWSAPIClient {
     return req;
   }
 
-  async spByMarketplaceReport(type: string, marketplace_id: string) {
+  async spByMarketplaceReport(reportType: string, marketplace_id: string) {
     const body = {
-      reportType: amazonMWSReportTypeName[type],
+      reportType,
       marketplaceIds: [marketplace_id],
     };
 
     return this.createReport(body);
   }
 
-  async spReports(type: string, dateRange: DateRange) {
+  async spReports(reportType: string, dateRange: DateRange) {
     const body = {
-      reportType: amazonMWSReportTypeName[type],
+      reportType,
       dataStartTime: dateRange.start,
       dataEndTime: dateRange.end,
       marketplaceIds: this.account.marketplaces,

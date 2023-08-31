@@ -1,26 +1,26 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {AmazonMwsEstimatedFeeReport} from './estimated_fee.report';
+import {AmazonMWSEstimatedFeeReport} from './estimated_fee.report';
 import fs from 'fs';
 import path from 'path';
-import {AmazonMWSMarketplaceReportConfig} from './_baseLifeTimeReports';
 import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
+import {AmazonMWSByMarketplaceReportConfig} from './util';
 
-describe('AmazonMwsEstimatedFeeReport', () => {
+describe('AmazonMWSEstimatedFeeReport', () => {
   const account = {
     id: '123',
     marketplace: 'ATVPDKIKX0DER',
     marketplaces: ['A1AM78C64UM0Y8', 'A2EUQ1WTGCTBG2', 'ATVPDKIKX0DER'],
   } as unknown as AmazonMWSAccount;
 
-  let report: AmazonMwsEstimatedFeeReport;
+  let report: AmazonMWSEstimatedFeeReport;
   let dateRange: DateRange;
-  let config: AmazonMWSMarketplaceReportConfig;
+  let config: AmazonMWSByMarketplaceReportConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new AmazonMwsEstimatedFeeReport();
+    report = new AmazonMWSEstimatedFeeReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'estimated_fee', marketplace_id: 'ATVPDKIKX0DER'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/estimatedFeeReport.json'))));
@@ -38,7 +38,7 @@ describe('AmazonMwsEstimatedFeeReport', () => {
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/estimatedFeeReport.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMwsEstimatedFeeReport(), data, {
+    testAmazonMWSBaseReport(account, new AmazonMWSEstimatedFeeReport(), data, {
       type: 'estimated_fee',
       marketplace_id: 'ATVPDKIKX0DER',
     });
@@ -53,7 +53,7 @@ describe('AmazonMwsEstimatedFeeReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should build data for estimated fee report', async () => {
+  it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
 

@@ -2,11 +2,12 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {BaseDataInvariantReports} from './_baseDateInvariantReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {amazonMWSMarketplaces} from '../constants';
-import {currentDateTime} from './util';
+import {currentDateTime, queriesByMarketplace} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export class AmazonMwsInventoryFBAReport extends BaseDataInvariantReports {
+export class AmazonMWSInventoryFBAReport extends BaseDataInvariantReports {
   type = 'inventory_FBA';
+  reportType = 'GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA';
 
   maxReportDays = Infinity;
   joins = {estimated_fee_FBA: {keys: ['sku'], onlyLastRow: true}};
@@ -26,23 +27,6 @@ export class AmazonMwsInventoryFBAReport extends BaseDataInvariantReports {
   }
 
   queries(account: AmazonMWSAccount) {
-    const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
-    if (!isFBA) {
-      return [];
-    }
-
-    const marketplaces = account.marketplaces || [];
-
-    const isSupported = (m: string, t: string) => {
-      const s = amazonMWSMarketplaces[m] ? amazonMWSMarketplaces[m].unSupportedReports : null;
-      return !s || !s.has(t);
-    };
-
-    return marketplaces
-      .filter(m => isSupported(m, 'inventory_FBA'))
-      .map(c => ({
-        ['account_id']: account.id,
-        marketplace_id: c,
-      })); // single marketplace per request
+    return queriesByMarketplace(account, 'inventory_FBA');
   }
 }

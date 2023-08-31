@@ -1,20 +1,21 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {AmazonMWSMarketplaceReportConfig, BaseLifeTimeReports} from './_baseLifeTimeReports';
+import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
-import {currentDateTime} from './util';
+import {AmazonMWSByMarketplaceReportConfig, barrieIsFBA, currentDateTime} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
+export class AmazonMWSEstimatedFeeFBAReport extends BaseLifeTimeReports {
   type = 'estimated_fee_FBA';
+  reportType = 'GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA';
 
   groupKeys = ['account_id', 'sku'];
 
-  async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSMarketplaceReportConfig) {
+  async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSByMarketplaceReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
-    return await client.spReports(config.type, dateRange);
+    return await client.spReports(this.reportType, dateRange);
   }
 
   buildDataReport(res: DataResponse, config: any, account: AmazonMWSAccount) {
@@ -33,7 +34,7 @@ export class AmazonMwsEstimatedFeeFBAReport extends BaseLifeTimeReports {
   }
 
   queries(account: AmazonMWSAccount): Dictionary[] {
-    const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
+    const isFBA = barrieIsFBA(account);
     if (!isFBA) {
       return [];
     }

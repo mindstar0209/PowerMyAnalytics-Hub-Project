@@ -9,7 +9,7 @@
     "quantity": "1",
     "fulfillment-center-id": "KTW1",
     "detailed-disposition": "SELLABLE",
-    "reason": "MISORDERED",
+    "reason": "DAMAGED_BY_CARRIER",
     "status": "Unit returned to inventory",
     "license-plate-number": "LPNHK148952199",
     "customer-comments": "Brauche doch das Glas für die XL Holbrook"

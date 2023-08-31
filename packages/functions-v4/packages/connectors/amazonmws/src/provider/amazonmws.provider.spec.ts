@@ -1,10 +1,10 @@
-import {AmazonMwsProvider} from './amazonmws.provider';
+import {AmazonMWSProvider} from './amazonMWSProvider';
 
-describe('AmazonMws Provider', () => {
-  let provider: AmazonMwsProvider;
+describe('AmazonMWS Provider', () => {
+  let provider: AmazonMWSProvider;
 
   beforeEach(() => {
-    provider = new AmazonMwsProvider();
+    provider = new AmazonMWSProvider();
   });
 
   it('should create', () => {

@@ -6,11 +6,9 @@ import {toShortISO} from '@pma/shared/utils/date/date';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export interface AmazonMwsFeesReportConfig extends ReportDataConfig {
-  marketplace_id?: string;
-}
+export type AmazonMWSFeesReportConfig = ReportDataConfig;
 
-export class AmazonMwsFeesReport extends ConnectorReport<AmazonMWSAccount, AmazonMwsFeesReportConfig> {
+export class AmazonMWSFeesReport extends ConnectorReport<AmazonMWSAccount, AmazonMWSFeesReportConfig> {
   type = 'fees';
 
   isLive = false;
@@ -19,7 +17,7 @@ export class AmazonMwsFeesReport extends ConnectorReport<AmazonMWSAccount, Amazo
   maxReportDays = 180;
   isDateRangeExclusive = true;
 
-  async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMwsFeesReportConfig) {
+  async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSFeesReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
 
     dateRange.start.setTime(dateRange.start.getTime() - dateRange.start.getTimezoneOffset() * 60 * 1000);
@@ -99,7 +97,7 @@ export class AmazonMwsFeesReport extends ConnectorReport<AmazonMWSAccount, Amazo
       });
     });
 
-    return new DataResponse(report, res.extras);
+    return new DataResponse(report);
   }
 
   queries(account: AmazonMWSAccount) {

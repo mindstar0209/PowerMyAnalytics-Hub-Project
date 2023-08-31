@@ -49,7 +49,7 @@ describe('AmazonMWSReturnsFBAReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should build data for fba report', async () => {
+  it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
 
@@ -60,6 +60,6 @@ describe('AmazonMWSReturnsFBAReport', () => {
     expect(res.data[0]).not.toHaveProperty('order_id');
     expect(res.data[0]).not.toHaveProperty('return_date');
     expect(res.data[0]).not.toHaveProperty('quantity');
-    expect(res.data[0].reason).toEqual('misordered');
+    expect(res.data[0].reason).toEqual('damaged by carrier');
   });
 });

@@ -3,10 +3,12 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
-import {AmazonMwsDateInvariantReportConfig, BaseDataInvariantReports} from './_baseDateInvariantReports';
+import {BaseDataInvariantReports} from './_baseDateInvariantReports';
+import {AmazonMWSByMarketplaceReportConfig} from './util';
 
-class MockAmazonMwsDataInvariantBaseReport extends BaseDataInvariantReports {
+class MockAmazonMWSDataInvariantBaseReport extends BaseDataInvariantReports {
   type = 'mock';
+  reportType = 'mock';
 
   buildData(): any {
     return new DataResponse([]);
@@ -18,23 +20,23 @@ describe('Base Insights Report', () => {
 
   let report: BaseDataInvariantReports;
   let dateRange: DateRange;
-  let config: AmazonMwsDateInvariantReportConfig;
+  let config: AmazonMWSByMarketplaceReportConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    report = new MockAmazonMwsDataInvariantBaseReport();
+    report = new MockAmazonMWSDataInvariantBaseReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'inventory', marketplace_id: 'A1AM78C64UM0Y8'};
   });
 
   function setupMockReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
+    class MockAmazonMWSAPI {
       async spByMarketplaceReport(...args: any[]) {
         return func(...args);
       }
     }
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+    const api = new MockAmazonMWSAPI() as unknown as AmazonMWSAPIClient;
     jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'spByMarketplaceReport');
     return reportSpy;

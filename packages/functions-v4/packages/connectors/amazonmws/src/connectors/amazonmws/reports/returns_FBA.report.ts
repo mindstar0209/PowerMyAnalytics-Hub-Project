@@ -2,9 +2,11 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {barrieIsFBA} from './util';
 
 export class AmazonMWSReturnsFBAReport extends BaseReports {
   type = 'returns_FBA';
+  reportType = 'GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA';
 
   async buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {
     return res.map((datum: any) => {
@@ -23,7 +25,7 @@ export class AmazonMWSReturnsFBAReport extends BaseReports {
   }
 
   queries(account: AmazonMWSAccount) {
-    const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
+    const isFBA = barrieIsFBA(account);
     if (!isFBA) {
       return [];
     }

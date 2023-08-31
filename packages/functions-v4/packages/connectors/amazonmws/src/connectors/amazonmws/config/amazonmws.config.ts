@@ -5,7 +5,7 @@ import * as httpErrors from 'http-errors';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 
-export class AmazonMwsConnectorConfig extends ConnectorConfig {
+export class AmazonMWSConnectorConfig extends ConnectorConfig {
   isCurrencySupported = true;
 
   async config(account: AmazonMWSAccount) {

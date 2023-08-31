@@ -4,7 +4,7 @@ import {AmazonMWSConnectorSchema} from './amazonmws.schema';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-describe('AmazonMwsConnectorSchema', () => {
+describe('AmazonMWSConnectorSchema', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
 
   let schema: AmazonMWSConnectorSchema;

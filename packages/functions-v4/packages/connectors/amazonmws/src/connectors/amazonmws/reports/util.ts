@@ -4,12 +4,17 @@ import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {AmazonMWSReportConfig} from './_baseReports';
-import {AmazonMWSMarketplaceReportConfig} from './_baseLifeTimeReports';
+import {amazonMWSMarketplaces} from '../constants';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
-export async function getMarketplaceReport(account: AmazonMWSAccount, config: AmazonMWSMarketplaceReportConfig) {
+export async function getMarketplaceReport(account: AmazonMWSAccount, type: string, marketplaceId: string) {
   const client = AmazonMWSAuth.getClient(account);
 
-  return client.spByMarketplaceReport(config.type, config.marketplace_id);
+  return client.spByMarketplaceReport(type, marketplaceId);
+}
+
+export interface AmazonMWSByMarketplaceReportConfig extends ReportDataConfig {
+  marketplace_id: string;
 }
 
 export async function asyncReportStatusUtil(
@@ -19,8 +24,22 @@ export async function asyncReportStatusUtil(
   reportInfo: any
 ) {
   const client = AmazonMWSAuth.getClient(account);
-
-  const reportStatus = await client.getReportStatus(reportInfo);
+  let req: DataResponse;
+  try {
+    req = await client.getReportStatus(reportInfo);
+  } catch (error) {
+    console.error(error);
+    if (
+      error.code === 'RequestThrottled' ||
+      error.message.includes('RequestThrottled') ||
+      error.message.includes('Request is throttled') ||
+      error.message.includes('You exceeded your quota')
+    ) {
+      return false;
+    }
+    throw error;
+  }
+  const reportStatus = req.data;
   if (reportStatus.processingStatus === 'DONE' || reportStatus.processingStatus === 'CANCELLED') {
     // CANCELLED is equal to "done no data"
     return reportStatus;
@@ -48,12 +67,12 @@ export async function asyncReportDataUtil(
   return client.downloadReport(reportStatus);
 }
 
-export const currentDateTime = () => {
+export function currentDateTime() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
   return today;
-};
+}
 
 export function verifyReportStructure(res: DataResponse, fields: string[] = ['Business Price']) {
   // Make sure there are no shifted, bad reports resulted
@@ -63,4 +82,29 @@ export function verifyReportStructure(res: DataResponse, fields: string[] = ['Bu
       throw new TryAgainSoonResetAuxiliaryError('Bad report data, please try again later');
     }
   });
+}
+
+export function barrieIsFBA(account: AmazonMWSAccount) {
+  return account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
+}
+
+export function queriesByMarketplace(account: AmazonMWSAccount, type: string) {
+  const isFBA = barrieIsFBA(account);
+  if (!isFBA) {
+    return [];
+  }
+
+  const marketplaces = account.marketplaces || [];
+
+  const isSupported = (m: string, t: string) => {
+    const s = amazonMWSMarketplaces[m] ? amazonMWSMarketplaces[m].unSupportedReports : null;
+    return !s || !s.has(t);
+  };
+
+  return marketplaces
+    .filter(m => isSupported(m, type))
+    .map(c => ({
+      ['account_id']: account.id,
+      marketplace_id: c,
+    })); // single marketplace per request
 }

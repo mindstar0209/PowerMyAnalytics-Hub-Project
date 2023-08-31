@@ -7,8 +7,9 @@ import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportFilter, ReportFilterConditionGroup} from '@pma/shared/types/filter/filter';
 
-export class AmazonMwsOrdersReport extends BaseReports {
+export class AmazonMWSOrdersReport extends BaseReports {
   type = 'orders';
+  reportType = 'GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_GENERAL';
 
   maxReportDays = 30;
 

@@ -1,20 +1,21 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMWSReportConfig} from './_baseReports';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {asyncReportDataUtil, asyncReportStatusUtil, getMarketplaceReport} from './util';
-
-export interface AmazonMWSMarketplaceReportConfig extends ReportDataConfig {
-  marketplace_id: string;
-}
+import {
+  AmazonMWSByMarketplaceReportConfig,
+  asyncReportDataUtil,
+  asyncReportStatusUtil,
+  getMarketplaceReport,
+} from './util';
 
 export abstract class BaseLifeTimeReports extends LifetimeConnectorReport<
   AmazonMWSAccount,
-  AmazonMWSMarketplaceReportConfig
+  AmazonMWSByMarketplaceReportConfig
 > {
   abstract type: string;
+  abstract reportType: string;
 
   asyncPollingWait = 2000;
   isLive = false;
@@ -27,7 +28,7 @@ export abstract class BaseLifeTimeReports extends LifetimeConnectorReport<
   async asyncReportStatus(
     account: AmazonMWSAccount,
     dateRange: DateRange,
-    config: AmazonMWSMarketplaceReportConfig,
+    config: AmazonMWSByMarketplaceReportConfig,
     reportInfo: any
   ) {
     return asyncReportStatusUtil(account, dateRange, config, reportInfo);
@@ -48,7 +49,7 @@ export abstract class BaseLifeTimeReports extends LifetimeConnectorReport<
     return this.buildDataReport(res, config, account);
   }
 
-  async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSMarketplaceReportConfig) {
-    return getMarketplaceReport(account, config);
+  async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSByMarketplaceReportConfig) {
+    return getMarketplaceReport(account, this.reportType, config.marketplace_id);
   }
 }

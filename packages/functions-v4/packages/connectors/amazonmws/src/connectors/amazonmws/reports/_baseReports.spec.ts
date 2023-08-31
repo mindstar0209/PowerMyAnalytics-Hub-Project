@@ -12,8 +12,9 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {AmazonMWSConnector} from '../amazonmws.connector';
 
-class MockAmazonMwsBaseReport extends BaseReports {
+class MockAmazonMWSBaseReport extends BaseReports {
   type = 'mock';
+  reportType = 'mock';
 
   buildData(res: DataResponse, config: AmazonMWSReportConfig, account: AmazonMWSAccount): DataResponse | Promise<any> {
     return res.map((datum: any) => {
@@ -35,7 +36,7 @@ describe('Base Report', () => {
   let data: any[];
 
   beforeEach(() => {
-    report = new MockAmazonMwsBaseReport();
+    report = new MockAmazonMWSBaseReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'returns_FBA'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/returnsFbaReport.json'))));
@@ -48,13 +49,13 @@ describe('Base Report', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    class MockAmazonMwsAPI {
+    class MockAmazonMWSAPI {
       async spReports(...args: any[]) {
         return func(...args);
       }
     }
 
-    const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+    const api = new MockAmazonMWSAPI() as unknown as AmazonMWSAPIClient;
     jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'spReports');
     return reportSpy;
@@ -70,20 +71,20 @@ describe('Base Report', () => {
 
   describe('asyncReportStatus', () => {
     function setupMockReport(func: CallableFunction) {
-      class MockAmazonMwsAPI {
+      class MockAmazonMWSAPI {
         async getReportStatus(...args: any[]) {
           return func(...args);
         }
       }
 
-      const api = new MockAmazonMwsAPI() as unknown as AmazonMWSAPIClient;
+      const api = new MockAmazonMWSAPI() as unknown as AmazonMWSAPIClient;
       jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
       reportSpy = jest.spyOn(api, 'getReportStatus');
       return reportSpy;
     }
 
     it('should return "false" if info request failed due to too many requests', async () => {
-      const reportStatus = {processingStatus: 'FATAL'};
+      const reportStatus = new DataResponse({processingStatus: 'FATAL'});
       setupMockReport(() => reportStatus);
 
       const status = report.asyncReportStatus(account, dateRange, config, 'some-token');
@@ -92,23 +93,23 @@ describe('Base Report', () => {
     });
 
     it('should return the report info if its status is "CANCELLED"', async () => {
-      const reportStatus = {processingStatus: 'CANCELLED'};
+      const reportStatus = new DataResponse({processingStatus: 'CANCELLED'});
       setupMockReport(() => reportStatus);
 
       const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
-      expect(status).toEqual(reportStatus);
+      expect(status).toEqual({processingStatus: 'CANCELLED'});
     });
 
     it('should return the report info if its status is "DONE', async () => {
-      const reportStatus = {processingStatus: 'DONE'};
+      const reportStatus = new DataResponse({processingStatus: 'DONE'});
       setupMockReport(() => reportStatus);
 
       const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
-      expect(status).toEqual(reportStatus);
+      expect(status).toEqual({processingStatus: 'DONE'});
     });
 
     it('should return false when async does not finish', async () => {
-      const reportStatus = {processingStatus: 'IN_PROGRESS'};
+      const reportStatus = new DataResponse({processingStatus: 'IN_PROGRESS'});
       setupMockReport(() => reportStatus);
 
       const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
@@ -119,7 +120,7 @@ describe('Base Report', () => {
   describe('asyncReportData', () => {
     it('should get empty report', async () => {
       setupMockAsyncReportDownload(() => new DataResponse([]));
-      const reportStatus = {processingStatus: 'CANCELLED'};
+      const reportStatus = new DataResponse({processingStatus: 'CANCELLED'});
 
       const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
 
@@ -127,7 +128,7 @@ describe('Base Report', () => {
     });
 
     it('should get empty report', async () => {
-      const reportStatus = {processingStatus: 'DONE', reportDocumentId: 'abc'};
+      const reportStatus = new DataResponse({processingStatus: 'DONE', reportDocumentId: 'abc'});
       const reportInfo = 'undefined';
       setupMockAsyncReportDownload(() => new DataResponse(data));
 
@@ -139,7 +140,7 @@ describe('Base Report', () => {
 });
 
 export function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, data: any, type: any) {
-  const reportStatus = {processingStatus: 'DONE', reportDocumentId: 'abc'};
+  const reportStatus = new DataResponse({processingStatus: 'DONE', reportDocumentId: 'abc'});
 
   jest.spyOn(report, 'report').mockResolvedValue(new AsyncDataResponse({}));
   jest.spyOn(report, 'asyncReportStatus').mockResolvedValue(reportStatus);

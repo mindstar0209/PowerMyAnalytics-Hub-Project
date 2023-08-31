@@ -2,11 +2,12 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {amazonMWSMarketplaces} from '../constants';
-import {verifyReportStructure, currentDateTime} from './util';
+import {verifyReportStructure, currentDateTime, queriesByMarketplace} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export class AmazonMwsEstimatedFeeReport extends BaseLifeTimeReports {
+export class AmazonMWSEstimatedFeeReport extends BaseLifeTimeReports {
   type = 'estimated_fee';
+  reportType = 'GET_REFERRAL_FEE_PREVIEW_REPORT';
 
   groupKeys = ['account_id', 'seller_sku', 'marketplace_id'];
 
@@ -29,18 +30,6 @@ export class AmazonMwsEstimatedFeeReport extends BaseLifeTimeReports {
   }
 
   queries(account: AmazonMWSAccount) {
-    const marketplaces = account.marketplaces || [];
-
-    const isSupported = (m: string, t: string) => {
-      const s = amazonMWSMarketplaces[m] ? amazonMWSMarketplaces[m].unSupportedReports : null;
-      return !s || !s.has(t);
-    };
-
-    return marketplaces
-      .filter(m => isSupported(m, 'estimated_fee'))
-      .map(c => ({
-        ['account_id']: account.id,
-        marketplace_id: c,
-      })); // single marketplace per request
+    return queriesByMarketplace(account, 'estimated_fee');
   }
 }

@@ -1,7 +1,7 @@
 import {AmazonMWSAuth} from './amazonmws.auth';
 import {Token} from 'simple-oauth2';
 
-describe('AmazonMwsAuth', () => {
+describe('AmazonMWSAuth', () => {
   let auth: AmazonMWSAuth;
 
   beforeEach(() => {

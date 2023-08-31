@@ -1,29 +1,29 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {AmazonMwsReimbReport} from './reimb.report';
+import {AmazonMWSReimbReport} from './reimb.report';
 import fs from 'fs';
 import path from 'path';
 import {AmazonMWSReportConfig} from './_baseReports';
 import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 
-describe('AmazonMwsReimbReport', () => {
+describe('AmazonMWSReimbReport', () => {
   const account = {id: '123'} as unknown as AmazonMWSAccount;
 
-  let report: AmazonMwsReimbReport;
+  let report: AmazonMWSReimbReport;
   let dateRange: DateRange;
   let config: AmazonMWSReportConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new AmazonMwsReimbReport();
+    report = new AmazonMWSReimbReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'reimb'};
   });
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/reimb.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMwsReimbReport(), data, {type: 'reimb'});
+    testAmazonMWSBaseReport(account, new AmazonMWSReimbReport(), data, {type: 'reimb'});
   });
 
   it('should get empty report', async () => {
@@ -35,7 +35,7 @@ describe('AmazonMwsReimbReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should build data for reimb report', async () => {
+  it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
 

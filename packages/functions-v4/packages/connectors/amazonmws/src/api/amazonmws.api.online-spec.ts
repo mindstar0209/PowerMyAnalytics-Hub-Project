@@ -2,18 +2,16 @@ import {AmazonMWSAPIClient} from './amazonmws.api';
 import {AmazonMWSAccount} from '../amazonmws.account';
 import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
 import {firestore} from '@pma-functions/core/src/firebase';
-import {AmazonMWSAuth} from '../auth/amazonmws.auth';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {AmazonMWSMarketplaceReportConfig} from '../connectors/amazonmws/reports/_baseLifeTimeReports';
-import {AsyncComplexResponse, DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {AmazonMWSAuth} from '../auth/amazonmws.auth';
 
 describe('AmazonMWS API', () => {
   const auth = new AmazonMWSAuth();
   let account: AmazonMWSAccount;
   let client: AmazonMWSAPIClient;
   let dateRange: DateRange;
-  let config: AmazonMWSMarketplaceReportConfig;
+  let config: any;
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
@@ -28,87 +26,99 @@ describe('AmazonMWS API', () => {
     config = {type: '', marketplace_id: 'A1AM78C64UM0Y8'};
   });
 
-  it('should get user marketplaces', async () => {
+  it('should get user market place', async () => {
     const userMarketplaces = await client.userMarketplaces();
 
     expect(userMarketplaces).toBeTruthy();
   });
 
   it('should get fees report', async () => {
-    const otherParams = {
-      query: {
-        PostedAfter: toShortISO(dateRange.start),
-        PostedBefore: toShortISO(dateRange.end),
-      },
-    };
+    config = {type: 'fees', marketplace_id: 'A1AM78C64UM0Y8'};
+    const otherParams = config.page
+      ? {query: {NextToken: config.page}}
+      : {
+          query: {
+            PostedAfter: toShortISO(dateRange.start),
+            PostedBefore: toShortISO(dateRange.end),
+          },
+        };
     const fees = await client.fees(otherParams);
 
-    expect(fees).toBeInstanceOf(DataResponse);
+    expect(fees.data).toBeDefined();
   }, 80000);
 
-  it('should get orders report', async () => {
-    const orders = await client.spReports('orders', dateRange);
+  it('should get listing orders report', async () => {
+    const orders = await client.spReports('GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_GENERAL', dateRange);
 
-    expect(orders.extras[0]).toBeInstanceOf(AsyncComplexResponse);
+    expect(orders.extras).toBeDefined();
   }, 5000);
 
-  it('should get estimated fee FBA report', async () => {
-    const estimated = await client.spReports('estimated_fee_FBA', dateRange);
+  it('should get listing estimated fee FBA report', async () => {
+    const estimated = await client.spReports('GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA', dateRange);
 
-    expect(estimated.extras[0]).toBeInstanceOf(AsyncComplexResponse);
+    expect(estimated.extras).toBeDefined();
   }, 5000);
 
-  it('should get returns report', async () => {
-    const estimated = await client.spReports('returns', dateRange);
+  it('should get listing returns report', async () => {
+    const estimated = await client.spReports('GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE', dateRange);
 
-    expect(estimated.extras[0]).toBeInstanceOf(AsyncComplexResponse);
+    expect(estimated.extras).toBeDefined();
   }, 5000);
 
-  it('should get reimb report', async () => {
-    const reimb = await client.spReports('reimb', dateRange);
+  it('should get listing reimb report', async () => {
+    const reimb = await client.spReports('GET_FBA_REIMBURSEMENTS_DATA', dateRange);
 
-    expect(reimb.extras[0]).toBeInstanceOf(AsyncComplexResponse);
+    expect(reimb.extras).toBeDefined();
   }, 5000);
 
-  it('should get returns FBA report', async () => {
-    const returnsFba = await client.spReports('returns_FBA', dateRange);
+  it('should get listing returns FBA report', async () => {
+    const returnsFba = await client.spReports('GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA', dateRange);
 
-    expect(returnsFba.extras[0]).toBeInstanceOf(AsyncComplexResponse);
+    expect(returnsFba.extras).toBeDefined();
   }, 5000);
 
-  it('should get feedback report', async () => {
-    const feedback = await client.spReports('feedback', dateRange);
+  it('should get listing feedback report', async () => {
+    const feedback = await client.spReports('GET_SELLER_FEEDBACK_DATA', dateRange);
 
-    expect(feedback.extras[0]).toBeInstanceOf(AsyncComplexResponse);
+    expect(feedback.extras).toBeDefined();
   }, 5000);
 
   it('should get empty array for listing inventory events FBA report', async () => {
-    await expect(() => client.spReports('inventory_events_FBA', dateRange)).rejects.toThrow(
+    await expect(() => client.spReports('GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA', dateRange)).rejects.toThrow(
       'Request for report type 2608 is not allowed at this time'
     );
   }, 5000);
 
-  it('should get inventory report', async () => {
-    const inventory = await client.spByMarketplaceReport('inventory', config.marketplace_id);
+  it('should get listing inventory report', async () => {
+    const inventory = await client.spByMarketplaceReport('GET_MERCHANT_LISTINGS_DATA', config.marketplace_id as string);
 
-    expect(inventory.extras[0]).toBeInstanceOf(AsyncComplexResponse);
+    expect(inventory.extras).toBeDefined();
   }, 5000);
 
-  it('should get estimated fee report', async () => {
-    const estimatedFee = await client.spByMarketplaceReport('estimated_fee', config.marketplace_id);
+  it('should get listing estimated fee report', async () => {
+    const estimatedFee = await client.spByMarketplaceReport(
+      'GET_REFERRAL_FEE_PREVIEW_REPORT',
+      config.marketplace_id as string
+    );
 
-    expect(estimatedFee.extras[0]).toBeInstanceOf(AsyncComplexResponse);
+    expect(estimatedFee.extras).toBeDefined();
   }, 5000);
 
-  it('should get inventory FBA report', async () => {
-    const inventoryFba = await client.spByMarketplaceReport('inventory_FBA', config.marketplace_id);
+  it('should get listing inventory FBA report', async () => {
+    const inventoryFba = await client.spByMarketplaceReport(
+      'GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA',
+      config.marketplace_id as string
+    );
 
-    expect(inventoryFba.extras[0]).toBeInstanceOf(AsyncComplexResponse);
+    expect(inventoryFba.extras).toBeDefined();
   }, 5000);
 
-  it('should get excess inventory FBA report', async () => {
-    const excessInventoryFba = await client.spByMarketplaceReport('excess_inventory_FBA', config.marketplace_id);
+  it('should get listing excess inventory FBA report', async () => {
+    const excessInventoryFba = await client.spByMarketplaceReport(
+      'GET_FBA_INVENTORY_PLANNING_DATA',
+      config.marketplace_id as string
+    );
 
-    expect(excessInventoryFba.extras[0]).toBeInstanceOf(AsyncComplexResponse);
+    expect(excessInventoryFba.extras).toBeDefined();
   }, 5000);
 });

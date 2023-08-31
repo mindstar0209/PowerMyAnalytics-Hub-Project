@@ -13,6 +13,7 @@ const amazonMWSReturnsDictionary: Dictionary<string> = {
 
 export class AmazonMWSReturnsReport extends BaseReports {
   type = 'returns';
+  reportType = 'GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE';
 
   maxReportDays = 60;
 

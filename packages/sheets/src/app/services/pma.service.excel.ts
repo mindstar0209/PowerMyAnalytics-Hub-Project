@@ -5,7 +5,24 @@ import {DateRange, ReportOptions} from '../types/report.types';
 import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {Authenticator} from '@microsoft/office-js-helpers';
 import {MatSnackBarVerticalPosition} from '@angular/material/snack-bar';
-import {DUMMY_ACCOUNT_ID, getEndpointSuffix} from '@pma/shared/utils/url/url';
+
+//TODO: this should be replaced by import {DUMMY_ACCOUNT_ID, getEndpointSuffix} from '@pma/shared/utils/url/url';
+//but it is not working for excel and does for web.
+export const DUMMY_ACCOUNT_ID = 'DUMMY_ACCOUNT_ID';
+const DUMMY_FUNCTION_NAME = 'connectors-dummy-http';
+
+export function getEndpointSuffix(
+  endpoint: 'config' | 'schema' | 'report',
+  connectorType: string,
+  accountId: string
+): string {
+  const url =
+    accountId === DUMMY_ACCOUNT_ID
+      ? `${DUMMY_FUNCTION_NAME}/${endpoint}`
+      : `connectors-${connectorType.replace('_', '-')}-${endpoint}`;
+  // console.log('getConnectorUrl', url);
+  return url;
+}
 
 interface StringHash {
   [key: string]: any;

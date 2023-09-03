@@ -31,7 +31,9 @@ describe('AmazonMWSOrdersReport', () => {
     setupMockAsyncReportDownload(() => new DataResponse([]));
 
     const reportStatus = {processingStatus: 'DONE'};
-    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    const reportInfo = 'undefined';
+
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res).toEqual(new DataResponse([]));
   });
@@ -46,7 +48,9 @@ describe('AmazonMWSOrdersReport', () => {
     mock.mockResolvedValue(mockChildToParentAsin);
 
     const reportStatus = {processingStatus: 'DONE'};
-    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    const reportInfo = 'undefined';
+
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res.data[0]).toHaveProperty('amazon_order_id');
     expect(res.data[0].parent_asin).toEqual('B09HQD6H5C');

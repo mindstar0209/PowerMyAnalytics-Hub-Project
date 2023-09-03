@@ -44,8 +44,9 @@ describe('AmazonMWSExcessInventoryFBAReport', () => {
   it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
+    const reportInfo = 'undefined';
 
-    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res.data[0]).toHaveProperty('marketplace_name');
     expect(res.data[0]).toHaveProperty('inventory_age');

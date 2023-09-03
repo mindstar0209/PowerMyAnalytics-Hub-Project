@@ -97,7 +97,7 @@ describe('Base Report', () => {
       setupMockReport(() => reportStatus);
 
       const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
-      expect(status).toEqual({processingStatus: 'CANCELLED'});
+      expect(status).toEqual(reportStatus.data);
     });
 
     it('should return the report info if its status is "DONE', async () => {
@@ -105,7 +105,7 @@ describe('Base Report', () => {
       setupMockReport(() => reportStatus);
 
       const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
-      expect(status).toEqual({processingStatus: 'DONE'});
+      expect(status).toEqual(reportStatus.data);
     });
 
     it('should return false when async does not finish', async () => {
@@ -121,8 +121,9 @@ describe('Base Report', () => {
     it('should get empty report', async () => {
       setupMockAsyncReportDownload(() => new DataResponse([]));
       const reportStatus = new DataResponse({processingStatus: 'CANCELLED'});
+      const reportInfo = 'undefined';
 
-      const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+      const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
       expect(res).toEqual(new DataResponse([]));
     });

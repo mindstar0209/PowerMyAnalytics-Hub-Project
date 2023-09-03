@@ -30,7 +30,9 @@ describe('AmazonMWSFeedbackReport', () => {
     setupMockAsyncReportDownload(() => new DataResponse([]));
 
     const reportStatus = {processingStatus: 'DONE'};
-    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    const reportInfo = 'undefined';
+
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res).toEqual(new DataResponse([]));
   });
@@ -45,8 +47,9 @@ describe('AmazonMWSFeedbackReport', () => {
         ])
     );
     const reportStatus = {processingStatus: 'DONE'};
+    const reportInfo = 'undefined';
 
-    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
     expect(res.data[0].date).toEqual('2023-06-28');
   });
 
@@ -54,7 +57,9 @@ describe('AmazonMWSFeedbackReport', () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
 
     const reportStatus = {processingStatus: 'DONE'};
-    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    const reportInfo = 'undefined';
+
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res.data[0]).not.toHaveProperty('Date');
     expect(res.data[0].date).toEqual('2023-06-28');

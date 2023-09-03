@@ -46,8 +46,9 @@ describe('AmazonMWSInventoryReport', () => {
   it('should get empty report', async () => {
     setupMockAsyncReportDownload(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
+    const reportInfo = 'undefined';
 
-    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res).toEqual(new DataResponse([]));
   });
@@ -55,8 +56,9 @@ describe('AmazonMWSInventoryReport', () => {
   it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
+    const reportInfo = 'undefined';
 
-    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res.data[0].marketplace_name).toEqual('United States');
     expect(res.data[0]).toHaveProperty('asin');
@@ -76,8 +78,9 @@ describe('AmazonMWSInventoryReport', () => {
         ])
     );
     const reportStatus = {processingStatus: 'DONE'};
+    const reportInfo = 'undefined';
 
-    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
     expect(res.data[0].open_date).toEqual('2022-03-22');
   });
 });

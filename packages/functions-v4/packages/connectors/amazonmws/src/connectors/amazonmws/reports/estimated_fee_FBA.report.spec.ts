@@ -42,8 +42,9 @@ describe('AmazonMWSEstimatedFeeFBAReport', () => {
   it('should get empty report', async () => {
     setupMockAsyncReportDownload(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
+    const reportInfo = 'undefined';
 
-    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res).toEqual(new DataResponse([]));
   });
@@ -51,8 +52,9 @@ describe('AmazonMWSEstimatedFeeFBAReport', () => {
   it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
+    const reportInfo = 'undefined';
 
-    const res = await report.asyncReportData(account, dateRange, config, '', reportStatus);
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res.data[0]).toHaveProperty('product_name');
   });

@@ -68,30 +68,115 @@ td {
   line-height: 30px;
 }
 
-.plan-active {
-  border-bottom: 1px solid $color-primary !important;
+// SNGL23 plan
+.plan-title-SNGL23 {
+  color: $color-primary !important;
 }
 
-.plan-title {
-  font-weight: bold;
+.plan-active-SNGL23 {
+  border-bottom: 1px solid $color-turquoise !important;
 }
 
-.plan-selected {
+.plan-selected-SNGL23 {
   border-left: 2px solid !important;
   border-right: 2px solid !important;
-  border-left-color: $color-primary !important;
-  border-right-color: $color-primary !important;
-  background: rgb(255, 199, 121, 0.2) !important;
+  border-left-color: $color-turquoise !important;
+  border-right-color: $color-turquoise !important;
+  background: rgba($color-turquoise, 0.3) !important;
 }
 
-.plan-selected-top {
+.plan-selected-top-SNGL23 {
   border-top: 2px solid !important;
-  border-top-color: $color-primary !important;
+  border-top-color: $color-turquoise !important;
 }
 
-.plan-selected-bottom {
+.plan-selected-bottom-SNGL23 {
   border-bottom: 2px solid !important;
-  border-bottom-color: $color-primary !important;
+  border-bottom-color: $color-turquoise !important;
+}
+
+// BIZ23 plan
+
+.plan-title-BIZ23 {
+  color: $color-primary !important;
+}
+
+.plan-active-BIZ23 {
+  border-bottom: 1px solid $color-green !important;
+}
+
+.plan-selected-BIZ23 {
+  border-left: 2px solid !important;
+  border-right: 2px solid !important;
+  border-left-color: $color-green !important ;
+  border-right-color: $color-green !important;
+  background: rgba($color-green, 0.25) !important;
+}
+
+.plan-selected-top-BIZ23 {
+  border-top: 2px solid !important;
+  border-top-color: $color-green !important;
+}
+
+.plan-selected-bottom-BIZ23 {
+  border-bottom: 2px solid !important;
+  border-bottom-color: $color-green !important;
+}
+
+// PRO23 plan
+
+.plan-title-PRO23 {
+  color: $color-primary !important;
+}
+
+.plan-active-PRO23 {
+  border-bottom: 1px solid $color-violet !important;
+}
+
+.plan-selected-PRO23 {
+  border-left: 2px solid !important;
+  border-right: 2px solid !important;
+  border-left-color: $color-violet !important;
+  border-right-color: $color-violet !important;
+  background: rgba($color-violet, 0.1) !important;
+}
+
+.plan-selected-top-PRO23 {
+  border-top: 2px solid !important;
+  border-top-color: $color-violet !important;
+}
+
+.plan-selected-bottom-PRO23 {
+  border-bottom: 2px solid !important;
+  border-bottom-color: $color-violet !important;
+}
+
+// ENT plan
+
+.plan-title-ENT {
+  color: $color-primary !important;
+}
+
+.plan-active-ENT {
+  border-bottom: 1px solid #131318 !important;
+}
+
+.plan-selected-ENT {
+  border-left: 2px solid !important;
+  border-right: 2px solid !important;
+  border-left-color: #131318 !important;
+  border-right-color: #131318 !important;
+  background: rgba(#131318, 0.3) !important ;
+}
+
+.plan-selected-top-ENT {
+  border-top: 2px solid !important;
+  border-top-color: #131318 !important;
+}
+
+.plan-selected-bottom-ENT {
+  border-bottom: 2px solid !important;
+  border-bottom-color: #131318 !important;
 }
 
 #action-pause,

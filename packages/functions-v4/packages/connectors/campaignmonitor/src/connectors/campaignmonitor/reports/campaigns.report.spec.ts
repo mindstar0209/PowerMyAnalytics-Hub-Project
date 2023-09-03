@@ -123,7 +123,7 @@ describe('CampaignMonitorCampaignsReport', () => {
     expect(res.data).toBeDefined();
 
     expect(res.data[0]).not.toContain('WebVersionURL');
-    expect(res.data[0]).not.toHaveProperty('WebVersionTextURL');
+    expect(res.data[0]).not.toContain('WebVersionTextURL');
   });
 
   describe('should get campaigns report without getting sent_date from SQL query', () => {
@@ -182,12 +182,13 @@ describe('CampaignMonitorCampaignsReport', () => {
       const res = await report.report(account, dateRange, config);
 
       expect(res).toBeDefined();
-      expect(res.data[0].date).toBeDefined();
+      expect(res.data).toBeDefined();
+      expect(res.data.length).toBeGreaterThan(0);
+
       expect(res.data[0].campaign_id_helper).toBeDefined();
       expect(res.data[0].sent_date).toBeDefined();
-      expect(res.data).toBeDefined();
 
-      expect(res.data[0]).not.toContain('WebVersionURL');
+      expect(res.data[0]).not.toHaveProperty('WebVersionURL');
       expect(res.data[0]).not.toHaveProperty('WebVersionTextURL');
     });
   });

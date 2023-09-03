@@ -28,7 +28,7 @@ export class CampaignMonitorListsReport extends BaseCampaignMonitorReport {
       res.data[0].date = this.today;
     }
 
-    return res.data;
+    return res;
   }
 
   queries(account: CampaignMonitorAccount) {

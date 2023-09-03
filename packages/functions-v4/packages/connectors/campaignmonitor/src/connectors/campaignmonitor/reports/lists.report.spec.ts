@@ -89,9 +89,6 @@ describe('CampaignMonitorListsReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse(data));
-
-    console.log('logging lists report', res);
-    // expect(res.data[0]).toHaveProperty('date');
-    // expect(res.data[0].date).toEqual(toShortISO(new Date()));
+    expect(res.data.length).toBeGreaterThan(0);
   });
 });

@@ -4,14 +4,12 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorConnector} from '../campaignmonitor.connector';
-import {
-  CampaignMonitorCampaignsDimensionsReport,
-  CampaignMonitorCampaignsDimensionsReportConfig,
-} from './campaigns_dimensions.report';
+import {CampaignMonitorCampaignsDimensionsReport} from './campaigns_dimensions.report';
 import fs from 'fs';
 import path from 'path';
 import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
+import {CampaignMonitorBaseDimensionsConfig} from './_base_dimensions.report';
 
 describe('CampaignMonitorCampaignsDimensionsReport', () => {
   const account = {
@@ -36,13 +34,13 @@ describe('CampaignMonitorCampaignsDimensionsReport', () => {
 
   let report: CampaignMonitorCampaignsDimensionsReport;
   let dateRange: DateRange;
-  let config: CampaignMonitorCampaignsDimensionsReportConfig;
+  let config: CampaignMonitorBaseDimensionsConfig;
   let data: any[];
 
   beforeEach(() => {
     report = new CampaignMonitorCampaignsDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {page: 1, type: 'campaigns_dimensions', client_id: '6a15598527185158b2690e852073291a'};
+    config = {type: 'campaigns_dimensions', client_id: '6a15598527185158b2690e852073291a'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'campaignsDimensionsReport.json'))));
   });
 
@@ -73,7 +71,7 @@ describe('CampaignMonitorCampaignsDimensionsReport', () => {
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorCampaignsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'undefined',
+    undefined,
     {
       type: 'campaigns_dimensions',
       client_id: '6a15598527185158b2690e852073291a',

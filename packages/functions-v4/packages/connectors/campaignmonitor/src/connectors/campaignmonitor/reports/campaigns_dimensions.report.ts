@@ -3,10 +3,6 @@ import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {CampaignMonitorBaseDimensionsConfig, CampaignMonitorBaseDimensionsReport} from './_base_dimensions.report';
 
-export interface CampaignMonitorCampaignsDimensionsReportConfig extends CampaignMonitorBaseDimensionsConfig {
-  page: number;
-}
-
 export class CampaignMonitorCampaignsDimensionsReport extends CampaignMonitorBaseDimensionsReport {
   type = 'campaigns_dimensions';
 

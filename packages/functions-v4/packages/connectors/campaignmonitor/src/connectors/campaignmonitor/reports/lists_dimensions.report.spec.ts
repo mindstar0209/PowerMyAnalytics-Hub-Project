@@ -68,7 +68,7 @@ describe('CampaignMonitorListsDimensionsReport', () => {
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorListsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'undefined',
+    undefined,
     {
       type: 'lists_dimensions',
       client_id: '6a15598527185158b2690e852073291a',

@@ -9,7 +9,7 @@ export class CampaignMonitorAPIClient {
 
   constructor(private account: CampaignMonitorAccount) {}
 
-  async request(path: string, otherParams?: any) {
+  private async request(path: string, otherParams?: any) {
     const reqUrl = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
     const token = this.account.token;
 

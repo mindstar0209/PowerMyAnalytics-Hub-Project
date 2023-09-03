@@ -88,7 +88,7 @@ describe('CampaignMonitorCampaignsReport', () => {
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorCampaignsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'undefined',
+    undefined,
     {
       type: 'campaigns',
       campaign_id: 'ff4027240fbc69c8d129ada5cece7bd7',

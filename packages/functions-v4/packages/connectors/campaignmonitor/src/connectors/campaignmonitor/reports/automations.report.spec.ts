@@ -71,7 +71,7 @@ describe('CampaignMonitorAutomationsReport', () => {
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorAutomationsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'undefined',
+    undefined,
     (config = {
       type: 'automations',
       journey_id: '2a2f5dc2553cebba25021c268a1e49ca',

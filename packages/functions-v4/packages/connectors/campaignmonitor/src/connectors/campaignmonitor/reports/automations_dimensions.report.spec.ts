@@ -68,7 +68,7 @@ describe('CampaignMonitorAutomationsDimensionsReport', () => {
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorAutomationsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'undefined',
+    undefined,
     {
       type: 'automations_dimensions',
       client_id: '6a15598527185158b2690e852073291a',

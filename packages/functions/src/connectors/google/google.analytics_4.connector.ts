@@ -147,7 +147,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     return dimensions.filter((f: any) => f.apiName.includes('customEvent:'));
   }
 
-  async accounts(token: Token, getMetadata = false): Promise<GA4Property[]> {
+  async accounts(token: Token): Promise<GA4Property[]> {
     const client = new GoogleAPIClient(googleAuthenticationConfig.api.GA4.main);
     const accounts = await client.request('accountSummaries?pageSize=200', token);
 
@@ -165,21 +165,19 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     );
 
     // collect custom dimensions only with tasker
-    if (getMetadata) {
-      await Promise.allSettled(
-        properties.map(async (p: GA4Property) => {
-          p.customDimensions = {};
-          try {
-            const customDimensions = await this.getCustomEventDimensions(token, p.id);
-            customDimensions.forEach((cd: any) => {
-              p.customDimensions[cd.apiName] = cd.uiName;
-            });
-          } catch (error) {
-            console.error(`Error fetching custom dimensions for property ${p.id}:`, error);
-          }
-        })
-      );
-    }
+    await Promise.allSettled(
+      properties.map(async (p: GA4Property) => {
+        p.customDimensions = {};
+        try {
+          const customDimensions = await this.getCustomEventDimensions(token, p.id);
+          customDimensions.forEach((cd: any) => {
+            p.customDimensions[cd.apiName] = cd.uiName;
+          });
+        } catch (error) {
+          console.error(`Error fetching custom dimensions for property ${p.id}:`, error);
+        }
+      })
+    );
 
     return properties;
   }
@@ -202,9 +200,9 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
     this.provider.verifyScopes(account, this.type, this.wwwConnectorId, this.title);
 
-    const accounts = await this.accounts(account.token, isTasker || !account.GA4Accounts);
-
-    if (accounts.length > 0) {
+    let accounts = account.GA4Accounts;
+    if (isTasker || !accounts) {
+      accounts = await this.accounts(account.token);
       await accountsService.update(this.provider.id(account), {GA4Accounts: accounts});
     }
 

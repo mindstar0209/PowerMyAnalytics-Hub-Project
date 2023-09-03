@@ -485,4 +485,14 @@ export class PlansComponent extends BaseComponent implements OnInit {
       this.estimateDataSource = new MatTableDataSource(estimateRows);
     }
   }
+  setClasses(plan) {
+    return {
+      title: `plan-title-${plan}`,
+      active: `plan-active-${plan}`,
+      selected: `plan-selected-${plan}`,
+      selectedTop: `plan-selected-top-${plan}`,
+      selectedBottom: `plan-selected-bottom-${plan}`,
+      primaryColor: `primary-color-${plan}`,
+    };
+  }
 }

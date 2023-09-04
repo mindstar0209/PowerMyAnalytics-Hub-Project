@@ -11,7 +11,7 @@ describe('GoogleSearchConsoleUtils', () => {
     }).toThrow('Account has no Google Search Console Sites');
   });
 
-  it('should error when sub account not found', async () => {
+  it('should error when sub account not found (searchConsoleSite)', async () => {
     const account = {
       id: '123456',
       searchConsoleSites: ['https://www.practicalecommerce.com'],
@@ -23,7 +23,7 @@ describe('GoogleSearchConsoleUtils', () => {
     }).toThrow('Site not found');
   });
 
-  it('should pass when sub account found', async () => {
+  it('should pass when sub account found (searchConsoleSite)', async () => {
     const account = {
       id: '123456',
       searchConsoleSites: ['https://www.practicalecommerce.com'],

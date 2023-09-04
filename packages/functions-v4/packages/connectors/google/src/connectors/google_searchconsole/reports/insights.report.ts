@@ -57,7 +57,7 @@ export class GoogleSearchConsoleInsightsReport extends ConnectorReport<
       );
     }
 
-    const fields = config.fields ?? ['date']; // for testing
+    const fields = config.fields ?? ['date']; // use default config.fields value for tests that don't pass config
     const dimensions = subsetFields(GoogleSearchConsoleInsightsReportDimensions, fields);
     if (
       config.aggregationType === 'BY_PROPERTY' &&

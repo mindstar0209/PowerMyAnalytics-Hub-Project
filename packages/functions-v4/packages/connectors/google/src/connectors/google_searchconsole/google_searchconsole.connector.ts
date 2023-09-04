@@ -1,20 +1,21 @@
-import {Connector} from '@pma-functions/connectors-base/src/connector/connector';
 import {Metadata} from '@pma-functions/connectors-base/src/metadata/metadata';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {GoogleProvider} from '../../provider/google.provider';
 import {GoogleSearchConsoleConnectorConfig} from './config/google_searchconsole.config';
-
-import {GoogleAccount} from '../../google.account';
 import {GoogleSearchConsoleSitemapsReport} from './reports/sitemaps.report';
 import {GoogleSearchConsoleInsightsReport} from './reports/insights.report';
+import {GoogleConnector} from '../../google.connector';
 
-export class GoogleSearchConsoleConnector extends Connector<GoogleAccount> {
+export class GoogleSearchConsoleConnector extends GoogleConnector {
   type = 'google_searchconsole';
 
   provider = new GoogleProvider();
-  metadata = new Metadata(this.type, 'Google Search Console');
+  metadata = new Metadata(this.type, 'Google Search Console', this.provider.metadata.color, {
+    logo: 'google/google_searchconsole',
+    websiteType: 'google-search-console',
+  });
 
   config = new GoogleSearchConsoleConnectorConfig();
 

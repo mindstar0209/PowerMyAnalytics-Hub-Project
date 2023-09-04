@@ -11,7 +11,8 @@
     "@pma-functions/connectors-base": "file:../base",
     "@pma-functions/core": "file:../../core",
     "@pma/shared": "file:../../shared",
-    "node-fetch": "2.6.7"
+    "node-fetch": "2.6.7",
+    "iso-3166-1": "^2.1.1"
   },
   "devDependencies": {
     "@types/jest": "^29.4.0",

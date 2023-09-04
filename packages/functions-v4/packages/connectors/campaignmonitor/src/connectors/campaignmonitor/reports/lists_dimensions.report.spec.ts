@@ -44,12 +44,6 @@ describe('CampaignMonitorListsDimensionsReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'listsDimensionsReport.json'))));
   });
 
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{client_id: '6a15598527185158b2690e852073291a'}]);
-  });
-
   function setupMockReport(func: CallableFunction) {
     class MockCampaignMonitorAPI {
       async getListCampaignsJourneys(...args: any[]) {

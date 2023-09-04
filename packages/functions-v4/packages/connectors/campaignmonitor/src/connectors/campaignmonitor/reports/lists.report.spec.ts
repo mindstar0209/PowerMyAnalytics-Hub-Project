@@ -30,10 +30,6 @@ describe('CampaignMonitorListsReport', () => {
   let config: CampaignMonitorListsReportConfig;
   let data: any[];
 
-  // beforeAll(() => {
-  //
-  // });
-
   beforeEach(() => {
     report = new CampaignMonitorListsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};

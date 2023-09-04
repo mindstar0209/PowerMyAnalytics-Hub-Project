@@ -84,6 +84,7 @@ describe('Scheduler', () => {
 
     try {
       await scheduler.wrapRun(task);
+      expect('should throw an error').toEqual(false);
     } catch (error) {
       expect(error).toBeInstanceOf(TryAgainSoonError);
     }
@@ -146,6 +147,7 @@ describe('Scheduler', () => {
 
     try {
       await scheduler.wrapRun(task);
+      expect('should throw an error').toEqual(false);
     } catch (error) {
       expect(error).toBeInstanceOf(TryAgainSoonError);
     }
@@ -176,7 +178,7 @@ describe('Scheduler', () => {
   it('Should not reset job when resets maxed out', async () => {
     const scheduler = new MockSchedulerBase();
 
-    const task: Task = {refId: '123', dates: MOCK_DATES, resets: 2} as any;
+    const task: Task = {refId: '123', dates: MOCK_DATES, resets: Scheduler.RESET_TOLERANCE - 1} as any;
 
     const runSpy = jest.spyOn(scheduler, 'run').mockImplementation(() => {
       throw new TryAgainSoonResetAuxiliaryError();
@@ -230,7 +232,7 @@ describe('Scheduler', () => {
   it('Should not retry job when failed maxed out', async () => {
     const scheduler = new MockSchedulerBase();
 
-    const task: Task = {refId: '123', dates: MOCK_DATES, failed: 2} as any;
+    const task: Task = {refId: '123', dates: MOCK_DATES, failed: Scheduler.FAILED_TOLERANCE - 1} as any;
 
     const runSpy = jest.spyOn(scheduler, 'run').mockImplementation(() => {
       throw new Error();

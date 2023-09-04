@@ -74,7 +74,7 @@ export abstract class Scheduler {
   readonly instanceRef: Reference = this.ref.child(this.path);
   readonly manageRef: Reference = this.instanceRef.child('management');
 
-  readonly bucket!: Bucket;
+  bucket!: Bucket;
 
   protected constructor(
     public path: string,

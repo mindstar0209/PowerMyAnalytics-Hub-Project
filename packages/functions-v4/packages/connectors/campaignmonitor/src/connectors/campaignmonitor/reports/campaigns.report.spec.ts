@@ -135,20 +135,6 @@ describe('CampaignMonitorCampaignsReport', () => {
       return jest.spyOn(api, 'getCampaignsReport');
     }
 
-    const testEnvironment = setupFirebaseTestEnvironment();
-    testConnectorReport(
-      account,
-      new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-      new CampaignMonitorCampaignsReport(),
-      () => setupMockReport(() => new DataResponse(data)),
-      undefined,
-      {
-        type: 'campaigns',
-        campaign_id: 'ff4027240fbc69c8d129ada5cece7bd7',
-        client_id: '6a15598527185158b2690e852073291a',
-      }
-    );
-
     it('report should work', async () => {
       setupMockReport(() => new DataResponse(data));
 

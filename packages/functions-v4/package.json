@@ -14,7 +14,8 @@
     "firebase:emulator": "firebase emulators:start --project=power-my-analytics --only database,firestore,storage",
     "firebase:emulator-kill": "kill-port 5010 5011 5012 5013 5014 5015",
     "serve:functions": "firebase serve --project=power-my-analytics --only=functions",
-    "deploy": "firebase deploy --project=power-my-analytics"
+    "deploy": "firebase deploy --project=power-my-analytics",
+    "gcp-build": "node node_modules/puppeteer/install.js"
   },
   "workspaces": [
     "packages/*",

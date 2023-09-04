@@ -27,8 +27,12 @@ describe('CampaignMonitorListsReport', () => {
 
   let report: CampaignMonitorListsReport;
   let dateRange: DateRange;
-  let config = {} as CampaignMonitorListsReportConfig;
+  let config: CampaignMonitorListsReportConfig;
   let data: any[];
+
+  // beforeAll(() => {
+  //
+  // });
 
   beforeEach(() => {
     report = new CampaignMonitorListsReport();

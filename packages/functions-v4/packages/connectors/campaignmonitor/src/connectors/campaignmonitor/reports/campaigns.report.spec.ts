@@ -67,14 +67,6 @@ describe('CampaignMonitorCampaignsReport', () => {
       async getCampaignsReport(...args: any[]) {
         return func(...args);
       }
-
-      async reportHelper(...args: any[]) {
-        return helperData;
-      }
-
-      async getListCampaignsJourneys(...args: any[]) {
-        return infoData;
-      }
     }
 
     const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
@@ -133,10 +125,6 @@ describe('CampaignMonitorCampaignsReport', () => {
           return func(...args);
         }
 
-        async reportHelper(...args: any[]) {
-          return [];
-        }
-
         async getListCampaignsJourneys(...args: any[]) {
           return infoData;
         }
@@ -153,7 +141,7 @@ describe('CampaignMonitorCampaignsReport', () => {
       new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
       new CampaignMonitorCampaignsReport(),
       () => setupMockReport(() => new DataResponse(data)),
-      'undefined',
+      undefined,
       {
         type: 'campaigns',
         campaign_id: 'ff4027240fbc69c8d129ada5cece7bd7',

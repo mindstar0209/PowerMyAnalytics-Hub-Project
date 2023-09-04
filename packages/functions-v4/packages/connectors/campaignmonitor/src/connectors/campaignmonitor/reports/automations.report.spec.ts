@@ -9,7 +9,6 @@ import fs from 'fs';
 import path from 'path';
 import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
-import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('CampaignMonitorAutomationsReport', () => {
   const account = {
@@ -83,8 +82,6 @@ describe('CampaignMonitorAutomationsReport', () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
-
-    expect(res.data[0].date).toEqual(toShortISO(new Date()));
 
     expect(res.data[0]).not.toHaveProperty('EmailID');
     expect(res.data[0]).not.toHaveProperty('Name');

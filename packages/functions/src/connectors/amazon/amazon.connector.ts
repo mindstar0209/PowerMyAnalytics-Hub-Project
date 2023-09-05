@@ -372,11 +372,14 @@ export class AmazonAdsConnector extends DataConnector<
 
     const report = this.fieldsMapper.buildData(JSON.parse(content as string));
 
-    // report is only for one day
-    const end = toShortISO(dateRange.end);
-    report.forEach(datum => {
-      datum.date = end;
-    });
+    if (reportStatus.location) {
+      // v2
+      // report is only for one day
+      const end = toShortISO(dateRange.end);
+      report.forEach(datum => {
+        datum.date = end;
+      });
+    }
 
     return new DataResponse(report);
   }

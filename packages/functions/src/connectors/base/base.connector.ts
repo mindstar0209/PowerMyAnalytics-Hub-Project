@@ -136,7 +136,8 @@ export abstract class DataConnector<
   readonly dontFetch: Set<S['type']> = new Set(); // Is there anything we don't want to cache?
   readonly forcedCache: Set<S['type']> = new Set(); // Never perform live requests for this types
   readonly childTables: TypedDictionary<S['type'], S['type'][]> = {};
-  readonly dateRangeSensitive: TypedDictionary<S['type'], number> = {}; // Maximum gap in a single task
+  readonly dateRangeSensitiveSecondaryKey?: string; // What is the secondary key for dateRangeSensitive, should match one of the queries keys
+  readonly dateRangeSensitive: TypedDictionary<S['type'], number | TypedDictionary<string, number>> = {}; // Maximum gap in a single task
   readonly dateRangeInvariant: Set<S['type']> = new Set(); // Doesn't matter what date range is given
   readonly dateRangeExclusive: Set<S['type']> = new Set(); // Reports that use exclusive date range (doesn't include last day)
   readonly manualBackfillIgnoreTypes: Set<S['type']> = new Set(); // What report types should not trigger on manual user backfill
@@ -510,6 +511,8 @@ export abstract class DataConnector<
       options: {
         ...options,
         aggregate: 'aggregate' in req.query,
+        internal: 'internal' in req,
+        ignoreUsage: 'ignoreUsage' in req,
       },
     };
   }
@@ -1096,7 +1099,9 @@ export abstract class DataConnector<
     // Split tasks by their maximum date sensitivity
     const splitTasks: InitialTask[] = [];
     flatTasks.forEach(task => {
-      splitDateRange(task.dates, this.dateRangeSensitive, task.subType).forEach(dates =>
+      const secondaryKey = this.dateRangeSensitiveSecondaryKey;
+      const secondaryValue = secondaryKey ? task.query[secondaryKey] : undefined;
+      splitDateRange(task.dates, this.dateRangeSensitive, task.subType, secondaryValue).forEach(dates =>
         splitTasks.push({...task, dates})
       );
     });
@@ -1165,7 +1170,12 @@ export abstract class DataConnector<
     }
     console.log('filtered accounts', {config: configAccounts.length, report: reportAccounts.length});
 
-    const configTasks = configAccounts.map(account => this.getConfigTask(account));
+    let configTasks: InitialTask[] = [];
+    if (!this.isV4Migrated) {
+      // disable config tasks for v4 migrated connectors
+      configTasks = configAccounts.map(account => this.getConfigTask(account));
+    }
+
     const coverageTasks = coverageAccounts.map(account => this.getCoverageTask(account));
 
     // Filter out accounts that have no usage, for no config tasks
@@ -1247,6 +1257,7 @@ export abstract class DataConnector<
       ...runTimeOpts,
       timeoutSeconds: 540,
       memory: '4GB',
+      secrets: ['INTERNAL_ROUTING_KEY'],
     };
 
     return functions.runWith(opts).https.onRequest(this.exportReportApp());

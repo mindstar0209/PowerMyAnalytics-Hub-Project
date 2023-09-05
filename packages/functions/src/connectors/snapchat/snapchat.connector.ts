@@ -198,6 +198,20 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       );
     }
 
+    // Add currency field
+    schema.push({
+      name: 'currency',
+      tables: this.reportTypes,
+      label: 'Currency',
+      description: 'The currency of the account',
+      dataType: 'STRING',
+      dependencies: [this.configMainKey],
+      semantics: {
+        conceptType: 'DIMENSION',
+        semanticType: 'TEXT',
+      },
+    });
+
     return schema;
   }
 
@@ -583,6 +597,19 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     snapchatAttributionReportTypes.forEach(t => (tasks[t] = attributionsConfigs));
 
     return tasks;
+  }
+
+  async formatReportData(data: Dictionary[], account?: SnapchatAccount, config?: any) {
+    if (account && config && config.fields.includes('currency')) {
+      const allAccounts: SnapchatSubAccount[] = account.adAccounts || [];
+
+      const currencies: Dictionary = {};
+      allAccounts.map(a => (currencies[a.id] = a.currency));
+
+      data.forEach(datum => (datum['currency'] = currencies[datum[this.configMainKey]]));
+    }
+
+    return data;
   }
 
   private adAccountName(adAccount: SnapchatSubAccount) {

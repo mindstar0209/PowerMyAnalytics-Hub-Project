@@ -168,6 +168,7 @@ export const tiktokAdsMetrics: string[] = [
   'product_details_page_browse',
   'total_product_details_page_browse_value',
   'on_web_order',
+  'total_on_web_order_value',
 ];
 export const tiktokAudienceMetrics: string[] = [
   'clicks',

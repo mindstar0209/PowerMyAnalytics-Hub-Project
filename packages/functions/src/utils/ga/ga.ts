@@ -1,7 +1,7 @@
 import * as ua from 'universal-analytics';
 import {GoogleAnalyticsConfig} from './ga.config';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-
+import {Analytics as ga4} from './ga4';
 export class Analytics {
   static visitor(clientId: string | null, organizationId: string | null): ua.Visitor {
     const uid = organizationId || '';
@@ -17,6 +17,7 @@ export class Analytics {
     event: {action: string; category: string; label?: string; value?: number},
     extraParams?: Dictionary<string>
   ) {
+    ga4.event(clientId, userId, organizationId, event, extraParams);
     const options: ua.EventParams = {
       ...GoogleAnalyticsConfig.hitOptions,
       ...extraParams,
@@ -54,6 +55,8 @@ export class Analytics {
     page: {path: string; title: string},
     extraParams?: Dictionary<string>
   ) {
+    ga4.pageView(clientId, userId, organizationId, page, extraParams);
+
     const options: ua.PageviewParams = {
       ...GoogleAnalyticsConfig.hitOptions,
       ...extraParams,
@@ -91,6 +94,7 @@ export class Analytics {
     message: string,
     fatal = true
   ) {
+    ga4.error(clientId, userId, organizationId, category, message, fatal);
     console.info('Tracking GA error', userId, organizationId, message, fatal);
 
     const visitor = Analytics.visitor(clientId, organizationId);
@@ -125,6 +129,7 @@ export class Analytics {
     organizationId: string | null,
     transaction: {order: ua.TransactionParams; item: ua.ItemParams}
   ) {
+    ga4.transaction(clientId, userId, organizationId, transaction);
     const visitor = Analytics.visitor(clientId, organizationId);
     console.info('transaction order', transaction.order);
     console.info('transaction item', transaction.item);

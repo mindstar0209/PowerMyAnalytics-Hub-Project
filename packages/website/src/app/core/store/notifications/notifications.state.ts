@@ -63,7 +63,7 @@ export class NotificationsState implements NgxsOnInit {
   }
 
   /**
-   * Stream notifications for current organization and user for the notifications list (and count intoolbar)
+   * Stream notifications for current organization and user for the notifications list (and count in toolbar)
    */
   @Action(StreamNotifications)
   stream({dispatch}: StateContext<NotificationsStateModel>) {
@@ -73,7 +73,7 @@ export class NotificationsState implements NgxsOnInit {
   }
 
   /**
-   * Stream notifications for current organization (with specfic types) for the banner, into a separate collection
+   * Stream notifications for current organization (with specific types) for the banner, into a separate collection
    */
   @Action(StreamBannerNotifications)
   getNotificationsForBanner({dispatch}: StateContext<NotificationsStateModel>) {
@@ -150,7 +150,7 @@ export class NotificationsState implements NgxsOnInit {
   }
 
   /**
-   * Update the status of a specfic notification
+   * Update the status of a specific notification
    */
   @Action(PatchNotificationStatus)
   async patchStatus(

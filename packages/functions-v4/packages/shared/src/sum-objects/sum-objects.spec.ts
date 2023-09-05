@@ -1,5 +1,5 @@
 import expect from 'expect';
-import {calcFormula, sumObjects, sumObjectsMetrics} from './sum-objects';
+import {aggregateMetricsFormulas, calcFormula, sumObjects, sumObjectsMetrics} from './sum-objects';
 
 describe('Sum objects', () => {
   it('Sum object with empty first object', () => {
@@ -541,5 +541,46 @@ describe('Calculated Formulas', () => {
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
     expect(calc).toEqual('https://business.facebook.com/adsmanager/manage/adsets?act=123&selected_campaign_ids=456');
+  });
+});
+
+describe('Aggregate Metrics Formulas', () => {
+  it('Should return sum for actions_custom_total - regression #3961', () => {
+    const array = [
+      {actions_custom_total_act_2050373565062583: 5, actions_custom_total: null},
+      {actions_custom_total_act_2050373565062583: 4, actions_custom_total: null},
+    ];
+    const metrics = ['actions_custom_total_act_2050373565062583', 'actions_custom_total'];
+    const auxDimensions = new Set(metrics);
+    const formula = {actions_custom_total: 'SUM(actions_custom_total_act_2050373565062583)'};
+    const aggregatedMetrics = aggregateMetricsFormulas(array, metrics, auxDimensions, formula);
+    expect(aggregatedMetrics[0].actions_custom_total).toBe(9);
+  });
+
+  it('Should return sum of all actions_custom_total_act_* for actions_custom_total', () => {
+    const array = [
+      {
+        actions_custom_total_act_2050373565062583: 5,
+        actions_custom_total_act_2050373565062584: 3,
+        actions_custom_total: null,
+      },
+      {
+        actions_custom_total_act_2050373565062583: 4,
+        actions_custom_total_act_2050373565062584: 1,
+        actions_custom_total: null,
+      },
+    ];
+    const metrics = [
+      'actions_custom_total_act_2050373565062583',
+      'actions_custom_total_act_2050373565062584',
+      'actions_custom_total',
+    ];
+    const auxDimensions = new Set(metrics);
+    const formula = {
+      actions_custom_total:
+        'SUM(actions_custom_total_act_2050373565062583 + actions_custom_total_act_2050373565062584)',
+    };
+    const aggregatedMetrics = aggregateMetricsFormulas(array, metrics, auxDimensions, formula);
+    expect(aggregatedMetrics[0].actions_custom_total).toBe(13);
   });
 });

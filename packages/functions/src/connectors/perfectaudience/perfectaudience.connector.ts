@@ -53,7 +53,7 @@ export class PerfectAudienceConnector extends DataConnector<
     date: [this.dateColumn],
     source: ['utm_source'],
     medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_campaign_name'],
+    campaign: ['utm_campaign', 'campaign_name'],
     adContent: ['utm_content'],
     keyword: ['utm_term'],
     adDestinationUrl: ['click_url'],

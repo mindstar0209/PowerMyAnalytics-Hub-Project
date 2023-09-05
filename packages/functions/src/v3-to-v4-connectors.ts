@@ -424,7 +424,7 @@ class ConnectorGenerator {
   }
 
   addSecretsToEnvironment() {
-    const envPath = '../functions-v4/.env';
+    const envPath = '../functions-v4/.env.local';
     let env = String(fs.readFileSync(envPath, 'utf8'));
     for (const [key, val] of Object.entries(this.secrets)) {
       env = env.replace(new RegExp(`^${key}=.+$`, 'm'), '').trim();
@@ -450,7 +450,11 @@ class ConnectorGenerator {
   }
 }
 
-async function main(connectorType = 'shareasale', connectorName = 'Shareasale', providerName = 'Shareasale') {
+async function main(
+  connectorType = 'google_searchconsole',
+  connectorName = 'GoogleSearchConsole',
+  providerName = 'Google'
+) {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 
   const generator = new ConnectorGenerator(connector, connectorName, providerName);

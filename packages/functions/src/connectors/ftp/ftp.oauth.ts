@@ -4,12 +4,26 @@ import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/b
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
+import {Readable} from 'stream';
 
 const ftp = require('basic-ftp');
 const md5 = require('js-md5');
 const Sftp = require('ssh2-sftp-client');
 
 export type FTPAccount = ProviderAccountDocument;
+
+class FTPClient extends ftp.Client {
+  constructor() {
+    super();
+  }
+
+  async uploadFrom(data: string, dest: string) {
+    const stream = new Readable();
+    stream.push(data);
+    stream.push(null);
+    await super.uploadFrom(stream, dest);
+  }
+}
 
 class SFTPClient {
   client: any;
@@ -144,7 +158,7 @@ export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccou
   }
 
   async connectFtp(token: oauth2.Token) {
-    const client = new ftp.Client();
+    const client = new FTPClient();
     // client.ftp.verbose = true
     console.log('FTP connect:', token.host, token.user);
     await client.access({

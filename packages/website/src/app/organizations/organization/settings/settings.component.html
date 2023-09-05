@@ -73,11 +73,7 @@
                   *ngIf="billingService.canCancel(organization, user)"
                   [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
                   (click)="
-                    cancelSubscription(
-                      organization.id,
-                      t('cancelSubscriptionConfirm'),
-                      t('cancelSubscriptionConfirmContent')
-                    )
+                    openDialog(organization.id, t('cancelSubscriptionConfirm'), t('cancelSubscriptionConfirmContent'))
                   ">
                   <mat-icon class="button-icon">logout</mat-icon>
                   {{ t('cancelSubscription') }}
@@ -243,7 +239,11 @@
 
                   <!-- Item action (SQL warehouse) -->
                   <div *ngIf="group.groupKey == 'sql'" class="flex-row-end flex-row-align-center">
-                    <button mat-flat-button class="button-standard" (click)="settingSave(group.groupKey)">
+                    <button
+                      mat-flat-button
+                      class="button-standard"
+                      (click)="settingSave(group.groupKey)"
+                      [hidden]="item.itemOptionValue == 'pma'">
                       <span *ngIf="isSettingDisabled(group.groupKey)">{{
                         t(group.groupKey + '.' + item.itemKey + '.save.contactSupport')
                       }}</span>

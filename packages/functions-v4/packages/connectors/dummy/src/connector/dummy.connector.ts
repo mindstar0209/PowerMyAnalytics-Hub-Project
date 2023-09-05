@@ -56,7 +56,7 @@ export class DummyConnector extends Connector {
 
     const isCache = req.query.nocache ? false : true;
     const schema = await this.getSchema(config, isCache);
-    const params = ConnectorReporter.reportRequestParams(req, config);
+    const params = ConnectorReporter.reportRequestParams(req, res, config);
 
     const relevantSchema = schema.filter(({name}) => params.fields.has(name));
 

@@ -82,7 +82,7 @@ export class DataStudioTemplateTester extends TemplateTester {
   }
 
   async getReportBBOX(page: Page, pageIndex: number, template: Template) {
-    const mainEl = (await page.$('report-wrapper')) as ElementHandle;
+    const mainEl = (await page.$('ng2-report')) as ElementHandle;
     const bbox = (await mainEl.boundingBox()) as BoundingBox;
     const viewport = page.viewport() as Viewport;
 

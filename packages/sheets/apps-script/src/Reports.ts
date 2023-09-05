@@ -638,7 +638,8 @@ class Reports {
     dateRange: DateRange,
     options: ReportOptions,
     friendly: string,
-    templateId: string
+    templateId: string,
+    reportRowPosition?: any
   ) {
     const stringDateRange = {
       start: dateRange.start instanceof Date ? getStringFromDate(dateRange.start) : dateRange.start.substr(0, 10),
@@ -677,9 +678,11 @@ class Reports {
     } as Report;
 
     // Update the single report row. Rows and column indecies are 1-based
-
-    var reports: Report[] = this.getReports(spreadsheetId, true); // CHANGED
-    const rowIndex = this.rowsInstructions.length + 2 + reports.findIndex(r => r.ID == id);
+    let reportPosition = reportRowPosition;
+    if (!reportRowPosition) {
+      reportPosition = this.getReports(spreadsheetId, true).findIndex(r => r.ID == id);
+    }
+    const rowIndex = this.rowsInstructions.length + 2 + reportPosition;
     const columnIndex = 1;
     const columnCount = CONFIG_TITLES.length;
 
@@ -783,11 +786,16 @@ class Reports {
     tokenOverride: string,
     isScheduledRefresh: boolean = false,
     isScheduledHourly: boolean = false,
-    isScheduledHourlyUpdateAll: boolean = false
+    isScheduledHourlyUpdateAll: boolean = false,
+    reportsList?: Report[]
   ) {
     // Refresh all reports, or the single report with the given ID
-
-    let reports: Report[] = this.getReports(spreadsheetId, true);
+    let reports: Report[];
+    if (!reportsList || reportsList.length === 0) {
+      reports = this.getReports(spreadsheetId, true);
+    } else {
+      reports = reportsList;
+    }
     let isReportsFiltered = false;
 
     if (reportId !== '') {
@@ -805,6 +813,7 @@ class Reports {
     let reportWasUpdated = false;
 
     reports.map(report => {
+      console.log('Sheets: ' + 'Updating report:', report.ID, report.Name);
       if (report['Date Range Name'] !== 'Custom') {
         reportWasUpdated = true;
         if (isDebugTimezone) {
@@ -865,7 +874,8 @@ class Reports {
             showReadableDates: report['Show Readable Dates'],
           },
           report['Friendly'],
-          report['Template ID']
+          report['Template ID'],
+          reports.findIndex(r => r.ID === report['ID'])
         );
       }
     });

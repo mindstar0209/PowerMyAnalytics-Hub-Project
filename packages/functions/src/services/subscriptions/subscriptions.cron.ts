@@ -8,6 +8,8 @@ import {wait} from '../../../../shared/utils/wait/wait';
 import {emailsService, notificationsService, organizationsService, subscriptionService} from '../index';
 import {uniq} from 'lodash';
 import {UsersService} from '../users.service';
+import * as json2csv from 'json2csv';
+import {getOrganizationLastUsedDate} from '../../../../shared/utils/usage/usage';
 
 export async function billingCron() {
   const organizations = await organizationsService.listActive();
@@ -27,6 +29,87 @@ export async function billingCron() {
   // Handle subscriptions without a payment method
   console.log('handleSubscriptionsWithoutPayment ...', new Date().toISOString());
   await handleSubscriptionsWithoutPayment(organizations);
+
+  console.log('handlePaymentMismatch ...', new Date().toISOString());
+  await handlePaymentMismatch(organizations);
+}
+
+async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocumentSnapshot[]): Promise<void> {
+  try {
+    const orgs = organizations
+      .filter(
+        o =>
+          o.data().billing.status !== 'trial' &&
+          o.data().billing.lastBilling?.date.toDate().getTime() >
+            o.data().lastPaymentDate?.toDate().getTime() + 1000 * 60 * 60 * 24 * 1
+      )
+      .map(o => ({
+        'Hubs Name': o.data().name,
+        'Org ID': o.id,
+        'Last Payment Date': o.data().lastPaymentDate.toDate().toString(),
+        'Last Billing Date': o.data().billing.lastBilling.date.toDate().toString(),
+        Status: o.data().billing.status,
+        'Last used date':
+          Object.keys(o.data().usage).length > 0 &&
+          getOrganizationLastUsedDate(o.data() as Organization) > o.data().billing.lastBilling.date.toDate()
+            ? getOrganizationLastUsedDate(o.data() as Organization)
+            : 'no usage',
+        'Over Month Passed Since Last Paid':
+          o.data().lastPaymentDate.toDate().getTime() + 1000 * 60 * 60 * 24 * 30 <
+          o.data().billing.lastBilling.date.toDate().getTime(),
+      }));
+
+    let isDataPresentInOrgsWithUsageCSV,
+      isDataPresentInOrgsWithoutUsageCSV = false;
+    const orgsWithUsageCSV = json2csv.parse(
+      orgs.filter(o => o['Last used date'] !== 'no usage'),
+      {
+        fields: [
+          'Hubs Name',
+          'Org ID',
+          'Last Payment Date',
+          'Last Billing Date',
+          'Status',
+          'Last used date',
+          'Over Month Passed Since Last Paid',
+        ],
+      }
+    );
+
+    const orgsWithoutUsageCsv = json2csv.parse(
+      orgs.filter(o => o['Last used date'] === 'no usage'),
+      {fields: ['Hubs Name', 'Org ID', 'Last Payment Date', 'Last Billing Date', 'Status', 'Last used date']}
+    );
+
+    if (orgs.length > 0) {
+      console.log('handlePaymentMismatch for: ', organizations.length, 'organizations');
+      // update the data present flags
+      isDataPresentInOrgsWithUsageCSV = orgs.some(o => o['Last used date'] !== 'no usage');
+      isDataPresentInOrgsWithoutUsageCSV = orgs.some(o => o['Last used date'] === 'no usage');
+
+      await emailsService.send(
+        'morgan.jones@powermyanalytics.com',
+        `ACTION REQUIRED - Payment Mismatch ${new Date().toISOString()} `,
+        `These are the payment mismatch reports for the last 24 hours.\n
+      Are there organizations in the one of the reports? \n
+        "Organizations with usage" report = ${isDataPresentInOrgsWithUsageCSV}.\n
+        "Organizations with no usage" report = ${isDataPresentInOrgsWithoutUsageCSV}. \n\n
+      Regards,\n 
+      PMA's Dev Team`,
+        [
+          {type: 'text/csv', file: orgsWithUsageCSV, name: 'Organizations with usage'},
+          {type: 'text/csv', file: orgsWithoutUsageCsv, name: 'Organizations with no usage'},
+        ]
+      );
+      console.log(
+        'These are the organizations with payment mismatch: ' +
+          orgs.map(o => o['Org ID']).join(', ') +
+          '. Email sent to Morgan.'
+      );
+    }
+  } catch (e) {
+    console.log('handlePaymentMismatch error: ', e);
+  }
 }
 
 async function handleBillingMismatch(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {

@@ -16,7 +16,7 @@ import {ConnectorReporter} from './reporter/connector.reporter';
 import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
 import {optionalMiddleware} from '@pma-functions/http/src/optional.middleware';
 import {accountMiddleware} from '@pma-functions/http/src/account.middleware';
-import {anyAuthMiddleware, jwtAuthMiddleware} from '@pma-functions/http/src/auth.middleware';
+import {anyAuthMiddleware} from '@pma-functions/http/src/auth.middleware';
 import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
 import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
 import * as httpErrors from 'http-errors';
@@ -86,8 +86,13 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     return new Set(this.reports.filter(r => r.dateColumns.length > 0).map(r => r.dateColumns[0]));
   }
 
+  // Check if the account has the required scopes for the connector
+  verifyScopes(account: T) {
+    return;
+  }
+
   reqConfig(req: express.Request) {
-    console.log('req', req.method, req.body);
+    console.log('req', req.method, JSON.stringify(req.body));
 
     // For POST requests
     if (req.body && 'config' in req.body) {
@@ -124,6 +129,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   /** Config **/
   async configRequest(req: express.Request, res: express.Response) {
     const account = await this.getAccount(res);
+
+    this.verifyScopes(account);
 
     // Start with the base config, shared between all reports
     const config = await this.config.get(account);
@@ -226,9 +233,11 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
     const account = await this.getAccount(res);
 
+    this.verifyScopes(account);
+
     const config = this.reqConfig(req);
     const schema = await this.getSchema(config, false, true, undefined, account);
-    const params = ConnectorReporter.reportRequestParams(req, config);
+    const params = ConnectorReporter.reportRequestParams(req, res, config);
     const reqParams = {
       uid: res.locals.uid,
       executionId: req.header('function-execution-id'),
@@ -270,7 +279,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   exportReportEndpoint(app: core.Express): void {
     const middleware = [
       compression({memLevel: 6}), // Compress the response, firebase only allows 10MB
-      jwtAuthMiddleware(this.firestore!),
+      anyAuthMiddleware(this.firestore!, this.auth!),
       organizationMiddleware,
       pageViewMiddleware(this.type, 'report', 'Report ' + this.metadata.title),
       accountMiddleware(this.firestore!),
@@ -315,14 +324,12 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: MAX_TIMEOUT_SECONDS,
       memory: '4GB',
-      secrets: this.secrets,
+      secrets: this.secrets.concat(['INTERNAL_ROUTING_KEY']),
       invoker: 'public',
     };
     return functions.runWith(opts).https.onRequest(app as any);
   }
 }
-
-//   readonly queriesGroupKeys?: string[]; // used to group different queries TODO
 
 //   protected readonly tasksManagementParallelCounter: number | null = null;
 //   protected readonly minTaskDays: number = 2;

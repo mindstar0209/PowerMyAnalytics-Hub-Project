@@ -8,7 +8,7 @@
     "copy:powershell": "node copy-shared.js"
   },
   "devDependencies": {
-    "@types/google-apps-script": "^1.0.59",
+    "@types/google-apps-script": "^1.0.66",
     "@types/google-apps-script-oauth2": "^38.0.0"
   },
   "dependencies": {

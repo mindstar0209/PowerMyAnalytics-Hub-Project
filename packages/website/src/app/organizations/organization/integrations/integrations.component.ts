@@ -6,7 +6,7 @@ import {Component, OnInit} from '@angular/core';
   styleUrls: ['./integrations.component.scss'],
 })
 export class IntegrationsComponent {
-  links = ['google-data-studio', 'google-analytics', 'google-sheets', 'excel', 'sql', 'api', 'explorer'];
+  links = ['google-looker-studio', 'google-analytics', 'google-sheets', 'excel', 'sql', 'api', 'explorer'];
 
   constructor() {}
 }

@@ -19,7 +19,7 @@ import * as httpErrors from 'http-errors';
 const md5 = require('js-md5');
 
 import * as dotenv from 'dotenv';
-dotenv.config({path: `${__dirname}/../../../../../.env`});
+dotenv.config({path: `${__dirname}/../../../../../.env.local`});
 
 export interface AuthenticationConfig {
   tokenHost: string;

@@ -54,6 +54,7 @@ export class ShopifyOrdersAndDimensionsReport extends ShopifyBaseReport {
         o.tags = (o.tags || []).join(', ');
         if (o.customer) {
           o.customer.tags = o.customer.tags ? o.customer.tags.join(', ') : null;
+          o.customerID = this.extractId(o.customer.id);
         }
         o.payment_method = (o.paymentGatewayNames || []).join(', ');
         delete o.paymentGatewayNames;

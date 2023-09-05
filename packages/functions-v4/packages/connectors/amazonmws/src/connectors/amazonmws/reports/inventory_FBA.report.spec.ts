@@ -18,6 +18,7 @@ describe('AmazonMWSInventoryFBAReport', () => {
   let dateRange: DateRange;
   let config: AmazonMWSByMarketplaceReportConfig;
   let data: any[];
+  const reportInfo = 'mock';
 
   beforeEach(() => {
     report = new AmazonMWSInventoryFBAReport();
@@ -43,10 +44,16 @@ describe('AmazonMWSInventoryFBAReport', () => {
     });
   });
 
+  it('should get empty queries', async () => {
+    account.isFBA = 'false';
+    const queries = report.queries(account);
+
+    expect(queries).toEqual([]);
+  });
+
   it('should get empty report', async () => {
     setupMockAsyncReportDownload(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
@@ -56,7 +63,6 @@ describe('AmazonMWSInventoryFBAReport', () => {
   it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 

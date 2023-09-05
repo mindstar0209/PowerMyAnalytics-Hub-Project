@@ -14,6 +14,7 @@ describe('AmazonMWSReimbReport', () => {
   let dateRange: DateRange;
   let config: AmazonMWSReportConfig;
   let data: any[];
+  const reportInfo = 'mock';
 
   beforeEach(() => {
     report = new AmazonMWSReimbReport();
@@ -29,7 +30,6 @@ describe('AmazonMWSReimbReport', () => {
   it('should get empty report', async () => {
     setupMockAsyncReportDownload(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
@@ -39,7 +39,6 @@ describe('AmazonMWSReimbReport', () => {
   it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 

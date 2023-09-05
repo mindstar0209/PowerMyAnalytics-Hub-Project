@@ -14,6 +14,7 @@ describe('AmazonMWSFeedbackReport', () => {
   let dateRange: DateRange;
   let config: AmazonMWSReportConfig;
   let data: any[];
+  const reportInfo = 'mock';
 
   beforeEach(() => {
     report = new AmazonMWSFeedbackReport();
@@ -30,7 +31,6 @@ describe('AmazonMWSFeedbackReport', () => {
     setupMockAsyncReportDownload(() => new DataResponse([]));
 
     const reportStatus = {processingStatus: 'DONE'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
@@ -47,7 +47,6 @@ describe('AmazonMWSFeedbackReport', () => {
         ])
     );
     const reportStatus = {processingStatus: 'DONE'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
     expect(res.data[0].date).toEqual('2023-06-28');
@@ -57,7 +56,6 @@ describe('AmazonMWSFeedbackReport', () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
 
     const reportStatus = {processingStatus: 'DONE'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 

@@ -3,12 +3,8 @@ import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connec
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMWSReportConfig} from './_baseReports';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {
-  AmazonMWSByMarketplaceReportConfig,
-  asyncReportDataUtil,
-  asyncReportStatusUtil,
-  getMarketplaceReport,
-} from './util';
+import {AmazonMWSByMarketplaceReportConfig, asyncReportDataUtil, asyncReportStatusUtil} from './util';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 
 export abstract class BaseLifeTimeReports extends LifetimeConnectorReport<
   AmazonMWSAccount,
@@ -23,7 +19,7 @@ export abstract class BaseLifeTimeReports extends LifetimeConnectorReport<
   maxReportDays = Infinity;
   isBackfill = false;
 
-  abstract buildDataReport(res: DataResponse, config: AmazonMWSReportConfig, account: AmazonMWSAccount): DataResponse;
+  abstract buildData(res: DataResponse, config: AmazonMWSReportConfig, account: AmazonMWSAccount): DataResponse;
 
   async asyncReportStatus(
     account: AmazonMWSAccount,
@@ -46,10 +42,11 @@ export abstract class BaseLifeTimeReports extends LifetimeConnectorReport<
       return res;
     }
 
-    return this.buildDataReport(res, config, account);
+    return this.buildData(res, config, account);
   }
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSByMarketplaceReportConfig) {
-    return getMarketplaceReport(account, this.reportType, config.marketplace_id);
+    const client = AmazonMWSAuth.getClient(account);
+    return client.spByMarketplaceReport(this.reportType, config.marketplace_id);
   }
 }

@@ -18,6 +18,7 @@ describe('AmazonMWSEstimatedFeeReport', () => {
   let dateRange: DateRange;
   let config: AmazonMWSByMarketplaceReportConfig;
   let data: any[];
+  const reportInfo = 'mock';
 
   beforeEach(() => {
     report = new AmazonMWSEstimatedFeeReport();
@@ -47,7 +48,6 @@ describe('AmazonMWSEstimatedFeeReport', () => {
   it('should get empty report', async () => {
     setupMockAsyncReportDownload(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
@@ -57,7 +57,6 @@ describe('AmazonMWSEstimatedFeeReport', () => {
   it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 

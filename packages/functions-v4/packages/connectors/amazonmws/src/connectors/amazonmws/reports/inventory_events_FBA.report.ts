@@ -4,6 +4,7 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {isAccountReportsFBA} from './util';
 
 export type AmazonMWSInventoryEventsFBAReportConfig = ReportDataConfig;
 
@@ -43,6 +44,10 @@ export class AmazonMWSInventoryEventsFBAReport extends ConnectorReport<
   }
 
   queries(account: AmazonMWSAccount) {
+    const isFBA = isAccountReportsFBA(account);
+    if (!isFBA) {
+      return [];
+    }
     return [{['account_id']: account.id}];
   }
 }

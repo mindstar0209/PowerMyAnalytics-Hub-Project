@@ -193,7 +193,7 @@ export class AmazonMWSAPIClient {
     return this.createReport(body);
   }
 
-  async spReports(reportType: string, dateRange: DateRange) {
+  async spReport(reportType: string, dateRange: DateRange) {
     const body = {
       reportType,
       dataStartTime: dateRange.start,

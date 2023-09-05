@@ -14,6 +14,7 @@ describe('AmazonMWSReturnsFBAReport', () => {
   let dateRange: DateRange;
   let config: AmazonMWSReportConfig;
   let data: any[];
+  const reportInfo = 'mock';
 
   beforeEach(() => {
     report = new AmazonMWSReturnsFBAReport();
@@ -43,7 +44,6 @@ describe('AmazonMWSReturnsFBAReport', () => {
     setupMockAsyncReportDownload(() => new DataResponse([]));
 
     const reportStatus = {processingStatus: 'DONE'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
@@ -53,7 +53,6 @@ describe('AmazonMWSReturnsFBAReport', () => {
   it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
     expect(res.data[0]).toHaveProperty('product_name');

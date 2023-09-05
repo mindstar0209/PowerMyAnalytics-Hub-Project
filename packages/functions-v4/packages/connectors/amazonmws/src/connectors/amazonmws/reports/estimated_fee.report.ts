@@ -11,9 +11,10 @@ export class AmazonMWSEstimatedFeeReport extends BaseLifeTimeReports {
 
   groupKeys = ['account_id', 'seller_sku', 'marketplace_id'];
 
-  buildDataReport(res: DataResponse, config: any, account: AmazonMWSAccount) {
+  buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {
     verifyReportStructure(res, ['price']);
-    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
+
+    const marketplaceName = amazonMWSMarketplaces[config.marketplace_id].name;
 
     const today = currentDateTime();
 

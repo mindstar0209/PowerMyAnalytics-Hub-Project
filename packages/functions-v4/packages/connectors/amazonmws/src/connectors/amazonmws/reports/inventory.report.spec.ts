@@ -18,6 +18,7 @@ describe('AmazonMWSInventoryReport', () => {
   let dateRange: DateRange;
   let config: AmazonMWSByMarketplaceReportConfig;
   let data: any[];
+  const reportInfo = 'mock';
 
   beforeEach(() => {
     report = new AmazonMWSInventoryReport();
@@ -46,7 +47,6 @@ describe('AmazonMWSInventoryReport', () => {
   it('should get empty report', async () => {
     setupMockAsyncReportDownload(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
@@ -56,7 +56,6 @@ describe('AmazonMWSInventoryReport', () => {
   it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
@@ -78,7 +77,6 @@ describe('AmazonMWSInventoryReport', () => {
         ])
     );
     const reportStatus = {processingStatus: 'DONE'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
     expect(res.data[0].open_date).toEqual('2022-03-22');

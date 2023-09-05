@@ -7,12 +7,6 @@ import {AmazonMWSReportConfig} from './_baseReports';
 import {amazonMWSMarketplaces} from '../constants';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 
-export async function getMarketplaceReport(account: AmazonMWSAccount, type: string, marketplaceId: string) {
-  const client = AmazonMWSAuth.getClient(account);
-
-  return client.spByMarketplaceReport(type, marketplaceId);
-}
-
 export interface AmazonMWSByMarketplaceReportConfig extends ReportDataConfig {
   marketplace_id: string;
 }
@@ -84,16 +78,11 @@ export function verifyReportStructure(res: DataResponse, fields: string[] = ['Bu
   });
 }
 
-export function barrieIsFBA(account: AmazonMWSAccount) {
+export function isAccountReportsFBA(account: AmazonMWSAccount) {
   return account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
 }
 
 export function queriesByMarketplace(account: AmazonMWSAccount, type: string) {
-  const isFBA = barrieIsFBA(account);
-  if (!isFBA) {
-    return [];
-  }
-
   const marketplaces = account.marketplaces || [];
 
   const isSupported = (m: string, t: string) => {

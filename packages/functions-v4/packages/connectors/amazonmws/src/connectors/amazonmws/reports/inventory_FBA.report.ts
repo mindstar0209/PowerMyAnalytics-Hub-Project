@@ -2,7 +2,7 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {BaseDataInvariantReports} from './_baseDateInvariantReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {amazonMWSMarketplaces} from '../constants';
-import {currentDateTime, queriesByMarketplace} from './util';
+import {isAccountReportsFBA, currentDateTime, queriesByMarketplace} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMWSInventoryFBAReport extends BaseDataInvariantReports {
@@ -15,7 +15,7 @@ export class AmazonMWSInventoryFBAReport extends BaseDataInvariantReports {
   buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {
     const today = currentDateTime();
 
-    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
+    const marketplaceName = amazonMWSMarketplaces[config.marketplace_id].name;
 
     return res.map((datum: any) => {
       const fixed = fixKeysName(datum);
@@ -27,6 +27,10 @@ export class AmazonMWSInventoryFBAReport extends BaseDataInvariantReports {
   }
 
   queries(account: AmazonMWSAccount) {
+    const isFBA = isAccountReportsFBA(account);
+    if (!isFBA) {
+      return [];
+    }
     return queriesByMarketplace(account, 'inventory_FBA');
   }
 }

@@ -75,57 +75,54 @@ export class AmazonMWSOrdersReport extends BaseReports {
   }
 
   filters(config: AmazonMWSReportConfig): ReportFilter | undefined {
-    function orderStatusReportFilters(status: string | string[]): ReportFilter | undefined {
-      // config could be an array (Sheets) or a string (DS)
-      status = Array.isArray(status) ? status.join(',') : status;
-      if (!status) {
-        return undefined;
-      }
-
-      const conditionGroups: ReportFilterConditionGroup[] = [
-        {
-          includeExclude: 'include',
-          conditions: [
-            {
-              field: 'order_status',
-              operator: 'in',
-              value: status.split(','),
-            },
-          ],
-        },
-      ];
-
-      if (status.includes('Shipped')) {
-        // all "Shipped..." statuses
-        conditionGroups.push({
-          includeExclude: 'include',
-          conditions: [
-            {
-              field: 'order_status',
-              operator: 'startsWith',
-              value: 'Shipped',
-            },
-          ],
-        });
-      }
-
-      if (status.includes('Pending')) {
-        // all "Pending..." statuses
-        conditionGroups.push({
-          includeExclude: 'include',
-          conditions: [
-            {
-              field: 'order_status',
-              operator: 'startsWith',
-              value: 'Pending',
-            },
-          ],
-        });
-      }
-
-      return {conditionGroups};
+    let status = config.status;
+    // config could be an array (Sheets) or a string (DS)
+    status = Array.isArray(status) ? status.join(',') : status;
+    if (!status) {
+      return undefined;
     }
 
-    return orderStatusReportFilters(config.status!);
+    const conditionGroups: ReportFilterConditionGroup[] = [
+      {
+        includeExclude: 'include',
+        conditions: [
+          {
+            field: 'order_status',
+            operator: 'in',
+            value: status.split(','),
+          },
+        ],
+      },
+    ];
+
+    if (status.includes('Shipped')) {
+      // all "Shipped..." statuses
+      conditionGroups.push({
+        includeExclude: 'include',
+        conditions: [
+          {
+            field: 'order_status',
+            operator: 'startsWith',
+            value: 'Shipped',
+          },
+        ],
+      });
+    }
+
+    if (status.includes('Pending')) {
+      // all "Pending..." statuses
+      conditionGroups.push({
+        includeExclude: 'include',
+        conditions: [
+          {
+            field: 'order_status',
+            operator: 'startsWith',
+            value: 'Pending',
+          },
+        ],
+      });
+    }
+
+    return {conditionGroups};
   }
 }

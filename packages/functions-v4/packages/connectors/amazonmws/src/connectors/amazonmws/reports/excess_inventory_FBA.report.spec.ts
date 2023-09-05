@@ -41,10 +41,17 @@ describe('AmazonMWSExcessInventoryFBAReport', () => {
     });
   });
 
+  it('should get empty queries', async () => {
+    account.isFBA = 'false';
+    const queries = report.queries(account);
+
+    expect(queries).toEqual([]);
+  });
+
   it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
-    const reportInfo = 'undefined';
+    const reportInfo = 'mock';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 

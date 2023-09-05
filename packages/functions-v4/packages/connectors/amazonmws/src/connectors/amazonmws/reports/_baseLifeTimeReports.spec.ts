@@ -1,4 +1,4 @@
-import {AsyncDataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {AsyncDataResponse, DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
@@ -11,8 +11,8 @@ class MockAmazonMWSLifeTimeBaseReport extends BaseLifeTimeReports {
   reportType = 'mock';
 
   groupKeys = ['mock'];
-  buildDataReport(): any {
-    return null;
+  buildData(): any {
+    return new DataResponse([]);
   }
 }
 

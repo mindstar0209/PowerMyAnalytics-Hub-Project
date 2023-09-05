@@ -25,6 +25,13 @@ describe('AmazonMWSInventoryEventsFBAReport', () => {
     expect(queries).toEqual([{account_id: '123'}]);
   });
 
+  it('should get empty queries', async () => {
+    account.isFBA = 'false';
+    const queries = report.queries(account);
+
+    expect(queries).toEqual([]);
+  });
+
   it('should get an empty report', async () => {
     const res = await report.report(account, dateRange, config);
 

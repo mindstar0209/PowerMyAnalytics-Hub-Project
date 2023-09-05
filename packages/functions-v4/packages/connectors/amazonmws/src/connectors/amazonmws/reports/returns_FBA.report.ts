@@ -2,7 +2,7 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {barrieIsFBA} from './util';
+import {isAccountReportsFBA} from './util';
 
 export class AmazonMWSReturnsFBAReport extends BaseReports {
   type = 'returns_FBA';
@@ -25,7 +25,7 @@ export class AmazonMWSReturnsFBAReport extends BaseReports {
   }
 
   queries(account: AmazonMWSAccount) {
-    const isFBA = barrieIsFBA(account);
+    const isFBA = isAccountReportsFBA(account);
     if (!isFBA) {
       return [];
     }

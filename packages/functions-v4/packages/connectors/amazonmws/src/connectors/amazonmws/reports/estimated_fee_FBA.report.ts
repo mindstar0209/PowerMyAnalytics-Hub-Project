@@ -4,7 +4,7 @@ import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
-import {AmazonMWSByMarketplaceReportConfig, barrieIsFBA, currentDateTime} from './util';
+import {AmazonMWSByMarketplaceReportConfig, currentDateTime, isAccountReportsFBA} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class AmazonMWSEstimatedFeeFBAReport extends BaseLifeTimeReports {
@@ -15,10 +15,10 @@ export class AmazonMWSEstimatedFeeFBAReport extends BaseLifeTimeReports {
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSByMarketplaceReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
-    return await client.spReports(this.reportType, dateRange);
+    return await client.spReport(this.reportType, dateRange);
   }
 
-  buildDataReport(res: DataResponse, config: any, account: AmazonMWSAccount) {
+  buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {
     const today = currentDateTime();
 
     return res.map((datum: any) => {
@@ -34,7 +34,7 @@ export class AmazonMWSEstimatedFeeFBAReport extends BaseLifeTimeReports {
   }
 
   queries(account: AmazonMWSAccount): Dictionary[] {
-    const isFBA = barrieIsFBA(account);
+    const isFBA = isAccountReportsFBA(account);
     if (!isFBA) {
       return [];
     }

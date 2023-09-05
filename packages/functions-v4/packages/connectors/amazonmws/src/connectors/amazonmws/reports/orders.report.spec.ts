@@ -15,6 +15,7 @@ describe('AmazonMWSOrdersReport', () => {
   let dateRange: DateRange;
   let config: AmazonMWSReportConfig;
   let data: any[];
+  const reportInfo = 'mock';
 
   beforeEach(() => {
     report = new AmazonMWSOrdersReport();
@@ -31,7 +32,6 @@ describe('AmazonMWSOrdersReport', () => {
     setupMockAsyncReportDownload(() => new DataResponse([]));
 
     const reportStatus = {processingStatus: 'DONE'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
@@ -48,7 +48,6 @@ describe('AmazonMWSOrdersReport', () => {
     mock.mockResolvedValue(mockChildToParentAsin);
 
     const reportStatus = {processingStatus: 'DONE'};
-    const reportInfo = 'undefined';
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 

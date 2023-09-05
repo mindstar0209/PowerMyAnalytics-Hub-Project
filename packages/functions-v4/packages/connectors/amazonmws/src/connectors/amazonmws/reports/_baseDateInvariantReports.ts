@@ -3,12 +3,8 @@ import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/c
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMWSReportConfig} from './_baseReports';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {
-  AmazonMWSByMarketplaceReportConfig,
-  asyncReportDataUtil,
-  asyncReportStatusUtil,
-  getMarketplaceReport,
-} from './util';
+import {AmazonMWSByMarketplaceReportConfig, asyncReportDataUtil, asyncReportStatusUtil} from './util';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 
 export abstract class BaseDataInvariantReports extends DateInvariantConnectorReport<
   AmazonMWSAccount,
@@ -42,6 +38,7 @@ export abstract class BaseDataInvariantReports extends DateInvariantConnectorRep
   }
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSByMarketplaceReportConfig) {
-    return getMarketplaceReport(account, this.reportType, config.marketplace_id);
+    const client = AmazonMWSAuth.getClient(account);
+    return client.spByMarketplaceReport(this.reportType, config.marketplace_id);
   }
 }

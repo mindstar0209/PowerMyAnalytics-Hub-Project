@@ -5,7 +5,7 @@ import {firestore} from '@pma-functions/core/src/firebase';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {AmazonMWSAuth} from '../auth/amazonmws.auth';
-import {AsyncComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {AsyncComplexResponse, DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 describe('AmazonMWS API', () => {
   const auth = new AmazonMWSAuth();
@@ -27,7 +27,7 @@ describe('AmazonMWS API', () => {
     config = {type: '', marketplace_id: 'A1AM78C64UM0Y8'};
   });
 
-  it('should get user market place', async () => {
+  it('should get user marketplace', async () => {
     const userMarketplaces = await client.userMarketplaces();
 
     expect(userMarketplaces).toBeTruthy();
@@ -42,47 +42,47 @@ describe('AmazonMWS API', () => {
     };
     const fees = await client.fees(otherParams);
 
-    expect(fees.extras[0]).toBeInstanceOf(AsyncComplexResponse);
+    expect(fees).toBeInstanceOf(DataResponse);
   }, 100000);
 
   it('should get orders report', async () => {
-    const orders = await client.spReports('GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_GENERAL', dateRange);
+    const orders = await client.spReport('GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_GENERAL', dateRange);
 
     expect(orders.extras[0]).toBeInstanceOf(AsyncComplexResponse);
   }, 5000);
 
   it('should get estimated fee FBA report', async () => {
-    const estimated = await client.spReports('GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA', dateRange);
+    const estimated = await client.spReport('GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA', dateRange);
 
     expect(estimated.extras[0]).toBeInstanceOf(AsyncComplexResponse);
   }, 5000);
 
   it('should get returns report', async () => {
-    const returns = await client.spReports('GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE', dateRange);
+    const returns = await client.spReport('GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE', dateRange);
 
     expect(returns.extras[0]).toBeInstanceOf(AsyncComplexResponse);
   }, 5000);
 
   it('should get reimb report', async () => {
-    const reimb = await client.spReports('GET_FBA_REIMBURSEMENTS_DATA', dateRange);
+    const reimb = await client.spReport('GET_FBA_REIMBURSEMENTS_DATA', dateRange);
 
     expect(reimb.extras[0]).toBeInstanceOf(AsyncComplexResponse);
   }, 5000);
 
   it('should get returns FBA report', async () => {
-    const returnsFba = await client.spReports('GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA', dateRange);
+    const returnsFba = await client.spReport('GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA', dateRange);
 
     expect(returnsFba.extras[0]).toBeInstanceOf(AsyncComplexResponse);
   }, 5000);
 
   it('should get feedback report', async () => {
-    const feedback = await client.spReports('GET_SELLER_FEEDBACK_DATA', dateRange);
+    const feedback = await client.spReport('GET_SELLER_FEEDBACK_DATA', dateRange);
 
     expect(feedback.extras[0]).toBeInstanceOf(AsyncComplexResponse);
   }, 5000);
 
   it('should get empty array for inventory events FBA report', async () => {
-    await expect(() => client.spReports('GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA', dateRange)).rejects.toThrow(
+    await expect(() => client.spReport('GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA', dateRange)).rejects.toThrow(
       'Request for report type 2608 is not allowed at this time'
     );
   }, 5000);
@@ -98,7 +98,7 @@ describe('AmazonMWS API', () => {
       config.marketplace_id as string
     );
 
-    expect(estimatedFee.extras).toBeDefined();
+    expect(estimatedFee.extras[0]).toBeInstanceOf(AsyncComplexResponse);
   }, 5000);
 
   it('should get inventory FBA report', async () => {

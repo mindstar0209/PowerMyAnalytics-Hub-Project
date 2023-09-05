@@ -20,7 +20,7 @@ export class AmazonMWSInventoryReport extends BaseDataInvariantReports {
     const firstRow = res.at(0);
     const today = currentDateTime();
 
-    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
+    const marketplaceName = amazonMWSMarketplaces[config.marketplace_id].name;
     // Translate columns names: Spanish | German | French | Italian
     if (firstRow['ASIN 1'] || !firstRow['price']) {
       res.map((datum: any) => {

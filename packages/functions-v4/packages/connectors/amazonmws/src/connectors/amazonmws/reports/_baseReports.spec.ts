@@ -50,14 +50,14 @@ describe('Base Report', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockAmazonMWSAPI {
-      async spReports(...args: any[]) {
+      async spReport(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockAmazonMWSAPI() as unknown as AmazonMWSAPIClient;
     jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'spReports');
+    reportSpy = jest.spyOn(api, 'spReport');
     return reportSpy;
   }
 
@@ -83,6 +83,26 @@ describe('Base Report', () => {
       return reportSpy;
     }
 
+    it('should return "false" where there is known error', async () => {
+      setupMockReport(() => {
+        throw new Error('You exceeded your quota');
+      });
+
+      const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
+
+      expect(status).toEqual(false);
+    });
+
+    it('should throw error where there is no known error', async () => {
+      setupMockReport(() => {
+        throw new Error('mock-error');
+      });
+
+      await expect(report.asyncReportStatus(account, dateRange, config, 'some-token')).rejects.toThrow(
+        new Error('mock-error')
+      );
+    });
+
     it('should return "false" if info request failed due to too many requests', async () => {
       const reportStatus = new DataResponse({processingStatus: 'FATAL'});
       setupMockReport(() => reportStatus);
@@ -105,6 +125,7 @@ describe('Base Report', () => {
       setupMockReport(() => reportStatus);
 
       const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
+
       expect(status).toEqual(reportStatus.data);
     });
 
@@ -113,15 +134,16 @@ describe('Base Report', () => {
       setupMockReport(() => reportStatus);
 
       const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
+
       expect(status).toEqual(false);
     });
   });
 
   describe('asyncReportData', () => {
+    const reportInfo = 'mock';
     it('should get empty report', async () => {
       setupMockAsyncReportDownload(() => new DataResponse([]));
       const reportStatus = new DataResponse({processingStatus: 'CANCELLED'});
-      const reportInfo = 'undefined';
 
       const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
@@ -130,7 +152,6 @@ describe('Base Report', () => {
 
     it('should get empty report', async () => {
       const reportStatus = new DataResponse({processingStatus: 'DONE', reportDocumentId: 'abc'});
-      const reportInfo = 'undefined';
       setupMockAsyncReportDownload(() => new DataResponse(data));
 
       const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);

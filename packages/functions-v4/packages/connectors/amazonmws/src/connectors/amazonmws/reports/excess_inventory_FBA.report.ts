@@ -4,7 +4,7 @@ import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {amazonMWSFieldsLegacyToAPI, amazonMWSMarketplaces} from '../constants';
 import {FieldsMapper} from '@pma-functions/shared/src/fields-mapper/fields-mapper';
-import {queriesByMarketplace} from './util';
+import {isAccountReportsFBA, queriesByMarketplace} from './util';
 
 export interface AmazonMWSExcessInventoryFBAReportConfig extends ReportDataConfig {
   marketplace_id: string;
@@ -19,8 +19,8 @@ export class AmazonMWSExcessInventoryFBAReport extends BaseLifeTimeReports {
 
   fieldsMapper = new FieldsMapper(amazonMWSFieldsLegacyToAPI);
 
-  buildDataReport(res: any, config: any, account: AmazonMWSAccount) {
-    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
+  buildData(res: any, config: any, account: AmazonMWSAccount) {
+    const marketplaceName = amazonMWSMarketplaces[config.marketplace_id].name;
 
     return this.fieldsMapper.buildData(res).map((datum: any) => {
       const fixed = fixKeysName(datum, true);
@@ -48,6 +48,10 @@ export class AmazonMWSExcessInventoryFBAReport extends BaseLifeTimeReports {
   }
 
   queries(account: AmazonMWSAccount) {
+    const isFBA = isAccountReportsFBA(account);
+    if (!isFBA) {
+      return [];
+    }
     return queriesByMarketplace(account, 'excess_inventory_FBA');
   }
 }

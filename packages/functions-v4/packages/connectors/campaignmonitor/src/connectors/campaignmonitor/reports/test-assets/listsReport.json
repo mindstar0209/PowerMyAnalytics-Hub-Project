@@ -1,0 +1,28 @@
+[
+  {
+    "TotalActiveSubscribers": 1000000,
+    "NewActiveSubscribersToday": 659,
+    "NewActiveSubscribersYesterday": 46,
+    "NewActiveSubscribersThisWeek": 558,
+    "NewActiveSubscribersThisMonth": 654,
+    "NewActiveSubscribersThisYear": 459,
+    "TotalUnsubscribes": 59,
+    "UnsubscribesToday": 5,
+    "UnsubscribesYesterday": 1,
+    "UnsubscribesThisWeek": 9,
+    "UnsubscribesThisMonth": 11,
+    "UnsubscribesThisYear": 16,
+    "TotalDeleted": 5,
+    "DeletedToday": 1,
+    "DeletedYesterday": 2,
+    "DeletedThisWeek": 9,
+    "DeletedThisMonth": 10,
+    "DeletedThisYear": 10,
+    "TotalBounces": 80,
+    "BouncesToday": 3,
+    "BouncesYesterday": 2,
+    "BouncesThisWeek": 20,
+    "BouncesThisMonth": 60,
+    "BouncesThisYear": 80
+  }
+]

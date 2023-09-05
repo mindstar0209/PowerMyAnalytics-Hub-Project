@@ -1,4 +1,4 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -8,9 +8,25 @@ import {
   CampaignMonitorAutomationsDimensionsReport,
   CampaignMonitorAutomationsDimensionsReportConfig,
 } from './automations_dimensions.report';
+import fs from 'fs';
+import path from 'path';
+import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
+import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 
 describe('CampaignMonitorAutomationsDimensionsReport', () => {
-  const account = {id: '123456'} as unknown as CampaignMonitorAccount;
+  const account = {
+    id: 'testy-tester@testercloud-com',
+    email: 'testy.tester@testercloud.com',
+    name: 'Testy Tester',
+    clients: [
+      {
+        id: '6a15598527185158b2690e852073291a',
+        currency: 'USD',
+        name: 'Testy Tester',
+        journeys: ['2a2f5dc2553cebba25021c268a1e49ca'],
+      },
+    ],
+  } as CampaignMonitorAccount;
 
   let report: CampaignMonitorAutomationsDimensionsReport;
   let dateRange: DateRange;
@@ -20,18 +36,30 @@ describe('CampaignMonitorAutomationsDimensionsReport', () => {
   beforeEach(() => {
     report = new CampaignMonitorAutomationsDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'automations_dimensions'};
-    data = []; // TODO automate
+    config = {
+      type: 'automations_dimensions',
+      client_id: '6a15598527185158b2690e852073291a',
+      journey_id: '2a2f5dc2553cebba25021c268a1e49ca',
+    };
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'automationsDimensionsReport.json'))));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{client_id: '6a15598527185158b2690e852073291a'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockCampaignMonitorAPI {
+      async getListCampaignsJourneys(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
+    jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'getListCampaignsJourneys');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -40,7 +68,12 @@ describe('CampaignMonitorAutomationsDimensionsReport', () => {
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorAutomationsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    undefined,
+    {
+      type: 'automations_dimensions',
+      client_id: '6a15598527185158b2690e852073291a',
+      journey_id: '2a2f5dc2553cebba25021c268a1e49ca',
+    }
   );
 
   it('should get an empty report', async () => {
@@ -51,15 +84,14 @@ describe('CampaignMonitorAutomationsDimensionsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should get automationsDimensionsReport', async () => {
+    setupMockReport(() => new DataResponse(data));
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.report(account, dateRange, config);
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(res).toBeDefined();
+    expect(res.data[0].journey_id).toEqual('2a2f5dc2553cebba25021c268a1e49ca');
+    expect(res.data[0].journey_name).toEqual('Onboarding');
+    expect(res.data[0].journey_status).toEqual('Not started');
   });
 });

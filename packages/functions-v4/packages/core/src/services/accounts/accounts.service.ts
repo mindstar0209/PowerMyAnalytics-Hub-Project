@@ -1,6 +1,6 @@
 import {CollectionService} from '../collection/collection.service';
 import {ProviderAccount, ProviderAccountClientDocument} from '@pma/shared/types/account';
-import {arrayUnion} from 'firebase/firestore';
+import {arrayUnion, arrayRemove} from 'firebase/firestore';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
@@ -30,6 +30,19 @@ export class AccountsService extends CollectionService<ProviderAccountClientDocu
     return Promise.all([
       accountRef.update({organizations: arrayUnion(organizationRef)}),
       LogsService.log(accountRef, 'account.organizationAdded'),
+    ]);
+  }
+
+  /**
+   * Remove organization from accounts
+   */
+  async removeOrganization(id: string, organizationId: string): Promise<any> {
+    const organizationRef = this.organizationsService.ref(organizationId);
+    const accountRef = this.ref(id);
+
+    return Promise.all([
+      accountRef.update({organizations: arrayRemove(organizationRef)}),
+      LogsService.log(accountRef, 'account.organizationRemoved'),
     ]);
   }
 

@@ -10,6 +10,42 @@ import * as oauth2 from 'simple-oauth2';
 import fetch from 'node-fetch';
 import * as httpErrors from 'http-errors';
 import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
+import {TempService} from '@pma-functions/core/src/services/temp/temp.service';
+import {accountsService} from '@pma-functions/core/src/services';
+import {functionsURL} from '@pma-functions/core/src/constants';
+import * as core from 'express-serve-static-core';
+import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
+import cookieParser from 'cookie-parser';
+import {RequestHandler} from 'express';
+
+const shopifyDefaultOrganizationId = '8oSVQFHbqjYU4rLALDAz';
+
+// https://shopify.dev/apps/auth/oauth/getting-started#step-2-verify-the-installation-request
+const verifyInstallationRequest = (reqQuery: any) => {
+  console.log('query', reqQuery);
+
+  const hmac = reqQuery.hmac;
+
+  const query = {...reqQuery};
+  delete query.hmac;
+
+  const keys = Object.keys(query).sort();
+  const message = keys.map(key => `${key}=${query[key]}`).join('&');
+
+  console.log('message', message);
+  const hash = crypto.createHmac('sha256', process.env.SHOPIFY_API_SECRET_KEY!).update(message).digest('hex');
+
+  if (hash !== hmac) {
+    throw new httpErrors.Unauthorized();
+  }
+};
+
+// https://shopify.dev/apps/auth/oauth/getting-started#step-2-verify-the-installation-request
+const shopifyAuthMiddleware: RequestHandler = async (req, res, next) => {
+  verifyInstallationRequest(req.query);
+
+  next();
+};
 
 const shopifyCredentialsFields: ConfigItem[] = [
   {
@@ -33,51 +69,39 @@ export class ShopifyAuth extends TwoStepAuth<ShopifyAccount> {
     super('shopify', {
       clientId: 'c81eb35c53d80d8d2979df83c82f69f2',
       clientSecret: process.env.SHOPIFY_CLIENT_SECRET!,
-      tokenHost: 'https://shop_id.myshopify.com/admin/oauth/',
+      tokenHost: 'https://shop_id.myshopify.com/admin/oauth/', // replace shop_id with the client value during authorization process
       tokenPath: 'access_token',
       authorizationPath: 'authorize',
       authScope: 'read_orders,read_all_orders,read_products,read_customers,read_inventory',
     });
   }
 
-  // https://shopify.dev/apps/auth/oauth/getting-started#step-2-verify-the-installation-request
-  verifyInstallationRequest(reqQuery: any) {
-    console.log('before query', reqQuery);
-    const hmac = reqQuery.hmac;
-
-    const query = {...reqQuery};
-    // add App URL query parameters (https://partners.shopify.com/1220088/apps/3220845/edit)
-    query.orgRoute = 'providers';
-    query.provider = 'shopify';
-    delete query.organizationId;
-    delete query.hmac;
-
-    console.log('after query', query);
-
-    const keys = Object.keys(query).sort();
-    const message = keys.map(key => `${key}=${query[key]}`).join('&');
-
-    console.log('message', message);
-    const hash = crypto.createHmac('sha256', this.config.clientSecret).update(message).digest('hex');
-
-    if (hash !== hmac) {
-      throw new httpErrors.Unauthorized();
+  extractShopId(shop: string) {
+    let shopId = shop.split('.')[0];
+    if (shopId.startsWith('https://')) {
+      // remove https:// from shop id #1819
+      shopId = shopId.split('https://')[1];
     }
+
+    // https://shopify.dev/apps/auth/oauth/getting-started#security-checks
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9-]*/.test(shopId)) {
+      throw new httpErrors.BadRequest('Invalid store address');
+    }
+
+    return shopId;
   }
 
-  extractShopId(shop: string) {
-    const shopId = shop.split('.')[0];
+  async shopifyRedirect(req: express.Request, res: express.Response): Promise<express.Response | void> {
+    // Unlike any other connector, Shopify wants to start authentication from their UI
+    // Instead of user's organizationId, we use the shopify default organizationId
+    const redirectUri = await this.authorizeURL(shopifyDefaultOrganizationId, req, res);
 
-    return shopId
-      .replace('https://', '') // remove https:// from shop id #1819
-      .replace('http://', '');
+    console.info('redirectUri', redirectUri);
+
+    res.redirect(redirectUri);
   }
 
   async authorizeURL(organizationId: string, req: express.Request, res: express.Response): Promise<string> {
-    if ('hmac' in req.query) {
-      this.verifyInstallationRequest(req.query);
-    }
-
     const url = await super.authorizeURL(organizationId, req, res);
 
     const shop = req.query.shop as string;
@@ -86,6 +110,55 @@ export class ShopifyAuth extends TwoStepAuth<ShopifyAccount> {
     }
 
     return url.replace('shop_id', this.extractShopId(shop));
+  }
+
+  async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
+    const organizationId = req.query.organizationId as string;
+    if (organizationId) {
+      console.log('Extract account from temp service', organizationId, req.query.state);
+
+      // when redirect to token endpoint
+      const temp = await TempService.get(req.query.state as string);
+
+      if (temp.exists) {
+        const {accountId} = temp.data() as any;
+        await accountsService.addOrganization(accountId, organizationId);
+        await accountsService.removeOrganization(accountId, shopifyDefaultOrganizationId);
+        await super.tokenRequestResponse(req, res);
+      } else {
+        throw new httpErrors.BadRequest('Malformed request, please try authentication again');
+      }
+    } else {
+      // regular token request
+      // https://shopify.dev/apps/auth/oauth/getting-started#security-checks
+      if ('hmac' in req.query) {
+        verifyInstallationRequest(req.query);
+      }
+
+      await super.tokenRequest(req, res);
+    }
+  }
+
+  protected async tokenRequestResponse(req: express.Request, res: express.Response) {
+    // install start from the hub
+    if (req.query.organizationId !== shopifyDefaultOrganizationId) {
+      await super.tokenRequestResponse(req, res);
+    }
+
+    // install start from the shopify UI
+    const state = req.query.state as string;
+    await TempService.set(state, {accountId: req.query.accountId});
+
+    const params = new URLSearchParams({
+      orgRoute: 'providers',
+      provider: 'shopify',
+      state,
+      scope: 'shopify',
+      redirect_uri: `${functionsURL}connectors-shopify-token`, // redirect again to the token endpoint with the state that store the accountId in the TempService
+    });
+    const hubRedirectUrl = `https://hub.powermyanalytics.com/organizations/?${params.toString()}`;
+
+    res.redirect(hubRedirectUrl);
   }
 
   async getAccessToken(
@@ -115,7 +188,23 @@ export class ShopifyAuth extends TwoStepAuth<ShopifyAccount> {
     token.scopes = token.scope.split(',');
     delete token.scope;
 
+    // https://shopify.dev/apps/auth/oauth/getting-started#confirm-the-requested-scopes
+    const requiredScopes = (this.config.authScope as string).split(',');
+    if (requiredScopes.some(scope => !token.scopes.includes(scope))) {
+      throw new httpErrors.BadRequest('Missing required scopes');
+    }
+
     return this.simpleOAuth2Client.accessToken.create(token);
+  }
+
+  exportEndpoints(app: core.Express) {
+    super.exportEndpoints(app);
+
+    app.get(
+      '/shopifyRedirect',
+      [shopifyAuthMiddleware, pageViewMiddleware(this.type, 'redirect', 'Redirect ' + this.type), cookieParser()],
+      this.shopifyRedirect.bind(this)
+    );
   }
 
   static getClient(account: Partial<ShopifyAccount>) {

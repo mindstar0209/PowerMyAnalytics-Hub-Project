@@ -25,7 +25,7 @@ export class ShopifyConnector extends Connector<ShopifyAccount> {
 
   customSchema = require('./schema/schema.json');
   schemaClass = ShopifyConnectorSchema;
-  secrets = ['SHOPIFY_CLIENT_SECRET'];
+  secrets = ['SHOPIFY_CLIENT_SECRET', 'SHOPIFY_API_SECRET_KEY'];
 
   reports = [
     new ShopifyOrdersAndDimensionsReport(),

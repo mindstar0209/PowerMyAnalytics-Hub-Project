@@ -31,6 +31,7 @@ export class AmazonMWSInventoryFBAReport extends BaseDataInvariantReports {
     if (!isFBA) {
       return [];
     }
+
     return queriesByMarketplace(account, 'inventory_FBA');
   }
 }

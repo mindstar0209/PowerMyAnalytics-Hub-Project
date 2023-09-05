@@ -52,6 +52,7 @@ export class AmazonMWSExcessInventoryFBAReport extends BaseLifeTimeReports {
     if (!isFBA) {
       return [];
     }
+
     return queriesByMarketplace(account, 'excess_inventory_FBA');
   }
 }

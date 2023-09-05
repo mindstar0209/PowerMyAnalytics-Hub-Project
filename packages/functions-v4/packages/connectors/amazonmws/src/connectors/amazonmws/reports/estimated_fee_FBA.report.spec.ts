@@ -33,7 +33,7 @@ describe('AmazonMWSEstimatedFeeFBAReport', () => {
     testAmazonMWSBaseReport(account, new AmazonMWSEstimatedFeeFBAReport(), data, {type: 'estimated_fee_FBA'});
   });
 
-  it('should get empty queries', async () => {
+  it('should get empty queries when account is not FBA account', async () => {
     account.isFBA = 'false';
     const queries = report.queries(account as any);
 

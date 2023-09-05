@@ -48,6 +48,7 @@ export class AmazonMWSInventoryEventsFBAReport extends ConnectorReport<
     if (!isFBA) {
       return [];
     }
+
     return [{['account_id']: account.id}];
   }
 }

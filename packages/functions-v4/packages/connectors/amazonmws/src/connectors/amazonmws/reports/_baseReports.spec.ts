@@ -83,7 +83,7 @@ describe('Base Report', () => {
       return reportSpy;
     }
 
-    it('should return "false" where there is known error', async () => {
+    it('should return "false" where there is known retry error', async () => {
       setupMockReport(() => {
         throw new Error('You exceeded your quota');
       });
@@ -93,7 +93,7 @@ describe('Base Report', () => {
       expect(status).toEqual(false);
     });
 
-    it('should throw error where there is no known error', async () => {
+    it('should throw error where there is unknown error', async () => {
       setupMockReport(() => {
         throw new Error('mock-error');
       });

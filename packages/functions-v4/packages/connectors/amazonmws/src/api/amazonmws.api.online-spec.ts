@@ -92,6 +92,7 @@ describe('AmazonMWS API', () => {
 
     expect(inventory.extras[0]).toBeInstanceOf(AsyncComplexResponse);
   }, 5000);
+
   it('should get estimated fee report', async () => {
     const estimatedFee = await client.spByMarketplaceReport(
       'GET_REFERRAL_FEE_PREVIEW_REPORT',

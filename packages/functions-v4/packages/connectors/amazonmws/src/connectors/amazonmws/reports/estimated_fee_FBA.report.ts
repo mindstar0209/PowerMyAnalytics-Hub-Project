@@ -38,6 +38,7 @@ export class AmazonMWSEstimatedFeeFBAReport extends BaseLifeTimeReports {
     if (!isFBA) {
       return [];
     }
+
     return [{['account_id']: account.id}];
   }
 }

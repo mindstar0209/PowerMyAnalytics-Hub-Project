@@ -41,7 +41,7 @@ describe('AmazonMWSExcessInventoryFBAReport', () => {
     });
   });
 
-  it('should get empty queries', async () => {
+  it('should get empty queries when account is not FBA accounts', async () => {
     account.isFBA = 'false';
     const queries = report.queries(account);
 

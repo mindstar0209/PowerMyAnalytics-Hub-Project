@@ -29,6 +29,7 @@ export class AmazonMWSReturnsFBAReport extends BaseReports {
     if (!isFBA) {
       return [];
     }
+
     return super.queries(account);
   }
 }

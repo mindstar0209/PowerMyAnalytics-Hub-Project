@@ -7,7 +7,6 @@ import * as httpErrors from 'http-errors';
 
 describe('CampaignMonitor API', () => {
   let account = {} as CampaignMonitorAccount;
-  // let adAccount: CampaignMonitorSubAccount;
   let client: CampaignMonitorAPIClient;
   const auth = new CampaignMonitorAuth();
 
@@ -36,9 +35,9 @@ describe('CampaignMonitor API', () => {
     expect(clients[0].id).toEqual('6a15598527185158b2690e852073291a');
     expect(clients[0].name).toEqual('Power My Analytics');
     expect(clients[0].currency).toEqual('USD');
-    expect(clients[0].lists).toBeDefined();
-    expect(clients[0].campaigns).toBeDefined();
-    expect(clients[0].journeys!).toBeDefined();
+    expect(clients[0].lists!.length).toBeGreaterThan(0);
+    expect(clients[0].campaigns!.length).toBeGreaterThan(0);
+    expect(clients[0].journeys!.length).toBeGreaterThan(0);
   }, 10000);
 
   it('should get clients information', async () => {
@@ -57,11 +56,11 @@ describe('CampaignMonitor API', () => {
   });
 
   it('should get PrimaryDetails information', async () => {
-    const primaryEmail = 'chris.araldi@powermyanalytics.com';
-    const primaryDetails = await client.getPrimaryDetails(primaryEmail);
+    const primaryEmail = account.email;
+    const primaryDetails = await client.getPrimaryDetails(primaryEmail!);
 
     expect(primaryDetails).toBeDefined();
-    expect(primaryDetails.EmailAddress).toEqual(account.email);
+    expect(primaryDetails.EmailAddress).toEqual('chris.araldi@powermyanalytics.com');
     expect(primaryDetails.Name).toEqual(account.name);
   });
 

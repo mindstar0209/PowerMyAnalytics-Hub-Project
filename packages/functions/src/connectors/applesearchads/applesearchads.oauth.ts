@@ -8,7 +8,9 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {JwtHeader} from 'jsonwebtoken';
 import {CodedError} from '../../utils/errors/errors';
 
-export type AppleSearchAdsAccount = ProviderAccountDocument;
+export interface AppleSearchAdsAccount extends ProviderAccountDocument {
+  campaigns?: any[];
+}
 
 export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvider<
   AppleSearchAdsAccount,
@@ -64,12 +66,14 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
       typ: 'JWT',
       kid: '571ead48-c1aa-460e-bbe4-43d3f563335e',
     };
+
+    const CSCreatedTime = 1693123200; // will change every 180 days
     const payload = {
       iss: teamId,
       sub: clientId,
       aud: 'https://appleid.apple.com',
-      iat: 1693131383, // TODO change to date.now
-      exp: 1693131383 + 86400 * 100, // 180 days
+      iat: CSCreatedTime,
+      exp: CSCreatedTime + 86400 * 180,
     };
 
     const jwt = require('jsonwebtoken');
@@ -86,8 +90,6 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
     console.info('keyId', code.keyId);
 
     const clientSecret = this.getClientSecret(code.teamId, code.clientId);
-
-    console.log('clientSecret', clientSecret);
 
     const headers = {
       Host: 'appleid.apple.com',
@@ -106,11 +108,11 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
       method: 'POST',
     });
 
-    const json = await res.json();
+    const tokenDetails = await res.json();
 
     const token = {
       clientSecret,
-      ...json,
+      ...tokenDetails,
     };
 
     // add token parameters
@@ -120,17 +122,44 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(path: string, token: oauth2.Token, otherParams: any = {}, header: any = {}): Promise<DataResponse> {
-    const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+  async request(
+    path: string,
+    token: oauth2.Token,
+    otherParams: any = {},
+    orgId = '',
+    method = 'GET',
+    body: any = null
+  ): Promise<DataResponse> {
+    console.info('requesting Apple Search Ads', path, token, method, otherParams, body);
 
-    console.info('requesting Apple Search Ads', url, token, otherParams);
+    const headers = {
+      authorization: 'Bearer ' + token.access_token,
+      'X-AP-Context': 'orgId=' + orgId,
+    };
 
-    const headers = {authorization: 'Bearer ' + token.access_token, ...header};
-
-    const res = await fetch(url, {headers});
+    let res;
+    let url = this.config.apiUrl + path;
+    switch (method) {
+      case 'GET':
+        url = url + '?' + new URLSearchParams(otherParams);
+        res = await fetch(url, {headers});
+        break;
+      case 'POST':
+        res = await fetch(url, {
+          headers: {
+            ...headers,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify(body),
+          method,
+        });
+        break;
+      default:
+        throw new Error('Must supply type');
+    }
     const json = await res.json();
 
-    if ('errors' in json) {
+    if (json.error && 'errors' in json.error) {
       const error = json.error.errors[0];
       console.log('Errored in', url);
       throw new CodedError(error.messageCode, error.message);
@@ -142,6 +171,7 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
       const totalResults = json.pagination.totalResults;
       const newOffset = otherParams.offset + json.pagination.itemsPerPage;
       if (newOffset < totalResults) {
+        console.log('In pagination');
         extras.push(new PaginationComplexResponse(newOffset));
       }
     }
@@ -153,6 +183,7 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
     // https://developer.apple.com/documentation/apple_search_ads/get_user_acl
     const userReq = await this.request('acls', token);
     const user = userReq.data[0];
+
     return {
       id: user.orgId,
       name: user.orgName,

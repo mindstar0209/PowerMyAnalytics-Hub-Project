@@ -28,6 +28,35 @@ import {HubspotTicketsReport} from './reports/tickets.report';
 import {HubspotPostsReport} from './reports/posts.report';
 import {HubspotLandingPagesDimensionsReport} from './reports/landing_pages_dimensions.report';
 import {HubspotLineItemsReport} from './reports/line_items.report';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+
+export type HubSpotType =
+  | 'lists'
+  | 'emails_stats'
+  | 'sources'
+  | 'landing_pages'
+  | 'geo'
+  | 'utm_campaign'
+  | 'utm_source'
+  | 'utm_medium'
+  | 'utm_content'
+  | 'utm_term'
+  | 'forms'
+  | 'forms_daily'
+  | 'pages'
+  | 'contacts'
+  | 'companies'
+  | 'deals'
+  | 'tickets'
+  | 'posts'
+  | 'landing_pages_dimensions'
+  | 'line_items';
+
+export interface HubSpotReportDataConfig extends ReportDataConfig {
+  type: HubSpotType;
+  page?: any;
+  filter?: 'created' | 'modified';
+}
 
 export class HubspotConnector extends Connector<HubspotAccount> {
   type = 'hubspot';

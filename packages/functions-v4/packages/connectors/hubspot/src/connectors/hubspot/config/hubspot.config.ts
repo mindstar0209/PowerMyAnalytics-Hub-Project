@@ -6,6 +6,7 @@ import {HubspotPropertiesTypes} from '../constants';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class HubspotConnectorConfig extends ConnectorConfig {
+  mainKeys = [''];
   async config(account: HubspotAccount) {
     const client = new HubspotAPIClient(account);
 

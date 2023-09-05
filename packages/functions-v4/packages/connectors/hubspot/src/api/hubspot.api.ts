@@ -27,7 +27,7 @@ export class HubspotAPIClient {
   static rtdb: FirebaseDatabase;
   ref: admin.database.Reference = admin.database().ref().child('requests').child('hubspot');
 
-  async request(path: string, type: string, otherParams = {}, body = null, method = 'GET') {
+  private async request(path: string, type: string, otherParams = {}, body = null, method = 'GET') {
     if (type.startsWith('custom_obj_')) {
       // lock, 4 requests per second per authentication token.
       let timeToWait;
@@ -123,6 +123,19 @@ export class HubspotAPIClient {
       extras.push(new PaginationComplexResponse(json.paging.next.after));
     }
     return new DataResponse(json, extras);
+  }
+
+  async getCustomObjects(customObjectId: string, type: string, body: any) {
+    return await this.request(`crm/v3/objects/${customObjectId}/search`, type, {}, body, 'POST');
+  }
+
+  async getCompaines(properties: any, page: any) {
+    const req = await this.request('crm/v3/objects/companies', 'companies', {
+      properties: properties,
+      limit: 100,
+      after: page || 0,
+    });
+    return new DataResponse(req.data.results);
   }
 
   async me() {

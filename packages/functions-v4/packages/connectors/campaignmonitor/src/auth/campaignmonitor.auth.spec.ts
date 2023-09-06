@@ -42,10 +42,6 @@ describe('CampaignMonitorAuth', () => {
     api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
   });
 
-  it('should create', () => {
-    expect(auth).toBeTruthy();
-  });
-
   it('should throw error for missing account token', () => {
     expect(() => CampaignMonitorAuth.getClient({})).toThrow(new Error('Missing account token'));
   });
@@ -60,6 +56,10 @@ describe('CampaignMonitorAuth', () => {
       getClientSpy = jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
       getPrimaryContactSpy = jest.spyOn(api, 'getPrimaryContact');
       getPrimaryDetailsSpy = jest.spyOn(api, 'getPrimaryDetails');
+    });
+
+    it('should create', () => {
+      expect(auth).toBeTruthy();
     });
 
     it('should get the correct account object using Oauth', async () => {

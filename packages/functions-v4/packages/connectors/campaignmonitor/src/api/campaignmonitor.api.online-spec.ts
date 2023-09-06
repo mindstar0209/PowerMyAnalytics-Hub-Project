@@ -61,7 +61,7 @@ describe('CampaignMonitor API', () => {
 
     expect(primaryDetails).toBeDefined();
     expect(primaryDetails.EmailAddress).toEqual('chris.araldi@powermyanalytics.com');
-    expect(primaryDetails.Name).toEqual(account.name);
+    expect(primaryDetails.Name).toEqual('Chris Araldi');
   });
 
   it('should get lists information', async () => {
@@ -88,7 +88,7 @@ describe('CampaignMonitor API', () => {
     expect(journeys.data.every((datum: any) => datum['name'])).toBeDefined();
   });
 
-  it('should use requestSync method for campaignsDimensions report', async () => {
+  it('should get report data from asyncCampaignsDimensionsReport', async () => {
     const campaignsDimensions = await client.asyncCampaignsDimensionsReport(
       '6a15598527185158b2690e852073291a',
       'campaigns'

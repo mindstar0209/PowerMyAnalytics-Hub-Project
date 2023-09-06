@@ -74,7 +74,7 @@ export abstract class Scheduler {
   readonly instanceRef: Reference = this.ref.child(this.path);
   readonly manageRef: Reference = this.instanceRef.child('management');
 
-  readonly bucket!: Bucket;
+  bucket!: Bucket;
 
   protected constructor(
     public path: string,
@@ -347,12 +347,19 @@ export abstract class Scheduler {
     let succeeded = 0;
     const tasksChunks = chunkArray(tasks, 1000); // connect EMFILE error, limit open sockets
     for (const chunk of tasksChunks) {
-      await Promise.allSettled(chunk.map(t => queue(t.queue ?? this.path).enqueue(t))).then(results => {
+      const promises = chunk.map(t => {
+        const queuePath = t.queue ?? this.path;
+
+        const enqueue = () => queue(queuePath).enqueue(t);
+        return enqueue().catch(enqueue).catch(enqueue); // try to enqueue 3 times
+      });
+
+      await Promise.allSettled(promises).then(results => {
         for (const result of results) {
           if (result.status === 'fulfilled') {
             succeeded++;
           } else {
-            console.error('Task enqueue error', result.reason); // TODO consider re-run failed enqueues
+            console.error('Task enqueue error', result.reason);
           }
         }
       });

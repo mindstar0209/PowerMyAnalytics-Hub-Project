@@ -836,19 +836,20 @@ export class LinkedInCompaniesConnector extends DataConnector<
                       LinkedInCompaniesVideoMetrics.map(async metric => {
                         let videoMetricArrayRes;
                         try {
-                          // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-2022-09&tabs=http#retrieve-analytics-data-for-a-video-entity
+                          const params = new URLSearchParams({
+                            q: 'entity',
+                            entity: `${video.id}`,
+                            type: metric,
+                            aggregation: 'DAY',
+                          });
+                          const otherParams = `${params.toString()}&timeRange=(start:${dateRange.start.getTime()},end:${dateRange.end.getTime()})`; // #3997 timeRange must not be encoded
+
+                          // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-2023-01&tabs=http#tabpanel_1_http
                           videoMetricArrayRes = await this.request(
                             '/rest/videoAnalytics',
                             account.token,
                             'ugc_videoAnalytics',
-                            {
-                              q: 'entity',
-                              entity: `${video.id}`,
-                              type: metric,
-                              aggregation: 'DAY',
-                              'timeRange.start': dateRange.start.getTime(),
-                              'timeRange.end': dateRange.end.getTime(),
-                            },
+                            otherParams,
                             {
                               ...LinkedInApiVersionHeaders,
                               ...LinkedInApiProtocolVersionHeaders,
@@ -928,7 +929,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
                             }
                           );
                         } catch (e) {
-                          // linkedin error in some cases of videos for unknown reason, maybe the six months limit (https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-unversioned&tabs=http#retrieve-analytics-data-for-a-video-entity)
+                          // linkedin error in some cases of videos for unknown reason, maybe the six months limit (https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/video-analytics-api?view=li-lms-2023-01&tabs=http#retrieve-analytics-data-for-a-video-entity)
                           if (e.message.includes('404') || e.message.includes('no video asset is found')) {
                             return {};
                           }

@@ -27,7 +27,7 @@ export class CampaignMonitorConnectorConfig extends ConnectorConfig {
     return [
       {
         type: 'SELECT_MULTIPLE',
-        name: 'client_id',
+        name: this.mainKeys[0],
         displayName: 'Clients',
         helpText: 'Select the client you want to report on',
         options: clients.map(a => ({label: this.accountName(a), value: a.id})),
@@ -37,7 +37,7 @@ export class CampaignMonitorConnectorConfig extends ConnectorConfig {
 
   getName(account: CampaignMonitorAccount, config: any) {
     const accounts = account.clients ?? [];
-    const adAccount = accounts.find(a => a.id === config['client_id']);
+    const adAccount = accounts.find(a => a.id === config[this.mainKeys[0]]);
     if (!adAccount) {
       return super.getName(account, config);
     }

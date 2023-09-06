@@ -6,7 +6,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {ShopifyProvider} from '../../provider/shopify.provider';
 import {ShopifyConnectorConfig} from './config/shopify.config';
 import {ShopifyConnectorSchema} from './schema/shopify.schema';
-
 import {ShopifyAccount} from '../../shopify.account';
 import {ShopifyOrdersAndDimensionsReport} from './reports/orders_and_dimensions.report';
 import {ShopifyOrdersDimensionsReport} from './reports/orders_dimensions.report';

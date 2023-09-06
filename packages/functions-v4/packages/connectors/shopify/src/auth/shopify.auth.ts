@@ -200,6 +200,7 @@ export class ShopifyAuth extends TwoStepAuth<ShopifyAccount> {
   exportEndpoints(app: core.Express) {
     super.exportEndpoints(app);
 
+    // TODO before retiring v3 authentication, we need to update the shopify app with this new path
     app.get(
       '/shopifyRedirect',
       [shopifyAuthMiddleware, pageViewMiddleware(this.type, 'redirect', 'Redirect ' + this.type), cookieParser()],

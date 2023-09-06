@@ -23,6 +23,9 @@ export class AccountsService extends CollectionService<ProviderAccountClientDocu
     return account.type + '-' + String(account.id);
   }
 
+  /**
+   * Add organization to be able to access account
+   */
   async addOrganization(id: string, organizationId: string): Promise<any[]> {
     const organizationRef = this.organizationsService.ref(organizationId);
     const accountRef = this.ref(id);

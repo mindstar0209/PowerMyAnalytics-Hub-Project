@@ -67,7 +67,7 @@ export class ShopifyAPIClient {
       if (json.errors.indexOf('Invalid API key') > -1) {
         throw new httpErrors.Unauthorized(json.errors);
       }
-      throw new httpErrors.BadRequest(json.errors);
+      throw new Error(json.errors);
     }
 
     return new DataResponse(json);

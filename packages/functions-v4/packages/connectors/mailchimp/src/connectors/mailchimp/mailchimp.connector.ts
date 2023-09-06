@@ -30,7 +30,6 @@ export class MailchimpConnector extends Connector<MailchimpAccount> {
   tasker = null; // TODO
   // TODO
   tasksIncludeQuery = false;
-  tasksManagementParallelCounter = 10;
 
   secrets = ['MAILCHIMP_CLIENT_SECRET'];
 

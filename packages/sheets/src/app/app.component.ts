@@ -1030,7 +1030,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     }
 
     this.reportPreview = null;
-    //const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
+    // const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
     const dialogRef = this.dialog.open(ProgressComponent, {disableClose: true});
 
     try {
@@ -1065,7 +1065,7 @@ export class AppComponent implements OnInit, AfterViewInit {
           // Prepare refresh results
           const resultsHandled = this.reportsService.refreshReportsPrepareResults(refreshWhat, results);
 
-          // When all reports are refreshed then show results using snackbar. When a single report is refreshed show results handling HTML links
+          // When all reports are refreshed, then show results using snackbar. When a single report is refreshed, show results handling HTML links
           const isHandleLinks = refreshWhat === 'all' ? false : true;
           this.pmaService.showAlert(
             resultsHandled.message,

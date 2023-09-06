@@ -43,7 +43,7 @@
   </mat-form-field>
 
   <!-- Selected fields (dimensions) -->
-  <mat-chip-list
+  <mat-chip-grid
     #chipList
     aria-label="Select dimensions"
     class="field-chips field-chips-dimensions"
@@ -51,7 +51,7 @@
     cdkDropListOrientation="vertical"
     (cdkDropListDropped)="drop('dimension', $event)">
     <span *ngIf="fieldsSelectedDimension.length === 0">&nbsp;&bull;&nbsp;No dimensions selected</span>
-    <mat-chip
+    <mat-chip-row
       cdkDrag
       class="select-font-xs"
       *ngFor="let field of selectedFieldObjects('dimension')"
@@ -63,11 +63,11 @@
       matTooltip="{{ field.labelNoTables }} &#13;&#13; {{ field.description }}">
       {{ field.labelNoTablesShort }}
       <mat-icon matChipRemove>cancel</mat-icon>
-    </mat-chip>
-  </mat-chip-list>
+    </mat-chip-row>
+  </mat-chip-grid>
 
   <!-- Selected fields (metrics) -->
-  <mat-chip-list
+  <mat-chip-grid
     #chipList
     aria-label="Select metrics"
     class="field-chips field-chips-metrics"
@@ -75,7 +75,7 @@
     cdkDropListOrientation="vertical"
     (cdkDropListDropped)="drop('metric', $event)">
     <span *ngIf="fieldsSelectedMetric.length === 0">&nbsp;&bull;&nbsp;No metrics selected</span>
-    <mat-chip
+    <mat-chip-row
       cdkDrag
       class="select-font-xs"
       *ngFor="let field of selectedFieldObjects('metric')"
@@ -87,8 +87,8 @@
       matTooltip="{{ field.labelNoTables }} &#13;&#13; {{ field.description }}">
       {{ field.labelNoTablesShort }}
       <mat-icon matChipRemove>cancel</mat-icon>
-    </mat-chip>
-  </mat-chip-list>
+    </mat-chip-row>
+  </mat-chip-grid>
 
   <br />
   <div class="layout_flex_row_start layout_flex_align_items_center">

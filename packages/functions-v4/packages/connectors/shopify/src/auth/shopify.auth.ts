@@ -78,9 +78,13 @@ export class ShopifyAuth extends TwoStepAuth<ShopifyAccount> {
 
   extractShopId(shop: string) {
     let shopId = shop.split('.')[0];
-    if (shopId.startsWith('https://')) {
-      // remove https:// from shop id #1819
-      shopId = shopId.split('https://')[1];
+
+    // remove https:// from shop id #1819
+    const prefixes = ['https://', 'http://'];
+    for (const prefix of prefixes) {
+      if (shopId.startsWith(prefix)) {
+        shopId = shopId.split(prefix)[1];
+      }
     }
 
     // https://shopify.dev/apps/auth/oauth/getting-started#security-checks

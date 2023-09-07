@@ -85,6 +85,10 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
     }
 
     await this.createAccount(organizationId, token, extra);
+    await this.tokenRequestResponse(req, res);
+  }
+
+  protected async tokenRequestResponse(req: express.Request, res: express.Response) {
     const autoClose = '<script>if (window.top) { window.top.close() }</script>';
     res.send('Success! You can close this tab.' + autoClose);
   }

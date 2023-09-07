@@ -2,13 +2,17 @@ mat-form-field {
   width: 100%;
 }
 
-mat-chip {
+/* TODO(mdc-migration): The following rule targets internal classes of chips that may no longer apply for the MDC version.
+*/
+.mat-chip {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-::ng-deep .field-chips .mat-chip-list-wrapper {
+/* TODO(mdc-migration): The following rule targets internal classes of chips that may no longer apply for the MDC version.
+*/
+::ng-deep .field-chips .mdc-evolution-chip-set__chips {
   display: flex !important;
   flex-direction: column !important;
   flex-wrap: wrap !important;

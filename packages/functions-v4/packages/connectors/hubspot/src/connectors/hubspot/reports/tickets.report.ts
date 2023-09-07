@@ -40,6 +40,7 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
     const res = req.data.results;
     const customPropertiesSet = new Set(customProperties);
     const report = res.map((entity: any) => entity.properties);
+
     report.forEach((datum: any) => {
       // fallback for createdate (hs_createdate is hubspot api-hidden field)
       if (datum.createdate === '') {

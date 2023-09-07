@@ -15,7 +15,7 @@ describe('Hubspot API', () => {
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
-    const accountSnapshot = await accountsService.get<HubspotAccount>('hubspot-6242788');
+    const accountSnapshot = await accountsService.get<HubspotAccount>('hubspot-1162114');
     account = await auth.getAccount(accountSnapshot);
   }, 100000);
 

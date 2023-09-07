@@ -21,6 +21,7 @@ import {AmazonMWSInventoryFBAReport} from './reports/inventory_FBA.report';
 import {AmazonMWSExcessInventoryFBAReport} from './reports/excess_inventory_FBA.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {amazonMWSReturnReason} from './constants';
+import {AmazonMWSSalesAndReport} from './reports/sales_and_traffic.report';
 
 export class AmazonMWSConnector extends Connector<AmazonMWSAccount> {
   type = 'amazonmws';
@@ -49,6 +50,7 @@ export class AmazonMWSConnector extends Connector<AmazonMWSAccount> {
     new AmazonMWSEstimatedFeeReport(),
     new AmazonMWSInventoryFBAReport(),
     new AmazonMWSExcessInventoryFBAReport(),
+    new AmazonMWSSalesAndReport(),
   ];
 
   dataStudioConfig = {

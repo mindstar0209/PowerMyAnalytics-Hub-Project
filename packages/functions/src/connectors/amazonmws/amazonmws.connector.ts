@@ -37,7 +37,8 @@ type AmazonMWSType =
   | 'inventory'
   | 'estimated_fee'
   | 'inventory_FBA'
-  | 'excess_inventory_FBA';
+  | 'excess_inventory_FBA'
+  | 'sales_and_traffic';
 const amazonMWSTypes: AmazonMWSType[] = [
   'fees',
   'orders',
@@ -48,7 +49,13 @@ const amazonMWSTypes: AmazonMWSType[] = [
   'feedback',
   'inventory_events_FBA',
 ];
-const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'excess_inventory_FBA'];
+const amazonMWSListingsTypes: AmazonMWSType[] = [
+  'inventory',
+  'estimated_fee',
+  'inventory_FBA',
+  'excess_inventory_FBA',
+  'sales_and_traffic',
+];
 
 const noFBAError = `In the account setup you have added your account without FBA.
 If your account supports FBA reporting, please go to https://hub.powermyanalytics.com/organizations?provider=amazonmws and re-add your account.
@@ -305,13 +312,14 @@ export class AmazonMWSConnector extends DataConnector<
     if (res.length === 0) {
       return [];
     }
-
-    // Make sure there are no shifted, bad reports resulted
-    for (const datum of res) {
-      const isShiftedPrice = datum.price && isNaN(datum.price);
-      const isShiftedBusinessPrice = datum['Business Price'] in datum && isNaN(datum['Business Price']);
-      if (isShiftedPrice || isShiftedBusinessPrice) {
-        throw new TryAgainSoonResetAuxiliaryError('Bad report data, please try again later');
+    if (type !== 'GET_SALES_AND_TRAFFIC_REPORT') {
+      // Make sure there are no shifted, bad reports resulted
+      for (const datum of res) {
+        const isShiftedPrice = datum.price && isNaN(datum.price);
+        const isShiftedBusinessPrice = datum['Business Price'] in datum && isNaN(datum['Business Price']);
+        if (isShiftedPrice || isShiftedBusinessPrice) {
+          throw new TryAgainSoonResetAuxiliaryError('Bad report data, please try again later');
+        }
       }
     }
 
@@ -610,6 +618,9 @@ export class AmazonMWSConnector extends DataConnector<
 
           return fixed;
         });
+
+      case 'GET_SALES_AND_TRAFFIC_REPORT':
+        return res.salesAndTrafficByDate;
     }
   }
 
@@ -665,12 +676,15 @@ export class AmazonMWSConnector extends DataConnector<
         reportDocumentId: reportStatus.reportDocumentId,
       },
     });
-
-    const res = await this.provider.client(account).download(report_document.data, {json: true});
-    console.info('done downloading');
-
-    const report: any[] = await this.buildDataReport(res, reportStatus.reportType, account, config);
-
+    let res, report;
+    if (reportStatus.reportType === 'GET_SALES_AND_TRAFFIC_REPORT') {
+      res = await this.provider.client(account).download(report_document.data, {json: false});
+      report = await this.buildDataReport(JSON.parse(res), reportStatus.reportType, account, config);
+    } else {
+      res = await this.provider.client(account).download(report_document.data, {json: true});
+      console.info('done downloading');
+      report = await this.buildDataReport(res, reportStatus.reportType, account, config);
+    }
     return new DataResponse(report);
   }
 
@@ -741,6 +755,10 @@ export class AmazonMWSConnector extends DataConnector<
           body: {
             reportType: amazonMWSReportTypeName[config.type],
             marketplaceIds: [config.marketplace_id],
+            dataStartTime: dateRange.start,
+            dataEndTime: dateRange.end,
+            reportOptions: {dateGranularity: 'DAY'},
+            ResponseGroup: 'CompetitivePricing',
           },
         });
       } else {

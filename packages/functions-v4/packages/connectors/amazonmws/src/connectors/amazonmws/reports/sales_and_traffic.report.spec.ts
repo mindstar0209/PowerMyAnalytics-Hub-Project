@@ -1,0 +1,58 @@
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
+import fs from 'fs';
+import path from 'path';
+import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
+import {AmazonMWSByMarketplaceReportConfig} from './util';
+import {AmazonMWSSalesAndReport} from './sales_and_traffic.report';
+
+describe('AmazonMWSSalesAndTraffic', () => {
+  const account = {id: '123'} as unknown as AmazonMWSAccount;
+
+  let report: AmazonMWSSalesAndReport;
+  let dateRange: DateRange;
+  let config: AmazonMWSByMarketplaceReportConfig;
+  let data: any[];
+  const reportInfo = 'mock';
+
+  beforeEach(() => {
+    report = new AmazonMWSSalesAndReport();
+    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
+    config = {type: 'sales_and_report', marketplace_id: 'A1AM78C64UM0Y8'};
+  });
+
+  it('should get the correct queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([{account_id: '123'}]);
+  });
+
+  describe('asyncReportData', () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/salesandtrafficReport.json'))));
+    testAmazonMWSBaseReport(account, new AmazonMWSSalesAndReport(), data, {
+      type: 'GET_SALES_AND_TRAFFIC_REPORT',
+      marketplace_id: 'A1AM78C64UM0Y8',
+    });
+  });
+
+  it('should get empty report', async () => {
+    setupMockAsyncReportDownload(() => new DataResponse([]));
+
+    const reportStatus = {processingStatus: 'DONE', reportType: 'GET_SALES_AND_TRAFFIC_REPORT'};
+
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+
+    expect(res).toEqual(new DataResponse([]));
+  });
+
+  fit('should build data', async () => {
+    setupMockAsyncReportDownload(() => new DataResponse(data));
+    const reportStatus = {processingStatus: 'DONE'};
+
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+
+    console.log(22222, res);
+    expect(res.data[0]).toHaveProperty('orderedProductSales');
+  });
+});

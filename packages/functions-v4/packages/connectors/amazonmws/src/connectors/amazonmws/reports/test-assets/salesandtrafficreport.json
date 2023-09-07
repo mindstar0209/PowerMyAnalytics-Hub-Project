@@ -1,0 +1,100 @@
+[
+  {
+    "date": "2023-08-03",
+    "salesByDate": {
+      "orderedProductSales": {
+        "amount": 0,
+        "currencyCode": "MXN"
+      },
+      "unitsOrdered": 0,
+      "totalOrderItems": 0,
+      "averageSalesPerOrderItem": {
+        "amount": 0,
+        "currencyCode": "MXN"
+      },
+      "averageUnitsPerOrderItem": 0,
+      "averageSellingPrice": {
+        "amount": 0,
+        "currencyCode": "MXN"
+      },
+      "unitsRefunded": 0,
+      "refundRate": 0,
+      "claimsGranted": 0,
+      "claimsAmount": {
+        "amount": 0,
+        "currencyCode": "MXN"
+      },
+      "shippedProductSales": {
+        "amount": 0,
+        "currencyCode": "MXN"
+      },
+      "unitsShipped": 0,
+      "ordersShipped": 0
+    },
+    "trafficByDate": {
+      "browserPageViews": 2,
+      "mobileAppPageViews": 10,
+      "pageViews": 12,
+      "browserSessions": 2,
+      "mobileAppSessions": 4,
+      "sessions": 6,
+      "buyBoxPercentage": 83.33,
+      "orderItemSessionPercentage": 0,
+      "unitSessionPercentage": 0,
+      "averageOfferCount": 14,
+      "averageParentItems": 13,
+      "feedbackReceived": 0,
+      "negativeFeedbackReceived": 0,
+      "receivedNegativeFeedbackRate": 0
+    }
+  },
+  {
+    "date": "2023-08-04",
+    "salesByDate": {
+      "orderedProductSales": {
+        "amount": 0,
+        "currencyCode": "MXN"
+      },
+      "unitsOrdered": 0,
+      "totalOrderItems": 0,
+      "averageSalesPerOrderItem": {
+        "amount": 0,
+        "currencyCode": "MXN"
+      },
+      "averageUnitsPerOrderItem": 0,
+      "averageSellingPrice": {
+        "amount": 0,
+        "currencyCode": "MXN"
+      },
+      "unitsRefunded": 0,
+      "refundRate": 0,
+      "claimsGranted": 0,
+      "claimsAmount": {
+        "amount": 0,
+        "currencyCode": "MXN"
+      },
+      "shippedProductSales": {
+        "amount": 0,
+        "currencyCode": "MXN"
+      },
+      "unitsShipped": 0,
+      "ordersShipped": 0
+    },
+    "trafficByDate": {
+      "browserPageViews": 0,
+      "mobileAppPageViews": 2,
+      "pageViews": 2,
+      "browserSessions": 0,
+      "mobileAppSessions": 2,
+      "sessions": 2,
+      "buyBoxPercentage": 100,
+      "orderItemSessionPercentage": 0,
+      "unitSessionPercentage": 0,
+      "averageOfferCount": 16,
+      "averageParentItems": 15,
+      "feedbackReceived": 0,
+      "negativeFeedbackReceived": 0,
+      "receivedNegativeFeedbackRate": 0
+    }
+  }
+]

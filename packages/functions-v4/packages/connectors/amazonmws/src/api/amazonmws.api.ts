@@ -166,9 +166,17 @@ export class AmazonMWSAPIClient {
         reportDocumentId: reportStatus.reportDocumentId,
       },
     });
-    const res = await this.client().download(report_document.data, {json: true});
-    console.info('done downloading');
-    return new DataResponse(res);
+
+    let res;
+    if (reportStatus.reportType === 'GET_SALES_AND_TRAFFIC_REPORT') {
+      res = await this.client().download(report_document.data, {json: false});
+      console.info('done downloading');
+      return new DataResponse(res.salesAndTrafficByDate);
+    } else {
+      res = await this.client().download(report_document.data, {json: true});
+      console.info('done downloading');
+      return new DataResponse(res);
+    }
   }
 
   async fees(otherParams: any) {
@@ -188,6 +196,18 @@ export class AmazonMWSAPIClient {
     const body = {
       reportType,
       marketplaceIds: [marketplace_id],
+    };
+
+    return this.createReport(body);
+  }
+
+  async spByMarketplaceTrafficReport(reportType: string, marketplace_id: string, dateRange: DateRange) {
+    // https://developer-docs.amazon.com/sp-api/docs/report-type-values-analytics
+    const body = {
+      reportType,
+      marketplaceIds: [marketplace_id],
+      dataStartTime: dateRange.start,
+      dataEndTime: dateRange.end,
     };
 
     return this.createReport(body);

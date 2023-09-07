@@ -33,26 +33,7 @@ export class HubspotAuth extends UserGrantAuth<HubspotAccount> {
 
   async account(token: Token) {
     const client = HubspotAuth.getClient({token});
-    // scopes and domain
-    const accessReq = await client.accessTokensRequest(token.access_token);
-    const access = accessReq.data;
-    // account data
-    const ownerReq = await client.owners();
-    const owner = ownerReq.data.find((e: any) => e.email === access.user.toLowerCase());
-    delete owner.portalId;
-    // timezone and currency
-    const meReq = await client.me();
-    const me = meReq.data;
-    return {
-      id: String(access.hub_id),
-      name: `${owner.firstName} ${owner.lastName} - ${access.hub_domain}`,
-      email: owner.email,
-      photoURL: null,
-      domain: access.hub_domain,
-      scopes: access.scopes,
-      timezone: me.timeZone,
-      currency: me.currency,
-      ...owner,
-    };
+
+    return await client.me(token.access_token);
   }
 }

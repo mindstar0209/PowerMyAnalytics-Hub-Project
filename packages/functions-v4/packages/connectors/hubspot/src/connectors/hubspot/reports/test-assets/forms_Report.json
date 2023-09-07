@@ -1,0 +1,36 @@
+{
+  "offset": 3,
+  "total": 1964,
+  "totals": {
+    "rawViews": 10702,
+    "ctaViews": 34,
+    "entrances": 3259,
+    "exits": 3259,
+    "timePerPageview": 92.68912352831246,
+    "pageBounceRate": 0.5581466707579011,
+    "exitsPerPageview": 0.3045225191552981
+  },
+  "breakdowns": [
+    {
+      "breakdown": "www.example.com/",
+      "meta": "Example | Home page",
+      "rawViews": 1,
+      "timePerPageview": 11
+    },
+    {
+      "breakdown": "www.example.com/contact",
+      "meta": "Example | Contact Us",
+      "rawViews": 2,
+      "entrances": 1,
+      "exits": 1,
+      "pageBounceRate": 1,
+      "exitsPerPageview": 0.5
+    },
+    {
+      "breakdown": "www.example.com/about",
+      "meta": "Example | About us",
+      "rawViews": 2,
+      "timePerPageview": 388
+    }
+  ]
+}

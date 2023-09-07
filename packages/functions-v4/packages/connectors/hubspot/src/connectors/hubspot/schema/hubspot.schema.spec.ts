@@ -10,6 +10,7 @@ describe('HubspotConnectorSchema', () => {
   let schema: HubspotConnectorSchema;
   let account: HubspotAccount;
   const config: Dictionary<any> = {};
+
   beforeEach(() => {
     schema = new HubspotConnectorSchema('hubspot', testEnvironment.database, [], new Set());
     account = {} as unknown as HubspotAccount;
@@ -19,14 +20,14 @@ describe('HubspotConnectorSchema', () => {
     expect(schema).toBeTruthy();
   });
 
-  it('should customize schema', async () => {
-    const items: Schema = []; // TODO: Add items
+  it('should not customize schema', async () => {
+    const items: Schema = [];
     const result = await schema.customize(items, config, account);
-    expect(result).toEqual([]); // TODO: Add expected result
+    expect(result).toEqual([]);
   });
 
   it('should get account currency', () => {
-    expect(schema.getCurrency(config, account)).toEqual(''); // TODO add expected result
+    expect(schema.getCurrency(config, account)).toBeNull();
   });
 
   it('config should override account currency', () => {

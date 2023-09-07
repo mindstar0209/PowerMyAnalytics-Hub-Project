@@ -19,138 +19,178 @@ import {
 
 import {HubspotPropertiesTypes} from '../connectors/hubspot/constants';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {HubSpotReportDataConfig} from '../connectors/hubspot/hubspot.connector';
+import {HubspotAuth} from '../auth/hubspot.auth';
+import {createBody} from '../connectors/hubspot/reports/utils';
 
 export class HubspotAPIClient {
+  apiUrl = 'https://api.hubapi.com/';
+
   constructor(private account: HubspotAccount, private fetch: any = nodeFetch) {}
 
-  apiUrl = 'https://api.hubapi.com/';
   static rtdb: FirebaseDatabase;
-  ref: admin.database.Reference = admin.database().ref().child('requests').child('hubspot');
+  ref: admin.database.Reference = HubspotAPIClient.rtdb.ref().child('requests').child('hubspot');
 
-  private async request(path: string, type: string, otherParams = {}, body = null, method = 'GET') {
-    if (type.startsWith('custom_obj_')) {
-      // lock, 4 requests per second per authentication token.
-      let timeToWait;
-      do {
-        timeToWait = await this.APILockRetryTime(this.account.token.access_token);
-        await wait(timeToWait);
-      } while (timeToWait);
-    }
-    const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
-    const headers = {
-      authorization: 'Bearer ' + this.account.token.access_token,
-      'content-type': 'application/json',
+  async me(access_token: string) {
+    const accessReq = await this.accessTokensRequest(access_token);
+    const access = accessReq.data;
+    // account data
+    const ownerReq = await this.owners();
+    const owner = ownerReq.data.find((e: any) => e.email === access.user.toLowerCase());
+    delete owner.portalId;
+    // https://legacydocs.hubspot.com/docs/methods/get-account-details
+    const meReq = await this.request('integrations/v1/me', 'me');
+    const me = meReq.data as any;
+
+    return {
+      id: String(access.hub_id),
+      name: `${owner.firstName} ${owner.lastName} - ${access.hub_domain}`,
+      email: owner.email,
+      photoURL: null,
+      domain: access.hub_domain,
+      scopes: access.scopes,
+      timezone: me.timeZone,
+      currency: me.currency,
+      ...owner,
     };
-    const actualBody = body ? {body: JSON.stringify(body)} : {};
-    // console.info('requesting HubSpot', url, token.access_token, type, otherParams, actualBody, method);
-    console.info('requesting HubSpot');
-    console.info(url);
-    console.info(this.account.token.access_token);
-    const res = await this.fetch(url, Object.assign(Object.assign({headers}, actualBody), {method}));
-    if (res.status === 414) {
-      throw new UnrecoverableError('Request-URI Too Large'); // TODO find a solution
-    }
-    console.log('Status', res.status);
-    const text = await res.text();
-    let json;
-    try {
-      json = JSON.parse(text);
-    } catch (e) {
-      console.error(e);
-      console.log(text);
-      throw new TryAgainSoonError('could not parse json, got html');
-    }
-    if ('status' in json && json.status === 'error') {
-      console.error(json);
-      if (
-        json.message.indexOf('does not have proper permissions!') > -1 ||
-        json.message.indexOf('Insufficient scopes') > -1
-      ) {
-        throw new AuthorizationError("Your account's hubspot plan doesn't have access to this report");
-      }
-      if (json.message.indexOf('You have reached your secondly limit.') > -1) {
-        throw new TryAgainSoonError('Search endpoints secondly limit');
-      }
-      throw new Error(json.message);
-    }
-    // split date range - search CRM 10,000 entities limit per request
-    if ((['deals', 'tickets', 'line_items'].includes(type) || type.startsWith('custom_obj_')) && json.total > 10000) {
-      console.log('total entities before split', json.total);
-      const dateRange = {
-        start: new Date((body as any).filterGroups[0].filters[0].value),
-        end: new Date((body as any).filterGroups[0].filters[1].value),
-        exclusive: true,
-      };
-      if (dateRange.start && dateRange.end && canSplitDateRange(dateRange)) {
-        const dateRanges = equallySplitDateRange(dateRange);
-        console.info('Data limit reached. Splitting request by date', dateRanges);
-        return new DataResponse(
-          [],
-          dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end))
-        );
-      } else {
-        if (canSplitTime(dateRange)) {
-          const dateRanges = equallySplitTime(dateRange);
-          console.info('Data limit reached. Splitting request by time', dateRanges);
-          return new DataResponse(
-            [],
-            dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end))
-          );
-        }
-        throw new Error('Investigate. Split by days or time is not enough...');
-      }
-    }
-    // pagination
-    const extras = [];
-    switch (type) {
-      case 'lists':
-        if ('has-more' in json && json['has-more'] === true) {
-          extras.push(new PaginationComplexResponse({offset: json.offset}));
-        }
-        break;
-      case 'emails':
-      case 'landing_pages_dimensions':
-        if (json.offset + json.limit < json.total) {
-          extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));
-        }
-        break;
-    }
-    // pagination CRM
-    if (
-      (['contacts', 'companies', 'deals', 'tickets', 'line_items'].includes(type) || type.startsWith('custom_obj_')) &&
-      json.paging
-    ) {
-      extras.push(new PaginationComplexResponse(json.paging.next.after));
-    }
-    return new DataResponse(json, extras);
   }
 
   async getCustomObjects(customObjectId: string, type: string, body: any) {
+    // lock, 4 requests per second per authentication token.
+    let lock;
+    do {
+      lock = await this.APILockRetryTime(this.account.token.access_token);
+      await wait(lock);
+    } while (lock);
+    // https://developers.hubspot.com/docs/api/crm/search
     return await this.request(`crm/v3/objects/${customObjectId}/search`, type, {}, body, 'POST');
   }
 
-  async getCompaines(properties: any, page: any) {
-    const req = await this.request('crm/v3/objects/companies', 'companies', {
+  async getAssociations(body: any) {
+    // https://developers.hubspot.com/docs/api/crm/associations/v3
+    return await this.request('crm/v3/associations/line_items/deals/batch/read', 'associations', {}, body, 'POST');
+  }
+
+  async getCompanies(properties: any, page: any) {
+    // https://developers.hubspot.com/docs/api/crm/companies
+    return await this.request('crm/v3/objects/companies', 'companies', {
       properties: properties,
       limit: 100,
       after: page || 0,
     });
-    return new DataResponse(req.data.results);
   }
 
-  async me() {
-    return await this.request('integrations/v1/me', 'me');
+  async getEmailStatistics(page: any) {
+    // https://legacydocs.hubspot.com/docs/methods/cms_email/get-all-marketing-email-statistics
+    return await this.request('marketing-emails/v1/emails/with-statistics', 'emails', {
+      limit: 300,
+      ...page,
+    });
+  }
+
+  async getForms(start: string, end: string) {
+    // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-by-object
+    return await this.request('analytics/v2/reports/forms/total', 'analytics', {
+      start,
+      end,
+    });
+  }
+
+  async getFormsDaily(start: string, end: string) {
+    // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-by-object
+    return await this.request('analytics/v2/reports/forms/summarize/daily', 'analytics', {
+      start,
+      end,
+    });
+  }
+
+  async getGeo() {
+    // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-breakdowns
+    return await this.request('analytics/v2/reports/geolocation/total', 'analytics');
+  }
+
+  async getLandingPages(start: string, end: string) {
+    // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-by-object
+    return await this.request('analytics/v2/reports/landing-pages/total', 'analytics', {
+      start,
+      end,
+    });
+  }
+
+  async getLandingPagesDimensions(page: any) {
+    // https://legacydocs.hubspot.com/docs/methods/pages/get_pages
+    return await this.request('content/api/v2/pages', 'landing_pages_dimensions', {
+      limit: 1000,
+      ...page,
+    });
+  }
+
+  async getFormsDimensions() {
+    // https://legacydocs.hubspot.com/docs/methods/forms/v2/get_forms
+    return await this.request('forms/v2/forms', 'forms', {formTypes: 'ALL'});
+  }
+
+  async getFormReq(formId: string) {
+    // https://legacydocs.hubspot.com/docs/methods/forms/v2/get_form
+    return await this.request(`forms/v2/forms/${formId}`, 'form');
+  }
+
+  async getContacts(properties: any, page: any) {
+    // https://developers.hubspot.com/docs/api/crm/contacts
+    return await this.request('crm/v3/objects/contacts', 'contacts', {
+      properties: properties,
+      limit: 100,
+      ...page,
+    });
+  }
+
+  async getPagesTotal(start: string, end: string) {
+    // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-by-object
+    return await this.request('analytics/v2/reports/pages/total', 'analytics', {
+      start,
+      end,
+    });
+  }
+
+  async getContactLists(page: any) {
+    // https://legacydocs.hubspot.com/docs/methods/lists/get_lists
+    return await this.request('contacts/v1/lists', 'lists', {
+      count: 250,
+      ...page,
+    });
+  }
+
+  async getUtmReport(type: string, start: string, end: string) {
+    // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-breakdowns
+    return await this.request(`analytics/v2/reports/utm-${type}s/total`, 'analytics', {start, end});
+  }
+
+  async getPosts() {
+    // https://legacydocs.hubspot.com/docs/methods/social_media/get_broadcasts
+    return await this.request('broadcast/v1/broadcasts', 'social');
+  }
+
+  async getSources(start: string, end: string) {
+    // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-breakdowns
+    return await this.request('analytics/v2/reports/sources/daily', 'analytics', {
+      start,
+      end,
+    });
   }
 
   async owners() {
+    // https://legacydocs.hubspot.com/docs/methods/owners/get_owners
     return await this.request('owners/v2/owners', 'owners');
   }
 
   async accessTokensRequest(accessToken: string) {
+    // https://legacydocs.hubspot.com/docs/methods/oauth2/get-access-token-information
     return await this.request(`oauth/v1/access-tokens/${accessToken}`, 'access token data');
   }
 
   async properties(type: string, version: string): Promise<{default: any[]; custom: any[]}> {
+    //TODO find docs
     const req = await this.request(`properties/${version}/${type}/properties`, type);
     const properties = req.data;
 
@@ -175,6 +215,7 @@ export class HubspotAPIClient {
 
   // get all deal owners (for resolving 'hubspot_owner_id' in deals report)
   async dealOwners(): Promise<Dictionary> {
+    // https://legacydocs.hubspot.com/docs/methods/owners/get_owners
     const req = await this.request('owners/v2/owners', 'dealOwners');
     const owners = req.data;
 
@@ -193,6 +234,7 @@ export class HubspotAPIClient {
   // get all customised deal stages (for resolving 'dealstage' id in deals report)
   // get all customised ticket stages (for resolving 'hs_pipeline' and 'hs_pipeline_stage' id in deals report)
   async pipelineStages(type: string): Promise<Dictionary> {
+    //https://legacydocs.hubspot.com/docs/methods/pipelines/get_pipelines_for_object_type
     const req = await this.request(`crm-pipelines/v1/pipelines/${type}`, `${type}Stages`);
     const pipelines = (req.data as any).results;
 
@@ -231,7 +273,54 @@ export class HubspotAPIClient {
     return customObjects;
   }
 
-  getPropertyRequiredFields(p: any): HubSpotCustomProperty {
+  async customObjectsReport(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
+    if (!account.customObjects) throw new Error('Custom objects required!');
+
+    if (config.fields) {
+      const client = HubspotAuth.getClient(account);
+
+      // Custom objects should behave as dateRangeExclusive tables
+      dateRange.exclusive = true;
+      dateRange.end.setDate(dateRange.end.getDate() + 1);
+
+      const properties: string[] = config.fields.map(f => f.slice(config.type.length + 1)).filter(Boolean);
+      const body = createBody(config, dateRange, properties);
+
+      // https://developers.hubspot.com/docs/api/crm/search
+      const req = await client.getCustomObjects(account.customObjects[config.type].id, config.type, body);
+      if (Array.isArray(req.data)) {
+        // case of split date range
+        return req;
+      }
+      const res = req.data.results;
+
+      const dealOwners = account.dealOwners || {};
+
+      const report = res
+        .map((entity: any) => entity.properties)
+        .map((datum: any) => {
+          const date = datum.hs_createdate;
+
+          // resolve ids
+          if (datum.hubspot_owner_id) {
+            datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
+          }
+
+          // add custom object table name as fields prefix
+          datum = {[config.type]: datum};
+
+          datum.date = date;
+
+          return datum;
+        });
+
+      return new DataResponse(report, req.extras, account.timezone);
+    }
+
+    return new DataResponse([]);
+  }
+
+  private getPropertyRequiredFields(p: any): HubSpotCustomProperty {
     return {
       name: p.name,
       label: p.label,
@@ -240,7 +329,7 @@ export class HubspotAPIClient {
     };
   }
 
-  async APILockRetryTime(accessToken: string): Promise<number> {
+  private async APILockRetryTime(accessToken: string): Promise<number> {
     return new Promise<number>(async (resolve, reject) => {
       await this.ref.child(accessToken).transaction(lock => {
         const currentSec = Math.floor(Date.now() / 1000);
@@ -258,6 +347,112 @@ export class HubspotAPIClient {
       });
       resolve(0);
     });
+  }
+
+  private async request(path: string, type: string, otherParams = {}, body = null, method = 'GET') {
+    const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
+    const headers = {
+      authorization: 'Bearer ' + this.account.token.access_token,
+      'content-type': 'application/json',
+    };
+    const actualBody = body ? {body: JSON.stringify(body)} : {};
+    // console.info('requesting HubSpot', url, token.access_token, type, otherParams, actualBody, method);
+    console.info('requesting HubSpot');
+    console.info(url);
+    console.info(this.account.token.access_token);
+
+    const res = await this.fetch(url, Object.assign(Object.assign({headers}, actualBody), {method}));
+
+    if (res.status === 414) {
+      throw new UnrecoverableError('Request-URI Too Large'); // TODO find a solution
+    }
+    console.log('Status', res.status);
+    const text = await res.text();
+
+    let json;
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+      console.error(e);
+      console.log(text);
+      throw new TryAgainSoonError('could not parse json, got html');
+    }
+    if ('status' in json && json.status === 'error') {
+      console.error(json);
+      if (
+        json.message.indexOf('does not have proper permissions!') > -1 ||
+        json.message.indexOf('Insufficient scopes') > -1
+      ) {
+        throw new AuthorizationError("Your account's hubspot plan doesn't have access to this report");
+      }
+      if (json.message.indexOf('You have reached your secondly limit.') > -1) {
+        throw new TryAgainSoonError('Search endpoints secondly limit');
+      }
+
+      throw new Error(json.message);
+    }
+    // split date range - search CRM 10,000 entities limit per request
+    if ((['deals', 'tickets', 'line_items'].includes(type) || type.startsWith('custom_obj_')) && json.total > 10000) {
+      return this.splitDateRange(json, body);
+    }
+    // pagination
+    const extras = [];
+    switch (type) {
+      case 'lists':
+        if ('has-more' in json && json['has-more'] === true) {
+          extras.push(new PaginationComplexResponse({offset: json.offset}));
+        }
+        break;
+      case 'emails':
+      case 'landing_pages_dimensions':
+        if (json.offset + json.limit < json.total) {
+          extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));
+        }
+        break;
+    }
+    // pagination CRM
+    this.addPaging(type, json, extras);
+
+    return new DataResponse(json, extras);
+  }
+
+  private addPaging(type: string, json: any, extras: any[]) {
+    if (
+      (['contacts', 'companies', 'deals', 'tickets', 'line_items'].includes(type) || type.startsWith('custom_obj_')) &&
+      json.paging
+    ) {
+      extras.push(new PaginationComplexResponse(json.paging.next.after));
+    }
+  }
+
+  private splitDateRange(json: any, body: any) {
+    console.log('total entities before split', json.total);
+    const dateRange = {
+      start: new Date((body as any).filterGroups[0].filters[0].value),
+      end: new Date((body as any).filterGroups[0].filters[1].value),
+      exclusive: true,
+    };
+    if (dateRange.start && dateRange.end && canSplitDateRange(dateRange)) {
+      const dateRanges = equallySplitDateRange(dateRange);
+      console.info('Data limit reached. Splitting request by date', dateRanges);
+
+      return new DataResponse(
+        [],
+        dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end))
+      );
+    } else {
+      if (canSplitTime(dateRange)) {
+        const dateRanges = equallySplitTime(dateRange);
+        console.info('Data limit reached. Splitting request by time', dateRanges);
+
+        return new DataResponse(
+          [],
+          dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end))
+        );
+      }
+
+      throw new Error('Investigate. Split by days or time is not enough...');
+    }
   }
 
   id(account: HubspotAccount) {

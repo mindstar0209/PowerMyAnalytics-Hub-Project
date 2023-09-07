@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "properties": {
+        "city": "Cambridge",
+        "createdate": "2019-10-30T03:30:17.883Z",
+        "domain": "biglytics.net",
+        "hs_lastmodifieddate": "2019-12-07T16:50:06.678Z",
+        "industry": "Technology",
+        "name": "Biglytics",
+        "phone": "(877) 929-0687",
+        "state": "Massachusetts",
+        "hs_object_id": "42"
+      }
+    }
+  ],
+  "paging": {
+    "next": {
+      "after": "NTI1Cg%3D%3D",
+      "link": "?after=NTI1Cg%3D%3D"
+    }
+  }
+}

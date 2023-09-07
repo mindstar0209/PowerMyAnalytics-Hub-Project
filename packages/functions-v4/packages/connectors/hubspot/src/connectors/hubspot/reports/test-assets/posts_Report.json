@@ -1,0 +1,113 @@
+[
+  {
+    "broadcastGuid": "4745142",
+    "portalId": 62515,
+    "groupGuid": "9e714a24-4973-452b-8622-cfd2e072b0cf",
+    "campaignGuid": null,
+    "channelKey": "Twitter:403551555",
+    "channelGuid": "cd0bccfc-390d-3840-aa77-d413b253c807",
+    "clientTag": "SocialUI_clone",
+    "createdAt": 1553275615529,
+    "userUpdatedAt": 1554967001342,
+    "triggerAt": 1563386460000,
+    "finishedAt": null,
+    "status": "DRAFT",
+    "message": null,
+    "content": {
+      "originalLink": null,
+      "charCount": "22",
+      "originalBody": "test test a video post",
+      "uncompressedLinks": null,
+      "hashtagCount": "0",
+      "body": "test test a video post",
+      "title": "test test a video post",
+      "thumbUrl": "https://cdn2.hubspot.com/hubfs/62515/social-suggested-images/2019-video.mp4/thumb.jpg",
+      "fileId": "3385520023"
+    },
+    "foreignId": null,
+    "remoteContentId": null,
+    "remoteContentType": null,
+    "clicks": 0,
+    "createdBy": 546233,
+    "updatedBy": 546233,
+    "campaignName": null,
+    "broadcastMediaType": "VIDEO",
+    "wasDraft": true,
+    "channel": null,
+    "serviceId": null,
+    "extraData": {
+      "files": [
+        {
+          "url": "https://cdn2.hubspot.com/hubfs/62515/social-suggested-images/2019-video.mp4",
+          "mediaType": "VIDEO",
+          "height": 300,
+          "width": 600,
+          "description": null,
+          "id": 3385520023
+        }
+      ],
+      "body": "test test a video post",
+      "updatedClientTag": "SocialUI_composer"
+    },
+    "isPending": false,
+    "isPublished": false,
+    "isFailed": false,
+    "isRetry": false,
+    "messageText": "test test a video post"
+  },
+  {
+    "broadcastGuid": "4755879",
+    "portalId": 62515,
+    "groupGuid": "d108c94c-45f3-4f4f-b449-c0b8d87638c7",
+    "campaignGuid": null,
+    "channelKey": "LinkedInCompanyPage:9285502",
+    "channelGuid": "fbc18527-e718-3979-b57b-11c75dc6f18e",
+    "clientTag": "SocialUI_composer",
+    "createdAt": 1559244927778,
+    "userUpdatedAt": 1559244927778,
+    "triggerAt": 1559244927778,
+    "finishedAt": 1559244991570,
+    "status": "SUCCESS",
+    "message": "This broadcast is currently executing     ----Appended Message----     This broadcast finished without errors",
+    "content": {
+      "charCount": "52",
+      "originalBody": "Publishing a video post which should not be ignored ",
+      "uncompressedLinks": null,
+      "hashtagCount": "0",
+      "body": "Publishing a video post which should not be ignored ",
+      "thumbUrl": "https://cdn2.hubspot.com/hubfs/62515/IMG_6679.mov/thumb.jpg",
+      "title": "Publishing a video post which should not be ignored ",
+      "fileId": "3304976613"
+    },
+    "foreignId": "urn:li:ugcPost:123456",
+    "remoteContentId": null,
+    "remoteContentType": null,
+    "clicks": 0,
+    "createdBy": 546233,
+    "updatedBy": null,
+    "campaignName": null,
+    "broadcastMediaType": "VIDEO",
+    "wasDraft": false,
+    "channel": null,
+    "serviceId": null,
+    "extraData": {
+      "files": [
+        {
+          "url": "https://cdn2.hubspot.com/hubfs/62515/IMG_6679.mov",
+          "mediaType": "VIDEO",
+          "height": 1080,
+          "width": 1920,
+          "description": null,
+          "id": 3304976613
+        }
+      ],
+      "body": "Publishing a video post which should not be ignored ",
+      "updatedClientTag": null
+    },
+    "isPending": false,
+    "isPublished": true,
+    "isFailed": false,
+    "isRetry": false,
+    "messageText": "Publishing a video post which should not be ignored "
+  }
+]

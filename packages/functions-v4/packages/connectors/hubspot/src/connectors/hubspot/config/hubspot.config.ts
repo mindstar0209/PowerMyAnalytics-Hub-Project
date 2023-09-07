@@ -6,7 +6,7 @@ import {HubspotPropertiesTypes} from '../constants';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class HubspotConnectorConfig extends ConnectorConfig {
-  mainKeys = [''];
+  mainKeys = ['account_id'];
   async config(account: HubspotAccount) {
     const client = new HubspotAPIClient(account);
 
@@ -17,6 +17,7 @@ export class HubspotConnectorConfig extends ConnectorConfig {
 
     // retrieve "contact", "companies", "deal", "ticket" custom properties
     const customProperties: Dictionary<HubSpotCustomProperty[]> = {};
+
     await Promise.all(
       Object.entries(HubspotPropertiesTypes).map(async ([type, version]) => {
         const properties = await client.properties(type, version as unknown as string);
@@ -28,7 +29,9 @@ export class HubspotConnectorConfig extends ConnectorConfig {
         }));
       })
     );
+
     const customObjects = await client.customObjects(account);
+
     await accountsService.update(client.id(account), {
       contactPersona,
       dealOwners,
@@ -37,6 +40,7 @@ export class HubspotConnectorConfig extends ConnectorConfig {
       customProperties,
       customObjects,
     });
+
     return super.config(account);
   }
 }

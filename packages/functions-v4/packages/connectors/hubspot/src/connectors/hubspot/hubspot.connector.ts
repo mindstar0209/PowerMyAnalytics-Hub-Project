@@ -70,6 +70,8 @@ export class HubspotConnector extends Connector<HubspotAccount> {
   schemaClass = HubspotConnectorSchema;
   secrets = ['HUBSPOT_CLIENT_SECRET'];
 
+  tasksManagementParallelCounter = 4;
+
   reports = [
     new HubspotSourcesReport(),
     new HubspotFormsDailyReport(),

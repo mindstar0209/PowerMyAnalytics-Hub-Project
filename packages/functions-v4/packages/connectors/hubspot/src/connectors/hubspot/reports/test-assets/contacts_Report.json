@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "properties": {
+        "company": "Biglytics",
+        "createdate": "2019-10-30T03:30:17.883Z",
+        "email": "bcooper@biglytics.net",
+        "firstname": "Bryan",
+        "lastmodifieddate": "2019-12-07T16:50:06.678Z",
+        "lastname": "Cooper",
+        "phone": "(877) 929-0687",
+        "website": "biglytics.net",
+        "associatedcompanyid": "abc",
+        "hubspot_owner_id": "xyz"
+      }
+    }
+  ],
+  "paging": {
+    "next": {
+      "after": "NTI1Cg%3D%3D",
+      "link": "?after=NTI1Cg%3D%3D"
+    }
+  }
+}

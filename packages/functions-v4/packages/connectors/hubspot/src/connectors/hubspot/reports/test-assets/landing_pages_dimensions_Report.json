@@ -1,0 +1,18 @@
+{
+  "objects": [
+    {
+      "landing_page": {
+        "analytics_page_id": "123",
+        "name": "abc",
+        "html_title": "title",
+        "meta_description": "description",
+        "author": "author",
+        "author_name": "author_name",
+        "screenshot_preview_url": "http://localhost/image.png",
+        "absolute_url": "http://localhost/",
+        "live_domain": "localhost",
+        "publish_date": "2021-01-01"
+      }
+    }
+  ]
+}

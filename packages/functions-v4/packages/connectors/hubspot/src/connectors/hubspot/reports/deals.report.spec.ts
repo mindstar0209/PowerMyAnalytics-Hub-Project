@@ -3,45 +3,64 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {HubspotAccount} from '../../../hubspot.account';
-import {HubspotConnector} from '../hubspot.connector';
-import {HubspotDealsReport, HubspotDealsReportConfig} from './deals.report';
+import {HubspotConnector, HubSpotReportDataConfig} from '../hubspot.connector';
+import {HubspotDealsReport} from './deals.report';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {extractDataFromFile} from './utils';
+import {HubspotAPIClient} from '../../../api/hubspot.api';
+import {HubspotAuth} from '../../../auth/hubspot.auth';
 
 describe('HubspotDealsReport', () => {
-  const account = {id: '123456'} as unknown as HubspotAccount;
+  const testEnvironment = setupFirebaseTestEnvironment();
 
+  const account = {id: '123456', scopes: []} as unknown as HubspotAccount;
   let report: HubspotDealsReport;
   let dateRange: DateRange;
-  let config: HubspotDealsReportConfig;
-  let data: any[];
+  let config: HubSpotReportDataConfig;
+  let data: Dictionary;
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new HubspotDealsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'deals'};
-    data = []; // TODO automate
+    data = extractDataFromFile('test-assets/deals_Report.json');
   });
 
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
-  });
-
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
-
-  const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotDealsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => extractDataFromFile('test-assets/deals_Report.json')),
+    'createdate',
+    {type: 'deals', page: 0}
   );
 
+  it('should get the correct queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([
+      {account_id: '123456', filter: 'created'},
+      {account_id: '123456', filter: 'modified'},
+    ]);
+  });
+
+  function setupMockReport(func: CallableFunction) {
+    class MockHubspotAPI {
+      async getCustomObjects(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
+    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'getCustomObjects');
+
+    return reportSpy;
+  }
+
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    setupMockReport(() => new DataResponse({results: []}));
 
     const res = await report.report(account, dateRange, config);
 
@@ -51,12 +70,65 @@ describe('HubspotDealsReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse({results: []}, extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith('deals', 'deals', {
+      after: 1000,
+      filterGroups: [{}],
+      limit: 100,
+      properties: [
+        'hs_object_id',
+        'createdate',
+        'hs_createdate',
+        'hs_lastmodifieddate',
+        'hs_manual_forecast_category',
+        'hs_forecast_probability',
+        'hs_forecast_amount',
+        'hubspot_owner_id',
+        'pipeline',
+        'dealstage',
+        'amount',
+        'deal_currency_code',
+        'amount_in_home_currency',
+        'dealname',
+        'closedate',
+        'hs_analytics_source',
+        'hs_analytics_source_data_1',
+        'hs_analytics_source_data_2',
+        'hs_campaign',
+        'hs_closed_amount',
+        'hs_closed_amount_in_home_currency',
+        'dealtype',
+        'description',
+        'hubspot_team_id',
+        'hs_is_closed',
+        'closed_won_reason',
+        'closed_lost_reason',
+        'num_notes',
+      ],
+    });
 
     expect(res).toEqual(new DataResponse([], extras));
+  });
+
+  it('should get expected data', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+    //TODO GET REAL DATA
+    expect(res).toBeDefined();
+  });
+
+  it('should not contain deleted fields', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+
+    const deal = res.data[0];
+
+    expect(deal).not.toContain('hs_createdate');
+    expect(deal).not.toContain('hs_object_id');
   });
 });

@@ -32,6 +32,7 @@ export class ShopifyAPIClient {
     console.info('Requesting Shopify async', query);
 
     const graphQLClient = new GraphQLClient(`https://${token.shop_id}.myshopify.com/admin/api/2022-01/graphql.json`, {
+      fetch, // fix for serve:functions failed with "XMLHttpRequest is not defined" -> https://github.com/prisma-labs/graphql-request/issues/399#issuecomment-1278272186
       headers: this.headers(),
     });
 
@@ -39,11 +40,11 @@ export class ShopifyAPIClient {
       return new DataResponse(await graphQLClient.request(query));
     } catch (e) {
       console.error(e);
-      if (e.response.errors === 'Unavailable Shop') {
+      if (e.response?.errors === 'Unavailable Shop') {
         // 402 Payment Required
         throw new UnrecoverableError(e.response.errors);
       }
-      if (e.response.errors && e.response.errors.includes('Invalid API key')) {
+      if (e.response?.errors && e.response.errors.includes('Invalid API key')) {
         throw new httpErrors.Unauthorized(e.response.errors);
       }
       throw new Error(JSON.stringify(e));

@@ -25,6 +25,7 @@ export interface DbTaskParams {
   table: string;
   override: 'all' | 'dates' | 'none';
   dateColumn: string;
+  childTables?: string[];
 }
 
 export interface Job {

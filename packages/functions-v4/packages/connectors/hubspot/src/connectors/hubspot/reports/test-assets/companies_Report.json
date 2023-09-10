@@ -1,23 +1,44 @@
 {
   "results": [
     {
+      "id": "624248972",
       "properties": {
+        "createdate": "2017-12-07T12:24:23.617Z",
+        "hs_lastmodifieddate": "2022-05-09T04:53:57.763Z",
+        "hs_object_id": "624248972",
+        "createdAt": "2017-12-07T12:24:23.617Z",
+        "updatedAt": "2022-05-09T04:53:57.763Z",
+        "archived": false,
         "city": "Cambridge",
-        "createdate": "2019-10-30T03:30:17.883Z",
         "domain": "biglytics.net",
-        "hs_lastmodifieddate": "2019-12-07T16:50:06.678Z",
         "industry": "Technology",
         "name": "Biglytics",
         "phone": "(877) 929-0687",
-        "state": "Massachusetts",
-        "hs_object_id": "42"
+        "state": "Massachusetts"
       }
+    },
+    {
+      "id": "821223490",
+      "properties": {
+        "createdate": "2018-05-28T18:51:47.202Z",
+        "hs_lastmodifieddate": "2023-05-07T20:13:04.198Z",
+        "hs_object_id": "821223490",
+        "city": "Cambridge",
+        "domain": "biglytics.net",
+        "industry": "Technology",
+        "name": "Biglytics",
+        "phone": "(877) 929-0687",
+        "state": "Massachusetts"
+      },
+      "createdAt": "2018-05-28T18:51:47.202Z",
+      "updatedAt": "2023-05-07T20:13:04.198Z",
+      "archived": false
     }
   ],
   "paging": {
     "next": {
-      "after": "NTI1Cg%3D%3D",
-      "link": "?after=NTI1Cg%3D%3D"
+      "after": "3179558486",
+      "link": "https://api.hubapi.com/crm/v3/objects/companies?limit=100&after=3179558486&properties=%5Bobject+Object%5D"
     }
   }
 }

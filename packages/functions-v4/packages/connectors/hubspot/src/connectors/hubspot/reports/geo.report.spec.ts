@@ -9,11 +9,11 @@ import {extractDataFromFile} from './utils';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubspotAuth} from '../../../auth/hubspot.auth';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('HubspotGeoReport', () => {
-  const testEnvironment = setupFirebaseTestEnvironment();
-
   const account = {id: '123456'} as unknown as HubspotAccount;
+
   let report: HubspotGeoReport;
   let dateRange: DateRange;
   let config: HubSpotReportDataConfig;
@@ -27,6 +27,21 @@ describe('HubspotGeoReport', () => {
     data = extractDataFromFile('test-assets/geo_Report.json');
   });
 
+  function setupMockReport(func: CallableFunction) {
+    class MockHubspotAPI {
+      async getGeo(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
+    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'getGeo');
+
+    return reportSpy;
+  }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
@@ -50,20 +65,6 @@ describe('HubspotGeoReport', () => {
     expect(query.account_id).toEqual('123456');
   });
 
-  function setupMockReport(func: CallableFunction) {
-    class MockHubspotAPI {
-      async getGeo(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getGeo');
-
-    return reportSpy;
-  }
-
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse({breakdowns: []}));
 
@@ -76,7 +77,13 @@ describe('HubspotGeoReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
-    expect(res).toBeDefined();
+    const geo = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(geo.date).toEqual(toShortISO(new Date()));
+    expect(geo.country).toEqual('nl');
+    expect(geo.geo_visits).toEqual(41535);
+    expect(geo.geo_visitors).toEqual(33657);
+    expect(geo.geo_newVisitorSessionRate).toEqual(0.8103286384976526);
   });
 });

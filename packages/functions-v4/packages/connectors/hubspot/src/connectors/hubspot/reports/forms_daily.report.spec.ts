@@ -11,9 +11,8 @@ import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubspotAuth} from '../../../auth/hubspot.auth';
 
 describe('HubspotFormsDailyReport', () => {
-  const testEnvironment = setupFirebaseTestEnvironment();
-
   const account = {id: '123456', scopes: []} as unknown as HubspotAccount;
+
   let report: HubspotFormsDailyReport;
   let dateRange: DateRange;
   let config: HubSpotReportDataConfig;
@@ -27,6 +26,21 @@ describe('HubspotFormsDailyReport', () => {
     data = extractDataFromFile('test-assets/forms_daily_Report.json');
   });
 
+  function setupMockReport(func: CallableFunction) {
+    class MockHubspotAPI {
+      async getFormsDaily(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
+    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'getFormsDaily');
+
+    return reportSpy;
+  }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
@@ -50,20 +64,6 @@ describe('HubspotFormsDailyReport', () => {
     expect(query.account_id).toEqual('123456');
   });
 
-  function setupMockReport(func: CallableFunction) {
-    class MockHubspotAPI {
-      async getFormsDaily(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getFormsDaily');
-
-    return reportSpy;
-  }
-
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
@@ -76,7 +76,6 @@ describe('HubspotFormsDailyReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
     expect(res).toBeDefined();
   });
 });

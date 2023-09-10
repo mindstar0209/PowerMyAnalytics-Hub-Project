@@ -11,9 +11,8 @@ import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubspotAuth} from '../../../auth/hubspot.auth';
 
 describe('HubspotLineItemsReport', () => {
-  const testEnvironment = setupFirebaseTestEnvironment();
-
   const account = {id: '123456'} as unknown as HubspotAccount;
+
   let report: HubspotLineItemsReport;
   let dateRange: DateRange;
   let config: HubSpotReportDataConfig;
@@ -27,6 +26,21 @@ describe('HubspotLineItemsReport', () => {
     data = extractDataFromFile('test-assets/line_items_Report.json');
   });
 
+  function setupMockReport(func: CallableFunction) {
+    class MockHubspotAPI {
+      async getCustomObjects(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
+    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'getCustomObjects');
+
+    return reportSpy;
+  }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
@@ -50,20 +64,6 @@ describe('HubspotLineItemsReport', () => {
       },
     ]);
   });
-
-  function setupMockReport(func: CallableFunction) {
-    class MockHubspotAPI {
-      async getCustomObjects(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getCustomObjects');
-
-    return reportSpy;
-  }
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));

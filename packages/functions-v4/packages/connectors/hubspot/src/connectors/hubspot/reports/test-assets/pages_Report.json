@@ -1,36 +1,85 @@
 {
-  "offset": 3,
-  "total": 1964,
-  "totals": {
-    "rawViews": 10702,
-    "ctaViews": 34,
-    "entrances": 3259,
-    "exits": 3259,
-    "timePerPageview": 92.68912352831246,
-    "pageBounceRate": 0.5581466707579011,
-    "exitsPerPageview": 0.3045225191552981
-  },
-  "breakdowns": [
+  "offset": 227,
+  "total": null,
+  "lists": [
     {
-      "breakdown": "www.example.com/",
-      "meta": "Example | Home page",
-      "rawViews": 1,
-      "timePerPageview": 11
+      "portalId": 1162114,
+      "listId": 33,
+      "createdAt": 1531733177286,
+      "updatedAt": 1607791324036,
+      "name": "B2B mailing 2018",
+      "listType": "STATIC",
+      "authorId": 1603495,
+      "filters": [],
+      "metaData": {
+        "size": 4,
+        "lastSizeChangeAt": 1669113388040,
+        "processing": "DONE",
+        "lastProcessingStateChangeAt": 1607791325537,
+        "error": "",
+        "listReferencesCount": null,
+        "parentFolderId": null
+      },
+      "archived": false,
+      "teamIds": [],
+      "ilsFilterBranch": "",
+      "readOnly": false,
+      "internal": false,
+      "limitExempt": false,
+      "dynamic": false
     },
     {
-      "breakdown": "www.example.com/contact",
-      "meta": "Example | Contact Us",
-      "rawViews": 2,
-      "entrances": 1,
-      "exits": 1,
-      "pageBounceRate": 1,
-      "exitsPerPageview": 0.5
+      "portalId": 1162114,
+      "listId": 39,
+      "createdAt": 1538728956455,
+      "updatedAt": 1607791324036,
+      "name": "AGF-Expertsessie",
+      "listType": "STATIC",
+      "authorId": 5501108,
+      "filters": [],
+      "metaData": {
+        "size": 18,
+        "lastSizeChangeAt": 1619703794902,
+        "processing": "DONE",
+        "lastProcessingStateChangeAt": 1607791325543,
+        "error": "",
+        "listReferencesCount": null,
+        "parentFolderId": null
+      },
+      "archived": false,
+      "teamIds": [],
+      "ilsFilterBranch": "",
+      "readOnly": false,
+      "internal": false,
+      "limitExempt": false,
+      "dynamic": false
     },
     {
-      "breakdown": "www.example.com/about",
-      "meta": "Example | About us",
-      "rawViews": 2,
-      "timePerPageview": 388
+      "portalId": 1162114,
+      "listId": 40,
+      "createdAt": 1538730763133,
+      "updatedAt": 1607791324036,
+      "name": "Bio-expertsessie",
+      "listType": "STATIC",
+      "authorId": 5501108,
+      "filters": [],
+      "metaData": {
+        "size": 9,
+        "lastSizeChangeAt": 1669130118543,
+        "processing": "DONE",
+        "lastProcessingStateChangeAt": 1607791325537,
+        "error": "",
+        "listReferencesCount": null,
+        "parentFolderId": null
+      },
+      "archived": false,
+      "teamIds": [],
+      "ilsFilterBranch": "",
+      "readOnly": false,
+      "internal": false,
+      "limitExempt": false,
+      "dynamic": false
     }
-  ]
+  ],
+  "has-more": false
 }

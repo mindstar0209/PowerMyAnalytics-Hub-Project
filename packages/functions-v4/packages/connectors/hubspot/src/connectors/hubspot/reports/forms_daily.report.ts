@@ -21,8 +21,7 @@ export class HubspotFormsDailyReport extends ConnectorReport<HubspotAccount, Hub
     const req = await client.getFormsDaily(start, end);
 
     const report = Object.entries(req.data).map(([date, datum]) => {
-      const objValue = datum as any;
-      return Object.assign({date}, objValue[0]);
+      return {date, ...(datum as any)[0]};
     });
 
     return new DataResponse(report);

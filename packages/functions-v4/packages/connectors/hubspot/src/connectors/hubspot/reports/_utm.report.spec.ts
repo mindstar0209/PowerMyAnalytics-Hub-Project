@@ -9,6 +9,7 @@ import {extractDataFromFile} from './utils';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubspotAuth} from '../../../auth/hubspot.auth';
 import {HubspotBaseUtmContentReport} from './_utm.report';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 class MockHubspotBaseUtmContentReport extends HubspotBaseUtmContentReport {
   type = 'utm_campaign';
@@ -16,9 +17,8 @@ class MockHubspotBaseUtmContentReport extends HubspotBaseUtmContentReport {
 }
 
 describe('HubspotBaseUtmContentReport', () => {
-  const testEnvironment = setupFirebaseTestEnvironment();
-
   const account = {id: '123456', scopes: []} as unknown as HubspotAccount;
+
   let report: HubspotBaseUtmContentReport;
   let dateRange: DateRange;
   let config: HubSpotReportDataConfig;
@@ -32,6 +32,21 @@ describe('HubspotBaseUtmContentReport', () => {
     data = extractDataFromFile('test-assets/utm_Report.json');
   });
 
+  function setupMockReport(func: CallableFunction) {
+    class MockHubspotAPI {
+      async getUtmReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
+    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'getUtmReport');
+
+    return reportSpy;
+  }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
@@ -55,19 +70,48 @@ describe('HubspotBaseUtmContentReport', () => {
     expect(query.account_id).toEqual('123456');
   });
 
-  function setupMockReport(func: CallableFunction) {
-    class MockHubspotAPI {
-      async getUtmReport(...args: any[]) {
-        return func(...args);
+  it('should get an customObjectsReport', async () => {
+    function setupMockReport(func: CallableFunction) {
+      class MockHubspotAPI {
+        async customObjectsReport(...args: any[]) {
+          return func(...args);
+        }
       }
+
+      const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
+      jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+      reportSpy = jest.spyOn(api, 'customObjectsReport');
+
+      return reportSpy;
     }
 
-    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getUtmReport');
+    setupMockReport(() => new DataResponse({customObjects: []}));
 
-    return reportSpy;
-  }
+    const res = await report.report(
+      {
+        ...account,
+        customObjects: {
+          utm_campaign: {
+            id: '123',
+            name: 'mock',
+            searchableProperties: ['mock'],
+            properties: [
+              {
+                type: 'mock_type',
+                name: 'mock_name',
+                label: 'mock_label',
+                description: 'mock_description',
+              },
+            ],
+          },
+        },
+      },
+      dateRange,
+      config
+    );
+
+    expect(res).toEqual(new DataResponse({customObjects: []}));
+  });
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse({breakdowns: []}));
@@ -81,18 +125,19 @@ describe('HubspotBaseUtmContentReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
-    expect(res).toBeDefined();
+    const utmData = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(utmData.date).toEqual(toShortISO(dateRange.start));
+    expect(utmData.utm_campaign).toEqual('direct');
   });
 
   it('should not contain deleted fields', async () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
+    const utmData = res.data[0];
 
-    const companies = res.data[0];
-
-    expect(companies).not.toContain('hs_object_id');
-    expect(companies).not.toContain('name');
+    expect(utmData).not.toContain('breakdown');
   });
 });

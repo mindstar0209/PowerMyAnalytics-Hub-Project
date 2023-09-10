@@ -9,10 +9,9 @@ import {extractDataFromFile} from './utils';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubspotAuth} from '../../../auth/hubspot.auth';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('HubspotEmailsStatsReport', () => {
-  const testEnvironment = setupFirebaseTestEnvironment();
-
   const account = {id: '123456', scopes: []} as unknown as HubspotAccount;
   let report: HubspotEmailsStatsReport;
   let dateRange: DateRange;
@@ -27,6 +26,21 @@ describe('HubspotEmailsStatsReport', () => {
     data = extractDataFromFile('test-assets/emails_stats_Report.json');
   });
 
+  function setupMockReport(func: CallableFunction) {
+    class MockHubspotAPI {
+      async getEmailStatistics(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
+    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'getEmailStatistics');
+
+    return reportSpy;
+  }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
@@ -49,20 +63,6 @@ describe('HubspotEmailsStatsReport', () => {
 
     expect(query.account_id).toEqual('123456');
   });
-
-  function setupMockReport(func: CallableFunction) {
-    class MockHubspotAPI {
-      async getEmailStatistics(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getEmailStatistics');
-
-    return reportSpy;
-  }
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse({objects: []}));
@@ -88,7 +88,21 @@ describe('HubspotEmailsStatsReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
-    expect(res).toBeDefined();
+    const emailStat = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(emailStat.date).toEqual(toShortISO(new Date()));
+    expect(emailStat.publishDate).toEqual(new Date('2023-08-30T09:02:00.000Z'));
+    expect(emailStat.campaignName).toEqual('Nieuwsbrief');
+    expect(emailStat.campaignUtm).toEqual('Nieuwsbrief');
+    expect(emailStat.name).toEqual('Nieuwsbrief Augustus');
+    expect(emailStat.primaryEmailCampaignId).toEqual(272155544);
+    expect(emailStat.reportId).toEqual(132043710268);
+    expect(emailStat.subject).toEqual('5 lessen uit 10 jaar ondernemen');
+    expect(emailStat.url).toEqual('https://nieuws.presult.nl/-temporary-slug-0e51a294-af15-444c-bd2a-cccaa4980dbf');
+    expect(emailStat.fromName).toEqual('Patrick Riemers');
+    expect(emailStat.replyTo).toEqual('patrick@presult.nl');
+    expect(emailStat.open_device_breakdown).toBeDefined();
+    expect(emailStat.click_device_breakdown).toBeDefined();
   });
 });

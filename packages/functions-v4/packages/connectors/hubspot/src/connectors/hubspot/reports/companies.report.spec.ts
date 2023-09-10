@@ -11,9 +11,8 @@ import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubspotAuth} from '../../../auth/hubspot.auth';
 
 describe('HubspotCompaniesReport', () => {
-  const testEnvironment = setupFirebaseTestEnvironment();
-
   const account = {id: '123456', scopes: []} as unknown as HubspotAccount;
+
   let report: HubspotCompaniesReport;
   let dateRange: DateRange;
   let config: HubSpotReportDataConfig;
@@ -27,6 +26,21 @@ describe('HubspotCompaniesReport', () => {
     data = extractDataFromFile('test-assets/companies_Report.json');
   });
 
+  function setupMockReport(func: CallableFunction) {
+    class MockHubspotAPI {
+      async getCompanies(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
+    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'getCompanies');
+
+    return reportSpy;
+  }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
@@ -49,20 +63,6 @@ describe('HubspotCompaniesReport', () => {
 
     expect(query.account_id).toEqual('123456');
   });
-
-  function setupMockReport(func: CallableFunction) {
-    class MockHubspotAPI {
-      async getCompanies(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getCompanies');
-
-    return reportSpy;
-  }
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse({results: []}));
@@ -107,8 +107,13 @@ describe('HubspotCompaniesReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
-    expect(res).toBeDefined();
+    const company = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(company.date).toEqual('2017-12-07T12:24:23.617Z');
+    expect(company.company_hs_object_id).toEqual('624248972');
+    expect(company.company_name).toEqual('Biglytics');
+    expect(company.custom).toBeDefined();
   });
 
   it('should not contain deleted fields', async () => {
@@ -116,9 +121,9 @@ describe('HubspotCompaniesReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    const companies = res.data[0];
+    const company = res.data[0];
 
-    expect(companies).not.toContain('hs_object_id');
-    expect(companies).not.toContain('name');
+    expect(company).not.toContain('hs_object_id');
+    expect(company).not.toContain('name');
   });
 });

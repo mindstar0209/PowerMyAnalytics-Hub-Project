@@ -67,7 +67,7 @@ export class HubspotFormsReport extends ConnectorReport<HubspotAccount, HubSpotR
       delete datum.breakdown;
       delete datum.mappedBreakdown;
 
-      return Object.assign(Object.assign({}, datum), formsDimensionsMap[datum.form_id]);
+      return {...datum, ...formsDimensionsMap[datum.form_id]};
     });
 
     return new DataResponse(report);

@@ -5,6 +5,7 @@ import {database, firestore} from '@pma-functions/core/src/firebase';
 import {HubspotAuth} from '../auth/hubspot.auth';
 import * as httpErrors from 'http-errors';
 import {formatDateRange} from '../connectors/hubspot/reports/utils';
+import fs from 'fs';
 
 describe('Hubspot API', () => {
   HubspotAPIClient.rtdb = database();
@@ -61,7 +62,7 @@ describe('Hubspot API', () => {
 
   it('should get companies', async () => {
     const res = await client.getCompanies({}, 0);
-
+    fs.writeFileSync('getCompanies_Report.json', JSON.stringify(res.data));
     expect(res).toBeDefined();
   });
 

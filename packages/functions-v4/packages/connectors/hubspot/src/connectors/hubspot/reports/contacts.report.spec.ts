@@ -11,9 +11,13 @@ import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubspotAuth} from '../../../auth/hubspot.auth';
 
 describe('HubspotContactsReport', () => {
-  const testEnvironment = setupFirebaseTestEnvironment();
+  const account = {
+    id: '123456',
+    scopes: [],
+    dealOwners: {1234: 'mock_deal_owner'},
+    contactPersona: {12345: 'mock_contact_persona'},
+  } as unknown as HubspotAccount;
 
-  const account = {id: '123456', scopes: []} as unknown as HubspotAccount;
   let report: HubspotContactsReport;
   let dateRange: DateRange;
   let config: HubSpotReportDataConfig;
@@ -27,6 +31,21 @@ describe('HubspotContactsReport', () => {
     data = extractDataFromFile('test-assets/contacts_Report.json');
   });
 
+  function setupMockReport(func: CallableFunction) {
+    class MockHubspotAPI {
+      async getContacts(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
+    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'getContacts');
+
+    return reportSpy;
+  }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
@@ -49,20 +68,6 @@ describe('HubspotContactsReport', () => {
 
     expect(query.account_id).toEqual('123456');
   });
-
-  function setupMockReport(func: CallableFunction) {
-    class MockHubspotAPI {
-      async getContacts(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getContacts');
-
-    return reportSpy;
-  }
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse({results: []}));
@@ -91,8 +96,14 @@ describe('HubspotContactsReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
-    expect(res).toBeDefined();
+    const contact = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(contact.date).toEqual('2017-12-07T12:27:00.312Z');
+    expect(contact.custom).toBeDefined();
+    expect(contact.hubspot_owner_id).toEqual('1234');
+    expect(contact.hubspot_owner).toEqual('mock_deal_owner');
+    expect(contact.hs_persona).toEqual('mock_contact_persona');
   });
 
   it('should not contain deleted fields', async () => {

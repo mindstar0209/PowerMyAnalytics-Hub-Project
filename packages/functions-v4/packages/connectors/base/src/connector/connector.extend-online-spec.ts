@@ -6,7 +6,7 @@ import {calcFormula} from '@pma-functions/shared/src/sum-objects/sum-objects';
 import {ConnectorReport} from './report/connector.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../data-response/data-response';
-import {accountsService} from '@pma-functions/core/src/services';
+import {accountsService, sql} from '@pma-functions/core/src/services';
 import {setupFirebaseOnlineEnvironment} from '@pma-functions/core/src/firebase.extend-online-spec';
 import {functionsURL} from '@pma-functions/core/src/constants';
 import fetch from 'node-fetch';
@@ -226,6 +226,32 @@ export function testConnectorOnline(
         }
       }
     });
+  });
+
+  describe('Database', () => {
+    fit('date columns should have the same type across tables', async () => {
+      const dateColumns = new Set<string>();
+      for (const report of context.connector.reports) {
+        for (const dateColumn of report.dateColumns) {
+          dateColumns.add(dateColumn);
+        }
+      }
+
+      const query = `SELECT COLUMN_NAME, COUNT(DISTINCT DATA_TYPE) as DATA_TYPES_COUNT
+    FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_NAME LIKE '${context.connector.type}\\_%' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME IN (${[
+        ...dateColumns,
+      ]
+        .map(d => `'${d}'`)
+        .join(',')})
+    GROUP BY (COLUMN_NAME COLLATE utf8_bin)`;
+
+      const dbDateColumns = await sql.query(query);
+
+      for (const dbDateColumn of dbDateColumns) {
+        expect(dbDateColumn.DATA_TYPES_COUNT).toEqual(1);
+      }
+    }, 30000);
   });
 
   describe.each(context.connector.reports)('Report "$type"', (report: ConnectorReport) => {

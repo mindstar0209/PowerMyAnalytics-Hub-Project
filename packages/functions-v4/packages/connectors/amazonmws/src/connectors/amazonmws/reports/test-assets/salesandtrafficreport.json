@@ -3,25 +3,25 @@
     "date": "2023-08-03",
     "salesByDate": {
       "orderedProductSales": {
-        "amount": 0,
+        "amount": 1,
         "currencyCode": "MXN"
       },
-      "unitsOrdered": 0,
-      "totalOrderItems": 0,
+      "unitsOrdered": 1,
+      "totalOrderItems": 1,
       "averageSalesPerOrderItem": {
-        "amount": 0,
+        "amount": 1,
         "currencyCode": "MXN"
       },
-      "averageUnitsPerOrderItem": 0,
+      "averageUnitsPerOrderItem": 1,
       "averageSellingPrice": {
-        "amount": 0,
+        "amount": 1,
         "currencyCode": "MXN"
       },
-      "unitsRefunded": 0,
-      "refundRate": 0,
-      "claimsGranted": 0,
+      "unitsRefunded": 1,
+      "refundRate": 1,
+      "claimsGranted": 1,
       "claimsAmount": {
-        "amount": 0,
+        "amount": 1,
         "currencyCode": "MXN"
       },
       "shippedProductSales": {
@@ -52,10 +52,10 @@
     "date": "2023-08-04",
     "salesByDate": {
       "orderedProductSales": {
-        "amount": 0,
+        "amount": 2,
         "currencyCode": "MXN"
       },
-      "unitsOrdered": 0,
+      "unitsOrdered": 2,
       "totalOrderItems": 0,
       "averageSalesPerOrderItem": {
         "amount": 0,

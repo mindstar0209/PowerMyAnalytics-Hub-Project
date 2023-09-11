@@ -758,7 +758,6 @@ export class AmazonMWSConnector extends DataConnector<
             dataStartTime: dateRange.start,
             dataEndTime: dateRange.end,
             reportOptions: {dateGranularity: 'DAY'},
-            ResponseGroup: 'CompetitivePricing',
           },
         });
       } else {

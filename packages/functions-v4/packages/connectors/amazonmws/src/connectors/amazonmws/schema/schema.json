@@ -62,5 +62,70 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "sales_averageSalesPerOrderItem_amount",
+    "tables": ["sales_and_report"],
+    "label": "Average Sales per Order item ",
+    "description": "",
+    "formula": "SUM(sales_orderedProductSales_amount)/SUM(sales_totalOrderItems)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "sales_averageSellingPrice_amount",
+    "tables": ["sales_and_report"],
+    "label": "Average Selling Price ",
+    "description": "",
+    "formula": "SUM(sales_orderedProductSales_amount)/SUM(sales_unitsOrdered)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "sales_averageUnitsPerOrderItem",
+    "tables": ["sales_and_report"],
+    "label": "Average Units per Order item",
+    "description": "",
+    "formula": "SUM(sales_unitsOrdered)/SUM(sales_totalOrderItems)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "traffic_orderItemSessionPercentage",
+    "tables": ["sales_and_report"],
+    "label": "Order items Session Percentage",
+    "description": "",
+    "formula": "SUM(sales_totalOrderItems)/SUM(traffic_sessions)*100",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "traffic_orderItemSessionPercentage",
+    "tables": ["sales_and_report"],
+    "label": "Unit Session Percentage",
+    "description": "",
+    "formula": "SUM(sales_unitsOrdered)/SUM(traffic_sessions)*100",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

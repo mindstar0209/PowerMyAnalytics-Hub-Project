@@ -46,13 +46,13 @@ describe('AmazonMWSSalesAndTraffic', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  fit('should build data', async () => {
+  it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
-    const reportStatus = {processingStatus: 'DONE'};
+    const reportStatus = {processingStatus: 'DONE', reportType: 'GET_SALES_AND_TRAFFIC_REPORT'};
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
-    console.log(22222, res);
-    expect(res.data[0]).toHaveProperty('orderedProductSales');
+    expect(res.data[0]).toHaveProperty('sales');
+    expect(res.data[0]).toHaveProperty('traffic');
   });
 });

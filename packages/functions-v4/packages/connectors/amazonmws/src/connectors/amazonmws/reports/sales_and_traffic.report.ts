@@ -9,11 +9,11 @@ export class AmazonMWSSalesAndReport extends BaseReports {
   type = 'sales_and_report';
   reportType = 'GET_SALES_AND_TRAFFIC_REPORT';
 
-  // isLive = false;
-  // dataAvailabilityDescription = 'fees can fetch only 180 days back from today';
-  // dataAvailabilityDays = {start: 0, end: 179};
-  // maxReportDays = 180;
-  // isDateRangeExclusive = true;
+  isLive = false;
+  dataAvailabilityDescription = 'This report supports Granularity for DAY.';
+  dataAvailabilityDays = {start: 0, end: 729};
+  maxReportDays = 729;
+  isDateRangeExclusive = true;
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSByMarketplaceReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
@@ -27,20 +27,13 @@ export class AmazonMWSSalesAndReport extends BaseReports {
   }
 
   buildData(res: DataResponse): DataResponse {
-    return res.map((item: any) => ({
-      orderedProductSales: item.salesByDate.orderedProductSales.amount,
-      averageSalesPerOrderItem: item.salesByDate.averageSalesPerOrderItem.amount,
-      averageUnitsPerOrderItem: item.salesByDate.averageUnitsPerOrderItem,
-      unitsRefunded: item.salesByDate.unitsRefunded,
-      refundRate: item.salesByDate.refundRate,
-      claimsGranted: item.salesByDate.claimsGranted,
-      claimsAmount: item.salesByDate.claimsAmount.amount,
-      shippedProductSales: item.salesByDate.shippedProductSales.amount,
-      unitsShipped: item.salesByDate.unitsShipped,
-      ordersShipped: item.salesByDate.ordersShipped,
-      ...item.trafficByDate,
-      date: item.date,
-    }));
+    return res.map(item => {
+      const {salesByDate, trafficByDate} = item;
+      return {
+        sales: salesByDate,
+        traffic: trafficByDate,
+      };
+    });
   }
 
   queries(account: AmazonMWSAccount) {

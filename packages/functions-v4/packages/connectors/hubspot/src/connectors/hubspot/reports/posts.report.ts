@@ -20,11 +20,15 @@ export class HubspotPostsReport extends LifetimeConnectorReport<HubspotAccount, 
       const client = HubspotAuth.getClient(account);
 
       const req = await client.getPosts();
+      const res = req.data;
 
-      return req.map((datum: any) => {
+      const report = res.map((datum: any) => {
+        // TODO unused assigment
         datum.form_id = datum.breakdown;
+
         delete datum.breakdown;
         delete datum.mappedBreakdown;
+
         return {
           date: new Date(datum.triggerAt),
           createdAt: new Date(datum.createdAt),
@@ -37,6 +41,7 @@ export class HubspotPostsReport extends LifetimeConnectorReport<HubspotAccount, 
           clicks: datum.clicks, // for other social media metrics, submitted: https://community.hubspot.com/t5/APIs-Integrations/Social-media-reports-via-API/m-p/347026#M34039
         };
       });
+      return new DataResponse(report);
     } else {
       return new DataResponse([]);
     }

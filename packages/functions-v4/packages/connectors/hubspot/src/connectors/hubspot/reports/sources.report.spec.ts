@@ -76,7 +76,9 @@ describe('HubspotSourcesReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
-    expect(res).toBeDefined();
+    const source = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(source.date).toEqual('2021-04-27');
   });
 });

@@ -42,7 +42,7 @@ export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccou
     });
     if (report.length) {
       // figure out line item associated deal
-      const associationsReq = await client.getAssociations({
+      const associationsReq: DataResponse = await client.getAssociations({
         inputs: report.map((datum: any) => ({id: datum[indexId]})),
       });
 
@@ -62,8 +62,8 @@ export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccou
 
   queries(account: HubspotAccount) {
     return [
-      {account_id: account.id, filter: 'created'},
-      {account_id: account.id, filter: 'modified'},
+      {account_id: account.id, filter: 'created', type: this.type},
+      {account_id: account.id, filter: 'modified', type: this.type},
     ];
   }
 }

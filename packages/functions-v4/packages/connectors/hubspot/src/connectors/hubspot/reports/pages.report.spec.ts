@@ -9,6 +9,7 @@ import {extractDataFromFile} from './utils';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubspotAuth} from '../../../auth/hubspot.auth';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('HubspotPagesReport', () => {
   const account = {id: '123456'} as unknown as HubspotAccount;
@@ -76,7 +77,21 @@ describe('HubspotPagesReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
-    expect(res).toBeDefined();
+    const page = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(page.date).toEqual(toShortISO(dateRange.start));
+    expect(page.page_id).toEqual('academy.presult.nl/pinterest-checklist-checkout');
+    expect(page.page_name).toEqual('Pinterest Checklist - Presult Academy');
+  });
+
+  it('should not contain deleted fields', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+    const page = res.data[0];
+
+    expect(page).not.toContain('breakdown');
+    expect(page).not.toContain('meta');
   });
 });

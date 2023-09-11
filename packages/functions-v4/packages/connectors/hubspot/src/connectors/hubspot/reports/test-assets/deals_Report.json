@@ -1,12 +1,77 @@
 {
   "results": [
     {
+      "id": "306588814",
       "properties": {
-        "createdate": "2021-01-01",
-        "hs_object_id": "123",
-        "hs_createdate": "2021-01-01",
-        "hs_is_closed": "true"
-      }
+        "amount": "3500",
+        "closedate": "2018-06-30T10:23:52.010Z",
+        "createdate": "2018-06-06T10:23:52.011Z",
+        "hs_createdate": "2018-06-06T10:23:52.011Z",
+        "dealname": "Inbound marketing AtHand",
+        "dealstage": "closedwon",
+        "hs_lastmodifieddate": "2022-06-18T19:51:29.567Z",
+        "hs_object_id": "306588814",
+        "pipeline": "default",
+        "hubspot_owner_id": "abc",
+        "hs_closed_amount_in_home_currency": 36.6,
+        "amount_in_home_currency": 37,
+        "hs_manual_forecast_category": "CLOSED",
+        "hs_is_closed": "false"
+      },
+      "createdAt": "2018-06-06T10:23:52.011Z",
+      "updatedAt": "2022-06-18T19:51:29.567Z",
+      "archived": false
+    },
+    {
+      "id": "307384065",
+      "properties": {
+        "amount": "2200",
+        "closedate": "2018-07-19T04:15:10.977Z",
+        "createdate": "2018-06-07T14:22:45.918Z",
+        "dealname": "Vecozuivel website optimalisatie",
+        "dealstage": "closedwon",
+        "hs_lastmodifieddate": "2023-01-16T11:02:56.021Z",
+        "hs_object_id": "307384065",
+        "pipeline": "default",
+        "hubspot_owner_id": "abc"
+      },
+      "createdAt": "2018-06-07T14:22:45.918Z",
+      "updatedAt": "2023-01-16T11:02:56.021Z",
+      "archived": false
+    },
+    {
+      "id": "307384089",
+      "properties": {
+        "amount": "3700",
+        "closedate": "2018-06-30T14:23:46.120Z",
+        "createdate": "2018-06-07T14:23:46.120Z",
+        "dealname": "PR + Adwords Prints van Oranje",
+        "dealstage": "closedwon",
+        "hs_lastmodifieddate": "2021-09-09T10:41:42.195Z",
+        "hs_object_id": "307384089",
+        "pipeline": "default",
+        "hubspot_owner_id": "abc"
+      },
+      "createdAt": "2018-06-07T14:23:46.120Z",
+      "updatedAt": "2021-09-09T10:41:42.195Z",
+      "archived": false
+    },
+    {
+      "id": "309561494",
+      "properties": {
+        "amount": "25000",
+        "closedate": "2018-06-30T13:47:49.632Z",
+        "createdate": "2018-06-13T13:47:49.633Z",
+        "dealname": "Ontwikkeling digitale handboek",
+        "dealstage": "closedwon",
+        "hs_lastmodifieddate": "2021-09-05T11:18:58.121Z",
+        "hs_object_id": "309561494",
+        "pipeline": "default",
+        "hubspot_owner_id": "abc"
+      },
+      "createdAt": "2018-06-13T13:47:49.633Z",
+      "updatedAt": "2021-09-05T11:18:58.121Z",
+      "archived": false
     }
   ]
 }

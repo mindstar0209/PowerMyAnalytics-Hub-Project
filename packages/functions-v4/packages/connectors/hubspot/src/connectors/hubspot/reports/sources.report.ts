@@ -23,8 +23,7 @@ export class HubspotSourcesReport extends ConnectorReport<HubspotAccount, HubSpo
     return new DataResponse(report);
   }
 
-  //TODO FIX ME
-  buildData(res: any): any[] {
+  private buildData(res: any): any[] {
     const report: any[] = [];
     Object.keys(res).forEach((date: any) => {
       res[date].forEach((datum: any) => {

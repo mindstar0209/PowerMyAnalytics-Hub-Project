@@ -47,6 +47,6 @@ export class HubspotCompaniesReport extends LifetimeConnectorReport<HubspotAccou
   }
 
   reportQueries(account: HubspotAccount) {
-    return [{account_id: account.id}];
+    return [{account_id: account.id, type: this.type}];
   }
 }

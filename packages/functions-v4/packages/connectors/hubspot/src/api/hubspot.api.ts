@@ -26,11 +26,10 @@ import {createBody} from '../connectors/hubspot/reports/utils';
 
 export class HubspotAPIClient {
   apiUrl = 'https://api.hubapi.com/';
-
-  constructor(private account: HubspotAccount, private fetch: any = nodeFetch) {}
-
   static rtdb: FirebaseDatabase;
   ref: admin.database.Reference = HubspotAPIClient.rtdb.ref().child('requests').child('hubspot');
+
+  constructor(private account: HubspotAccount, private fetch: any = nodeFetch) {}
 
   async me(access_token: string) {
     const accessReq = await this.accessTokensRequest(access_token);
@@ -425,6 +424,7 @@ export class HubspotAPIClient {
     }
   }
 
+  // split date range - search CRM 10,000 entities limit per request
   private splitDateRange(json: any, body: any) {
     console.log('total entities before split', json.total);
     const dateRange = {

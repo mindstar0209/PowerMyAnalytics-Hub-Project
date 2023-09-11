@@ -15,6 +15,7 @@ describe('HubspotContactsReport', () => {
     id: '123456',
     scopes: [],
     dealOwners: {1234: 'mock_deal_owner'},
+    customproperties: {contacts: [{name: 'contactsame'}]},
     contactPersona: {12345: 'mock_contact_persona'},
   } as unknown as HubspotAccount;
 
@@ -85,7 +86,7 @@ describe('HubspotContactsReport', () => {
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
-      'hs_object_id,createdate,lastmodifieddate,firstname,lastname,email,mobilephone,hubspot_owner_id,lifecyclestage,hs_email_delivered,hs_email_open,hs_email_click,hs_email_bounce,country,state,city,ip_country,ip_city,ip_state,hs_analytics_source,hs_analytics_source_data_1,hs_analytics_source_data_2,hs_lead_status,hs_lifecyclestage_lead_date,hs_lifecyclestage_marketingqualifiedlead_date,hs_lifecyclestage_opportunity_date,hs_lifecyclestage_salesqualifiedlead_date,hs_lifecyclestage_evangelist_date,hs_lifecyclestage_customer_date,hs_lifecyclestage_subscriber_date,hs_lifecyclestage_other_date,hs_analytics_first_url,hubspot_team_id,hubspotscore,company,associatedcompanyid,total_revenue,hs_persona,hs_analytics_num_page_views,num_conversion_events,first_conversion_event_name,first_conversion_date,recent_conversion_event_name,recent_conversion_date,notes_last_contacted,hs_latest_source,annualrevenue,salesforceopportunitystage,phone',
+      'hs_object_id,createdate,lastmodifieddate,firstname,lastname,email,mobilephone,hubspot_owner_id,lifecyclestage,hs_email_delivered,hs_email_open,hs_email_click,hs_email_bounce,country,state,city,ip_country,ip_city,ip_state,hs_analytics_source,hs_analytics_source_data_1,hs_analytics_source_data_2,hs_lead_status,hs_lifecyclestage_lead_date,hs_lifecyclestage_marketingqualifiedlead_date,hs_lifecyclestage_opportunity_date,hs_lifecyclestage_salesqualifiedlead_date,hs_lifecyclestage_evangelist_date,hs_lifecyclestage_customer_date,hs_lifecyclestage_subscriber_date,hs_lifecyclestage_other_date,hs_analytics_first_url,hubspot_team_id,hubspotscore,company,associatedcompanyid,total_revenue,hs_persona,hs_analytics_num_page_views,num_conversion_events,first_conversion_event_name,first_conversion_date,recent_conversion_event_name,recent_conversion_date,notes_last_contacted,hs_latest_source,annualrevenue,salesforceopportunitystage,phone,contactsame',
       1000
     );
 

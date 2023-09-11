@@ -5,13 +5,18 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubspotConnector, HubSpotReportDataConfig} from '../hubspot.connector';
 import {HubspotDealsReport} from './deals.report';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {extractDataFromFile} from './utils';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubspotAuth} from '../../../auth/hubspot.auth';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 describe('HubspotDealsReport', () => {
-  const account = {id: '123456', scopes: []} as unknown as HubspotAccount;
+  const account = {
+    id: '123456',
+    scopes: [],
+    dealOwners: {abc: 'mockDealOwner'},
+    customproperties: {deals: [{name: 'dealsId'}]},
+  } as unknown as HubspotAccount;
 
   let report: HubspotDealsReport;
   let dateRange: DateRange;
@@ -107,6 +112,7 @@ describe('HubspotDealsReport', () => {
         'closed_won_reason',
         'closed_lost_reason',
         'num_notes',
+        'dealsId',
       ],
     });
 
@@ -117,8 +123,18 @@ describe('HubspotDealsReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
-    expect(res).toBeDefined();
+    const deal = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(deal.date).toEqual('2018-06-06T10:23:52.011Z');
+    expect(deal.createdate).toEqual('2018-06-06T10:23:52.011Z');
+    expect(deal.deal_hs_object_id).toEqual('306588814');
+    expect(deal.hs_closed_amount_in_home_currency).toEqual(37);
+    expect(deal.hubspot_owner).toEqual('mockDealOwner');
+    expect(deal.pipeline).toEqual('default');
+    expect(deal.dealstage).toEqual('closedwon');
+    expect(deal.hs_manual_forecast_category).toEqual('Closed won');
+    expect(deal.hs_is_closed).toBeFalsy();
   });
 
   it('should not contain deleted fields', async () => {

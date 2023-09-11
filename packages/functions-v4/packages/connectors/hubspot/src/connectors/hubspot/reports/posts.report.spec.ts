@@ -76,7 +76,17 @@ describe('HubspotPostsReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
-    expect(res).toBeDefined();
+    const post = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(post.date).toEqual(new Date(1687445520000));
+    expect(post.createdAt).toEqual(new Date(1687444872058));
+    expect(post.post_id).toEqual('254045214');
+    expect(post.text).toBeDefined();
+    expect(post.image).toEqual('https://grow.presult.nl/hubfs/Google_Ads.jpg');
+    expect(post.url).toEqual('https://www.linkedin.com/feed/update/urn:li:share:7077659526312665088');
+    expect(post.status).toEqual('SUCCESS');
+    expect(post.channel).toEqual('LinkedInStatus');
+    expect(post.clicks).toEqual(42);
   });
 });

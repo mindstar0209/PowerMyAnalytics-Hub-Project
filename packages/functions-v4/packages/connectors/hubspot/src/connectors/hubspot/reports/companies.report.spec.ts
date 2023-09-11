@@ -11,7 +11,11 @@ import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubspotAuth} from '../../../auth/hubspot.auth';
 
 describe('HubspotCompaniesReport', () => {
-  const account = {id: '123456', scopes: []} as unknown as HubspotAccount;
+  const account = {
+    id: '123456',
+    scopes: [],
+    customproperties: {companies: [{name: 'companieId'}]},
+  } as unknown as HubspotAccount;
 
   let report: HubspotCompaniesReport;
   let dateRange: DateRange;
@@ -96,6 +100,7 @@ describe('HubspotCompaniesReport', () => {
         'hubspot_team_id',
         'hubspotscore',
         'total_revenue',
+        'companieId',
       ],
       1000
     );
@@ -120,7 +125,6 @@ describe('HubspotCompaniesReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-
     const company = res.data[0];
 
     expect(company).not.toContain('hs_object_id');

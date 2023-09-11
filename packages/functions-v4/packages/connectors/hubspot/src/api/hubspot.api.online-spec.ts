@@ -5,7 +5,7 @@ import {database, firestore} from '@pma-functions/core/src/firebase';
 import {HubspotAuth} from '../auth/hubspot.auth';
 import * as httpErrors from 'http-errors';
 import {formatDateRange} from '../connectors/hubspot/reports/utils';
-import fs from 'fs';
+//import fs from "fs";
 
 describe('Hubspot API', () => {
   HubspotAPIClient.rtdb = database();
@@ -37,20 +37,36 @@ describe('Hubspot API', () => {
   it('should get account information', async () => {
     const res = await client.me(account.token.access_token);
 
-    expect(res.id).toEqual('d7648645-61d6-4332-9692-8bd7f44505aa');
-    expect(res.name).toEqual('Landon Lemoine bento.net');
-    expect(res.email).toEqual('landon@bento.net');
-    expect(res.photoURL).toEqual(null);
-    expect(res.domain).toEqual('bento.net');
-    expect(res.scopes).toEqual(['contacts', 'content', 'business-intelligence', 'oauth']);
-    expect(res.timezone).toEqual('US/Eastern');
-    expect(res.currency).toEqual('USD');
-    expect(res.owner).toEqual(null);
+    expect(res.id).toEqual('1162114');
+    expect(res.name).toEqual('Miguel Schalkwijk - www.presult.nl');
+    expect(res.email).toEqual('miguel@presult.nl');
+    expect(res.photoURL).toBeNull();
+    expect(res.domain).toEqual('www.presult.nl');
+    expect(res.scopes).toEqual([
+      'content',
+      'social',
+      'business-intelligence',
+      'oauth',
+      'forms',
+      'tickets',
+      'e-commerce',
+      'crm.lists.read',
+      'crm.objects.contacts.read',
+      'crm.objects.custom.read',
+      'crm.schemas.contacts.read',
+      'crm.objects.companies.read',
+      'crm.objects.deals.read',
+      'crm.schemas.companies.read',
+      'crm.schemas.deals.read',
+      'crm.objects.owners.read',
+    ]);
+    expect(res.timezone).toEqual('Europe/Amsterdam');
+    expect(res.currency).toEqual('EUR');
   });
 
   it('should get customObjects', async () => {
-    const res = await client.getCustomObjects('', '', {});
-
+    const res = await client.getCustomObjects('line_items', 'line_items', {});
+    // fs.writeFileSync('deals_Report.json', JSON.stringify(res.data));
     expect(res).toBeDefined();
   });
 
@@ -62,7 +78,7 @@ describe('Hubspot API', () => {
 
   it('should get companies', async () => {
     const res = await client.getCompanies({}, 0);
-    fs.writeFileSync('getCompanies_Report.json', JSON.stringify(res.data));
+
     expect(res).toBeDefined();
   });
 
@@ -109,7 +125,7 @@ describe('Hubspot API', () => {
   });
 
   it('should get formReq', async () => {
-    const res = await client.getFormReq('123');
+    const res = await client.getFormReq('c13c4a76-bfa5-43bc-9dd8-9ccb1a98538e');
 
     expect(res).toBeDefined();
   });
@@ -180,13 +196,7 @@ describe('Hubspot API', () => {
     expect(res).toBeDefined();
   });
 
-  it('should get customObjects', async () => {
-    const res = await client.customObjects(account);
-
-    expect(res).toBeDefined();
-  });
-
-  it('should get customObjects', async () => {
+  it('should get customObjects from account', async () => {
     const res = await client.customObjects(account);
 
     expect(res).toBeDefined();

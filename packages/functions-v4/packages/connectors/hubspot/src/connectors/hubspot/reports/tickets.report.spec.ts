@@ -11,7 +11,11 @@ import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubspotAuth} from '../../../auth/hubspot.auth';
 
 describe('HubspotTicketsReport', () => {
-  const account = {id: '123456', scopes: ['tickets']} as unknown as HubspotAccount;
+  const account = {
+    id: '123456',
+    scopes: ['tickets'],
+    customproperties: {tickets: [{name: 'ticketId'}]},
+  } as unknown as HubspotAccount;
 
   let report: HubspotTicketsReport;
   let dateRange: DateRange;
@@ -25,6 +29,7 @@ describe('HubspotTicketsReport', () => {
     config = {type: 'tickets'};
     data = extractDataFromFile('test-assets/tickets_Report.json');
   });
+
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
       async getCustomObjects(...args: any[]) {
@@ -101,6 +106,7 @@ describe('HubspotTicketsReport', () => {
         'hs_feedback_last_ces_rating',
         'hs_feedback_last_ces_follow_up',
         'hs_lastcontacted',
+        'ticketId',
       ],
     });
 

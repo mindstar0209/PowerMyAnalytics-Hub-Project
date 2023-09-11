@@ -4,10 +4,12 @@ import {accountsService} from '@pma-functions/core/src/services';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubspotPropertiesTypes} from '../constants';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {ConfigItem} from '@pma/shared/types/connector';
 
 export class HubspotConnectorConfig extends ConnectorConfig {
-  mainKeys = ['account_id'];
-  async config(account: HubspotAccount) {
+  mainKeys = [];
+
+  async config(account: HubspotAccount): Promise<ConfigItem[]> {
     const client = new HubspotAPIClient(account);
 
     const contactPersona = await client.contactPersona();

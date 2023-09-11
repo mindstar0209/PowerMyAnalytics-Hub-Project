@@ -550,7 +550,22 @@ export abstract class DataConnector<
     return JSON.stringify(JSON.parse(String(content))[0]);
   }
 
-  async reportRequest(req: express.Request, res: express.Response) {
+  async reportSetTimeout(req: express.Request, res: express.Response, next: express.NextFunction) {
+    // The report should timeout after 60 seconds for apps script sources (Data Studio and Google Sheets)
+    if (req.query.source && ['google_data_studio', 'google_sheets'].includes(req.query.source as string)) {
+      res.locals.timeoutId = setTimeout(() => {
+        try {
+          throw new CodedError(408, 'Timeout: The request has timed out');
+        } catch (e) {
+          next(e);
+          return;
+        }
+      }, 60 * 1000);
+    }
+  }
+
+  async reportRequest(req: express.Request, res: express.Response, next: express.NextFunction) {
+    await this.reportSetTimeout(req, res, next);
     // Require an organization-level token for API access
     const urlTokenGeneration = 'https://hub.powermyanalytics.com/organizations?orgRoute=integrations/api';
 
@@ -577,7 +592,7 @@ export abstract class DataConnector<
     }
 
     const reportParams = this.reportRequestParams(req);
-    const report = new DataConnectorReport(this, reportParams, req.organizationSnapshot, req);
+    const report = new DataConnectorReport(this, reportParams, req.organizationSnapshot, req, res);
     await report.init(req.accountSnapshot);
 
     // If report allowed to be asynchronous and some live data is required, make it async

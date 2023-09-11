@@ -64,7 +64,6 @@ export const amazonMWSReportTypeName: Dictionary<string> = {
   feedback: 'GET_SELLER_FEEDBACK_DATA',
   inventory_events_FBA: 'GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA',
   excess_inventory_FBA: 'GET_FBA_INVENTORY_PLANNING_DATA', // retrieve the newest snapshot date, this report is now combine the age_FBA and excess_inventory_FBA reports #3239
-  sales_and_traffic: 'GET_SALES_AND_TRAFFIC_REPORT',
 };
 
 // marketplace to region and apiURL

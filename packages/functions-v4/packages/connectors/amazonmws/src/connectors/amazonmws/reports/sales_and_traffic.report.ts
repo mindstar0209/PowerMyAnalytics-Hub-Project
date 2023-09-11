@@ -37,6 +37,11 @@ export class AmazonMWSSalesAndReport extends BaseReports {
   }
 
   queries(account: AmazonMWSAccount) {
-    return [{['account_id']: account.id}];
+    const marketplaces = account.marketplaces || [];
+
+    return marketplaces.map(c => ({
+      ['account_id']: account.id,
+      marketplace_id: c,
+    }));
   }
 }

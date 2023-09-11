@@ -8,7 +8,11 @@ import {AmazonMWSByMarketplaceReportConfig} from './util';
 import {AmazonMWSSalesAndReport} from './sales_and_traffic.report';
 
 describe('AmazonMWSSalesAndTraffic', () => {
-  const account = {id: '123'} as unknown as AmazonMWSAccount;
+  const account = {
+    id: '123',
+    marketplace: 'ATVPDKIKX0DER',
+    marketplaces: ['A1AM78C64UM0Y8', 'A2EUQ1WTGCTBG2', 'ATVPDKIKX0DER'],
+  } as unknown as AmazonMWSAccount;
 
   let report: AmazonMWSSalesAndReport;
   let dateRange: DateRange;
@@ -25,7 +29,11 @@ describe('AmazonMWSSalesAndTraffic', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123'}]);
+    expect(queries).toEqual([
+      {account_id: '123', marketplace_id: 'A1AM78C64UM0Y8'},
+      {account_id: '123', marketplace_id: 'A2EUQ1WTGCTBG2'},
+      {account_id: '123', marketplace_id: 'ATVPDKIKX0DER'},
+    ]);
   });
 
   describe('asyncReportData', () => {

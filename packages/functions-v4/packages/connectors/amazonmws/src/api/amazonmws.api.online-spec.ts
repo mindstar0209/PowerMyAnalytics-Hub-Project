@@ -87,7 +87,7 @@ describe('AmazonMWS API', () => {
     );
   }, 5000);
 
-  fit('should get sale and traffic report', async () => {
+  it('should get sale and traffic report', async () => {
     const feedback = await client.spByMarketplaceTrafficReport(
       'GET_SALES_AND_TRAFFIC_REPORT',
       config.marketplace_id as string,

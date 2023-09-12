@@ -1,7 +1,8 @@
 import {ConnectorReporterSchema, ReportParams} from './connector.reporter.schema';
 import {SchemaItem} from '@pma/shared/types/connector';
 import {ConnectorReport} from '../report/connector.report';
-import {ReportDataConfig, ReportFilters} from './connector.reporter';
+import {ReportDataConfig} from './connector.reporter';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 
 describe('ConnectorReporterSchema', () => {
   it('should return a subset of schema fields', () => {
@@ -20,7 +21,13 @@ describe('ConnectorReporterSchema', () => {
 
     const params = {
       fields: new Set(['a']),
-      filters: {conditions: [{field: 'b', operator: '=', value: 0}]},
+      filters: {
+        conditionGroups: [
+          {
+            conditions: [{field: 'b', operator: '=', value: 0}],
+          },
+        ],
+      },
     };
     crs.init(params as ReportParams);
     expect(crs.reportSchema).toEqual([{name: 'a'}, {name: 'b'}]);
@@ -36,11 +43,14 @@ describe('ConnectorReporterSchema', () => {
     class MockReport extends ConnectorReport {
       type = 'mock';
 
-      filters(config: ReportDataConfig): ReportFilters {
+      filters(config: ReportDataConfig): ReportFilter {
         return {
-          conditions: [{field: 'b', operator: '=', value: 0}],
-          behaviorAndOr: 'and',
-          behaviorIncludeExclude: 'include',
+          conditionGroups: [
+            {
+              includeExclude: 'include',
+              conditions: [{field: 'b', operator: '=', value: 0}],
+            },
+          ],
         };
       }
     }

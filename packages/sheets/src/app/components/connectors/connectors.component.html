@@ -1,4 +1,4 @@
-<mat-spinner *ngIf="(connectors$ | async) === undefined" [diameter]="50"></mat-spinner>
+<mat-spinner *ngIf="(connectors$ | async) === undefined" [diameter]="80"></mat-spinner>
 
 <div *ngIf="connectors$ | async" id="connectors">
   <!-- With a multi-connector template, multiple connectors can be selected -->
@@ -35,7 +35,7 @@
   <!-- With a single-connector template or without a template, a single connector can be selected -->
   <ng-container *ngIf="isSingleConnector()">
     <!-- Connector search -->
-    <mat-form-field class="connector-search">
+    <mat-form-field class="connector-search" appearance="fill">
       <input
         #search
         autocomplete="off"

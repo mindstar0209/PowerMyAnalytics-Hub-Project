@@ -16,9 +16,12 @@ import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {MatSelectModule} from '@angular/material/select';
 import {SettingsRoutingModule} from './settings-routing.module';
 import {SettingsComponent} from './settings.component';
+import {SurveyComponent} from './survey/survey.component';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatExpansionModule} from '@angular/material/expansion';
 
 @NgModule({
-  declarations: [SettingsComponent],
+  declarations: [SettingsComponent, SurveyComponent],
   imports: [
     CommonModule,
     SettingsRoutingModule,
@@ -37,6 +40,8 @@ import {SettingsComponent} from './settings.component';
     MatRadioModule,
     MatSlideToggleModule,
     MatSelectModule,
+    MatCheckboxModule,
+    MatExpansionModule,
   ],
 })
 export class SettingsModule {}

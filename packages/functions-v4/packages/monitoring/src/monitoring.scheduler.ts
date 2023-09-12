@@ -7,10 +7,13 @@ import {Monitor} from './monitors/base.monitor';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 import {Storage} from '@google-cloud/storage';
 import {VALID_MEMORY_OPTIONS} from 'firebase-functions';
+import {MemoryOption} from 'firebase-functions/v2/options';
 
 export class MonitoringScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
+
   memory: (typeof VALID_MEMORY_OPTIONS)[number] = '256MB';
+  gen2Memory: MemoryOption = '256MiB';
 
   monitors: Monitor[] = [new SchemaMonitor((<any>this.storage).bucket()), new DummyDataMonitor(this.rtdb)];
 

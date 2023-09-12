@@ -5,7 +5,24 @@ import {DateRange, ReportOptions} from '../types/report.types';
 import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {Authenticator} from '@microsoft/office-js-helpers';
 import {MatSnackBarVerticalPosition} from '@angular/material/snack-bar';
-import {DUMMY_ACCOUNT_ID, getConnectorUrlSuffix} from '@pma/shared/utils/url/url';
+
+//TODO: this should be replaced by import {DUMMY_ACCOUNT_ID, getEndpointSuffix} from '@pma/shared/utils/url/url';
+//but it is not working for excel and does for web.
+export const DUMMY_ACCOUNT_ID = 'DUMMY_ACCOUNT_ID';
+const DUMMY_FUNCTION_NAME = 'connectors-dummy-http';
+
+export function getEndpointSuffix(
+  endpoint: 'config' | 'schema' | 'report',
+  connectorType: string,
+  accountId: string
+): string {
+  const url =
+    accountId === DUMMY_ACCOUNT_ID
+      ? `${DUMMY_FUNCTION_NAME}/${endpoint}`
+      : `connectors-${connectorType.replace('_', '-')}-${endpoint}`;
+  // console.log('getConnectorUrl', url);
+  return url;
+}
 
 interface StringHash {
   [key: string]: any;
@@ -290,7 +307,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Get connector config for the given connector-type, organization and provider account
 
     const url =
-      getConnectorUrlSuffix('config', connectorApiType, accountId) +
+      getEndpointSuffix('config', connectorApiType, accountId) +
       '?organizationId=' +
       organizationId +
       '&accountId=' +
@@ -303,17 +320,20 @@ export class PMAServiceMicrsoftExcel extends PMAService {
     // Get connector schema
 
     const url =
-      getConnectorUrlSuffix('schema', connectorApiType, accountId) +
+      getEndpointSuffix('schema', connectorApiType, accountId) +
       '?organizationId=' +
       organizationId +
       '&accountId=' +
       encodeURIComponent(accountId);
 
+    // config is non-extensible in angular case
+    const configCopy = {...config};
+
     if (accountId === DUMMY_ACCOUNT_ID) {
-      config.connector = connector;
+      configCopy.connector = connector;
     }
 
-    const configPost = {config};
+    const configPost = {config: configCopy};
     return this.makeRequest(url, 'post', configPost);
   }
 
@@ -341,7 +361,7 @@ export class PMAServiceMicrsoftExcel extends PMAService {
 
     // Use POST request (with config and filters in request body)
     const url =
-      getConnectorUrlSuffix('report', connectorApiType, accountId) +
+      getEndpointSuffix('report', connectorApiType, accountId) +
       '?organizationId=' +
       organizationId +
       '&accountId=' +
@@ -356,11 +376,14 @@ export class PMAServiceMicrsoftExcel extends PMAService {
       fields.join(',') +
       '&aggregate=1';
 
+    // config is non-extensible in angular case
+    const configCopy = {...config};
+
     if (accountId === DUMMY_ACCOUNT_ID) {
-      config.connector = connector;
+      configCopy.connector = connector;
     }
 
-    const body = {config, filters: filtersSimple};
+    const body = {config: configCopy, filters: filtersSimple};
     return this.makeRequest(url, 'post', body);
   }
 

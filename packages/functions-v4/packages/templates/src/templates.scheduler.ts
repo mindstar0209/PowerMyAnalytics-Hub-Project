@@ -5,17 +5,25 @@ import {GoogleSheetsTemplateTester} from './testers/google-sheets.tester';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
-import {Storage} from '@google-cloud/storage';
+import {Bucket, Storage} from '@google-cloud/storage';
 import {v4 as uuid} from 'uuid';
 import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
+import {VALID_MEMORY_OPTIONS} from 'firebase-functions';
+import {MemoryOption} from 'firebase-functions/v2/options';
 
 export class TemplatesScheduler extends Scheduler {
   schedule = '* * * * *'; // Run every minute
 
-  testers: TemplateTester[] = [new DataStudioTemplateTester(this.bucket), new GoogleSheetsTemplateTester(this.bucket)];
+  memory: (typeof VALID_MEMORY_OPTIONS)[number] = '4GB';
+  gen2Memory: MemoryOption = '256MiB';
+
+  testers: TemplateTester[];
 
   constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
     super('templates', rtdb, firestore, storage);
+
+    this.bucket = this.storage.bucket('power-my-analytics.appspot.com') as unknown as Bucket;
+    this.testers = [new DataStudioTemplateTester(this.bucket), new GoogleSheetsTemplateTester(this.bucket)];
   }
 
   async run(task: Task, snapshot?: DocumentSnapshot<Template>): Promise<Task[]> {

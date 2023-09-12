@@ -15,12 +15,16 @@ import * as shipstationConnectorFunctions from '@pma-functions/connectors-shipst
 import * as bigcommerceConnectorFunctions from '@pma-functions/connectors-bigcommerce';
 import * as outbrainConnectorFunctions from '@pma-functions/connectors-outbrain';
 import * as woocommerceConnectorFunctions from '@pma-functions/connectors-woocommerce';
+import * as tiktokConnectorFunctions from '@pma-functions/connectors-tiktok';
+import * as quoraConnectorFunctions from '@pma-functions/connectors-quora';
+import * as googleSearchConsoleConnectorFunctions from '@pma-functions/connectors-google';
 
 servicesInitFirebase(firestore());
 
 export * from '@pma-functions/templates';
 export * from '@pma-functions/monitoring';
 export * from '@pma-functions/warehouse';
+// export * from '@pma-functions/aggregators';
 
 export const connectors = {
   ...adrollConnectorsFunctions,
@@ -37,4 +41,7 @@ export const connectors = {
   ...bigcommerceConnectorFunctions,
   ...outbrainConnectorFunctions,
   ...woocommerceConnectorFunctions,
+  ...tiktokConnectorFunctions,
+  ...quoraConnectorFunctions,
+  ...googleSearchConsoleConnectorFunctions,
 };

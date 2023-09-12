@@ -22,9 +22,9 @@ export const SubscriptionsServiceConfig: SubscriptionsServiceConfig = {
     tokenHost: 'https://accounts.zoho.com/oauth/v2/',
     tokenPath: 'token',
     authorizationPath: '',
-    // authScope: 'ZohoSubscriptions.fullaccess.all' // Prefered, but seems to not work anymore
-    authScope:
-      'ZohoSubscriptions.customers.CREATE,ZohoSubscriptions.customers.UPDATE,ZohoSubscriptions.customers.READ,ZohoSubscriptions.subscriptions.CREATE,ZohoSubscriptions.subscriptions.UPDATE,ZohoSubscriptions.subscriptions.READ,ZohoSubscriptions.invoices.CREATE,ZohoSubscriptions.invoices.UPDATE,ZohoSubscriptions.invoices.READ,ZohoSubscriptions.invoices.DELETE,ZohoSubscriptions.hostedpages.CREATE,ZohoSubscriptions.hostedpages.READ,ZohoSubscriptions.payments.CREATE,ZohoSubscriptions.payments.UPDATE,ZohoSubscriptions.payments.READ,ZohoSubscriptions.payments.DELETE',
+    authScope: 'ZohoSubscriptions.fullaccess.all',
+    // authScope: // use when fullaccess.all is not available/working
+    //   'ZohoSubscriptions.customers.CREATE,ZohoSubscriptions.customers.UPDATE,ZohoSubscriptions.customers.READ,ZohoSubscriptions.subscriptions.CREATE,ZohoSubscriptions.subscriptions.UPDATE,ZohoSubscriptions.subscriptions.READ,ZohoSubscriptions.invoices.CREATE,ZohoSubscriptions.invoices.UPDATE,ZohoSubscriptions.invoices.READ,ZohoSubscriptions.invoices.DELETE,ZohoSubscriptions.hostedpages.CREATE,ZohoSubscriptions.hostedpages.READ,ZohoSubscriptions.payments.CREATE,ZohoSubscriptions.payments.UPDATE,ZohoSubscriptions.payments.READ,ZohoSubscriptions.payments.DELETE',
   },
   refreshToken: '1000.d1bcfaa68089f0c9c8b88a629a64174e.48df122936db5105f5fe3b0f0b070613',
   redirectUri: 'https://pma-auth.firebaseapp.com',
@@ -58,7 +58,7 @@ export const zohoDeskConfig: ZohoDeskConfig = {
   apiEndpointToken: 'https://accounts.zoho.com/oauth/v2/token',
   apiEndpointTicket: 'https://desk.zoho.com/api/v1/tickets',
   organizationId: '685971516',
-  clientID: '1000.G17NCB5S6V7LJGNROC5M20PGAY9HFB',
-  clientSecret: '9852931ba25961d999b3160fae8a26d93ea07c34d4',
-  refreshToken: '1000.0154e17fdbf05ca2df0cbbfb2f6f996b.9e27c742cfe6b7c66f17de822229e9a1',
+  clientID: '1000.N7BMBHB1WJWWD6KYDWUFSLLJELNYXQ',
+  clientSecret: 'b9c8f4bb65e3abd3fea3209aad6b00c934c1454187',
+  refreshToken: '1000.658e3a0b5dcb7bb0cc9083302a18ad37.37efd04f8d7b161c91205dca4adae022',
 };

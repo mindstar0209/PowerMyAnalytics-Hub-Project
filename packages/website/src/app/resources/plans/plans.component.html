@@ -154,7 +154,7 @@
                 [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
                 class="td-align-center">
                 <div class="line-height-increase">Google Analytics&trade;</div>
-                <div class="line-height-increase">Google Data Studio&trade;</div>
+                <div class="line-height-increase">Google Looker Studio&trade;</div>
                 <div class="line-height-increase">
                   <span *ngIf="plansFilter == 'all' && (!plan.spreadsheets || plan.spreadsheets == 0)"
                     >(Spreadsheets&nbsp;+&nbsp;${{ priceAddonSpreadsheet.toFixed(2) }} )</span
@@ -363,8 +363,8 @@
                 [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
                 class="td-align-center">
                 <div>{{ t('standard') }}</div>
-                <div *ngIf="plan.id != 'custom'" class="text-secondary">({{ t('rows.supportEmailPhone') }})</div>
-                <div *ngIf="plan.id == 'custom'" class="text-secondary">({{ t('rows.supportDedicated') }})</div>
+                <div *ngIf="plan.id !== 'custom'" class="text-secondary">({{ t('rows.supportEmailPhone') }})</div>
+                <div *ngIf="plan.id === 'custom'" class="text-secondary">({{ t('rows.supportDedicated') }})</div>
               </td>
               <td *ngIf="plansFilter !== 'all'"></td>
             </tr>
@@ -436,7 +436,7 @@
     <!-- Addons info, show when all plans are shown  -->
     <mat-card
       appearance="outlined"
-      *ngIf="plansFilter == 'all' && (isIframe$ | async) === false"
+      *ngIf="plansFilter === 'all' && (isIframe$ | async) === false"
       class="billing-card card-margin-top">
       <mat-card-content>
         <h2 class="font-primary">{{ t('addons') }}</h2>
@@ -617,56 +617,58 @@
                 [class.td-estimate-best-left]="data.isLeastCost"
                 mat-cell>
                 <span [class.color-accent]="data.rowType !== 'header'">{{ data.rowLabel }}</span>
-                <span *ngIf="data.rowType == 'header' && isYearly">&nbsp;&nbsp;({{ t('yearly') }})</span>
-                <span *ngIf="data.rowType == 'header' && !isYearly">&nbsp;&nbsp;({{ t('monthly') }})</span>
+                <span *ngIf="data.rowType === 'header' && isYearly">&nbsp;&nbsp;({{ t('yearly') }})</span>
+                <span *ngIf="data.rowType === 'header' && !isYearly">&nbsp;&nbsp;({{ t('monthly') }})</span>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="plan">
               <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
-                <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{ data.plan.toFixed(2) }}</span>
-                <span *ngIf="data.rowType == 'header'" class="estimate-header">{{ data.plan }}</span>
+                <span *ngIf="data.rowType === 'total'">{{ 'currency.USD' | transloco }}{{ data.plan.toFixed(2) }}</span>
+                <span *ngIf="data.rowType === 'header'" class="estimate-header">{{ data.plan }}</span>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="accounts"
               >]
               <td *matCellDef="let data" class="td-border-left" [class.td-estimate-best]="data.isLeastCost" mat-cell>
-                <span *ngIf="data.rowType == 'total'"
+                <span *ngIf="data.rowType === 'total'"
                   >{{ 'currency.USD' | transloco }}{{ data.accounts.toFixed(2) }}</span
                 >
-                <span *ngIf="data.rowType == 'total'" class="estimate-price-per"
+                <span *ngIf="data.rowType === 'total'" class="estimate-price-per"
                   >&nbsp;&nbsp;({{ 'currency.USD' | transloco }}{{ data.addonAccountPrice.toFixed(2) }} each)</span
                 >
-                <span *ngIf="data.rowType == 'header'">{{ data.accounts }}</span>
+                <span *ngIf="data.rowType === 'header'">{{ data.accounts }}</span>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="locations">
               <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
-                <span *ngIf="data.rowType == 'total'"
+                <span *ngIf="data.rowType === 'total'"
                   >{{ 'currency.USD' | transloco }}{{ data.locations.toFixed(2) }}</span
                 >
-                <span *ngIf="data.rowType == 'total'" class="estimate-price-per"
+                <span *ngIf="data.rowType === 'total'" class="estimate-price-per"
                   >&nbsp;&nbsp;({{ 'currency.USD' | transloco }}{{ data.addonLocationPrice.toFixed(2) }} each)</span
                 >
-                <span *ngIf="data.rowType == 'header'">{{ data.locations }}</span>
+                <span *ngIf="data.rowType === 'header'">{{ data.locations }}</span>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="users">
               <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
-                <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{ data.users.toFixed(2) }}</span>
-                <span *ngIf="data.rowType == 'header'">{{ data.users }}</span>
+                <span *ngIf="data.rowType === 'total'"
+                  >{{ 'currency.USD' | transloco }}{{ data.users.toFixed(2) }}</span
+                >
+                <span *ngIf="data.rowType === 'header'">{{ data.users }}</span>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="spreadsheets">
               <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
-                <span *ngIf="data.rowType == 'total'"
+                <span *ngIf="data.rowType === 'total'"
                   >{{ 'currency.USD' | transloco }}{{ data.spreadsheets.toFixed(2) }}</span
                 >
-                <span *ngIf="data.rowType == 'header'">{{ data.spreadsheets }}</span>
+                <span *ngIf="data.rowType === 'header'">{{ data.spreadsheets }}</span>
               </td>
             </ng-container>
 
@@ -677,13 +679,13 @@
                 [class.td-estimate-best]="data.isLeastCost"
                 [class.td-estimate-best-right]="data.isLeastCost"
                 mat-cell>
-                <div *ngIf="data.rowType == 'total'" class="flex-row-start flex-row-align-center">
+                <div *ngIf="data.rowType === 'total'" class="flex-row-start flex-row-align-center">
                   <span>{{ 'currency.USD' | transloco }}{{ data.total.toFixed(2) }}</span>
                   <mat-icon fontSet="material-icons" class="color-green" *ngIf="data.isLeastCost"
                     >check_circle
                   </mat-icon>
                 </div>
-                <span *ngIf="data.rowType == 'header'">{{ data.total }}</span>
+                <span *ngIf="data.rowType === 'header'">{{ data.total }}</span>
               </td>
             </ng-container>
 

@@ -255,9 +255,11 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                       amount
                     }
                   }
-                  totalDiscountSet {
-                    shopMoney {
-                      amount
+                  discountAllocations {
+                    allocatedAmountSet {
+                      shopMoney {
+                        amount
+                      }
                     }
                   }
                   taxLines

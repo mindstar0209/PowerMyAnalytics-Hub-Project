@@ -1,5 +1,6 @@
 import {Request, Response} from 'express';
 import {zohoDeskConfig} from '../../config/zoho';
+import fetch from 'node-fetch';
 
 export class FeedbackController {
   private static accessToken = '';
@@ -95,5 +96,24 @@ export class FeedbackController {
     console.log('Zoho access token expiry:', this.accessTokenExpiry);
 
     return this.accessToken;
+  }
+
+  static async createSurveyResponse(req: Request, res: Response) {
+    console.log('Zoho exit survey received');
+    const url =
+      'https://forms.zohopublic.com/powermyanalytics/form/CustomerExitSurvey/formperma/eQarSKcEqB_Rw140PolW1duCE66gQwNsqEnCF27-MTk/records';
+    const message = req.body;
+    console.log('Zoho exit survey sending message', message);
+    await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(message),
+    })
+      .then(response => response.json())
+      .catch(error => console.error('Error:', error));
+
+    res.status(200).json('Survey reported with success');
   }
 }

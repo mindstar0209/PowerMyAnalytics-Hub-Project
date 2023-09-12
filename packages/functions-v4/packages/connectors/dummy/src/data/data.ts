@@ -3,8 +3,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import moment from 'moment-timezone';
-
-const faker = require('faker');
+import {faker} from '@faker-js/faker';
 
 export class DummyData {
   _seed = this.initialSeed;
@@ -71,14 +70,14 @@ export class DummyData {
     if (round) {
       return Math.round(value);
     }
-    return value;
+    return Number(value.toFixed(2));
   }
 
   dimension(type?: string): string {
     faker.seed(this._seed);
 
     const fakerType = type || 'lorem.words';
-    let func = faker;
+    let func: any = faker;
     for (const k of fakerType.split('.')) {
       func = func[k]; // faker.lorem.words();
     }

@@ -70,7 +70,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       locations: 'https://mybusinessbusinessinformation.googleapis.com/v1/',
       insights: 'https://businessprofileperformance.googleapis.com/v1/',
     },
-    ads: 'https://googleads.googleapis.com/v12/',
+    ads: 'https://googleads.googleapis.com/v14/',
     analytics: {
       main: 'https://www.googleapis.com/analytics/v3/',
       uploads: 'https://www.googleapis.com/upload/analytics/v3/',
@@ -153,6 +153,7 @@ export const googleAdsDimensions: Dictionary = {
   product_type_l3: 'segments.product_type_l3',
   product_type_l4: 'segments.product_type_l4',
   product_type_l5: 'segments.product_type_l5',
+  targetROAS: 'campaign.target_roas.target_roas, campaign.maximize_conversion_value.target_roas',
 };
 
 export const googleAdsFields: Dictionary = {
@@ -175,9 +176,11 @@ export const googleAdsFields: Dictionary = {
     'metrics.search_exact_match_impression_share',
     'metrics.search_impression_share',
     'metrics.search_rank_lost_impression_share',
+    'metrics.conversions_by_conversion_date',
   ],
   campaign: [
     'campaign.id',
+    'campaign.target_roas.target_roas, campaign.maximize_conversion_value.target_roas',
     'metrics.all_conversions',
     'metrics.bounce_rate',
     'metrics.average_time_on_site',
@@ -216,6 +219,7 @@ export const googleAdsFields: Dictionary = {
     'metrics.search_rank_lost_top_impression_share',
     'metrics.search_top_impression_share',
     'metrics.relative_ctr',
+    'metrics.conversions_by_conversion_date',
   ],
   ad_group: [
     'campaign.id',
@@ -256,6 +260,7 @@ export const googleAdsFields: Dictionary = {
     'metrics.search_rank_lost_impression_share',
     'metrics.search_rank_lost_top_impression_share',
     'metrics.search_top_impression_share',
+    'metrics.conversions_by_conversion_date',
   ],
   ad_group_ad: [
     'campaign.id',
@@ -285,6 +290,7 @@ export const googleAdsFields: Dictionary = {
     'metrics.video_quartile_p75_rate',
     'metrics.video_views',
     'metrics.view_through_conversions',
+    'metrics.conversions_by_conversion_date',
   ],
 };
 
@@ -292,14 +298,14 @@ export const googleAdsSqlQueries: Dictionary = {
   customers:
     'SELECT customer_client.status, customer_client.client_customer, customer_client.level, customer_client.manager, customer_client.descriptive_name, customer_client.currency_code, customer_client.time_zone, customer_client.id FROM customer_client WHERE customer_client.level <= 1',
   campaigns_dimensions:
-    'SELECT campaign.advertising_channel_sub_type, campaign.labels, campaign.target_roas.target_roas, campaign.target_cpa.target_cpa_micros, campaign.name, campaign.id, campaign_budget.amount_micros, campaign_budget.total_amount_micros, campaign.status, campaign.optimization_score, campaign.advertising_channel_type, campaign.bidding_strategy_type, campaign.serving_status FROM campaign',
+    'SELECT campaign.advertising_channel_sub_type, campaign.labels, campaign.target_roas.target_roas, campaign.maximize_conversion_value.target_roas, campaign.target_cpa.target_cpa_micros, campaign.name, campaign.id, campaign_budget.amount_micros, campaign_budget.total_amount_micros, campaign.status, campaign.optimization_score, campaign.advertising_channel_type, campaign.bidding_strategy_type, campaign.serving_status FROM campaign',
   ad_groups_dimensions:
     'SELECT campaign.id, ad_group.labels, ad_group.ad_rotation_mode, ad_group.name, campaign.name, ad_group.id, ad_group.status, campaign.status, ad_group.type FROM ad_group',
   ads_dimensions:
     'SELECT ad_group.id, campaign.id, ad_group_ad.labels, ad_group_ad.ad.video_ad.in_stream.action_headline, ad_group_ad.ad.responsive_display_ad.descriptions, ad_group_ad.ad.responsive_display_ad.headlines, ad_group_ad.ad.responsive_display_ad.marketing_images, ad_group_ad.ad.display_url, ad_group_ad.ad.final_urls, ad_group_ad.ad.expanded_text_ad.path1, ad_group_ad.ad.expanded_text_ad.headline_part3, ad_group_ad.ad.expanded_text_ad.headline_part2, ad_group_ad.ad.expanded_text_ad.headline_part1, ad_group_ad.ad.expanded_text_ad.description2, ad_group_ad.ad.expanded_text_ad.description, ad_group_ad.ad.expanded_text_ad.headline_part2, ad_group_ad.ad.responsive_search_ad.descriptions, ad_group_ad.ad.responsive_search_ad.headlines, ad_group_ad.ad.responsive_search_ad.path1, ad_group_ad.ad.responsive_search_ad.path2, ad_group_ad.ad.image_ad.image_url, ad_group_ad.ad.image_ad.mime_type, ad_group_ad.ad.image_ad.name, ad_group_ad.ad.image_ad.preview_image_url, ad_group_ad.ad.responsive_display_ad.business_name, ad_group_ad.ad.responsive_display_ad.headlines, ad_group_ad.ad.responsive_display_ad.descriptions, ad_group_ad.ad.expanded_dynamic_search_ad.description, ad_group_ad.ad.expanded_dynamic_search_ad.description2, ad_group_ad.ad_group, ad_group_ad.ad.text_ad.description2, ad_group_ad.ad.text_ad.headline, ad_group_ad.ad.text_ad.description1, ad_group_ad.ad_strength, ad_group_ad.policy_summary.approval_status, ad_group_ad.ad.name, ad_group_ad.ad.id, ad_group_ad.ad.type, ad_group_ad.status, ad_group_ad.ad.video_responsive_ad.descriptions, ad_group_ad.ad.video_responsive_ad.headlines, ad_group_ad.ad.call_ad.description1, ad_group_ad.ad.call_ad.description2, ad_group_ad.ad.call_ad.headline1, ad_group_ad.ad.call_ad.headline2, ad_group_ad.ad.video_ad.in_feed.description1, ad_group_ad.ad.video_ad.in_feed.description2, ad_group_ad.ad.video_ad.in_feed.headline FROM ad_group_ad',
   assets: 'SELECT asset.id, asset.image_asset.full_size.url FROM asset',
   keywords:
-    'SELECT segments.date, ad_group.id, campaign.id, ad_group_criterion.labels, ad_group_criterion.position_estimates.first_page_cpc_micros, ad_group_criterion.position_estimates.first_position_cpc_micros, ad_group_criterion.status, ad_group_criterion.keyword.text, ad_group_criterion.system_serving_status, ad_group_criterion.keyword.match_type, ad_group_criterion.approval_status, ad_group_criterion.final_urls,metrics.historical_quality_score, metrics.gmail_secondary_clicks, metrics.all_conversions_value ,metrics.conversions_value, metrics.current_model_attributed_conversions, metrics.cross_device_conversions, metrics.conversions, metrics.clicks, metrics.impressions, metrics.cost_micros, metrics.interactions, metrics.gmail_saves, metrics.gmail_forwards, metrics.engagements, metrics.current_model_attributed_conversions_value, metrics.all_conversions, metrics.view_through_conversions, metrics.video_views, metrics.video_quartile_p75_rate, metrics.video_quartile_p25_rate, metrics.video_quartile_p50_rate, metrics.video_quartile_p100_rate FROM keyword_view WHERE segments.date',
+    'SELECT segments.date, ad_group.id, campaign.id, ad_group_criterion.labels, ad_group_criterion.position_estimates.first_page_cpc_micros, ad_group_criterion.position_estimates.first_position_cpc_micros, ad_group_criterion.status, ad_group_criterion.keyword.text, ad_group_criterion.system_serving_status, ad_group_criterion.keyword.match_type, ad_group_criterion.approval_status, ad_group_criterion.final_urls,metrics.historical_quality_score, metrics.gmail_secondary_clicks, metrics.all_conversions_value ,metrics.conversions_value, metrics.current_model_attributed_conversions, metrics.cross_device_conversions, metrics.conversions, metrics.clicks, metrics.impressions, metrics.cost_micros, metrics.interactions, metrics.gmail_saves, metrics.gmail_forwards, metrics.engagements, metrics.current_model_attributed_conversions_value, metrics.all_conversions, metrics.view_through_conversions, metrics.video_views, metrics.video_quartile_p75_rate, metrics.video_quartile_p25_rate, metrics.video_quartile_p50_rate, metrics.video_quartile_p100_rate, metrics.conversions_by_conversion_date FROM keyword_view WHERE segments.date',
   search:
     'SELECT search_term_view.search_term, search_term_view.ad_group, search_term_view.status, segments.search_term_match_type, segments.keyword.info.match_type, segments.date, ad_group.id, campaign.id, metrics.view_through_conversions, metrics.impressions, metrics.engagements, metrics.conversions, metrics.conversions_value, metrics.cost_micros, metrics.cross_device_conversions, metrics.interactions, search_term_view.ad_group, search_term_view.status, search_term_view.search_term, metrics.clicks, segments.keyword.info.text, metrics.all_conversions, metrics.all_conversions_value FROM search_term_view WHERE segments.date',
 };
@@ -1030,6 +1036,9 @@ export const GA4Fields: Dictionary = {
     'week',
     'year',
     'unifiedPagePathScreen',
+    'sessionManualAdContent',
+    'sessionManualTerm',
+    'firstUserManualAdContent',
   ],
   metrics: [
     'active1DayUsers',

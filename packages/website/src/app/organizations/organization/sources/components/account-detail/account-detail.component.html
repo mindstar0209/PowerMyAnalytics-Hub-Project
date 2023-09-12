@@ -18,12 +18,16 @@
         [encapsulate]="'height'"></app-picture>
 
       <span class="connector-title text-secondary">{{ connectors.entities[connectorUsage.connector].title }}</span>
-      <span
-        *ngIf="connectorUsage.usageName"
-        class="usage-name"
-        [matTooltip]="'Account ID: ' + connectorUsage.accountId"
-        >{{ connectorUsage.usageName }}</span
-      >
+      <span *ngIf="connectorUsage.usageName" class="usage-name">{{ connectorUsage.usageName }}</span>
+      <button *ngIf="this.isAdmin" mat-icon-button [matMenuTriggerFor]="menu">
+        <mat-icon>info</mat-icon>
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item (click)="copyToClipboardOrganizationAccountAndSubAccountIDs(connectorUsage)">
+            <mat-icon>content_copy</mat-icon>
+            <span>{{ t('actions.copyAccountAndSubAccountIDs') }}</span>
+          </button>
+        </mat-menu>
+      </button>
       <span *ngIf="!connectorUsage.usageName" class="usage-name">Main account</span>
       <mat-icon
         *ngIf="!connectorUsage.usageIsActive"

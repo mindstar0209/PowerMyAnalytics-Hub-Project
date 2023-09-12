@@ -37,10 +37,10 @@ export class CampaignMonitorConnectorConfig extends ConnectorConfig {
 
   getName(account: CampaignMonitorAccount, config: any) {
     const accounts = account.clients ?? [];
-    const adAccount = accounts.find(a => a.id === config[this.mainKeys[0]]);
-    if (!adAccount) {
+    const client = accounts.find(a => a.id === config[this.mainKeys[0]]);
+    if (!client) {
       return super.getName(account, config);
     }
-    return this.accountName(adAccount);
+    return this.accountName(client);
   }
 }

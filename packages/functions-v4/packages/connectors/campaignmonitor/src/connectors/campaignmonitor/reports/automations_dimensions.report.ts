@@ -2,10 +2,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {CampaignMonitorBaseDimensionsConfig, CampaignMonitorBaseDimensionsReport} from './_base_dimensions.report';
-
-export type CampaignMonitorAutomationsDimensionsReportConfig = CampaignMonitorBaseDimensionsConfig & {
-  journey_id: string;
-};
+import {validateClient} from './util';
 
 export class CampaignMonitorAutomationsDimensionsReport extends CampaignMonitorBaseDimensionsReport {
   type = 'automations_dimensions';
@@ -13,11 +10,11 @@ export class CampaignMonitorAutomationsDimensionsReport extends CampaignMonitorB
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorBaseDimensionsConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 
-    await super.validateClients(account, config);
+    await validateClient(account, config);
 
-    const res = await client.getListCampaignsJourneys(config.client_id, 'journeys');
+    const jorneys = await client.getJourneys(config.client_id);
 
-    return res.map((a: any) => ({
+    return jorneys.map((a: any) => ({
       journey_id: a.JourneyID,
       journey_name: a.Name,
       journey_status: a.Status,

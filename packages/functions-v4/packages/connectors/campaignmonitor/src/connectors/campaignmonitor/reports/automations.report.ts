@@ -1,15 +1,15 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
-import {BaseCampaignMonitorReport, CampaignMonitorBaseReportConfig} from './_base.report';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {CampaignMonitorBaseReportConfig, getTodayDate, validateClient} from './util';
+import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 
 export interface CampaignMonitorAutomationsReportConfig extends CampaignMonitorBaseReportConfig {
   journey_id: string;
 }
 
-export class CampaignMonitorAutomationsReport extends BaseCampaignMonitorReport {
+export class CampaignMonitorAutomationsReport extends LifetimeConnectorReport {
   type = 'automations';
 
   groupKeys = ['automation_email_id'];
@@ -21,23 +21,21 @@ export class CampaignMonitorAutomationsReport extends BaseCampaignMonitorReport 
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorAutomationsReportConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 
-    await super.validateClients(account, config);
+    await validateClient(account, config);
 
-    const res = await client.getJourneysReport(config.journey_id);
+    const res = await client.getJourneyReport(config.journey_id);
 
-    const report = res.at(0).Emails.map((e: any) => {
+    return res.map((e: any) => {
       e.email_id = e.EmailID;
       delete e.EmailID;
       e.email_name = e.Name;
       delete e.Name;
 
       return {
-        date: this.today,
+        date: getTodayDate(),
         automation: e,
       };
     });
-
-    return new DataResponse(report);
   }
 
   queries(account: CampaignMonitorAccount) {

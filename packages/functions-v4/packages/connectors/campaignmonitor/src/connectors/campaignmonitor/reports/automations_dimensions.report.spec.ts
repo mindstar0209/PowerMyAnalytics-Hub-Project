@@ -4,62 +4,48 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorConnector} from '../campaignmonitor.connector';
-import {
-  CampaignMonitorAutomationsDimensionsReport,
-  CampaignMonitorAutomationsDimensionsReportConfig,
-} from './automations_dimensions.report';
+import {CampaignMonitorAutomationsDimensionsReport} from './automations_dimensions.report';
 import fs from 'fs';
 import path from 'path';
 import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
+import {CampaignMonitorBaseDimensionsConfig} from './_base_dimensions.report';
 
 describe('CampaignMonitorAutomationsDimensionsReport', () => {
   const account = {
-    id: 'testy-tester@testercloud-com',
-    email: 'testy.tester@testercloud.com',
-    name: 'Testy Tester',
     clients: [
       {
         id: '6a15598527185158b2690e852073291a',
-        currency: 'USD',
-        name: 'Testy Tester',
-        journeys: ['2a2f5dc2553cebba25021c268a1e49ca'],
       },
     ],
   } as CampaignMonitorAccount;
 
   let report: CampaignMonitorAutomationsDimensionsReport;
   let dateRange: DateRange;
-  let config: CampaignMonitorAutomationsDimensionsReportConfig;
+
+  const config = {
+    type: 'automations_dimensions',
+    client_id: '6a15598527185158b2690e852073291a',
+  } as CampaignMonitorBaseDimensionsConfig;
+
   let data: any[];
 
   beforeEach(() => {
     report = new CampaignMonitorAutomationsDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {
-      type: 'automations_dimensions',
-      client_id: '6a15598527185158b2690e852073291a',
-      journey_id: '2a2f5dc2553cebba25021c268a1e49ca',
-    };
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'automationsDimensionsReport.json'))));
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{client_id: '6a15598527185158b2690e852073291a'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockCampaignMonitorAPI {
-      async getListCampaignsJourneys(...args: any[]) {
+      async getJourneys(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
     jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
-    return jest.spyOn(api, 'getListCampaignsJourneys');
+    return jest.spyOn(api, 'getJourneys');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -69,11 +55,7 @@ describe('CampaignMonitorAutomationsDimensionsReport', () => {
     new CampaignMonitorAutomationsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     undefined,
-    {
-      type: 'automations_dimensions',
-      client_id: '6a15598527185158b2690e852073291a',
-      journey_id: '2a2f5dc2553cebba25021c268a1e49ca',
-    }
+    config
   );
 
   it('should get an empty report', async () => {
@@ -84,7 +66,7 @@ describe('CampaignMonitorAutomationsDimensionsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get automationsDimensionsReport', async () => {
+  it('should get automations dimensions report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);

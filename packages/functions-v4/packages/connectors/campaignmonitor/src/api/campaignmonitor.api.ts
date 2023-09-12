@@ -42,10 +42,9 @@ export class CampaignMonitorAPIClient {
 
     // pagination
     const extras: any[] = [];
-
     if (json.PageNumber < json.NumberOfPages) {
       console.info('in pagination');
-      extras.push(new PaginationComplexResponse((json.PageNumber += 1)));
+      extras.push(new PaginationComplexResponse(json.PageNumber + 1));
     }
 
     return new DataResponse(json, extras);
@@ -57,10 +56,9 @@ export class CampaignMonitorAPIClient {
     while (pagination) {
       const response: DataResponse = await this.request(path, {
         page: pagination.page ?? 1,
-        pageSize: 1000,
       });
 
-      data = data.concat(response.data['Results']);
+      data = data.concat(response.data.Results);
 
       pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
     }
@@ -82,19 +80,45 @@ export class CampaignMonitorAPIClient {
     return res.data;
   }
 
+  async getPrimaryContact() {
+    // https://www.campaignmonitor.com/api/v3-3/account/#getting-primary-contact
+    const res = await this.request('primarycontact.json');
+
+    return res.data;
+  }
+
+  async getPrimaryDetails(primaryEmail: string) {
+    // https://www.campaignmonitor.com/api/v3-3/account/#getting-administrators
+    const res = await this.request('admins.json', {email: primaryEmail});
+
+    return res.data;
+  }
+
+  async getLists(client_id: string) {
+    // https://www.campaignmonitor.com/api/v3-3/clients/#getting-subscriber-lists
+    return this.request(`clients/${client_id}/lists.json`);
+  }
+
+  async getCampaignsSync(client_id: string) {
+    // https://www.campaignmonitor.com/api/v3-3/clients/#getting-sent-campaigns-2
+    return this.requestSync(`clients/${client_id}/campaigns.json`);
+  }
+
+  async getJourneys(client_id: string) {
+    // https://www.campaignmonitor.com/api/v3-3/journeys/
+    return this.request(`clients/${client_id}/journeys.json`);
+  }
+
   async clients(): Promise<CampaignMonitorSubAccount[]> {
     const clients = await this.getClients();
     const clientsDetails = await Promise.all(
       clients.map(async (client: any) => {
         // https://www.campaignmonitor.com/api/v3-3/clients/#getting-clients-details
         const details = await this.getClientDetails(client.ClientID);
-        const lists = (await this.getListCampaignsJourneys(client.ClientID, 'lists')).data.map((l: any) => l.ListID);
-        const campaigns = (await this.getListCampaignsJourneys(client.ClientID, 'campaigns')).data.Results.map(
-          (a: any) => a.CampaignID
-        );
-        const journeys = (await this.getListCampaignsJourneys(client.ClientID, 'journeys')).data.map(
-          (a: any) => a.JourneyID
-        );
+
+        const lists = (await this.getLists(client.ClientID)).map((l: any) => l.ListID);
+        const campaigns = (await this.getCampaignsSync(client.ClientID)).map((a: any) => a.CampaignID);
+        const journeys = (await this.getJourneys(client.ClientID)).map((a: any) => a.JourneyID);
 
         return {
           id: client.ClientID,
@@ -110,53 +134,27 @@ export class CampaignMonitorAPIClient {
     return clientsDetails as CampaignMonitorSubAccount[];
   }
 
-  async getPrimaryContact() {
-    // https://www.campaignmonitor.com/api/v3-3/account/#getting-primary-contact
-    const res = await this.request('primarycontact.json', 'profile');
-
-    return res.data;
-  }
-
-  async getPrimaryDetails(primaryEmail: string) {
-    // https://www.campaignmonitor.com/api/v3-3/account/#getting-administrators
-    const res = await this.request('admins.json', {email: primaryEmail});
-
-    return res.data;
-  }
-
-  private asyncReportUrl(client_id: string, type: string) {
-    return `clients/${client_id}/${type}.json`;
-  }
-
-  async getListCampaignsJourneys(client_id: string, type: string) {
-    return this.request(this.asyncReportUrl(client_id, type));
-  }
-
-  async asyncCampaignsDimensionsReport(client_id: string, type: string) {
-    return this.requestSync(this.asyncReportUrl(client_id, type));
-  }
-
-  async getListsReport(list_id: string) {
+  async getListReport(list_id: string) {
     // query one list
     // https://www.campaignmonitor.com/api/v3-3/lists/#list-stats
     const res = await this.request(`lists/${list_id}/stats.json`);
 
-    return new DataResponse([res.data]);
+    return new DataResponse(res.data);
   }
 
-  async getCampaignsReport(campaign_id: string) {
+  async getCampaigns(campaign_id: string) {
     // query one campaign
     // https://www.campaignmonitor.com/api/v3-3/campaigns/#campaign-summary
     const res = await this.request(`campaigns/${campaign_id}/summary.json`);
 
-    return new DataResponse([res.data]);
+    return new DataResponse(res.data);
   }
 
-  async getJourneysReport(journey_id: string) {
+  async getJourneyReport(journey_id: string) {
     // query one journey
     // https://www.campaignmonitor.com/api/v3-3/journeys/#getting-journey-summary
     const res = await this.request(`journeys/${journey_id}.json`);
 
-    return new DataResponse([res.data]);
+    return new DataResponse(res.data.Emails);
   }
 }

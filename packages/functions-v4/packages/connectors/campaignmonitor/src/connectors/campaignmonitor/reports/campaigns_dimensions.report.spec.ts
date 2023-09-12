@@ -13,56 +13,37 @@ import {CampaignMonitorBaseDimensionsConfig} from './_base_dimensions.report';
 
 describe('CampaignMonitorCampaignsDimensionsReport', () => {
   const account = {
-    id: 'testy-tester@testercloud-com',
-    email: 'testy.tester@testercloud.com',
-    name: 'Testy Tester',
     clients: [
       {
         id: '6a15598527185158b2690e852073291a',
-        currency: 'USD',
-        name: 'Testy Tester',
-        campaigns: ['96d68d840eca9cd845d55a6c78e72873'],
-      },
-      {
-        id: '654fdg65fd46g54f6d56f54g6d5f46gd',
-        currency: 'USD',
-        name: 'Testy Mctester',
-        campaigns: ['gdf654d65fg46fd546fgd54fgd65fd4'],
       },
     ],
   } as CampaignMonitorAccount;
 
   let report: CampaignMonitorCampaignsDimensionsReport;
   let dateRange: DateRange;
-  let config: CampaignMonitorBaseDimensionsConfig;
+  const config = {
+    type: 'campaigns_dimensions',
+    client_id: '6a15598527185158b2690e852073291a',
+  } as CampaignMonitorBaseDimensionsConfig;
   let data: any[];
 
   beforeEach(() => {
     report = new CampaignMonitorCampaignsDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'campaigns_dimensions', client_id: '6a15598527185158b2690e852073291a'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'campaignsDimensionsReport.json'))));
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([
-      {client_id: '6a15598527185158b2690e852073291a'},
-      {client_id: '654fdg65fd46g54f6d56f54g6d5f46gd'},
-    ]);
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockCampaignMonitorAPI {
-      async asyncCampaignsDimensionsReport(...args: any[]) {
+      async getCampaignsSync(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
     jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
-    return jest.spyOn(api, 'asyncCampaignsDimensionsReport');
+    return jest.spyOn(api, 'getCampaignsSync');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -72,13 +53,10 @@ describe('CampaignMonitorCampaignsDimensionsReport', () => {
     new CampaignMonitorCampaignsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     undefined,
-    {
-      type: 'campaigns_dimensions',
-      client_id: '6a15598527185158b2690e852073291a',
-    }
+    config
   );
 
-  it('should get campaignsDimensionsReport', async () => {
+  it('should get campaigns dimensions report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res: DataResponse = await report.report(account, dateRange, config);

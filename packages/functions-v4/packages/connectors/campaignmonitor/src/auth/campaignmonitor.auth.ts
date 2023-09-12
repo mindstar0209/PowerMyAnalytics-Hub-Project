@@ -32,7 +32,7 @@ const campaignMonitorCredentialFields: ConfigItem[] = [
 export class CampaignMonitorAuth extends GrantOrCredentialsAuth<CampaignMonitorAccount> {
   /***
    * Authentication App: https://powermyanalytics.createsend.com/admin/applications#/OAuthApp/f447449adfbf52e982e4fd54a7f31690
-   * Admin Users: TODO admin user name and login email address
+   * Admin Users: morgan.jones@powermyanalytics.com
    * Can emulate redirect: No, app can only set up 1 redirect
    */
 

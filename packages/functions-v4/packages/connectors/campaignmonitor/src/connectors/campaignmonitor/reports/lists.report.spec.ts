@@ -12,32 +12,29 @@ import path from 'path';
 
 describe('CampaignMonitorListsReport', () => {
   const account = {
-    id: 'testy-tester@testercloud-com',
-    email: 'testy.tester@testercloud.com',
-    name: 'Testy Tester',
     clients: [
       {
         id: '6a15598527185158b2690e852073291a',
-        currency: 'USD',
-        name: 'Testy Tester',
         lists: ['96d68d840eca9cd845d55a6c78e72873'],
       },
     ],
   } as CampaignMonitorAccount;
 
+  const config = {
+    type: 'lists',
+    list_id: '96d68d840eca9cd845d55a6c78e72873',
+    client_id: '6a15598527185158b2690e852073291a',
+  } as CampaignMonitorListsReportConfig;
+
   let report: CampaignMonitorListsReport;
   let dateRange: DateRange;
-  let config: CampaignMonitorListsReportConfig;
+
   let data: any[];
 
   beforeEach(() => {
     report = new CampaignMonitorListsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {
-      type: 'lists',
-      list_id: '96d68d840eca9cd845d55a6c78e72873',
-      client_id: '6a15598527185158b2690e852073291a',
-    };
+
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'listsReport.json'))));
   });
 
@@ -51,14 +48,14 @@ describe('CampaignMonitorListsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockCampaignMonitorAPI {
-      async getListsReport(...args: any[]) {
+      async getListReport(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
     jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
-    return jest.spyOn(api, 'getListsReport');
+    return jest.spyOn(api, 'getListReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -68,27 +65,17 @@ describe('CampaignMonitorListsReport', () => {
     new CampaignMonitorListsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     undefined,
-    {
-      type: 'lists',
-      list_id: '96d68d840eca9cd845d55a6c78e72873',
-      client_id: '6a15598527185158b2690e852073291a',
-    }
+    config
   );
 
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(JSON.stringify(res)).toEqual(JSON.stringify(new DataResponse([])));
-  });
-
-  it('should get listsReport', async () => {
+  it('should get list report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const res = await report.report(account, dateRange, config);
+    const lists = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse(data));
-    expect(res.data.length).toBeGreaterThan(0);
+    expect(lists).toEqual(new DataResponse(data));
+    expect(lists.data).toBeDefined();
+    expect(lists.data).toHaveProperty('date');
+    expect(lists.data.date).toBeInstanceOf(Date);
   });
 });

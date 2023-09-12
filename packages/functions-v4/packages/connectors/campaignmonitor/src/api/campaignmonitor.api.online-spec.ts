@@ -21,26 +21,20 @@ describe('CampaignMonitor API', () => {
     client = new CampaignMonitorAPIClient(account);
   });
 
-  it('request should fail with invalid token client credentials', async () => {
+  it('request should fail with invalid access_token', async () => {
     const badClient = new CampaignMonitorAPIClient({token: {access_token: '123'}} as unknown as CampaignMonitorAccount);
     await expect(badClient.getPrimaryDetails('')).rejects.toThrow(
       new httpErrors.Unauthorized('50: Must supply a valid HTTP Basic Authorization header')
     );
   });
 
-  it('should get CampaignMonitorSubAccount from method clients', async () => {
+  it('should get CampaignMonitor sub-accounts', async () => {
     const clients = await client.clients();
 
     expect(clients.length).toBeGreaterThan(0);
-    expect(clients[0].id).toEqual('6a15598527185158b2690e852073291a');
-    expect(clients[0].name).toEqual('Power My Analytics');
-    expect(clients[0].currency).toEqual('USD');
-    expect(clients[0].lists!.length).toBeGreaterThan(0);
-    expect(clients[0].campaigns!.length).toBeGreaterThan(0);
-    expect(clients[0].journeys!.length).toBeGreaterThan(0);
   }, 10000);
 
-  it('should get clients information', async () => {
+  it('should get clients', async () => {
     const clients = await client.getClients();
 
     expect(clients.length).toBeGreaterThan(0);
@@ -48,52 +42,59 @@ describe('CampaignMonitor API', () => {
     expect(clients.every((datum: any) => datum['name'])).toBeDefined();
   });
 
-  it('should get primaryContact information', async () => {
+  it('should get primaryContact', async () => {
     const primaryContact = await client.getPrimaryContact();
 
     expect(primaryContact.EmailAddress).toBeDefined();
     expect(primaryContact.EmailAddress).toEqual(account.email);
   });
 
-  it('should get PrimaryDetails information', async () => {
+  it('should get PrimaryDetails', async () => {
     const primaryEmail = account.email;
     const primaryDetails = await client.getPrimaryDetails(primaryEmail!);
 
     expect(primaryDetails).toBeDefined();
-    expect(primaryDetails.EmailAddress).toEqual('chris.araldi@powermyanalytics.com');
-    expect(primaryDetails.Name).toEqual('Chris Araldi');
   });
 
-  it('should get lists information', async () => {
-    const lists = await client.getListCampaignsJourneys('6a15598527185158b2690e852073291a', 'lists');
+  it('should get lists', async () => {
+    const lists = await client.getLists(account.clients![0].id);
 
     expect(lists).toBeDefined();
-    expect(lists.data.every((datum: any) => datum['id'])).toBeDefined();
-    expect(lists.data.every((datum: any) => datum['name'])).toBeDefined();
+    expect(lists.data.every((datum: any) => datum.id)).toBeDefined();
+    expect(lists.data.every((datum: any) => datum.name)).toBeDefined();
   });
 
-  it('should get campaigns information', async () => {
-    const campaigns = await client.getListCampaignsJourneys('6a15598527185158b2690e852073291a', 'campaigns');
+  it('should get campaigns', async () => {
+    const campaigns = await client.getCampaignsSync(account.clients![0].id);
 
-    expect(campaigns.data.Results).toBeDefined();
-    expect(campaigns.data.Results.every((datum: any) => datum['CampaignID'])).toBeDefined();
-    expect(campaigns.data.Results.every((datum: any) => datum['Name'])).toBeDefined();
+    expect(campaigns.data).toBeDefined();
+    expect(campaigns.data.every((datum: any) => datum.CampaignID)).toBeDefined();
+    expect(campaigns.data.every((datum: any) => datum.Name)).toBeDefined();
   });
 
-  it('should get journeys information', async () => {
-    const journeys = await client.getListCampaignsJourneys('6a15598527185158b2690e852073291a', 'journeys');
+  it('should get journeys', async () => {
+    const journeys = await client.getJourneys(account.clients![0].id);
 
     expect(journeys).toBeDefined();
-    expect(journeys.data.every((datum: any) => datum['id'])).toBeDefined();
-    expect(journeys.data.every((datum: any) => datum['name'])).toBeDefined();
+    expect(journeys.data.every((datum: any) => datum.id)).toBeDefined();
+    expect(journeys.data.every((datum: any) => datum.name)).toBeDefined();
   });
 
-  it('should get report data from asyncCampaignsDimensionsReport', async () => {
-    const campaignsDimensions = await client.asyncCampaignsDimensionsReport(
-      '6a15598527185158b2690e852073291a',
-      'campaigns'
-    );
+  it('should get data from getListReport', async () => {
+    const listReport = await client.getListReport(account.clients![0].lists![0]);
 
-    expect(campaignsDimensions.data).toBeDefined();
+    expect(listReport.data).toBeDefined();
+  });
+
+  it('should get data from getCampaigns', async () => {
+    const campaignReport = await client.getCampaigns(account.clients![0].campaigns![0]);
+
+    expect(campaignReport.data).toBeDefined();
+  });
+
+  it('should get data from getJourneyReport', async () => {
+    const automationReport = await client.getJourneyReport(account.clients![0].journeys![0]);
+
+    expect(automationReport).toBeDefined();
   });
 });

@@ -12,32 +12,29 @@ import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 
 describe('CampaignMonitorAutomationsReport', () => {
   const account = {
-    id: 'testy-tester@testercloud-com',
-    email: 'testy.tester@testercloud.com',
-    name: 'Testy Tester',
     clients: [
       {
         id: '6a15598527185158b2690e852073291a',
-        currency: 'USD',
-        name: 'Testy Tester',
         journeys: ['2a2f5dc2553cebba25021c268a1e49ca'],
       },
     ],
   } as CampaignMonitorAccount;
 
+  const config = {
+    type: 'automations',
+    journey_id: '2a2f5dc2553cebba25021c268a1e49ca',
+    client_id: '6a15598527185158b2690e852073291a',
+  } as CampaignMonitorAutomationsReportConfig;
+
   let report: CampaignMonitorAutomationsReport;
   let dateRange: DateRange;
-  let config: CampaignMonitorAutomationsReportConfig;
+
   let data: any[];
 
   beforeEach(() => {
     report = new CampaignMonitorAutomationsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {
-      type: 'automations',
-      journey_id: '2a2f5dc2553cebba25021c268a1e49ca',
-      client_id: '6a15598527185158b2690e852073291a',
-    };
+
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'automationsReport.json'))));
   });
 
@@ -54,14 +51,14 @@ describe('CampaignMonitorAutomationsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockCampaignMonitorAPI {
-      async getJourneysReport(...args: any[]) {
+      async getJourneyReport(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
     jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
-    return jest.spyOn(api, 'getJourneysReport');
+    return jest.spyOn(api, 'getJourneyReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -71,11 +68,7 @@ describe('CampaignMonitorAutomationsReport', () => {
     new CampaignMonitorAutomationsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     undefined,
-    (config = {
-      type: 'automations',
-      journey_id: '2a2f5dc2553cebba25021c268a1e49ca',
-      client_id: '6a15598527185158b2690e852073291a',
-    })
+    config
   );
 
   it('should get automations report', async () => {

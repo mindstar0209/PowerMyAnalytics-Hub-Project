@@ -113,6 +113,11 @@ describe('Calculated Formulas', () => {
     expect(countDistinct).toEqual(2);
   });
 
+  it('Should calculate average', () => {
+    const count = calcFormula(dimensions, data, sums, 'AVG(cost)');
+    expect(count).toEqual(1);
+  });
+
   it('Should calculate max', () => {
     const max = calcFormula(dimensions, data, sums, 'MAX(clicks)');
     expect(max).toEqual(2);

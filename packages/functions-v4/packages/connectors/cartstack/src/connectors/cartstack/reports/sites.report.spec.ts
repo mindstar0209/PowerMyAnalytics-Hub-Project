@@ -35,14 +35,14 @@ describe('CartStackSitesReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockCartStackAPIClient extends CartStackAPIClient {
-      async dashboardStats(...args: any[]) {
+      async sitesReport(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockCartStackAPIClient(account) as unknown as CartStackAPIClient;
     jest.spyOn(CartStackAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'dashboardStats');
+    reportSpy = jest.spyOn(api, 'sitesReport');
     return reportSpy;
   }
 

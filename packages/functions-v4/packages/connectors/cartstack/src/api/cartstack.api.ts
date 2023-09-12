@@ -41,7 +41,7 @@ export class CartStackAPIClient {
     return new DataResponse(json);
   }
 
-  async dashboardStats(params: object) {
+  private async dashboardStats(params: object) {
     // https://help.cartstack.com/article/125-data-api
     return this.request('cartstack_api_dashboardstats.php', params);
   }

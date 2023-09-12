@@ -18,7 +18,12 @@
         [encapsulate]="'height'"></app-picture>
 
       <span class="connector-title text-secondary">{{ connectors.entities[connectorUsage.connector].title }}</span>
-      <span *ngIf="connectorUsage.usageName" class="usage-name">{{ connectorUsage.usageName }}</span>
+      <span
+        *ngIf="connectorUsage.usageName"
+        class="usage-name"
+        [matTooltip]="'Account ID: ' + connectorUsage.accountId"
+        >{{ connectorUsage.usageName }}</span
+      >
       <span *ngIf="!connectorUsage.usageName" class="usage-name">Main account</span>
       <mat-icon
         *ngIf="!connectorUsage.usageIsActive"

@@ -77,8 +77,8 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
 
   queries(account: HubspotAccount) {
     return [
-      {account_id: account.id, filter: 'created', type: this.type},
-      {account_id: account.id, filter: 'modified', type: this.type},
+      {account_id: account.id, filter: 'created'},
+      {account_id: account.id, filter: 'modified'},
     ];
   }
 }

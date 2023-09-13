@@ -65,33 +65,33 @@
   },
   {
     "name": "sales_averageSalesPerOrderItem_amount",
-    "tables": ["sales_and_report"],
+    "tables": ["sales_and_traffic"],
     "label": "Average Sales per Order item ",
     "description": "",
     "formula": "SUM(sales_orderedProductSales_amount)/SUM(sales_totalOrderItems)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER"
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
     "name": "sales_averageSellingPrice_amount",
-    "tables": ["sales_and_report"],
+    "tables": ["sales_and_traffic"],
     "label": "Average Selling Price ",
     "description": "",
     "formula": "SUM(sales_orderedProductSales_amount)/SUM(sales_unitsOrdered)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER"
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
     "name": "sales_averageUnitsPerOrderItem",
-    "tables": ["sales_and_report"],
+    "tables": ["sales_and_traffic"],
     "label": "Average Units per Order item",
     "description": "",
     "formula": "SUM(sales_unitsOrdered)/SUM(sales_totalOrderItems)",
@@ -104,23 +104,36 @@
   },
   {
     "name": "traffic_orderItemSessionPercentage",
-    "tables": ["sales_and_report"],
+    "tables": ["sales_and_traffic"],
     "label": "Order items Session Percentage",
     "description": "",
-    "formula": "SUM(sales_totalOrderItems)/SUM(traffic_sessions)*100",
+    "formula": "SUM(sales_totalOrderItems)/SUM(traffic_sessions)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER"
+      "semanticType": "PERCENT"
     }
   },
   {
     "name": "traffic_orderItemSessionPercentage",
-    "tables": ["sales_and_report"],
+    "tables": ["sales_and_traffic"],
     "label": "Unit Session Percentage",
     "description": "",
-    "formula": "SUM(sales_unitsOrdered)/SUM(traffic_sessions)*100",
+    "formula": "SUM(sales_unitsOrdered)/SUM(traffic_sessions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "traffic_averageOfferCount",
+    "tables": ["sales_and_traffic"],
+    "label": "Average Offer Count",
+    "description": "",
+    "formula": "AVG(traffic_averageOfferCount)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

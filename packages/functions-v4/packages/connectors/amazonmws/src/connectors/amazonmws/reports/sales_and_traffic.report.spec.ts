@@ -23,7 +23,7 @@ describe('AmazonMWSSalesAndTraffic', () => {
   beforeEach(() => {
     report = new AmazonMWSSalesAndReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'sales_and_report', marketplace_id: 'A1AM78C64UM0Y8'};
+    config = {type: 'sales_and_traffic', marketplace_id: 'A1AM78C64UM0Y8'};
   });
 
   it('should get the correct queries', async () => {
@@ -47,7 +47,7 @@ describe('AmazonMWSSalesAndTraffic', () => {
   it('should get empty report', async () => {
     setupMockAsyncReportDownload(() => new DataResponse([]));
 
-    const reportStatus = {processingStatus: 'DONE', reportType: 'GET_SALES_AND_TRAFFIC_REPORT'};
+    const reportStatus = {processingStatus: 'DONE'};
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
@@ -56,7 +56,7 @@ describe('AmazonMWSSalesAndTraffic', () => {
 
   it('should build data', async () => {
     setupMockAsyncReportDownload(() => new DataResponse(data));
-    const reportStatus = {processingStatus: 'DONE', reportType: 'GET_SALES_AND_TRAFFIC_REPORT'};
+    const reportStatus = {processingStatus: 'DONE'};
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 

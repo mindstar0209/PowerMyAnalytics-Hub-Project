@@ -18,6 +18,7 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
   isLive = false;
   isDateRangeExclusive = true;
   isBackfill = false;
+  isJSON = false;
 
   abstract buildData(
     res: DataResponse,
@@ -41,6 +42,9 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
     reportInfo: string,
     reportStatus: any
   ): Promise<any> {
+    if (this.isJSON) {
+      reportStatus.isJSON = true;
+    }
     const res = await asyncReportDataUtil(account, dateRange, config, reportInfo, reportStatus);
     if (res.length === 0) {
       return res;

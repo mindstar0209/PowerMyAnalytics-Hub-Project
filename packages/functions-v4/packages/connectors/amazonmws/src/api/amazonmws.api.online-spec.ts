@@ -88,10 +88,15 @@ describe('AmazonMWS API', () => {
   }, 5000);
 
   it('should get sale and traffic report', async () => {
-    const feedback = await client.spByMarketplaceTrafficReport(
+    const otherParams = {
+      dataStartTime: dateRange.start,
+      dataEndTime: dateRange.end,
+      reportOptions: {dateGranularity: 'DAY'},
+    };
+    const feedback = await client.spByMarketplaceReport(
       'GET_SALES_AND_TRAFFIC_REPORT',
       config.marketplace_id as string,
-      dateRange
+      otherParams
     );
 
     expect(feedback.extras[0]).toBeInstanceOf(AsyncComplexResponse);

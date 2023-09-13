@@ -115,10 +115,9 @@ export class CampaignMonitorAPIClient {
       clients.map(async (client: any) => {
         // https://www.campaignmonitor.com/api/v3-3/clients/#getting-clients-details
         const details = await this.getClientDetails(client.ClientID);
-
-        const lists = (await this.getLists(client.ClientID)).map((l: any) => l.ListID);
-        const campaigns = (await this.getCampaignsSync(client.ClientID)).map((a: any) => a.CampaignID);
-        const journeys = (await this.getJourneys(client.ClientID)).map((a: any) => a.JourneyID);
+        const lists = (await this.getLists(client.ClientID)).data.map((l: any) => l.ListID);
+        const campaigns = (await this.getCampaignsSync(client.ClientID)).data.map((a: any) => a.CampaignID);
+        const journeys = (await this.getJourneys(client.ClientID)).data.map((a: any) => a.JourneyID);
 
         return {
           id: client.ClientID,

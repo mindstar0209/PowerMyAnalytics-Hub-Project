@@ -2,7 +2,6 @@ import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/conf
 import {CampaignMonitorAccount, CampaignMonitorSubAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
 import {accountsService} from '@pma-functions/core/src/services';
-import * as httpErrors from 'http-errors';
 import {ConfigItem} from '@pma/shared/types/connector';
 
 export class CampaignMonitorConnectorConfig extends ConnectorConfig {
@@ -15,15 +14,9 @@ export class CampaignMonitorConnectorConfig extends ConnectorConfig {
   async config(account: CampaignMonitorAccount) {
     const client = new CampaignMonitorAPIClient(account);
 
-    let clients = account.clients ?? [];
-    try {
-      clients = await client.clients();
-      await accountsService.update(accountsService.id(account), {clients});
-    } catch (e) {
-      if (e instanceof httpErrors.Unauthorized || !account.clients) {
-        throw e;
-      }
-    }
+    const clients = await client.clients();
+
+    await accountsService.update(accountsService.id(account), {clients});
     return [
       {
         type: 'SELECT_MULTIPLE',

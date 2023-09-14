@@ -2,12 +2,12 @@ import {auth, database, firestore, storage} from '@pma-functions/core/src/fireba
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AmazonMWSAuth} from './auth/amazonmws.auth';
 import {AmazonMWSConnector} from './connectors/amazonmws/amazonmws.connector';
-import {amazonMWSConnectorScheduler} from './connectors/amazonmws/scheduler/amazonmws.scheduler';
+import {AmazonMWSConnectorScheduler} from './connectors/amazonmws/scheduler/amazonmws.scheduler';
 
 const providerAuth = new AmazonMWSAuth();
 
 const amazonmwsConnector = new AmazonMWSConnector(database(), firestore(), auth());
-const amazonmwsConnectorScheduler = new amazonMWSConnectorScheduler(
+const amazonmwsConnectorScheduler = new AmazonMWSConnectorScheduler(
   amazonmwsConnector,
   database(),
   firestore(),

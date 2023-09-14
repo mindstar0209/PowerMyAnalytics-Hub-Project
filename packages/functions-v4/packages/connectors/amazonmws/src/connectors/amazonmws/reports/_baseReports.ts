@@ -18,7 +18,7 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
   isLive = false;
   isDateRangeExclusive = true;
   isBackfill = false;
-  isJSON = false;
+  isJSON = false; // This flag is because the report sales and traffic is a JSON type and needs to be handled differently when requested.
 
   abstract buildData(
     res: DataResponse,

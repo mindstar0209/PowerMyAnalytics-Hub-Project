@@ -4,6 +4,7 @@ import {CampaignMonitorAuth} from '../auth/campaignmonitor.auth';
 import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
 import {firestore} from '@pma-functions/core/src/firebase';
 import * as httpErrors from 'http-errors';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 describe('CampaignMonitor API', () => {
   let account = {} as CampaignMonitorAccount;
@@ -49,14 +50,14 @@ describe('CampaignMonitor API', () => {
     expect(clientDetails.BasicDetails.ClientID).toBeDefined();
   });
 
-  it('should get primaryContact', async () => {
+  it('should get primary contact', async () => {
     const primaryContact = await client.getPrimaryContact();
 
     expect(primaryContact.EmailAddress).toBeDefined();
     expect(primaryContact.EmailAddress).toEqual(account.email);
   });
 
-  it('should get PrimaryDetails', async () => {
+  it('should get primary details', async () => {
     const primaryEmail = account.email;
     const primaryDetails = await client.getPrimaryDetails(primaryEmail!);
 
@@ -87,21 +88,34 @@ describe('CampaignMonitor API', () => {
     expect(journeys.data.every((datum: any) => datum.name)).toBeDefined();
   });
 
-  it('should get data from getListReport', async () => {
-    const listReport = await client.getListReport(account.clients![0].lists![0]);
+  it('should get list report', async () => {
+    const listReport = await client.listReport(account.clients![0].lists![0]);
 
-    expect(listReport.data).toBeDefined();
+    expect(listReport).toBeDefined();
   });
 
-  it('should get data from getCampaigns', async () => {
-    const campaignReport = await client.getCampaigns(account.clients![0].campaigns![0]);
+  it('should get campaigns', async () => {
+    const campaigns = await client.getCampaigns(account.clients![0].id, {
+      sentFromDate: '2020-01-01',
+      sentToDate: '2023-09-14',
+      page: 1,
+    });
 
-    expect(campaignReport.data).toBeDefined();
+    expect(campaigns.data).toBeDefined();
+    expect(campaigns.data.every((datum: any) => datum.CampaignID)).toBeDefined();
+    expect(campaigns.data.every((datum: any) => datum.SentDate)).toBeDefined();
   });
 
-  it('should get data from getJourneyReport', async () => {
-    const automationReport = await client.getJourneyReport(account.clients![0].journeys![0]);
+  it('should get campaign report', async () => {
+    const campaignReport = await client.campaignReport(account.clients![0].campaigns![0]);
+
+    expect(campaignReport).toBeDefined();
+  });
+
+  it('should get journey report', async () => {
+    const automationReport = await client.journeyReport(account.clients![0].journeys![0]);
 
     expect(automationReport).toBeDefined();
+    expect(automationReport).toBeInstanceOf(DataResponse);
   });
 });

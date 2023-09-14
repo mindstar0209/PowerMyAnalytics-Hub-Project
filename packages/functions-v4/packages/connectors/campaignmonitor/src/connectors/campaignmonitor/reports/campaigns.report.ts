@@ -1,11 +1,11 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {sql} from '@pma-functions/core/src/services';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 import {CampaignMonitorBaseReportConfig, validateSubAccount} from './util';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export interface CampaignMonitorCampaignsReportConfig extends CampaignMonitorBaseReportConfig {
   campaign_id: string;
@@ -26,7 +26,7 @@ export class CampaignMonitorCampaignsReport extends LifetimeConnectorReport {
 
     await validateSubAccount(account, config);
 
-    const campaignReport = (await client.getCampaigns(config.campaign_id)).data;
+    const campaignReport = await client.campaignReport(config.campaign_id);
 
     const today = new Date();
 
@@ -38,15 +38,15 @@ export class CampaignMonitorCampaignsReport extends LifetimeConnectorReport {
     if (campaignRows.length > 0) {
       campaignReport.sent_date = campaignRows[0].sent_date;
     } else {
-      const campaignsSync = await client.getCampaignsSync(config.client_id);
+      const campaigns = await client.getCampaigns(config.client_id);
 
-      campaignReport.sent_date = campaignsSync.data.find((c: any) => c.CampaignID === config.campaign_id).SentDate;
+      campaignReport.sent_date = campaigns.data.find((c: any) => c.CampaignID === config.campaign_id).SentDate;
     }
 
     delete campaignReport.WebVersionURL;
     delete campaignReport.WebVersionTextURL;
 
-    return new DataResponse([campaignReport]);
+    return new DataResponse(campaignReport);
   }
 
   async getCampaignRows(config: CampaignMonitorCampaignsReportConfig) {

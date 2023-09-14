@@ -133,23 +133,35 @@ export class CampaignMonitorAPIClient {
     return clientsDetails as CampaignMonitorSubAccount[];
   }
 
-  async getListReport(list_id: string) {
+  async listReport(list_id: string) {
     // query one list
     // https://www.campaignmonitor.com/api/v3-3/lists/#list-stats
     const res = await this.request(`lists/${list_id}/stats.json`);
 
-    return new DataResponse(res.data);
+    return res.data;
   }
 
-  async getCampaigns(campaign_id: string) {
+  async getCampaigns(client_id: string, otherParams?: any) {
+    // query all campaigns
+    // https://www.campaignmonitor.com/api/v3-3/clients/#getting-sent-campaigns-2
+    const res = await this.request(`clients/${client_id}/campaigns.json`, {
+      ...(otherParams ?? {
+        page: 1,
+      }),
+    });
+
+    return new DataResponse(res.data.Results, res.extras);
+  }
+
+  async campaignReport(campaign_id: string) {
     // query one campaign
     // https://www.campaignmonitor.com/api/v3-3/campaigns/#campaign-summary
     const res = await this.request(`campaigns/${campaign_id}/summary.json`);
 
-    return new DataResponse(res.data);
+    return res.data;
   }
 
-  async getJourneyReport(journey_id: string) {
+  async journeyReport(journey_id: string) {
     // query one journey
     // https://www.campaignmonitor.com/api/v3-3/journeys/#getting-journey-summary
     const res = await this.request(`journeys/${journey_id}.json`);

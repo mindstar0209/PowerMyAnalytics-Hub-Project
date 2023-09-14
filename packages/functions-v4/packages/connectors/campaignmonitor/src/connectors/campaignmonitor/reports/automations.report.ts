@@ -23,11 +23,11 @@ export class CampaignMonitorAutomationsReport extends LifetimeConnectorReport {
 
     await validateSubAccount(account, config);
 
-    const automationReport = await client.getJourneyReport(config.journey_id);
+    const jorneyReport = await client.journeyReport(config.journey_id);
 
     const today = new Date();
 
-    return automationReport.map((e: any) => {
+    return jorneyReport.map((e: any) => {
       e.email_id = e.EmailID;
       delete e.EmailID;
       e.email_name = e.Name;

@@ -12,8 +12,9 @@ class MockCampaignMonitorAPI {
 
   async getPrimaryDetails(email: string) {
     return {
-      EmailAddress: 'testy@testerson.com',
+      id: 'testy@testerson-com',
       Name: 'Testy Test',
+      EmailAddress: 'testy@testerson.com',
       Status: 'Active',
     };
   }
@@ -70,9 +71,9 @@ describe('CampaignMonitorAuth', () => {
       expect(getPrimaryDetailsSpy).toHaveBeenCalledWith('testy@testerson.com');
 
       expect(account).toEqual({
-        email: 'testy@testerson.com',
         id: 'testy@testerson.com',
         name: 'Testy Test',
+        email: 'testy@testerson.com',
         photoURL: null,
       });
     });

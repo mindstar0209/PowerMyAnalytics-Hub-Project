@@ -4,6 +4,7 @@ import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 import {CampaignMonitorBaseReportConfig, validateSubAccount} from './util';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export interface CampaignMonitorListsReportConfig extends CampaignMonitorBaseReportConfig {
   list_id: string;
@@ -23,12 +24,12 @@ export class CampaignMonitorListsReport extends LifetimeConnectorReport {
 
     await validateSubAccount(account, config);
 
-    const listReport = await client.getListReport(config.list_id);
+    const listReport = await client.listReport(config.list_id);
 
     const today = new Date();
-    listReport.data.date = today;
+    listReport.date = today;
 
-    return listReport;
+    return new DataResponse(listReport);
   }
 
   queries(account: CampaignMonitorAccount) {

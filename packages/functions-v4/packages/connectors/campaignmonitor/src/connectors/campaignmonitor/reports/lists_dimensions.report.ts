@@ -12,8 +12,8 @@ export class CampaignMonitorListsDimensionsReport extends CampaignMonitorBaseDim
 
     await validateSubAccount(account, config);
 
-    const lists = await client.getLists(config.client_id);
+    const listsDimensions = await client.getLists(config.client_id);
 
-    return lists.map((l: any) => ({list_id: l.ListID, list_name: l.Name}));
+    return listsDimensions.map((l: any) => ({list_id: l.ListID, list_name: l.Name}));
   }
 }

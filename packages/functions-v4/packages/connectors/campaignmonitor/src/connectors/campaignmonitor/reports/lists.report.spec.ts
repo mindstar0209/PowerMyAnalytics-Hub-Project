@@ -48,14 +48,14 @@ describe('CampaignMonitorListsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockCampaignMonitorAPI {
-      async getListReport(...args: any[]) {
+      async listReport(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
     jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
-    return jest.spyOn(api, 'getListReport');
+    return jest.spyOn(api, 'listReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -69,7 +69,7 @@ describe('CampaignMonitorListsReport', () => {
   );
 
   it('should get list report', async () => {
-    setupMockReport(() => new DataResponse(data));
+    setupMockReport(() => data);
 
     const lists = await report.report(account, dateRange, config);
 

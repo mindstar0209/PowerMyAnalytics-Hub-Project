@@ -1,18 +1,16 @@
-[
-  {
-    "Name": "My First Campaign",
-    "WebVersionURL": "https://createsend.com/t/t-36B64ACD135708B02540EF23F30FEDED",
-    "WebVersionTextURL": "https://createsend.com/t/t-36B64ACD135708B02540EF23F30FEDED/t",
-    "WorldviewURL": "https://powermyanalytics1.createsend.com/reports/wv/t/36B64ACD135708B02540EF23F30FEDED",
-    "Forwards": 0,
-    "Likes": 0,
-    "Mentions": 0,
-    "Recipients": 4,
-    "TotalOpened": 15,
-    "Clicks": 2,
-    "Unsubscribed": 0,
-    "Bounced": 0,
-    "UniqueOpened": 4,
-    "SpamComplaints": 0
-  }
-]
+{
+  "Name": "My First Campaign",
+  "WebVersionURL": "https://createsend.com/t/t-36B64ACD135708B02540EF23F30FEDED",
+  "WebVersionTextURL": "https://createsend.com/t/t-36B64ACD135708B02540EF23F30FEDED/t",
+  "WorldviewURL": "https://powermyanalytics1.createsend.com/reports/wv/t/36B64ACD135708B02540EF23F30FEDED",
+  "Forwards": 0,
+  "Likes": 0,
+  "Mentions": 0,
+  "Recipients": 4,
+  "TotalOpened": 15,
+  "Clicks": 2,
+  "Unsubscribed": 0,
+  "Bounced": 0,
+  "UniqueOpened": 4,
+  "SpamComplaints": 0
+}

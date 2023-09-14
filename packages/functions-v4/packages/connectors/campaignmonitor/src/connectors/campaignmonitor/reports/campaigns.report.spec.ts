@@ -59,11 +59,11 @@ describe('CampaignMonitorCampaignsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockCampaignMonitorAPI {
-      async getCampaigns(...args: any[]) {
+      async campaignReport(...args: any[]) {
         return func(...args);
       }
 
-      async getCampaignsSync() {
+      async getCampaigns() {
         return getCampaignsData;
       }
     }
@@ -76,7 +76,7 @@ describe('CampaignMonitorCampaignsReport', () => {
       return Promise.resolve(campaignRowsData as any[]);
     });
 
-    return jest.spyOn(api, 'getCampaigns');
+    return jest.spyOn(api, 'campaignReport');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -92,16 +92,16 @@ describe('CampaignMonitorCampaignsReport', () => {
   it('should get campaigns report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const campaign = await report.report(account, dateRange, config);
+    const campaign = (await report.report(account, dateRange, config)).data;
 
     expect(campaign).toBeDefined();
-    expect(campaign.data).toBeDefined();
-    expect(campaign.data[0].date).toBeInstanceOf(Date);
-    expect(campaign.data[0].campaign_id_helper).toBeDefined();
-    expect(campaign.data[0].sent_date).toEqual(campaignRowsData[0].sent_date);
+    expect(campaign).toBeDefined();
+    expect(campaign.date).toBeInstanceOf(Date);
+    expect(campaign.campaign_id_helper).toBeDefined();
+    expect(campaign.sent_date).toEqual(campaignRowsData[0].sent_date);
 
-    expect(campaign.data[0]).not.toContain('WebVersionURL');
-    expect(campaign.data[0]).not.toContain('WebVersionTextURL');
+    expect(campaign).not.toContain('WebVersionURL');
+    expect(campaign).not.toContain('WebVersionTextURL');
   });
 
   it('should get campaigns report when the campaign is not in the db', async () => {
@@ -112,9 +112,9 @@ describe('CampaignMonitorCampaignsReport', () => {
       return Promise.resolve([] as any[]);
     });
 
-    const campaign = await report.report(account, dateRange, config);
+    const campaign = (await report.report(account, dateRange, config)).data;
 
     expect(campaign).toBeDefined();
-    expect(campaign.data[0].sent_date).toBeDefined();
+    expect(campaign.sent_date).toBeDefined();
   });
 });

@@ -61,20 +61,20 @@ describe('CampaignMonitorListsDimensionsReport', () => {
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
-    const res = await report.report(account, dateRange, config);
+    const listsDimensions = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(listsDimensions).toEqual(new DataResponse([]));
   });
 
   it('should get lists dimensions report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const lists = await report.report(account, dateRange, config);
+    const listsDimensions = await report.report(account, dateRange, config);
 
-    expect(lists).toBeInstanceOf(DataResponse);
-    expect(lists.data).toBeDefined();
+    expect(listsDimensions).toBeInstanceOf(DataResponse);
+    expect(listsDimensions.data).toBeDefined();
 
-    expect(lists.data[0].list_id).toEqual('96d68d840eca9cd845d55a6c78e72873');
-    expect(lists.data[0].list_name).toEqual('List Imported for My First Campaign');
+    expect(listsDimensions.data[0].list_id).toEqual('96d68d840eca9cd845d55a6c78e72873');
+    expect(listsDimensions.data[0].list_name).toEqual('List Imported for My First Campaign');
   });
 });

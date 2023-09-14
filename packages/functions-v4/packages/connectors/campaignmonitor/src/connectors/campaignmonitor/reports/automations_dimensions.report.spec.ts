@@ -61,19 +61,19 @@ describe('CampaignMonitorAutomationsDimensionsReport', () => {
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
-    const res = await report.report(account, dateRange, config);
+    const journeys = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(journeys).toEqual(new DataResponse([]));
   });
 
   it('should get automations dimensions report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const res = await report.report(account, dateRange, config);
+    const journeys = await report.report(account, dateRange, config);
 
-    expect(res).toBeDefined();
-    expect(res.data[0].journey_id).toEqual('2a2f5dc2553cebba25021c268a1e49ca');
-    expect(res.data[0].journey_name).toEqual('Onboarding');
-    expect(res.data[0].journey_status).toEqual('Not started');
+    expect(journeys).toBeDefined();
+    expect(journeys.data[0].journey_id).toEqual('2a2f5dc2553cebba25021c268a1e49ca');
+    expect(journeys.data[0].journey_name).toEqual('Onboarding');
+    expect(journeys.data[0].journey_status).toEqual('Not started');
   });
 });

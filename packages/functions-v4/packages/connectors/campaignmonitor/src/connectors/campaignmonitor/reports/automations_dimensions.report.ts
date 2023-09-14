@@ -12,9 +12,9 @@ export class CampaignMonitorAutomationsDimensionsReport extends CampaignMonitorB
 
     await validateSubAccount(account, config);
 
-    const jorneys = await client.getJourneys(config.client_id);
+    const journeys = await client.getJourneys(config.client_id);
 
-    return jorneys.map((a: any) => ({
+    return journeys.map((a: any) => ({
       journey_id: a.JourneyID,
       journey_name: a.Name,
       journey_status: a.Status,

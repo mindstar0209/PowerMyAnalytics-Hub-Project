@@ -7,7 +7,7 @@ describe('CampaignMonitor utils', () => {
       id: 'testy-tester@testercloud-com',
       clients: ['123456789', '987654321'],
     } as any;
-    expect(() => validateSubAccount(badAccount, {client_id: '111111111', type: 'mock'})).toThrow(
+    expect(() => validateSubAccount(badAccount, {type: 'mock', client_id: '123'})).toThrow(
       new httpErrors.BadRequest('Client not found')
     );
   });

@@ -12,7 +12,3 @@ export function validateClient(account: CampaignMonitorAccount, config: Campaign
     throw new httpErrors.BadRequest('Client not found');
   }
 }
-
-export function getTodayDate() {
-  return new Date();
-}

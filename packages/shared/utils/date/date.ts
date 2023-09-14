@@ -335,3 +335,7 @@ export function getDateConvertTimezone(dateString: string, timezoneStart: string
   const activityDateMomentEnd = activityDateMomentStart.clone().tz(timezoneEnd);
   return activityDateMomentEnd.format();
 }
+
+export function getTodayDate() {
+  return new Date();
+}

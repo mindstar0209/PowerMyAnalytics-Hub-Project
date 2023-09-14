@@ -4,8 +4,9 @@ import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {sql} from '@pma-functions/core/src/services';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
-import {CampaignMonitorBaseReportConfig, getTodayDate, validateClient} from './util';
+import {CampaignMonitorBaseReportConfig, validateClient} from './util';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {getTodayDate} from '@pma/shared/utils/date/date';
 
 export interface CampaignMonitorCampaignsReportConfig extends CampaignMonitorBaseReportConfig {
   campaign_id: string;

@@ -2,8 +2,9 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
-import {CampaignMonitorBaseReportConfig, getTodayDate, validateClient} from './util';
+import {CampaignMonitorBaseReportConfig, validateClient} from './util';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {getTodayDate} from '@pma/shared/utils/date/date';
 
 export interface CampaignMonitorAutomationsReportConfig extends CampaignMonitorBaseReportConfig {
   journey_id: string;
@@ -23,9 +24,9 @@ export class CampaignMonitorAutomationsReport extends LifetimeConnectorReport {
 
     await validateClient(account, config);
 
-    const res = await client.getJourneyReport(config.journey_id);
+    const automationReport = await client.getJourneyReport(config.journey_id);
 
-    return res.map((e: any) => {
+    return automationReport.map((e: any) => {
       e.email_id = e.EmailID;
       delete e.EmailID;
       e.email_name = e.Name;

@@ -74,12 +74,13 @@ describe('CampaignMonitorAutomationsReport', () => {
   it('should get automations report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const res = await report.report(account, dateRange, config);
+    const automationReport = await report.report(account, dateRange, config);
 
-    expect(res.data[0]).not.toHaveProperty('EmailID');
-    expect(res.data[0]).not.toHaveProperty('Name');
+    expect(automationReport.data[0]).not.toHaveProperty('EmailID');
+    expect(automationReport.data[0]).not.toHaveProperty('Name');
 
-    expect(res.data[0].automation.email_id).toEqual('d3bc98dae1ff8806eaad8cfcfe187821');
-    expect(res.data[0].automation.email_name).toEqual('Welcome');
+    expect(automationReport.data[0].automation.email_id).toEqual('d3bc98dae1ff8806eaad8cfcfe187821');
+    expect(automationReport.data[0].automation.email_name).toEqual('Welcome');
+    expect(automationReport.data[0].date).toBeDefined();
   });
 });

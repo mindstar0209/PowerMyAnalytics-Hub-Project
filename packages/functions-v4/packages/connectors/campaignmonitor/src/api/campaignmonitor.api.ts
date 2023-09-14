@@ -73,7 +73,10 @@ export class CampaignMonitorAPIClient {
     return res.data;
   }
 
-  async getClientDetails(client_id: string) {
+  async getClientDetails(client_id: any) {
+    if (typeof client_id !== 'string') {
+      JSON.stringify(client_id);
+    }
     // https://www.campaignmonitor.com/api/v3-3/clients/#getting-clients-details
     const res = await this.request(`clients/${client_id}.json`);
 

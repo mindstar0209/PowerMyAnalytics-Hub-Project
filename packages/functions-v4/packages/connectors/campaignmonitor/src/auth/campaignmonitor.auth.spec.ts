@@ -62,7 +62,7 @@ describe('CampaignMonitorAuth', () => {
       });
     });
 
-    it('should get the correct account object using user grant', async () => {
+    it('should get the correct account object using User Grant', async () => {
       const account = await auth.account({});
 
       expect(getClientSpy).toHaveBeenCalled();

@@ -42,6 +42,13 @@ describe('CampaignMonitor API', () => {
     expect(clients.every((datum: any) => datum['name'])).toBeDefined();
   });
 
+  it('should get client details', async () => {
+    const clientDetails = await client.getClientDetails(account.clients![0].id);
+
+    expect(clientDetails).toBeDefined();
+    expect(clientDetails.BasicDetails.ClientID).toBeDefined();
+  });
+
   it('should get primaryContact', async () => {
     const primaryContact = await client.getPrimaryContact();
 

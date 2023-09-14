@@ -29,7 +29,7 @@ export class AmazonMWSSalesAndReport extends BaseReports {
 
   buildData(res: DataResponse): DataResponse {
     const data = res.data.salesAndTrafficByDate ?? [];
-    const report = data.salesAndTrafficByDate.map((item: any) => {
+    const report = data.map((item: any) => {
       const {salesByDate, trafficByDate} = item;
       return {
         sales: salesByDate,

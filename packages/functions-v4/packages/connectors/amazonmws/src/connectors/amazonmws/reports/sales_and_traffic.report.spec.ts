@@ -37,7 +37,7 @@ describe('AmazonMWSSalesAndTraffic', () => {
   });
 
   describe('asyncReportData', () => {
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/salesandtrafficReport.json'))));
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/sales_and_traffic_Report.json'))));
     testAmazonMWSBaseReport(account, new AmazonMWSSalesAndReport(), data, {
       type: 'GET_SALES_AND_TRAFFIC_REPORT',
       marketplace_id: 'A1AM78C64UM0Y8',

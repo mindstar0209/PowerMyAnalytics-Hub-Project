@@ -166,9 +166,12 @@ export class AmazonMWSAPIClient {
         reportDocumentId: reportStatus.reportDocumentId,
       },
     });
-    const res = await this.client().download(report_document.data, {json: true});
+
+    const options = {json: !reportStatus.isJSON};
+    const json = await this.client.download(report_document.data, options);
     console.info('done downloading');
-    return new DataResponse(res);
+
+    return new DataResponse(reportStatus.isJSON ? JSON.parse(json) : json);
   }
 
   async fees(otherParams: any) {
@@ -184,10 +187,11 @@ export class AmazonMWSAPIClient {
     return req;
   }
 
-  async spByMarketplaceReport(reportType: string, marketplace_id: string) {
+  async spByMarketplaceReport(reportType: string, marketplace_id: string, otherParams = {}) {
     const body = {
       reportType,
       marketplaceIds: [marketplace_id],
+      ...otherParams,
     };
 
     return this.createReport(body);

@@ -87,6 +87,21 @@ describe('AmazonMWS API', () => {
     );
   }, 5000);
 
+  it('should get sale and traffic report', async () => {
+    const otherParams = {
+      dataStartTime: dateRange.start,
+      dataEndTime: dateRange.end,
+      reportOptions: {dateGranularity: 'DAY'},
+    };
+    const feedback = await client.spByMarketplaceReport(
+      'GET_SALES_AND_TRAFFIC_REPORT',
+      config.marketplace_id as string,
+      otherParams
+    );
+
+    expect(feedback.extras[0]).toBeInstanceOf(AsyncComplexResponse);
+  }, 5000);
+
   it('should get inventory report', async () => {
     const inventory = await client.spByMarketplaceReport('GET_MERCHANT_LISTINGS_DATA', config.marketplace_id as string);
 

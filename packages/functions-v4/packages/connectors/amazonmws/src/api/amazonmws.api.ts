@@ -168,15 +168,10 @@ export class AmazonMWSAPIClient {
     });
 
     const options = {json: !reportStatus.isJSON};
-    let res;
-    if (reportStatus.isJSON) {
-      const json = await this.client.download(report_document.data, options);
-      res = JSON.parse(json);
-    } else {
-      res = await this.client.download(report_document.data, options);
-    }
+    const json = await this.client.download(report_document.data, options);
     console.info('done downloading');
-    return new DataResponse(res);
+
+    return new DataResponse(reportStatus.isJSON ? JSON.parse(json) : json);
   }
 
   async fees(otherParams: any) {

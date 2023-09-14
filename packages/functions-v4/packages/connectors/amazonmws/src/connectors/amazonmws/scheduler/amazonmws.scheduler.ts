@@ -2,16 +2,26 @@ import {
   ConnectorReportTask,
   ConnectorScheduler,
 } from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
+import {admin} from '@pma-functions/core/src/firebase';
 
-export class amazonMWSConnectorScheduler extends ConnectorScheduler {
-  asyncPollingWait = 45000; // Maximum request quota - 10 requests, Restore rate - One request every 45 seconds, Hourly request quota - 80 requests per hour
+export class AmazonMWSConnectorScheduler extends ConnectorScheduler {
+  restoreWait = 60000; // Restore rate - One create report request every 60 seconds
 
-  canRun(task: ConnectorReportTask, management: any) {
-    if (task.type === 'fees') {
-      return true;
-    }
+  // Optimal solution will be to wait 60sec for report create and 2sec for report status check, but only with adding a lock for the download report 60sec rate limit
+  async canRun(task: ConnectorReportTask, manageRef: admin.database.Reference) {
+    let canRun = true;
 
-    const date = management[task.refId] || 0;
-    return Date.now() - this.asyncPollingWait > date;
+    const ref = manageRef.child(task.refId);
+    await ref.transaction(lock => {
+      const currentTime = Date.now();
+      if (!lock || currentTime - this.restoreWait > lock.time) {
+        return {time: currentTime};
+      } else {
+        canRun = false; // can't run
+        return; // Abort transaction
+      }
+    });
+
+    return canRun;
   }
 }

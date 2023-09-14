@@ -55,19 +55,21 @@ describe('CartStackSitesReport', () => {
   );
 
   it('should get an empty report', async () => {
-    const emptyReport = {
-      site: {
-        URL: 'www.hotelsolyluna.com',
+    const emptyReport = [
+      {
+        site: {
+          URL: 'www.hotelsolyluna.com',
+        },
+        query: {
+          'Site ID': 'k5JcXVtK',
+          'Start Date': '2021-12-04',
+          'End Date': '2022-12-05',
+        },
+        dashboard: {
+          daily: [],
+        },
       },
-      query: {
-        'Site ID': 'k5JcXVtK',
-        'Start Date': '2021-12-04',
-        'End Date': '2022-12-05',
-      },
-      dashboard: {
-        daily: [],
-      },
-    };
+    ];
     setupMockReport(() => new DataResponse(emptyReport));
     const req = await report.report(account, dateRange, config);
 

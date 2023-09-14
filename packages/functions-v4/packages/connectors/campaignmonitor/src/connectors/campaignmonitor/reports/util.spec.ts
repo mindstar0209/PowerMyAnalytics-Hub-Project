@@ -1,13 +1,13 @@
-import {validateClient} from './util';
+import {validateSubAccount} from './util';
 import * as httpErrors from 'http-errors';
 
-describe('util methods', () => {
-  it('should throw bad request if client not found', async () => {
+describe('CampaignMonitor utils', () => {
+  it('should throw bad request error if client not found', async () => {
     const badAccount = {
       id: 'testy-tester@testercloud-com',
       clients: ['123456789', '987654321'],
     } as any;
-    expect(() => validateClient(badAccount, {client_id: '111111111', type: 'mock'})).toThrow(
+    expect(() => validateSubAccount(badAccount, {client_id: '111111111', type: 'mock'})).toThrow(
       new httpErrors.BadRequest('Client not found')
     );
   });

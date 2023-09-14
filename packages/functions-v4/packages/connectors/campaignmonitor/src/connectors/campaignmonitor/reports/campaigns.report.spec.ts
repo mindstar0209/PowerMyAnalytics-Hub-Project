@@ -63,7 +63,7 @@ describe('CampaignMonitorCampaignsReport', () => {
         return func(...args);
       }
 
-      async getCampaignsSync(...args: any[]) {
+      async getCampaignsSync() {
         return getCampaignsData;
       }
     }
@@ -71,19 +71,9 @@ describe('CampaignMonitorCampaignsReport', () => {
     const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
     jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
 
-    const resWithoutSentDate = jest.spyOn(CampaignMonitorAPIClient.prototype, 'getCampaigns');
-    resWithoutSentDate.mockImplementation(() => {
-      return Promise.resolve(new DataResponse(data));
-    });
-
     const emptyCampaignRaws = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'getCampaignRows');
     emptyCampaignRaws.mockImplementation(() => {
       return Promise.resolve(campaignRowsData as any[]);
-    });
-
-    const helperInfoData = jest.spyOn(CampaignMonitorAPIClient.prototype, 'getCampaignsSync');
-    helperInfoData.mockImplementation(() => {
-      return Promise.resolve(new DataResponse(getCampaignsData));
     });
 
     return jest.spyOn(api, 'getCampaigns');
@@ -114,7 +104,7 @@ describe('CampaignMonitorCampaignsReport', () => {
     expect(campaign.data[0]).not.toContain('WebVersionTextURL');
   });
 
-  it('report should work', async () => {
+  it('should get campaigns report when the campaign is not in the db', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const emptyCampaignRaws = jest.spyOn(CampaignMonitorCampaignsReport.prototype, 'getCampaignRows');

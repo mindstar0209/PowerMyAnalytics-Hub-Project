@@ -4,9 +4,8 @@ import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {sql} from '@pma-functions/core/src/services';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
-import {CampaignMonitorBaseReportConfig, validateClient} from './util';
+import {CampaignMonitorBaseReportConfig, validateSubAccount} from './util';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {getTodayDate} from '@pma/shared/utils/date/date';
 
 export interface CampaignMonitorCampaignsReportConfig extends CampaignMonitorBaseReportConfig {
   campaign_id: string;
@@ -25,30 +24,29 @@ export class CampaignMonitorCampaignsReport extends LifetimeConnectorReport {
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorCampaignsReportConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 
-    await validateClient(account, config);
+    await validateSubAccount(account, config);
 
-    const campaignReport = await client.getCampaigns(config.campaign_id);
+    const campaignReport = (await client.getCampaigns(config.campaign_id)).data;
 
-    const report = campaignReport.data;
+    const today = new Date();
 
-    report.date = getTodayDate();
-    report.campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
+    campaignReport.date = today;
+    campaignReport.campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
 
     // obtain campaign sent date (do not store during config, firebase document limit #2584)
     const campaignRows = await this.getCampaignRows(config);
-
     if (campaignRows.length > 0) {
-      report.sent_date = campaignRows[0].sent_date;
+      campaignReport.sent_date = campaignRows[0].sent_date;
     } else {
       const campaignsSync = await client.getCampaignsSync(config.client_id);
 
-      report.sent_date = campaignsSync.data.find((c: any) => c.CampaignID === config.campaign_id).SentDate;
+      campaignReport.sent_date = campaignsSync.data.find((c: any) => c.CampaignID === config.campaign_id).SentDate;
     }
 
-    delete report.WebVersionURL;
-    delete report.WebVersionTextURL;
+    delete campaignReport.WebVersionURL;
+    delete campaignReport.WebVersionTextURL;
 
-    return new DataResponse([report]);
+    return new DataResponse([campaignReport]);
   }
 
   async getCampaignRows(config: CampaignMonitorCampaignsReportConfig) {

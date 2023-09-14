@@ -2,9 +2,8 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
-import {CampaignMonitorBaseReportConfig, validateClient} from './util';
+import {CampaignMonitorBaseReportConfig, validateSubAccount} from './util';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {getTodayDate} from '@pma/shared/utils/date/date';
 
 export interface CampaignMonitorListsReportConfig extends CampaignMonitorBaseReportConfig {
   list_id: string;
@@ -22,11 +21,12 @@ export class CampaignMonitorListsReport extends LifetimeConnectorReport {
   async report(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorListsReportConfig) {
     const client = CampaignMonitorAuth.getClient(account);
 
-    await validateClient(account, config);
+    await validateSubAccount(account, config);
 
     const listReport = await client.getListReport(config.list_id);
 
-    listReport.data.date = getTodayDate();
+    const today = new Date();
+    listReport.data.date = today;
 
     return listReport;
   }

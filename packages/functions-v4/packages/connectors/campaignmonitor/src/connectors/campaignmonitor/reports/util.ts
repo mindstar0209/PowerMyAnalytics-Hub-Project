@@ -6,9 +6,9 @@ export interface CampaignMonitorBaseReportConfig extends ReportDataConfig {
   client_id: string;
 }
 
-export function validateClient(account: CampaignMonitorAccount, config: CampaignMonitorBaseReportConfig) {
-  const adClient = (account.clients ?? []).find(a => a.id === config.client_id);
-  if (!adClient) {
+export function validateSubAccount(account: CampaignMonitorAccount, config: CampaignMonitorBaseReportConfig) {
+  const client = (account.clients ?? []).find(a => a.id === config.client_id);
+  if (!client) {
     throw new httpErrors.BadRequest('Client not found');
   }
 }

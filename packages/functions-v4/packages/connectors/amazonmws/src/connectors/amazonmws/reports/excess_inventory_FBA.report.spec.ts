@@ -35,10 +35,7 @@ describe('AmazonMWSExcessInventoryFBAReport', () => {
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/excessInventoryFbaReport.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMWSExcessInventoryFBAReport(), data, {
-      type: 'inventory',
-      marketplace_id: 'ATVPDKIKX0DER',
-    });
+    testAmazonMWSBaseReport(account, new AmazonMWSExcessInventoryFBAReport(), data, config);
   });
 
   it('should get empty queries when account is not FBA accounts', async () => {

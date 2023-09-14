@@ -5,7 +5,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {AmazonMWSByMarketplaceReportConfig, queriesByMarketplace} from './util';
 import {BaseReports} from './_baseReports';
 
-export class AmazonMWSSalesAndReport extends BaseReports {
+export class AmazonMWSSalesAndTeaffic extends BaseReports {
   type = 'sales_and_traffic';
   reportType = 'GET_SALES_AND_TRAFFIC_REPORT';
   isJSON = true;

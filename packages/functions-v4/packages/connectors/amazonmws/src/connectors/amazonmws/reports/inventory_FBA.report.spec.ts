@@ -38,10 +38,7 @@ describe('AmazonMWSInventoryFBAReport', () => {
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/inventoryFbaReport.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMWSInventoryFBAReport(), data, {
-      type: 'inventory_FBA',
-      marketplace_id: 'ATVPDKIKX0DER',
-    });
+    testAmazonMWSBaseReport(account, new AmazonMWSInventoryFBAReport(), data, config);
   });
 
   it('should get empty queries when account is not FBA account', async () => {

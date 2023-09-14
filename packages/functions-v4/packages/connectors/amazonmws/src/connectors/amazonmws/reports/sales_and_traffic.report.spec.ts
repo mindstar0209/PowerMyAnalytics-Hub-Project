@@ -5,7 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 import {AmazonMWSByMarketplaceReportConfig} from './util';
-import {AmazonMWSSalesAndReport} from './sales_and_traffic.report';
+import {AmazonMWSSalesAndTeaffic} from './sales_and_traffic.report';
 
 describe('AmazonMWSSalesAndTraffic', () => {
   const account = {
@@ -14,14 +14,14 @@ describe('AmazonMWSSalesAndTraffic', () => {
     marketplaces: ['A1AM78C64UM0Y8', 'A2EUQ1WTGCTBG2', 'ATVPDKIKX0DER'],
   } as unknown as AmazonMWSAccount;
 
-  let report: AmazonMWSSalesAndReport;
+  let report: AmazonMWSSalesAndTeaffic;
   let dateRange: DateRange;
   let config: AmazonMWSByMarketplaceReportConfig;
   let data: any[];
   const reportInfo = 'mock';
 
   beforeEach(() => {
-    report = new AmazonMWSSalesAndReport();
+    report = new AmazonMWSSalesAndTeaffic();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'sales_and_traffic', marketplace_id: 'A1AM78C64UM0Y8'};
   });
@@ -38,10 +38,7 @@ describe('AmazonMWSSalesAndTraffic', () => {
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/sales_and_traffic_Report.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMWSSalesAndReport(), data, {
-      type: 'GET_SALES_AND_TRAFFIC_REPORT',
-      marketplace_id: 'A1AM78C64UM0Y8',
-    });
+    testAmazonMWSBaseReport(account, new AmazonMWSSalesAndTeaffic(), data, config);
   });
 
   it('should get empty report', async () => {

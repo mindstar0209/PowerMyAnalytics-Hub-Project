@@ -24,7 +24,7 @@ describe('AmazonMWSFeedbackReport', () => {
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/feedbackReport.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMWSFeedbackReport(), data, {type: 'feedback'});
+    testAmazonMWSBaseReport(account, new AmazonMWSFeedbackReport(), data, config);
   });
 
   it('should get empty report', async () => {

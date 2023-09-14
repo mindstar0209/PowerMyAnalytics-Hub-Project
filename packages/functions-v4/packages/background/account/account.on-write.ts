@@ -9,13 +9,6 @@ import * as httpErrors from 'http-errors';
 export class OnWriteAccount extends OnWriteDocument {
   entity = 'Account';
 
-  // initialDateRange(connector: Connector): DateRange<string> {
-  //   return {
-  //     start: toShortISO(new Date(Date.now() - connector.firstCronDays * dayTime)),
-  //     end: toShortISO(new Date()),
-  //   };
-  // }
-
   async onCreate(): Promise<any> {
     console.log('Account create triggered');
 
@@ -23,22 +16,39 @@ export class OnWriteAccount extends OnWriteDocument {
 
     const connectors = await this.getAccountConnectors(account);
 
-    // TODO add b scheduler backfill endpoint that can backfill config and reports
-    // let tasks: InitialTask[] = [];
     await Promise.all(
-      connectors.map(async c => {
-        if (!c.isV4Migrated) {
+      connectors.map(async connector => {
+        if (!connector.isV4Migrated) {
           return;
         }
 
-        // tasks.push(c.getConfigTask(account, true));
+        // Backfill account config
+        const path = `${functionsURL}connectors-${connector.replace(/_/g, '-')}-scheduler-http/backfill`;
+        const body = {
+          usageKey: 'config',
+        };
+        console.log('redirecting to', path);
 
-        if (!c.configMainKey) {
-          // // Add account tasks only for accounts with no sub-accounts
-          // const defaultDateRange = this.initialDateRange(c);
-          //
-          // const queries = c.queries(account);
-          // tasks = tasks.concat(c.getAccountTasks(account, defaultDateRange, queries, false));
+        await fetch(path, {
+          headers: {authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY}`},
+          method: 'POST',
+          body: JSON.stringify(body),
+        });
+
+        // Backfill account reports only for accounts with no sub-accounts
+        if (!connector.subAccountKey) {
+          // redirect to v4 connector scheduler backfill endpoint
+          const path = `${functionsURL}connectors-${connector.replace(/_/g, '-')}-scheduler-http/backfill`;
+          const body = {
+            usageKey: 'all',
+          };
+          console.log('redirecting to', path);
+
+          await fetch(path, {
+            headers: {authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY}`},
+            method: 'POST',
+            body: JSON.stringify(body),
+          });
         }
       })
     );
@@ -58,16 +68,17 @@ export class OnWriteAccount extends OnWriteDocument {
           return;
         }
 
-        // redirect to v4 connector account update endpoint
-        const path = `${functionsURL}connectors-${connector.replace(/_/g, '-')}-http/account-update`;
+        // redirect to v4 connector scheduler backfill endpoint
+        const path = `${functionsURL}connectors-${connector.replace(/_/g, '-')}-scheduler-http/backfill`;
         const body = {
+          usageKey: 'all',
           before,
           after,
         };
         console.log('redirecting to', path);
 
         await fetch(path, {
-          // headers: {authorization: 'Bearer ' + token.access_token}
+          headers: {authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY}`},
           method: 'POST',
           body: JSON.stringify(body),
         });
@@ -94,8 +105,9 @@ export class OnWriteAccount extends OnWriteDocument {
   }
 }
 
-export const onWriteAccount = functions.firestore
-  .document('accounts/{id}')
+export const onWriteAccount = functions
+  .runWith({secrets: ['INTERNAL_ROUTING_KEY']})
+  .firestore.document('accounts/{id}')
   .onWrite((snap: functions.Change<DocumentSnapshot>, context: functions.EventContext) =>
     new OnWriteAccount().init(snap, context)
   );

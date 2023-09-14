@@ -283,8 +283,8 @@ export class ConnectorScheduler extends Scheduler {
     return this.createTasks(jobs, true);
   }
 
-  static taskDateRange(report: ConnectorReport, timezone?: string): DateRange<string> {
-    const days = report.defaultBackfillDays;
+  static taskDateRange(report: ConnectorReport, timezone?: string, _days?: number): DateRange<string> {
+    const days = _days || report.defaultBackfillDays;
 
     // Because today isn't over yet, lets get data up to yesterday
     let now = moment();
@@ -337,54 +337,65 @@ export class ConnectorScheduler extends Scheduler {
     const account = await this.connector.getAccount(res);
 
     const usageKey = req.body.usageKey as string;
-    const reportTypes = req.body.reportTypes as string[];
-    const start = req.body.start as string;
-    const end = req.body.end as string;
-
-    if (!usageKey || !start || !end) {
-      throw new httpErrors.BadRequest('Must send `connector`, `usageKey`, `start`, `end` parameters');
+    if (!usageKey) {
+      throw new httpErrors.BadRequest('Must send `usageKey`');
     }
-
-    if (usageKey !== 'allUsage' && usageKey !== 'all') {
-      account.usage = {[this.connector.type]: {[usageKey]: toShortISO(new Date())}};
-    }
-    const usage = this.usage(account);
 
     const jobs: Job[] = [];
-    jobs.push(this.accountConfigJob(account));
-
-    const dates = {start, end};
-    for (const report of this.connector.reports) {
-      // Create jobs only for reports that allow backfill
-      if (!report.isBackfill) {
-        continue;
+    if (usageKey === 'config') {
+      jobs.push(this.accountConfigJob(account));
+    } else {
+      if (usageKey !== 'allUsage' && usageKey !== 'all') {
+        account.usage = {[this.connector.type]: {[usageKey]: toShortISO(new Date())}};
       }
+      const usage = this.usage(account);
 
-      // Create jobs only for requested report types
-      if (reportTypes && reportTypes.length) {
-        const childTables = this.getChildren(report).map(child => child.type);
-        const isReportTypesIncludesReportChildTables = reportTypes.some(type => childTables.includes(type));
-
-        const isReportTypesIncludesReport = reportTypes.includes(report.type);
-        if (!isReportTypesIncludesReport && !isReportTypesIncludesReportChildTables) {
+      for (const report of this.connector.reports) {
+        // Create jobs only for reports that allow backfill
+        if (!report.isBackfill) {
           continue;
         }
-      }
 
-      let queries;
-      if (usageKey === 'all') {
-        // Backfill all the account, regardless of usage
-        queries = report.queries(account);
-      } else {
-        queries = report.usageQueries(account, usage, this.connector.config.mainKeys);
-      }
+        // Create jobs only for requested report types
+        const reportTypes = req.body.reportTypes as string[];
+        if (reportTypes && reportTypes.length) {
+          const childTables = this.getChildren(report).map(child => child.type);
+          const isReportTypesIncludesReportChildTables = reportTypes.some(type => childTables.includes(type));
 
-      for (const query of queries) {
-        jobs.push(...this.accountReportJobs(account, report, dates, query));
+          const isReportTypesIncludesReport = reportTypes.includes(report.type);
+          if (!isReportTypesIncludesReport && !isReportTypesIncludesReportChildTables) {
+            continue;
+          }
+        }
+
+        let queries, dates;
+        if (usageKey === 'all') {
+          // Backfill all the account, regardless of usage
+          if (req.body.before && req.body.after) {
+            queries = report.newQueries(req.body.before, req.body.after);
+          } else {
+            queries = report.queries(account);
+          }
+
+          dates = ConnectorScheduler.taskDateRange(report, account.timezone, report.firstBackfillDays);
+        } else {
+          queries = report.usageQueries(account, usage, this.connector.config.mainKeys);
+
+          const start = req.body.start as string;
+          const end = req.body.end as string;
+          if (!start || !end) {
+            throw new httpErrors.BadRequest('Must send `start`, `end` parameters');
+          }
+          dates = {start, end};
+        }
+
+        for (const query of queries) {
+          jobs.push(...this.accountReportJobs(account, report, dates, query));
+        }
       }
     }
 
-    // await this.createTasks(jobs, true);
+    await this.createTasks(jobs, true);
 
     res.status(201).json({
       message: `Successfully created ${jobs.length} backfill jobs`,

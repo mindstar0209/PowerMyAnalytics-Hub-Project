@@ -60,6 +60,7 @@ export abstract class ConnectorReport<
 
   readonly maxReportDays: number = 60; // Date range longer than this number of days will cause a split
   readonly defaultBackfillDays: number = 7; // To override the system wide task days default
+  readonly firstBackfillDays: number = 365 + 30; // 13 months Initial backfill for new accounts
   readonly taskTimes = new Set<number>([0]);
 
   readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
@@ -198,6 +199,31 @@ export abstract class ConnectorReport<
     }
 
     return false;
+  }
+
+  newQueries(accountBefore: T, accountAfter: T) {
+    const queryKey = (obj: any) =>
+      Object.keys(obj)
+        .map(k => obj[k])
+        .join('@@');
+
+    const queries: any[] = [];
+
+    const beforeQueries = this.queries(accountBefore);
+    const afterQueries = this.queries(accountAfter);
+
+    const beforeQueriesKeys = new Set();
+    beforeQueries.forEach(query => beforeQueriesKeys.add(queryKey(query)));
+
+    afterQueries.forEach(query => {
+      const k = queryKey(query);
+
+      if (!beforeQueriesKeys.has(k)) {
+        queries.push(query); // new query
+      }
+    });
+
+    return queries;
   }
 
   usageQueries(account: T, usage: Dictionary, mainKeys: string[]) {

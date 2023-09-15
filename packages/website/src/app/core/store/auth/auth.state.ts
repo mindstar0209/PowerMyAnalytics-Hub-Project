@@ -138,13 +138,29 @@ export class AuthState implements NgxsOnInit {
             dispatch(CreatedOrganization);
 
             // Change to requested plan for new user
-            const signUpPlan = sessionStorage.getItem('signUpPlan');
-            if (signUpPlan) {
-              sessionStorage.removeItem('signUpPlan');
+            const signUpPlan23 = () => {
+              const signUpPlan = (sessionStorage.getItem('signUpPlan') || '').toUpperCase();
+              const isYearly = signUpPlan.includes('YRLY');
 
-              // console.log('Sign up plan:', signUpPlan);
-              this.store.dispatch(new ChangeOrganizationBillingCode(signUpPlan));
-            }
+              if (signUpPlan.includes('CART')) {
+                return 'SNGL23' + (isYearly ? '-YRLY' : '');
+              }
+              if (signUpPlan.includes('BIZ')) {
+                return 'BIZ23' + (isYearly ? '-YRLY' : '');
+              }
+              if (signUpPlan.includes('PRO')) {
+                return 'PRO23' + (isYearly ? '-YRLY' : '');
+              }
+              if (signUpPlan.includes('ENT')) {
+                return 'ENT' + (isYearly ? '-YRLY' : '');
+              }
+
+              return 'BIZ23' + (isYearly ? '-YRLY' : '');
+            };
+            sessionStorage.removeItem('signUpPlan');
+
+            // console.log('Sign up plan:', signUpPlan23());
+            this.store.dispatch(new ChangeOrganizationBillingCode(signUpPlan23()));
           }
         })
       )

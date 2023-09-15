@@ -612,6 +612,7 @@
     "addAccountsConfirmMessage": "You will be billed for all added accounts.",
     "addAccountsDone": "Accounts were added",
     "dialogs.import.title": "Choose your accounts",
+    "subtitle": "Power My Analytics IP: 35.188.118.242",
     "dialogs.import.form.connector": "Connector Config",
     "dialogs.import.form.connector.type": "Connector",
     "dialogs.import.form.connector.accountId": "Connector Account",

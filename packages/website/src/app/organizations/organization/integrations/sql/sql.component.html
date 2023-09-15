@@ -38,7 +38,6 @@
     <mat-card appearance="outlined" id="settings-card" *ngIf="isConnectionEditing">
       <mat-card-content>
         <ng-container *ngIf="organization$ | async as organization">
-          <h5>{{ t('subtitle') }}</h5>
           <form [formGroup]="form" (ngSubmit)="submit()">
             <!-- Host -->
             <mat-form-field>
@@ -115,6 +114,7 @@
         </ng-container>
       </mat-card-content>
     </mat-card>
+    <h3 *ngIf="isConnectionEditing">{{ t('subtitle') }}</h3>
 
     <!--- TODO: add ssl settings -->
 

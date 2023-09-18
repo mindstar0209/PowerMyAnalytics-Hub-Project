@@ -55,6 +55,83 @@ export class HubspotAPIClient {
     };
   }
 
+  private async request(path: string, otherParams = {}, body = null, method = 'GET') {
+    const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
+    const headers = {
+      authorization: 'Bearer ' + this.account.token.access_token,
+      'content-type': 'application/json',
+    };
+    const actualBody = body ? {body: JSON.stringify(body)} : {};
+    // console.info('requesting HubSpot', url, token.access_token, type, otherParams, actualBody, method);
+    console.info('requesting HubSpot');
+    console.info(url);
+    console.info(this.account.token.access_token);
+
+    const res = await this.fetch(url, Object.assign(Object.assign({headers}, actualBody), {method}));
+
+    if (res.status === 414) {
+      throw new UnrecoverableError('Request-URI Too Large'); // TODO find a solution
+    }
+    console.log('Status', res.status);
+    const text = await res.text();
+
+    let json;
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+      console.error(e);
+      console.log(text);
+      throw new TryAgainSoonError('could not parse json, got html');
+    }
+    if ('status' in json && json.status === 'error') {
+      console.error(json);
+      if (
+        json.message.indexOf('does not have proper permissions!') > -1 ||
+        json.message.indexOf('Insufficient scopes') > -1
+      ) {
+        throw new AuthorizationError("Your account's hubspot plan doesn't have access to this report");
+      }
+      if (json.message.indexOf('You have reached your secondly limit.') > -1) {
+        throw new TryAgainSoonError('Search endpoints secondly limit');
+      }
+
+      throw new Error(json.message);
+    }
+
+    return new DataResponse(json);
+  }
+
+  // split date range - search CRM 10,000 entities limit per request
+  private splitDateRange(json: any, body: any) {
+    console.log('total entities before split', json.total);
+    const dateRange = {
+      start: new Date((body as any).filterGroups[0].filters[0].value),
+      end: new Date((body as any).filterGroups[0].filters[1].value),
+      exclusive: true,
+    };
+    if (dateRange.start && dateRange.end && canSplitDateRange(dateRange)) {
+      const dateRanges = equallySplitDateRange(dateRange);
+      console.info('Data limit reached. Splitting request by date', dateRanges);
+
+      return new DataResponse(
+        [],
+        dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end))
+      );
+    } else {
+      if (canSplitTime(dateRange)) {
+        const dateRanges = equallySplitTime(dateRange);
+        console.info('Data limit reached. Splitting request by time', dateRanges);
+
+        return new DataResponse(
+          [],
+          dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end))
+        );
+      }
+
+      throw new Error('Investigate. Split by days or time is not enough...');
+    }
+  }
+
   async getCustomObjects(customObjectId: string, body: any) {
     // lock, 4 requests per second per authentication token.
     let lock;
@@ -73,7 +150,7 @@ export class HubspotAPIClient {
     }
 
     if (json.paging) {
-      req.extras.push(new PaginationComplexResponse(json.paging.next.after));
+      return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
     }
 
     return req;
@@ -91,7 +168,13 @@ export class HubspotAPIClient {
       limit: 100,
       after: page || 0,
     });
-    req.extras.push(new PaginationComplexResponse(req.data.paging.next.after));
+
+    const json = req.data;
+
+    if (json.paging) {
+      return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
+    }
+
     return req;
   }
 
@@ -103,6 +186,7 @@ export class HubspotAPIClient {
     });
 
     const json = req.data;
+
     if (json.offset + json.limit < json.total) {
       req.extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));
     }
@@ -165,8 +249,10 @@ export class HubspotAPIClient {
       ...page,
     });
 
-    if (req.data.paging) {
-      req.extras.push(new PaginationComplexResponse(req.data.paging.next.after));
+    const json = req.data;
+
+    if (json.paging) {
+      return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
     }
 
     return req;
@@ -191,8 +277,9 @@ export class HubspotAPIClient {
     if ('has-more' in json && json['has-more'] === true) {
       res.extras.push(new PaginationComplexResponse({offset: json.offset}));
     }
-    if (json.data.paging) {
-      res.extras.push(new PaginationComplexResponse(json.paging.next.after));
+
+    if (json.paging) {
+      return new DataResponse(json, [...res.extras, new PaginationComplexResponse(json.paging.next.after)]);
     }
 
     return res;
@@ -384,83 +471,6 @@ export class HubspotAPIClient {
       });
       resolve(0);
     });
-  }
-
-  private async request(path: string, otherParams = {}, body = null, method = 'GET') {
-    const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
-    const headers = {
-      authorization: 'Bearer ' + this.account.token.access_token,
-      'content-type': 'application/json',
-    };
-    const actualBody = body ? {body: JSON.stringify(body)} : {};
-    // console.info('requesting HubSpot', url, token.access_token, type, otherParams, actualBody, method);
-    console.info('requesting HubSpot');
-    console.info(url);
-    console.info(this.account.token.access_token);
-
-    const res = await this.fetch(url, Object.assign(Object.assign({headers}, actualBody), {method}));
-
-    if (res.status === 414) {
-      throw new UnrecoverableError('Request-URI Too Large'); // TODO find a solution
-    }
-    console.log('Status', res.status);
-    const text = await res.text();
-
-    let json;
-    try {
-      json = JSON.parse(text);
-    } catch (e) {
-      console.error(e);
-      console.log(text);
-      throw new TryAgainSoonError('could not parse json, got html');
-    }
-    if ('status' in json && json.status === 'error') {
-      console.error(json);
-      if (
-        json.message.indexOf('does not have proper permissions!') > -1 ||
-        json.message.indexOf('Insufficient scopes') > -1
-      ) {
-        throw new AuthorizationError("Your account's hubspot plan doesn't have access to this report");
-      }
-      if (json.message.indexOf('You have reached your secondly limit.') > -1) {
-        throw new TryAgainSoonError('Search endpoints secondly limit');
-      }
-
-      throw new Error(json.message);
-    }
-
-    return new DataResponse(json);
-  }
-
-  // split date range - search CRM 10,000 entities limit per request
-  private splitDateRange(json: any, body: any) {
-    console.log('total entities before split', json.total);
-    const dateRange = {
-      start: new Date((body as any).filterGroups[0].filters[0].value),
-      end: new Date((body as any).filterGroups[0].filters[1].value),
-      exclusive: true,
-    };
-    if (dateRange.start && dateRange.end && canSplitDateRange(dateRange)) {
-      const dateRanges = equallySplitDateRange(dateRange);
-      console.info('Data limit reached. Splitting request by date', dateRanges);
-
-      return new DataResponse(
-        [],
-        dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end))
-      );
-    } else {
-      if (canSplitTime(dateRange)) {
-        const dateRanges = equallySplitTime(dateRange);
-        console.info('Data limit reached. Splitting request by time', dateRanges);
-
-        return new DataResponse(
-          [],
-          dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end))
-        );
-      }
-
-      throw new Error('Investigate. Split by days or time is not enough...');
-    }
   }
 
   id(account: HubspotAccount) {

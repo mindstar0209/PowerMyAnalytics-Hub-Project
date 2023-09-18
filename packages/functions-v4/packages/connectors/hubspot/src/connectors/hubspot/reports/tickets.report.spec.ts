@@ -78,7 +78,7 @@ describe('HubspotTicketsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('tickets', 'tickets', {
+    expect(reportSpyOn).toHaveBeenCalledWith('tickets', {
       after: 1000,
       filterGroups: [{}],
       limit: 100,

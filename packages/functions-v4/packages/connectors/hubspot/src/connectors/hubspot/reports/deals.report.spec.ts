@@ -79,7 +79,7 @@ describe('HubspotDealsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('deals', 'deals', {
+    expect(reportSpyOn).toHaveBeenCalledWith('deals', {
       after: 1000,
       filterGroups: [{}],
       limit: 100,

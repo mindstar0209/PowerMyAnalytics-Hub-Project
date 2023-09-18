@@ -126,7 +126,7 @@ describe('HubspotLineItemsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('line_items', 'line_items', {
+    expect(reportSpyOn).toHaveBeenCalledWith('line_items', {
       after: 1000,
       filterGroups: [{}],
       limit: 100,

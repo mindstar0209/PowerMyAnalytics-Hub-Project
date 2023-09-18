@@ -30,7 +30,7 @@ describe('AmazonMWSReturnsFBAReport', () => {
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/returnsFbaReport.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMWSReturnsFBAReport(), data, config);
+    testAmazonMWSBaseReport(account, new AmazonMWSReturnsFBAReport(), data);
   });
 
   it('should get empty queries when account is not FBA account', async () => {

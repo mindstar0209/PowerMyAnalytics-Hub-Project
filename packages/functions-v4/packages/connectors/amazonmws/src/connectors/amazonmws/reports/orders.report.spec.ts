@@ -25,7 +25,7 @@ describe('AmazonMWSOrdersReport', () => {
   });
 
   describe('asyncReportData', () => {
-    testAmazonMWSBaseReport(account, new AmazonMWSReturnsReport(), data, config);
+    testAmazonMWSBaseReport(account, new AmazonMWSReturnsReport(), data);
   });
 
   it('should get empty report', async () => {

@@ -39,7 +39,7 @@ describe('AmazonMWSEstimatedFeeReport', () => {
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/estimatedFeeReport.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMWSEstimatedFeeReport(), data, config);
+    testAmazonMWSBaseReport(account, new AmazonMWSEstimatedFeeReport(), data);
   });
 
   it('should get empty report', async () => {

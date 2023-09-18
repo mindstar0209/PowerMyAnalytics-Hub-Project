@@ -161,7 +161,7 @@ describe('Base Report', () => {
   });
 });
 
-export function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, data: any, config: any) {
+export function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, data: any) {
   const reportStatus = new DataResponse({processingStatus: 'DONE', reportDocumentId: 'abc'});
 
   jest.spyOn(report, 'report').mockResolvedValue(new AsyncDataResponse({}));
@@ -174,8 +174,7 @@ export function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, 
     new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     report,
     () => setupMockAsyncReportDownload(() => new DataResponse(data)),
-    undefined,
-    config
+    undefined
   );
 }
 

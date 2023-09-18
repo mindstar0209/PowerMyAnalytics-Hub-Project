@@ -77,15 +77,12 @@ export class DataConnectorReport {
   log!: SystemLogEntry;
 
   executionId: string | null = this.req ? this.req.header('function-execution-id') || null : null;
-  timeoutId?: NodeJS.Timeout;
 
   constructor(
     public connector: DataConnector,
     public params: ReportRequestParams,
     public organization: FirebaseFirestore.DocumentSnapshot,
-    private req?: express.Request,
-    private res?: express.Response,
-    private next?: express.NextFunction
+    private req?: express.Request
   ) {
     // TODO remove these checks after deploying all connectors (not done 2021-02-11)
     if ('organizationId' in this.params.config) {
@@ -97,11 +94,6 @@ export class DataConnectorReport {
     }
 
     this.resFields = new Set(params.fields);
-
-    // The report should timeout after 60 seconds for apps script sources (Data Studio and Google Sheets)
-    if (this.req && this.res && this.next && this.res?.locals.timeoutId) {
-      this.timeoutId = this.res.locals.timeoutId;
-    }
   }
 
   async logReport(accountId: string) {
@@ -535,10 +527,6 @@ export class DataConnectorReport {
         yield chunk;
       }
 
-      if (this.timeoutId) {
-        clearTimeout(this.timeoutId);
-      }
-
       await this.updateLog({
         status: 200,
         responseBytes,
@@ -558,10 +546,6 @@ export class DataConnectorReport {
 
     try {
       const report = await this.getWrapped();
-
-      if (this.timeoutId) {
-        clearTimeout(this.timeoutId);
-      }
 
       await this.updateLog({
         status: 200,

@@ -550,7 +550,7 @@ export abstract class DataConnector<
     return JSON.stringify(JSON.parse(String(content))[0]);
   }
 
-  async reportSetTimeout(req: express.Request, res: express.Response, next: express.NextFunction) {
+  reportSetTimeout(req: express.Request, res: express.Response, next: express.NextFunction) {
     // The report should timeout after 60 seconds for apps script sources (Data Studio and Google Sheets)
     if (req.query.source && ['google_data_studio', 'google_sheets'].includes(req.query.source as string)) {
       res.locals.timeoutId = setTimeout(() => {
@@ -560,12 +560,24 @@ export abstract class DataConnector<
           next(e);
           return;
         }
-      }, 60 * 1000);
+      }, 10 * 1000);
     }
   }
 
+  // The timeout was added to prevent the function from keep running after GCP timed out
+  async reportRequestHandleTimeout(req: express.Request, res: express.Response, next: express.NextFunction) {
+    try {
+      await this.reportRequest(req, res, next);
+    } finally {
+      if (res.locals.timeoutId) {
+        clearTimeout(res.locals.timeoutId);
+      }
+    }
+    return;
+  }
+
   async reportRequest(req: express.Request, res: express.Response, next: express.NextFunction) {
-    await this.reportSetTimeout(req, res, next);
+    this.reportSetTimeout(req, res, next);
     // Require an organization-level token for API access
     const urlTokenGeneration = 'https://hub.powermyanalytics.com/organizations?orgRoute=integrations/api';
 
@@ -592,7 +604,7 @@ export abstract class DataConnector<
     }
 
     const reportParams = this.reportRequestParams(req);
-    const report = new DataConnectorReport(this, reportParams, req.organizationSnapshot, req, res);
+    const report = new DataConnectorReport(this, reportParams, req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
 
     // If report allowed to be asynchronous and some live data is required, make it async
@@ -1260,8 +1272,8 @@ export abstract class DataConnector<
     app.use(organizationMiddleware); // Validate organization
     // app.use(pageViewMiddleware(this.type, 'report', 'Report ' + this.title)); // Track Page View
     app.use(accountMiddleware); // Validate account
-    app.get('/', this.reportRequest.bind(this));
-    app.post('/', this.reportRequest.bind(this));
+    app.get('/', this.reportRequestHandleTimeout.bind(this));
+    app.post('/', this.reportRequestHandleTimeout.bind(this));
     app.use(errorMiddleware); // Handle errors
 
     return app;

@@ -157,9 +157,7 @@
 
           <!-- Report editing controls -->
           <div *ngIf="pageState == 'reportEdit'" class="flex-row-end flex-row-align-center">
-            <mat-form-field
-              appearance="outline"
-              class="filter-input list-header-element fix-height duplicate-name-label">
+            <mat-form-field appearance="outline" class="filter-input list-header-element fix-height">
               <mat-label>{{ t('reportName') }}</mat-label>
               <input matInput [(ngModel)]="reportName" (input)="validateReportName()" />
               <mat-icon

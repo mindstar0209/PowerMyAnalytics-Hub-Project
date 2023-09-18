@@ -32,7 +32,7 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
     // make 2 reports with different queries - for created and modified reports. if modified failed at list we got the created
     const body = createBody(this.type, config, dateRange, properties);
     // https://developers.hubspot.com/docs/api/crm/search
-    const req = await client.getCustomObjects(this.type, this.type, body);
+    const req = await client.getCustomObjects(this.type, body);
 
     if (Array.isArray(req.data)) {
       // case of split date range

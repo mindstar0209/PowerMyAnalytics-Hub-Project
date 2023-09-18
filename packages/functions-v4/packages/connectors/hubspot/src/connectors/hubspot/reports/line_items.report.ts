@@ -25,7 +25,7 @@ export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccou
     // TODO handling with line items custom properties
     const properties = HubSpotDefaultProperties[this.type];
     const body = createBody(this.type, config, dateRange, properties);
-    const req = await client.getCustomObjects(this.type, this.type, body);
+    const req = await client.getCustomObjects(this.type, body);
 
     if (Array.isArray(req.data)) {
       // case of split date range

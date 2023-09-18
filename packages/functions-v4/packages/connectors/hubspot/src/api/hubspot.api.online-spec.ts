@@ -65,7 +65,7 @@ describe('Hubspot API', () => {
   });
 
   it('should get customObjects', async () => {
-    const res = await client.getCustomObjects('line_items', 'line_items', {});
+    const res = await client.getCustomObjects('line_items', {});
     // fs.writeFileSync('deals_Report.json', JSON.stringify(res.data));
     expect(res).toBeDefined();
   });

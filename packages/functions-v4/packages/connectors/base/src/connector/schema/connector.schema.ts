@@ -36,7 +36,6 @@ const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   boolean: column => (column.dataType = 'BOOLEAN'),
   dimension: column => {
     column.semantics.conceptType = 'DIMENSION';
-    column.semantics.semanticType = 'TEXT';
   },
   month: column => {
     column.semantics.semanticType = 'YEAR_MONTH';
@@ -165,6 +164,10 @@ export class ConnectorSchema {
           semantics = {conceptType: 'METRIC', semanticGroup: 'NUMERIC', semanticType: 'NUMBER'};
         } else {
           semantics = {conceptType: 'DIMENSION', semanticType: 'TEXT'};
+        }
+
+        if (id.toLowerCase().endsWith('_id')) {
+          semantics.conceptType = 'DIMENSION';
         }
 
         const column: InitialPartialColumn = {
@@ -333,6 +336,10 @@ export class ConnectorSchema {
     for (const item of items) {
       const data: any = metadata[item.name as string] || {};
       item.label = data.label || item.label;
+      if (item.collection) {
+        item.label += ' [collection]';
+      }
+
       item.description = data.description || item.description || '';
 
       if (data.isPII) {

@@ -29,6 +29,9 @@ interface SchemaMetadataItem {
 
 type InitialPartialColumn = {name: string; label: string; semantics: SchemaItem['semantics']} & Partial<SchemaItem>;
 
+const isColumnTypeNumber = (column: InitialPartialColumn) =>
+  column.semantics && column.semantics.semanticType === 'NUMBER';
+
 const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   live: column => (column.live = true),
   avg: column => (column.defaultAggregationType = 'AVG'),
@@ -49,11 +52,21 @@ const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   city: column => (column.semantics.semanticType = 'CITY'),
   region: column => (column.semantics.semanticType = 'REGION'),
   region_code: column => (column.semantics.semanticType = 'REGION_CODE'),
-  percent: column => (column.semantics.semanticType = 'PERCENT'),
-  duration: column => (column.semantics.semanticType = 'DURATION'),
+  percent: column => {
+    if (isColumnTypeNumber(column)) {
+      column.semantics.semanticType = 'PERCENT';
+    }
+  },
+  duration: column => {
+    if (isColumnTypeNumber(column)) {
+      column.semantics.semanticType = 'DURATION';
+    }
+  },
   currency: column => {
-    column.semantics.semanticGroup = 'CURRENCY';
-    column.semantics.semanticType = 'CURRENCY_USD';
+    if (isColumnTypeNumber(column)) {
+      column.semantics.semanticGroup = 'CURRENCY';
+      column.semantics.semanticType = 'CURRENCY_USD';
+    }
   },
   metro_code: () => {
     // Has a special inline handler

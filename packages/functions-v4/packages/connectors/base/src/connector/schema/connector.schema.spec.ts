@@ -72,6 +72,19 @@ describe('ConnectorSchema', () => {
       expect(columns.find(c => c.name === 'col1_value')!.label.endsWith(' [collection]')).toBeTruthy();
     });
 
+    it('should update currency only of column type is number', async () => {
+      jest.spyOn(schema, 'informationSchemaColumns').mockImplementation(() =>
+        Promise.resolve([
+          {COLUMN_NAME: 'col1', DATA_TYPE: 'number', COLUMN_COMMENTS: 'currency', TABLE_NAMES: 'test_a,test_b'},
+          {COLUMN_NAME: 'col2', DATA_TYPE: 'text', COLUMN_COMMENTS: 'currency', TABLE_NAMES: 'test_a,test_b'},
+        ])
+      );
+      const columns = await schema.getConstantSchema(false);
+
+      expect(columns.find(c => c.name === 'col1')!.semantics.semanticGroup!).toEqual('CURRENCY');
+      expect(columns.find(c => c.name === 'col2')!.semantics.semanticGroup!).not.toEqual('CURRENCY');
+    });
+
     it('should override concept type for columns that ends with _id', async () => {
       jest
         .spyOn(schema, 'informationSchemaColumns')

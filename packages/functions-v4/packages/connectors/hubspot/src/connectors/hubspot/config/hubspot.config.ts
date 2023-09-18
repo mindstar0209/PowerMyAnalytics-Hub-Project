@@ -18,12 +18,12 @@ export class HubspotConnectorConfig extends ConnectorConfig {
     const ticketStages = await client.pipelineStages('tickets');
 
     // retrieve "contact", "companies", "deal", "ticket" custom properties
-    const customProperties: Dictionary<HubSpotCustomProperty[]> = {};
+    const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
 
     await Promise.all(
       Object.entries(HubspotPropertiesTypes).map(async ([type, version]) => {
         const properties = await client.properties(type, version as unknown as string);
-        customProperties[type] = properties.custom.map(p => ({
+        customproperties[type] = properties.custom.map(p => ({
           name: p.name,
           label: p.label,
           description: p.description,
@@ -39,7 +39,7 @@ export class HubspotConnectorConfig extends ConnectorConfig {
       dealOwners,
       dealStages,
       ticketStages,
-      customProperties,
+      customproperties,
       customObjects,
     });
 

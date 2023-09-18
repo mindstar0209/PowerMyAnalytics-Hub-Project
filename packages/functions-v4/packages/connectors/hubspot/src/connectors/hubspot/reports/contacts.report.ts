@@ -16,22 +16,22 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubspotAuth.getClient(account);
 
-    if (account.customObjects && config.type in account.customObjects)
+    if (account.customObjects && this.type in account.customObjects)
       return await client.customObjectsReport(account, dateRange, config);
 
     const owners = account.dealOwners || {};
     const contactPersona = account.contactPersona || {};
     const customProperties: string[] = account.customproperties
-      ? account.customproperties[config.type].map(p => p.name)
+      ? account.customproperties[this.type].map(p => p.name)
       : [];
 
-    let properties = HubSpotDefaultProperties[config.type];
+    let properties = HubSpotDefaultProperties[this.type];
 
     // getting "Request-URI Too Large" error, do not ask for custom properties for accounts that have a lot of them #3727
     const propertiesLength = properties.join(',').length;
     const customPropertiesLength = customProperties.join(',').length;
     if (customPropertiesLength + propertiesLength <= 15012) {
-      properties = HubSpotDefaultProperties[config.type].concat(customProperties);
+      properties = HubSpotDefaultProperties[this.type].concat(customProperties);
     }
 
     const req = await client.getContacts(properties.join(','), config.page);

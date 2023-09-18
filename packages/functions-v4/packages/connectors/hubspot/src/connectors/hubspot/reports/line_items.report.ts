@@ -19,13 +19,13 @@ export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccou
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubspotAuth.getClient(account);
 
-    if (account.customObjects && config.type in account.customObjects)
+    if (account.customObjects && this.type in account.customObjects)
       return await client.customObjectsReport(account, dateRange, config);
 
     // TODO handling with line items custom properties
-    const properties = HubSpotDefaultProperties[config.type];
-    const body = createBody(config, dateRange, properties);
-    const req = await client.getCustomObjects(config.type, config.type, body);
+    const properties = HubSpotDefaultProperties[this.type];
+    const body = createBody(this.type, config, dateRange, properties);
+    const req = await client.getCustomObjects(this.type, this.type, body);
 
     if (Array.isArray(req.data)) {
       // case of split date range

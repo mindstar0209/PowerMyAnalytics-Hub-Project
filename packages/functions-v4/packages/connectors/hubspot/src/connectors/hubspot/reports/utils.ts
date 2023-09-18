@@ -31,11 +31,11 @@ export function collectCustomProperties(datum: any, customProperties: Set<string
   return JSON.stringify(custom);
 }
 
-export function createBody(config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
+export function createBody(type: string, config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
   let filter = {};
   switch (config.filter) {
     case 'created':
-      const createdDate = config.type.startsWith('custom_obj_') ? 'hs_createdate' : 'createdate';
+      const createdDate = type.startsWith('custom_obj_') ? 'hs_createdate' : 'createdate';
 
       filter = {
         filters: [
@@ -56,12 +56,12 @@ export function createBody(config: HubSpotReportDataConfig, dateRange: DateRange
       filter = {
         filters: [
           {
-            propertyName: HubspotPropertiesSearchLastModifiedDate[config.type],
+            propertyName: HubspotPropertiesSearchLastModifiedDate[type],
             operator: 'GTE',
             value: dateRange.start.getTime(),
           },
           {
-            propertyName: HubspotPropertiesSearchLastModifiedDate[config.type],
+            propertyName: HubspotPropertiesSearchLastModifiedDate[type],
             operator: 'LT',
             value: dateRange.end.getTime(),
           },

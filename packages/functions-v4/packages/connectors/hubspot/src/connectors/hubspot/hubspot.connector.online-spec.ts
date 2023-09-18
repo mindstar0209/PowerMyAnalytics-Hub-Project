@@ -7,8 +7,8 @@ HubspotAPIClient.rtdb = database();
 describe('Hubspot Connector', () => {
   const context: any = {
     connector: new HubspotConnector(database(), firestore(), auth()),
-    accountId: 'hubspot-1162114',
-    organizationId: 'gxkqqMMRD9VpWw5R8HiZ',
+    accountId: 'hubspot-1708946',
+    organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 
   testConnectorOnline(context);

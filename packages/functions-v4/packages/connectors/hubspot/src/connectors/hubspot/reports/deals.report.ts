@@ -21,18 +21,18 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubspotAuth.getClient(account);
 
-    if (account.customObjects && config.type in account.customObjects)
+    if (account.customObjects && this.type in account.customObjects)
       return await client.customObjectsReport(account, dateRange, config);
 
     const dealOwners = account.dealOwners || {};
     const dealStages = account.dealStages || {};
 
-    const customProperties = account.customproperties ? account.customproperties[config.type].map(p => p.name) : [];
-    const properties = HubSpotDefaultProperties[config.type].concat(customProperties);
+    const customProperties = account.customproperties ? account.customproperties[this.type].map(p => p.name) : [];
+    const properties = HubSpotDefaultProperties[this.type].concat(customProperties);
     // make 2 reports with different queries - for created and modified reports. if modified failed at list we got the created
-    const body = createBody(config, dateRange, properties);
+    const body = createBody(this.type, config, dateRange, properties);
     // https://developers.hubspot.com/docs/api/crm/search
-    const req = await client.getCustomObjects(config.type, config.type, body);
+    const req = await client.getCustomObjects(this.type, this.type, body);
 
     if (Array.isArray(req.data)) {
       // case of split date range
@@ -49,7 +49,7 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
       }
       delete datum.hs_createdate;
       datum.date = datum.createdate;
-      datum[`${HubspotPropertiesIdPref[config.type]}hs_object_id`] = datum.hs_object_id; // unique name for object id
+      datum[`${HubspotPropertiesIdPref[this.type]}hs_object_id`] = datum.hs_object_id; // unique name for object id
       for (const field of HubspotRoundingFields) {
         if (datum[field]) {
           // Convert these fields to numbers

@@ -283,7 +283,7 @@ export class HubspotAPIClient {
       dateRange.end.setDate(dateRange.end.getDate() + 1);
 
       const properties: string[] = config.fields.map(f => f.slice(config.type.length + 1)).filter(Boolean);
-      const body = createBody(config, dateRange, properties);
+      const body = createBody(config.type, config, dateRange, properties);
 
       // https://developers.hubspot.com/docs/api/crm/search
       const req = await client.getCustomObjects(account.customObjects[config.type].id, config.type, body);

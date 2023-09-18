@@ -307,6 +307,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   // Templates
   templates: TemplateDataExplorer[] = [];
   templatesForConnector: TemplateDataExplorer[] = [];
+  reportNameError = false;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -1034,13 +1035,18 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     }
     return false;
   }
-
+  countExistingReportName(name: string) {
+    return this.reports.filter(r => r.name === name).length;
+  }
   reportCreate() {
     // Begin report creation by resetting the report/api states
     this.store.dispatch([new ClearReportAction(), new ClearSubTitlesAction(), new ClearDataAction()]);
     this.store.dispatch(new SetActiveTab('connectors'));
 
-    this.reportName = 'Unnamed';
+    this.reportName =
+      this.countExistingReportName('Unnamed') == 0
+        ? 'Unnamed'
+        : 'Unnamed_' + (this.countExistingReportName('Unnamed') + 1);
     this.pageState = 'reportEdit';
     this.reportEditState = 'create';
   }
@@ -1074,6 +1080,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.isReportLoadingEdit = true;
     this.reportEditState = 'edit';
     this.reportEditId = report.id;
+    this.validateReportName();
     this.loaderDialog = this.dialog.open(ProgressComponent, {disableClose: true});
 
     this.store
@@ -1289,7 +1296,17 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.snackBar.open(message, null, {duration: 3000});
     this.reportListBack();
   }
-
+  validateReportName() {
+    const reportName = this.reportName.replace(/\s/g, '').toLowerCase();
+    const report = this.reports.find(r => {
+      if (r.id != this.reportEditId) {
+        if (r.name.replace(/\s/g, '').toLowerCase() === reportName) {
+          return true;
+        }
+      }
+    });
+    report ? (this.reportNameError = true) : (this.reportNameError = false);
+  }
   reportDuplicate(report: ReportDefinitionModel) {
     const reportCopy = omit(Object.assign({}, report), [
       'organizationId',

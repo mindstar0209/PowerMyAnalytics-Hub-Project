@@ -336,9 +336,6 @@ export class ConnectorSchema {
     for (const item of items) {
       const data: any = metadata[item.name as string] || {};
       item.label = data.label || item.label;
-      if (item.collection) {
-        item.label += ' [collection]';
-      }
 
       item.description = data.description || item.description || '';
 
@@ -411,6 +408,13 @@ export class ConnectorSchema {
     // Update metadata in the database
     if (!isEqual(metadata, newMetadata)) {
       await metadataRef.set(newMetadata);
+    }
+
+    // Must be done after metadataRef is updated
+    for (const item of newItems) {
+      if (item.collection) {
+        item.label += ' [collection]';
+      }
     }
 
     if (hideFields) {

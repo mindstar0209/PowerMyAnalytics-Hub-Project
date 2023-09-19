@@ -4,8 +4,9 @@
 }
 
 .connector-search {
-  margin: -12px 0 12px 24px;
-  width: 80%;
+  display: flex;
+  align-content: center;
+  width: 100%;
 }
 
 .connector-search-none {
@@ -33,7 +34,7 @@ mat-action-list {
 }
 
 .expansion-panel-margin {
-  margin-left: 24px;
+  margin-left: 0px;
 }
 
 .margin-choose {
@@ -41,6 +42,7 @@ mat-action-list {
   padding-bottom: 6px;
 }
 
-::ng-deep .connector-multiselect .mat-list-item .mat-list-item-content {
+/* TODO(mdc-migration): The following rule targets internal classes of list that may no longer apply for the MDC version. */
+::ng-deep .connector-multiselect .mat-mdc-list-item .mat-list-item-content {
   padding-right: 8px !important;
 }

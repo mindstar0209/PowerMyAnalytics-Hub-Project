@@ -73,17 +73,11 @@ export class BillingService extends BaseService {
 
     return true;
   }
-
+  // enable button to be visible if there is a payment method. reduced conditions according to Morgan request
   canRemovePayment(organization: OrganizationModel, user: UserModel): boolean {
-    if (
-      organization.billing.paymentMethod &&
-      (this.isBillingActive(organization.billing) ||
-        this.isBillingExpired(organization.billing) ||
-        this.isBillingUnpaid(organization.billing))
-    ) {
+    if (organization.billing.paymentMethod) {
       return true;
     }
-
     return false;
   }
 

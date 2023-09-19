@@ -1,0 +1,74 @@
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {QuoraAccount} from '../../../quora.account';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {QuoraAuth} from '../../../auth/quora.auth';
+
+export interface QuoraReportDataConfig extends ReportDataConfig {
+  account_id: string;
+  attribution_windows?: string;
+  page?: number;
+}
+
+export abstract class BaseQuoraReport extends ConnectorReport<QuoraAccount, QuoraReportDataConfig> {
+  level = 'ACCOUNT';
+
+  quoraRequiredFields = ['conversions']; // must be conversions because we always ask for conversionTypes and need it for the formulas
+
+  quoraMetrics = ['clicks', 'conversions', 'impressions', 'spend', 'leadsGenerated', 'formCompletionRate'];
+
+  quoraConversionTypes = [
+    'Generic',
+    'AppInstall',
+    'Purchase',
+    'GenerateLead',
+    'CompleteRegistration',
+    'AddPaymentInfo',
+    'AddToCart',
+    'AddToWishlist',
+    'InitiateCheckout',
+    'Search',
+  ];
+
+  quoraCurrencyFields = ['spend', 'dailyBudget', 'lifetimeBudget', 'bidAmount'];
+
+  abstract buildData(res: DataResponse, dateRange: DateRange): DataResponse;
+
+  // quora currencyFields are in local currency, in units of one ten-thousandth of the local base currency
+  fixCurrencyFields(datum: any, currencyFields: string[]) {
+    currencyFields.forEach(currencyField => {
+      if (datum[currencyField]) {
+        datum[currencyField] /= 10000;
+      }
+    });
+  }
+
+  buildParams(config: QuoraReportDataConfig, dateRange: DateRange): any {
+    config.attribution_windows = config.attribution_windows || '';
+
+    return {
+      attributionWindows: config.attribution_windows === '' ? 'CLICK_28_DAY,VIEW_1_DAY' : config.attribution_windows,
+      conversionTypes: this.quoraConversionTypes.join(','),
+      startDate: toShortISO(dateRange.start),
+      endDate: toShortISO(dateRange.end),
+      level: this.level,
+      offset: config.page || 0,
+    };
+  }
+
+  async report(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig) {
+    const client = QuoraAuth.getClient(account);
+    const params = this.buildParams(config, dateRange);
+    const report = await client.requestReport(config.account_id, params);
+
+    return this.buildData(report, dateRange);
+  }
+
+  queries(account: QuoraAccount) {
+    const adAccounts = account.accounts ?? [];
+
+    return adAccounts.map(a => ({account_id: a.id, attribution_windows: ''}));
+  }
+}

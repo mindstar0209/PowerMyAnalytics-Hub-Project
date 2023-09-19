@@ -11,7 +11,8 @@
       [class.logo-image-sm]="isAdminSettingApiKey || !pmaService.isSignedIn"
       (click)="toggleAdminCommands()"
       matTooltip="Version {{ version }}"
-      matTooltipPosition="left" />
+      matTooltipPosition="below"
+      alt="" />
 
     <!-- Actions -->
     <div class="layout_flex_row_end layout_flex_align_items_center">
@@ -21,9 +22,9 @@
         class="button-standard-primary"
         *ngIf="platform === 'OfficeOnline' && !pmaService.isSignedIn"
         matTooltip="Log in"
-        matTooltipPosition="left"
+        matTooltipPosition="below"
         (click)="signInAuth()">
-        <mat-icon>login</mat-icon>
+        <mat-icon class="button-icon">login</mat-icon>
       </button>
 
       <!-- For MICROSOFT CERTIFICATION sign in using API key, like Excel desktop platform -->
@@ -32,14 +33,13 @@
         class="button-margin"
         *ngIf="platform === 'OfficeOnline' && !pmaService.isSignedIn && isMicrosoftCertification"
         matTooltip="Log in using API key"
-        matTooltipPosition="left"
+        matTooltipPosition="below"
         (click)="excelSetDesktopPlatform()">
-        <mat-icon>login</mat-icon>
+        <mat-icon class="button-icon">login</mat-icon>
       </button>
 
       <!-- Sign in using API key (Excel desktop platform or admin override) -->
       <mat-form-field
-        appearance="legacy"
         class="api-key-input"
         *ngIf="(isAdmin && isAdminSettingApiKey) || (!pmaService.isSignedIn && platform === 'OfficeDesktop')">
         <mat-label>Key</mat-label>
@@ -51,9 +51,9 @@
         class="button-standard-primary button-margin"
         *ngIf="(isAdmin && isAdminSettingApiKey) || (!pmaService.isSignedIn && platform === 'OfficeDesktop')"
         matTooltip="Set API key"
-        matTooltipPosition="left"
+        matTooltipPosition="below"
         (click)="signInApiKey()">
-        <mat-icon>login</mat-icon>
+        <mat-icon class="button-icon">login</mat-icon>
       </button>
 
       <!-- Sign out (Excel platforms only) -->
@@ -68,20 +68,20 @@
           appState === appStateValue.None
         "
         matTooltip="Log out"
-        matTooltipPosition="left"
+        matTooltipPosition="below"
         (click)="excelSignOut()">
-        <mat-icon>login</mat-icon>
+        <mat-icon class="button-icon">login</mat-icon>
       </button>
 
       <!-- Bug report -->
       <button
         mat-raised-button
-        class="button-standard button-margin"
+        class="button-standard button-margin button-icon"
         *ngIf="pmaService.isSignedIn && !isAdminSettingApiKey && appState === appStateValue.None"
         matTooltip="Request support"
-        matTooltipPosition="left"
+        matTooltipPosition="below"
         (click)="bugReportCreate()">
-        <mat-icon>bug_report</mat-icon>
+        <mat-icon class="button-icon">bug_report</mat-icon>
       </button>
     </div>
   </ng-container>
@@ -95,9 +95,9 @@
     *ngIf="appState === appStateValue.None"
     class="button-standard button-margin"
     matTooltip="Override API key"
-    matTooltipPosition="left"
+    matTooltipPosition="below"
     (click)="isAdminSettingApiKey = true">
-    <mat-icon>fingerprint</mat-icon>
+    <mat-icon class="button-icon">fingerprint</mat-icon>
   </button>
 
   <!-- Test miscellaneous -->
@@ -105,13 +105,13 @@
     mat-raised-button
     class="button-standard button-margin"
     matTooltip="Test something"
-    matTooltipPosition="left"
+    matTooltipPosition="below"
     (click)="testMisc()">
-    <mat-icon>stars</mat-icon>
+    <mat-icon class="button-icon">stars</mat-icon>
   </button>
 </div>
 
-<!-- Value proposition (required by Micosoft for paid service) -->
+<!-- Value proposition (required by Microsoft for paid service) -->
 <div *ngIf="!pmaService.isSignedIn" class="pane font-14">
   <div *ngIf="platform !== 'OfficeDesktop'">
     <br />
@@ -267,7 +267,7 @@
       </mat-form-field>
 
       <!-- Description -->
-      <mat-form-field class="layout_width_100 font-14">
+      <mat-form-field class="layout_width_100 font-14" appearance="fill">
         <mat-label>Description of problem</mat-label>
         <textarea matInput placeholder="" formControlName="bugDescription" rows="5"></textarea>
         <mat-error *ngIf="bugForm.controls['bugDescription'].invalid">The description is required</mat-error>
@@ -275,8 +275,8 @@
     </form>
   </div>
 
-  <div class="layout_flex_row layout_flex_align_items_center">
-    <div class="layout_spacer"></div>
+  <div class="layout_flex_row layout_flex_align_items_center fix-list-container">
+    <div class="layout_spacer fix-list-container"></div>
     <button
       mat-raised-button
       type="submit"
@@ -285,7 +285,7 @@
       [disabled]="!bugForm.valid">
       Submit
     </button>
-    <div class="layout_spacer"></div>
+    <div class="layout_spacer fix-list-container"></div>
   </div>
 </div>
 
@@ -302,8 +302,13 @@
     <div *ngIf="userHasOrganizations()" class="layout_flex_row_end layout_flex_align_items_center">
       <!-- Add report or report template -->
       <div class="layout_spacer"></div>
-      <button mat-raised-button class="button-standard" matTooltip="Add report" matTooltipPosition="left">
-        <mat-icon [matMenuTriggerFor]="menuCommands">add</mat-icon>
+      <button
+        mat-raised-button
+        class="button-standard button-margin button-icon"
+        matTooltip="Add report"
+        matTooltipPosition="below"
+        [matMenuTriggerFor]="menuCommands">
+        <mat-icon class="button-icon">add</mat-icon>
 
         <mat-menu #menuCommands="matMenu">
           <button mat-menu-item (click)="reportCreate(false)">
@@ -312,15 +317,13 @@
           </button>
 
           <button mat-menu-item *ngIf="isTemplate()" (click)="reportCreate(true)">
-            <mat-icon>add_box</mat-icon>
+            <mat-icon class="button-icon">add_box</mat-icon>
             <span>Add Report to Template</span>
           </button>
 
           <!-- Templates are available in Sheets only -->
           <button mat-menu-item [matMenuTriggerFor]="menuTemplate" *ngIf="platform === 'sheets' && isAllowTemplates">
-            <mat-icon [matMenuTriggerFor]="menuTemplate" class="color-primary cursor-pointer"
-              >batch_prediction</mat-icon
-            >
+            <mat-icon class="color-primary cursor-pointer">batch_prediction</mat-icon>
             <span>Create Template</span>
           </button>
         </mat-menu>
@@ -337,12 +340,13 @@
 
       <!-- Refresh report data or update report list (not for platform 'hub') -->
       <button
+        [matMenuTriggerFor]="menuCommandsRefresh"
         mat-raised-button
         *ngIf="platform != 'hub'"
-        class="button-standard button-margin"
+        class="button-standard button-margin fix-toolbar-icon"
         matTooltip="Refresh reports"
-        matTooltipPosition="left">
-        <mat-icon [matMenuTriggerFor]="menuCommandsRefresh">refresh</mat-icon>
+        matTooltipPosition="below">
+        <mat-icon class="button-icon">refresh</mat-icon>
 
         <mat-menu #menuCommandsRefresh="matMenu">
           <button mat-menu-item (click)="reportRefresh('all')">
@@ -361,20 +365,21 @@
       <button
         mat-raised-button
         *ngIf="platform === 'sheets' && reportsService.reportList.length > 0"
-        class="button-standard button-margin"
+        class="button-standard button-margin fix-toolbar-icon"
         matTooltip="Schedule refresh"
-        matTooltipPosition="left"
+        matTooltipPosition="below"
         (click)="schedulePrepare()">
-        <mat-icon>alarm</mat-icon>
+        <mat-icon class="button-icon">alarm</mat-icon>
       </button>
 
       <!-- Sort list -->
       <button
         mat-raised-button
-        class="button-standard button-margin"
+        class="button-standard button-margin fix-toolbar-icon"
         matTooltip="Sort reports"
-        matTooltipPosition="left">
-        <mat-icon [matMenuTriggerFor]="menuCommandsSort" class="cursor-pointer">sort_by_alpha</mat-icon>
+        matTooltipPosition="below"
+        [matMenuTriggerFor]="menuCommandsSort">
+        <mat-icon class="cursor-pointer button-icon">sort_by_alpha</mat-icon>
 
         <mat-menu #menuCommandsSort="matMenu">
           <button mat-menu-item (click)="sortReportList('report')">
@@ -398,14 +403,14 @@
 
   <!-- List -->
   <div *ngIf="reportsService.isReportListLoading" class="pane layout_flex_row_start layout_flex_align_items_center">
-    <div>Loading reports</div>
+    <div>Loading reports &nbsp;</div>
     <mat-spinner [diameter]="30" class="reports-list-loading"></mat-spinner>
   </div>
 
   <mat-list *ngIf="!reportsService.isReportListLoading">
     <mat-list-item *ngFor="let report of reportsService.reportList">
       <!-- Report list item -->
-      <span matLine class="font-14">
+      <span matListItemTitle class="font-14">
         <span matTooltip="{{ report.Sheet + ':' + report.Cell }}" matTooltipPosition="below">{{
           report.Sheet + ':' + report.Cell
         }}</span>
@@ -420,17 +425,18 @@
 
         <span class="report-list-item-italic">{{ getReportConnectorName(report) }}</span>
       </span>
-      <span matLine class="font-14 color-accent" matTooltip="{{ report.Name }}" matTooltipPosition="below">{{
+      <span matListItemLine class="font-14 color-accent" matTooltip="{{ report.Name }}" matTooltipPosition="below">{{
         report.Name
       }}</span>
-
       <!-- Report list item commands -->
-      <div class="layout_spacer"></div>
-      <mat-icon [matMenuTriggerFor]="menuReport" class="cursor-pointer">more_vert</mat-icon>
+      <span matListItemMeta class="fix-icon">
+        <mat-icon [matMenuTriggerFor]="menuReport" class="cursor-pointer">more_vert</mat-icon>
+      </span>
       <mat-menu #menuReport="matMenu">
         <button mat-menu-item (click)="previewReport(report); previewScrollTo(toolbar)">Summary</button>
 
-        <!-- Editing commands only available when the current user has access to the PMA organization of the report.  Disable Move/Duplicate template report -->
+        <!-- Editing commands only available when the current user has access to the PMA organization of the report.
+          Disable Move/Duplicate template report -->
         <ng-container *ngIf="userIsInOrganization(report['Organization ID'])">
           <button mat-menu-item (click)="reportSelect(report); reportRefresh('selected')">Refresh</button>
           <button mat-menu-item (click)="reportSelect(report); reportEdit()">Edit</button>
@@ -499,8 +505,8 @@
     *ngIf="!template || (template && template.action === 'none')"
     class="layout_flex_row_center layout_flex_align_items_center report-create-update">
     <mat-form-field appearance="outline" class="report-name-input">
-      <mat-label>Report Name</mat-label>
-      <input matInput [(ngModel)]="reportName" />
+      <mat-label class="">Report Name</mat-label>
+      <input matInput [(ngModel)]="reportName" class="" />
     </mat-form-field>
 
     <div class="layout_spacer"></div>

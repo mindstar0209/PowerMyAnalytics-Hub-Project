@@ -102,6 +102,7 @@ class API extends OAuth {
           'matthew.kretman@powermyanalytics.com',
           'chris.araldi@powermyanalytics.com',
           'support@powermyanalytics.com',
+          'nofar.hammer@powermyanalytics.com',
         ].indexOf(email) > -1
       );
     } catch (e) {
@@ -294,6 +295,9 @@ class API extends OAuth {
     reportId: string,
     isDebug: boolean
   ) {
+    if (isDebug) {
+      console.log('Sheets: ' + 'setting table');
+    }
     // Build column names (optionally using explicit column names for multi-connector templates)
     let columns;
     if (fieldNames && fieldNames.length > 0 && fieldNames[0] == 'template') {
@@ -314,10 +318,18 @@ class API extends OAuth {
       table.push(columns);
     }
 
+    if (isDebug) {
+      console.log('Sheets: ' + 'building table data');
+    }
+
     // Build table data, optionally showing 'No data' when there is no data
     data.forEach(d => table.push(schema.map(f => d[f.name])));
     if (data.length == 0 && options.showNoData) {
       table.push(schema.map(f => 'No data'));
+    }
+
+    if (isDebug) {
+      console.log('Sheets: ' + 'building table data done');
     }
 
     // Set table range (excluding date-range header)
@@ -328,6 +340,15 @@ class API extends OAuth {
     const range = sheet.getRange(row + rowOffsetHeaderDateRange, column, table.length, columns.length);
     //console.log('Sheets: ' + 'setTable', fieldNames, columns, schema, limit, table.length, columns.length);
 
+    if (isDebug) {
+      console.log(
+        'Sheets: ' + 'setTable rangeFormatting',
+        row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns,
+        column,
+        1,
+        columns.length
+      );
+    }
     // Retain column formatting by getting formatting from first data row (if data already exists)
     const rangeFormatting = sheet.getRange(
       row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns,
@@ -343,7 +364,10 @@ class API extends OAuth {
     // let formattingWrap: any[] = [];
 
     const rangeFormattingCheck = rangeFormatting.getValues()[0];
-    if (rangeFormattingCheck[0] !== '') {
+    if (rangeFormattingCheck.some(v => v !== '')) {
+      if (isDebug) {
+        console.log('Sheets: ' + 'sample format');
+      }
       isExistingFormatting = true;
       formattingTextStyles = rangeFormatting.getTextStyles();
       formattingHorizontal = rangeFormatting.getHorizontalAlignments();
@@ -448,6 +472,9 @@ class API extends OAuth {
     }
     range.setValues(table);
 
+    if (isDebug) {
+      console.log('Sheets: ' + 'Decimal column indecies');
+    }
     // Set column formatting. https://developers.google.com/sheets/api/guides/formats
     // NOTE: Formula fields may not have the semanticType property
 
@@ -957,6 +984,15 @@ class API extends OAuth {
           }
         }
       });
+
+      if (isDebug) {
+        console.log(
+          'Sheets: ' + 'Report handle null values in numeric fields:',
+          spreadsheetId,
+          reportId,
+          new Date().toISOString()
+        );
+      }
 
       // Handle null values in numeric fields
       schema.forEach((f: any) => {
@@ -1560,5 +1596,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-  return '194'; // PRODUCTION: Change to the next deployed version of apps script
+  return '200'; // PRODUCTION: Change to the next deployed version of apps script
 }

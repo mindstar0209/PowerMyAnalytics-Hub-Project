@@ -24,7 +24,8 @@
     "@pma-functions/connectors-outbrain": "file:../connectors/outbrain",
     "@pma-functions/connectors-woocommerce": "file:../connectors/woocommerce",
     "@pma-functions/connectors-tiktok": "file:../connectors/tiktok",
-    "@pma-functions/connectors-woocommerce": "file:../connectors/woocommerce",
+    "@pma-functions/connectors-quora": "file:../connectors/quora",
+    "@pma-functions/connectors-google": "file:../connectors/google",
     "@pma-functions/connectors-amazonmws": "file:../connectors/amazonmws"
   }
 }

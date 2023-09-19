@@ -455,6 +455,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
                 delete datum.originalUnitPriceSet;
                 delete datum.originalTotalSet;
 
+                // those fields are calculate in json file
                 datum.line_item_net_amount = datum.line_item_gross_amount + datum.line_item_discount;
                 datum.line_item_total_amount = datum.line_item_net_amount + datum.line_item_taxes;
             }
@@ -499,6 +500,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     if (reportStatus.status === 'FAILED' || reportStatus.status === 'EXPIRED') {
       console.error(reportStatus.status + ' - ' + reportStatus.errorCode);
       if (reportStatus.errorCode === 'ACCESS_DENIED') {
+        throw new UnrecoverableError(reportStatus.status + ' - ' + reportStatus.errorCode);
+      }
+      //temp fix for #3982
+      if (reportStatus.errorCode === 'INTERNAL_SERVER_ERROR') {
         throw new UnrecoverableError(reportStatus.status + ' - ' + reportStatus.errorCode);
       }
 

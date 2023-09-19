@@ -1037,6 +1037,8 @@ export const GA4Fields: Dictionary = {
     'year',
     'unifiedPagePathScreen',
     'sessionManualAdContent',
+    'sessionManualTerm',
+    'firstUserManualAdContent',
   ],
   metrics: [
     'active1DayUsers',

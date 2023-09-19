@@ -74,6 +74,6 @@ export class CartStackAPIClient {
       enddate: end,
       returntype: 'day',
     });
-    return new DataResponse([site.data]);
+    return site.data;
   }
 }

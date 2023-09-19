@@ -25,9 +25,9 @@ export class CartStackSitesReport extends ConnectorReport<CartStackAccount, Cart
 
     // generate null rows for dates that not in the report
     const paddingDays: any[] = [{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}];
-    const siteURL = sites.data[0].site.URL;
+    const siteURL = sites.site.URL;
 
-    const report = sites.data[0].dashboard.daily.map((datum: any) => {
+    const report = sites.dashboard.daily.map((datum: any) => {
       const fixed = fixKeysName(datum);
       fixed.site_url = siteURL;
       fixed.date = fixed.Date;

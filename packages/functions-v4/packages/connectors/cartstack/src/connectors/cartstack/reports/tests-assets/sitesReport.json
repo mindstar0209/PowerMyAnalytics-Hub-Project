@@ -1,76 +1,74 @@
-[
-  {
-    "site": {
-      "URL": "www.hotelsolyluna.com"
+{
+  "site": {
+    "URL": "www.hotelsolyluna.com"
+  },
+  "query": {
+    "Site ID": "k5JcXVtK",
+    "Start Date": "2021-12-04",
+    "End Date": "2022-12-05"
+  },
+  "dashboard": {
+    "summary": {
+      "Recovered Revenue": 0,
+      "Abandon Carts": 0,
+      "Recovered Carts": 0,
+      "Conversion Rate": 0,
+      "Average Order": 0,
+      "Email Sent": 0,
+      "Open Rate": 0,
+      "Click Rate": 0,
+      "Bounce Rate": 0,
+      "Unsubscribes": 0
     },
-    "query": {
-      "Site ID": "k5JcXVtK",
-      "Start Date": "2021-12-04",
-      "End Date": "2022-12-05"
-    },
-    "dashboard": {
-      "summary": {
-        "Recovered Revenue": 0,
-        "Abandon Carts": 0,
-        "Recovered Carts": 0,
-        "Conversion Rate": 0,
-        "Average Order": 0,
-        "Email Sent": 0,
-        "Open Rate": 0,
-        "Click Rate": 0,
-        "Bounce Rate": 0,
-        "Unsubscribes": 0
+    "daily": [
+      {
+        "Date": "2022-12-05",
+        "Recovered Revenue": 1,
+        "Abandon Carts": 1,
+        "Recovered Carts": 1,
+        "Conversion Rate": 1,
+        "Average Order": 1,
+        "Email Sent": 1,
+        "Open Count": 1,
+        "Open Rate": 1,
+        "Click Count": 1,
+        "Click Rate": 1,
+        "Bounce Count": 1,
+        "Bounce Rate": 1,
+        "Unsubscribes": 1
       },
-      "daily": [
-        {
-          "Date": "2022-12-05",
-          "Recovered Revenue": 1,
-          "Abandon Carts": 1,
-          "Recovered Carts": 1,
-          "Conversion Rate": 1,
-          "Average Order": 1,
-          "Email Sent": 1,
-          "Open Count": 1,
-          "Open Rate": 1,
-          "Click Count": 1,
-          "Click Rate": 1,
-          "Bounce Count": 1,
-          "Bounce Rate": 1,
-          "Unsubscribes": 1
-        },
-        {
-          "Date": "2022-12-04",
-          "Recovered Revenue": 2,
-          "Abandon Carts": 2,
-          "Recovered Carts": 2,
-          "Conversion Rate": 2,
-          "Average Order": 2,
-          "Email Sent": 2,
-          "Open Count": 2,
-          "Open Rate": 2,
-          "Click Count": 2,
-          "Click Rate": 2,
-          "Bounce Count": 2,
-          "Bounce Rate": 2,
-          "Unsubscribes": 2
-        },
-        {
-          "Date": "2022-12-03",
-          "Recovered Revenue": 3,
-          "Abandon Carts": 3,
-          "Recovered Carts": 3,
-          "Conversion Rate": 3,
-          "Average Order": 3,
-          "Email Sent": 3,
-          "Open Count": 3,
-          "Open Rate": 3,
-          "Click Count": 3,
-          "Click Rate": 3,
-          "Bounce Count": 3,
-          "Bounce Rate": 3,
-          "Unsubscribes": 3
-        }
-      ]
-    }
+      {
+        "Date": "2022-12-04",
+        "Recovered Revenue": 2,
+        "Abandon Carts": 2,
+        "Recovered Carts": 2,
+        "Conversion Rate": 2,
+        "Average Order": 2,
+        "Email Sent": 2,
+        "Open Count": 2,
+        "Open Rate": 2,
+        "Click Count": 2,
+        "Click Rate": 2,
+        "Bounce Count": 2,
+        "Bounce Rate": 2,
+        "Unsubscribes": 2
+      },
+      {
+        "Date": "2022-12-03",
+        "Recovered Revenue": 3,
+        "Abandon Carts": 3,
+        "Recovered Carts": 3,
+        "Conversion Rate": 3,
+        "Average Order": 3,
+        "Email Sent": 3,
+        "Open Count": 3,
+        "Open Rate": 3,
+        "Click Count": 3,
+        "Click Rate": 3,
+        "Bounce Count": 3,
+        "Bounce Rate": 3,
+        "Unsubscribes": 3
+      }
+    ]
   }
-]
+}

@@ -1,4 +1,3 @@
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -51,33 +50,31 @@ describe('CartStackSitesReport', () => {
     account,
     new CartStackConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CartStackSitesReport(),
-    () => setupMockReport(() => new DataResponse(data))
+    () => setupMockReport(() => data)
   );
 
   it('should get an empty report', async () => {
-    const emptyReport = [
-      {
-        site: {
-          URL: 'www.hotelsolyluna.com',
-        },
-        query: {
-          'Site ID': 'k5JcXVtK',
-          'Start Date': '2021-12-04',
-          'End Date': '2022-12-05',
-        },
-        dashboard: {
-          daily: [],
-        },
+    const emptyReport = {
+      site: {
+        URL: 'www.hotelsolyluna.com',
       },
-    ];
-    setupMockReport(() => new DataResponse(emptyReport));
+      query: {
+        'Site ID': 'k5JcXVtK',
+        'Start Date': '2021-12-04',
+        'End Date': '2022-12-05',
+      },
+      dashboard: {
+        daily: [],
+      },
+    };
+    setupMockReport(() => emptyReport);
     const req = await report.report(account, dateRange, config);
 
     expect(req.data.length).toEqual(2); //padding
   });
 
   it('should return site report', async () => {
-    setupMockReport(() => new DataResponse(data));
+    setupMockReport(() => data);
     dateRange = {start: new Date('2021-12-04'), end: new Date('2021-12-07')};
     const req = await report.report(account, dateRange, config);
 
@@ -88,7 +85,7 @@ describe('CartStackSitesReport', () => {
   });
 
   it('should create padding days ', async () => {
-    setupMockReport(() => new DataResponse(data));
+    setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
 

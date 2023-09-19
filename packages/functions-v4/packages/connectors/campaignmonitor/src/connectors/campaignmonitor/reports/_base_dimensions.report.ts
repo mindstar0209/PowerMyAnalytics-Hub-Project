@@ -4,8 +4,8 @@ import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/c
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export interface CampaignMonitorBaseDimensionsConfig extends ReportDataConfig {
-  page?: number;
   client_id: string;
+  page?: number;
 }
 
 export abstract class CampaignMonitorBaseDimensionsReport extends DateInvariantConnectorReport<

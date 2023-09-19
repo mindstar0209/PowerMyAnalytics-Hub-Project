@@ -51,14 +51,14 @@ describe('CampaignMonitorAutomationsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockCampaignMonitorAPI {
-      async journeyReport(...args: any[]) {
+      async journeySummary(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
     jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
-    return jest.spyOn(api, 'journeyReport');
+    return jest.spyOn(api, 'journeySummary');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -74,13 +74,13 @@ describe('CampaignMonitorAutomationsReport', () => {
   it('should get automations report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const jorneyReport = await report.report(account, dateRange, config);
+    const journey = await report.report(account, dateRange, config);
 
-    expect(jorneyReport.data[0]).not.toHaveProperty('EmailID');
-    expect(jorneyReport.data[0]).not.toHaveProperty('Name');
+    expect(journey.data[0]).not.toHaveProperty('EmailID');
+    expect(journey.data[0]).not.toHaveProperty('Name');
 
-    expect(jorneyReport.data[0].automation.email_id).toEqual('d3bc98dae1ff8806eaad8cfcfe187821');
-    expect(jorneyReport.data[0].automation.email_name).toEqual('Welcome');
-    expect(jorneyReport.data[0].date).toBeDefined();
+    expect(journey.data[0].automation.email_id).toEqual('d3bc98dae1ff8806eaad8cfcfe187821');
+    expect(journey.data[0].automation.email_name).toEqual('Welcome');
+    expect(journey.data[0].date).toBeDefined();
   });
 });

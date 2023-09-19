@@ -26,27 +26,27 @@ export class CampaignMonitorCampaignsReport extends LifetimeConnectorReport {
 
     await validateSubAccount(account, config);
 
-    const campaignReport = await client.campaignReport(config.campaign_id);
+    const report = await client.campaignSummary(config.campaign_id);
 
     const today = new Date();
 
-    campaignReport.date = today;
-    campaignReport.campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
+    report.date = today;
+    report.campaign_id_helper = config.campaign_id; // campaign_id is common with campaigns and campaigns_dimensions tables, Campaigns_Sent is affected #3183
 
     // obtain campaign sent date (do not store during config, firebase document limit #2584)
     const campaignRows = await this.getCampaignRows(config);
     if (campaignRows.length > 0) {
-      campaignReport.sent_date = campaignRows[0].sent_date;
+      report.sent_date = campaignRows[0].sent_date;
     } else {
-      const campaigns = await client.getCampaigns(config.client_id);
+      const campaigns = await client.getCampaignsSync(config.client_id);
 
-      campaignReport.sent_date = campaigns.data.find((c: any) => c.CampaignID === config.campaign_id).SentDate;
+      report.sent_date = campaigns.data.find((c: any) => c.CampaignID === config.campaign_id).SentDate;
     }
 
-    delete campaignReport.WebVersionURL;
-    delete campaignReport.WebVersionTextURL;
+    delete report.WebVersionURL;
+    delete report.WebVersionTextURL;
 
-    return new DataResponse(campaignReport);
+    return new DataResponse([report]);
   }
 
   async getCampaignRows(config: CampaignMonitorCampaignsReportConfig) {

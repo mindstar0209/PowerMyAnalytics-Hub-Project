@@ -10,6 +10,7 @@ describe('CampaignMonitor API', () => {
   let account = {} as CampaignMonitorAccount;
   let client: CampaignMonitorAPIClient;
   const auth = new CampaignMonitorAuth();
+  let report: any;
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
@@ -20,6 +21,7 @@ describe('CampaignMonitor API', () => {
   beforeEach(async () => {
     account = await auth.getAccountByData(account);
     client = new CampaignMonitorAPIClient(account);
+    report = null;
   });
 
   it('request should fail with invalid access_token', async () => {
@@ -65,57 +67,54 @@ describe('CampaignMonitor API', () => {
   });
 
   it('should get lists', async () => {
-    const lists = await client.getLists(account.clients![0].id);
+    report = await client.getLists(account.clients![0].id);
 
-    expect(lists).toBeDefined();
-    expect(lists.data.every((datum: any) => datum.id)).toBeDefined();
-    expect(lists.data.every((datum: any) => datum.name)).toBeDefined();
+    expect(report).toBeDefined();
+    expect(report.data.every((datum: any) => datum.id)).toBeDefined();
+    expect(report.data.every((datum: any) => datum.name)).toBeDefined();
   });
 
   it('should get campaigns', async () => {
-    const campaigns = await client.getCampaignsSync(account.clients![0].id);
+    report = await client.getCampaignsSync(account.clients![0].id);
 
-    expect(campaigns.data).toBeDefined();
-    expect(campaigns.data.every((datum: any) => datum.CampaignID)).toBeDefined();
-    expect(campaigns.data.every((datum: any) => datum.Name)).toBeDefined();
+    expect(report.data).toBeDefined();
+    expect(report.data.every((datum: any) => datum.CampaignID)).toBeDefined();
+    expect(report.data.every((datum: any) => datum.Name)).toBeDefined();
   });
 
   it('should get journeys', async () => {
-    const journeys = await client.getJourneys(account.clients![0].id);
+    report = await client.getJourneys(account.clients![0].id);
 
-    expect(journeys).toBeDefined();
-    expect(journeys.data.every((datum: any) => datum.id)).toBeDefined();
-    expect(journeys.data.every((datum: any) => datum.name)).toBeDefined();
+    expect(report).toBeDefined();
+    expect(report).toBeInstanceOf(DataResponse);
+    expect(report.data.every((datum: any) => datum.id)).toBeDefined();
+    expect(report.data.every((datum: any) => datum.name)).toBeDefined();
   });
 
   it('should get list report', async () => {
-    const listReport = await client.listReport(account.clients![0].lists![0]);
+    report = await client.listStats(account.clients![0].lists![0]);
 
-    expect(listReport).toBeDefined();
+    expect(report).toBeDefined();
   });
 
   it('should get campaigns', async () => {
-    const campaigns = await client.getCampaigns(account.clients![0].id, {
-      sentFromDate: '2020-01-01',
-      sentToDate: '2023-09-14',
-      page: 1,
-    });
+    report = await client.getCampaigns(account.clients![0].id, {page: 1});
 
-    expect(campaigns.data).toBeDefined();
-    expect(campaigns.data.every((datum: any) => datum.CampaignID)).toBeDefined();
-    expect(campaigns.data.every((datum: any) => datum.SentDate)).toBeDefined();
+    expect(report.data).toBeDefined();
+    expect(report.data.every((datum: any) => datum.CampaignID)).toBeDefined();
+    expect(report.data.every((datum: any) => datum.SentDate)).toBeDefined();
   });
 
   it('should get campaign report', async () => {
-    const campaignReport = await client.campaignReport(account.clients![0].campaigns![0]);
+    report = await client.campaignSummary(account.clients![0].campaigns![0]);
 
-    expect(campaignReport).toBeDefined();
+    expect(report).toBeDefined();
   });
 
   it('should get journey report', async () => {
-    const automationReport = await client.journeyReport(account.clients![0].journeys![0]);
+    report = await client.journeySummary(account.clients![0].journeys![0]);
 
-    expect(automationReport).toBeDefined();
-    expect(automationReport).toBeInstanceOf(DataResponse);
+    expect(report).toBeDefined();
+    expect(report).toBeInstanceOf(DataResponse);
   });
 });

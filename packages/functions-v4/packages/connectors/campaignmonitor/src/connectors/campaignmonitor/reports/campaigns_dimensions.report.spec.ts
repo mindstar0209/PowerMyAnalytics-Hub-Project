@@ -59,15 +59,13 @@ describe('CampaignMonitorCampaignsDimensionsReport', () => {
   it('should get campaigns dimensions report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const campaignsDimensions = await report.report(account, dateRange, config);
+    const campaigns = await report.report(account, dateRange, config);
 
-    expect(campaignsDimensions.data[0].campaign_id).toBe('ff4027240fbc69c8d129ada5cece7bd7');
-    expect(campaignsDimensions.data[0].campaign_name).toBe('My First Campaign');
-    expect(campaignsDimensions.data[0].sent_date).toBe('2020-04-20 15:32:00');
-    expect(campaignsDimensions.data[0].subject).toBe('My First Campaign');
-    expect(campaignsDimensions.data[0].WebVersionURL).toBe(
-      'http://createsend.com/t/t-36B64ACD135708B02540EF23F30FEDED'
-    );
+    expect(campaigns.data[0].campaign_id).toBe('ff4027240fbc69c8d129ada5cece7bd7');
+    expect(campaigns.data[0].campaign_name).toBe('My First Campaign');
+    expect(campaigns.data[0].sent_date).toBe('2020-04-20 15:32:00');
+    expect(campaigns.data[0].subject).toBe('My First Campaign');
+    expect(campaigns.data[0].WebVersionURL).toBe('http://createsend.com/t/t-36B64ACD135708B02540EF23F30FEDED');
   });
 
   it('should pass extras', async () => {
@@ -77,11 +75,7 @@ describe('CampaignMonitorCampaignsDimensionsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('6a15598527185158b2690e852073291a', {
-      sentFromDate: '2021-04-27',
-      sentToDate: '2022-09-14',
-      page: 1,
-    });
+    expect(reportSpyOn).toHaveBeenCalledWith('6a15598527185158b2690e852073291a', {page: 1});
 
     expect(res).toEqual(new DataResponse([], extras));
   });

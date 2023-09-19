@@ -29,6 +29,9 @@ describe('CampaignMonitorCampaignsReport', () => {
   let report: CampaignMonitorCampaignsReport;
   let dateRange: DateRange;
 
+  let campaigns: any;
+  let campaign: any;
+
   let data: any[];
   let campaignRowsData: any[];
   let getCampaignsData: any[];
@@ -36,6 +39,9 @@ describe('CampaignMonitorCampaignsReport', () => {
   beforeEach(() => {
     report = new CampaignMonitorCampaignsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
+
+    campaigns = null;
+    campaign = null;
 
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'campaignsReport.json'))));
     campaignRowsData = JSON.parse(
@@ -59,11 +65,11 @@ describe('CampaignMonitorCampaignsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockCampaignMonitorAPI {
-      async campaignReport(...args: any[]) {
+      async campaignSummary(...args: any[]) {
         return func(...args);
       }
 
-      async getCampaigns() {
+      async getCampaignsSync() {
         return getCampaignsData;
       }
     }
@@ -76,7 +82,7 @@ describe('CampaignMonitorCampaignsReport', () => {
       return Promise.resolve(campaignRowsData as any[]);
     });
 
-    return jest.spyOn(api, 'campaignReport');
+    return jest.spyOn(api, 'campaignSummary');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -92,9 +98,12 @@ describe('CampaignMonitorCampaignsReport', () => {
   it('should get campaigns report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    const campaign = (await report.report(account, dateRange, config)).data;
+    campaigns = await report.report(account, dateRange, config);
 
-    expect(campaign).toBeDefined();
+    expect(campaigns.data).toBeDefined();
+
+    campaign = campaigns.data[0];
+
     expect(campaign).toBeDefined();
     expect(campaign.date).toBeInstanceOf(Date);
     expect(campaign.campaign_id_helper).toBeDefined();
@@ -112,7 +121,11 @@ describe('CampaignMonitorCampaignsReport', () => {
       return Promise.resolve([] as any[]);
     });
 
-    const campaign = (await report.report(account, dateRange, config)).data;
+    campaigns = await report.report(account, dateRange, config);
+
+    expect(campaigns.data).toBeDefined();
+
+    campaign = campaigns.data[0];
 
     expect(campaign).toBeDefined();
     expect(campaign.sent_date).toBeDefined();

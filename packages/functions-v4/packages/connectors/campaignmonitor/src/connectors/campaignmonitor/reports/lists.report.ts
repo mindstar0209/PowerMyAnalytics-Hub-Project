@@ -24,12 +24,12 @@ export class CampaignMonitorListsReport extends LifetimeConnectorReport {
 
     await validateSubAccount(account, config);
 
-    const listReport = await client.listReport(config.list_id);
+    const report = await client.listStats(config.list_id);
 
     const today = new Date();
-    listReport.date = today;
+    report.date = today;
 
-    return new DataResponse(listReport);
+    return new DataResponse([report]);
   }
 
   queries(account: CampaignMonitorAccount) {

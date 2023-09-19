@@ -48,14 +48,14 @@ describe('CampaignMonitorListsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockCampaignMonitorAPI {
-      async listReport(...args: any[]) {
+      async listStats(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
     jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
-    return jest.spyOn(api, 'listReport');
+    return jest.spyOn(api, 'listStats');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -73,9 +73,12 @@ describe('CampaignMonitorListsReport', () => {
 
     const lists = await report.report(account, dateRange, config);
 
-    expect(lists).toEqual(new DataResponse(data));
-    expect(lists.data).toBeDefined();
-    expect(lists.data).toHaveProperty('date');
-    expect(lists.data.date).toBeInstanceOf(Date);
+    expect(lists).toBeInstanceOf(DataResponse);
+
+    const list = lists.data[0];
+
+    expect(list).toBeDefined();
+    expect(list).toHaveProperty('date');
+    expect(list.date).toBeInstanceOf(Date);
   });
 });

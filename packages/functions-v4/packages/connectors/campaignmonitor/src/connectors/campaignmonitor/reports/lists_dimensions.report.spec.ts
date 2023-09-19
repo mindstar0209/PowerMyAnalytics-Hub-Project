@@ -1,37 +1,51 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorConnector} from '../campaignmonitor.connector';
-import {
-  CampaignMonitorListsDimensionsReport,
-  CampaignMonitorListsDimensionsReportConfig,
-} from './lists_dimensions.report';
+import {CampaignMonitorListsDimensionsReport} from './lists_dimensions.report';
+import fs from 'fs';
+import path from 'path';
+import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
+import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
+import {CampaignMonitorBaseDimensionsConfig} from './_base_dimensions.report';
 
 describe('CampaignMonitorListsDimensionsReport', () => {
-  const account = {id: '123456'} as unknown as CampaignMonitorAccount;
+  const account = {
+    clients: [
+      {
+        id: '6a15598527185158b2690e852073291a',
+      },
+    ],
+  } as CampaignMonitorAccount;
+
+  const config = {
+    type: 'lists_dimensions',
+    client_id: '6a15598527185158b2690e852073291a',
+  } as CampaignMonitorBaseDimensionsConfig;
 
   let report: CampaignMonitorListsDimensionsReport;
   let dateRange: DateRange;
-  let config: CampaignMonitorListsDimensionsReportConfig;
+
   let data: any[];
 
   beforeEach(() => {
     report = new CampaignMonitorListsDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'lists_dimensions'};
-    data = []; // TODO automate
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'listsDimensionsReport.json'))));
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockCampaignMonitorAPI {
+      async getLists(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
+    jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'getLists');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -40,26 +54,27 @@ describe('CampaignMonitorListsDimensionsReport', () => {
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorListsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    undefined,
+    config
   );
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
-    const res = await report.report(account, dateRange, config);
+    const listsDimensions = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(listsDimensions).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should get lists dimensions report', async () => {
+    setupMockReport(() => new DataResponse(data));
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const listsDimensions = await report.report(account, dateRange, config);
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    expect(listsDimensions).toBeInstanceOf(DataResponse);
+    expect(listsDimensions.data).toBeDefined();
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(listsDimensions.data[0].list_id).toEqual('96d68d840eca9cd845d55a6c78e72873');
+    expect(listsDimensions.data[0].list_name).toEqual('List Imported for My First Campaign');
   });
 });

@@ -4,34 +4,46 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorConnector} from '../campaignmonitor.connector';
-import {
-  CampaignMonitorCampaignsDimensionsReport,
-  CampaignMonitorCampaignsDimensionsReportConfig,
-} from './campaigns_dimensions.report';
+import {CampaignMonitorCampaignsDimensionsReport} from './campaigns_dimensions.report';
+import fs from 'fs';
+import path from 'path';
+import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
+import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
+import {CampaignMonitorBaseDimensionsConfig} from './_base_dimensions.report';
 
 describe('CampaignMonitorCampaignsDimensionsReport', () => {
-  const account = {id: '123456'} as unknown as CampaignMonitorAccount;
+  const account = {
+    clients: [
+      {
+        id: '6a15598527185158b2690e852073291a',
+      },
+    ],
+  } as CampaignMonitorAccount;
 
   let report: CampaignMonitorCampaignsDimensionsReport;
   let dateRange: DateRange;
-  let config: CampaignMonitorCampaignsDimensionsReportConfig;
+  const config = {
+    type: 'campaigns_dimensions',
+    client_id: '6a15598527185158b2690e852073291a',
+  } as CampaignMonitorBaseDimensionsConfig;
   let data: any[];
 
   beforeEach(() => {
     report = new CampaignMonitorCampaignsDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'campaigns_dimensions'};
-    data = []; // TODO automate
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'campaignsDimensionsReport.json'))));
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockCampaignMonitorAPI {
+      async getCampaigns(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
+    jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'getCampaigns');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -40,25 +52,30 @@ describe('CampaignMonitorCampaignsDimensionsReport', () => {
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorCampaignsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    undefined,
+    config
   );
 
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+  it('should get campaigns dimensions report', async () => {
+    setupMockReport(() => new DataResponse(data));
 
-    const res = await report.report(account, dateRange, config);
+    const campaigns = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(campaigns.data[0].campaign_id).toBe('ff4027240fbc69c8d129ada5cece7bd7');
+    expect(campaigns.data[0].campaign_name).toBe('My First Campaign');
+    expect(campaigns.data[0].sent_date).toBe('2020-04-20 15:32:00');
+    expect(campaigns.data[0].subject).toBe('My First Campaign');
+    expect(campaigns.data[0].WebVersionURL).toBe('http://createsend.com/t/t-36B64ACD135708B02540EF23F30FEDED');
   });
 
   it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+    const extras = [new PaginationComplexResponse(2)];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, {...config, page: 1});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith('6a15598527185158b2690e852073291a', {page: 1});
 
     expect(res).toEqual(new DataResponse([], extras));
   });

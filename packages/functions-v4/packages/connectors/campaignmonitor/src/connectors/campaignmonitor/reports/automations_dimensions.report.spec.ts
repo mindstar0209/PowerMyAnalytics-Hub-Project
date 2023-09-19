@@ -1,37 +1,51 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
 import {CampaignMonitorConnector} from '../campaignmonitor.connector';
-import {
-  CampaignMonitorAutomationsDimensionsReport,
-  CampaignMonitorAutomationsDimensionsReportConfig,
-} from './automations_dimensions.report';
+import {CampaignMonitorAutomationsDimensionsReport} from './automations_dimensions.report';
+import fs from 'fs';
+import path from 'path';
+import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
+import {CampaignMonitorAuth} from '../../../auth/campaignmonitor.auth';
+import {CampaignMonitorBaseDimensionsConfig} from './_base_dimensions.report';
 
 describe('CampaignMonitorAutomationsDimensionsReport', () => {
-  const account = {id: '123456'} as unknown as CampaignMonitorAccount;
+  const account = {
+    clients: [
+      {
+        id: '6a15598527185158b2690e852073291a',
+      },
+    ],
+  } as CampaignMonitorAccount;
 
   let report: CampaignMonitorAutomationsDimensionsReport;
   let dateRange: DateRange;
-  let config: CampaignMonitorAutomationsDimensionsReportConfig;
+
+  const config = {
+    type: 'automations_dimensions',
+    client_id: '6a15598527185158b2690e852073291a',
+  } as CampaignMonitorBaseDimensionsConfig;
+
   let data: any[];
 
   beforeEach(() => {
     report = new CampaignMonitorAutomationsDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'automations_dimensions'};
-    data = []; // TODO automate
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'automationsDimensionsReport.json'))));
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockCampaignMonitorAPI {
+      async getJourneys(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockCampaignMonitorAPI() as unknown as CampaignMonitorAPIClient;
+    jest.spyOn(CampaignMonitorAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'getJourneys');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -40,26 +54,26 @@ describe('CampaignMonitorAutomationsDimensionsReport', () => {
     new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new CampaignMonitorAutomationsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    undefined,
+    config
   );
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
-    const res = await report.report(account, dateRange, config);
+    const journeys = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(journeys).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should get automations dimensions report', async () => {
+    setupMockReport(() => new DataResponse(data));
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const journeys = await report.report(account, dateRange, config);
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(journeys).toBeDefined();
+    expect(journeys.data[0].journey_id).toEqual('2a2f5dc2553cebba25021c268a1e49ca');
+    expect(journeys.data[0].journey_name).toEqual('Onboarding');
+    expect(journeys.data[0].journey_status).toEqual('Not started');
   });
 });

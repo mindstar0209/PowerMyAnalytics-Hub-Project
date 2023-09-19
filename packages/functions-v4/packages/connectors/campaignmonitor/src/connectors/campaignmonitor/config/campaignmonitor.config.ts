@@ -1,29 +1,36 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
-import {CampaignMonitorAccount} from '../../../campaignmonitor.account';
+import {CampaignMonitorAccount, CampaignMonitorSubAccount} from '../../../campaignmonitor.account';
+import {CampaignMonitorAPIClient} from '../../../api/campaignmonitor.api';
+import {accountsService} from '@pma-functions/core/src/services';
+import {ConfigItem} from '@pma/shared/types/connector';
 
 export class CampaignMonitorConnectorConfig extends ConnectorConfig {
   mainKeys = ['client_id'];
 
+  private accountName(account: CampaignMonitorSubAccount) {
+    return account.name;
+  }
+
   async config(account: CampaignMonitorAccount) {
-    // TODO: Add config
-    const clients = await this.clients(account.token);
-    await services_1.accountsService.update(this.provider.id(account), {clients});
+    const client = new CampaignMonitorAPIClient(account);
+
+    const clients = await client.clients();
+
+    await accountsService.update(accountsService.id(account), {clients});
     return [
       {
         type: 'SELECT_MULTIPLE',
-        name: this.configMainKey,
+        name: this.mainKeys[0],
         displayName: 'Clients',
         helpText: 'Select the client you want to report on',
         options: clients.map(a => ({label: this.accountName(a), value: a.id})),
-      },
+      } as ConfigItem,
     ];
   }
 
   getName(account: CampaignMonitorAccount, config: any) {
-    // TODO
-
-    const accounts = account.clients || [];
-    const client = accounts.find(a => a.id === config[this.configMainKey]);
+    const accounts = account.clients ?? [];
+    const client = accounts.find(a => a.id === config[this.mainKeys[0]]);
     if (!client) {
       return super.getName(account, config);
     }

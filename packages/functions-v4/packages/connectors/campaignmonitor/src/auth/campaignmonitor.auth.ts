@@ -1,21 +1,42 @@
-import {AuthDetails, defaultCredentialsFields} from '@pma-functions/connectors-base/src/auth/client-credentials.auth';
+import {AuthDetails} from '@pma-functions/connectors-base/src/auth/client-credentials.auth';
 import {Token} from '@pma-functions/connectors-base/src/account.document';
 import {CampaignMonitorAccount} from '../campaignmonitor.account';
 import {CampaignMonitorAPIClient} from '../api/campaignmonitor.api';
-import {GrantOrCredentialsAuth} from '../../src/auth/grant-or-credentials.auth';
+import {GrantOrCredentialsAuth} from '@pma-functions/connectors-base/src/auth/grant-or-credentials.auth';
+import {GRANT_TYPE} from '@pma/shared/interfaces/oauth';
+import * as oauth2 from 'simple-oauth2';
+import {ConfigItem} from '@pma/shared/types/connector';
+const md5 = require('js-md5');
+
+const campaignMonitorCredentialFields: ConfigItem[] = [
+  {
+    type: 'INFO_LIST',
+    name: 'campaignMonitorInstructions',
+    displayName: 'Obtain your API Key',
+    options: [],
+  },
+  {
+    type: 'TEXTINPUT',
+    name: 'apiKey',
+    displayName: 'API Key',
+    helpText: 'Your API Key',
+  },
+  {
+    type: 'TEXTINPUT',
+    name: 'name',
+    displayName: 'Name',
+    helpText: 'Give account a nickname',
+  },
+];
 
 export class CampaignMonitorAuth extends GrantOrCredentialsAuth<CampaignMonitorAccount> {
   /***
-   * Authentication App: TODO url for app management
-   * Admin Users: TODO admin user name and login email address
-   * Can emulate redirect: TODO (example: No, app can only set up 1 redirect)
+   * Authentication App: https://powermyanalytics.createsend.com/admin/applications#/OAuthApp/f447449adfbf52e982e4fd54a7f31690
+   * Admin Users: morgan.jones@powermyanalytics.com
+   * Can emulate redirect: No, app can only set up 1 redirect
    */
 
-  authDetails: AuthDetails = new AuthDetails(
-    this.type,
-    // TODO edit fields if needed
-    defaultCredentialsFields.concat('')
-  );
+  authDetails: AuthDetails = new AuthDetails(this.type, campaignMonitorCredentialFields);
 
   constructor() {
     super('campaignmonitor', {
@@ -25,8 +46,22 @@ export class CampaignMonitorAuth extends GrantOrCredentialsAuth<CampaignMonitorA
       tokenPath: 'oauth/token',
       authorizationPath: 'oauth',
       authScope: 'ViewReports,ViewSubscribersInReports,ViewTransactional,ManageLists,AdministerAccount,automation',
-      apiUrl: 'https://api.createsend.com/api/v3.2/',
     });
+  }
+
+  protected async getAccessToken(
+    code: any,
+    grantType: GRANT_TYPE = 'authorization_code',
+    extra: any = null
+  ): Promise<oauth2.AccessToken> {
+    if (grantType === 'client_credentials') {
+      return this.simpleOAuth2Client.accessToken.create({
+        apiKey: code.apiKey,
+        name: code.name,
+      });
+    } else {
+      return super.getAccessToken(code, grantType, extra);
+    }
   }
 
   static getClient(account: Partial<CampaignMonitorAccount>) {
@@ -39,10 +74,10 @@ export class CampaignMonitorAuth extends GrantOrCredentialsAuth<CampaignMonitorA
 
   async account(token: Token) {
     const client = CampaignMonitorAuth.getClient({token});
-    // TODO fix account method if needed
+
     if (token.apiKey) {
       // Client Credentials
-      await this.getClients(token); // dummy request for checking keys
+      await client.getClients(); // dummy request for checking keys
       return {
         id: md5(token.apiKey),
         name: token.name,
@@ -51,11 +86,9 @@ export class CampaignMonitorAuth extends GrantOrCredentialsAuth<CampaignMonitorA
       };
     } else {
       // User Grant
-      // https://www.campaignmonitor.com/api/account/#getting-primary-contact
-      const primaryReq = await this.request('primarycontact.json', token, 'profile');
+      const primaryReq = await client.getPrimaryContact();
       const primaryEmail = primaryReq.EmailAddress;
-      // https://www.campaignmonitor.com/api/account/#getting-administrators
-      const primaryDetails = await this.request('admins.json', token, 'profile', {email: primaryEmail});
+      const primaryDetails = await client.getPrimaryDetails(primaryEmail);
       return {
         id: primaryEmail,
         name: primaryDetails.Name,

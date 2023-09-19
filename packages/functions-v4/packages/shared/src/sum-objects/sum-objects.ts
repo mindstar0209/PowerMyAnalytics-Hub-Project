@@ -107,9 +107,13 @@ export function calcFormula(
     console.log('\n');
   }
 
+  const SUM = (res: number[]) => (Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res);
+  const COUNT = (res: number[]) => res.length;
+
   const aggregators = {
-    SUM: (res: number[]) => (Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res),
-    COUNT: (res: number[]) => res.length,
+    SUM,
+    COUNT,
+    AVG: (res: number[]) => SUM(res) / COUNT(res),
     COUNT_DISTINCT: (res: any[]) => (Array.isArray(res) ? new Set(res.filter(Boolean)).size : 1),
     NARY_MAX: (arg0: number, arg1: number) => Math.max(arg0, arg1),
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),

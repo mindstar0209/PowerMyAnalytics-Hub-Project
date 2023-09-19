@@ -111,7 +111,7 @@
   </button>
 </div>
 
-<!-- Value proposition (required by Micosoft for paid service) -->
+<!-- Value proposition (required by Microsoft for paid service) -->
 <div *ngIf="!pmaService.isSignedIn" class="pane font-14">
   <div *ngIf="platform !== 'OfficeDesktop'">
     <br />
@@ -322,11 +322,7 @@
           </button>
 
           <!-- Templates are available in Sheets only -->
-          <button
-            mat-menu-item
-            [matMenuTriggerFor]="menuTemplate"
-            *ngIf="platform === 'sheets' && isAllowTemplates"
-            [matMenuTriggerFor]="menuTemplate">
+          <button mat-menu-item [matMenuTriggerFor]="menuTemplate" *ngIf="platform === 'sheets' && isAllowTemplates">
             <mat-icon class="color-primary cursor-pointer">batch_prediction</mat-icon>
             <span>Create Template</span>
           </button>

@@ -26,14 +26,19 @@
 }
 
 .api-key-input {
-  position: relative;
-  top: 0px;
-  width: 32px;
-  height: 48px;
-  padding: 6px !important;
-  padding-bottom: 0px !important;
   border-radius: 4px;
   background-color: white;
+  flex-direction: row;
+  width: 5rem !important;
+  ::ng-deep {
+    transform: translateY(0) scale(0.65);
+    .mat-mdc-form-field-subscript-wrapper {
+      width: unset !important;
+    }
+    .mat-form-field-label-wrapper {
+      top: -0.5em;
+    }
+  }
 }
 
 /* Reports list */

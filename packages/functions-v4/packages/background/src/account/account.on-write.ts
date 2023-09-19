@@ -6,7 +6,7 @@ import fetch from 'node-fetch';
 import {functionsURL} from '@pma-functions/core/src/constants';
 import * as httpErrors from 'http-errors';
 import {accountsService} from '@pma-functions/core/src/services';
-import {internalRoutingBackfill} from '../../utils/backfill/backfill';
+import {internalRoutingBackfill} from '@pma-functions/utils/backfill/backfill';
 
 export class OnWriteAccount extends OnWriteDocument {
   entity = 'Account';

@@ -7,7 +7,7 @@ import {
 } from './excess_inventory_FBA.report';
 import fs from 'fs';
 import path from 'path';
-import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
+import {setupMockReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 
 describe('AmazonMWSExcessInventoryFBAReport', () => {
   const account = {
@@ -35,7 +35,7 @@ describe('AmazonMWSExcessInventoryFBAReport', () => {
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/excessInventoryFbaReport.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMWSExcessInventoryFBAReport(), data);
+    testAmazonMWSBaseReport(account, new AmazonMWSExcessInventoryFBAReport(), data, {marketplace_id: 'ATVPDKIKX0DER'});
   });
 
   it('should get empty queries when account is not FBA accounts', async () => {
@@ -46,7 +46,7 @@ describe('AmazonMWSExcessInventoryFBAReport', () => {
   });
 
   it('should build data', async () => {
-    setupMockAsyncReportDownload(() => new DataResponse(data));
+    setupMockReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
     const reportInfo = 'mock';
 

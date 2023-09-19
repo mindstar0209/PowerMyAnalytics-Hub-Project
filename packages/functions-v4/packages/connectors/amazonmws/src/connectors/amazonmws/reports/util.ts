@@ -18,9 +18,9 @@ export async function asyncReportStatusUtil(
   reportInfo: any
 ) {
   const client = AmazonMWSAuth.getClient(account);
-  let req: DataResponse;
+  let reportStatus;
   try {
-    req = await client.getReportStatus(reportInfo);
+    reportStatus = await client.getReportStatus(reportInfo);
   } catch (error) {
     console.error(error);
     if (
@@ -33,7 +33,6 @@ export async function asyncReportStatusUtil(
     }
     throw error;
   }
-  const reportStatus = req.data;
   if (reportStatus.processingStatus === 'DONE' || reportStatus.processingStatus === 'CANCELLED') {
     // CANCELLED is equal to "done no data"
     return reportStatus;

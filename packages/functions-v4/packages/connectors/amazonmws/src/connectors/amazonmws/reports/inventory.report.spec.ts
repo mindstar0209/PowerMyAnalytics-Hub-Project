@@ -4,7 +4,7 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMWSInventoryReport} from './inventory.report';
 import fs from 'fs';
 import path from 'path';
-import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
+import {setupMockReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 import {AmazonMWSByMarketplaceReportConfig} from './util';
 
 describe('AmazonMWSInventoryReport', () => {
@@ -38,11 +38,11 @@ describe('AmazonMWSInventoryReport', () => {
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/inventoryReport.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMWSInventoryReport(), data);
+    testAmazonMWSBaseReport(account, new AmazonMWSInventoryReport(), data, {marketplace_id: 'ATVPDKIKX0DER'});
   });
 
   it('should get empty report', async () => {
-    setupMockAsyncReportDownload(() => new DataResponse([]));
+    setupMockReportDownload(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
@@ -51,7 +51,7 @@ describe('AmazonMWSInventoryReport', () => {
   });
 
   it('should build data', async () => {
-    setupMockAsyncReportDownload(() => new DataResponse(data));
+    setupMockReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
@@ -64,7 +64,7 @@ describe('AmazonMWSInventoryReport', () => {
   });
 
   it('should translate the report', async () => {
-    setupMockAsyncReportDownload(
+    setupMockReportDownload(
       () =>
         new DataResponse([
           {

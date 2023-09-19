@@ -229,7 +229,7 @@ export function testConnectorOnline(
   });
 
   describe('Database', () => {
-    fit('date columns should have the same type across tables', async () => {
+    it('date columns should have the same type across tables', async () => {
       const dateColumns = new Set<string>();
       for (const report of context.connector.reports) {
         for (const dateColumn of report.dateColumns) {

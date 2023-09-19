@@ -151,12 +151,13 @@ export class AmazonMWSAPIClient {
   }
 
   async getReportStatus(reportInfo: any) {
-    return this.request('reports', 'search', {
+    const status = await this.request('reports', 'search', {
       operation: 'reports.getReport',
       path: {
         reportId: reportInfo,
       },
     });
+    return status.data;
   }
 
   async downloadReport(reportStatus: any) {

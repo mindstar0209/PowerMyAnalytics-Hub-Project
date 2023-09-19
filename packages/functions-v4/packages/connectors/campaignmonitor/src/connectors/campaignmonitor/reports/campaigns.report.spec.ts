@@ -29,9 +29,6 @@ describe('CampaignMonitorCampaignsReport', () => {
   let report: CampaignMonitorCampaignsReport;
   let dateRange: DateRange;
 
-  let campaigns: any;
-  let campaign: any;
-
   let data: any[];
   let campaignRowsData: any[];
   let getCampaignsData: any[];
@@ -39,9 +36,6 @@ describe('CampaignMonitorCampaignsReport', () => {
   beforeEach(() => {
     report = new CampaignMonitorCampaignsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-
-    campaigns = null;
-    campaign = null;
 
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'campaignsReport.json'))));
     campaignRowsData = JSON.parse(
@@ -98,11 +92,11 @@ describe('CampaignMonitorCampaignsReport', () => {
   it('should get campaigns report', async () => {
     setupMockReport(() => new DataResponse(data));
 
-    campaigns = await report.report(account, dateRange, config);
+    const campaigns = await report.report(account, dateRange, config);
 
     expect(campaigns.data).toBeDefined();
 
-    campaign = campaigns.data[0];
+    const campaign = campaigns.data[0];
 
     expect(campaign).toBeDefined();
     expect(campaign.date).toBeInstanceOf(Date);
@@ -121,11 +115,11 @@ describe('CampaignMonitorCampaignsReport', () => {
       return Promise.resolve([] as any[]);
     });
 
-    campaigns = await report.report(account, dateRange, config);
+    const campaigns = await report.report(account, dateRange, config);
 
     expect(campaigns.data).toBeDefined();
 
-    campaign = campaigns.data[0];
+    const campaign = campaigns.data[0];
 
     expect(campaign).toBeDefined();
     expect(campaign.sent_date).toBeDefined();

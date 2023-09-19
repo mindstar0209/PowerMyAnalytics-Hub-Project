@@ -4,7 +4,7 @@ import {setupFirebaseTestEnvironment, TestEnvironmentContext} from '@pma-functio
 
 type TestEnvironment = TestEnvironmentContext & {connector: SnapchatConnector};
 
-describe('Snapchat Connector', () => {
+describe('Snapchat Connector(offline)', () => {
   const testEnvironment = setupFirebaseTestEnvironment() as TestEnvironment;
 
   beforeEach(() => {

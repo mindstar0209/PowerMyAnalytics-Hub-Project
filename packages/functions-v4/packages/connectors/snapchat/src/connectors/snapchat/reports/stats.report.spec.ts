@@ -1,34 +1,50 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {SnapchatAccount} from '../../../snapchat.account';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {SnapchatStatsReport} from './stats.report';
+
+import {SnapchatAPIClient} from '../../../api/snapchat.api';
+import {SnapchatAuth} from '../../../auth/snapchat.auth';
+import {UnrecoverableError} from '@pma-functions/shared/src/errors';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {SnapchatConnector} from '../snapchat.connector';
-import {SnapchatStatsReport, SnapchatStatsReportConfig} from './stats.report';
+import {extractDataFromFile} from './util';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {SnapchatReportDataConfig} from './_baseAdAccountsReport';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 describe('SnapchatStatsReport', () => {
-  const account = {id: '123456'} as unknown as SnapchatAccount;
+  const account = {
+    id: '123456',
+    adAccounts: [{id: '123456'}, {id: '7890'}, {id: '457', timezone: 'Europe/London'}],
+  } as unknown as SnapchatAccount;
 
   let report: SnapchatStatsReport;
   let dateRange: DateRange;
-  let config: SnapchatStatsReportConfig;
-  let data: any[];
+  let config: SnapchatReportDataConfig;
+  let data: Dictionary;
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new SnapchatStatsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'stats'};
-    data = []; // TODO automate
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
+    config = {type: 'stats', ad_account: '457'};
+    data = new DataResponse(extractDataFromFile('test-assets/stats_Report.json'));
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockSnapchatAPI {
+      async getStatsReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockSnapchatAPI() as unknown as SnapchatAPIClient;
+    jest.spyOn(SnapchatAuth, 'getClient').mockImplementation(() => api);
+
+    reportSpy = jest.spyOn(api, 'getStatsReport');
+
+    return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -36,27 +52,83 @@ describe('SnapchatStatsReport', () => {
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new SnapchatStatsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(extractDataFromFile('test-assets/stats_Report.json'))),
+    undefined,
+    {type: 'stats', ad_account: '123456'}
   );
 
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+  it('should fail Ad account not found', async () => {
+    const invalidConfig = {...config, ad_account: 'meowmewo'};
 
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new DataResponse([]));
+    await expect(report.report(account, dateRange, invalidConfig)).rejects.toThrow(
+      new UnrecoverableError('Ad account not found')
+    );
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should return expected data when granularity = TOTAL', async () => {
+    const reportSpyOn = setupMockReport(() => data);
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const modifiedConfig = {...config, fields: ['ad'], attribution_windows: 'meow,test'};
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, modifiedConfig);
+    const adStats = res.data[0];
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith('457', {
+      action_report_time: 'conversion',
+      breakdown: 'campaign',
+      conversion_source_types: 'total,web,app,offline',
+      end_time: '2022-04-27T00:00:00+01:00',
+      fields: '',
+      granularity: 'TOTAL',
+      start_time: '2021-04-27T00:00:00+01:00',
+      swipe_up_attribution_window: 'meow',
+      view_attribution_window: 'test',
+    });
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(adStats.spend).toEqual(0.03);
+    expect(adStats.conversion_purchases_value).toEqual(22.312312);
+    expect(adStats.campaign_id).toEqual('456');
+    expect(adStats.date).toEqual('2023-08-18');
+  });
 
-    expect(res).toEqual(new DataResponse([], extras));
+  it('should get the correct queries', () => {
+    const queries = report.queries(account);
+
+    expect(queries).toEqual([
+      {
+        ad_account: '123456',
+        attribution_windows: '',
+        conversion_type: '',
+      },
+      {
+        ad_account: '7890',
+        attribution_windows: '',
+        conversion_type: '',
+      },
+      {
+        ad_account: '457',
+        attribution_windows: '',
+        conversion_type: '',
+      },
+    ]);
+  });
+
+  it('empty account should get empty queries', async () => {
+    const request = report.queries({} as any);
+
+    expect(request).toEqual([]);
+  });
+
+  it('should return expected data when granularity = DAY', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, {...config, fields: ['campaign']});
+    const stats = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(stats.campaign_id).toEqual('456');
+    expect(stats.spend).toEqual(0.03);
+    expect(stats.conversion_purchases_value).toEqual(22.312312);
+    expect(stats.date).toEqual('2023-08-18');
   });
 });

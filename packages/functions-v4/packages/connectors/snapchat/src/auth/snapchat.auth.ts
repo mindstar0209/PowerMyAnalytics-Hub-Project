@@ -18,7 +18,6 @@ export class SnapchatAuth extends UserGrantAuth<SnapchatAccount> {
       tokenPath: 'access_token',
       authorizationPath: 'authorize',
       authScope: 'snapchat-marketing-api',
-      apiUrl: 'https://adsapi.snapchat.com/v1/',
     });
   }
 
@@ -32,9 +31,11 @@ export class SnapchatAuth extends UserGrantAuth<SnapchatAccount> {
 
   async account(token: Token) {
     const client = SnapchatAuth.getClient({token});
-    // TODO fix account method if needed
-    const accountReq = await this.request('me', token, 'profile');
-    const account = accountReq.data.me;
+
+    const me = await client.me();
+
+    const account = me.data.me;
+
     return {
       id: account.id,
       organization_id: account.organization_id,

@@ -6,7 +6,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {SnapchatProvider} from '../../provider/snapchat.provider';
 import {SnapchatConnectorConfig} from './config/snapchat.config';
 import {SnapchatConnectorSchema} from './schema/snapchat.schema';
-
 import {SnapchatAccount} from '../../snapchat.account';
 import {SnapchatStatsReport} from './reports/stats.report';
 import {SnapchatStatsCountryReport} from './reports/stats_country.report';

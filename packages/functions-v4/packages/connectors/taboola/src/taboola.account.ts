@@ -1,7 +1,6 @@
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-/* TODO Add account fields
 export interface TaboolaAccount extends ProviderAccountDocument {
+  accounts?: Dictionary<string>;
 }
-*/
-export type TaboolaAccount = ProviderAccountDocument;

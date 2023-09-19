@@ -9,28 +9,54 @@ describe('TaboolaConnectorSchema', () => {
 
   let schema: TaboolaConnectorSchema;
   let account: TaboolaAccount;
-  const config: Dictionary<any> = {};
+  const config: Dictionary = {};
+
   beforeEach(() => {
     schema = new TaboolaConnectorSchema('taboola', testEnvironment.database, [], new Set());
-    account = {} as unknown as TaboolaAccount;
+    account = {accounts: {USD: 'abc,cde', ILS: 'xxx'}} as unknown as TaboolaAccount;
   });
 
-  it('should create', () => {
+  it('should create schema', () => {
     expect(schema).toBeTruthy();
   });
 
-  it('should customize schema', async () => {
-    const items: Schema = []; // TODO: Add items
+  it('should not customize schema ', async () => {
+    const items: Schema = [];
+
     const result = await schema.customize(items, config, account);
-    expect(result).toEqual([]); // TODO: Add expected result
+
+    expect(result).toEqual([]);
   });
 
   it('should get account currency', () => {
-    expect(schema.getCurrency(config, account)).toEqual(''); // TODO add expected result
+    expect(schema.getCurrency({currency: 'USD'}, account)).toEqual('USD');
   });
 
   it('config should override account currency', () => {
-    const config = {currency: 'USD'};
-    expect(schema.getCurrency(config, account)).toEqual('USD');
+    const config: Dictionary = {account_id: new Set(['xxx'])};
+
+    expect(schema.getCurrency(config, account)).toEqual(['ILS']);
+  });
+
+  it('invalid config should return null', () => {
+    const config: Dictionary = {account: new Set(['xxx'])};
+
+    expect(schema.getCurrency(config, account)).toEqual(null);
+  });
+
+  it('should throw an error when invalid account_id in config', () => {
+    const config: Dictionary = {account_id: new Set(['yyy'])};
+
+    expect(() => schema.getCurrency(config, account)).toThrow(
+      new Error('Can not access one or more of these taboola accounts. Please reconnect. | ')
+    );
+  });
+
+  it('should throw an error when account is empty', () => {
+    const config: Dictionary = {account_id: new Set(['yyy'])};
+
+    expect(() => schema.getCurrency(config, {...account, accounts: {}})).toThrow(
+      new Error('Can not access one or more of these taboola accounts. Please reconnect. | ')
+    );
   });
 });

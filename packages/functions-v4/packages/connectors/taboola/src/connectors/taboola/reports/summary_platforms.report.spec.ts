@@ -1,34 +1,44 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {TaboolaAccount} from '../../../taboola.account';
 import {TaboolaConnector} from '../taboola.connector';
-import {TaboolaSummaryPlatformsReport, TaboolaSummaryPlatformsReportConfig} from './summary_platforms.report';
+import {TaboolaSummaryPlatformsReport} from './summary_platforms.report';
+import {TaboolaBaseReportDataConfig} from './_base.taboola.summary.report';
+import fs from 'fs';
+import path from 'path';
+import {TaboolaAPIClient} from '../../../api/taboola.api';
+import {TaboolaAuth} from '../../../auth/taboola.auth';
 
 describe('TaboolaSummaryPlatformsReport', () => {
-  const account = {id: '123456'} as unknown as TaboolaAccount;
+  const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
 
   let report: TaboolaSummaryPlatformsReport;
   let dateRange: DateRange;
-  let config: TaboolaSummaryPlatformsReportConfig;
+  let config: TaboolaBaseReportDataConfig;
   let data: any[];
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new TaboolaSummaryPlatformsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'summary_platforms'};
-    data = []; // TODO automate
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
+    config = {type: 'summary_platforms', account_id: '123456'};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/summary_platforms_Report.json'))));
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockSnapchatAPI {
+      async summaryByBreakdowns(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockSnapchatAPI() as unknown as TaboolaAPIClient;
+    jest.spyOn(TaboolaAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'summaryByBreakdowns');
+
+    return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -37,7 +47,8 @@ describe('TaboolaSummaryPlatformsReport', () => {
     new TaboolaConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new TaboolaSummaryPlatformsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    undefined,
+    {type: 'summary_platforms', account_id: '123456'}
   );
 
   it('should get an empty report', async () => {
@@ -45,18 +56,19 @@ describe('TaboolaSummaryPlatformsReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    expect(res.data).toEqual([]);
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should get expected data', async () => {
+    setupMockReport(() => new DataResponse(data));
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.report(account, dateRange, config);
+    const entity = res.data[0];
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(entity.campaign_id).toEqual('332');
+    expect(entity.conversions).toEqual(15);
+    expect(entity.conversions_from_clicks).toEqual(14);
+    expect(entity.conversions_from_views).toEqual(1);
   });
 });

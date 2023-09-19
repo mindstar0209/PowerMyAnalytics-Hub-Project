@@ -1,5 +1,4 @@
 import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
 
-export class ShopifyConnectorScheduler extends ConnectorScheduler {
-  accountParallelCounter = 1;
-}
+// TODO: comunicate with Amichay about it
+export class TaboolaScheduler extends ConnectorScheduler {}

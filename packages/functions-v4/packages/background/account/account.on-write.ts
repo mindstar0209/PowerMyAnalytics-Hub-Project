@@ -5,6 +5,8 @@ import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/accoun
 import fetch from 'node-fetch';
 import {functionsURL} from '@pma-functions/core/src/constants';
 import * as httpErrors from 'http-errors';
+import {accountsService} from '@pma-functions/core/src/services';
+import {internalRoutingBackfill} from '../../utils/backfill/backfill';
 
 export class OnWriteAccount extends OnWriteDocument {
   entity = 'Account';
@@ -13,9 +15,9 @@ export class OnWriteAccount extends OnWriteDocument {
     console.log('Account create triggered');
 
     const account: ProviderAccountDocument = this.snapshot.after.data() as ProviderAccountDocument;
+    const accountId = accountsService.id(account);
 
     const connectors = await this.getAccountConnectors(account);
-
     await Promise.all(
       connectors.map(async connector => {
         if (!connector.isV4Migrated) {
@@ -23,32 +25,17 @@ export class OnWriteAccount extends OnWriteDocument {
         }
 
         // Backfill account config
-        const path = `${functionsURL}connectors-${connector.replace(/_/g, '-')}-scheduler-http/backfill`;
         const body = {
           usageKey: 'config',
         };
-        console.log('redirecting to', path);
-
-        await fetch(path, {
-          headers: {authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY}`},
-          method: 'POST',
-          body: JSON.stringify(body),
-        });
+        await internalRoutingBackfill(accountId, connector.type, body);
 
         // Backfill account reports only for accounts with no sub-accounts
         if (!connector.subAccountKey) {
-          // redirect to v4 connector scheduler backfill endpoint
-          const path = `${functionsURL}connectors-${connector.replace(/_/g, '-')}-scheduler-http/backfill`;
           const body = {
             usageKey: 'all',
           };
-          console.log('redirecting to', path);
-
-          await fetch(path, {
-            headers: {authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY}`},
-            method: 'POST',
-            body: JSON.stringify(body),
-          });
+          await internalRoutingBackfill(accountId, connector.type, body);
         }
       })
     );
@@ -60,28 +47,21 @@ export class OnWriteAccount extends OnWriteDocument {
     const before: ProviderAccountDocument = this.snapshot.before.data() as ProviderAccountDocument;
     const after: ProviderAccountDocument = this.snapshot.after.data() as ProviderAccountDocument;
 
-    const connectors = await this.getAccountConnectors(after);
+    const accountId = accountsService.id(after);
 
+    const connectors = await this.getAccountConnectors(after);
     await Promise.all(
       connectors.map(async connector => {
         if (!connector.isV4Migrated) {
           return;
         }
 
-        // redirect to v4 connector scheduler backfill endpoint
-        const path = `${functionsURL}connectors-${connector.replace(/_/g, '-')}-scheduler-http/backfill`;
         const body = {
           usageKey: 'all',
           before,
           after,
         };
-        console.log('redirecting to', path);
-
-        await fetch(path, {
-          headers: {authorization: `Bearer ${process.env.INTERNAL_ROUTING_KEY}`},
-          method: 'POST',
-          body: JSON.stringify(body),
-        });
+        await internalRoutingBackfill(accountId, connector.type, body);
       })
     );
   }

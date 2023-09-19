@@ -1,17 +1,10 @@
 import {Schema} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 
-export class AmazonMwsConnectorSchema extends ConnectorSchema {
-  getCurrency(config?: Dictionary<string>, account?: AmazonMwsAccount): string | null {
-    // TODO: Add account / subaccount currency
-    return config?.currency ?? account?.currency ?? null;
-  }
-
-  async customize(schema: Schema, config?: Dictionary<string>, account?: AmazonMwsAccount) {
-    // TODO fix schema if needed
-    const schema = await super.schema(req, forceAdmin);
+export class AmazonMWSConnectorSchema extends ConnectorSchema {
+  async customize(schema: Schema, config?: Dictionary<string>, account?: AmazonMWSAccount) {
     schema.push({
       name: 'reason_',
       tables: ['returns'],

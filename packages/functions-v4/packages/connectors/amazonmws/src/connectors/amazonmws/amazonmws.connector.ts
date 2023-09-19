@@ -3,49 +3,54 @@ import {Metadata} from '@pma-functions/connectors-base/src/metadata/metadata';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {AmazonMwsProvider} from '../../provider/amazonmws.provider';
-import {AmazonMwsConnectorConfig} from './config/amazonmws.config';
-import {AmazonMwsConnectorSchema} from './schema/amazonmws.schema';
+import {AmazonMWSProvider} from '../../provider/amazonmws.provider';
+import {AmazonMWSConnectorConfig} from './config/amazonmws.config';
+import {AmazonMWSConnectorSchema} from './schema/amazonmws.schema';
+import {AmazonMWSAccount} from '../../amazonmws.account';
+import {AmazonMWSOrdersReport} from './reports/orders.report';
+import {AmazonMWSFeesReport} from './reports/fees.report';
+import {AmazonMWSReturnsReport} from './reports/returns.report';
+import {AmazonMWSReimbReport} from './reports/reimb.report';
+import {AmazonMWSEstimatedFeeFBAReport} from './reports/estimated_fee_FBA.report';
+import {AmazonMWSReturnsFBAReport} from './reports/returns_FBA.report';
+import {AmazonMWSFeedbackReport} from './reports/feedback.report';
+import {AmazonMWSInventoryEventsFBAReport} from './reports/inventory_events_FBA.report';
+import {AmazonMWSInventoryReport} from './reports/inventory.report';
+import {AmazonMWSEstimatedFeeReport} from './reports/estimated_fee.report';
+import {AmazonMWSInventoryFBAReport} from './reports/inventory_FBA.report';
+import {AmazonMWSExcessInventoryFBAReport} from './reports/excess_inventory_FBA.report';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {amazonMWSReturnReason} from './constants';
+import {AmazonMWSSalesAndTeaffic} from './reports/sales_and_traffic.report';
 
-import {AmazonMwsAccount} from '../../amazonmws.account';
-import {AmazonMwsOrdersReport} from './reports/orders.report';
-import {AmazonMwsFeesReport} from './reports/fees.report';
-import {AmazonMwsReturnsReport} from './reports/returns.report';
-import {AmazonMwsReimbReport} from './reports/reimb.report';
-import {AmazonMwsEstimatedFeeFBAReport} from './reports/estimated_fee_FBA.report';
-import {AmazonMwsReturnsFBAReport} from './reports/returns_FBA.report';
-import {AmazonMwsFeedbackReport} from './reports/feedback.report';
-import {AmazonMwsInventoryEventsFBAReport} from './reports/inventory_events_FBA.report';
-import {AmazonMwsInventoryReport} from './reports/inventory.report';
-import {AmazonMwsEstimatedFeeReport} from './reports/estimated_fee.report';
-import {AmazonMwsInventoryFBAReport} from './reports/inventory_FBA.report';
-import {AmazonMwsExcessInventoryFBAReport} from './reports/excess_inventory_FBA.report';
-
-export class AmazonMwsConnector extends Connector<AmazonMwsAccount> {
+export class AmazonMWSConnector extends Connector<AmazonMWSAccount> {
   type = 'amazonmws';
 
-  provider = new AmazonMwsProvider();
-  metadata = new Metadata(this.type, 'Amazon Seller Central');
+  provider = new AmazonMWSProvider();
+  metadata = new Metadata(this.type, 'Amazon Seller Central', this.provider.metadata.color, {
+    websiteType: this.provider.metadata.logo,
+  });
 
-  config = new AmazonMwsConnectorConfig();
+  config = new AmazonMWSConnectorConfig();
 
   customSchema = require('./schema/schema.json');
-  schemaClass = AmazonMwsConnectorSchema;
+  schemaClass = AmazonMWSConnectorSchema;
   secrets = ['AMAZONMWS_CLIENT_SECRET'];
 
   reports = [
-    new AmazonMwsOrdersReport(),
-    new AmazonMwsFeesReport(),
-    new AmazonMwsReturnsReport(),
-    new AmazonMwsReimbReport(),
-    new AmazonMwsEstimatedFeeFBAReport(),
-    new AmazonMwsReturnsFBAReport(),
-    new AmazonMwsFeedbackReport(),
-    new AmazonMwsInventoryEventsFBAReport(),
-    new AmazonMwsInventoryReport(),
-    new AmazonMwsEstimatedFeeReport(),
-    new AmazonMwsInventoryFBAReport(),
-    new AmazonMwsExcessInventoryFBAReport(),
+    new AmazonMWSOrdersReport(),
+    new AmazonMWSFeesReport(),
+    new AmazonMWSReturnsReport(),
+    new AmazonMWSReimbReport(),
+    new AmazonMWSEstimatedFeeFBAReport(),
+    new AmazonMWSReturnsFBAReport(),
+    new AmazonMWSFeedbackReport(),
+    new AmazonMWSInventoryEventsFBAReport(),
+    new AmazonMWSInventoryReport(),
+    new AmazonMWSEstimatedFeeReport(),
+    new AmazonMWSInventoryFBAReport(),
+    new AmazonMWSExcessInventoryFBAReport(),
+    new AmazonMWSSalesAndTeaffic(),
   ];
 
   dataStudioConfig = {
@@ -58,5 +63,21 @@ export class AmazonMwsConnector extends Connector<AmazonMwsAccount> {
   constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
     super(database, firestore, auth);
     this.init();
+  }
+
+  async formatReportData(data: Dictionary[], account: AmazonMWSAccount) {
+    if (data.length === 0) {
+      return [];
+    }
+
+    // determine if in returns report and should resolve return reason code
+    if ('Return_reason' in data[0]) {
+      // if field in requested fields
+      for (const datum of data) {
+        datum.reason_ = amazonMWSReturnReason[datum.Return_reason] || datum.Return_reason; // Return_reason forced by dependencies for reason_
+      }
+    }
+
+    return data;
   }
 }

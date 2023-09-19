@@ -1,11 +1,11 @@
-import {AmazonMwsConnector} from './amazonmws.connector';
+import {AmazonMWSConnector} from './amazonmws.connector';
 import {testConnectorOnline} from '@pma-functions/connectors-base/src/connector/connector.extend-online-spec';
 import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 
-describe('AmazonMws Connector', () => {
+describe('AmazonMWS Connector', () => {
   const context: any = {
-    connector: new AmazonMwsConnector(database(), firestore(), auth()),
-    accountId: 'amazonmws-', // TODO: Add testing account
+    connector: new AmazonMWSConnector(database(), firestore(), auth()),
+    accountId: 'amazonmws-A21J0N0ZYP0SZ9',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

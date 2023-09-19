@@ -1,62 +1,67 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsConnector} from '../amazonmws.connector';
-import {AmazonMwsFeedbackReport, AmazonMwsFeedbackReportConfig} from './feedback.report';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
+import {AmazonMWSFeedbackReport} from './feedback.report';
+import {AmazonMWSReportConfig} from './_baseReports';
+import fs from 'fs';
+import path from 'path';
+import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 
-describe('AmazonMwsFeedbackReport', () => {
-  const account = {id: '123456'} as unknown as AmazonMwsAccount;
+describe('AmazonMWSFeedbackReport', () => {
+  const account = {id: '123', marketplace: 'ATVPDKIKX0DER'} as unknown as AmazonMWSAccount;
 
-  let report: AmazonMwsFeedbackReport;
+  let report: AmazonMWSFeedbackReport;
   let dateRange: DateRange;
-  let config: AmazonMwsFeedbackReportConfig;
+  let config: AmazonMWSReportConfig;
   let data: any[];
+  const reportInfo = 'mock';
 
   beforeEach(() => {
-    report = new AmazonMwsFeedbackReport();
+    report = new AmazonMWSFeedbackReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'feedback'};
-    data = []; // TODO automate
   });
 
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
+  describe('asyncReportData', () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/feedbackReport.json'))));
+    testAmazonMWSBaseReport(account, new AmazonMWSFeedbackReport(), data);
   });
 
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
+  it('should get empty report', async () => {
+    setupMockAsyncReportDownload(() => new DataResponse([]));
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AmazonMwsFeedbackReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
+    const reportStatus = {processingStatus: 'DONE'};
 
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should translate and fix the data in report', async () => {
+    setupMockAsyncReportDownload(
+      () =>
+        new DataResponse([
+          {
+            日付: '6.28.23',
+          },
+        ])
+    );
+    const reportStatus = {processingStatus: 'DONE'};
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+    expect(res.data[0].date).toEqual('2023-06-28');
+  });
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+  it('should build data', async () => {
+    setupMockAsyncReportDownload(() => new DataResponse(data));
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    const reportStatus = {processingStatus: 'DONE'};
 
-    expect(res).toEqual(new DataResponse([], extras));
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+
+    expect(res.data[0]).not.toHaveProperty('Date');
+    expect(res.data[0].date).toEqual('2023-06-28');
+    expect(res.data[0]).not.toHaveProperty('Order ID');
+    expect(res.data[0]).toHaveProperty('amazon_order_id');
   });
 });

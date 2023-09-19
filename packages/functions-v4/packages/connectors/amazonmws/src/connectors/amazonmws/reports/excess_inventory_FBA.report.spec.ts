@@ -1,65 +1,60 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsConnector} from '../amazonmws.connector';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {
-  AmazonMwsExcessInventoryFBAReport,
-  AmazonMwsExcessInventoryFBAReportConfig,
+  AmazonMWSExcessInventoryFBAReport,
+  AmazonMWSExcessInventoryFBAReportConfig,
 } from './excess_inventory_FBA.report';
+import fs from 'fs';
+import path from 'path';
+import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 
-describe('AmazonMwsExcessInventoryFBAReport', () => {
-  const account = {id: '123456'} as unknown as AmazonMwsAccount;
+describe('AmazonMWSExcessInventoryFBAReport', () => {
+  const account = {
+    id: '123',
+    marketplace: 'ATVPDKIKX0DER',
+    marketplaces: ['A1AM78C64UM0Y8', 'A2EUQ1WTGCTBG2', 'ATVPDKIKX0DER'],
+  } as unknown as AmazonMWSAccount;
 
-  let report: AmazonMwsExcessInventoryFBAReport;
+  let report: AmazonMWSExcessInventoryFBAReport;
   let dateRange: DateRange;
-  let config: AmazonMwsExcessInventoryFBAReportConfig;
+  let config: AmazonMWSExcessInventoryFBAReportConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new AmazonMwsExcessInventoryFBAReport();
+    report = new AmazonMWSExcessInventoryFBAReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'excess_inventory_FBA'};
-    data = []; // TODO automate
+    config = {type: 'excess_inventory_FBA', marketplace_id: 'ATVPDKIKX0DER'};
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{account_id: '123', marketplace_id: 'ATVPDKIKX0DER'}]);
   });
 
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
-
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AmazonMwsExcessInventoryFBAReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
-
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new DataResponse([]));
+  describe('asyncReportData', () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/excessInventoryFbaReport.json'))));
+    testAmazonMWSBaseReport(account, new AmazonMWSExcessInventoryFBAReport(), data);
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should get empty queries when account is not FBA accounts', async () => {
+    account.isFBA = 'false';
+    const queries = report.queries(account);
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    expect(queries).toEqual([]);
+  });
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+  it('should build data', async () => {
+    setupMockAsyncReportDownload(() => new DataResponse(data));
+    const reportStatus = {processingStatus: 'DONE'};
+    const reportInfo = 'mock';
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(res.data[0]).toHaveProperty('marketplace_name');
+    expect(res.data[0]).toHaveProperty('inventory_age');
+    expect(res.data[0]).toHaveProperty('units_shipped');
+    expect(res.data[0]).toHaveProperty('total_quantity_sellable');
   });
 });

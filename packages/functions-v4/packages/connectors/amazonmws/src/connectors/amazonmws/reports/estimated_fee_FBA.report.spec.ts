@@ -1,62 +1,60 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsConnector} from '../amazonmws.connector';
-import {AmazonMwsEstimatedFeeFBAReport, AmazonMwsEstimatedFeeFBAReportConfig} from './estimated_fee_FBA.report';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
+import {AmazonMWSEstimatedFeeFBAReport} from './estimated_fee_FBA.report';
+import fs from 'fs';
+import path from 'path';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 
-describe('AmazonMwsEstimatedFeeFBAReport', () => {
-  const account = {id: '123456'} as unknown as AmazonMwsAccount;
+describe('AmazonMWSEstimatedFeeFBAReport', () => {
+  const account = {id: '123'} as unknown as AmazonMWSAccount;
 
-  let report: AmazonMwsEstimatedFeeFBAReport;
+  let report: AmazonMWSEstimatedFeeFBAReport;
   let dateRange: DateRange;
-  let config: AmazonMwsEstimatedFeeFBAReportConfig;
+  let config: ReportDataConfig;
   let data: any[];
+  const reportInfo = 'mock';
 
   beforeEach(() => {
-    report = new AmazonMwsEstimatedFeeFBAReport();
+    report = new AmazonMWSEstimatedFeeFBAReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'estimated_fee_FBA'};
-    data = []; // TODO automate
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{account_id: '123'}]);
   });
 
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
+  describe('asyncReportData', () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ordersReport.json'))));
+    testAmazonMWSBaseReport(account, new AmazonMWSEstimatedFeeFBAReport(), data);
+  });
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AmazonMwsEstimatedFeeFBAReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
+  it('should get empty queries when account is not FBA account', async () => {
+    account.isFBA = 'false';
+    const queries = report.queries(account as any);
 
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    expect(queries).toEqual([]);
+  });
 
-    const res = await report.report(account, dateRange, config);
+  it('should get empty report', async () => {
+    setupMockAsyncReportDownload(() => new DataResponse([]));
+    const reportStatus = {processingStatus: 'CANCELLED'};
+
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should build data', async () => {
+    setupMockAsyncReportDownload(() => new DataResponse(data));
+    const reportStatus = {processingStatus: 'DONE'};
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(res.data[0]).toHaveProperty('product_name');
   });
 });

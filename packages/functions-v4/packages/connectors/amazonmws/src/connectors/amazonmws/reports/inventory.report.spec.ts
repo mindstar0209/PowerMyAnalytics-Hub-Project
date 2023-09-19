@@ -1,62 +1,81 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsConnector} from '../amazonmws.connector';
-import {AmazonMwsInventoryReport, AmazonMwsInventoryReportConfig} from './inventory.report';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
+import {AmazonMWSInventoryReport} from './inventory.report';
+import fs from 'fs';
+import path from 'path';
+import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
+import {AmazonMWSByMarketplaceReportConfig} from './util';
 
-describe('AmazonMwsInventoryReport', () => {
-  const account = {id: '123456'} as unknown as AmazonMwsAccount;
+describe('AmazonMWSInventoryReport', () => {
+  const account = {
+    id: '123',
+    marketplace: 'ATVPDKIKX0DER',
+    marketplaces: ['A1AM78C64UM0Y8', 'A2EUQ1WTGCTBG2', 'ATVPDKIKX0DER'],
+  } as unknown as AmazonMWSAccount;
 
-  let report: AmazonMwsInventoryReport;
+  let report: AmazonMWSInventoryReport;
   let dateRange: DateRange;
-  let config: AmazonMwsInventoryReportConfig;
+  let config: AmazonMWSByMarketplaceReportConfig;
   let data: any[];
+  const reportInfo = 'mock';
 
   beforeEach(() => {
-    report = new AmazonMwsInventoryReport();
+    report = new AmazonMWSInventoryReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'inventory'};
-    data = []; // TODO automate
+    config = {type: 'inventory', marketplace_id: 'ATVPDKIKX0DER'};
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([
+      {account_id: '123', marketplace_id: 'A1AM78C64UM0Y8'},
+      {account_id: '123', marketplace_id: 'A2EUQ1WTGCTBG2'},
+      {account_id: '123', marketplace_id: 'ATVPDKIKX0DER'},
+    ]);
   });
 
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
+  describe('asyncReportData', () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/inventoryReport.json'))));
+    testAmazonMWSBaseReport(account, new AmazonMWSInventoryReport(), data);
+  });
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AmazonMwsInventoryReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
+  it('should get empty report', async () => {
+    setupMockAsyncReportDownload(() => new DataResponse([]));
+    const reportStatus = {processingStatus: 'CANCELLED'};
 
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should build data', async () => {
+    setupMockAsyncReportDownload(() => new DataResponse(data));
+    const reportStatus = {processingStatus: 'DONE'};
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    expect(res.data[0].marketplace_name).toEqual('United States');
+    expect(res.data[0]).toHaveProperty('asin');
+    expect(res.data[0]).toHaveProperty('inventory_quantity');
+    expect(res.data[0]).not.toHaveProperty('asin1');
+    expect(res.data[0]).not.toHaveProperty('quantity');
+  });
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+  it('should translate the report', async () => {
+    setupMockAsyncReportDownload(
+      () =>
+        new DataResponse([
+          {
+            quantity: '1',
+            'Fecha de creación': '03/22/2022 08:00:30 PDT',
+          },
+        ])
+    );
+    const reportStatus = {processingStatus: 'DONE'};
 
-    expect(res).toEqual(new DataResponse([], extras));
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+    expect(res.data[0].open_date).toEqual('2022-03-22');
   });
 });

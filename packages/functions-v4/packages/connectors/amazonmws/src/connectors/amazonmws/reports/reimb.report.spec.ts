@@ -1,62 +1,47 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsConnector} from '../amazonmws.connector';
-import {AmazonMwsReimbReport, AmazonMwsReimbReportConfig} from './reimb.report';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
+import {AmazonMWSReimbReport} from './reimb.report';
+import fs from 'fs';
+import path from 'path';
+import {AmazonMWSReportConfig} from './_baseReports';
+import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 
-describe('AmazonMwsReimbReport', () => {
-  const account = {id: '123456'} as unknown as AmazonMwsAccount;
+describe('AmazonMWSReimbReport', () => {
+  const account = {id: '123'} as unknown as AmazonMWSAccount;
 
-  let report: AmazonMwsReimbReport;
+  let report: AmazonMWSReimbReport;
   let dateRange: DateRange;
-  let config: AmazonMwsReimbReportConfig;
+  let config: AmazonMWSReportConfig;
   let data: any[];
+  const reportInfo = 'mock';
 
   beforeEach(() => {
-    report = new AmazonMwsReimbReport();
+    report = new AmazonMWSReimbReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'reimb'};
-    data = []; // TODO automate
   });
 
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
+  describe('asyncReportData', () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/reimb.json'))));
+    testAmazonMWSBaseReport(account, new AmazonMWSReimbReport(), data);
   });
 
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
+  it('should get empty report', async () => {
+    setupMockAsyncReportDownload(() => new DataResponse([]));
+    const reportStatus = {processingStatus: 'CANCELLED'};
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new AmazonMwsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AmazonMwsReimbReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
-
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should build data', async () => {
+    setupMockAsyncReportDownload(() => new DataResponse(data));
+    const reportStatus = {processingStatus: 'DONE'};
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(res.data[0]).toHaveProperty('approval_date');
   });
 });

@@ -1,137 +1,58 @@
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {AmazonMwsAccount} from '../../../amazonmws.account';
-import {AmazonMwsAuth} from '../../../auth/amazonmws.auth';
+import {AmazonMWSAccount} from '../../../amazonmws.account';
+import {BaseLifeTimeReports} from './_baseLifeTimeReports';
+import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
+import {amazonMWSFieldsLegacyToAPI, amazonMWSMarketplaces} from '../constants';
+import {FieldsMapper} from '@pma-functions/shared/src/fields-mapper/fields-mapper';
+import {isAccountReportsFBA, queriesByMarketplace} from './util';
 
-export type AmazonMwsExcessInventoryFBAReportConfig = ReportDataConfig;
+export interface AmazonMWSExcessInventoryFBAReportConfig extends ReportDataConfig {
+  marketplace_id: string;
+}
 
-export class AmazonMwsExcessInventoryFBAReport extends LifetimeConnectorReport<
-  AmazonMwsAccount,
-  AmazonMwsExcessInventoryFBAReportConfig
-> {
+export class AmazonMWSExcessInventoryFBAReport extends BaseLifeTimeReports {
   type = 'excess_inventory_FBA';
+  reportType = 'GET_FBA_INVENTORY_PLANNING_DATA'; // retrieve the newest snapshot date, this report is now combine the age_FBA and excess_inventory_FBA reports #3239
 
-  dataAvailabilityDescription = ''; // TODO remove if default
-  dataAvailabilityDays = {start: 0, end: Infinity}; // TODO remove if default
-  snapshotDateColumn = 'date'; // TODO remove if default
-  dateColumns = ['date']; // TODO remove if default
   groupKeys = ['account_id', 'sku', 'marketplace_id'];
-
-  maxReportDays = Infinity;
-
   joins = {inventory_FBA: {isUnique: true, keys: ['sku', 'marketplace_id']}};
 
-  async report(account: AmazonMwsAccount, dateRange: DateRange, config: AmazonMwsExcessInventoryFBAReportConfig) {
-    // const client = AmazonMwsAuth.getClient(account);
+  fieldsMapper = new FieldsMapper(amazonMWSFieldsLegacyToAPI);
 
-    // TODO
-    /*
-            const today = new Date();
-        // no live report live requests because of the Throttling issue
-        if (config.fields) {
-            return new DataResponse([]);
-        }
-        let req, res, report;
-        // sync data section
-        switch (config.type) {
-            case 'fees':
-                const earliest = new Date(today.getTime() - 179 * date_1.dayTime); // fees can fetch only 180 days back from today
-                const latest = today; // case of end date in the future (because of dateRangeExclusive issue)
-                if (dateRange.start < earliest) {
-                    dateRange.start = earliest;
-                }
-                if (dateRange.end > latest) {
-                    dateRange.end = latest;
-                }
-                if (dateRange.start > dateRange.end) {
-                    return new DataResponse([]);
-                }
-                dateRange.start.setTime(dateRange.start.getTime() - dateRange.start.getTimezoneOffset() * 60 * 1000);
-                dateRange.end.setTime(dateRange.end.getTime() - dateRange.end.getTimezoneOffset() * 60 * 1000);
-                const otherParams = config.page
-                    ? { query: { NextToken: config.page } }
-                    : {
-                        query: {
-                            PostedAfter: (0, date_1.toShortISO)(dateRange.start),
-                            PostedBefore: (0, date_1.toShortISO)(dateRange.end),
-                        },
-                    };
-                req = await this.provider.requestSync(account, 'finances', 'search', Object.assign({ operation: 'finances.listFinancialEvents' }, otherParams));
-                res = req.data;
-                if (!res) {
-                    return new DataResponse([]);
-                }
-                report = this.buildDataFees(res);
-                return new DataResponse(report, req.extras);
-        }
-        if (!(config.type in amazonmws_config_1.amazonMWSReportTypeName)) {
-            throw new Error('Report type: ' + config.type + ' is unknown');
-        }
-        if (amazonMWSListingsTypes.indexOf(config.type) > -1) {
-            // if Listings report - only 1 marketplace per report. supported by queries.
-            if (config.marketplace_id) {
-                req = await this.provider.request(account, 'reports', 'submit', {
-                    operation: 'reports.createReport',
-                    body: {
-                        reportType: amazonmws_config_1.amazonMWSReportTypeName[config.type],
-                        marketplaceIds: [config.marketplace_id],
-                    },
-                });
-            }
-            else {
-                throw new Error('Listings report must have marketplace_id');
-            }
-        }
-        else {
-            if (config.type === 'inventory_events_FBA') {
-                return new DataResponse([]); // TODO report is deprecated #3800
-            }
-            req = await this.provider.request(account, 'reports', 'submit', {
-                operation: 'reports.createReport',
-                body: {
-                    reportType: amazonmws_config_1.amazonMWSReportTypeName[config.type],
-                    dataStartTime: dateRange.start,
-                    dataEndTime: dateRange.end,
-                    marketplaceIds: account.marketplaces,
-                },
-            });
-        }
-        res = req.data;
-        return new AsyncDataResponse(res.reportId);
-    */
-    return new DataResponse([], []).tz(account.timezone);
+  buildData(res: any, config: any, account: AmazonMWSAccount) {
+    const marketplaceName = amazonMWSMarketplaces[config.marketplace_id].name;
+
+    return this.fieldsMapper.buildData(res).map((datum: any) => {
+      const fixed = fixKeysName(datum, true);
+
+      fixed.date = fixed.snapshot_date;
+      fixed.marketplace_name = marketplaceName;
+
+      fixed.inventory_age = JSON.stringify({
+        '0 to 90 days': fixed.inv_age_0_to_90_days || 0,
+        '91 to 180 days': fixed.inv_age_91_to_180_days || 0,
+        '181 to 270 days': fixed.inv_age_181_to_270_days || 0,
+        '271 to 365 days': fixed.inv_age_271_to_365_days || 0,
+        '365 plus days': fixed.inv_age_365_plus_days || 0,
+      });
+
+      fixed.units_shipped = JSON.stringify({
+        'last 7 days': fixed.units_shipped_last_7_days || 0,
+        'last 30 days': fixed.units_shipped_last_30_days || 0,
+        'last 60 days': fixed.units_shipped_last_60_days || 0,
+        'last 90 days': fixed.units_shipped_last_90_days || 0,
+      });
+
+      return fixed;
+    }) as any;
   }
 
-  queries(account: AmazonMwsAccount) {
-    // TODO
-    /*
-            const marketplaces = account.marketplaces || [];
-        const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
-        const configs = [{ [this.mainKey]: account.id }];
-        const tasks = {};
-        amazonMWSTypes.forEach(t => (tasks[t] = configs));
-        const isSupported = (m, t) => {
-            const s = amazonmws_config_1.amazonMWSMarketplaces[m] ? amazonmws_config_1.amazonMWSMarketplaces[m].unSupportedReports : null;
-            return !s || !s.has(t);
-        };
-        amazonMWSListingsTypes.forEach(t => (tasks[t] = marketplaces
-            .filter(m => isSupported(m, t))
-            .map(c => ({
-            [this.mainKey]: account.id,
-            marketplace_id: c,
-        })))); // single marketplace per request
-        // filter out FBA reports for non-FBA sellers
-        if (!isFBA) {
-            Object.keys(tasks).forEach(key => {
-                if (key.indexOf('FBA') > -1) {
-                    delete tasks[key];
-                }
-            });
-        }
-        return tasks;
-    */
-    return [];
+  queries(account: AmazonMWSAccount) {
+    const isFBA = isAccountReportsFBA(account);
+    if (!isFBA) {
+      return [];
+    }
+
+    return queriesByMarketplace(account, 'excess_inventory_FBA');
   }
 }

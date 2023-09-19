@@ -1,9 +1,11 @@
 import {RequestHandler} from 'express';
 
 import {organizationsService} from '@pma-functions/core/src/services';
-import {MissingParamError} from '@pma-functions/shared/src/errors';
+import {MissingParamError, SubscriptionExpiredError} from '@pma-functions/shared/src/errors';
 import * as httpErrors from 'http-errors';
 import {UserRole} from '@pma/shared/types/user';
+import {OrganizationDocumentBilling} from '@pma/shared/types/organization';
+import {SubscriptionsService} from '@pma-functions/core/src/services/subscriptions/zoho.service';
 
 /**
  * Organization middleware when passing organization ID
@@ -31,12 +33,10 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
 
   // Check if billing is active
   if (checkSubscription) {
-    console.log(checkSubscription);
-    // TODO
-    // const billing = res.locals.organizationSnapshot.get('billing') as OrganizationDocumentBilling;
-    // if (!SubscriptionsService.isActive(billing.status)) {
-    //   throw new SubscriptionExpiredError(billing.subscriptionId, organizationId, req.userSnapshot.get('email'));
-    // }
+    const billing = res.locals.organizationSnapshot.get('billing') as OrganizationDocumentBilling;
+    if (!SubscriptionsService.isActive(billing.status)) {
+      throw new SubscriptionExpiredError(billing.subscriptionId, organizationId, res.locals.userSnapshot.get('email'));
+    }
   }
 
   // Check API token organizationId matches the request organizationId

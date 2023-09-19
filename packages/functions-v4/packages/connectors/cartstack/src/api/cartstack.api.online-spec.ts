@@ -60,6 +60,7 @@ describe('CartStack API', () => {
 
   it('should get sites report', async () => {
     const sites = await client.sitesReport(dateRange);
+
     expect(sites.data).toBeDefined();
     expect(Array.isArray(sites.data)).toBeTruthy();
   }, 10000);

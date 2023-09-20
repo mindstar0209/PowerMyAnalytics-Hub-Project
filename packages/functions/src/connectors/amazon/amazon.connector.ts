@@ -389,15 +389,17 @@ export class AmazonAdsConnector extends DataConnector<
       datum.campaignName = datum.name;
       delete datum.name;
 
-      datum.dailyBudget = datum.budget.budget;
-      delete datum.budget;
-
       datum.campaignTargetingType = datum.targetingType; // #3527
       delete datum.targetingType;
 
       delete datum.bidding;
       delete datum.creative;
       delete datum.dynamicBidding;
+
+      if (campaignType === 'sp') {
+        datum.dailyBudget = datum.budget.budget;
+        delete datum.budget;
+      }
 
       if (campaignType !== 'sp') {
         // build date fields from YYYYMMDD

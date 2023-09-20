@@ -4,6 +4,7 @@ import {accountsService} from '@pma-functions/core/src/services';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {extractAccounts} from '../reports/util';
 
 export class TaboolaConnectorConfig extends ConnectorConfig {
   mainKeys = ['account_id'];
@@ -11,9 +12,11 @@ export class TaboolaConnectorConfig extends ConnectorConfig {
   async config(account: TaboolaAccount, live = false): Promise<ConfigItem[]> {
     const accountsDictionaryByCurrency = await this.accountsDictionaryByCurrency(account);
 
-    const accounts = this.extractAdAccounts(accountsDictionaryByCurrency);
+    const updatedAccount = {accounts: accountsDictionaryByCurrency} as unknown as TaboolaAccount;
 
-    await accountsService.update(accountsService.id(account), {accounts: accountsDictionaryByCurrency});
+    const accounts = extractAccounts(updatedAccount);
+
+    await accountsService.update(accountsService.id(account), updatedAccount);
 
     return [
       {
@@ -21,7 +24,7 @@ export class TaboolaConnectorConfig extends ConnectorConfig {
         name: this.mainKeys[0],
         displayName: 'Accounts',
         helpText: 'Select the account you want to report on',
-        options: Object.keys(accounts).map(a => ({label: a, value: a})),
+        options: accounts.map(a => ({label: a.id, value: a.id})),
       },
     ];
   }
@@ -30,7 +33,7 @@ export class TaboolaConnectorConfig extends ConnectorConfig {
   async accountsDictionaryByCurrency(account: TaboolaAccount): Promise<Dictionary<string>> {
     const client = TaboolaAuth.getClient(account);
 
-    const accounts = await client.getAccounts();
+    const accounts = await client.accounts();
 
     const currencies: Dictionary = {};
     accounts.map((a: any) => {
@@ -40,22 +43,12 @@ export class TaboolaConnectorConfig extends ConnectorConfig {
       }
       currencies[currency].push(a.account_id);
     });
+
     Object.keys(currencies).forEach(currency => {
       currencies[currency] = currencies[currency].join(',');
     });
 
     return currencies;
-  }
-
-  extractAdAccounts(accountsDictionaryByCurrency: Dictionary<string>): Dictionary {
-    const accounts: any = {};
-    Object.keys(accountsDictionaryByCurrency).forEach(currency => {
-      accountsDictionaryByCurrency[currency].split(',').forEach(account => {
-        accounts[account] = currency;
-      });
-    });
-
-    return accounts;
   }
 
   getName(account: TaboolaAccount, config: any) {

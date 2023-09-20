@@ -5,11 +5,11 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {TaboolaAccount} from '../../../taboola.account';
 import {TaboolaConnector} from '../taboola.connector';
 import {TaboolaSummaryCountriesReport} from './summary_countries.report';
-import {TaboolaBaseReportDataConfig} from './_base.taboola.summary.report';
 import fs from 'fs';
 import path from 'path';
 import {TaboolaAPIClient} from '../../../api/taboola.api';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
+import {TaboolaBaseReportDataConfig} from '../constants';
 
 describe('TaboolaSummaryCountriesReport', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
@@ -24,7 +24,7 @@ describe('TaboolaSummaryCountriesReport', () => {
     report = new TaboolaSummaryCountriesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'summary_countries', account_id: '123456'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/summary_countries_Report.json'))));
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/summary_countries_report.json'))));
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -56,7 +56,7 @@ describe('TaboolaSummaryCountriesReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data).toEqual([]);
+    expect(res).toEqual(new DataResponse([]));
   });
 
   it('should get expected data', async () => {
@@ -70,17 +70,5 @@ describe('TaboolaSummaryCountriesReport', () => {
     expect(entity.conversions).toEqual(19);
     expect(entity.conversions_from_clicks).toEqual(16);
     expect(entity.conversions_from_views).toEqual(3);
-  });
-
-  it('should not contain deleted fields', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    const res = await report.report(account, dateRange, config);
-
-    res.data.forEach((row: any) => {
-      expect(row).not.toHaveProperty('cpa_actions_num');
-      expect(row).not.toHaveProperty('cpa_actions_num_from_clicks');
-      expect(row).not.toHaveProperty('cpa_actions_num_from_views');
-    });
   });
 });

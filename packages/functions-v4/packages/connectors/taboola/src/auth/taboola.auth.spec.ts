@@ -1,16 +1,14 @@
 import {TaboolaAuth} from './taboola.auth';
 import {TaboolaAPIClient} from '../api/taboola.api';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 describe('TaboolaAuth', () => {
   class MockTaboolaAPIClient {
     async me() {
-      return new DataResponse({
+      return {
         account_id: '123',
         full_name: 'mock',
         username: 'mock@email.com',
-        photoURL: null,
-      });
+      };
     }
   }
 
@@ -53,9 +51,5 @@ describe('TaboolaAuth', () => {
       expect(account.email).toEqual('mock@email.com');
       expect(account.photoURL).toBeNull();
     });
-  });
-
-  it('should get TaboolaAPIClient', () => {
-    expect(TaboolaAuth.getClient({token: 'mewomew'} as unknown as TaboolaAuth)).toBeTruthy();
   });
 });

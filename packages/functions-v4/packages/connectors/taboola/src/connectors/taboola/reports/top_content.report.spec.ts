@@ -5,12 +5,12 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {TaboolaAccount} from '../../../taboola.account';
 import {TaboolaConnector} from '../taboola.connector';
 import {TaboolaTopContentReport} from './top_content.report';
-import {TaboolaBaseReportDataConfig} from './_base.taboola.summary.report';
 import fs from 'fs';
 import path from 'path';
 import {TaboolaAPIClient} from '../../../api/taboola.api';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
+import {TaboolaBaseReportDataConfig} from '../constants';
 
 describe('TaboolaTopContentReport', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
@@ -25,19 +25,19 @@ describe('TaboolaTopContentReport', () => {
     report = new TaboolaTopContentReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'top_content', account_id: '123456'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/top_content_Report.json'))));
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/top_content_report.json'))));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockSnapchatAPI {
-      async requestTopContent(...args: any[]) {
+      async topContent(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockSnapchatAPI() as unknown as TaboolaAPIClient;
     jest.spyOn(TaboolaAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'requestTopContent');
+    reportSpy = jest.spyOn(api, 'topContent');
 
     return reportSpy;
   }
@@ -60,12 +60,24 @@ describe('TaboolaTopContentReport', () => {
     );
   });
 
+  it('empty account should get empty queries', () => {
+    const request = report.queries(account);
+
+    expect(request).toEqual([]);
+  });
+
+  it('should get the correct reportQueries', () => {
+    const queries = report.reportQueries(account);
+
+    expect(queries).toEqual([{account_id: '123456'}, {account_id: '7890'}]);
+  });
+
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data).toEqual([]);
+    expect(res).toEqual(new DataResponse([]));
   });
 
   it('should get expected data', async () => {
@@ -81,5 +93,35 @@ describe('TaboolaTopContentReport', () => {
     expect(entity.conversions).toEqual(5);
     expect(entity.conversions_from_clicks).toEqual(5);
     expect(entity.conversions_from_views).toEqual(1);
+  });
+
+  it('should delete fields', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+    const entity = res.data[0];
+
+    expect(entity).not.toHaveProperty('item');
+    expect(entity).not.toHaveProperty('campaign');
+    expect(entity).not.toHaveProperty('actions');
+    expect(entity).not.toHaveProperty('actions_num_from_clicks');
+    expect(entity).not.toHaveProperty('actions_num_from_views');
+    expect(entity).not.toHaveProperty('cvr');
+    expect(entity).not.toHaveProperty('cvr_clicks');
+    expect(entity).not.toHaveProperty('cvr_views');
+  });
+
+  it('should contain added additional fields', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+    const entity = res.data[0];
+
+    expect(entity).toHaveProperty('date');
+    expect(entity).toHaveProperty('item_id');
+    expect(entity).toHaveProperty('campaign_id');
+    expect(entity).toHaveProperty('conversions');
+    expect(entity).toHaveProperty('conversions_from_clicks');
+    expect(entity).toHaveProperty('conversions_from_views');
   });
 });

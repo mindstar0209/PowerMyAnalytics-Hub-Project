@@ -1,36 +1,29 @@
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {TaboolaAccount} from '../../../taboola.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {validateADAccountExist} from './util';
+import {taboolaDefaultQueries, validateADAccountExist} from './util';
+import {TaboolaBaseReportDataConfig} from '../constants';
 
-export interface TaboolaBaseReportDataConfig extends ReportDataConfig {
-  account_id: string;
-}
-
-export abstract class TaboolaBaseSummaryReport extends ConnectorReport<TaboolaAccount, TaboolaBaseReportDataConfig> {
+export abstract class TaboolaBaseSummaryBreakdownReport extends ConnectorReport<
+  TaboolaAccount,
+  TaboolaBaseReportDataConfig
+> {
   abstract taboolaType: string;
 
-  isDateRangeExclusive = true;
-  maxReportDays = 30;
+  buildDatum(datum: any) {
+    datum.conversions_from_clicks = datum.cpa_actions_num_from_clicks;
+    delete datum.cpa_actions_num_from_clicks;
+    datum.conversions_from_views = datum.cpa_actions_num_from_views;
+    delete datum.cpa_actions_num_from_views;
 
-  buildData(res: DataResponse) {
-    return res.map(datum => {
-      datum.conversions_from_clicks = datum.cpa_actions_num_from_clicks;
-      delete datum.cpa_actions_num_from_clicks;
-      datum.conversions_from_views = datum.cpa_actions_num_from_views;
-      delete datum.cpa_actions_num_from_views;
-
-      return datum;
-    });
+    return datum;
   }
 
   async report(account: TaboolaAccount, dateRange: DateRange, config: TaboolaBaseReportDataConfig) {
-    validateADAccountExist(account.accounts ?? {}, config.account_id);
+    validateADAccountExist(account, config.account_id);
 
     const client = TaboolaAuth.getClient(account);
 
@@ -53,5 +46,9 @@ export abstract class TaboolaBaseSummaryReport extends ConnectorReport<TaboolaAc
 
   queries(account: TaboolaAccount): Dictionary[] {
     return [];
+  }
+
+  reportQueries(account: TaboolaAccount): Dictionary[] {
+    return taboolaDefaultQueries(account);
   }
 }

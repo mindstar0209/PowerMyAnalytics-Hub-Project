@@ -5,12 +5,12 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {TaboolaAccount} from '../../../taboola.account';
 import {TaboolaConnector} from '../taboola.connector';
 import {TaboolaCampaignsReport} from './campaigns.report';
-import {TaboolaBaseReportDataConfig} from './_base.taboola.summary.report';
 import fs from 'fs';
 import path from 'path';
 import {TaboolaAPIClient} from '../../../api/taboola.api';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
+import {TaboolaBaseReportDataConfig} from '../constants';
 
 describe('TaboolaCampaignsReport', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
@@ -25,19 +25,19 @@ describe('TaboolaCampaignsReport', () => {
     report = new TaboolaCampaignsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'campaigns', account_id: '123456'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/campaigns_Report.json'))));
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/campaigns_report.json'))));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockSnapchatAPI {
-      async requestAllCampaigns(...args: any[]) {
+      async campaigns(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockSnapchatAPI() as unknown as TaboolaAPIClient;
     jest.spyOn(TaboolaAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'requestAllCampaigns');
+    reportSpy = jest.spyOn(api, 'campaigns');
 
     return reportSpy;
   }
@@ -71,7 +71,7 @@ describe('TaboolaCampaignsReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data).toEqual([]);
+    expect(res).toEqual(new DataResponse([]));
   });
 
   it('should get expected data report', async () => {
@@ -103,7 +103,7 @@ describe('TaboolaCampaignsReport', () => {
     expect(entity.utm).toBeDefined();
   });
 
-  it('should get have  utm_source', async () => {
+  it('should extract the utm fields', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);

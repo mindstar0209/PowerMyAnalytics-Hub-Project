@@ -5,11 +5,11 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {TaboolaAccount} from '../../../taboola.account';
 import {TaboolaConnector} from '../taboola.connector';
 import {TaboolaSummaryCampaignsReport} from './summary_campaigns.report';
-import {TaboolaBaseReportDataConfig} from './_base.taboola.summary.report';
 import fs from 'fs';
 import path from 'path';
 import {TaboolaAPIClient} from '../../../api/taboola.api';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
+import {TaboolaBaseReportDataConfig} from '../constants';
 
 describe('TaboolaSummaryCampaignsReport', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
@@ -24,19 +24,19 @@ describe('TaboolaSummaryCampaignsReport', () => {
     report = new TaboolaSummaryCampaignsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'summary_campaigns', account_id: '123456'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/campaign_summary_Report.json'))));
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/campaign_summary_report.json'))));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockSnapchatAPI {
-      async requestCampaignSummary(...args: any[]) {
+      async summaryByCampaign(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockSnapchatAPI() as unknown as TaboolaAPIClient;
     jest.spyOn(TaboolaAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'requestCampaignSummary');
+    reportSpy = jest.spyOn(api, 'summaryByCampaign');
 
     return reportSpy;
   }
@@ -62,7 +62,7 @@ describe('TaboolaSummaryCampaignsReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data).toEqual([]);
+    expect(res).toEqual(new DataResponse([]));
   });
 
   it('should get expected data', async () => {

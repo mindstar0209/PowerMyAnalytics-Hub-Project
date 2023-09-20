@@ -3,24 +3,24 @@ import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/c
 import {TaboolaAccount} from '../../../taboola.account';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
 import * as url from 'url';
-import {TaboolaBaseReportDataConfig} from './_base.taboola.summary.report';
-import {getAdAccounts, validateADAccountExist} from './util';
+import {taboolaDefaultQueries, validateADAccountExist} from './util';
+import {TaboolaBaseReportDataConfig} from '../constants';
 
 export class TaboolaCampaignsReport extends DateInvariantConnectorReport<TaboolaAccount, TaboolaBaseReportDataConfig> {
   type = 'campaigns';
 
   async report(account: TaboolaAccount, dateRange: DateRange, config: TaboolaBaseReportDataConfig) {
-    validateADAccountExist(account.accounts ?? {}, config.account_id);
+    validateADAccountExist(account, config.account_id);
 
     const client = TaboolaAuth.getClient(account);
 
-    const res = await client.requestAllCampaigns(config.account_id);
+    const res = await client.campaigns(config.account_id);
 
     return res.map(datum => {
       const utm: any = {};
       const tracking_code = datum['tracking_code'];
       // destination_url not always contains utm data. utm_source is required
-      if (tracking_code && tracking_code.indexOf('utm_source') > -1) {
+      if (tracking_code && tracking_code.includes('utm_source')) {
         const params = new url.URLSearchParams(tracking_code);
         utm.source = params.get('utm_source');
         utm.medium = params.get('utm_medium');
@@ -53,8 +53,6 @@ export class TaboolaCampaignsReport extends DateInvariantConnectorReport<Taboola
   }
 
   queries(account: TaboolaAccount) {
-    const adAccounts = getAdAccounts(account.accounts ?? {});
-
-    return adAccounts.map(a => ({account_id: a.id}));
+    return taboolaDefaultQueries(account);
   }
 }

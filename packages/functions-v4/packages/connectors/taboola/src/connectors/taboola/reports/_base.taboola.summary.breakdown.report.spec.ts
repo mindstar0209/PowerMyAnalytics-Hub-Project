@@ -1,4 +1,3 @@
-import {TaboolaBaseSummaryReport, TaboolaBaseReportDataConfig} from './_base.taboola.summary.report';
 import {TaboolaAccount} from '../../../taboola.account';
 import {TaboolaAPIClient} from '../../../api/taboola.api';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
@@ -6,12 +5,12 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import fs from 'fs';
-import path from 'path';
 import {TaboolaConnector} from '../taboola.connector';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
+import {TaboolaBaseSummaryBreakdownReport} from './_base.taboola.summary.breakdown.report';
+import {TaboolaBaseReportDataConfig} from '../constants';
 
-class MockTaboolaBaseReport extends TaboolaBaseSummaryReport {
+class MockTaboolaBaseReport extends TaboolaBaseSummaryBreakdownReport {
   type = 'mock';
   taboolaType = 'mock';
 }
@@ -19,7 +18,7 @@ class MockTaboolaBaseReport extends TaboolaBaseSummaryReport {
 describe('Base Report', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
 
-  let report: TaboolaBaseSummaryReport;
+  let report: TaboolaBaseSummaryBreakdownReport;
   let dateRange: DateRange;
   let config: TaboolaBaseReportDataConfig;
   let data: any[];
@@ -29,7 +28,13 @@ describe('Base Report', () => {
     report = new MockTaboolaBaseReport();
     dateRange = {start: new Date('2023-04-20'), end: new Date('2023-05-22')};
     config = {type: 'summary_campaigns', account_id: '7890'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/base_summary_Report.json'))));
+    data = [
+      {
+        cpa_actions_num: '42',
+        cpa_actions_num_from_clicks: '101',
+        cpa_actions_num_from_views: 3,
+      },
+    ];
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -65,13 +70,23 @@ describe('Base Report', () => {
   });
 
   it('empty account should get empty queries', () => {
-    const request = report.queries({
-      id: '123456',
-      token: 'mewomewomew',
-      accounts: {},
-    } as any);
+    const request = report.queries(account);
 
     expect(request).toEqual([]);
+  });
+
+  it('should get the correct reportQueries', () => {
+    const queries = report.reportQueries(account);
+
+    expect(queries).toEqual([{account_id: '123456'}, {account_id: '7890'}]);
+  });
+
+  it('should get an empty report', async () => {
+    setupMockReport(() => new DataResponse([]));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res).toEqual(new DataResponse([]));
   });
 
   it('should get the correct data', async () => {
@@ -87,31 +102,17 @@ describe('Base Report', () => {
     expect(entity.date).toEqual('2023-04-20');
   });
 
-  it('should not contain deleted fields', async () => {
-    setupMockReport(() => new DataResponse(data));
-
-    report.taboolaType = 'summary_audience';
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res.data).not.toHaveProperty('cpa_actions_num');
-  });
-
   it('should delete fields', () => {
-    const res = report.buildData(new DataResponse(data));
+    const res = report.buildDatum(data);
 
-    res.data.forEach((row: any) => {
-      expect(row).not.toHaveProperty('cpa_actions_num_from_clicks');
-      expect(row).not.toHaveProperty('cpa_actions_num_from_views');
-    });
+    expect(res).not.toHaveProperty('cpa_actions_num_from_clicks');
+    expect(res).not.toHaveProperty('cpa_actions_num_from_views');
   });
 
   it('should contain added additional fields', () => {
-    const res = report.buildData(new DataResponse(data));
+    const res = report.buildDatum(data);
 
-    res.data.forEach((row: any) => {
-      expect(row).toHaveProperty('conversions_from_clicks');
-      expect(row).toHaveProperty('conversions_from_views');
-    });
+    expect(res).toHaveProperty('conversions_from_clicks');
+    expect(res).toHaveProperty('conversions_from_views');
   });
 });

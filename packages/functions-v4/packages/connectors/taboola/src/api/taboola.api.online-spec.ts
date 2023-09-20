@@ -3,56 +3,58 @@ import {TaboolaAccount} from '../taboola.account';
 import {TaboolaAuth} from '../auth/taboola.auth';
 import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
 import {firestore} from '@pma-functions/core/src/firebase';
-import * as httpErrors from 'http-errors';
 import {toShortISO} from '@pma/shared/utils/date/date';
+import {extractAccounts} from '../connectors/taboola/reports/util';
 
-describe('Taboola API (online)', () => {
+describe('Taboola API', () => {
   const auth = new TaboolaAuth();
   let client: TaboolaAPIClient;
   let account: TaboolaAccount;
-  const adAccountId = 'taboolaaccount-fletcherallenhcgmailcom';
+  let adAccountId: string;
 
   const otherParams = {
-    start_date: toShortISO(new Date('2021-04-27')),
-    end_date: toShortISO(new Date('2021-04-28')),
+    start_date: toShortISO(new Date('2021-05-01')),
+    end_date: toShortISO(new Date('2021-05-07')),
   };
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
     const accountSnapshot = await accountsService.get('taboola-taboolaaccount-fletcherallenhcgmailcom');
     account = await auth.getAccount(accountSnapshot);
+    adAccountId = extractAccounts(account)[0].id;
   }, 15000);
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    account = await auth.getAccountByData(account);
     client = new TaboolaAPIClient(account);
   });
 
   it('request should fail with invalid token', async () => {
     const badClient = new TaboolaAPIClient({token: {access_token: 'meowmeowmeow'}} as unknown as TaboolaAccount);
 
-    await expect(badClient.me()).rejects.toThrow(new httpErrors.Unauthorized('invalid_token - Failed to decode token'));
+    await expect(badClient.me()).rejects.toThrow(new Error('Unknown error, check log for response'));
   }, 10000);
 
-  it('should return correct info about account', async () => {
+  it('should get account data', async () => {
     const res = await client.me();
 
-    expect(res.data).toBeDefined();
+    expect(res).toBeDefined();
   }, 10000);
 
   it('should return expected for getAccounts data', async () => {
-    const res = await client.getAccounts();
+    const res = await client.accounts();
 
     expect(res.data).toBeDefined();
   }, 10000);
 
   it('should return expected for requestTopContent data', async () => {
-    const res = await client.requestTopContent(adAccountId, otherParams);
+    const res = await client.topContent(adAccountId, otherParams);
 
     expect(res.data).toBeDefined();
-  }, 10000);
+  }, 15000);
 
   it('should return expected for requestCampaignSummary data', async () => {
-    const res = await client.requestCampaignSummary(adAccountId, otherParams);
+    const res = await client.summaryByCampaign(adAccountId, otherParams);
 
     expect(res.data).toBeDefined();
   }, 10000);
@@ -61,13 +63,10 @@ describe('Taboola API (online)', () => {
     const res = await client.summaryByBreakdowns(adAccountId, 'platform_breakdown', otherParams);
 
     expect(res.data).toBeDefined();
-  }, 10000);
+  }, 15000);
 
   it('should return expected for summaryByBreakdowns (site_breakdown) data', async () => {
-    const res = await client.summaryByBreakdowns(adAccountId, 'site_breakdown', {
-      ...otherParams,
-      end_date: toShortISO(new Date('2021-04-29')),
-    });
+    const res = await client.summaryByBreakdowns(adAccountId, 'site_breakdown', otherParams);
 
     expect(res.data).toBeDefined();
   }, 10000);
@@ -85,7 +84,7 @@ describe('Taboola API (online)', () => {
   }, 10000);
 
   it('should return expected for requestAllCampaigns data', async () => {
-    const res = await client.requestAllCampaigns(adAccountId);
+    const res = await client.campaigns(adAccountId);
 
     expect(res.data).toBeDefined();
   }, 10000);

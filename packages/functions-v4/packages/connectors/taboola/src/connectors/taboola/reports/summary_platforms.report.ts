@@ -1,20 +1,15 @@
-import {TaboolaBaseSummaryReport, TaboolaBaseReportDataConfig} from './_base.taboola.summary.report';
 import {TaboolaAccount} from '../../../taboola.account';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {reportQueries} from './util';
 import {DateRange} from '@pma/shared/interfaces/date-range';
+import {TaboolaBaseSummaryBreakdownReport} from './_base.taboola.summary.breakdown.report';
+import {TaboolaBaseReportDataConfig} from '../constants';
 
-export class TaboolaSummaryPlatformsReport extends TaboolaBaseSummaryReport {
+export class TaboolaSummaryPlatformsReport extends TaboolaBaseSummaryBreakdownReport {
   type = 'summary_platforms';
   taboolaType = 'platform_breakdown';
 
   async report(account: TaboolaAccount, dateRange: DateRange, config: TaboolaBaseReportDataConfig) {
     const data = await super.report(account, dateRange, config);
 
-    return this.buildData(data);
-  }
-
-  reportQueries(account: TaboolaAccount): Dictionary[] {
-    return reportQueries(account);
+    return data.map(datum => this.buildDatum(datum));
   }
 }

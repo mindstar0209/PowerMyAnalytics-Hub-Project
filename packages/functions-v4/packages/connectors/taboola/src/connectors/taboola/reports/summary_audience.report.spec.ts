@@ -5,11 +5,11 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {TaboolaAccount} from '../../../taboola.account';
 import {TaboolaConnector} from '../taboola.connector';
 import {TaboolaSummaryAudienceReport} from './summary_audience.report';
-import {TaboolaBaseReportDataConfig} from './_base.taboola.summary.report';
 import {TaboolaAPIClient} from '../../../api/taboola.api';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
 import fs from 'fs';
 import path from 'path';
+import {TaboolaBaseReportDataConfig} from '../constants';
 
 describe('TaboolaSummaryAudienceReport', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
@@ -24,7 +24,7 @@ describe('TaboolaSummaryAudienceReport', () => {
     report = new TaboolaSummaryAudienceReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'summary_audience', account_id: '123456'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/summary_audience_Report.json'))));
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/summary_audience_report.json'))));
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -56,10 +56,10 @@ describe('TaboolaSummaryAudienceReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data).toEqual([]);
+    expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get summary_audience', async () => {
+  it('get expected data', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);

@@ -1,12 +1,12 @@
-import nodeFetch from 'node-fetch';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {TaboolaAccount} from '../taboola.account';
-import * as httpErrors from 'http-errors';
+import {UnrecoverableError} from '@pma-functions/shared/src/errors';
+import fetch from 'node-fetch';
 
 export class TaboolaAPIClient {
   apiUrl = 'https://backstage.taboola.com/backstage/api/1.0';
 
-  constructor(private account: TaboolaAccount, private fetch: any = nodeFetch) {}
+  constructor(private account: TaboolaAccount) {}
 
   private async request(path: string, otherParams?: any): Promise<DataResponse> {
     const token = this.account.token;
@@ -14,7 +14,7 @@ export class TaboolaAPIClient {
 
     console.info('requesting Taboola', url, token, otherParams);
 
-    const res = await this.fetch(url, {
+    const res = await fetch(url, {
       headers: {
         Authorization: 'Bearer ' + token.access_token,
         accept: 'application/json',
@@ -22,11 +22,11 @@ export class TaboolaAPIClient {
     });
 
     let json;
-    if (!res || !res.ok) {
+    if (!res.ok) {
+      const text = await res.text();
       try {
-        json = await res.json();
+        json = JSON.parse(text);
       } catch (e) {
-        const text = await res.text();
         throw new Error('Unknown error: ' + text);
       }
 
@@ -34,13 +34,10 @@ export class TaboolaAPIClient {
       if ('http_status' in json) {
         const errorMessage = `${json.http_status} - ${json.message}`;
         if (json.http_status === 404 && json.message === 'Resource not found') {
-          throw new httpErrors.NotFound(errorMessage);
+          throw new UnrecoverableError(errorMessage);
         }
         throw new Error(errorMessage);
-      } else if (res.status === 401) {
-        throw new httpErrors.Unauthorized(`${json.error} - ${json.error_description}`);
       }
-
       throw new Error('Unknown error, check log for response');
     } else {
       json = await res.json();
@@ -50,18 +47,18 @@ export class TaboolaAPIClient {
   }
 
   async me() {
-    return this.request('/token-details');
+    const account = await this.request('/token-details');
+    return account.data;
   }
 
-  async getAccounts() {
-    // because of firebase size limit - return Dictionary of currency -> subAccounts[] (superuser of `20,000` accounts)
+  async accounts() {
     // https://developers.taboola.com/backstage-api/reference/get-allowed-accounts
     const req = await this.request('/users/current/allowed-accounts');
 
     return new DataResponse(req.data.results);
   }
 
-  async requestTopContent(account_id: string, otherParams: any = {}) {
+  async topContent(account_id: string, otherParams: any = {}) {
     // items (ads) level data - non daily
     // https://developers.taboola.com/backstage-api/reference/top-campaign-content-report
     const req = await this.request(
@@ -72,7 +69,7 @@ export class TaboolaAPIClient {
     return new DataResponse(req.data.results);
   }
 
-  async requestCampaignSummary(account_id: string, otherParams: any = {}) {
+  async summaryByCampaign(account_id: string, otherParams: any = {}) {
     // campaign level data - daily
     // https://developers.taboola.com/backstage-api/reference/campaign-summary-report
     const req = await this.request(
@@ -83,15 +80,15 @@ export class TaboolaAPIClient {
     return new DataResponse(req.data.results);
   }
 
-  async summaryByBreakdowns(account_id: string, reportType: string, otherParams: any = {}) {
+  async summaryByBreakdowns(account_id: string, breakdown: string, otherParams: any = {}) {
     // account level data - non daily
     // https://developers.taboola.com/backstage-api/reference/campaign-summary-filters
-    const req = await this.request(`/${account_id}/reports/campaign-summary/dimensions/${reportType}`, otherParams);
+    const req = await this.request(`/${account_id}/reports/campaign-summary/dimensions/${breakdown}`, otherParams);
 
     return new DataResponse(req.data.results);
   }
 
-  async requestAllCampaigns(account_id: string) {
+  async campaigns(account_id: string) {
     // https://developers.taboola.com/backstage-api/reference/get-all-campaigns
     const req = await this.request(`/${account_id}/campaigns`);
 

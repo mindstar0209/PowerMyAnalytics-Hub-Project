@@ -2,16 +2,17 @@ import {TaboolaAccount} from '../../../taboola.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 
-export function reportQueries(account: TaboolaAccount): Dictionary[] {
-  const adAccounts = getAdAccounts(account.accounts ?? {});
+export function taboolaDefaultQueries(account: TaboolaAccount): Dictionary[] {
+  const adAccounts = extractAccounts(account);
 
   return adAccounts.map(a => ({account_id: a.id}));
 }
 
-export function getAdAccounts(data: Dictionary<string>): Dictionary[] {
+// extract accounts from the currency -> accounts dictionary
+export function extractAccounts(account: TaboolaAccount): Dictionary[] {
   const result: {id: string; currency: string}[] = [];
-  for (const currency in data) {
-    data[currency].split(',').forEach(value => {
+  for (const currency in account.accounts) {
+    account.accounts[currency].split(',').forEach(value => {
       result.push({id: value, currency: currency});
     });
   }
@@ -19,12 +20,8 @@ export function getAdAccounts(data: Dictionary<string>): Dictionary[] {
   return result;
 }
 
-export function validateADAccountExist(data: Dictionary<string>, account_id: string) {
-  if (
-    !getAdAccounts(data)
-      .flatMap(account => account.id)
-      .includes(account_id)
-  ) {
+export function validateADAccountExist(account: TaboolaAccount, account_id: string) {
+  if (!extractAccounts(account).find(account => account.id === account_id)) {
     throw new UnrecoverableError('Ad account not found');
   }
 }

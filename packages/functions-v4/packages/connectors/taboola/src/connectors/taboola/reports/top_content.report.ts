@@ -2,29 +2,30 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {TaboolaAccount} from '../../../taboola.account';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {TaboolaBaseSummaryReport, TaboolaBaseReportDataConfig} from './_base.taboola.summary.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {reportQueries, validateADAccountExist} from './util';
+import {taboolaDefaultQueries, validateADAccountExist} from './util';
+import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {TaboolaBaseReportDataConfig} from '../constants';
 
-export class TaboolaTopContentReport extends TaboolaBaseSummaryReport {
+export class TaboolaTopContentReport extends ConnectorReport<TaboolaAccount, TaboolaBaseReportDataConfig> {
   type = 'top_content';
-  taboolaType = '';
 
   joins = {
     campaigns: {isUnique: true, keys: ['campaign_id']},
   };
 
   async report(account: TaboolaAccount, dateRange: DateRange, config: TaboolaBaseReportDataConfig) {
-    validateADAccountExist(account.accounts ?? {}, config.account_id);
+    validateADAccountExist(account, config.account_id);
 
     const client = TaboolaAuth.getClient(account);
+
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
     const otherParams = {start_date: start, end_date: end};
 
     // items (ads) level data - non daily
-    const res = await client.requestTopContent(config.account_id, otherParams);
+    const res = await client.topContent(config.account_id, otherParams);
 
     return res.map(datum => {
       datum.date = start;
@@ -47,7 +48,11 @@ export class TaboolaTopContentReport extends TaboolaBaseSummaryReport {
     });
   }
 
+  queries(account: TaboolaAccount): Dictionary[] {
+    return [];
+  }
+
   reportQueries(account: TaboolaAccount): Dictionary[] {
-    return reportQueries(account);
+    return taboolaDefaultQueries(account);
   }
 }

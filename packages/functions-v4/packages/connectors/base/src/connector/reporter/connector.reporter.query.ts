@@ -253,7 +253,7 @@ export class ReportQuery {
       }
       return data;
     } catch (e) {
-      if (e.code && e.code > 0) {
+      if ((e.code && e.code > 0) || (e.status && e.status > 0)) {
         console.error('Live data error!', e);
         throw e;
       } else {

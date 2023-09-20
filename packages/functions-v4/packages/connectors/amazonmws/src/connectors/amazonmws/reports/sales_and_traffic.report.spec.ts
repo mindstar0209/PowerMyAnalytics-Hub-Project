@@ -24,7 +24,6 @@ describe('AmazonMWSSalesAndTraffic', () => {
     report = new AmazonMWSSalesAndTeaffic();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'sales_and_traffic', marketplace_id: 'A1AM78C64UM0Y8'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/sales_and_traffic_Report.json'))));
   });
 
   it('should get the correct queries', async () => {

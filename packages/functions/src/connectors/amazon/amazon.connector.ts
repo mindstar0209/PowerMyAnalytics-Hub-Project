@@ -399,9 +399,7 @@ export class AmazonAdsConnector extends DataConnector<
       if (campaignType === 'sp') {
         datum.dailyBudget = datum.budget.budget;
         delete datum.budget;
-      }
-
-      if (campaignType !== 'sp') {
+      } else {
         // build date fields from YYYYMMDD
         ['startDate', 'endDate'].forEach(d => {
           if (datum[d]) {

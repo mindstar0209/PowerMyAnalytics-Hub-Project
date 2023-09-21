@@ -48,7 +48,7 @@ export interface AmazonAdsReportDataConfig extends ReportDataConfig {
   profile_id: string;
   campaignType: AmazonAdsCampaignType;
   tactic?: string;
-  page?: number;
+  page?: number | string;
 }
 
 export interface AmazonAdsSubAccount {

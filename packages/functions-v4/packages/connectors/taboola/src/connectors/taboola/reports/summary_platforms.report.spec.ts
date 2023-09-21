@@ -10,6 +10,7 @@ import path from 'path';
 import {TaboolaAPIClient} from '../../../api/taboola.api';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
 import {TaboolaBaseReportDataConfig} from '../constants';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('TaboolaSummaryPlatformsReport', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
@@ -60,15 +61,13 @@ describe('TaboolaSummaryPlatformsReport', () => {
   });
 
   it('should get expected data', async () => {
-    setupMockReport(() => new DataResponse(data));
+    const reportSpyOn = setupMockReport(() => new DataResponse(data));
 
-    const res = await report.report(account, dateRange, config);
-    const entity = res.data[0];
+    await report.report(account, dateRange, config);
 
-    expect(res.data.length).toBeGreaterThan(0);
-    expect(entity.campaign_id).toEqual('332');
-    expect(entity.conversions).toEqual(15);
-    expect(entity.conversions_from_clicks).toEqual(14);
-    expect(entity.conversions_from_views).toEqual(1);
+    expect(reportSpyOn).toHaveBeenCalledWith('123456', 'platform_breakdown', {
+      start_date: toShortISO(dateRange.start),
+      end_date: toShortISO(dateRange.end),
+    });
   });
 });

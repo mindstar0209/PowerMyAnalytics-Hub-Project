@@ -33,9 +33,9 @@ export class TaboolaCampaignsReport extends DateInvariantConnectorReport<Taboola
         campaign_id: datum.id,
         campaign_name: datum.name,
         branding_text: datum.branding_text,
-        tracking_code,
+        tracking_code, // UTM's
         pricing_model: datum.pricing_model,
-        campaign_cpc: datum.cpc,
+        campaign_cpc: datum.cpc, // conflict with summary tables cpc
         daily_ad_delivery: datum.daily_ad_delivery_model,
         spending_limit: datum.spending_limit,
         spending_model: datum.spending_limit_model,

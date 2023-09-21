@@ -20,5 +20,11 @@ describe('SnapchatAccountReport', () => {
 
       expect(queries).toEqual([{ad_account: '123456'}, {ad_account: '7890'}]);
     });
+
+    it('empty account should get empty queries', () => {
+      const request = report.queries({} as any);
+
+      expect(request).toEqual([]);
+    });
   });
 });

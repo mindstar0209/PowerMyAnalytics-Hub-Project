@@ -29,7 +29,7 @@ describe('SnapchatBaseStatsReport', () => {
   beforeEach(() => {
     report = new MockCampaignStatsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'stats_country', ad_account: '123456'};
+    config = {type: 'mock', ad_account: '123456'};
     data = new DataResponse(extractDataFromFile('test-assets/stats_report.json'));
   });
 
@@ -57,7 +57,7 @@ describe('SnapchatBaseStatsReport', () => {
     {type: 'stats_country', ad_account: '123456'}
   );
 
-  it('should get the correct queries', () => {
+  it('should always get empty queries', () => {
     const queries = report.queries(account);
 
     expect(queries).toEqual([]);

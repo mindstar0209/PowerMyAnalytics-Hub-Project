@@ -6,6 +6,11 @@ import path from 'path';
 import {SnapchatAccount, SnapchatSubAccount} from '../../../snapchat.account';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 
+export function snapchatDefaultQueries(account: SnapchatAccount) {
+  const adAccounts = account.adAccounts ?? [];
+
+  return adAccounts.map(a => ({ad_account: a.id}));
+}
 export function validateAndGetADAccount(account: SnapchatAccount, ad_account: string): SnapchatSubAccount {
   const adAccount = (account.adAccounts ?? []).find(a => a.id === ad_account);
   if (!adAccount) {

@@ -7,7 +7,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {extractAttributionWindow, formatDateRange, validateAndGetADAccount} from './util';
+import {extractAttributionWindow, formatDateRange, snapchatDefaultQueries, validateAndGetADAccount} from './util';
 
 export abstract class SnapchatBaseStatsReport extends ConnectorReport<SnapchatAccount, SnapchatReportDataConfig> {
   abstract breakdownDimension: string;
@@ -78,8 +78,6 @@ export abstract class SnapchatBaseStatsReport extends ConnectorReport<SnapchatAc
   }
 
   reportQueries(account: SnapchatAccount): Dictionary[] {
-    const adAccounts = account.adAccounts ?? [];
-
-    return adAccounts.map(a => ({ad_account: a.id}));
+    return snapchatDefaultQueries(account);
   }
 }

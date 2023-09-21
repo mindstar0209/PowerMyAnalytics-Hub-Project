@@ -24,7 +24,6 @@ describe('AmazonMWSExcessInventoryFBAReport', () => {
   beforeEach(() => {
     report = new AmazonMWSExcessInventoryFBAReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'excess_inventory_FBA', marketplace_id: 'ATVPDKIKX0DER'};
   });
 
   it('should get the correct queries', async () => {
@@ -35,7 +34,8 @@ describe('AmazonMWSExcessInventoryFBAReport', () => {
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/excessInventoryFbaReport.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMWSExcessInventoryFBAReport(), data, {marketplace_id: 'ATVPDKIKX0DER'});
+    config = {type: 'mock', marketplace_id: 'ATVPDKIKX0DER'};
+    testAmazonMWSBaseReport(account, new AmazonMWSExcessInventoryFBAReport(), data, config);
   });
 
   it('should get empty queries when account is not FBA accounts', async () => {

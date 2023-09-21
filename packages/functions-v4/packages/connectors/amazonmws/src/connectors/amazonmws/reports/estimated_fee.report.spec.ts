@@ -23,7 +23,6 @@ describe('AmazonMWSEstimatedFeeReport', () => {
   beforeEach(() => {
     report = new AmazonMWSEstimatedFeeReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'estimated_fee', marketplace_id: 'ATVPDKIKX0DER'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/estimatedFeeReport.json'))));
   });
 
@@ -39,7 +38,8 @@ describe('AmazonMWSEstimatedFeeReport', () => {
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/estimatedFeeReport.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMWSEstimatedFeeReport(), data, {marketplace_id: 'ATVPDKIKX0DER'});
+    config = {type: 'mock', marketplace_id: 'ATVPDKIKX0DER'};
+    testAmazonMWSBaseReport(account, new AmazonMWSEstimatedFeeReport(), data, config);
   });
 
   it('should get empty report', async () => {

@@ -23,7 +23,6 @@ describe('AmazonMWSInventoryReport', () => {
   beforeEach(() => {
     report = new AmazonMWSInventoryReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'inventory', marketplace_id: 'ATVPDKIKX0DER'};
   });
 
   it('should get the correct queries', async () => {
@@ -38,7 +37,8 @@ describe('AmazonMWSInventoryReport', () => {
 
   describe('asyncReportData', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/inventoryReport.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMWSInventoryReport(), data, {marketplace_id: 'ATVPDKIKX0DER'});
+    config = {type: 'mock', marketplace_id: 'ATVPDKIKX0DER'};
+    testAmazonMWSBaseReport(account, new AmazonMWSInventoryReport(), data, config);
   });
 
   it('should get empty report', async () => {

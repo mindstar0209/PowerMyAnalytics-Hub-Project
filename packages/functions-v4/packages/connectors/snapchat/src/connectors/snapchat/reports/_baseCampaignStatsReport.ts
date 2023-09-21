@@ -1,14 +1,13 @@
 import {SnapchatAccount} from '../../../snapchat.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
-import {campaignReportFields} from '../constants';
+import {campaignReportFields, SnapchatReportDataConfig} from '../constants';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {extractAttributionWindow, formatDateRange, validateAndGetADAccount} from './util';
-import {SnapchatReportDataConfig} from './_baseAdAccountsReport';
 
 export abstract class SnapchatBaseStatsReport extends ConnectorReport<SnapchatAccount, SnapchatReportDataConfig> {
   abstract breakdownDimension: string;
@@ -27,7 +26,7 @@ export abstract class SnapchatBaseStatsReport extends ConnectorReport<SnapchatAc
     const action_report_time = config.conversion_type ? config.conversion_type : 'conversion';
     const windows = extractAttributionWindow(config.attribution_windows);
 
-    const req = await client.getStatsReport(config.ad_account, {
+    const req = await client.stats(config.ad_account, {
       action_report_time,
       ...windows,
       granularity: 'TOTAL',

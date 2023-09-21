@@ -34,7 +34,7 @@ export class SnapchatAuth extends UserGrantAuth<SnapchatAccount> {
 
     const me = await client.me();
 
-    const account = me.data.me;
+    const account = me.me;
 
     return {
       id: account.id,

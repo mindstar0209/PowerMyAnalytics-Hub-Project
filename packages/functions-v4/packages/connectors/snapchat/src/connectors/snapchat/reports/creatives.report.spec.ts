@@ -5,12 +5,12 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatConnector} from '../snapchat.connector';
 import {SnapchatCreativesReport} from './creatives.report';
-import {SnapchatReportDataConfig} from './_baseAdAccountsReport';
 import {SnapchatAPIClient} from '../../../api/snapchat.api';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {extractDataFromFile} from './util';
+import {SnapchatReportDataConfig} from '../constants';
 
 describe('SnapchatCreativesReport', () => {
   const account = {id: '123456', adAccounts: [{id: '123456'}, {id: '7890'}]} as unknown as SnapchatAccount;
@@ -25,19 +25,19 @@ describe('SnapchatCreativesReport', () => {
     report = new SnapchatCreativesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'creatives', ad_account: '123456'};
-    data = new DataResponse(extractDataFromFile('test-assets/creatives_Report.json'));
+    data = new DataResponse(extractDataFromFile('test-assets/creatives_report.json'));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockSnapchatAPI {
-      async getCreativesReport(...args: any[]) {
+      async creatives(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockSnapchatAPI() as unknown as SnapchatAPIClient;
     jest.spyOn(SnapchatAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getCreativesReport');
+    reportSpy = jest.spyOn(api, 'creatives');
 
     return reportSpy;
   }
@@ -47,7 +47,7 @@ describe('SnapchatCreativesReport', () => {
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new SnapchatCreativesReport(),
-    () => setupMockReport(() => new DataResponse(extractDataFromFile('test-assets/creatives_Report.json'))),
+    () => setupMockReport(() => new DataResponse(extractDataFromFile('test-assets/creatives_report.json'))),
     'undefined',
     {type: 'creatives', ad_account: '123456'}
   );

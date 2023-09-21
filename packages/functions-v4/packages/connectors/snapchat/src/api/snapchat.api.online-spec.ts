@@ -4,22 +4,23 @@ import * as httpErrors from 'http-errors';
 import {SnapchatAuth} from '../auth/snapchat.auth';
 import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
 import {database, firestore} from '@pma-functions/core/src/firebase';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-describe('Snapchat API', () => {
+describe('Snapchat API (online)', () => {
   const auth = new SnapchatAuth();
   let client: SnapchatAPIClient;
   let account: SnapchatAccount;
-  const adAccountId = '3bf73755-f832-4bcb-b1db-30eb20bd1270';
+  let adAccountId: string;
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
     SnapchatAPIClient.rtdb = database();
     const accountSnapshot = await accountsService.get('snapchat-d7648645-61d6-4332-9692-8bd7f44505aa');
     account = await auth.getAccount(accountSnapshot);
-  }, 100000);
+    adAccountId = account.adAccounts![0].id;
+  }, 15000);
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    account = await auth.getAccountByData(account);
     client = new SnapchatAPIClient(account);
   });
 
@@ -32,12 +33,11 @@ describe('Snapchat API', () => {
   it('should get account information', async () => {
     const res = await client.me();
 
-    expect(res.data).toBeDefined();
-    expect(res).toBeInstanceOf(DataResponse);
+    expect(res).toBeDefined();
   });
 
   it('should return expected subAccount data', async () => {
-    const res = await client.getActiveAccounts();
+    const res = await client.activeAccounts();
 
     const subAccount = res[0];
 
@@ -46,35 +46,31 @@ describe('Snapchat API', () => {
   });
 
   it('should return expected for creativesReport data', async () => {
-    const res = await client.getCreativesReport(undefined, adAccountId);
+    const res = await client.creatives(undefined, adAccountId);
 
     expect(res.data).toBeDefined();
-    expect(res).toBeInstanceOf(DataResponse);
   });
 
   it('should return expected for campaignsReport data', async () => {
-    const res = await client.getCampaignsReport(undefined, adAccountId);
+    const res = await client.campaigns(undefined, adAccountId);
 
     expect(res.data).toBeDefined();
-    expect(res).toBeInstanceOf(DataResponse);
   });
 
   it('should return expected for adsReport data', async () => {
-    const res = await client.getAdsReport(undefined, adAccountId);
+    const res = await client.ads(undefined, adAccountId);
 
     expect(res.data).toBeDefined();
-    expect(res).toBeInstanceOf(DataResponse);
   });
 
   it('should return expected for adsquadsReport data', async () => {
-    const res = await client.adsquadsReport(undefined, adAccountId);
+    const res = await client.adsquads(undefined, adAccountId);
 
     expect(res.data).toBeDefined();
-    expect(res).toBeInstanceOf(DataResponse);
   });
 
   it('should return expected getStatsReport data', async () => {
-    const res = await client.getStatsReport(adAccountId, {
+    const res = await client.stats(adAccountId, {
       action_report_time: 'conversion',
       breakdown: 'ad',
       conversion_source_types: 'total,web,app,offline',
@@ -85,6 +81,5 @@ describe('Snapchat API', () => {
     });
 
     expect(res.data).toBeDefined();
-    expect(res).toBeInstanceOf(DataResponse);
   });
 });

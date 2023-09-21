@@ -25,11 +25,11 @@ export class SnapchatConnectorConfig extends ConnectorConfig {
 
   async advertisersConfig(account: SnapchatAccount): Promise<ConfigItem> {
     const client = new SnapchatAPIClient(account);
-    const adAccounts = await client.getActiveAccounts();
+    const adAccounts = await client.activeAccounts();
     await accountsService.update(accountsService.id(account), {adAccounts});
     return {
       type: 'SELECT_MULTIPLE',
-      name: 'ad_account',
+      name: this.mainKeys[0],
       displayName: 'Ad Accounts',
       helpText: 'Select the ad accounts you want to report on',
       options: adAccounts.map(a => ({

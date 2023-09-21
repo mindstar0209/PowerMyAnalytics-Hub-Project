@@ -1,4 +1,11 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+
+export interface SnapchatReportDataConfig extends ReportDataConfig {
+  ad_account: string;
+  attribution_windows?: string;
+  conversion_type?: string;
+}
 
 export const snapchatCoreMetrics = [
   'impressions',

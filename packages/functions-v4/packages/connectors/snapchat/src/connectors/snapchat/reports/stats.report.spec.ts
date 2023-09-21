@@ -10,8 +10,8 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {SnapchatConnector} from '../snapchat.connector';
 import {extractDataFromFile} from './util';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {SnapchatReportDataConfig} from './_baseAdAccountsReport';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {SnapchatReportDataConfig} from '../constants';
 
 describe('SnapchatStatsReport', () => {
   const account = {
@@ -29,12 +29,12 @@ describe('SnapchatStatsReport', () => {
     report = new SnapchatStatsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'stats', ad_account: '457'};
-    data = new DataResponse(extractDataFromFile('test-assets/stats_Report.json'));
+    data = new DataResponse(extractDataFromFile('test-assets/stats_report.json'));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockSnapchatAPI {
-      async getStatsReport(...args: any[]) {
+      async stats(...args: any[]) {
         return func(...args);
       }
     }
@@ -42,7 +42,7 @@ describe('SnapchatStatsReport', () => {
     const api = new MockSnapchatAPI() as unknown as SnapchatAPIClient;
     jest.spyOn(SnapchatAuth, 'getClient').mockImplementation(() => api);
 
-    reportSpy = jest.spyOn(api, 'getStatsReport');
+    reportSpy = jest.spyOn(api, 'stats');
 
     return reportSpy;
   }
@@ -52,7 +52,7 @@ describe('SnapchatStatsReport', () => {
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new SnapchatStatsReport(),
-    () => setupMockReport(() => new DataResponse(extractDataFromFile('test-assets/stats_Report.json'))),
+    () => setupMockReport(() => new DataResponse(extractDataFromFile('test-assets/stats_report.json'))),
     undefined,
     {type: 'stats', ad_account: '123456'}
   );

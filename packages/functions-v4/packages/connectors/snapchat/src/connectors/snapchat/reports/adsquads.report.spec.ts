@@ -10,7 +10,7 @@ import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import {extractDataFromFile} from './util';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {SnapchatReportDataConfig} from './_baseAdAccountsReport';
+import {SnapchatReportDataConfig} from '../constants';
 
 describe('SnapchatAdsquadsReport', () => {
   const account = {id: '123456', adAccounts: [{id: '123456'}, {id: '7890'}]} as unknown as SnapchatAccount;
@@ -25,19 +25,19 @@ describe('SnapchatAdsquadsReport', () => {
     report = new SnapchatAdsquadsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'adsquad', ad_account: '123456'};
-    data = new DataResponse(extractDataFromFile('test-assets/adsquads_Report.json'));
+    data = new DataResponse(extractDataFromFile('test-assets/adsquads_report.json'));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockSnapchatAPI {
-      async adsquadsReport(...args: any[]) {
+      async adsquads(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockSnapchatAPI() as unknown as SnapchatAPIClient;
     jest.spyOn(SnapchatAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'adsquadsReport');
+    reportSpy = jest.spyOn(api, 'adsquads');
 
     return reportSpy;
   }
@@ -47,7 +47,7 @@ describe('SnapchatAdsquadsReport', () => {
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new SnapchatAdsquadsReport(),
-    () => setupMockReport(() => new DataResponse(extractDataFromFile('test-assets/adsquads_Report.json'))),
+    () => setupMockReport(() => new DataResponse(extractDataFromFile('test-assets/adsquads_report.json'))),
     undefined,
     {type: 'adsquads', ad_account: '123456'}
   );

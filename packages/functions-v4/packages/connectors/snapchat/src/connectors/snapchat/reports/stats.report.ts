@@ -3,8 +3,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
-import {SnapchatReportDataConfig} from './_baseAdAccountsReport';
-import {breakdownLevel, statsReportFields} from '../constants';
+import {breakdownLevel, SnapchatReportDataConfig, statsReportFields} from '../constants';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
@@ -39,7 +38,7 @@ export class SnapchatStatsReport extends ConnectorReport<SnapchatAccount, Snapch
 
     const client = SnapchatAuth.getClient(account);
 
-    const req = await client.getStatsReport(config.ad_account, {
+    const req = await client.stats(config.ad_account, {
       action_report_time,
       ...windows,
       granularity,

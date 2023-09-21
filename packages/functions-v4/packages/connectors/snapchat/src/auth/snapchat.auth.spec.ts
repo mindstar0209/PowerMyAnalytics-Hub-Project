@@ -2,18 +2,17 @@ import {SnapchatAuth} from './snapchat.auth';
 import {SnapchatAPIClient} from '../api/snapchat.api';
 import {SnapchatAccount} from '../snapchat.account';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 class MockSnapchatAPIClient {
   async me() {
-    return new DataResponse({
+    return {
       me: {
         id: '123',
         organization_id: '345',
         display_name: 'user123',
         email: 'user123@gmail.com',
       },
-    });
+    };
   }
 }
 

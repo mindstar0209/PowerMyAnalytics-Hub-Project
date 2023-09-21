@@ -3,7 +3,8 @@ import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import * as url from 'url';
 import {validateAndGetADAccount} from './util';
-import {SnapchatAccountReport, SnapchatReportDataConfig} from './_baseAdAccountsReport';
+import {SnapchatAccountReport} from './_baseAdAccountsReport';
+import {SnapchatReportDataConfig} from '../constants';
 
 interface Utm {
   source?: string | null;
@@ -21,7 +22,7 @@ export class SnapchatCreativesReport extends SnapchatAccountReport {
 
     const client = SnapchatAuth.getClient(account);
 
-    const req = await client.getCreativesReport(config.page, config.ad_account);
+    const req = await client.creatives(config.page, config.ad_account);
 
     return req.map((entity: any) => {
       const fixed = entity['creative'];

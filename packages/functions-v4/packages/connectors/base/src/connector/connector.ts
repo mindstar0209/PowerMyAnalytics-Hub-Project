@@ -250,10 +250,13 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     await report.log();
     try {
       await report.init();
-      // TODO use streamed response like v3
-      const response = JSON.stringify(await report.get());
-      await report.updateLog({status: 200, responseBytes: response.length});
-      res.send(response);
+      for await (const chunk of report.getAsString()) {
+        const didWrite = res.write(chunk);
+        if (!didWrite) {
+          await new Promise(resolve => res.once('drain', resolve));
+        }
+      }
+      res.send();
     } catch (e) {
       await report.updateLog({status: e.code, error: e.message});
       throw e;

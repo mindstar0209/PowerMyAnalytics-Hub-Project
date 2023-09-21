@@ -354,9 +354,20 @@ export class ReportQuery {
 
     console.log('subRequests', Object.keys(subRequests));
 
+    // Check if group by is needed by the relation type of the table (many-to-many or many-to-one)
+    const isUniqueJoin = Object.keys(subRequests)
+      .map(t => this.tablesJoin[t].isUnique)
+      .reduce((a, b) => a && b, true);
+
     const skip = new Set(Object.keys(subRequests));
     Object.keys(subRequests).forEach(t => {
-      const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], skip, false, true);
+      const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(
+        t,
+        subRequests[t],
+        skip,
+        false,
+        !isUniqueJoin
+      );
       mainQuery.select += ', ' + uniqueSubSchemaNames;
 
       const joinContent = this.tablesJoin[t];
@@ -371,10 +382,6 @@ export class ReportQuery {
       mainQuery.join += ` LEFT JOIN ${joinTableName} ON ${keys} ${extraOn} ` + extraJoins;
     });
 
-    // Check if group by is needed by the relation type of the table (many-to-many or many-to-one)
-    const isUniqueJoin = Object.keys(subRequests)
-      .map(t => this.tablesJoin[t].isUnique)
-      .reduce((a, b) => a && b, true);
     if (!isUniqueJoin) {
       mainQuery.group = 'a.id'; // Only need to group by ID to ensure uniqueness
     }

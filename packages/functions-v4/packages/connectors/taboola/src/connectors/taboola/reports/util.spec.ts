@@ -2,12 +2,12 @@ import {TaboolaAccount} from '../../../taboola.account';
 import {extractAccounts, taboolaDefaultQueries, validateADAccountExist} from './util';
 
 describe('Report utils', () => {
-  const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
+  const account = {accounts: {USD: '123456', ILS: '7890,652'}} as unknown as TaboolaAccount;
 
   it('should get correct taboolaDefaultQueries', () => {
     const result = taboolaDefaultQueries(account);
 
-    expect(result).toEqual([{account_id: '123456'}, {account_id: '7890'}]);
+    expect(result).toEqual([{account_id: '123456'}, {account_id: '7890'}, {account_id: '652'}]);
   });
 
   it('empty account should get empty taboolaDefaultQueries', () => {
@@ -27,10 +27,11 @@ describe('Report utils', () => {
   it('should extract sub-accounts', () => {
     const res = extractAccounts(account);
 
-    expect(res.length).toEqual(2);
+    expect(res.length).toEqual(3);
     expect(res).toEqual([
       {id: '123456', currency: 'USD'},
       {id: '7890', currency: 'ILS'},
+      {id: '652', currency: 'ILS'},
     ]);
   });
 

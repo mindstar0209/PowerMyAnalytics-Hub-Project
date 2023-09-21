@@ -6,8 +6,8 @@ import {TaboolaAccount} from '../../../taboola.account';
 import {TaboolaConnector} from '../taboola.connector';
 import {TaboolaSummaryCountriesReport} from './summary_countries.report';
 import {TaboolaBaseReportDataConfig} from '../constants';
-import {extractDataFromFile} from './util';
 import {setupMockSummaryByBreakdownsReport} from './_base.taboola.summary.breakdown.report.spec';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 
 describe('TaboolaSummaryCountriesReport', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
@@ -21,7 +21,7 @@ describe('TaboolaSummaryCountriesReport', () => {
     report = new TaboolaSummaryCountriesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'summary_countries', account_id: '123456'};
-    data = extractDataFromFile('test-assets/summary_countries_report.json');
+    data = dataFromFile('test-assets/summary_countries_report.json');
   });
 
   const testEnvironment = setupFirebaseTestEnvironment();

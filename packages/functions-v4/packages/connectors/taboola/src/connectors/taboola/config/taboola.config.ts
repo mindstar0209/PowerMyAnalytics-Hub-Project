@@ -3,7 +3,8 @@ import {TaboolaAccount} from '../../../taboola.account';
 import {accountsService} from '@pma-functions/core/src/services';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {accountsByCurrencyDictionary} from '../reports/util';
+
 export class TaboolaConnectorConfig extends ConnectorConfig {
   mainKeys = ['account_id'];
 
@@ -11,10 +12,10 @@ export class TaboolaConnectorConfig extends ConnectorConfig {
     const client = TaboolaAuth.getClient(account);
 
     const accounts = await client.accounts();
+    // because of firebase size limit - return Dictionary of currency -> subAccounts[] (superuser of `20,000` accounts)
+    const accountsByCurrency = accountsByCurrencyDictionary(accounts);
 
-    const accountsDictionaryByCurrency = this.accountsByCurrencyDictionary(accounts);
-
-    await accountsService.update(accountsService.id(account), {accounts: accountsDictionaryByCurrency});
+    await accountsService.update(accountsService.id(account), {accounts: accountsByCurrency});
 
     return [
       {
@@ -22,28 +23,9 @@ export class TaboolaConnectorConfig extends ConnectorConfig {
         name: this.mainKeys[0],
         displayName: 'Accounts',
         helpText: 'Select the account you want to report on',
-        options: Object.keys(accounts).map(a => ({label: a, value: a})),
+        options: accounts.map((a: any) => ({label: a.account_id, value: a.account_id})),
       },
     ];
-  }
-
-  // because of firebase size limit - return Dictionary of currency -> subAccounts[] (superuser of `20,000` accounts)
-  accountsByCurrencyDictionary(accounts: any): Dictionary<string> {
-    //collecting currencies
-    const currencies: Dictionary = {};
-    accounts.map((a: any) => {
-      const currency: string = a.currency;
-      if (!currencies[currency]) {
-        currencies[currency] = [];
-      }
-      currencies[currency].push(a.account_id);
-    });
-    //building currencies
-    Object.keys(currencies).forEach(currency => {
-      currencies[currency] = currencies[currency].join(',');
-    });
-
-    return currencies;
   }
 
   getName(account: TaboolaAccount, config: any) {

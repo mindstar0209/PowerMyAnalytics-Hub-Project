@@ -55,7 +55,7 @@ export class TaboolaAPIClient {
     // https://developers.taboola.com/backstage-api/reference/get-allowed-accounts
     const req = await this.request('/users/current/allowed-accounts');
 
-    return new DataResponse(req.data.results);
+    return req.data.results;
   }
 
   async topContent(account_id: string, otherParams: any = {}) {

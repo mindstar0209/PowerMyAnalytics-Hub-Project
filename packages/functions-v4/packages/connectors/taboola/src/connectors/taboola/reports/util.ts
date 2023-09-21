@@ -1,8 +1,6 @@
 import {TaboolaAccount} from '../../../taboola.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
-import fs from 'fs';
-import path from 'path';
 
 export function taboolaDefaultQueries(account: TaboolaAccount): Dictionary[] {
   const subAccounts = extractAccounts(account);
@@ -30,6 +28,20 @@ export function validateADAccountExist(account: TaboolaAccount, account_id: stri
   }
 }
 
-export function extractDataFromFile(pathToFile: string) {
-  return JSON.parse(String(fs.readFileSync(path.join(__dirname, pathToFile))));
+export function accountsByCurrencyDictionary(accounts: Dictionary[]): Dictionary<string> {
+  //collecting currencies
+  const currencies: Dictionary = {};
+  accounts.map((a: any) => {
+    const currency: string = a.currency;
+    if (!currencies[currency]) {
+      currencies[currency] = [];
+    }
+    currencies[currency].push(a.account_id);
+  });
+  //building currencies
+  Object.keys(currencies).forEach(currency => {
+    currencies[currency] = currencies[currency].join(',');
+  });
+
+  return currencies;
 }

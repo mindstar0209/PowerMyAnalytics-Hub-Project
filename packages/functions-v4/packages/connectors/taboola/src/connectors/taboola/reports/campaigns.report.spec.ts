@@ -9,7 +9,7 @@ import {TaboolaAPIClient} from '../../../api/taboola.api';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {TaboolaBaseReportDataConfig} from '../constants';
-import {extractDataFromFile} from './util';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 
 describe('TaboolaCampaignsReport', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
@@ -23,7 +23,7 @@ describe('TaboolaCampaignsReport', () => {
     report = new TaboolaCampaignsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'campaigns', account_id: '123456'};
-    data = extractDataFromFile('test-assets/campaigns_report.json');
+    data = dataFromFile('test-assets/campaigns_report.json');
   });
 
   function setupMockReport(func: CallableFunction) {

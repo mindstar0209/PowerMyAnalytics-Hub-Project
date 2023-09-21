@@ -1,5 +1,5 @@
 import {TaboolaAccount} from '../../../taboola.account';
-import {extractAccounts, taboolaDefaultQueries, validateADAccountExist} from './util';
+import {accountsByCurrencyDictionary, extractAccounts, taboolaDefaultQueries, validateADAccountExist} from './util';
 
 describe('Report utils', () => {
   const account = {accounts: {USD: '123456', ILS: '7890,652'}} as unknown as TaboolaAccount;
@@ -39,5 +39,30 @@ describe('Report utils', () => {
     const res = extractAccounts({...account, accounts: {}});
 
     expect(res).toEqual([]);
+  });
+
+  it('should currency dictionary from accounts', () => {
+    const res = accountsByCurrencyDictionary([
+      {
+        account_id: 123456,
+        currency: 'USD',
+      },
+      {
+        account_id: 7890,
+        currency: 'ILS',
+      },
+      {
+        account_id: 652,
+        currency: 'ILS',
+      },
+    ]);
+
+    expect(res).toEqual(account.accounts);
+  });
+
+  it('should get empty currency dictionary', () => {
+    const res = accountsByCurrencyDictionary([]);
+
+    expect(res).toEqual({});
   });
 });

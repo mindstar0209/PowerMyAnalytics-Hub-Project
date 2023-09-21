@@ -9,7 +9,7 @@ import {TaboolaConnector} from '../taboola.connector';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {TaboolaBaseSummaryBreakdownReport} from './_base.taboola.summary.breakdown.report';
 import {TaboolaBaseReportDataConfig} from '../constants';
-import {extractDataFromFile} from './util';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 
 class MockTaboolaBaseReport extends TaboolaBaseSummaryBreakdownReport {
   type = 'mock';
@@ -39,7 +39,7 @@ describe('Base Report', () => {
     report = new MockTaboolaBaseReport();
     dateRange = {start: new Date('2023-04-20'), end: new Date('2023-05-22')};
     config = {type: 'mock', account_id: '7890'};
-    data = extractDataFromFile('test-assets/base_summary_report.json');
+    data = dataFromFile('test-assets/base_summary_report.json');
   });
 
   const testEnvironment = setupFirebaseTestEnvironment();

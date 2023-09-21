@@ -131,7 +131,10 @@ export class DateSplitComplexResponse {
     if (this.resetAsync) {
       delete newTask.async;
       delete newTask.page;
+      delete newTask.resets; // reset resets counter for the split dates tasks
     }
+
+    delete newTask.failed; // reset failed counter for the split dates tasks
 
     return newTask;
   }

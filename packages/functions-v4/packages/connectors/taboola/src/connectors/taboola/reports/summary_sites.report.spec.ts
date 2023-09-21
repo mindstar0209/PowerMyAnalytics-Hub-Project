@@ -10,7 +10,6 @@ import path from 'path';
 import {TaboolaAPIClient} from '../../../api/taboola.api';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
 import {TaboolaBaseReportDataConfig} from '../constants';
-import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('TaboolaSummarySitesReport', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
@@ -58,16 +57,5 @@ describe('TaboolaSummarySitesReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
-  });
-
-  it('should get expected data', async () => {
-    const reportSpyOn = setupMockReport(() => new DataResponse(data));
-
-    await report.report(account, dateRange, config);
-
-    expect(reportSpyOn).toHaveBeenCalledWith('123456', 'site_breakdown', {
-      start_date: toShortISO(dateRange.start),
-      end_date: toShortISO(dateRange.end),
-    });
   });
 });

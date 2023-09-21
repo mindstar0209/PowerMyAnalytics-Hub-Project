@@ -34,7 +34,7 @@ export class TaboolaConnectorConfig extends ConnectorConfig {
     const client = TaboolaAuth.getClient(account);
 
     const accounts = await client.accounts();
-
+    //collecting currencies
     const currencies: Dictionary = {};
     accounts.map((a: any) => {
       const currency: string = a.currency;
@@ -43,7 +43,7 @@ export class TaboolaConnectorConfig extends ConnectorConfig {
       }
       currencies[currency].push(a.account_id);
     });
-
+    //building currencies
     Object.keys(currencies).forEach(currency => {
       currencies[currency] = currencies[currency].join(',');
     });

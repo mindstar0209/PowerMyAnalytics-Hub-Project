@@ -97,22 +97,13 @@ describe('Base Report', () => {
 
     expect(res.data.length).toBeGreaterThan(0);
     expect(entity.conversions).toEqual('42');
-    expect(entity.cpa_actions_num_from_clicks).toEqual('101');
-    expect(entity.cpa_actions_num_from_views).toEqual(3);
+
+    expect(entity.conversions_from_clicks).toEqual('101');
+    expect(entity.conversions_from_views).toEqual(3);
+
+    expect(entity.cpa_actions_num_from_clicks).not.toBeDefined();
+    expect(entity.cpa_actions_num_from_views).not.toBeDefined();
+
     expect(entity.date).toEqual('2023-04-20');
-  });
-
-  it('should delete fields', () => {
-    const res = report.buildDatum(data);
-
-    expect(res).not.toHaveProperty('cpa_actions_num_from_clicks');
-    expect(res).not.toHaveProperty('cpa_actions_num_from_views');
-  });
-
-  it('should contain added additional fields', () => {
-    const res = report.buildDatum(data);
-
-    expect(res).toHaveProperty('conversions_from_clicks');
-    expect(res).toHaveProperty('conversions_from_views');
   });
 });

@@ -18,8 +18,6 @@ export abstract class TaboolaBaseSummaryBreakdownReport extends ConnectorReport<
     delete datum.cpa_actions_num_from_clicks;
     datum.conversions_from_views = datum.cpa_actions_num_from_views;
     delete datum.cpa_actions_num_from_views;
-
-    return datum;
   }
 
   async report(account: TaboolaAccount, dateRange: DateRange, config: TaboolaBaseReportDataConfig) {
@@ -39,6 +37,8 @@ export abstract class TaboolaBaseSummaryBreakdownReport extends ConnectorReport<
       datum.date = start;
       datum.conversions = datum.cpa_actions_num;
       delete datum.cpa_actions_num;
+
+      this.buildDatum(datum);
 
       return datum;
     });

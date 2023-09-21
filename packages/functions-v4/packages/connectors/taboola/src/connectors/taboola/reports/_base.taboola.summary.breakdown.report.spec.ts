@@ -9,10 +9,22 @@ import {TaboolaConnector} from '../taboola.connector';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {TaboolaBaseSummaryBreakdownReport} from './_base.taboola.summary.breakdown.report';
 import {TaboolaBaseReportDataConfig} from '../constants';
+import {extractDataFromFile} from './util';
 
 class MockTaboolaBaseReport extends TaboolaBaseSummaryBreakdownReport {
   type = 'mock';
   taboolaType = 'mock';
+}
+
+export function setupMockSummaryByBreakdownsReport(func: CallableFunction) {
+  class MockSnapchatAPI {
+    async summaryByBreakdowns(...args: any[]) {
+      return func(...args);
+    }
+  }
+
+  const api = new MockSnapchatAPI() as unknown as TaboolaAPIClient;
+  jest.spyOn(TaboolaAuth, 'getClient').mockImplementation(() => api);
 }
 
 describe('Base Report', () => {
@@ -22,41 +34,20 @@ describe('Base Report', () => {
   let dateRange: DateRange;
   let config: TaboolaBaseReportDataConfig;
   let data: any[];
-  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new MockTaboolaBaseReport();
     dateRange = {start: new Date('2023-04-20'), end: new Date('2023-05-22')};
-    config = {type: 'summary_campaigns', account_id: '7890'};
-    data = [
-      {
-        cpa_actions_num: '42',
-        cpa_actions_num_from_clicks: '101',
-        cpa_actions_num_from_views: 3,
-      },
-    ];
+    config = {type: 'mock', account_id: '7890'};
+    data = extractDataFromFile('test-assets/base_summary_report.json');
   });
-
-  function setupMockReport(func: CallableFunction) {
-    class MockSnapchatAPI {
-      async summaryByBreakdowns(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockSnapchatAPI() as unknown as TaboolaAPIClient;
-    jest.spyOn(TaboolaAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'summaryByBreakdowns');
-
-    return reportSpy;
-  }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new TaboolaConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new MockTaboolaBaseReport(),
-    () => setupMockReport(() => new DataResponse(data)),
+    () => setupMockSummaryByBreakdownsReport(() => new DataResponse(data)),
     undefined,
     {type: 'mock', account_id: '123456'}
   );
@@ -82,7 +73,7 @@ describe('Base Report', () => {
   });
 
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    setupMockSummaryByBreakdownsReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 
@@ -90,20 +81,20 @@ describe('Base Report', () => {
   });
 
   it('should get the correct data', async () => {
-    setupMockReport(() => new DataResponse(data));
+    setupMockSummaryByBreakdownsReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
     const entity = res.data[0];
 
     expect(res.data.length).toBeGreaterThan(0);
-    expect(entity.conversions).toEqual('42');
+    expect(entity.date).toEqual('2023-04-20');
+    expect(entity.conversions).toEqual(42);
 
     expect(entity.conversions_from_clicks).toEqual('101');
     expect(entity.conversions_from_views).toEqual(3);
 
+    expect(entity.cpa_actions_num).not.toBeDefined();
     expect(entity.cpa_actions_num_from_clicks).not.toBeDefined();
     expect(entity.cpa_actions_num_from_views).not.toBeDefined();
-
-    expect(entity.date).toEqual('2023-04-20');
   });
 });

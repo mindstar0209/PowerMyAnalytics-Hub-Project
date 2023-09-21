@@ -3,6 +3,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {TaboolaAuth} from './auth/taboola.auth';
 import {TaboolaConnector} from './connectors/taboola/taboola.connector';
 import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
+
 const providerAuth = new TaboolaAuth();
 
 const taboolaConnector = new TaboolaConnector(database(), firestore(), auth());

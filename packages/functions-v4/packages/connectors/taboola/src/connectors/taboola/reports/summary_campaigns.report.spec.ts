@@ -5,11 +5,10 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {TaboolaAccount} from '../../../taboola.account';
 import {TaboolaConnector} from '../taboola.connector';
 import {TaboolaSummaryCampaignsReport} from './summary_campaigns.report';
-import fs from 'fs';
-import path from 'path';
 import {TaboolaAPIClient} from '../../../api/taboola.api';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
 import {TaboolaBaseReportDataConfig} from '../constants';
+import {extractDataFromFile} from './util';
 
 describe('TaboolaSummaryCampaignsReport', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
@@ -24,7 +23,7 @@ describe('TaboolaSummaryCampaignsReport', () => {
     report = new TaboolaSummaryCampaignsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'summary_campaigns', account_id: '123456'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/campaign_summary_report.json'))));
+    data = extractDataFromFile('test-assets/campaign_summary_report.json');
   });
 
   function setupMockReport(func: CallableFunction) {

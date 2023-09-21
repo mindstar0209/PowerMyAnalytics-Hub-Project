@@ -10,18 +10,21 @@ describe('Taboola API', () => {
   const auth = new TaboolaAuth();
   let client: TaboolaAPIClient;
   let account: TaboolaAccount;
-  let adAccountId: string;
+  let subAccount: string;
+
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - 7);
 
   const otherParams = {
-    start_date: toShortISO(new Date('2021-05-01')),
-    end_date: toShortISO(new Date('2021-05-07')),
+    start_date: toShortISO(startDate),
+    end_date: toShortISO(new Date()),
   };
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
     const accountSnapshot = await accountsService.get('taboola-taboolaaccount-fletcherallenhcgmailcom');
     account = await auth.getAccount(accountSnapshot);
-    adAccountId = extractAccounts(account)[0].id;
+    subAccount = extractAccounts(account)[0].id;
   }, 15000);
 
   beforeEach(async () => {
@@ -35,56 +38,56 @@ describe('Taboola API', () => {
     await expect(badClient.me()).rejects.toThrow(new Error('Unknown error, check log for response'));
   }, 10000);
 
-  it('should get account data', async () => {
+  it('should get account', async () => {
     const res = await client.me();
 
     expect(res).toBeDefined();
   }, 10000);
 
-  it('should return expected for getAccounts data', async () => {
+  it('should return expected for accounts data', async () => {
     const res = await client.accounts();
 
     expect(res.data).toBeDefined();
   }, 10000);
 
-  it('should return expected for requestTopContent data', async () => {
-    const res = await client.topContent(adAccountId, otherParams);
+  it('should return expected for topContent data', async () => {
+    const res = await client.topContent(subAccount, otherParams);
 
     expect(res.data).toBeDefined();
   }, 15000);
 
-  it('should return expected for requestCampaignSummary data', async () => {
-    const res = await client.summaryByCampaign(adAccountId, otherParams);
+  it('should return expected for summaryByCampaign data', async () => {
+    const res = await client.summaryByCampaign(subAccount, otherParams);
 
     expect(res.data).toBeDefined();
   }, 10000);
 
   it('should return expected for summaryByBreakdowns (platform_breakdown) data', async () => {
-    const res = await client.summaryByBreakdowns(adAccountId, 'platform_breakdown', otherParams);
+    const res = await client.summaryByBreakdowns(subAccount, 'platform_breakdown', otherParams);
 
     expect(res.data).toBeDefined();
   }, 15000);
 
   it('should return expected for summaryByBreakdowns (site_breakdown) data', async () => {
-    const res = await client.summaryByBreakdowns(adAccountId, 'site_breakdown', otherParams);
+    const res = await client.summaryByBreakdowns(subAccount, 'site_breakdown', otherParams);
 
     expect(res.data).toBeDefined();
   }, 10000);
 
   it('should return expected for summaryByBreakdowns (country_breakdown) data', async () => {
-    const res = await client.summaryByBreakdowns(adAccountId, 'country_breakdown', otherParams);
+    const res = await client.summaryByBreakdowns(subAccount, 'country_breakdown', otherParams);
 
     expect(res.data).toBeDefined();
   }, 10000);
 
   it('should return expected for summaryByBreakdowns (summary_audience) data', async () => {
-    const res = await client.summaryByBreakdowns(adAccountId, 'user_segment_breakdown', otherParams);
+    const res = await client.summaryByBreakdowns(subAccount, 'user_segment_breakdown', otherParams);
 
     expect(res.data).toBeDefined();
   }, 10000);
 
-  it('should return expected for requestAllCampaigns data', async () => {
-    const res = await client.campaigns(adAccountId);
+  it('should return expected for campaigns data', async () => {
+    const res = await client.campaigns(subAccount);
 
     expect(res.data).toBeDefined();
   }, 10000);

@@ -4,13 +4,13 @@ import {extractAccounts, taboolaDefaultQueries, validateADAccountExist} from './
 describe('Report utils', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
 
-  it('should get correct reportQueries', () => {
+  it('should get correct taboolaDefaultQueries', () => {
     const result = taboolaDefaultQueries(account);
 
     expect(result).toEqual([{account_id: '123456'}, {account_id: '7890'}]);
   });
 
-  it('empty account should get empty reportQueries', () => {
+  it('empty account should get empty taboolaDefaultQueries', () => {
     const request = taboolaDefaultQueries({...account, accounts: {}});
 
     expect(request).toEqual([]);

@@ -4,19 +4,17 @@ import {accountsService} from '@pma-functions/core/src/services';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {extractAccounts} from '../reports/util';
-
 export class TaboolaConnectorConfig extends ConnectorConfig {
   mainKeys = ['account_id'];
 
   async config(account: TaboolaAccount, live = false): Promise<ConfigItem[]> {
-    const accountsDictionaryByCurrency = await this.accountsDictionaryByCurrency(account);
+    const client = TaboolaAuth.getClient(account);
 
-    const updatedAccount = {accounts: accountsDictionaryByCurrency} as unknown as TaboolaAccount;
+    const accounts = await client.accounts();
 
-    const accounts = extractAccounts(updatedAccount);
+    const accountsDictionaryByCurrency = this.accountsByCurrencyDictionary(accounts);
 
-    await accountsService.update(accountsService.id(account), updatedAccount);
+    await accountsService.update(accountsService.id(account), {accounts: accountsDictionaryByCurrency});
 
     return [
       {
@@ -24,16 +22,13 @@ export class TaboolaConnectorConfig extends ConnectorConfig {
         name: this.mainKeys[0],
         displayName: 'Accounts',
         helpText: 'Select the account you want to report on',
-        options: accounts.map(a => ({label: a.id, value: a.id})),
+        options: Object.keys(accounts).map(a => ({label: a, value: a})),
       },
     ];
   }
 
   // because of firebase size limit - return Dictionary of currency -> subAccounts[] (superuser of `20,000` accounts)
-  async accountsDictionaryByCurrency(account: TaboolaAccount): Promise<Dictionary<string>> {
-    const client = TaboolaAuth.getClient(account);
-
-    const accounts = await client.accounts();
+  accountsByCurrencyDictionary(accounts: any): Dictionary<string> {
     //collecting currencies
     const currencies: Dictionary = {};
     accounts.map((a: any) => {

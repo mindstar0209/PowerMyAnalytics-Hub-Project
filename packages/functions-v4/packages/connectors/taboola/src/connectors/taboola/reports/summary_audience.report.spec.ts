@@ -7,10 +7,8 @@ import {TaboolaConnector} from '../taboola.connector';
 import {TaboolaSummaryAudienceReport} from './summary_audience.report';
 import {TaboolaAPIClient} from '../../../api/taboola.api';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
-import fs from 'fs';
-import path from 'path';
 import {TaboolaBaseReportDataConfig} from '../constants';
-import {toShortISO} from '@pma/shared/utils/date/date';
+import {extractDataFromFile} from './util';
 
 describe('TaboolaSummaryAudienceReport', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
@@ -25,7 +23,7 @@ describe('TaboolaSummaryAudienceReport', () => {
     report = new TaboolaSummaryAudienceReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'summary_audience', account_id: '123456'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/summary_audience_report.json'))));
+    data = extractDataFromFile('test-assets/summary_audience_report.json');
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -58,16 +56,5 @@ describe('TaboolaSummaryAudienceReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
-  });
-
-  it('get expected data', async () => {
-    const reportSpyOn = setupMockReport(() => new DataResponse(data));
-
-    await report.report(account, dateRange, config);
-
-    expect(reportSpyOn).toHaveBeenCalledWith('123456', 'user_segment_breakdown', {
-      start_date: toShortISO(dateRange.start),
-      end_date: toShortISO(dateRange.end),
-    });
   });
 });

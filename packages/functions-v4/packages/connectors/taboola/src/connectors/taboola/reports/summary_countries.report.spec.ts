@@ -5,11 +5,9 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {TaboolaAccount} from '../../../taboola.account';
 import {TaboolaConnector} from '../taboola.connector';
 import {TaboolaSummaryCountriesReport} from './summary_countries.report';
-import fs from 'fs';
-import path from 'path';
-import {TaboolaAPIClient} from '../../../api/taboola.api';
-import {TaboolaAuth} from '../../../auth/taboola.auth';
 import {TaboolaBaseReportDataConfig} from '../constants';
+import {extractDataFromFile} from './util';
+import {setupMockSummaryByBreakdownsReport} from './_base.taboola.summary.breakdown.report.spec';
 
 describe('TaboolaSummaryCountriesReport', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
@@ -18,41 +16,26 @@ describe('TaboolaSummaryCountriesReport', () => {
   let dateRange: DateRange;
   let config: TaboolaBaseReportDataConfig;
   let data: any[];
-  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new TaboolaSummaryCountriesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'summary_countries', account_id: '123456'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/summary_countries_report.json'))));
+    data = extractDataFromFile('test-assets/summary_countries_report.json');
   });
-
-  function setupMockReport(func: CallableFunction) {
-    class MockSnapchatAPI {
-      async summaryByBreakdowns(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockSnapchatAPI() as unknown as TaboolaAPIClient;
-    jest.spyOn(TaboolaAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'summaryByBreakdowns');
-
-    return reportSpy;
-  }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new TaboolaConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new TaboolaSummaryCountriesReport(),
-    () => setupMockReport(() => new DataResponse(data)),
+    () => setupMockSummaryByBreakdownsReport(() => new DataResponse(data)),
     undefined,
     {type: 'summary_countries', account_id: '123456'}
   );
 
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    setupMockSummaryByBreakdownsReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 

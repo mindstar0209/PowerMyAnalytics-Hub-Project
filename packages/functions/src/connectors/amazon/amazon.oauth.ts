@@ -119,10 +119,7 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<
     body: any = null,
     other_params: any = {}
   ): Promise<DataResponse> {
-    let url = path;
-    if (Object.keys(other_params).length !== 0) {
-      url += '?' + new URLSearchParams(other_params);
-    }
+    const url = Object.keys(other_params).length === 0 ? path : `${path}?${new URLSearchParams(other_params)}`;
 
     console.info('requesting Amazon Ads', url, headers, other_params, body);
 
@@ -152,6 +149,9 @@ export class AmazonAdsOAuthProvider extends ConnectorTwoStepOAuthProvider<
     const extras = [];
     if (other_params.count && json.length === other_params.count) {
       extras.push(new PaginationComplexResponse(other_params.startIndex + other_params.count));
+    }
+    if (json.nextToken) {
+      extras.push(new PaginationComplexResponse(json.nextToken));
     }
 
     return new DataResponse(json, extras);

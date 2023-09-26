@@ -451,9 +451,9 @@ class ConnectorGenerator {
 }
 
 async function main(
-  connectorType = 'google_searchconsole',
-  connectorName = 'GoogleSearchConsole',
-  providerName = 'Google'
+  connectorType = 'campaignmonitor',
+  connectorName = 'CampaignMonitor',
+  providerName = 'CampaignMonitor'
 ) {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 

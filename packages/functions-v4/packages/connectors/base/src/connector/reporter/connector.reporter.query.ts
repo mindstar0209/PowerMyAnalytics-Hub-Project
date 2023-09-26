@@ -167,12 +167,12 @@ export class ReportQuery {
       .map(c => c.replace('`' + this.reportTable() + '`', '`a`'))
       .join(', ');
 
-    if (this.reporter.report instanceof LifetimeConnectorReport) {
-      console.info('Lifetime Reporting', this.reporter.report);
+    if (this.reporter.lifetimeReporting) {
+      console.info('Lifetime Reporting', this.reporter.lifetimeReporting);
 
       const isOnlyLastDay = false; // TODO change facebook pages to augment the request dates.
 
-      const groupKeys = this.reporter.report.groupKeys.join(', ');
+      const groupKeys = (this.reporter.report as LifetimeConnectorReport).groupKeys.join(', ');
       const dateWhere = isOnlyLastDay
         ? `a.date >= "${toShortISO((this.coverage as DateRange).end)}"`
         : this.dateWhere(this.reporter.dateColumn);

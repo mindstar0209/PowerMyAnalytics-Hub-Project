@@ -118,14 +118,16 @@ export class ConnectorReporter {
       return;
     }
 
-    const earliest = new Date(Date.now() - this.report.dataAvailabilityDays.end * dayTime);
-    if (this.params.dateRange.start < earliest) {
-      this.params.dateRange.start = earliest;
-    }
+    if (this.report.kind === 'daily') {
+      const earliest = new Date(Date.now() - this.report.dataAvailabilityDays.end * dayTime);
+      if (this.params.dateRange.start < earliest) {
+        this.params.dateRange.start = earliest;
+      }
 
-    const latest = new Date(Date.now() - this.report.dataAvailabilityDays.start * dayTime);
-    if (this.params.dateRange.end > latest) {
-      this.params.dateRange.end = latest;
+      const latest = new Date(Date.now() - this.report.dataAvailabilityDays.start * dayTime);
+      if (this.params.dateRange.end > latest) {
+        this.params.dateRange.end = latest;
+      }
     }
   }
 

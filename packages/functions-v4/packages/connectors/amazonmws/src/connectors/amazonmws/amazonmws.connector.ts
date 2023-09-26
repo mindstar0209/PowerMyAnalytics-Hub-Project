@@ -35,7 +35,7 @@ export class AmazonMWSConnector extends Connector<AmazonMWSAccount> {
 
   customSchema = require('./schema/schema.json');
   schemaClass = AmazonMWSConnectorSchema;
-  secrets = ['AMAZONMWS_CLIENT_SECRET'];
+  secrets = ['AMAZONMWS_CLIENT_SECRET', 'AWS_SECRET_ACCESS_KEY'];
 
   reports = [
     new AmazonMWSOrdersReport(),

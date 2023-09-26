@@ -9,8 +9,9 @@ import {SnapchatAPIClient} from '../../../api/snapchat.api';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {extractDataFromFile} from './util';
 import {SnapchatReportDataConfig} from '../constants';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
 
 describe('SnapchatCreativesReport', () => {
   const account = {id: '123456', adAccounts: [{id: '123456'}, {id: '7890'}]} as unknown as SnapchatAccount;
@@ -25,7 +26,7 @@ describe('SnapchatCreativesReport', () => {
     report = new SnapchatCreativesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'creatives', ad_account: '123456'};
-    data = new DataResponse(extractDataFromFile('test-assets/creatives_report.json'));
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/creatives_report.json')));
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -47,7 +48,7 @@ describe('SnapchatCreativesReport', () => {
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new SnapchatCreativesReport(),
-    () => setupMockReport(() => new DataResponse(extractDataFromFile('test-assets/creatives_report.json'))),
+    () => setupMockReport(() => data),
     'undefined',
     {type: 'creatives', ad_account: '123456'}
   );

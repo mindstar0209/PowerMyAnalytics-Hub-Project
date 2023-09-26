@@ -8,10 +8,11 @@ import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {SnapchatConnector} from '../snapchat.connector';
-import {extractDataFromFile} from './util';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {SnapchatReportDataConfig} from '../constants';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
 
 describe('SnapchatStatsReport', () => {
   const account = {
@@ -29,7 +30,7 @@ describe('SnapchatStatsReport', () => {
     report = new SnapchatStatsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'stats', ad_account: '457'};
-    data = new DataResponse(extractDataFromFile('test-assets/stats_report.json'));
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats_report.json')));
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -52,7 +53,7 @@ describe('SnapchatStatsReport', () => {
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new SnapchatStatsReport(),
-    () => setupMockReport(() => new DataResponse(extractDataFromFile('test-assets/stats_report.json'))),
+    () => setupMockReport(() => data),
     undefined,
     {type: 'stats', ad_account: '123456'}
   );

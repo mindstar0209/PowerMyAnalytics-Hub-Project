@@ -1,8 +1,6 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import moment from 'moment-timezone';
-import fs from 'fs';
-import path from 'path';
 import {SnapchatAccount, SnapchatSubAccount} from '../../../snapchat.account';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 
@@ -36,8 +34,4 @@ export function formatDateRange(timezone: string, dateRange: DateRange<Date>) {
   const end = moment.tz(dateRange.end.toISOString().substring(0, 10), timezone).format();
 
   return {start, end};
-}
-
-export function extractDataFromFile(pathToFile: string) {
-  return JSON.parse(String(fs.readFileSync(path.join(__dirname, pathToFile))));
 }

@@ -7,7 +7,7 @@ import {
   UpdateAccountUsageActive,
   FetchProviderCredentialsFields,
   FetchProviders,
-  OpenConnectorInLookerStudio,
+  OpenConnectorInDataStudio,
   OpenOAuthWindow,
   RemoveAccountUsage,
   GetAccountScopes,
@@ -190,8 +190,8 @@ export class ConnectorsProvidersState implements NgxsOnInit {
   /**
    * Open looker studio for a given connector
    */
-  @Action(OpenConnectorInLookerStudio)
-  async openConnectorInLookerStudio({}: StateContext<ProvidersStateModel>, {connector}: OpenConnectorInLookerStudio) {
+  @Action(OpenConnectorInDataStudio)
+  async openConnectorInDataStudio({}: StateContext<ProvidersStateModel>, {connector}: OpenConnectorInDataStudio) {
     window.open(connector.integrations.dataStudio);
   }
 

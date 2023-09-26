@@ -5,7 +5,7 @@ import {ConnectorProvider} from '@pma/shared/types/connector-provider';
 import {OrganizationModelConnection} from '@pma/shared/types/organization';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {catchError, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
-import {OpenConnectorInLookerStudio, RemoveProviderAccount} from '@store/providers/providers.actions';
+import {OpenConnectorInDataStudio, RemoveProviderAccount} from '@store/providers/providers.actions';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
@@ -122,7 +122,7 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
   }
 
   openLookerStudio(connector: ConnectorModel) {
-    this.store.dispatch(new OpenConnectorInLookerStudio(connector));
+    this.store.dispatch(new OpenConnectorInDataStudio(connector));
   }
 
   navigateToNewGAImport(account: OrganizationModelConnection) {

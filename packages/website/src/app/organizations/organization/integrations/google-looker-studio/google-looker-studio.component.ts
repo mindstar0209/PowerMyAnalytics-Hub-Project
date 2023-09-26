@@ -7,7 +7,7 @@ import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
-import {OpenConnectorInLookerStudio} from '@store/providers/providers.actions';
+import {OpenConnectorInDataStudio} from '@store/providers/providers.actions';
 
 @Component({
   selector: 'app-google-looker-studio',
@@ -85,7 +85,7 @@ export class GoogleLookerStudioComponent extends BaseComponent implements OnInit
     if (connector.isUnavailable) {
       console.log('Connector is unavailable:', connector.type);
     } else {
-      this.store.dispatch(new OpenConnectorInLookerStudio(connector));
+      this.store.dispatch(new OpenConnectorInDataStudio(connector));
     }
   }
 }

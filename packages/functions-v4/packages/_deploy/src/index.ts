@@ -19,6 +19,7 @@ import * as tiktokConnectorFunctions from '@pma-functions/connectors-tiktok';
 import * as quoraConnectorFunctions from '@pma-functions/connectors-quora';
 import * as googleSearchConsoleConnectorFunctions from '@pma-functions/connectors-google';
 import * as campaignmonitorConnectorFunctions from '@pma-functions/connectors-campaignmonitor';
+import * as taboolaConnectorFunctions from '@pma-functions/connectors-taboola';
 
 servicesInitFirebase(firestore());
 
@@ -46,4 +47,5 @@ export const connectors = {
   ...quoraConnectorFunctions,
   ...googleSearchConsoleConnectorFunctions,
   ...campaignmonitorConnectorFunctions,
+  ...taboolaConnectorFunctions,
 };

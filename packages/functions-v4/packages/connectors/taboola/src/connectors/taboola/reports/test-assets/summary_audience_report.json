@@ -1,0 +1,28 @@
+[
+  {
+    "date": "2019-10-26 00:00:00.0",
+    "date_end_period": "2019-10-26 00:00:00.0",
+    "clicks": 0,
+    "impressions": 154,
+    "visible_impressions": 47,
+    "spent": 0,
+    "conversions_value": 0,
+    "roas": 0,
+    "ctr": 0,
+    "vctr": 0,
+    "cpm": 0,
+    "vcpm": 0,
+    "cpc": 0,
+    "campaigns_num": 1,
+    "cpa": 0,
+    "cpa_clicks": 0,
+    "cpa_views": 0,
+    "cpa_actions_num": 1,
+    "cpa_actions_num_from_clicks": 2,
+    "cpa_actions_num_from_views": 3,
+    "cpa_conversion_rate": 4,
+    "cpa_conversion_rate_clicks": 5,
+    "cpa_conversion_rate_views": 0,
+    "currency": "USD"
+  }
+]

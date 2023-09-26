@@ -8,6 +8,7 @@ import {TaboolaSummaryPlatformsReport} from './summary_platforms.report';
 import {TaboolaBaseReportDataConfig} from '../constants';
 import {setupMockSummaryByBreakdownsReport} from './_base.taboola.summary.breakdown.report.spec';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
 
 describe('TaboolaSummaryPlatformsReport', () => {
   const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
@@ -21,7 +22,7 @@ describe('TaboolaSummaryPlatformsReport', () => {
     report = new TaboolaSummaryPlatformsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'summary_platforms', account_id: '123456'};
-    data = dataFromFile('test-assets/summary_platforms_report.json');
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/summary_platforms_report.json'));
   });
 
   const testEnvironment = setupFirebaseTestEnvironment();

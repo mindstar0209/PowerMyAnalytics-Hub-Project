@@ -47,7 +47,7 @@ describe('Taboola API', () => {
   it('should return expected for accounts data', async () => {
     const res = await client.accounts();
 
-    expect(res.data).toBeDefined();
+    expect(res).toBeDefined();
   }, 10000);
 
   it('should return expected for topContent data', async () => {

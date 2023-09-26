@@ -3,7 +3,7 @@ import {TaboolaAccount} from '../../../taboola.account';
 import {accountsService} from '@pma-functions/core/src/services';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {TaboolaAuth} from '../../../auth/taboola.auth';
-import {accountsByCurrencyDictionary} from '../reports/util';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class TaboolaConnectorConfig extends ConnectorConfig {
   mainKeys = ['account_id'];
@@ -12,8 +12,9 @@ export class TaboolaConnectorConfig extends ConnectorConfig {
     const client = TaboolaAuth.getClient(account);
 
     const accounts = await client.accounts();
+
     // because of firebase size limit - return Dictionary of currency -> subAccounts[] (superuser of `20,000` accounts)
-    const accountsByCurrency = accountsByCurrencyDictionary(accounts);
+    const accountsByCurrency = this.accountsByCurrencyDictionary(accounts);
 
     await accountsService.update(accountsService.id(account), {accounts: accountsByCurrency});
 
@@ -35,5 +36,23 @@ export class TaboolaConnectorConfig extends ConnectorConfig {
     }
 
     return adAccount;
+  }
+
+  private accountsByCurrencyDictionary(accounts: Dictionary[]): Dictionary<string> {
+    //collecting currencies
+    const currencies: Dictionary = {};
+    accounts.map((a: any) => {
+      const currency: string = a.currency;
+      if (!currencies[currency]) {
+        currencies[currency] = [];
+      }
+      currencies[currency].push(a.account_id);
+    });
+    //building currencies
+    Object.keys(currencies).forEach(currency => {
+      currencies[currency] = currencies[currency].join(',');
+    });
+
+    return currencies;
   }
 }

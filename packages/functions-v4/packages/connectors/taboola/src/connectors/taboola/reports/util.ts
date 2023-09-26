@@ -27,21 +27,3 @@ export function validateADAccountExist(account: TaboolaAccount, account_id: stri
     throw new UnrecoverableError('Ad account not found');
   }
 }
-
-export function accountsByCurrencyDictionary(accounts: Dictionary[]): Dictionary<string> {
-  //collecting currencies
-  const currencies: Dictionary = {};
-  accounts.map((a: any) => {
-    const currency: string = a.currency;
-    if (!currencies[currency]) {
-      currencies[currency] = [];
-    }
-    currencies[currency].push(a.account_id);
-  });
-  //building currencies
-  Object.keys(currencies).forEach(currency => {
-    currencies[currency] = currencies[currency].join(',');
-  });
-
-  return currencies;
-}

@@ -10,6 +10,7 @@ import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {TaboolaBaseSummaryBreakdownReport} from './_base.taboola.summary.breakdown.report';
 import {TaboolaBaseReportDataConfig} from '../constants';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
 
 class MockTaboolaBaseReport extends TaboolaBaseSummaryBreakdownReport {
   type = 'mock';
@@ -39,7 +40,7 @@ describe('Base Report', () => {
     report = new MockTaboolaBaseReport();
     dateRange = {start: new Date('2023-04-20'), end: new Date('2023-05-22')};
     config = {type: 'mock', account_id: '7890'};
-    data = dataFromFile('test-assets/base_summary_report.json');
+    data = dataFromFile(path.resolve(__dirname, './test-assets/base_summary_report.json'));
   });
 
   const testEnvironment = setupFirebaseTestEnvironment();

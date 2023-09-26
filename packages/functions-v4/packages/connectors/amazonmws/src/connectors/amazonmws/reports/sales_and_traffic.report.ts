@@ -30,8 +30,9 @@ export class AmazonMWSSalesAndTeaffic extends BaseReports {
   buildData(res: DataResponse): DataResponse {
     const data = res.data.salesAndTrafficByDate ?? [];
     const report = data.map((item: any) => {
-      const {salesByDate, trafficByDate} = item;
+      const {date, salesByDate, trafficByDate} = item;
       return {
+        date,
         sales: salesByDate,
         traffic: trafficByDate,
       };

@@ -5,7 +5,7 @@ import {AmazonMWSReimbReport} from './reimb.report';
 import fs from 'fs';
 import path from 'path';
 import {AmazonMWSReportConfig} from './_baseReports';
-import {setupMockAsyncReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
+import {setupMockReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 
 describe('AmazonMWSReimbReport', () => {
   const account = {id: '123'} as unknown as AmazonMWSAccount;
@@ -28,7 +28,7 @@ describe('AmazonMWSReimbReport', () => {
   });
 
   it('should get empty report', async () => {
-    setupMockAsyncReportDownload(() => new DataResponse([]));
+    setupMockReportDownload(() => new DataResponse([]));
     const reportStatus = {processingStatus: 'CANCELLED'};
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
@@ -37,7 +37,7 @@ describe('AmazonMWSReimbReport', () => {
   });
 
   it('should build data', async () => {
-    setupMockAsyncReportDownload(() => new DataResponse(data));
+    setupMockReportDownload(() => new DataResponse(data));
     const reportStatus = {processingStatus: 'DONE'};
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);

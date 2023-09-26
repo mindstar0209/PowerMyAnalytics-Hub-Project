@@ -106,9 +106,6 @@ export class TwitterAPIClient {
 
   async accountInfo() {
     const account = await this.request('account/verify_credentials', 'regularAPI', {include_email: true});
-
-    console.log(JSON.stringify(account.data));
-
     return account.data;
   }
 

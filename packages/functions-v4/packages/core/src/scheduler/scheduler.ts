@@ -171,8 +171,6 @@ export abstract class Scheduler {
       console.error(e);
 
       updatePayload.error = e.message;
-      const errorCount = (task.failed || 0) + 1;
-      updatePayload.errorCount = errorCount;
 
       if (e instanceof TryAgainSoonError) {
         // only TryAgainSoonError is using the queue retry mechanism, others are handled by the scheduler
@@ -192,6 +190,9 @@ export abstract class Scheduler {
           }
         } else {
           // Other errors
+          const errorCount = (task.failed || 0) + 1;
+          updatePayload.errorCount = errorCount;
+
           if (errorCount < Scheduler.FAILED_TOLERANCE) {
             // Update the job before re-queueing
             task.failed = errorCount;

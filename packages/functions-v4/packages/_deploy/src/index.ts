@@ -18,6 +18,8 @@ import * as woocommerceConnectorFunctions from '@pma-functions/connectors-woocom
 import * as tiktokConnectorFunctions from '@pma-functions/connectors-tiktok';
 import * as quoraConnectorFunctions from '@pma-functions/connectors-quora';
 import * as googleSearchConsoleConnectorFunctions from '@pma-functions/connectors-google';
+import * as campaignmonitorConnectorFunctions from '@pma-functions/connectors-campaignmonitor';
+import * as taboolaConnectorFunctions from '@pma-functions/connectors-taboola';
 import * as amazonmwsConnectorFunctions from '@pma-functions/connectors-amazonmws';
 
 servicesInitFirebase(firestore());
@@ -45,5 +47,7 @@ export const connectors = {
   ...tiktokConnectorFunctions,
   ...quoraConnectorFunctions,
   ...googleSearchConsoleConnectorFunctions,
+  ...campaignmonitorConnectorFunctions,
+  ...taboolaConnectorFunctions,
   ...amazonmwsConnectorFunctions,
 };

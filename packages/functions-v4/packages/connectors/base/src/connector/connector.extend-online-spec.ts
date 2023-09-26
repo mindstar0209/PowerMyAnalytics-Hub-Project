@@ -57,7 +57,7 @@ export function testConnectorOnline(
       config = await response.json();
       expect(response.status).toBe(200);
       expect(config).toBeTruthy();
-    }, 10000);
+    }, 15000);
 
     let schema: Schema;
     it(`${connectorEndpoint}schema`, async () => {

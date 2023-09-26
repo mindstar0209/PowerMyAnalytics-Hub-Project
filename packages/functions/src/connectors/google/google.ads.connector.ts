@@ -212,7 +212,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     sourceNames: ['GOOGLE_ADWORDS'],
     appsScriptId: '1r3ycZxBQ3wo1GB6rPWemVF8LTn1O6k9x3luCbLd2dFAOdZhEuLfmq_UA',
     deploymentId: 'AKfycbywotkjttFfGY5_pWS9gaEbSjdwTa_T9TGX5qyyqvC6GWvsjgMznnM_2xl67PejFvM',
-    templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6',
+    templateId: '654e5d12-ab63-4bde-813f-1063257756a0',
   };
 
   reportTypes: GoogleAdsType[] = [

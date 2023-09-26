@@ -38,7 +38,7 @@ export class ShopifyConnector extends Connector<ShopifyAccount> {
   dataStudioConfig = {
     appsScriptId: '1mdeiD4MdcsUSKtlTUvqRAC_8egV1TlkmaAtnU748YlcvkzJORP58HzSL',
     deploymentId: 'AKfycbxV0--B1PTl6TuPsnqJ7RaZl9P09FlT7OQ7Isbq38Na3hjhkNEhypDG1wgTgoWPTKQ',
-    templateId: 'ed3ae7b3-bf3b-4bb3-bfaa-cfeb68a3fcbc',
+    templateId: '9cf0fb91-39c3-4dfb-9e32-be46348a8d45',
   };
 
   constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {

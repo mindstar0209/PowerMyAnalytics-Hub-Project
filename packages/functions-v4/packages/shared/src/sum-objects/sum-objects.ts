@@ -123,6 +123,10 @@ export function calcFormula(
     YEARWEEK: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD').format('GGGGWW') : null),
     WEEK: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD').format('W') : null),
     WEEKDAY: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD').day() : null),
+    CURRENT_DATETIME: () => new Date().getTime(),
+    HOUR: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD HH').format('H') : null),
+    DATETIME_DIFF: (currentDate: string, createDate: string) =>
+      createDate ? Math.round((new Date().getTime() - new Date(createDate).getTime()) / 3600000) : null,
   };
 
   if (formula.charAt(0) === '"' && formula.charAt(formula.length - 1) === '"') {

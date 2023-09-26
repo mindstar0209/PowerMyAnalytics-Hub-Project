@@ -547,6 +547,14 @@ describe('Calculated Formulas', () => {
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
     expect(calc).toEqual('https://business.facebook.com/adsmanager/manage/adsets?act=123&selected_campaign_ids=456');
   });
+
+  it('Should calculate date time diff', () => {
+    const formula = `DATETIME_DIFF(CURRENT_DATETIME(), createDate, HOUR())`;
+    const dimensions: any = {createDate: new Date(new Date().getTime() - 80 * 3600000)};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula);
+    expect(calc).toEqual(80);
+  });
 });
 
 describe('Aggregate Metrics Formulas', () => {

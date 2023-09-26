@@ -1,0 +1,165 @@
+{
+  "id": 1057843424,
+  "id_str": "1057843424",
+  "name": "Power My Analytics",
+  "screen_name": "ShowMeROI",
+  "location": "",
+  "description": "Automate your marketing data.",
+  "url": "https://t.co/jRBC1UzmPM",
+  "entities": {
+    "url": {
+      "urls": [
+        {
+          "url": "https://t.co/jRBC1UzmPM",
+          "expanded_url": "https://www.powermyanalytics.com/",
+          "display_url": "powermyanalytics.com",
+          "indices": [0, 23]
+        }
+      ]
+    },
+    "description": {
+      "urls": []
+    }
+  },
+  "protected": false,
+  "followers_count": 637,
+  "friends_count": 126,
+  "listed_count": 18,
+  "created_at": "Thu Jan 03 13:55:40 +0000 2013",
+  "favourites_count": 53,
+  "utc_offset": null,
+  "time_zone": null,
+  "geo_enabled": false,
+  "verified": false,
+  "statuses_count": 193,
+  "lang": null,
+  "status": {
+    "created_at": "Mon Sep 25 17:31:31 +0000 2023",
+    "id": 1706360797302038500,
+    "id_str": "1706360797302038571",
+    "text": "RT @PracticalEcomm: UA data does NOT automatically appear on GA4. \"Google Analytics 4 Transition Update\" @googleanalytics @showmeroi https:…",
+    "truncated": false,
+    "entities": {
+      "hashtags": [],
+      "symbols": [],
+      "user_mentions": [
+        {
+          "screen_name": "PracticalEcomm",
+          "name": "Practical Ecommerce",
+          "id": 134822626,
+          "id_str": "134822626",
+          "indices": [3, 18]
+        },
+        {
+          "screen_name": "googleanalytics",
+          "name": "Google Analytics",
+          "id": 51263711,
+          "id_str": "51263711",
+          "indices": [105, 121]
+        },
+        {
+          "screen_name": "ShowMeROI",
+          "name": "Power My Analytics",
+          "id": 1057843424,
+          "id_str": "1057843424",
+          "indices": [122, 132]
+        }
+      ],
+      "urls": []
+    },
+    "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
+    "in_reply_to_status_id": null,
+    "in_reply_to_status_id_str": null,
+    "in_reply_to_user_id": null,
+    "in_reply_to_user_id_str": null,
+    "in_reply_to_screen_name": null,
+    "geo": null,
+    "coordinates": null,
+    "place": null,
+    "contributors": null,
+    "retweeted_status": {
+      "created_at": "Sun Sep 10 11:00:00 +0000 2023",
+      "id": 1700826453410005500,
+      "id_str": "1700826453410005403",
+      "text": "UA data does NOT automatically appear on GA4. \"Google Analytics 4 Transition Update\" @googleanalytics @showmeroi… https://t.co/N1hFrfj3vO",
+      "truncated": true,
+      "entities": {
+        "hashtags": [],
+        "symbols": [],
+        "user_mentions": [
+          {
+            "screen_name": "googleanalytics",
+            "name": "Google Analytics",
+            "id": 51263711,
+            "id_str": "51263711",
+            "indices": [85, 101]
+          },
+          {
+            "screen_name": "ShowMeROI",
+            "name": "Power My Analytics",
+            "id": 1057843424,
+            "id_str": "1057843424",
+            "indices": [102, 112]
+          }
+        ],
+        "urls": [
+          {
+            "url": "https://t.co/N1hFrfj3vO",
+            "expanded_url": "https://twitter.com/i/web/status/1700826453410005403",
+            "display_url": "twitter.com/i/web/status/1…",
+            "indices": [114, 137]
+          }
+        ]
+      },
+      "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
+      "in_reply_to_status_id": null,
+      "in_reply_to_status_id_str": null,
+      "in_reply_to_user_id": null,
+      "in_reply_to_user_id_str": null,
+      "in_reply_to_screen_name": null,
+      "geo": null,
+      "coordinates": null,
+      "place": null,
+      "contributors": null,
+      "is_quote_status": false,
+      "retweet_count": 1,
+      "favorite_count": 1,
+      "favorited": false,
+      "retweeted": true,
+      "possibly_sensitive": false,
+      "lang": "en"
+    },
+    "is_quote_status": false,
+    "retweet_count": 1,
+    "favorite_count": 0,
+    "favorited": false,
+    "retweeted": true,
+    "lang": "en"
+  },
+  "contributors_enabled": false,
+  "is_translator": false,
+  "is_translation_enabled": false,
+  "profile_background_color": "131516",
+  "profile_background_image_url": "http://abs.twimg.com/images/themes/theme14/bg.gif",
+  "profile_background_image_url_https": "https://abs.twimg.com/images/themes/theme14/bg.gif",
+  "profile_background_tile": true,
+  "profile_image_url": "http://pbs.twimg.com/profile_images/1682446384216023040/diehleVV_normal.jpg",
+  "profile_image_url_https": "https://pbs.twimg.com/profile_images/1682446384216023040/diehleVV_normal.jpg",
+  "profile_banner_url": "https://pbs.twimg.com/profile_banners/1057843424/1658949795",
+  "profile_link_color": "005299",
+  "profile_sidebar_border_color": "FFFFFF",
+  "profile_sidebar_fill_color": "EFEFEF",
+  "profile_text_color": "333333",
+  "profile_use_background_image": true,
+  "has_extended_profile": false,
+  "default_profile": false,
+  "default_profile_image": false,
+  "following": false,
+  "follow_request_sent": false,
+  "notifications": false,
+  "translator_type": "none",
+  "withheld_in_countries": [],
+  "suspended": false,
+  "needs_phone_verification": false,
+  "email": "social@powermyanalytics.com"
+}

@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse, DateSplitComplexResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
@@ -77,7 +77,11 @@ const ShopifyWebhookVerificationMiddleware: RequestHandler = async (req, res, ne
   next();
 };
 
-export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuthProvider, ShopifyReportDataConfig> {
+export class ShopifyConnector extends MigratedDataConnector<
+  ShopifyAccount,
+  ShopifyOAuthProvider,
+  ShopifyReportDataConfig
+> {
   mainKey = 'shop_id';
 
   firstCronDays = 90;

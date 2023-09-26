@@ -1,62 +1,45 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {TaboolaAccount} from '../../../taboola.account';
 import {TaboolaConnector} from '../taboola.connector';
-import {TaboolaSummarySitesReport, TaboolaSummarySitesReportConfig} from './summary_sites.report';
+import {TaboolaSummarySitesReport} from './summary_sites.report';
+import {TaboolaBaseReportDataConfig} from '../constants';
+import {setupMockSummaryByBreakdownsReport} from './_base.taboola.summary.breakdown.report.spec';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
 
 describe('TaboolaSummarySitesReport', () => {
-  const account = {id: '123456'} as unknown as TaboolaAccount;
+  const account = {accounts: {USD: '123456', ILS: '7890'}} as unknown as TaboolaAccount;
 
   let report: TaboolaSummarySitesReport;
   let dateRange: DateRange;
-  let config: TaboolaSummarySitesReportConfig;
+  let config: TaboolaBaseReportDataConfig;
   let data: any[];
 
   beforeEach(() => {
     report = new TaboolaSummarySitesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'summary_sites'};
-    data = []; // TODO automate
+    config = {type: 'summary_sites', account_id: '123456'};
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/summary_sites_report.json'));
   });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
-  });
-
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new TaboolaConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new TaboolaSummarySitesReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockSummaryByBreakdownsReport(() => new DataResponse(data)),
+    undefined,
+    {type: 'summary_sites', account_id: '123456'}
   );
 
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    setupMockSummaryByBreakdownsReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
-  });
-
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
   });
 });

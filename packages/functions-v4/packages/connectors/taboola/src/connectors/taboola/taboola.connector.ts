@@ -6,7 +6,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {TaboolaProvider} from '../../provider/taboola.provider';
 import {TaboolaConnectorConfig} from './config/taboola.config';
 import {TaboolaConnectorSchema} from './schema/taboola.schema';
-
 import {TaboolaAccount} from '../../taboola.account';
 import {TaboolaSummaryCampaignsReport} from './reports/summary_campaigns.report';
 import {TaboolaCampaignsReport} from './reports/campaigns.report';

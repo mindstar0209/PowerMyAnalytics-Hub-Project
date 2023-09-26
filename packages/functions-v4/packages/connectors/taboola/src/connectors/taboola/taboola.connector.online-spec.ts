@@ -5,7 +5,7 @@ import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 describe('Taboola Connector', () => {
   const context: any = {
     connector: new TaboolaConnector(database(), firestore(), auth()),
-    accountId: 'taboola-', // TODO: Add testing account
+    accountId: 'taboola-taboolaaccount-fletcherallenhcgmailcom',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

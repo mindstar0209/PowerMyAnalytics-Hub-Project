@@ -26,6 +26,7 @@
     "@pma-functions/connectors-tiktok": "file:../connectors/tiktok",
     "@pma-functions/connectors-quora": "file:../connectors/quora",
     "@pma-functions/connectors-google": "file:../connectors/google",
+    "@pma-functions/connectors-campaignmonitor": "file:../connectors/campaignmonitor",
     "@pma-functions/connectors-snapchat": "file:../connectors/snapchat"
   }
 }

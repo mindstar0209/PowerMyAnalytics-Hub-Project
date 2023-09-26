@@ -65,7 +65,7 @@ export class ShopifyAPIClient {
 
     if ('errors' in json) {
       console.error(json);
-      if (json.errors.indexOf('Invalid API key') > -1) {
+      if (json.errors.includes('Invalid API key')) {
         throw new httpErrors.Unauthorized(json.errors);
       }
       throw new Error(json.errors);
@@ -75,8 +75,16 @@ export class ShopifyAPIClient {
   }
 
   async shop() {
-    const res = await this.request('.myshopify.com/admin/api/2022-01/shop.json');
-    return res.data.shop;
+    try {
+      const res = await this.request('.myshopify.com/admin/api/2022-01/shop.json');
+      return res.data.shop;
+    } catch (e) {
+      // Not Found - The base url is the shop id, not found mean the shop is no longer exists
+      if (e.message.includes('Not Found')) {
+        throw new httpErrors.Unauthorized(e.message);
+      }
+      throw e;
+    }
   }
 
   private formatDate(date: Date) {

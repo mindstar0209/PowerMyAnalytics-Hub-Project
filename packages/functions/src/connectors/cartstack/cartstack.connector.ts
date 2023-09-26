@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
 import {DataResponse} from '../base/data-response/data-response';
@@ -12,7 +12,7 @@ interface CartStackReportDataConfig extends ReportDataConfig {
   type: CartStackType;
 }
 
-export class CartStackConnector extends DataConnector<
+export class CartStackConnector extends MigratedDataConnector<
   CartStackAccount,
   CartStackOAuthProvider,
   CartStackReportDataConfig

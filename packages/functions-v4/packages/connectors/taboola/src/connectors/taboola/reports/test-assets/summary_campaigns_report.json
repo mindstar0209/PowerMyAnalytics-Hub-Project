@@ -1,0 +1,25 @@
+[
+  {
+    "date": "2019-10-26 00:00:00.0",
+    "date_end_period": "2019-10-26 00:00:00.0",
+    "campaign": "abc",
+    "campaign_id": "123-345",
+    "campaign_name": "name",
+    "branding_text": "text",
+    "tracking_code": "?utm_source=abc&utm_medium=cde&utm_campaign=edf&utm_content=fgh&utm_term=ikj",
+    "pricing_model": "pricing_model",
+    "cpc": "cpc_test",
+    "name": "name_test",
+    "daily_ad_delivery_model": "9999",
+    "spending_limit": "9999",
+    "spending_limit_model": "random",
+    "cpa_goal": "9999",
+    "spent": "100",
+    "bid_type": "type",
+    "start_date": "2023-01-01",
+    "end_date": "2023-05-01",
+    "is_active": "true",
+    "status": "ok",
+    "marketing_objective": "999999999999"
+  }
+]

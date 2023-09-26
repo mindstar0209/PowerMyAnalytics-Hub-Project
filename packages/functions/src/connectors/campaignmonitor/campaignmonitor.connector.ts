@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {DataResponse} from '../base/data-response/data-response';
@@ -41,7 +41,10 @@ export interface CampaignMonitorSubAccount {
   // timezone: string; not in normal form, investigate if needed
 }
 
-export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccount, CampaignMonitorOAuthProvider> {
+export class CampaignMonitorConnector extends MigratedDataConnector<
+  CampaignMonitorAccount,
+  CampaignMonitorOAuthProvider
+> {
   configMainKey = 'client_id';
 
   lifetimeReporting: any = {

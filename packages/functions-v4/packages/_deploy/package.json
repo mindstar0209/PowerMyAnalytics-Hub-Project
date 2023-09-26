@@ -27,6 +27,8 @@
     "@pma-functions/connectors-quora": "file:../connectors/quora",
     "@pma-functions/connectors-google": "file:../connectors/google",
     "@pma-functions/connectors-campaignmonitor": "file:../connectors/campaignmonitor",
-    "@pma-functions/connectors-taboola": "file:../connectors/taboola"
+    "@pma-functions/connectors-taboola": "file:../connectors/taboola",
+    "@pma-functions/connectors-google": "file:../connectors/google",
+    "@pma-functions/connectors-amazonmws": "file:../connectors/amazonmws"
   }
 }

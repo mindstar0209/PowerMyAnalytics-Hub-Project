@@ -21,8 +21,14 @@ describe('TwitterTweetsOrganicReport', () => {
     data = [];
   });
 
-  it('should get the correct queries', async () => {
+  it('should always get empty queries', async () => {
     const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the correct report queries', async () => {
+    const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([{accountId: '123456'}]);
   });

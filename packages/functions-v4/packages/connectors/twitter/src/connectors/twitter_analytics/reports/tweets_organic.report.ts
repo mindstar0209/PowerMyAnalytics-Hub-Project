@@ -18,6 +18,10 @@ export class TwitterTweetsOrganicReport extends ConnectorReport<TwitterAccount, 
   }
 
   queries(account: TwitterAccount) {
+    return [];
+  }
+
+  reportQueries(account: TwitterAccount) {
     return [{accountId: account.id}];
   }
 }

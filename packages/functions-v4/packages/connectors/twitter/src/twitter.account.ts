@@ -1,7 +1,5 @@
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
 
-/* TODO Add account fields
 export interface TwitterAccount extends ProviderAccountDocument {
+  adAccount?: string; // ad account that promotes this twitter account
 }
-*/
-export type TwitterAccount = ProviderAccountDocument;

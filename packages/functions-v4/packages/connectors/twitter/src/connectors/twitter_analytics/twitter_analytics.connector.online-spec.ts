@@ -5,7 +5,7 @@ import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 describe('Twitter Connector', () => {
   const context: any = {
     connector: new TwitterConnector(database(), firestore(), auth()),
-    accountId: 'twitter-', // TODO: Add testing account
+    accountId: 'twitter-1057843424',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

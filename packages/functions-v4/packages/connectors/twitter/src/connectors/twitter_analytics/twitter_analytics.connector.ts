@@ -15,7 +15,9 @@ export class TwitterConnector extends Connector<TwitterAccount> {
   type = 'twitter_analytics';
 
   provider = new TwitterProvider();
-  metadata = new Metadata(this.type, 'Twitter Analytics');
+  metadata = new Metadata(this.type, 'Twitter Analytics', this.provider.metadata.color, {
+    websiteType: 'twitter',
+  });
 
   config = new TwitterConnectorConfig();
 

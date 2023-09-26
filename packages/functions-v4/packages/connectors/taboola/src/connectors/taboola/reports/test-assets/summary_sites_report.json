@@ -1,0 +1,30 @@
+[
+  {
+    "site_id": 1010749,
+    "site": "nbc-today",
+    "campaign_id": "42",
+    "site_name": "NBC - Today",
+    "clicks": 1011,
+    "impressions": 534529,
+    "visible_impressions": 129469,
+    "spent": 788.48,
+    "conversions_value": 200,
+    "roas": 1,
+    "ctr": 0.1891384751809537,
+    "vctr": 0.780881909955279,
+    "cpm": 1.48,
+    "vcpm": 6.09,
+    "cpc": 0.78,
+    "cpa": 394.239,
+    "cpa_clicks": 394.239,
+    "cpa_views": 5,
+    "cpa_actions_num": 2,
+    "cpa_actions_num_from_clicks": 2,
+    "cpa_actions_num_from_views": 4,
+    "cpa_conversion_rate": 0.1978239366963403,
+    "cpa_conversion_rate_clicks": 0.1978239366963403,
+    "cpa_conversion_rate_views": 3,
+    "blocking_level": "NONE",
+    "currency": "USD"
+  }
+]

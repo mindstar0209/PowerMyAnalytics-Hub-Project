@@ -14,5 +14,6 @@ const snapchatConnectorScheduler = new ConnectorScheduler(snapchatConnector, dat
 export const snapchat: Dictionary = {
   auth: providerAuth.exports(),
   http: snapchatConnector.exports(),
+
   scheduler: snapchatConnectorScheduler.exports(),
 };

@@ -5,19 +5,17 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatConnector} from '../snapchat.connector';
 import {SnapchatAdsReport} from './ads.report';
-import {SnapchatAPIClient} from '../../../api/snapchat.api';
-import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SnapchatReportDataConfig} from '../constants';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
+import {setupMockAccountsReport} from './_base.accounts.report.spec';
 
 describe('SnapchatAdsReport', () => {
   const account = {id: '123456', adAccounts: [{id: '123456'}, {id: '7890'}]} as unknown as SnapchatAccount;
 
   let report: SnapchatAdsReport;
-  let reportSpy: jest.SpyInstance;
   let dateRange: DateRange;
   let config: SnapchatReportDataConfig;
   let data: Dictionary;
@@ -26,29 +24,15 @@ describe('SnapchatAdsReport', () => {
     report = new SnapchatAdsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'ads', ad_account: '123456'};
-    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/ads_report.json')));
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/ads.json')));
   });
-
-  function setupMockReport(func: CallableFunction) {
-    class MockSnapchatAPI {
-      async ads(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockSnapchatAPI() as unknown as SnapchatAPIClient;
-    jest.spyOn(SnapchatAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'ads');
-
-    return reportSpy;
-  }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new SnapchatAdsReport(),
-    () => setupMockReport(() => data),
+    () => setupMockAccountsReport(() => data),
     undefined,
     {type: 'ads', ad_account: '123456'}
   );
@@ -74,7 +58,7 @@ describe('SnapchatAdsReport', () => {
   });
 
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    setupMockAccountsReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 
@@ -82,7 +66,7 @@ describe('SnapchatAdsReport', () => {
   });
 
   it('should get expected data report', async () => {
-    setupMockReport(() => data);
+    setupMockAccountsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
     const entity = res.data[0];
@@ -93,7 +77,7 @@ describe('SnapchatAdsReport', () => {
   });
 
   it('should contain review status reason', async () => {
-    setupMockReport(() => data);
+    setupMockAccountsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
 
@@ -101,7 +85,7 @@ describe('SnapchatAdsReport', () => {
   });
 
   it('should not contain extra fields', async () => {
-    setupMockReport(() => data);
+    setupMockAccountsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
 
@@ -114,11 +98,11 @@ describe('SnapchatAdsReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockAccountsReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: '1000'});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('1000', '123456');
+    expect(reportSpyOn).toHaveBeenCalledWith('ads', '1000', '123456');
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

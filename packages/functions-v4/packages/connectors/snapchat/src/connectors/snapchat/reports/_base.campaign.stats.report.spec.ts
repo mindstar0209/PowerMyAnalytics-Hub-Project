@@ -8,10 +8,10 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SnapchatConnector} from '../snapchat.connector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {SnapchatBaseStatsReport} from './_baseCampaignStatsReport';
 import {SnapchatReportDataConfig} from '../constants';
 import path from 'path';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import {SnapchatBaseStatsReport} from './_base.campaign.stats.report';
 
 class MockCampaignStatsReport extends SnapchatBaseStatsReport {
   type = 'mock';
@@ -31,7 +31,7 @@ describe('SnapchatBaseStatsReport', () => {
     report = new MockCampaignStatsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'mock', ad_account: '123456'};
-    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats_report.json')));
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats.json')));
   });
 
   function setupMockReport(func: CallableFunction) {

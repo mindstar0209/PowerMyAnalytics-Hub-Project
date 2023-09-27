@@ -1,8 +1,22 @@
 import {SnapchatAccount} from '../../../snapchat.account';
-import {SnapchatAccountReport} from './_baseAdAccountsReport';
+import {SnapchatAPIClient} from '../../../api/snapchat.api';
+import {SnapchatAuth} from '../../../auth/snapchat.auth';
+import {SnapchatAccountReport} from './_base.accounts.report';
 
 class MockSnapchatAccountReport extends SnapchatAccountReport {
   type = 'mock';
+}
+
+export function setupMockAccountsReport(func: CallableFunction) {
+  class MockSnapchatAPI {
+    async requestReports(...args: any[]) {
+      return func(...args);
+    }
+  }
+
+  const api = new MockSnapchatAPI() as unknown as SnapchatAPIClient;
+  jest.spyOn(SnapchatAuth, 'getClient').mockImplementation(() => api);
+  return jest.spyOn(api, 'requestReports');
 }
 
 describe('SnapchatAccountReport', () => {

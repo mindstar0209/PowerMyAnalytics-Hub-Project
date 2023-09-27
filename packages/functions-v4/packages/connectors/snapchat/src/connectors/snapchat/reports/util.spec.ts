@@ -10,11 +10,11 @@ describe('Report utils', () => {
     expect(result).toEqual({id: '123456'});
   });
 
-  it('should throw exception on empty adAccounts', () => {
+  it('should throw error when no adAccounts', () => {
     expect(() => validateAndGetADAccount({...account, adAccounts: []}, '123456')).toThrow('Ad account not found');
   });
 
-  it('should throw exception on invalid ad_account', () => {
+  it('should throw error when no adAccount not found', () => {
     expect(() => validateAndGetADAccount(account, '777')).toThrow('Ad account not found');
   });
 });

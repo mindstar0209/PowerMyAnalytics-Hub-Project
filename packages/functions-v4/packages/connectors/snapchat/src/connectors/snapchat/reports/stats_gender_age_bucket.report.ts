@@ -1,4 +1,4 @@
-import {SnapchatBaseStatsReport} from './_baseCampaignStatsReport';
+import {SnapchatBaseStatsReport} from './_base.campaign.stats.report';
 
 export class SnapchatStatsGenderAgeBucketReport extends SnapchatBaseStatsReport {
   type = 'stats_gender_age_bucket';

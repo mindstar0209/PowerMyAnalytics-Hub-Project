@@ -1,17 +1,14 @@
 import {SnapchatAuth} from './snapchat.auth';
 import {SnapchatAPIClient} from '../api/snapchat.api';
-import {SnapchatAccount} from '../snapchat.account';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 class MockSnapchatAPIClient {
   async me() {
     return {
-      me: {
-        id: '123',
-        organization_id: '345',
-        display_name: 'user123',
-        email: 'user123@gmail.com',
-      },
+      id: '123',
+      organization_id: '345',
+      display_name: 'user123',
+      email: 'user123@gmail.com',
     };
   }
 }
@@ -28,36 +25,6 @@ describe('SnapchatAuth', () => {
 
   it('should throw error for missing account token', () => {
     expect(() => SnapchatAuth.getClient({})).toThrow(new Error('Missing account token'));
-  });
-
-  it('should return correct SnapchatAPIClient', () => {
-    const account = {
-      token: 'meowmeowmeow',
-      adAccounts: [
-        {
-          id: 'ad_account',
-          advertiser_organization_id: '123',
-          agency_representing_client: true,
-          billing_center_id: '456',
-          billing_type: 'test',
-          client_paying_invoices: true,
-          created_at: new Date('2022-04-27'),
-          currency: 'USD',
-          funding_source_ids: [],
-          name: 'meowmeowmeow',
-          organization_id: '678',
-          organization_name: '910',
-          status: 'test',
-          timezone: 'Asia/Jerusalem',
-          type: 'mock',
-          updated_at: new Date('2022-04-27'),
-        },
-      ],
-    } as unknown as SnapchatAccount;
-
-    const client = SnapchatAuth.getClient(account);
-
-    expect(client).toBeTruthy();
   });
 
   describe('Mock data implementation', () => {

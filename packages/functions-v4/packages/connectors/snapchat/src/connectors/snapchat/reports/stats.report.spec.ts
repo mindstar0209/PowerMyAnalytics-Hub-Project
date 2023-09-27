@@ -30,7 +30,7 @@ describe('SnapchatStatsReport', () => {
     report = new SnapchatStatsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'stats', ad_account: '457'};
-    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats_report.json')));
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats.json')));
   });
 
   function setupMockReport(func: CallableFunction) {

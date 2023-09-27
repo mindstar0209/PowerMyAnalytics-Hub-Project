@@ -3,8 +3,8 @@ import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import * as url from 'url';
 import {validateAndGetADAccount} from './util';
-import {SnapchatAccountReport} from './_baseAdAccountsReport';
 import {SnapchatReportDataConfig} from '../constants';
+import {SnapchatAccountReport} from './_base.accounts.report';
 
 interface Utm {
   source?: string | null;
@@ -22,7 +22,8 @@ export class SnapchatCreativesReport extends SnapchatAccountReport {
 
     const client = SnapchatAuth.getClient(account);
 
-    const req = await client.creatives(config.page, config.ad_account);
+    // https://marketingapi.snapchat.com/docs/#get-all-creatives
+    const req = await client.requestReports(this.type, config.page, config.ad_account);
 
     return req.map((entity: any) => {
       const fixed = entity['creative'];

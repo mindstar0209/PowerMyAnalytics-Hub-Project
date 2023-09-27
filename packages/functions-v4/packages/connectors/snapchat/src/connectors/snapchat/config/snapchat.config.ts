@@ -7,10 +7,12 @@ import {accountsService} from '@pma-functions/core/src/services';
 
 export class SnapchatConnectorConfig extends ConnectorConfig {
   mainKeys = ['ad_account'];
+
   conversionTypeOptions: Dictionary<string> = {
     '': 'Conversion Time (Default)',
     impression: 'Exposure Time',
   };
+
   attributionWindows: Dictionary = {
     '': '28 Day Swipe + 1 Day View (Default)',
     '1_DAY,None': '1 Day Swipe',
@@ -23,9 +25,11 @@ export class SnapchatConnectorConfig extends ConnectorConfig {
     '28_DAY,28_DAY': '28 Day Swipe + 28 Day View',
   };
 
-  async advertisersConfig(account: SnapchatAccount): Promise<ConfigItem> {
+  async adAccountsConfig(account: SnapchatAccount): Promise<ConfigItem> {
     const client = new SnapchatAPIClient(account);
-    const adAccounts = await client.activeAccounts();
+
+    const adAccounts = await client.accounts();
+
     await accountsService.update(accountsService.id(account), {adAccounts});
     return {
       type: 'SELECT_MULTIPLE',
@@ -39,7 +43,7 @@ export class SnapchatConnectorConfig extends ConnectorConfig {
     };
   }
 
-  attributionsConfig(): ConfigItem {
+  conversionTypeConfig(): ConfigItem {
     return {
       type: 'SELECT_SINGLE',
       name: 'conversion_type',
@@ -55,7 +59,7 @@ export class SnapchatConnectorConfig extends ConnectorConfig {
     };
   }
 
-  conversionReportTimeConfig(): ConfigItem {
+  attributionsConfig(): ConfigItem {
     return {
       type: 'SELECT_SINGLE',
       name: 'attribution_windows',
@@ -72,16 +76,17 @@ export class SnapchatConnectorConfig extends ConnectorConfig {
   }
 
   async config(account: SnapchatAccount) {
-    return [await this.advertisersConfig(account), this.attributionsConfig(), this.conversionReportTimeConfig()];
+    return [await this.adAccountsConfig(account), this.attributionsConfig(), this.conversionTypeConfig()];
   }
 
   getName(account: SnapchatAccount, config: any) {
-    const advertisers = account.adAccounts || [];
-    const advertiser = advertisers.find(a => a.id === config.ad_account);
-    if (!advertiser) {
+    const adAccounts = account.adAccounts || [];
+    const adAccount = adAccounts.find(a => a.id === config.ad_account);
+    if (!adAccount) {
       return super.getName(account, config);
     }
-    return this.adAccountName(advertiser);
+
+    return this.adAccountName(adAccount);
   }
 
   private adAccountName(adAccount: SnapchatSubAccount) {

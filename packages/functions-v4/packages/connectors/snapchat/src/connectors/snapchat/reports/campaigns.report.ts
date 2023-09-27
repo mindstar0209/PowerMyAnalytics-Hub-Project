@@ -2,8 +2,8 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import {validateAndGetADAccount} from './util';
-import {SnapchatAccountReport} from './_baseAdAccountsReport';
 import {SnapchatReportDataConfig} from '../constants';
+import {SnapchatAccountReport} from './_base.accounts.report';
 
 export class SnapchatCampaignsReport extends SnapchatAccountReport {
   type = 'campaigns';
@@ -13,7 +13,8 @@ export class SnapchatCampaignsReport extends SnapchatAccountReport {
 
     const client = SnapchatAuth.getClient(account);
 
-    const req = await client.campaigns(config.page, config.ad_account);
+    // https://marketingapi.snapchat.com/docs/#get-all-campaigns
+    const req = await client.requestReports(this.type, config.page, config.ad_account);
 
     return req.map((entity: any) => {
       const fixed = entity['campaign'];

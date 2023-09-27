@@ -40,7 +40,7 @@ describe('BingCompetitionReport', () => {
     expect(queries).toEqual([{account: '567'}]);
   });
 
-  it('should get no report queries for account without activeAccounts', async () => {
+  it('should get no report queries for account without accounts', async () => {
     const queries = report.reportQueries({} as any);
 
     expect(queries).toEqual([]);

@@ -3,12 +3,14 @@ import {SnapchatAccount, SnapchatSubAccount} from '../snapchat.account';
 import {admin} from '@pma-functions/core/src/firebase';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {wait} from '@pma/shared/utils/wait/wait';
-import * as httpErrors from 'http-errors';
 import fetch from 'node-fetch';
+import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 
 export class SnapchatAPIClient {
   apiUrl = 'https://adsapi.snapchat.com/v1/';
+
   static rtdb: FirebaseDatabase;
+
   ref: admin.database.Reference = SnapchatAPIClient.rtdb.ref().child('requests').child('snapchat');
 
   constructor(private account: SnapchatAccount) {}
@@ -43,26 +45,22 @@ export class SnapchatAPIClient {
     } while (timeToWait);
 
     const reqUrl = isPaging ? path : `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
+
     console.info('Requesting Snapchat', reqUrl, this.account.token, otherParams);
+
     const res = await fetch(reqUrl, {headers: {authorization: `Bearer ${this.account.token.access_token}`}});
 
-    let json;
-    if (!res || !res.ok) {
-      try {
-        json = await res.json();
-      } catch (e) {
-        if (res.status == 401) throw new httpErrors.Unauthorized();
-        throw new Error(`${res.status}: ${res.statusText}`);
-      }
+    const json = await res.json();
+
+    if (!res.ok) {
       console.error(json);
       if (json.error_code) {
         // weird non-standard error
         throw new Error(`${json.error_code}: ${json.display_message}, ${json.debug_message}`);
       }
-      if (json.code && json.message) throw new Error(`${json.code}: ${json.message}`);
-      else throw new Error(`Invalid json object : ${json}`);
+      throw new Error(json.code + ': ' + json.message);
     }
-    json = await res.json();
+
     // pagination
     const extras = [];
     if (json.paging && json.paging.next_link) {
@@ -90,51 +88,10 @@ export class SnapchatAPIClient {
     // https://marketingapi.snapchat.com/docs/#get-authenicated-user
     const account = await this.request('me');
 
-    return account.data;
+    return account.data.me;
   }
 
-  async stats(ad_account: string, otherParams: any) {
-    // https://marketingapi.snapchat.com/docs/#get-ad-account-stats
-    const req = await this.request(`adaccounts/${ad_account}/stats`, otherParams);
-
-    return new DataResponse(req.data);
-  }
-
-  private async requestReports(type: string, page: string | undefined, ad_account: string) {
-    const req = await this.request(page || `adaccounts/${ad_account}/${type}`, {limit: 1000}, Boolean(page));
-
-    return new DataResponse(req.data[type]);
-  }
-
-  async creatives(page: string | undefined, ad_account: string) {
-    // https://marketingapi.snapchat.com/docs/#get-all-creatives
-    const req = await this.requestReports('creatives', page, ad_account);
-
-    return new DataResponse(req.data, req.extras);
-  }
-
-  async campaigns(page: string | undefined, ad_account: string) {
-    // https://marketingapi.snapchat.com/docs/#get-all-campaigns
-    const req = await this.requestReports('campaigns', page, ad_account);
-
-    return new DataResponse(req.data, req.extras);
-  }
-
-  async ads(page: string | undefined, ad_account: string) {
-    // https://marketingapi.snapchat.com/docs/#get-all-ads-under-a-campaign
-    const req = await this.requestReports('ads', page, ad_account);
-
-    return new DataResponse(req.data, req.extras);
-  }
-
-  async adsquads(page: string | undefined, ad_account: string) {
-    // https://marketingapi.snapchat.com/docs/#get-all-ad-squads-under-a-campaign
-    const req = await this.requestReports('adsquads', page, ad_account);
-
-    return new DataResponse(req.data, req.extras);
-  }
-
-  async activeAccounts(): Promise<SnapchatSubAccount[]> {
+  async accounts(): Promise<SnapchatSubAccount[]> {
     // https://marketingapi.snapchat.com/docs/#get-all-organizations
     const organizationsReq = await this.request('me/organizations');
 
@@ -162,6 +119,19 @@ export class SnapchatAPIClient {
       })
     );
 
-    return accounts.flat();
+    return flatArrayList(accounts);
+  }
+
+  async stats(ad_account: string, otherParams: any) {
+    // https://marketingapi.snapchat.com/docs/#get-ad-account-stats
+    const req = await this.request(`adaccounts/${ad_account}/stats`, otherParams);
+
+    return new DataResponse(req.data);
+  }
+
+  async requestReports(type: string, page: string | undefined, ad_account: string) {
+    const req = await this.request(page || `adaccounts/${ad_account}/${type}`, {limit: 1000}, Boolean(page));
+
+    return new DataResponse(req.data[type]);
   }
 }

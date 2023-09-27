@@ -6,10 +6,11 @@ import {HubspotAccount} from '../../../hubspot.account';
 import {HubspotConnector} from '../hubspot.connector';
 import {HubspotLandingPagesDimensionsReport} from './landing_pages_dimensions.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {extractDataFromFile} from './utils';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {HubSpotReportDataConfig} from '../constants';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
 
 describe('HubspotLandingPagesDimensionsReport', () => {
   const account = {id: '123456'} as unknown as HubspotAccount;
@@ -24,7 +25,7 @@ describe('HubspotLandingPagesDimensionsReport', () => {
     report = new HubspotLandingPagesDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'landing_pages_dimensions'};
-    data = extractDataFromFile('test-assets/landing_pages_dimensions.json');
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/landing_pages_dimensions.json'));
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -46,7 +47,7 @@ describe('HubspotLandingPagesDimensionsReport', () => {
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotLandingPagesDimensionsReport(),
-    () => setupMockReport(() => extractDataFromFile('test-assets/landing_pages_dimensions.json')),
+    () => setupMockReport(() => data),
     'undefined',
     {type: 'landing_pages_dimensions'}
   );

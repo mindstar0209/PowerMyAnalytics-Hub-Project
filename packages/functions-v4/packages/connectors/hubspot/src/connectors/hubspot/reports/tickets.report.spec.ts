@@ -5,11 +5,12 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubspotConnector} from '../hubspot.connector';
 import {HubspotTicketsReport} from './tickets.report';
-import {extractDataFromFile} from './utils';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {HubSpotReportDataConfig} from '../constants';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
 
 describe('HubspotTicketsReport', () => {
   const account = {
@@ -28,7 +29,7 @@ describe('HubspotTicketsReport', () => {
     report = new HubspotTicketsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'tickets'};
-    data = extractDataFromFile('test-assets/tickets_Report.json');
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/tickets.json'));
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -50,7 +51,7 @@ describe('HubspotTicketsReport', () => {
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotTicketsReport(),
-    () => setupMockReport(() => extractDataFromFile('test-assets/tickets_Report.json')),
+    () => setupMockReport(() => data),
     'createdate',
     {type: 'tickets'}
   );

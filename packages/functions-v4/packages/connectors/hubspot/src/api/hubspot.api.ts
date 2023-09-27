@@ -81,6 +81,7 @@ export class HubspotAPIClient {
     if (res.status === 414) {
       throw new UnrecoverableError('Request-URI Too Large'); // TODO find a solution
     }
+
     console.log('Status', res.status);
 
     const text = await res.text();
@@ -118,8 +119,10 @@ export class HubspotAPIClient {
       end: new Date((body as any).filterGroups[0].filters[1].value),
       exclusive: true,
     };
+
     if (dateRange.start && dateRange.end && canSplitDateRange(dateRange)) {
       const dateRanges = equallySplitDateRange(dateRange);
+
       console.info('Data limit reached. Splitting request by date', dateRanges);
 
       return new DataResponse(
@@ -129,6 +132,7 @@ export class HubspotAPIClient {
     } else {
       if (canSplitTime(dateRange)) {
         const dateRanges = equallySplitTime(dateRange);
+
         console.info('Data limit reached. Splitting request by time', dateRanges);
 
         return new DataResponse(
@@ -143,11 +147,12 @@ export class HubspotAPIClient {
 
   async getCustomObjects(customObjectId: string, body: any) {
     // lock, 4 requests per second per authentication token.
-    let lock;
+    let timeToWait;
     do {
-      lock = await this.APILockRetryTime(this.account.token.access_token);
-      await wait(lock);
-    } while (lock);
+      timeToWait = await this.APILockRetryTime(this.account.token.access_token);
+      await wait(timeToWait);
+    } while (timeToWait);
+
     // https://developers.hubspot.com/docs/api/crm/search
     const req = await this.request(`crm/v3/objects/${customObjectId}/search`, {}, body, 'POST');
 
@@ -158,6 +163,7 @@ export class HubspotAPIClient {
       return this.splitDateRange(json, body);
     }
 
+    // pagination CRM
     if (json.paging) {
       return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
     }
@@ -171,6 +177,7 @@ export class HubspotAPIClient {
 
     const json = req.data;
 
+    // pagination CRM
     if (json.paging) {
       return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
     }
@@ -187,6 +194,7 @@ export class HubspotAPIClient {
 
     const json = req.data;
 
+    // pagination CRM
     if (json.paging) {
       return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
     }
@@ -274,6 +282,7 @@ export class HubspotAPIClient {
 
     const json = req.data;
 
+    // pagination CRM
     if (json.paging) {
       return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
     }
@@ -297,10 +306,12 @@ export class HubspotAPIClient {
     });
 
     const json = res.data;
+    // pagination
     if ('has-more' in json && json['has-more'] === true) {
       res.extras.push(new PaginationComplexResponse({offset: json.offset}));
     }
 
+    // pagination CRM
     if (json.paging) {
       return new DataResponse(json, [...res.extras, new PaginationComplexResponse(json.paging.next.after)]);
     }

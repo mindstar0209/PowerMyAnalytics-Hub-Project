@@ -5,11 +5,12 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubspotConnector} from '../hubspot.connector';
 import {HubspotContactsReport} from './contacts.report';
-import {extractDataFromFile} from './utils';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {HubSpotReportDataConfig} from '../constants';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
 
 describe('HubspotContactsReport', () => {
   const account = {
@@ -30,7 +31,7 @@ describe('HubspotContactsReport', () => {
     report = new HubspotContactsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'contacts'};
-    data = extractDataFromFile('test-assets/contacts.json');
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/contacts.json'));
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -52,7 +53,7 @@ describe('HubspotContactsReport', () => {
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotContactsReport(),
-    () => setupMockReport(() => extractDataFromFile('test-assets/contacts.json')),
+    () => setupMockReport(() => data),
     'createdate',
     {type: 'contacts', page: 0}
   );

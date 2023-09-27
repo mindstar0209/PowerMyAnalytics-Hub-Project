@@ -5,12 +5,13 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubspotConnector} from '../hubspot.connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {extractDataFromFile} from './utils';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {HubspotBaseUtmContentReport} from './_base.utm.report';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {HubSpotReportDataConfig} from '../constants';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
 
 class MockHubspotBaseUtmContentReport extends HubspotBaseUtmContentReport {
   type = 'utm_campaign';
@@ -30,7 +31,7 @@ describe('HubspotBaseUtmContentReport', () => {
     report = new MockHubspotBaseUtmContentReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'utm_campaign'};
-    data = extractDataFromFile('test-assets/utm.json');
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/utm.json'));
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -52,7 +53,7 @@ describe('HubspotBaseUtmContentReport', () => {
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new MockHubspotBaseUtmContentReport(),
-    () => setupMockReport(() => extractDataFromFile('test-assets/utm.json')),
+    () => setupMockReport(() => data),
     'createdate',
     {type: 'utm_campaign', page: 0}
   );

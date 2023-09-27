@@ -1,8 +1,5 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import fs from 'fs';
-import path from 'path';
 import {HubspotPropertiesSearchLastModifiedDate, HubSpotReportDataConfig} from '../constants';
 
 export function formatDateRange(dateRange: DateRange) {
@@ -10,12 +7,6 @@ export function formatDateRange(dateRange: DateRange) {
   const start = dateStart.split('-').join('');
   const end = toShortISO(dateRange.end).split('-').join('');
   return {start, end};
-}
-
-export function extractDataFromFile(pathToFile: string, field?: string): DataResponse {
-  const extractedData = JSON.parse(String(fs.readFileSync(path.join(__dirname, pathToFile))));
-  if (field) return new DataResponse(extractedData[field]);
-  return new DataResponse(extractedData);
 }
 
 export function collectCustomProperties(datum: any, customProperties: Set<string>) {
@@ -73,6 +64,7 @@ export function createBody(type: string, config: HubSpotReportDataConfig, dateRa
       };
       break;
   }
+
   return {
     filterGroups: [filter],
     properties: properties,

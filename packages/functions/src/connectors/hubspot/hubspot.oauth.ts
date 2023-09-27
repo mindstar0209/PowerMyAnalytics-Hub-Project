@@ -54,8 +54,8 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
             if (lock.count < 4) {
               return {sec: lock.sec, count: ++lock.count};
             } else {
-              resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
-              return; // Abort transaction
+              resolve(1000 - (Date.now() % 1000));
+              return;
             }
           }
         }
@@ -74,7 +74,6 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     method = 'GET'
   ): Promise<DataResponse<any[]>> {
     if (type.startsWith('custom_obj_')) {
-      // lock, 4 requests per second per authentication token.
       let timeToWait;
       do {
         timeToWait = await this.APILockRetryTime(token.access_token);
@@ -90,7 +89,6 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
 
     const actualBody = body ? {body: JSON.stringify(body)} : {};
 
-    // console.info('requesting HubSpot', url, token.access_token, type, otherParams, actualBody, method);
     console.info('requesting HubSpot');
     console.info(url);
     console.info(token.access_token);
@@ -128,7 +126,6 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
       throw new Error(json.message);
     }
 
-    // split date range - search CRM 10,000 entities limit per request
     if ((['deals', 'tickets', 'line_items'].includes(type) || type.startsWith('custom_obj_')) && json.total > 10000) {
       console.log('total entities before split', json.total);
       const dateRange: DateRange = {
@@ -177,7 +174,6 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
         break;
     }
 
-    // pagination CRM
     if (
       (['contacts', 'companies', 'deals', 'tickets', 'line_items'].includes(type) || type.startsWith('custom_obj_')) &&
       json.paging
@@ -189,16 +185,13 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
   }
 
   async account(token: Token) {
-    // scopes and domain
     const accessReq = await this.request(`oauth/v1/access-tokens/${token.access_token}`, token, 'access token data');
     const access = accessReq.data as any;
 
-    // account data
     const ownerReq = await this.request('owners/v2/owners', token, 'owners');
     const owner = (ownerReq.data as any).find((e: any) => e.email === access.user.toLowerCase());
     delete owner.portalId;
 
-    // timezone and currency
     const meReq = await this.request('integrations/v1/me', token, 'me');
     const me = meReq.data as any;
 

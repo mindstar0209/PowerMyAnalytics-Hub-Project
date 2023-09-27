@@ -6,10 +6,11 @@ import {HubspotAccount} from '../../../hubspot.account';
 import {HubspotConnector} from '../hubspot.connector';
 import {HubspotCompaniesReport} from './companies.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {extractDataFromFile} from './utils';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {HubSpotReportDataConfig} from '../constants';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
 
 describe('HubspotCompaniesReport', () => {
   const account = {
@@ -28,7 +29,7 @@ describe('HubspotCompaniesReport', () => {
     report = new HubspotCompaniesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'companies'};
-    data = extractDataFromFile('test-assets/companies.json');
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/companies.json'));
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -50,7 +51,7 @@ describe('HubspotCompaniesReport', () => {
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotCompaniesReport(),
-    () => setupMockReport(() => extractDataFromFile('test-assets/companies.json')),
+    () => setupMockReport(() => data),
     'createdate',
     {type: 'companies', page: 0}
   );

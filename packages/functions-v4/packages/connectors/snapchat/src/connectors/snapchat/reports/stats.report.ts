@@ -16,8 +16,8 @@ export class SnapchatStatsReport extends ConnectorReport<SnapchatAccount, Snapch
   maxReportDays = 31;
   isDateRangeExclusive = true;
   joins = {ads: {isUnique: true, keys: ['ad_id']}};
-  // stats in ads level. join with tables campaigns and adsquads to get other levels
-  dataAvailabilityDescription = '';
+
+  dataAvailabilityDescription = 'stats in ads level. join with tables campaigns and adsquads to get other levels';
 
   async report(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig) {
     const adAccount = validateAndGetADAccount(account, config.ad_account);

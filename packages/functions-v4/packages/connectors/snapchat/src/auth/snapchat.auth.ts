@@ -5,9 +5,9 @@ import {SnapchatAPIClient} from '../api/snapchat.api';
 
 export class SnapchatAuth extends UserGrantAuth<SnapchatAccount> {
   /***
-   * Authentication App: TODO url for app management
-   * Admin Users: TODO admin user name and login email address
-   * Can emulate redirect: TODO (example: No, app can only set up 1 redirect)
+   * Authentication App: https://business.snapchat.com/52f1a973-d77a-4184-9d4d-239b8e54b1cf/settings/business-details?ref_aid=3bf73755-f832-4bcb-b1db-30eb20bd1270
+   * Admin Users: contactus@powermyanalytics.com
+   * Can emulate redirect: No, app can only set up 1 redirect
    */
 
   constructor() {

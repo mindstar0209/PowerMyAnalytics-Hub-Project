@@ -88,7 +88,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
     sourceNames: ['LINKEDIN_ANALYTICS'],
     appsScriptId: '1IhSoKPGEUrpjCrKQqF_qN0mn5Gdpnz7sSd9D5Cn1yqupHE9FSGXVAQUm',
     deploymentId: 'AKfycbzGZATqdVe5SYkiG4xuzujdfTXiuRHVxnF-p8TouWGM5ZH9x-aVR32u9m0DKTykBUww',
-    templateId: '1a8167ab-da57-4e63-8db4-6dd4b7a842b1',
+    templateId: '713e76c7-4542-4004-9786-84b08dc3d254',
   };
 
   reportTypes: LinkedInCompaniesType[] = [

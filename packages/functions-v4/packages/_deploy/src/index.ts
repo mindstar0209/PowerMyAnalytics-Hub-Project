@@ -20,6 +20,8 @@ import * as quoraConnectorFunctions from '@pma-functions/connectors-quora';
 import * as googleSearchConsoleConnectorFunctions from '@pma-functions/connectors-google';
 import * as campaignmonitorConnectorFunctions from '@pma-functions/connectors-campaignmonitor';
 import * as taboolaConnectorFunctions from '@pma-functions/connectors-taboola';
+import * as amazonmwsConnectorFunctions from '@pma-functions/connectors-amazonmws';
+import * as twitterAnalyticsConnectorFunctions from '@pma-functions/connectors-twitter';
 import * as snapchatConnectorFunctions from '@pma-functions/connectors-snapchat';
 
 servicesInitFirebase(firestore());
@@ -49,5 +51,7 @@ export const connectors = {
   ...googleSearchConsoleConnectorFunctions,
   ...campaignmonitorConnectorFunctions,
   ...taboolaConnectorFunctions,
+  ...amazonmwsConnectorFunctions,
+  ...twitterAnalyticsConnectorFunctions,
   ...snapchatConnectorFunctions,
 };

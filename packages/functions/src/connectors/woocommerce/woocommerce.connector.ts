@@ -76,7 +76,7 @@ export class WooCommerceConnector extends MigratedDataConnector<WooCommerceAccou
   dataStudioConfig = {
     appsScriptId: '1b3eIrVopNzgppIzG-9TJs2VVBqK9cZgUPprANy836fPosBpmBZAbK3zZ',
     deploymentId: 'AKfycbzSGZZ_OwKVjuYevnhuJfZRALT-xTImgS5NyvMv_iFbKmsQj1IXZjZOYdvJeVwycwk',
-    templateId: '48dee510-2b5f-4a45-b361-a6c3bbeef13b',
+    templateId: '9ee1eb7d-604a-4ec6-b78f-498800bc76f5',
   };
 
   reportTypes: WooCommerceType[] = [

@@ -7,7 +7,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {extractAttributionWindow, formatDateRange, snapchatDefaultQueries, validateAndGetADAccount} from './util';
+import {extractAttributionWindow, formatDateRange, snapchatDefaultQueries, validateAdAccount} from './util';
 
 export abstract class SnapchatBaseStatsReport extends ConnectorReport<SnapchatAccount, SnapchatReportDataConfig> {
   abstract breakdownDimension: string;
@@ -17,7 +17,7 @@ export abstract class SnapchatBaseStatsReport extends ConnectorReport<SnapchatAc
   dataAvailabilityDescription = 'Total by date range - in campaign level';
 
   async report(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig) {
-    const adAccount = validateAndGetADAccount(account, config.ad_account);
+    const adAccount = validateAdAccount(account, config.ad_account);
 
     const client = SnapchatAuth.getClient(account);
 

@@ -85,11 +85,11 @@ describe('Snapchat API (online)', () => {
   it('should return expected stats data', async () => {
     const res = await client.stats(adAccountId, {
       action_report_time: 'conversion',
-      breakdown: 'ad',
+      breakdown: 'campaign',
       conversion_source_types: 'total,web,app,offline',
       end_time: otherParams.end,
       fields: 'impressions',
-      granularity: 'DAY',
+      granularity: 'TOTAL',
       start_time: otherParams.start,
     });
 

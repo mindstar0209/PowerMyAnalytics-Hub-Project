@@ -27,6 +27,7 @@ export class SnapchatConnectorSchema extends ConnectorSchema {
   }
 
   async customize(schema: Schema, config?: Dictionary<string>, account?: SnapchatAccount) {
+    //Add currency field
     schema.push({
       name: 'currency',
       label: 'Currency',

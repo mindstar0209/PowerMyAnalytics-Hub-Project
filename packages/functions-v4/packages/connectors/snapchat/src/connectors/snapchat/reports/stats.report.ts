@@ -8,7 +8,7 @@ import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/repo
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {extractAttributionWindow, formatDateRange, validateAndGetADAccount} from './util';
+import {extractAttributionWindow, formatDateRange, validateAdAccount} from './util';
 
 export class SnapchatStatsReport extends ConnectorReport<SnapchatAccount, SnapchatReportDataConfig> {
   type = 'stats';
@@ -20,7 +20,7 @@ export class SnapchatStatsReport extends ConnectorReport<SnapchatAccount, Snapch
   dataAvailabilityDescription = 'stats in ads level. join with tables campaigns and adsquads to get other levels';
 
   async report(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig) {
-    const adAccount = validateAndGetADAccount(account, config.ad_account);
+    const adAccount = validateAdAccount(account, config.ad_account);
 
     const {start, end} = formatDateRange(adAccount.timezone, dateRange);
 
@@ -58,6 +58,7 @@ export class SnapchatStatsReport extends ConnectorReport<SnapchatAccount, Snapch
   requestLevel(fields: string[]): string {
     const level: Dictionary<string[]> = breakdownLevel;
     const subsetTypes: Dictionary<string[]> = {};
+
     Object.entries(level).forEach(([level, f]) => (subsetTypes[level] = subsetFields(f, fields)));
     const allFields: Set<string> = new Set(flatArrayList(Object.values(subsetTypes)));
 
@@ -74,12 +75,14 @@ export class SnapchatStatsReport extends ConnectorReport<SnapchatAccount, Snapch
       const data = granularity === 'DAY' ? objLevel.timeseries : [objLevel];
       data.forEach((datum: any) => {
         const stats = datum.stats;
+
         stats.spend = stats.spend ? stats.spend / 1000000 : null;
         stats.conversion_purchases_value = stats.conversion_purchases_value
           ? stats.conversion_purchases_value / 1000000
           : null;
         breakdown = breakdown === 'adsquad' ? 'ad_squad' : breakdown;
         const id = breakdown + '_id';
+
         report.push({
           date: toShortISO(datum.start_time),
           [id]: objLevel.id,

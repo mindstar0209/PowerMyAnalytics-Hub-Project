@@ -2,7 +2,6 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {SnapchatAccount} from '../../../snapchat.account';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {SnapchatStatsReport} from './stats.report';
-
 import {SnapchatAPIClient} from '../../../api/snapchat.api';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
@@ -29,7 +28,7 @@ describe('SnapchatStatsReport', () => {
   beforeEach(() => {
     report = new SnapchatStatsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'stats', ad_account: '457'};
+    config = {type: 'stats', ad_account: '457', fields: ['ad']};
     data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats.json')));
   });
 
@@ -72,7 +71,7 @@ describe('SnapchatStatsReport', () => {
     const modifiedConfig = {...config, fields: ['ad'], attribution_windows: 'meow,test'};
 
     const res = await report.report(account, dateRange, modifiedConfig);
-    const adStats = res.data[0];
+    const stats = res.data[0];
 
     expect(reportSpyOn).toHaveBeenCalledWith('457', {
       action_report_time: 'conversion',
@@ -86,10 +85,10 @@ describe('SnapchatStatsReport', () => {
       view_attribution_window: 'test',
     });
     expect(res.data.length).toBeGreaterThan(0);
-    expect(adStats.spend).toEqual(0.03);
-    expect(adStats.conversion_purchases_value).toEqual(22.312312);
-    expect(adStats.campaign_id).toEqual('456');
-    expect(adStats.date).toEqual('2023-08-18');
+    expect(stats.spend).toEqual(0.03);
+    expect(stats.conversion_purchases_value).toEqual(22.312312);
+    expect(stats.campaign_id).toEqual('456');
+    expect(stats.date).toEqual('2023-08-18');
   });
 
   it('should get the correct queries', () => {

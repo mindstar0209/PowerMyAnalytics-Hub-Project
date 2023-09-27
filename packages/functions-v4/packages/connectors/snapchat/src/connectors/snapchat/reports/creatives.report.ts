@@ -2,7 +2,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import * as url from 'url';
-import {validateAndGetADAccount} from './util';
+import {validateAdAccount} from './util';
 import {SnapchatReportDataConfig} from '../constants';
 import {SnapchatAccountReport} from './_base.accounts.report';
 
@@ -18,7 +18,7 @@ export class SnapchatCreativesReport extends SnapchatAccountReport {
   type = 'creatives';
 
   async report(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig) {
-    validateAndGetADAccount(account, config.ad_account);
+    validateAdAccount(account, config.ad_account);
 
     const client = SnapchatAuth.getClient(account);
 

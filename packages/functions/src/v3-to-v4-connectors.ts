@@ -450,7 +450,11 @@ class ConnectorGenerator {
   }
 }
 
-async function main(connectorType = 'hubspot', connectorName = 'Hubspot', providerName = 'Hubspot') {
+async function main(
+  connectorType = 'campaignmonitor',
+  connectorName = 'CampaignMonitor',
+  providerName = 'CampaignMonitor'
+) {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 
   const generator = new ConnectorGenerator(connector, connectorName, providerName);

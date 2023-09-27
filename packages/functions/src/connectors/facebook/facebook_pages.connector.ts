@@ -86,7 +86,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     sourceNames: ['FACEBOOK_INSIGHTS'],
     appsScriptId: '1sqtIPqQlgKbc41VrQ5g7r7LJjg9tfjLnJXWSEfjP21YrJIO71MovYslF',
     deploymentId: 'AKfycbz9nO9WcFo2ARNg8aU0M6p6ABn-TT86c5ucSJy-a3r02SE6V2jA_y7E',
-    templateId: '1WnkDZfjqaIH4u2EdGVCAmOVPFakyBcs2',
+    templateId: 'e813af71-8b86-414f-a0d5-1e218e64d519',
   };
 
   reportTypes: FacebookPagesType[] | FacebookInstagramType[] = ['page', 'pages', 'pages_lifetime', 'posts', 'videos'];

@@ -6,7 +6,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {ShopifyProvider} from '../../provider/shopify.provider';
 import {ShopifyConnectorConfig} from './config/shopify.config';
 import {ShopifyConnectorSchema} from './schema/shopify.schema';
-
 import {ShopifyAccount} from '../../shopify.account';
 import {ShopifyOrdersAndDimensionsReport} from './reports/orders_and_dimensions.report';
 import {ShopifyOrdersDimensionsReport} from './reports/orders_dimensions.report';
@@ -25,7 +24,7 @@ export class ShopifyConnector extends Connector<ShopifyAccount> {
 
   customSchema = require('./schema/schema.json');
   schemaClass = ShopifyConnectorSchema;
-  secrets = ['SHOPIFY_CLIENT_SECRET'];
+  secrets = ['SHOPIFY_CLIENT_SECRET', 'SHOPIFY_API_SECRET_KEY'];
 
   reports = [
     new ShopifyOrdersAndDimensionsReport(),
@@ -39,7 +38,7 @@ export class ShopifyConnector extends Connector<ShopifyAccount> {
   dataStudioConfig = {
     appsScriptId: '1mdeiD4MdcsUSKtlTUvqRAC_8egV1TlkmaAtnU748YlcvkzJORP58HzSL',
     deploymentId: 'AKfycbxV0--B1PTl6TuPsnqJ7RaZl9P09FlT7OQ7Isbq38Na3hjhkNEhypDG1wgTgoWPTKQ',
-    templateId: 'ed3ae7b3-bf3b-4bb3-bfaa-cfeb68a3fcbc',
+    templateId: '9cf0fb91-39c3-4dfb-9e32-be46348a8d45',
   };
 
   constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {

@@ -37,7 +37,7 @@ export class PinterestLifetimeConnector extends DataConnector<
     sourceNames: ['PINTEREST_ANALYTICS'],
     appsScriptId: '1ebTic9SRIblNdjRnjjoK-ViWZu-qiH6pFmpDYgieUNjHlXR1-oySdZlS',
     deploymentId: 'AKfycbxiXKruNDXjm6zseIFlJ-hnqbpY-LjGufHCyl1ThFzqAslQTwfRJ8k',
-    templateId: '46f52e67-327c-4199-afc2-4cfba70fcadf',
+    templateId: '99ff6994-1aaa-4192-9c1b-1f00f39dea67',
   };
 
   reportTypes: PinterestLifetimeType[] = ['users', 'pins', 'boards'];

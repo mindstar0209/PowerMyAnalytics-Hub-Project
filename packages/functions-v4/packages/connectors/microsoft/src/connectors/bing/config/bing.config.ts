@@ -24,7 +24,7 @@ export class BingConnectorConfig extends ConnectorConfig {
     return Promise.all(accounts);
   }
 
-  // We return *all* accounts. Their name in our database is "accounts"
+  // We return *all* accounts. Their name in our database is "activeAccounts"
   private async getActiveAccounts(account: MicrosoftAccount) {
     let activeAccounts = account.activeAccounts ?? [];
     try {

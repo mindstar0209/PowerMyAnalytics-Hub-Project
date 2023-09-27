@@ -122,7 +122,7 @@ export class TwitterAPIClient {
 
   async tweets(account: TwitterAccount, page: any = {}) {
     // https://developer.twitter.com/en/docs/twitter-ads-api/creatives/api-reference/tweets
-    return this.request(`accounts/${account.adAccount}/tweets`, 'get', {
+    const tweets = await this.request(`accounts/${account.adAccount}/tweets`, 'get', {
       count: 1000,
       tweet_type: 'PUBLISHED',
       timeline_type: 'ORGANIC',
@@ -132,5 +132,12 @@ export class TwitterAPIClient {
       user_id: account.id, // get only main account tweets
       ...page,
     });
+
+    // The API is not stable, and for some reason we do not get a tweets array even we have next page
+    if (!Array.isArray(tweets.data)) {
+      throw new Error('API is not stable, sometimes it missing the tweets array, should investigate');
+    }
+
+    return tweets;
   }
 }

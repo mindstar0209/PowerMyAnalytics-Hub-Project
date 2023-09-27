@@ -21,6 +21,7 @@ import * as googleSearchConsoleConnectorFunctions from '@pma-functions/connector
 import * as campaignmonitorConnectorFunctions from '@pma-functions/connectors-campaignmonitor';
 import * as taboolaConnectorFunctions from '@pma-functions/connectors-taboola';
 import * as amazonmwsConnectorFunctions from '@pma-functions/connectors-amazonmws';
+import * as twitterAnalyticsConnectorFunctions from '@pma-functions/connectors-twitter';
 
 servicesInitFirebase(firestore());
 
@@ -50,4 +51,5 @@ export const connectors = {
   ...campaignmonitorConnectorFunctions,
   ...taboolaConnectorFunctions,
   ...amazonmwsConnectorFunctions,
+  ...twitterAnalyticsConnectorFunctions,
 };

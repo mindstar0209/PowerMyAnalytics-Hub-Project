@@ -30,6 +30,7 @@ export const snapchatCoreMetrics = [
   'saves',
   'total_installs',
 ];
+
 export const snapchatAdditionalMetrics = [
   'earned_reach',
   'total_reach',
@@ -47,7 +48,9 @@ export const snapchatAdditionalMetrics = [
   'video_views_15s',
   'video_views_time_based',
   'play_time_millis',
-]; // additional metrics can't fetch in breakdowns
+];
+
+// additional metrics can't fetch in breakdowns
 export const snapchatConversionMetrics = [
   'conversion_purchases',
   'conversion_purchases_value',
@@ -84,6 +87,7 @@ export const snapchatConversionMetrics = [
   'conversion_total_installs_sk_ad_network_view',
   'conversion_total_installs_sk_ad_network_total',
 ];
+
 export const snapchatBreakdownMetrics = [
   'impressions',
   'swipes',
@@ -137,4 +141,5 @@ export const breakdownLevel: Dictionary = {
 export const statsReportFields = snapchatCoreMetrics
   .concat(snapchatConversionMetrics)
   .concat(snapchatAdditionalMetrics);
+
 export const campaignReportFields = snapchatBreakdownMetrics.concat(snapchatConversionMetrics);

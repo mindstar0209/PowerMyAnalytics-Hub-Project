@@ -14,7 +14,7 @@ describe('Report utils', () => {
     expect(() => validateAndGetADAccount({...account, adAccounts: []}, '123456')).toThrow('Ad account not found');
   });
 
-  it('should throw error when no adAccount not found', () => {
+  it('should throw error when adAccount not found', () => {
     expect(() => validateAndGetADAccount(account, '777')).toThrow('Ad account not found');
   });
 });

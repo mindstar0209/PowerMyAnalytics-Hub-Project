@@ -9,6 +9,7 @@ export function snapchatDefaultQueries(account: SnapchatAccount) {
 
   return adAccounts.map(a => ({ad_account: a.id}));
 }
+
 export function validateAndGetADAccount(account: SnapchatAccount, ad_account: string): SnapchatSubAccount {
   const adAccount = (account.adAccounts ?? []).find(a => a.id === ad_account);
   if (!adAccount) {

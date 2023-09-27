@@ -1040,13 +1040,13 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
   reportCreate() {
     // Begin report creation by resetting the report/api states
+    this.reportName = 'Unnamed';
     this.store.dispatch([new ClearReportAction(), new ClearSubTitlesAction(), new ClearDataAction()]);
     this.store.dispatch(new SetActiveTab('connectors'));
-
     this.reportName =
-      this.countExistingReportName('Unnamed') == 0
-        ? 'Unnamed'
-        : 'Unnamed_' + (this.countExistingReportName('Unnamed') + 1);
+      this.countExistingReportName(this.reportName) == 0
+        ? this.reportName
+        : `${this.reportName}_${this.countExistingReportName(this.reportName) + 1}`;
     this.pageState = 'reportEdit';
     this.reportEditState = 'create';
   }
@@ -1297,15 +1297,15 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.reportListBack();
   }
   validateReportName() {
+    this.reportNameError = false;
     const reportName = this.reportName.replace(/\s/g, '').toLowerCase();
-    const report = this.reports.find(r => {
+    this.reports.find(r => {
       if (r.id != this.reportEditId) {
         if (r.name.replace(/\s/g, '').toLowerCase() === reportName) {
-          return true;
+          this.reportNameError = true;
         }
       }
     });
-    report ? (this.reportNameError = true) : (this.reportNameError = false);
   }
   reportDuplicate(report: ReportDefinitionModel) {
     const reportCopy = omit(Object.assign({}, report), [

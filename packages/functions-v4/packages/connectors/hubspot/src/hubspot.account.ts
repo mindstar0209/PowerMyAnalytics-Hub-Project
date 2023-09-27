@@ -1,5 +1,6 @@
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+
 export interface HubSpotCustomProperty {
   description: string;
   label: string;
@@ -13,6 +14,7 @@ export interface HubSpotCustomObject {
   searchableProperties: string[];
   properties: HubSpotCustomProperty[];
 }
+
 export interface HubspotAccount extends ProviderAccountDocument {
   customproperties?: Dictionary<HubSpotCustomProperty[]>;
   customObjects?: Dictionary<HubSpotCustomObject>;

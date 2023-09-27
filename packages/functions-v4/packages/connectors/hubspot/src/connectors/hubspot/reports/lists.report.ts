@@ -2,16 +2,16 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {HubspotAccount} from '../../../hubspot.account';
-import {HubspotAuth} from '../../../auth/hubspot.auth';
-import {HubSpotReportDataConfig} from '../hubspot.connector';
+import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {toShortISO} from '@pma/shared/utils/date/date';
+import {HubSpotReportDataConfig} from '../constants';
 
 export class HubspotListsReport extends LifetimeConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'lists';
   groupKeys = ['list_id'];
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
-    const client = HubspotAuth.getClient(account);
+    const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
       return await client.customObjectsReport(account, dateRange, config);

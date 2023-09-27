@@ -2,12 +2,12 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {HubspotAccount} from '../../../hubspot.account';
-import {HubspotAuth} from '../../../auth/hubspot.auth';
-import {HubSpotReportDataConfig} from '../hubspot.connector';
+import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {
   HubSpotDefaultProperties,
   HubSpotForecastCategory,
   HubspotPropertiesIdPref,
+  HubSpotReportDataConfig,
   HubspotRoundingFields,
 } from '../constants';
 import {collectCustomProperties, createBody} from './utils';
@@ -17,9 +17,10 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
   dateColumns = ['createdate'];
   groupKeys = ['deal_hs_object_id'];
   isDateRangeExclusive = true;
+  isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
-    const client = HubspotAuth.getClient(account);
+    const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && this.type in account.customObjects)
       return await client.customObjectsReport(account, dateRange, config);
@@ -29,8 +30,10 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
 
     const customProperties = account.customproperties ? account.customproperties[this.type].map(p => p.name) : [];
     const properties = HubSpotDefaultProperties[this.type].concat(customProperties);
+
     // make 2 reports with different queries - for created and modified reports. if modified failed at list we got the created
     const body = createBody(this.type, config, dateRange, properties);
+
     // https://developers.hubspot.com/docs/api/crm/search
     const req = await client.getCustomObjects(this.type, body);
 

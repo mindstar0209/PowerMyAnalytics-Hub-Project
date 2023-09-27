@@ -3,11 +3,11 @@ import {Token} from '@pma-functions/connectors-base/src/account.document';
 import {HubspotAccount} from '../hubspot.account';
 import {HubspotAPIClient} from '../api/hubspot.api';
 
-export class HubspotAuth extends UserGrantAuth<HubspotAccount> {
+export class HubSpotAuth extends UserGrantAuth<HubspotAccount> {
   /***
-   * Authentication App: TODO url for app management
-   * Admin Users: TODO admin user name and login email address
-   * Can emulate redirect: TODO (example: No, app can only set up 1 redirect)
+   * Authentication App: https://app.hubspot.com/developer/4707539/application/212478
+   * Admin Users: morgan.jones@powermyanalytics.com
+   * Can emulate redirect: only 1 redirectUri per app - production
    */
 
   constructor() {
@@ -18,6 +18,7 @@ export class HubspotAuth extends UserGrantAuth<HubspotAccount> {
       tokenPath: 'token',
       authorizationHost: 'https://app.hubspot.com/oauth/',
       authorizationPath: 'authorize',
+      // Warning When changing scopes you must update it also in the UI app settings, or it will break our authorization flow
       authScope:
         'crm.schemas.deals.read crm.objects.owners.read crm.objects.companies.read crm.lists.read crm.objects.deals.read crm.schemas.contacts.read crm.objects.contacts.read crm.schemas.companies.read content business-intelligence forms',
     });
@@ -32,7 +33,7 @@ export class HubspotAuth extends UserGrantAuth<HubspotAccount> {
   }
 
   async account(token: Token) {
-    const client = HubspotAuth.getClient({token});
+    const client = HubSpotAuth.getClient({token});
 
     return await client.me(token.access_token);
   }

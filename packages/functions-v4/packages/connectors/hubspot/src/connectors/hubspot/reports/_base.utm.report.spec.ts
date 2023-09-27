@@ -3,13 +3,14 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {HubspotAccount} from '../../../hubspot.account';
-import {HubspotConnector, HubSpotReportDataConfig} from '../hubspot.connector';
+import {HubspotConnector} from '../hubspot.connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {extractDataFromFile} from './utils';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
-import {HubspotAuth} from '../../../auth/hubspot.auth';
-import {HubspotBaseUtmContentReport} from './_utm.report';
+import {HubSpotAuth} from '../../../auth/hubspot.auth';
+import {HubspotBaseUtmContentReport} from './_base.utm.report';
 import {toShortISO} from '@pma/shared/utils/date/date';
+import {HubSpotReportDataConfig} from '../constants';
 
 class MockHubspotBaseUtmContentReport extends HubspotBaseUtmContentReport {
   type = 'utm_campaign';
@@ -29,7 +30,7 @@ describe('HubspotBaseUtmContentReport', () => {
     report = new MockHubspotBaseUtmContentReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'utm_campaign'};
-    data = extractDataFromFile('test-assets/utm_Report.json');
+    data = extractDataFromFile('test-assets/utm.json');
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -40,7 +41,7 @@ describe('HubspotBaseUtmContentReport', () => {
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+    jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'getUtmReport');
 
     return reportSpy;
@@ -51,7 +52,7 @@ describe('HubspotBaseUtmContentReport', () => {
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new MockHubspotBaseUtmContentReport(),
-    () => setupMockReport(() => extractDataFromFile('test-assets/utm_Report.json')),
+    () => setupMockReport(() => extractDataFromFile('test-assets/utm.json')),
     'createdate',
     {type: 'utm_campaign', page: 0}
   );
@@ -79,7 +80,7 @@ describe('HubspotBaseUtmContentReport', () => {
       }
 
       const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-      jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+      jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
       reportSpy = jest.spyOn(api, 'customObjectsReport');
 
       return reportSpy;

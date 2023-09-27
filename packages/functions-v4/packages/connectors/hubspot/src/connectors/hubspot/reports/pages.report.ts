@@ -1,18 +1,18 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {HubspotAccount} from '../../../hubspot.account';
-import {HubSpotReportDataConfig} from '../hubspot.connector';
-import {HubspotAuth} from '../../../auth/hubspot.auth';
+import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {formatDateRange} from './utils';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {HubSpotReportDataConfig} from '../constants';
 
 export class HubspotPagesReport extends ConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'pages';
   maxReportDays = Infinity;
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
-    const client = HubspotAuth.getClient(account);
+    const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
       return await client.customObjectsReport(account, dateRange, config);

@@ -1,11 +1,11 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {HubspotAccount} from '../../../hubspot.account';
-import {HubspotAuth} from '../../../auth/hubspot.auth';
-import {HubSpotReportDataConfig} from '../hubspot.connector';
+import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {formatDateRange} from './utils';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {HubSpotReportDataConfig} from '../constants';
 
 export class HubspotLandingPagesReport extends ConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'landing_pages';
@@ -14,7 +14,7 @@ export class HubspotLandingPagesReport extends ConnectorReport<HubspotAccount, H
   joins = {landing_pages_dimensions: {isUnique: true, keys: ['landing_page_id']}};
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
-    const client = HubspotAuth.getClient(account);
+    const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
       return await client.customObjectsReport(account, dateRange, config);

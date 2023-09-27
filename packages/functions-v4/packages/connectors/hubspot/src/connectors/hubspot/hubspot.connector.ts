@@ -6,7 +6,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {HubspotProvider} from '../../provider/hubspot.provider';
 import {HubspotConnectorConfig} from './config/hubspot.config';
 import {HubspotConnectorSchema} from './schema/hubspot.schema';
-
 import {HubspotAccount} from '../../hubspot.account';
 import {HubspotSourcesReport} from './reports/sources.report';
 import {HubspotFormsDailyReport} from './reports/forms_daily.report';
@@ -28,12 +27,6 @@ import {HubspotTicketsReport} from './reports/tickets.report';
 import {HubspotPostsReport} from './reports/posts.report';
 import {HubspotLandingPagesDimensionsReport} from './reports/landing_pages_dimensions.report';
 import {HubspotLineItemsReport} from './reports/line_items.report';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-
-export interface HubSpotReportDataConfig extends ReportDataConfig {
-  page?: any;
-  filter?: 'created' | 'modified';
-}
 
 export class HubspotConnector extends Connector<HubspotAccount> {
   type = 'hubspot';
@@ -46,8 +39,6 @@ export class HubspotConnector extends Connector<HubspotAccount> {
   customSchema = require('./schema/schema.json');
   schemaClass = HubspotConnectorSchema;
   secrets = ['HUBSPOT_CLIENT_SECRET'];
-
-  tasksManagementParallelCounter = 4;
 
   reports = [
     new HubspotSourcesReport(),

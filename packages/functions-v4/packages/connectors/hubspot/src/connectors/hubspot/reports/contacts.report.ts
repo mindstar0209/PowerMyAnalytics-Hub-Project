@@ -2,9 +2,8 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {HubspotAccount} from '../../../hubspot.account';
-import {HubspotAuth} from '../../../auth/hubspot.auth';
-import {HubSpotReportDataConfig} from '../hubspot.connector';
-import {HubSpotDefaultProperties} from '../constants';
+import {HubSpotAuth} from '../../../auth/hubspot.auth';
+import {HubSpotDefaultProperties, HubSpotReportDataConfig} from '../constants';
 
 export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'contacts';
@@ -14,7 +13,7 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
   joins = {companies: {isUnique: true, keys: ['company_hs_object_id']}};
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
-    const client = HubspotAuth.getClient(account);
+    const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && this.type in account.customObjects)
       return await client.customObjectsReport(account, dateRange, config);

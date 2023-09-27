@@ -3,12 +3,13 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {HubspotAccount} from '../../../hubspot.account';
-import {HubspotConnector, HubSpotReportDataConfig} from '../hubspot.connector';
+import {HubspotConnector} from '../hubspot.connector';
 import {HubspotLandingPagesDimensionsReport} from './landing_pages_dimensions.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {extractDataFromFile} from './utils';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
-import {HubspotAuth} from '../../../auth/hubspot.auth';
+import {HubSpotAuth} from '../../../auth/hubspot.auth';
+import {HubSpotReportDataConfig} from '../constants';
 
 describe('HubspotLandingPagesDimensionsReport', () => {
   const account = {id: '123456'} as unknown as HubspotAccount;
@@ -23,7 +24,7 @@ describe('HubspotLandingPagesDimensionsReport', () => {
     report = new HubspotLandingPagesDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'landing_pages_dimensions'};
-    data = extractDataFromFile('test-assets/landing_pages_dimensions_Report.json');
+    data = extractDataFromFile('test-assets/landing_pages_dimensions.json');
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -34,7 +35,7 @@ describe('HubspotLandingPagesDimensionsReport', () => {
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+    jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'getLandingPagesDimensions');
 
     return reportSpy;
@@ -45,7 +46,7 @@ describe('HubspotLandingPagesDimensionsReport', () => {
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotLandingPagesDimensionsReport(),
-    () => setupMockReport(() => extractDataFromFile('test-assets/landing_pages_dimensions_Report.json')),
+    () => setupMockReport(() => extractDataFromFile('test-assets/landing_pages_dimensions.json')),
     'undefined',
     {type: 'landing_pages_dimensions'}
   );

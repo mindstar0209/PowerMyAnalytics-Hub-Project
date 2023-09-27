@@ -7,12 +7,13 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {HubspotAccount} from '../../../hubspot.account';
-import {HubspotConnector, HubSpotReportDataConfig} from '../hubspot.connector';
+import {HubspotConnector} from '../hubspot.connector';
 import {HubspotLineItemsReport} from './line_items.report';
 import {extractDataFromFile} from './utils';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
-import {HubspotAuth} from '../../../auth/hubspot.auth';
+import {HubSpotAuth} from '../../../auth/hubspot.auth';
+import {HubSpotReportDataConfig} from '../constants';
 
 describe('HubspotLineItemsReport', () => {
   const account = {
@@ -42,7 +43,7 @@ describe('HubspotLineItemsReport', () => {
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+    jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'getCustomObjects');
 
     return reportSpy;
@@ -60,7 +61,7 @@ describe('HubspotLineItemsReport', () => {
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+    jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'getCustomObjects');
 
     return reportSpy;
@@ -173,7 +174,7 @@ describe('HubspotLineItemsReport', () => {
       }
 
       const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-      jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+      jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
       reportSpy = jest.spyOn(api, 'getCustomObjects');
 
       return reportSpy;
@@ -229,7 +230,7 @@ describe('HubspotLineItemsReport', () => {
       }
 
       const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-      jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+      jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
       reportSpy = jest.spyOn(api, 'getCustomObjects');
 
       return reportSpy;

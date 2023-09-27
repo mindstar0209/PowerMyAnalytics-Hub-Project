@@ -1,4 +1,4 @@
-import {HubspotAuth} from './hubspot.auth';
+import {HubSpotAuth} from './hubspot.auth';
 import {HubspotAPIClient} from '../api/hubspot.api';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {admin} from '@pma-functions/core/src/firebase';
@@ -19,7 +19,7 @@ class MockHubspotAPIClient {
 }
 
 describe('HubspotAuth', () => {
-  let auth: HubspotAuth;
+  let auth: HubSpotAuth;
   let api: HubspotAPIClient;
   const testEnvironment = setupFirebaseTestEnvironment();
 
@@ -29,11 +29,11 @@ describe('HubspotAuth', () => {
   });
 
   it('should throw error for missing account token', () => {
-    expect(() => HubspotAuth.getClient({})).toThrow(new Error('Missing account token'));
+    expect(() => HubSpotAuth.getClient({})).toThrow(new Error('Missing account token'));
   });
 
   it('should create HubspotAPIClient', () => {
-    expect(HubspotAuth.getClient({token: 'mewomew'} as unknown as HubspotAuth)).toBeTruthy();
+    expect(HubSpotAuth.getClient({token: 'mewomew'} as unknown as HubSpotAuth)).toBeTruthy();
   });
 
   describe('Mock data implementation', () => {
@@ -41,8 +41,8 @@ describe('HubspotAuth', () => {
     let meSpy: jest.SpyInstance;
 
     beforeEach(() => {
-      auth = new HubspotAuth();
-      getClientSpy = jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+      auth = new HubSpotAuth();
+      getClientSpy = jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
       meSpy = jest.spyOn(api, 'me');
     });
 
@@ -65,6 +65,6 @@ describe('HubspotAuth', () => {
   });
 
   it('should get  HubspotAPIClient', () => {
-    expect(HubspotAuth.getClient({token: 'mewomew'} as unknown as HubspotAuth)).toBeTruthy();
+    expect(HubSpotAuth.getClient({token: 'mewomew'} as unknown as HubSpotAuth)).toBeTruthy();
   });
 });

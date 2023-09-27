@@ -18,7 +18,9 @@ export class HubspotConnectorSchema extends ConnectorSchema {
       (customProperties[type] || []).forEach((property: any) => {
         const colNameType = type === 'contacts' ? '' : type; // preserve "contacts" custom fields names
         const colName = 'custom_property_' + colNameType + '_' + property.name;
+
         const semantics = this.semantics(property.type);
+
         schema.push({
           name: colName,
           tables: [type],
@@ -31,6 +33,7 @@ export class HubspotConnectorSchema extends ConnectorSchema {
         });
       });
     });
+
     // custom objects
     const customObjects = (account as any)?.customObjects || {};
     const customObjectsTables = Object.keys(customObjects);
@@ -40,7 +43,9 @@ export class HubspotConnectorSchema extends ConnectorSchema {
         const table = customObject.name;
         customObject.properties.forEach((property: any) => {
           const colName = `${t}_${property.name}`;
+
           const semantics = this.semantics(property.type);
+
           schema.push({
             name: colName,
             tables: [t],
@@ -79,10 +84,10 @@ export class HubspotConnectorSchema extends ConnectorSchema {
         }
       });
     }
-    // TODO find analog for accountSchemaCurrency
-    // const currency =(account as any)?.currency;
-    //
-    // this.accountSchemaCurrency(schema, [currency]);
+
+    const currency = this.getCurrency(config, account);
+
+    if (currency) this.applyCurrency(schema, {currency: currency}, account);
 
     return schema;
   }

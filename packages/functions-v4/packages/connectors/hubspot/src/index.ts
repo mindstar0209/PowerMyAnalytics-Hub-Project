@@ -1,14 +1,14 @@
 import {auth, database, firestore, storage} from '@pma-functions/core/src/firebase';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {HubspotAuth} from './auth/hubspot.auth';
+import {HubSpotAuth} from './auth/hubspot.auth';
 import {HubspotConnector} from './connectors/hubspot/hubspot.connector';
-import {HubspotScheduler} from './scheduler/Hubspot.scheduler';
 import {HubspotAPIClient} from './api/hubspot.api';
+import {HubspotConnectorScheduler} from './connectors/hubspot/scheduler/hubspotConnectorScheduler';
 
 HubspotAPIClient.rtdb = database();
-const providerAuth = new HubspotAuth();
+const providerAuth = new HubSpotAuth();
 const hubspotConnector = new HubspotConnector(database(), firestore(), auth());
-const hubspotConnectorScheduler = new HubspotScheduler(hubspotConnector, database(), firestore(), storage());
+const hubspotConnectorScheduler = new HubspotConnectorScheduler(hubspotConnector, database(), firestore(), storage());
 
 export const hubspot: Dictionary = {
   auth: providerAuth.exports(),

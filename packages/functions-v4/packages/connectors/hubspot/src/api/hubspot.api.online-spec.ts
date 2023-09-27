@@ -2,21 +2,31 @@ import {HubspotAPIClient} from './hubspot.api';
 import {HubspotAccount} from '../hubspot.account';
 import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
 import {database, firestore} from '@pma-functions/core/src/firebase';
-import {HubspotAuth} from '../auth/hubspot.auth';
+import {HubSpotAuth} from '../auth/hubspot.auth';
 import * as httpErrors from 'http-errors';
 import {formatDateRange} from '../connectors/hubspot/reports/utils';
 
 describe('Hubspot API', () => {
-  HubspotAPIClient.rtdb = database();
-  const auth = new HubspotAuth();
+  const auth = new HubSpotAuth();
   let account: HubspotAccount;
   let client: HubspotAPIClient;
-  const {start, end} = formatDateRange({start: new Date('2021-04-27'), end: new Date('2022-04-27')});
+  let start: string, end: string;
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
+    HubspotAPIClient.rtdb = database();
     const accountSnapshot = await accountsService.get<HubspotAccount>('hubspot-1162114');
     account = await auth.getAccount(accountSnapshot);
+
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 7);
+    const dateRange = {
+      start: startDate,
+      end: new Date(),
+    };
+    const dr = formatDateRange(dateRange);
+    start = dr.start;
+    end = dr.end;
   }, 100000);
 
   beforeEach(() => {

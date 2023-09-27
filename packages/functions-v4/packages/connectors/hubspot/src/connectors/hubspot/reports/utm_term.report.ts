@@ -1,4 +1,4 @@
-import {HubspotBaseUtmContentReport} from './_utm.report';
+import {HubspotBaseUtmContentReport} from './_base.utm.report';
 
 export class HubspotUtmTermReport extends HubspotBaseUtmContentReport {
   type = 'utm_term';

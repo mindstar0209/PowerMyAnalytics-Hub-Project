@@ -3,12 +3,13 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {HubspotAccount} from '../../../hubspot.account';
-import {HubspotConnector, HubSpotReportDataConfig} from '../hubspot.connector';
+import {HubspotConnector} from '../hubspot.connector';
 import {HubspotCompaniesReport} from './companies.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {extractDataFromFile} from './utils';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
-import {HubspotAuth} from '../../../auth/hubspot.auth';
+import {HubSpotAuth} from '../../../auth/hubspot.auth';
+import {HubSpotReportDataConfig} from '../constants';
 
 describe('HubspotCompaniesReport', () => {
   const account = {
@@ -27,7 +28,7 @@ describe('HubspotCompaniesReport', () => {
     report = new HubspotCompaniesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'companies'};
-    data = extractDataFromFile('test-assets/companies_Report.json');
+    data = extractDataFromFile('test-assets/companies.json');
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -38,7 +39,7 @@ describe('HubspotCompaniesReport', () => {
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-    jest.spyOn(HubspotAuth, 'getClient').mockImplementation(() => api);
+    jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'getCompanies');
 
     return reportSpy;
@@ -49,7 +50,7 @@ describe('HubspotCompaniesReport', () => {
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotCompaniesReport(),
-    () => setupMockReport(() => extractDataFromFile('test-assets/companies_Report.json')),
+    () => setupMockReport(() => extractDataFromFile('test-assets/companies.json')),
     'createdate',
     {type: 'companies', page: 0}
   );

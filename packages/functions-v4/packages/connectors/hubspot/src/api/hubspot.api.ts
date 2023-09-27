@@ -1,4 +1,3 @@
-import nodeFetch from 'node-fetch';
 import {
   DataResponse,
   DateSplitComplexResponse,
@@ -17,30 +16,31 @@ import {
   equallySplitTime,
 } from '@pma-functions/shared/src/split-date-range/split-date-range';
 
-import {HubspotPropertiesTypes} from '../connectors/hubspot/constants';
+import {HubSpotReportDataConfig} from '../connectors/hubspot/constants';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {HubSpotReportDataConfig} from '../connectors/hubspot/hubspot.connector';
-import {HubspotAuth} from '../auth/hubspot.auth';
+import {HubSpotAuth} from '../auth/hubspot.auth';
 import {createBody} from '../connectors/hubspot/reports/utils';
+import fetch from 'node-fetch';
 
 export class HubspotAPIClient {
   apiUrl = 'https://api.hubapi.com/';
   static rtdb: FirebaseDatabase;
   ref: admin.database.Reference = HubspotAPIClient.rtdb.ref().child('requests').child('hubspot');
 
-  constructor(private account: HubspotAccount, private fetch: any = nodeFetch) {}
+  constructor(private account: HubspotAccount) {}
 
-  async me(access_token: string) {
-    const accessReq = await this.accessTokensRequest(access_token);
-    const access = accessReq.data;
+  async me(accessToken: string) {
+    // scopes and domain
+    const access = await this.accessTokensRequest(accessToken);
+
     // account data
     const ownerReq = await this.owners();
-    const owner = ownerReq.data.find((e: any) => e.email === access.user.toLowerCase());
+    const owner = ownerReq.find((e: any) => e.email === access.user.toLowerCase());
     delete owner.portalId;
-    // https://legacydocs.hubspot.com/docs/methods/get-account-details
-    const meReq = await this.request('integrations/v1/me', 'me');
-    const me = meReq.data as any;
+
+    // timezone and currency
+    const me = await this.accountDetail();
 
     return {
       id: String(access.hub_id),
@@ -55,26 +55,35 @@ export class HubspotAPIClient {
     };
   }
 
+  private async accountDetail() {
+    // https://legacydocs.hubspot.com/docs/methods/get-account-details
+    const meReq = await this.request('integrations/v1/me');
+
+    return meReq.data;
+  }
+
   private async request(path: string, otherParams = {}, body = null, method = 'GET') {
     const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
     const headers = {
       authorization: 'Bearer ' + this.account.token.access_token,
       'content-type': 'application/json',
     };
+
     const actualBody = body ? {body: JSON.stringify(body)} : {};
+
     // console.info('requesting HubSpot', url, token.access_token, type, otherParams, actualBody, method);
     console.info('requesting HubSpot');
     console.info(url);
     console.info(this.account.token.access_token);
 
-    const res = await this.fetch(url, Object.assign(Object.assign({headers}, actualBody), {method}));
+    const res = await fetch(url, {...actualBody, headers, method});
 
     if (res.status === 414) {
       throw new UnrecoverableError('Request-URI Too Large'); // TODO find a solution
     }
     console.log('Status', res.status);
-    const text = await res.text();
 
+    const text = await res.text();
     let json;
     try {
       json = JSON.parse(text);
@@ -158,7 +167,14 @@ export class HubspotAPIClient {
 
   async getAssociations(body: any) {
     // https://developers.hubspot.com/docs/api/crm/associations/v3
-    return await this.request('crm/v3/associations/line_items/deals/batch/read', {}, body, 'POST');
+    const req = await this.request('crm/v3/associations/line_items/deals/batch/read', {}, body, 'POST');
+
+    const json = req.data;
+
+    if (json.paging) {
+      return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
+    }
+    return req;
   }
 
   async getCompanies(properties: any, page: any) {
@@ -225,10 +241,17 @@ export class HubspotAPIClient {
 
   async getLandingPagesDimensions(page: any) {
     // https://legacydocs.hubspot.com/docs/methods/pages/get_pages
-    return await this.request('content/api/v2/pages', {
+    const req = await this.request('content/api/v2/pages', {
       limit: 1000,
       ...page,
     });
+
+    const json = req.data;
+
+    if (json.offset + json.limit < json.total) {
+      req.extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));
+    }
+    return req;
   }
 
   async getFormsDimensions() {
@@ -305,12 +328,16 @@ export class HubspotAPIClient {
 
   async owners() {
     // https://legacydocs.hubspot.com/docs/methods/owners/get_owners
-    return await this.request('owners/v2/owners');
+    const req = await this.request('owners/v2/owners');
+
+    return req.data;
   }
 
   async accessTokensRequest(accessToken: string) {
     // https://legacydocs.hubspot.com/docs/methods/oauth2/get-access-token-information
-    return await this.request(`oauth/v1/access-tokens/${accessToken}`, 'access token data');
+    const req = await this.request(`oauth/v1/access-tokens/${accessToken}`, 'access token data');
+
+    return req.data;
   }
 
   async properties(type: string, version: string): Promise<{default: any[]; custom: any[]}> {
@@ -326,7 +353,7 @@ export class HubspotAPIClient {
 
   // get all contact persona (for resolving 'hubspot_owner_id' in deals report)
   async contactPersona(): Promise<Dictionary> {
-    const res = await this.properties('contacts', HubspotPropertiesTypes['contacts'] as string);
+    const res = await this.properties('contacts', 'v1');
     const contactPersona: Dictionary = {};
     res.default
       .find(p => p.name === 'hs_persona')
@@ -359,8 +386,9 @@ export class HubspotAPIClient {
   // get all customised ticket stages (for resolving 'hs_pipeline' and 'hs_pipeline_stage' id in deals report)
   async pipelineStages(type: string): Promise<Dictionary> {
     //https://legacydocs.hubspot.com/docs/methods/pipelines/get_pipelines_for_object_type
-    const req = await this.request(`crm-pipelines/v1/pipelines/${type}`, `${type}Stages`);
-    const pipelines = (req.data as any).results;
+    const req = await this.request(`crm-pipelines/v1/pipelines/${type}`);
+
+    const pipelines = req.data.results;
 
     const stages: Dictionary = {};
     pipelines.forEach((pipeline: any) => {
@@ -380,7 +408,7 @@ export class HubspotAPIClient {
       return {};
     }
 
-    const req = await this.request('crm/v3/schemas', 'custom');
+    const req = await this.request('crm/v3/schemas');
     const res = (req.data as any).results;
 
     const customObjects: Dictionary = {};
@@ -401,7 +429,7 @@ export class HubspotAPIClient {
     if (!account.customObjects) throw new Error('Custom objects required!');
 
     if (config.fields) {
-      const client = HubspotAuth.getClient(account);
+      const client = HubSpotAuth.getClient(account);
 
       // Custom objects should behave as dateRangeExclusive tables
       dateRange.exclusive = true;

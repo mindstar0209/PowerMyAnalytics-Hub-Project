@@ -1,4 +1,10 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+
+export interface HubSpotReportDataConfig extends ReportDataConfig {
+  page?: any;
+  filter?: 'created' | 'modified';
+}
 
 export const HubspotPropertiesTypes: Dictionary<string> = {
   contacts: 'v1',
@@ -7,6 +13,7 @@ export const HubspotPropertiesTypes: Dictionary<string> = {
   tickets: 'v2',
 };
 
+// TODO When using all fields - FATAL ERROR: CALL_AND_RETRY_LAST Allocation failed - JavaScript heap out of memory
 export const HubSpotDefaultProperties: Dictionary<string[]> = {
   contacts: [
     'hs_object_id',
@@ -159,6 +166,7 @@ export const HubSpotDefaultProperties: Dictionary<string[]> = {
 };
 
 export const HubspotRoundingFields: string[] = ['hs_closed_amount_in_home_currency', 'amount_in_home_currency'];
+
 export const HubspotPropertiesIdPref: Dictionary<string> = {
   contacts: '',
   deals: 'deal_',

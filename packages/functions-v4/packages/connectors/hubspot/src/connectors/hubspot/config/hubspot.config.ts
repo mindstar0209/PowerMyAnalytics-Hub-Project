@@ -7,8 +7,6 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConfigItem} from '@pma/shared/types/connector';
 
 export class HubspotConnectorConfig extends ConnectorConfig {
-  mainKeys = [];
-
   async config(account: HubspotAccount): Promise<ConfigItem[]> {
     const client = new HubspotAPIClient(account);
 
@@ -34,7 +32,7 @@ export class HubspotConnectorConfig extends ConnectorConfig {
 
     const customObjects = await client.customObjects(account);
 
-    await accountsService.update(client.id(account), {
+    await accountsService.update(accountsService.id(account), {
       contactPersona,
       dealOwners,
       dealStages,

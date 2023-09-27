@@ -1,10 +1,9 @@
-import {HubSpotReportDataConfig} from '../hubspot.connector';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import fs from 'fs';
 import path from 'path';
-import {HubspotPropertiesSearchLastModifiedDate} from '../constants';
+import {HubspotPropertiesSearchLastModifiedDate, HubSpotReportDataConfig} from '../constants';
 
 export function formatDateRange(dateRange: DateRange) {
   const dateStart = toShortISO(dateRange.start);

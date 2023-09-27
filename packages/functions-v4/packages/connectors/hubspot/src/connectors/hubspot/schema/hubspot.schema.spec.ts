@@ -20,6 +20,45 @@ describe('HubspotConnectorSchema', () => {
     expect(schema).toBeTruthy();
   });
 
+  it('should customize schema from customproperties', async () => {
+    const items: Schema = [];
+    account.customproperties = {
+      companies: [
+        {
+          description: 'test_description',
+          label: 'test_label',
+          name: 'test_name',
+          type: 'enumeration',
+        },
+      ],
+    };
+
+    const result = await schema.customize(items, config, account);
+    expect(result.length).toBeGreaterThan(0);
+  });
+
+  it('should customize schema from customObjects', async () => {
+    const items: Schema = [];
+    account.customObjects = {
+      interim_sales_tracking: {
+        id: 'test_id',
+        name: 'test_name',
+        properties: [
+          {
+            description: 'test_description',
+            label: 'test_label',
+            name: 'test_name',
+            type: 'test_type',
+          },
+        ],
+        searchableProperties: ['total_sale_amount', 'sale_name'],
+      },
+    };
+
+    const result = await schema.customize(items, config, account);
+    expect(result.length).toBeGreaterThan(0);
+  });
+
   it('should not customize schema', async () => {
     const items: Schema = [];
     const result = await schema.customize(items, config, account);

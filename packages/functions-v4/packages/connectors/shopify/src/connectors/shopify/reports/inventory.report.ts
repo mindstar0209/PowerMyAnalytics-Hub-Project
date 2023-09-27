@@ -8,7 +8,6 @@ export class ShopifyInventoryReport extends ShopifyDateInvariantBaseReport {
   type = 'inventory';
 
   dataAvailabilityDescription = 'We only store the last known inventory value, without any historical changes';
-  dataAvailabilityDays = {start: 0, end: 0};
 
   async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyBaseReportConfig) {
     const client = ShopifyAuth.getClient(account);

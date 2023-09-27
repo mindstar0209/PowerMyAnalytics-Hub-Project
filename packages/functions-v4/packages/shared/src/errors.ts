@@ -13,7 +13,7 @@ export class TryAgainSoonError extends TemporaryError {
 
 export class TryAgainSoonResetAuxiliaryError extends TemporaryError {
   constructor(message?: string) {
-    super(message ? `TryAgainSoonResetAuxiliaryError Error - ${message}` : 'TryAgainSoon Error');
+    super(message ? `TryAgainSoonResetAuxiliary Error - ${message}` : 'TryAgainSoonResetAuxiliary Error');
   }
 }
 

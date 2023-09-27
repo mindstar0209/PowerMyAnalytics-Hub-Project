@@ -363,6 +363,9 @@ export class DatesComponent {
     if (!this.isValidXPeriods()) {
       valid = false;
     }
+    if (this.startDate > this.endDate) {
+      valid = false;
+    }
 
     return valid;
   }

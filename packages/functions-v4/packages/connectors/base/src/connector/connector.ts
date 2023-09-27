@@ -86,6 +86,11 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     return new Set(this.reports.filter(r => r.dateColumns.length > 0).map(r => r.dateColumns[0]));
   }
 
+  // Check if the account has the required scopes for the connector
+  verifyScopes(account: T) {
+    return;
+  }
+
   reqConfig(req: express.Request) {
     console.log('req', req.method, JSON.stringify(req.body));
 
@@ -124,6 +129,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   /** Config **/
   async configRequest(req: express.Request, res: express.Response) {
     const account = await this.getAccount(res);
+
+    this.verifyScopes(account);
 
     // Start with the base config, shared between all reports
     const config = await this.config.get(account);
@@ -226,6 +233,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
     const account = await this.getAccount(res);
 
+    this.verifyScopes(account);
+
     const config = this.reqConfig(req);
     const schema = await this.getSchema(config, false, true, undefined, account);
     const params = ConnectorReporter.reportRequestParams(req, res, config);
@@ -321,8 +330,6 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     return functions.runWith(opts).https.onRequest(app as any);
   }
 }
-
-//   readonly queriesGroupKeys?: string[]; // used to group different queries TODO
 
 //   protected readonly tasksManagementParallelCounter: number | null = null;
 //   protected readonly minTaskDays: number = 2;

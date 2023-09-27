@@ -104,7 +104,9 @@ export class OnWriteAccount extends OnWriteDocument {
             if (!beforeTasks.has(k)) {
               const task = connector.getSingleTask(after, initialDateRange, type, q);
               // Split tasks by their maximum date sensitivity
-              splitDateRange(task.dates, connector.dateRangeSensitive, task.subType).forEach(dates =>
+              const secondaryKey = connector.dateRangeSensitiveSecondaryKey;
+              const secondaryValue = secondaryKey ? task.query[secondaryKey] : undefined;
+              splitDateRange(task.dates, connector.dateRangeSensitive, task.subType, secondaryValue).forEach(dates =>
                 tasks.push({...task, dates, priority: true})
               );
             }

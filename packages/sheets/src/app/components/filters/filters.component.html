@@ -72,7 +72,7 @@
 
 <!-- Save filter template -->
 <div *ngIf="isTemplateSave" class="layout_flex_row layout_flex_align_items_start filter-name">
-  <mat-form-field appearance="legacy" class="filter-name-input">
+  <mat-form-field class="filter-name-input">
     <mat-label>Template Name</mat-label>
     <input matInput [(ngModel)]="reportFilterName" />
   </mat-form-field>
@@ -146,7 +146,7 @@
             <!-- Condition field -->
             <mat-form-field>
               <mat-chip-set #chipList aria-label="Field Selection">
-                <mat-chip
+                <mat-chip-option
                   class="select-font-xs"
                   *ngFor="let field of filtersFieldSelected"
                   [removable]="true"
@@ -161,7 +161,7 @@
                   matTooltip="{{ field.label }} &#13;&#13; {{ field.description }}">
                   {{ field.label }}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
+                </mat-chip-option>
 
                 <input
                   matInput

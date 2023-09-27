@@ -64,13 +64,65 @@ describe('Quora API', () => {
     expect(adAccountFromAPI!.currency).toEqual(adAccount.currency);
   });
 
-  it('should get report', async () => {
+  it('should get daily report', async () => {
     const report = await client.requestReport(adAccount.id, {
       startDate: '2021-05-01',
       endDate: '2023-05-31',
       fields: 'impressions',
       granularity: 'DAY',
       level: 'ACCOUNT',
+      conversionTypes: 'Generic',
+    });
+
+    expect(report).toBeDefined();
+    expect(report.length).toBeGreaterThan(0);
+  });
+
+  it('should get non_daily with ACCOUNT level report', async () => {
+    const report = await client.requestReport(adAccount.id, {
+      startDate: '2021-05-01',
+      endDate: '2023-05-31',
+      fields: 'conversions,spend',
+      level: 'ACCOUNT',
+      conversionTypes: 'Generic',
+    });
+
+    expect(report).toBeDefined();
+    expect(report.length).toBeGreaterThan(0);
+  });
+
+  it('should get non_daily with CAMPAIGN level report', async () => {
+    const report = await client.requestReport(adAccount.id, {
+      startDate: '2021-05-01',
+      endDate: '2023-05-31',
+      fields: 'campaignId,spend',
+      level: 'CAMPAIGN',
+      conversionTypes: 'Generic',
+    });
+
+    expect(report).toBeDefined();
+    expect(report.length).toBeGreaterThan(0);
+  });
+
+  it('should get non_daily with AD_SET level report', async () => {
+    const report = await client.requestReport(adAccount.id, {
+      startDate: '2021-05-01',
+      endDate: '2023-05-31',
+      fields: 'adSetId,spend',
+      level: 'AD_SET',
+      conversionTypes: 'Generic',
+    });
+
+    expect(report).toBeDefined();
+    expect(report.length).toBeGreaterThan(0);
+  });
+
+  it('should get non_daily with AD level report', async () => {
+    const report = await client.requestReport(adAccount.id, {
+      startDate: '2021-05-01',
+      endDate: '2023-05-31',
+      fields: 'adId,spend',
+      level: 'AD',
       conversionTypes: 'Generic',
     });
 

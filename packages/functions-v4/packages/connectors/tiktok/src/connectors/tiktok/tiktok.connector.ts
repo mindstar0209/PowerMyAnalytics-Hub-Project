@@ -45,7 +45,7 @@ export class TikTokConnector extends Connector<TikTokAccount> {
   dataStudioConfig = {
     appsScriptId: '1EdqKC4cyTwel2LrOioaaUW-CWp-HhvKYdr9asfMIM2Rqhs2SXm93-gCY',
     deploymentId: 'AKfycbwPPMPObMT5pbSDZqV4vFOdbWt-Bl2Wa4AtE9zmgX7MOQoktSMMOFVDAeTDejSCNxU',
-    templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559',
+    templateId: 'fa79f58c-29b0-4563-b4a6-f8a49c0c00ec',
   };
 
   constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {

@@ -2,7 +2,8 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import * as httpErrors from 'http-errors';
 import {TwitterAccount} from '../twitter.account';
 
-import TwitterRequest from 'twitter-lite';
+// @ts-ignore
+import TwitterRequest from 'twitter';
 
 // @ts-ignore
 import TwitterAdsAPI from 'twitter-ads';
@@ -69,7 +70,6 @@ export class TwitterAPIClient {
 
     // Twitter v1.1 API
     const twitterRequest = new TwitterRequest({
-      subdomain: 'api',
       consumer_key: clientId,
       consumer_secret: process.env.TWITTER_CLIENT_SECRET!,
       access_token_key: token.access_token,
@@ -78,15 +78,13 @@ export class TwitterAPIClient {
 
     try {
       const json = await twitterRequest.get(path, Object.keys(otherParams).length > 0 ? otherParams : undefined);
-      delete json._headers;
-
       return new DataResponse(json);
     } catch (e) {
-      if (e.errors && e.errors.find((err: any) => err.code === 89 || err.code === 326 || err.code === 401)) {
+      console.error(e);
+      if (e.find((err: any) => err.code === 89 || err.code === 326 || err.code === 401)) {
         throw new httpErrors.Unauthorized(e.errors[0].message);
       } else {
-        console.error(e);
-        throw new Error(e.errors[0].message);
+        throw new Error(e[0].message);
       }
     }
   }
@@ -105,23 +103,25 @@ export class TwitterAPIClient {
   }
 
   async accountInfo() {
+    // https://developer.twitter.com/en/docs/twitter-api/v1/accounts-and-users/manage-account-settings/api-reference/get-account-verify_credentials
     const account = await this.request('account/verify_credentials', 'regularAPI', {include_email: true});
     return account.data;
   }
 
   async accounts() {
+    // https://developer.twitter.com/en/docs/twitter-ads-api/campaign-management/api-reference/accounts
     return this.requestSync('accounts', 'get');
   }
 
-  // https://developer.twitter.com/en/docs/twitter-ads-api/campaign-management/api-reference/promotable-users
   async promotableUsers(adAccountId: string) {
+    // https://developer.twitter.com/en/docs/twitter-ads-api/campaign-management/api-reference/promotable-users
     return this.requestSync(`accounts/${adAccountId}/promotable_users`, 'get', {
       count: 1000,
     });
   }
 
-  // https://developer.twitter.com/en/docs/twitter-ads-api/creatives/api-reference/tweets
   async tweets(account: TwitterAccount, page: any = {}) {
+    // https://developer.twitter.com/en/docs/twitter-ads-api/creatives/api-reference/tweets
     return this.request(`accounts/${account.adAccount}/tweets`, 'get', {
       count: 1000,
       tweet_type: 'PUBLISHED',

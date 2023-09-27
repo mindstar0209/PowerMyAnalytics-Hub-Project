@@ -14,7 +14,7 @@
     "node-fetch": "2.6.7",
     "oauth": "^0.10.0",
     "twitter-ads": "^0.2.1",
-    "twitter-lite": "git+https://github.com/draftbit/twitter-lite.git#8c016a3f9a09a447b92a7d7fb271dc097963c47b"
+    "twitter": "^1.7.1"
   },
   "devDependencies": {
     "@types/jest": "^29.4.0",

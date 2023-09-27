@@ -36,7 +36,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     sourceNames: ['CONSTANT_CONTACT'],
     appsScriptId: '11ba5LGJmYQyipo5HHhbyQdcHIeDYS82IRlvaXJpGTXSlojdvswrDxwhK',
     deploymentId: 'AKfycbzwtBTyrAB3mfVq_9ksNOCwBPRiJkUsno57y0uNK5aEbFMlMzkQ6Tw',
-    templateId: '4e040a01-6eb8-4659-9049-d3763c8d09b6',
+    templateId: '4d5e562b-309e-4993-9e53-24f5388c5907',
   };
 
   reportTypes: ConstantContactType[] = ['campaigns', 'campaigns_dimensions', 'lists', 'contacts'];

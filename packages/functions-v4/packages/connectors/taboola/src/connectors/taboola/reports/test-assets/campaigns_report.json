@@ -1,0 +1,248 @@
+[
+  {
+    "id": "7172377",
+    "advertiser_id": "taboolaaccount-fletcherallenhcgmailcom",
+    "name": "The UVM Health Network - Coronavirus - Acquisition - Web Engagement",
+    "branding_text": "The University of Vermont Health Network",
+    "tracking_code": "utm_source=taboola&utm_medium=cpc&utm_campaign=uvm_health_network_coronavirus_acquisition_web_engagment&utm_content=content_data&utm_term=umt_term_data",
+    "pricing_model": "CPC",
+    "cpc": 0.5,
+    "safety_rating": "-",
+    "daily_cap": 1,
+    "daily_ad_delivery_model": "BALANCED",
+    "spending_limit": 1000,
+    "spending_limit_model": "MONTHLY",
+    "cpa_goal": 2,
+    "min_expected_conversions_for_cpa_goal": null,
+    "country_targeting": {
+      "type": "INCLUDE",
+      "value": ["US"],
+      "href": null
+    },
+    "sub_country_targeting": {
+      "type": "ALL",
+      "value": [],
+      "href": null
+    },
+    "dma_country_targeting": {
+      "type": "ALL",
+      "value": [],
+      "href": null
+    },
+    "region_country_targeting": {
+      "type": "ALL",
+      "value": [],
+      "href": null
+    },
+    "city_targeting": {
+      "type": "ALL",
+      "value": [],
+      "href": null
+    },
+    "postal_code_targeting": {
+      "type": "INCLUDE",
+      "value": null,
+      "href": "https://backstage.taboola.com/backstage/api/1.0/taboolaaccount-fletcherallenhcgmailcom/campaigns/7172377/targeting/postal_code"
+    },
+    "contextual_targeting": {
+      "type": "ALL",
+      "value": [],
+      "href": null
+    },
+    "platform_targeting": {
+      "type": "ALL",
+      "value": [],
+      "href": null
+    },
+    "publisher_targeting": {
+      "type": "ALL",
+      "value": [],
+      "href": null
+    },
+    "auto_publisher_targeting": {
+      "type": "ALL",
+      "value": [],
+      "href": null
+    },
+    "os_targeting": {
+      "type": "ALL",
+      "value": [],
+      "href": null
+    },
+    "connection_type_targeting": {
+      "type": "ALL",
+      "value": [],
+      "href": null
+    },
+    "publisher_bid_modifier": {
+      "values": [
+        {
+          "target": "msn-msn-home",
+          "cpc_modification": 0.75
+        },
+        {
+          "target": "msn-outlookcom-us",
+          "cpc_modification": 0.9
+        },
+        {
+          "target": "reachmobi-app",
+          "cpc_modification": 0.85
+        },
+        {
+          "target": "gannett-usatodayapp",
+          "cpc_modification": 0.9
+        },
+        {
+          "target": "omgstudios-thefinancialmag",
+          "cpc_modification": 0.9
+        },
+        {
+          "target": "pushnami-promotional",
+          "cpc_modification": 1.25
+        },
+        {
+          "target": "sliide-app1",
+          "cpc_modification": 0.75
+        },
+        {
+          "target": "pushnami-nutrition",
+          "cpc_modification": 1.15
+        },
+        {
+          "target": "icisicmedia-totalprosportscom",
+          "cpc_modification": 0.9
+        },
+        {
+          "target": "pushnami-exclusivefinancialassistance",
+          "cpc_modification": 0.9
+        },
+        {
+          "target": "ql-qlixar-api",
+          "cpc_modification": 0.75
+        },
+        {
+          "target": "drupalpartners-northcountrynow",
+          "cpc_modification": 0.75
+        },
+        {
+          "target": "smpush-general",
+          "cpc_modification": 1.35
+        },
+        {
+          "target": "amomamamedia-amomedia",
+          "cpc_modification": 0.9
+        },
+        {
+          "target": "cleverstcom",
+          "cpc_modification": 0.9
+        },
+        {
+          "target": "mp-cricket-scoop-en",
+          "cpc_modification": 0.9
+        }
+      ]
+    },
+    "platform_bid_modifier": {
+      "values": []
+    },
+    "publisher_platform_bid_modifier": {
+      "values": []
+    },
+    "publisher_bid_strategy_modifiers": {
+      "values": []
+    },
+    "campaign_profile": null,
+    "comments": "",
+    "spent": 100,
+    "bid_type": "OPTIMIZED_PAGEVIEWS",
+    "bid_strategy": "SMART",
+    "traffic_allocation_mode": "OPTIMIZED",
+    "external_brand_safety": {
+      "type": "NONE",
+      "values": []
+    },
+    "campaign_groups": null,
+    "target_cpa": null,
+    "learning_state": "EMPTY_DISPLAY",
+    "conversion_rules": {
+      "rules": []
+    },
+    "funnel_template": null,
+    "start_date": "2020-11-19",
+    "end_date": "9999-12-31",
+    "start_date_in_utc": "2020-11-19 05:00:00",
+    "end_date_in_utc": "9999-12-31 23:59:59",
+    "traffic_allocation_ab_test_end_date": null,
+    "approval_state": "APPROVED",
+    "is_active": false,
+    "status": "FROZEN",
+    "audience_segments_multi_targeting": {
+      "state": "ALL",
+      "value": null,
+      "href": "https://backstage.taboola.com/backstage/api/1.0/taboolaaccount-fletcherallenhcgmailcom/campaigns/7172377/targeting/audience_segments"
+    },
+    "contextual_segments_targeting": {
+      "state": "ALL",
+      "value": null,
+      "href": "https://backstage.taboola.com/backstage/api/1.0/taboolaaccount-fletcherallenhcgmailcom/campaigns/7172377/targeting/contextual_segments"
+    },
+    "custom_contextual_targeting": {
+      "state": "ALL",
+      "value": null,
+      "href": "https://backstage.taboola.com/backstage/api/1.0/taboolaaccount-fletcherallenhcgmailcom/campaigns/7172377/targeting/custom_contextual_segments"
+    },
+    "audiences_targeting": {
+      "state": "ALL",
+      "value": null,
+      "href": "https://backstage.taboola.com/backstage/api/1.0/taboolaaccount-fletcherallenhcgmailcom/campaigns/7172377/targeting/audiences"
+    },
+    "custom_audience_targeting": {
+      "state": "ALL",
+      "value": null,
+      "href": "https://backstage.taboola.com/backstage/api/1.0/taboolaaccount-fletcherallenhcgmailcom/campaigns/7172377/targeting/custom_audience"
+    },
+    "segments_targeting": {
+      "GENDER": {
+        "type": "ALL",
+        "value": [],
+        "href": "https://backstage.taboola.com/backstage/api/1.0/taboolaaccount-fletcherallenhcgmailcom/campaigns/7172377/targeting/gender_segments"
+      },
+      "AGE": {
+        "type": "ALL",
+        "value": [],
+        "href": "https://backstage.taboola.com/backstage/api/1.0/taboolaaccount-fletcherallenhcgmailcom/campaigns/7172377/targeting/age_segments"
+      }
+    },
+    "segments_multi_targeting": null,
+    "marking_label_multi_targeting": {
+      "state": "ALL",
+      "value": null,
+      "href": "https://backstage.taboola.com/backstage/api/1.0/taboolaaccount-fletcherallenhcgmailcom/campaigns/7172377/targeting/marking_labels"
+    },
+    "lookalike_audience_targeting": {
+      "state": "ALL",
+      "value": null,
+      "href": "https://backstage.taboola.com/backstage/api/1.0/taboolaaccount-fletcherallenhcgmailcom/campaigns/7172377/targeting/lookalike_audience"
+    },
+    "marketing_objective": "DRIVE_WEBSITE_TRAFFIC",
+    "verification_pixel": null,
+    "viewability_tag": null,
+    "activity_schedule": {
+      "mode": "ALWAYS",
+      "rules": [],
+      "time_zone": "US/Eastern"
+    },
+    "policy_review": {
+      "reject_reason": "LANDING_PAGE_INAPPROPRIATE",
+      "reject_reason_description": "Inappropriate, offensive, shocking, or sexual content on landing page",
+      "reviewer_notes": null
+    },
+    "browser_targeting": {
+      "type": "ALL",
+      "value": [],
+      "href": null
+    },
+    "type": "PAID",
+    "is_spend_guard_active": "ACTIVE"
+  }
+]

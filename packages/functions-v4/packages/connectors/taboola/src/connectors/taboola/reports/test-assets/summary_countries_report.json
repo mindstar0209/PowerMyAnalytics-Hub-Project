@@ -1,0 +1,29 @@
+[
+  {
+    "country": "US",
+    "country_name": "United States",
+    "clicks": 27261,
+    "impressions": 25298709,
+    "visible_impressions": 8885497,
+    "spent": 11325.64,
+    "conversions_value": 3,
+    "roas": 42,
+    "campaign_id": "123-57",
+    "ctr": 0.1077564867045192,
+    "vctr": 0.306803322312753,
+    "cpm": 0.45,
+    "vcpm": 1.27,
+    "cpc": 0.415,
+    "campaigns_num": 2,
+    "cpa": 596.086,
+    "cpa_clicks": 707.853,
+    "cpa_views": 3775.214,
+    "cpa_actions_num": 19,
+    "cpa_actions_num_from_clicks": 16,
+    "cpa_actions_num_from_views": 3,
+    "cpa_conversion_rate": 0.0696966362202414,
+    "cpa_conversion_rate_clicks": 0.0586919041854664,
+    "cpa_conversion_rate_views": 0.011004732034775,
+    "currency": "USD"
+  }
+]

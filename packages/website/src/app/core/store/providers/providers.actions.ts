@@ -67,8 +67,8 @@ export class AddAccountUsage {
   ) {}
 }
 
-export class OpenConnectorInDataStudio {
-  static readonly type = '[Providers] Open Connector In Data Studio';
+export class OpenConnectorInLookerStudio {
+  static readonly type = '[Providers] Open Connector In Looker Studio';
   static readonly eventParams = ['connectorType'];
 
   connectorType: string = this.connector.type;

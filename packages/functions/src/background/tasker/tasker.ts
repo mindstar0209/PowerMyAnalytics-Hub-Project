@@ -688,7 +688,7 @@ export class Tasker {
         query: t.query ? JSON.stringify(t.query) : null,
         tracker: t.tracker,
       }));
-      const log = await SystemLogsService.log('jobs', jobs, 60000);
+      const log = await SystemLogsService.log('jobs', jobs, 30000);
       let insertId = log.insertId as number;
       // First add jobId to noTrackers tasks
       for (const task of noTrackers) {

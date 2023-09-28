@@ -396,8 +396,8 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
               (this.filterConnectorType === '' ||
                 connection.type === this.connectorsProvider[this.filterConnectorType]) &&
               (this.filterSearch === '' ||
-                [connection.provider, connection.data.displayName, connection.data.email || ''].some(
-                  s => s.toLowerCase().indexOf(filterSearchClean) > -1
+                [connection?.provider, connection?.data?.displayName, connection?.data?.email || ''].some(s =>
+                  s != undefined ? s.toLowerCase().indexOf(filterSearchClean) > -1 : false
                 ))
             ) {
               connectionsFiltered.push(connection);

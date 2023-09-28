@@ -1,7 +1,7 @@
 import {SnapchatAccount} from '../../../snapchat.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
-import {campaignReportFields, SnapchatReportDataConfig} from '../constants';
+import {campaignStatsReportFields, SnapchatReportDataConfig} from '../constants';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {toShortISO} from '@pma/shared/utils/date/date';
@@ -12,9 +12,13 @@ import {extractAttributionWindow, formatDateRange, snapchatDefaultQueries, valid
 export abstract class SnapchatBaseStatsReport extends ConnectorReport<SnapchatAccount, SnapchatReportDataConfig> {
   abstract breakdownDimension: string;
 
-  maxReportDays = Infinity;
+  maxReportDays = Infinity; // total by date range. don't split.
   isDateRangeExclusive = true;
   dataAvailabilityDescription = 'Total by date range - in campaign level';
+
+  buildDatum(datum: any) {
+    return;
+  }
 
   async report(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig) {
     const adAccount = validateAdAccount(account, config.ad_account);
@@ -35,14 +39,15 @@ export abstract class SnapchatBaseStatsReport extends ConnectorReport<SnapchatAc
       conversion_source_types: 'total,web,app,offline', // conversion breakout, add column for each type
       start_time: start,
       end_time: end,
-      fields: subsetFields(campaignReportFields, config.fields ?? ['conversions']).join(','),
+      fields: subsetFields(campaignStatsReportFields, config.fields ?? ['conversions']).join(','),
     });
-    const report = this.buildDataTotal(req.data.total_stats[0].total_stat, this.type);
+
+    const report = this.buildData(req.data.total_stats[0].total_stat);
 
     return new DataResponse(report);
   }
 
-  buildDataTotal(res: any, type: string) {
+  buildData(res: any) {
     const date = toShortISO(res.start_time);
     const report: any[] = [];
 
@@ -50,14 +55,8 @@ export abstract class SnapchatBaseStatsReport extends ConnectorReport<SnapchatAc
       const campaign_id = campaign.id;
       const data = campaign.dimension_stats;
       data.forEach((datum: any) => {
-        switch (type) {
-          case 'stats_country':
-            datum.country = datum.country.toUpperCase();
-            break;
-          case 'stats_region':
-            datum.region = datum.region.toUpperCase();
-            break;
-        }
+        this.buildDatum(datum);
+
         datum.spend = datum.spend ? datum.spend / 1000000 : null;
         datum.conversion_purchases_value = datum.conversion_purchases_value
           ? datum.conversion_purchases_value / 1000000

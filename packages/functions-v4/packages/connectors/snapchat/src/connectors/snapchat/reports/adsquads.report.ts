@@ -3,9 +3,9 @@ import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import {validateAdAccount} from './util';
 import {SnapchatReportDataConfig} from '../constants';
-import {SnapchatAccountReport} from './_base.accounts.report';
+import {SnapchatDimensionsBaseReport} from './_base.dimensions.report';
 
-export class SnapchatAdsquadsReport extends SnapchatAccountReport {
+export class SnapchatAdsquadsReport extends SnapchatDimensionsBaseReport {
   type = 'adsquads';
 
   joins = {

@@ -8,7 +8,7 @@ import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/repo
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {extractAttributionWindow, formatDateRange, validateAdAccount} from './util';
+import {extractAttributionWindow, formatDateRange, snapchatDefaultQueries, validateAdAccount} from './util';
 
 export class SnapchatStatsReport extends ConnectorReport<SnapchatAccount, SnapchatReportDataConfig> {
   type = 'stats';
@@ -16,18 +16,13 @@ export class SnapchatStatsReport extends ConnectorReport<SnapchatAccount, Snapch
   maxReportDays = 31;
   isDateRangeExclusive = true;
   joins = {ads: {isUnique: true, keys: ['ad_id']}};
-
-  dataAvailabilityDescription = 'stats in ads level. join with tables campaigns and adsquads to get other levels';
+  //stats in ads level. join with tables campaigns and adsquads to get other levels
+  dataAvailabilityDescription = '';
 
   async report(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig) {
     const adAccount = validateAdAccount(account, config.ad_account);
 
     const {start, end} = formatDateRange(adAccount.timezone, dateRange);
-
-    // stats in ads level. join with tables campaigns and adsquads to get other levels
-    const action_report_time = config.conversion_type ? config.conversion_type : 'conversion';
-
-    const windows = extractAttributionWindow(config.attribution_windows);
 
     let granularity = 'DAY',
       breakdown = 'ad';
@@ -36,9 +31,13 @@ export class SnapchatStatsReport extends ConnectorReport<SnapchatAccount, Snapch
       breakdown = this.requestLevel(config.fields);
     }
 
+    // stats in ads level. join with tables campaigns and adsquads to get other levels
+    const action_report_time = config.conversion_type ? config.conversion_type : 'conversion';
+    const windows = extractAttributionWindow(config.attribution_windows);
+
     const client = SnapchatAuth.getClient(account);
 
-    const req = await client.stats(config.ad_account, {
+    const stats = await client.stats(config.ad_account, {
       action_report_time,
       ...windows,
       granularity,
@@ -49,7 +48,7 @@ export class SnapchatStatsReport extends ConnectorReport<SnapchatAccount, Snapch
       fields: subsetFields(statsReportFields, config.fields).join(','),
     });
 
-    const report = this.buildData(req.data, granularity, breakdown);
+    const report = this.buildData(stats.data, granularity, breakdown);
 
     return new DataResponse(report);
   }
@@ -95,12 +94,6 @@ export class SnapchatStatsReport extends ConnectorReport<SnapchatAccount, Snapch
   }
 
   queries(account: SnapchatAccount) {
-    const adAccounts = account.adAccounts ?? [];
-
-    return adAccounts.map(a => ({
-      ad_account: a.id,
-      attribution_windows: '',
-      conversion_type: '',
-    }));
+    return snapchatDefaultQueries(account);
   }
 }

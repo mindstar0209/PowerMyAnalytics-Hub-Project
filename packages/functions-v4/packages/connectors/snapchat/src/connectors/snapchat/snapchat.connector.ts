@@ -6,7 +6,7 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {SnapchatProvider} from '../../provider/snapchat.provider';
 import {SnapchatConnectorConfig} from './config/snapchat.config';
 import {SnapchatConnectorSchema} from './schema/snapchat.schema';
-import {SnapchatAccount} from '../../snapchat.account';
+import {SnapchatAccount, SnapchatSubAccount} from '../../snapchat.account';
 import {SnapchatStatsReport} from './reports/stats.report';
 import {SnapchatStatsCountryReport} from './reports/stats_country.report';
 import {SnapchatStatsRegionReport} from './reports/stats_region.report';
@@ -15,6 +15,7 @@ import {SnapchatCampaignsReport} from './reports/campaigns.report';
 import {SnapchatAdsquadsReport} from './reports/adsquads.report';
 import {SnapchatAdsReport} from './reports/ads.report';
 import {SnapchatCreativesReport} from './reports/creatives.report';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class SnapchatConnector extends Connector<SnapchatAccount> {
   type = 'snapchat';
@@ -49,5 +50,18 @@ export class SnapchatConnector extends Connector<SnapchatAccount> {
   constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
     super(database, firestore, auth);
     this.init();
+  }
+
+  async formatReportData(data: Dictionary[], account?: SnapchatAccount, config?: any) {
+    if (account && config && config.fields.includes('currency')) {
+      const allAccounts: SnapchatSubAccount[] = account.adAccounts || [];
+
+      const currencies: Dictionary = {};
+      allAccounts.map(a => (currencies[a.id] = a.currency));
+
+      data.forEach(datum => (datum['currency'] = currencies[datum[this.config.mainKeys[0]]]));
+    }
+
+    return data;
   }
 }

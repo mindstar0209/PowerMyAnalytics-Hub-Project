@@ -3,7 +3,7 @@ import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatReportDataConfig} from '../constants';
 import {snapchatDefaultQueries} from './util';
 
-export abstract class SnapchatAccountReport extends DateInvariantConnectorReport<
+export abstract class SnapchatDimensionsBaseReport extends DateInvariantConnectorReport<
   SnapchatAccount,
   SnapchatReportDataConfig
 > {

@@ -4,9 +4,9 @@ import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import {validateAdAccount} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {SnapchatReportDataConfig} from '../constants';
-import {SnapchatAccountReport} from './_base.accounts.report';
+import {SnapchatDimensionsBaseReport} from './_base.dimensions.report';
 
-export class SnapchatAdsReport extends SnapchatAccountReport {
+export class SnapchatAdsReport extends SnapchatDimensionsBaseReport {
   type = 'ads';
 
   joins = {

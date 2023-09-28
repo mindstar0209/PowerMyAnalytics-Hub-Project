@@ -3,9 +3,9 @@ import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import {validateAdAccount} from './util';
 import {SnapchatReportDataConfig} from '../constants';
-import {SnapchatAccountReport} from './_base.accounts.report';
+import {SnapchatDimensionsBaseReport} from './_base.dimensions.report';
 
-export class SnapchatCampaignsReport extends SnapchatAccountReport {
+export class SnapchatCampaignsReport extends SnapchatDimensionsBaseReport {
   type = 'campaigns';
 
   async report(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig) {

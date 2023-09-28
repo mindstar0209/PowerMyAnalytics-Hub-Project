@@ -1,9 +1,9 @@
 import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatAPIClient} from '../../../api/snapchat.api';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
-import {SnapchatAccountReport} from './_base.accounts.report';
+import {SnapchatDimensionsBaseReport} from './_base.dimensions.report';
 
-class MockSnapchatAccountReport extends SnapchatAccountReport {
+class MockSnapchatAccountReport extends SnapchatDimensionsBaseReport {
   type = 'mock';
 }
 
@@ -28,17 +28,15 @@ describe('SnapchatAccountReport', () => {
     report = new MockSnapchatAccountReport();
   });
 
-  describe('report', () => {
-    it('should get the correct queries', () => {
-      const queries = report.queries(account);
+  it('should get the correct queries', () => {
+    const queries = report.queries(account);
 
-      expect(queries).toEqual([{ad_account: '123456'}, {ad_account: '7890'}]);
-    });
+    expect(queries).toEqual([{ad_account: '123456'}, {ad_account: '7890'}]);
+  });
 
-    it('empty account should get empty queries', () => {
-      const request = report.queries({} as any);
+  it('empty account should get empty queries', () => {
+    const request = report.queries({} as any);
 
-      expect(request).toEqual([]);
-    });
+    expect(request).toEqual([]);
   });
 });

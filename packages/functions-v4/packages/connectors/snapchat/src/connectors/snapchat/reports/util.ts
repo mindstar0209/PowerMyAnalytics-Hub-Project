@@ -7,7 +7,11 @@ import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 export function snapchatDefaultQueries(account: SnapchatAccount) {
   const adAccounts = account.adAccounts ?? [];
 
-  return adAccounts.map(a => ({ad_account: a.id}));
+  return adAccounts.map(a => ({
+    ad_account: a.id,
+    attribution_windows: '',
+    conversion_type: '',
+  }));
 }
 
 export function validateAdAccount(account: SnapchatAccount, ad_account: string): SnapchatSubAccount {

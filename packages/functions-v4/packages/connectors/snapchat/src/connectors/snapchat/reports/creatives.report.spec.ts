@@ -10,7 +10,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SnapchatReportDataConfig} from '../constants';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
-import {setupMockAccountsReport} from './_base.accounts.report.spec';
+import {setupMockAccountsReport} from './_base.dimensions.report.spec';
 
 describe('SnapchatCreativesReport', () => {
   const account = {id: '123456', adAccounts: [{id: '123456'}, {id: '7890'}]} as unknown as SnapchatAccount;

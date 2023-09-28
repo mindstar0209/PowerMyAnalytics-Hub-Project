@@ -18,6 +18,17 @@ class MockCampaignStatsReport extends SnapchatBaseStatsReport {
   breakdownDimension = 'mock';
 }
 
+export function setupMockStatsReport(func: CallableFunction) {
+  class MockSnapchatAPI {
+    async stats(...args: any[]) {
+      return func(...args);
+    }
+  }
+
+  const api = new MockSnapchatAPI() as unknown as SnapchatAPIClient;
+  jest.spyOn(SnapchatAuth, 'getClient').mockImplementation(() => api);
+  return jest.spyOn(api, 'stats');
+}
 describe('SnapchatBaseStatsReport', () => {
   const account = {adAccounts: [{id: '123456'}, {id: '7890'}]} as unknown as SnapchatAccount;
 
@@ -25,7 +36,6 @@ describe('SnapchatBaseStatsReport', () => {
   let dateRange: DateRange;
   let config: SnapchatReportDataConfig;
   let data: Dictionary;
-  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new MockCampaignStatsReport();
@@ -34,26 +44,12 @@ describe('SnapchatBaseStatsReport', () => {
     data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats.json')));
   });
 
-  function setupMockReport(func: CallableFunction) {
-    class MockSnapchatAPI {
-      async stats(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockSnapchatAPI() as unknown as SnapchatAPIClient;
-    jest.spyOn(SnapchatAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'stats');
-
-    return reportSpy;
-  }
-
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new MockCampaignStatsReport(),
-    () => setupMockReport(() => data),
+    () => setupMockStatsReport(() => data),
     undefined,
     {type: 'stats_country', ad_account: '123456'}
   );
@@ -79,7 +75,7 @@ describe('SnapchatBaseStatsReport', () => {
   it('should fail Ad account not found', async () => {
     const invalidConfig = {...config, ad_account: 'meowmewo'};
 
-    setupMockReport(() => new DataResponse({}));
+    setupMockStatsReport(() => new DataResponse({}));
 
     await expect(report.report(account, dateRange, invalidConfig)).rejects.toThrow(
       new UnrecoverableError('Ad account not found')
@@ -87,7 +83,7 @@ describe('SnapchatBaseStatsReport', () => {
   });
 
   it('should return expected data', async () => {
-    const reportSpyOn = setupMockReport(() => data);
+    const reportSpyOn = setupMockStatsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
     const stat = res.data[0];
@@ -107,26 +103,5 @@ describe('SnapchatBaseStatsReport', () => {
     expect(stat.campaign_id).toEqual('456');
     expect(stat.spend).toEqual(190.13602);
     expect(stat.conversion_purchases_value).toEqual(22.312318);
-  });
-
-  it('should contain modified country fields', async () => {
-    report.type = 'stats_country';
-
-    setupMockReport(() => data);
-
-    const res = await report.report(account, dateRange, config);
-    const stat = res.data[0];
-
-    expect(stat.country).toEqual('AU');
-  });
-
-  it('should contain modified region fields', async () => {
-    report.type = 'stats_region';
-
-    setupMockReport(() => data);
-
-    const res = await report.report(account, dateRange, config);
-    const stat = res.data[0];
-    expect(stat.region).toEqual('BLUE MOUNTAINS');
   });
 });

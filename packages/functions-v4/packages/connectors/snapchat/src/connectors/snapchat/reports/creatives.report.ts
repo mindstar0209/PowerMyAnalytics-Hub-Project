@@ -4,7 +4,7 @@ import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import * as url from 'url';
 import {validateAdAccount} from './util';
 import {SnapchatReportDataConfig} from '../constants';
-import {SnapchatAccountReport} from './_base.accounts.report';
+import {SnapchatDimensionsBaseReport} from './_base.dimensions.report';
 
 interface Utm {
   source?: string | null;
@@ -14,7 +14,7 @@ interface Utm {
   term?: string | null;
 }
 
-export class SnapchatCreativesReport extends SnapchatAccountReport {
+export class SnapchatCreativesReport extends SnapchatDimensionsBaseReport {
   type = 'creatives';
 
   async report(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig) {

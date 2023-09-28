@@ -180,7 +180,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
       if (updatedReport.requestStatus === 'READY') {
         return updatedReport;
       }
-      if (updatedReport.requestStatus === 'INPROGRESS') {
+      if (updatedReport.requestStatus === 'INPROGRESS' || updatedReport.requestStatus === 'RECEIVED') {
         return false;
       }
       if (updatedReport.requestStatus === 'ERROR') {
@@ -239,7 +239,9 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   }
 
   buildInventoryPerformance(data: any) {
-    return data.data.map((item: any) => {
+    const res = data.data.filter((item: any) => item['Product Name'] !== '');
+
+    return res.map((item: any) => {
       const fixed = fixKeysName(item);
 
       fixed.date = new Date();

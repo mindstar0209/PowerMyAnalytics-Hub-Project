@@ -188,3 +188,15 @@ export const HubspotPropertiesSearchLastModifiedDate: Dictionary<string> = {
   tickets: 'hs_lastmodifieddate',
   line_items: 'hs_lastmodifieddate',
 };
+
+export const HubSpotTrafficSource: Dictionary = {
+  OFFLINE: 'Offline',
+  ORGANIC_SEARCH: 'Organic search',
+  PAID_SOCIAL: 'Paid social',
+  DIRECT_TRAFFIC: 'Direct traffic',
+  PAID_SEARCH: 'Paid search',
+  REFERRALS: 'Referrals',
+  EMAIL_MARKETING: 'Email marketing',
+  OTHER_CAMPAIGNS: 'Other campaigns',
+  SOCIAL_MEDIA: 'Social media',
+};

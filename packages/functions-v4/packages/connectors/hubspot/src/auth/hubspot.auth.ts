@@ -9,6 +9,10 @@ export class HubSpotAuth extends UserGrantAuth<HubspotAccount> {
    * Admin Users: morgan.jones@powermyanalytics.com
    * Can emulate redirect: only 1 redirectUri per app - production
    */
+  additionalRedirectAuthFields = {
+    // Warning Optional scopes should not be update it the UI app settings
+    optional_scope: 'social tickets e-commerce crm.objects.custom.read',
+  };
 
   constructor() {
     super('hubspot', {

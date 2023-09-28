@@ -8,7 +8,7 @@ import {HubspotAccount, HubSpotCustomObject, HubSpotCustomProperty} from '../hub
 
 import {FirebaseDatabase} from '@firebase/database-types';
 import {wait} from '@pma/shared/utils/wait/wait';
-import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
+import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {
   canSplitDateRange,
   canSplitTime,
@@ -95,11 +95,12 @@ export class HubspotAPIClient {
     }
     if ('status' in json && json.status === 'error') {
       console.error(json);
+
       if (
         json.message.indexOf('does not have proper permissions!') > -1 ||
         json.message.indexOf('Insufficient scopes') > -1
       ) {
-        throw new AuthorizationError("Your account's hubspot plan doesn't have access to this report");
+        throw new UnrecoverableError("Your account's hubspot plan doesn't have access to this report");
       }
       if (json.message.indexOf('You have reached your secondly limit.') > -1) {
         throw new TryAgainSoonError('Search endpoints secondly limit');

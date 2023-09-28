@@ -9,10 +9,7 @@ import {
   PaginationComplexResponse,
 } from '../../data-response/data-response';
 import {ProviderAccountDocument} from '../../account.document';
-import {
-  ReportDataConfig,
-  ReportFilters,
-} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {
   NotImplementedError,
   TryAgainSoonError,
@@ -23,6 +20,7 @@ import {ReportParams} from '../reporter/connector.reporter.schema';
 import * as httpErrors from 'http-errors';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {escapeDBString} from '@pma-functions/shared/src/escape-db-string/escape-db-string';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 
 type ConnectorReportType = 'daily' | 'lifetime' | 'invariant';
 
@@ -33,6 +31,7 @@ export interface ConnectorReportJoin {
   onlyLastRow?: boolean;
   filters?: string[][];
   extra?: Dictionary<ConnectorReportJoin>; // built on-the-fly with fullTablesJoin function
+  depth?: number; // built on-the-fly with fullTablesJoin function
 }
 
 export abstract class ConnectorReport<
@@ -140,9 +139,7 @@ export abstract class ConnectorReport<
     }
 
     // Data may be a generator
-    console.log('report', report.data);
     const data: any[] = Array.from(report.data);
-    console.log('report', data);
 
     if (report.extras.length === 0) {
       return data;
@@ -240,7 +237,7 @@ export abstract class ConnectorReport<
     return;
   }
 
-  filters(config: S): ReportFilters | undefined {
+  filters(config: S): ReportFilter | undefined {
     return undefined;
   }
 

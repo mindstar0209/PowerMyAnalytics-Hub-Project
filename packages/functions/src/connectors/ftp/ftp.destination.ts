@@ -88,16 +88,33 @@ export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
             console.log('Uploading', fileName);
             if (exportData.destinationConfig.fileFormat === 'csv') {
               if (reportData.report.templateName === 'Cost Imports') {
+                const filteredFields = res.schema
+                  .filter((s: any) => s.name === 'utm_source' || s.name === 'utm_medium')
+                  .map((s: any) => s.name);
+                if (filteredFields.length < 2) {
+                  if (!filteredFields.includes('utm_source')) {
+                    res.schema.push({name: 'utm_source'} as any);
+                  }
+                  if (!filteredFields.includes('utm_medium')) {
+                    res.schema.push({name: 'utm_medium'} as any);
+                  }
+                }
                 res.data.map((row: any) => {
                   dateFields.map(field => {
                     if (field in row) {
                       row[field] = toShortISO(row[field]);
                     }
                   });
+                  if (!row['utm_source']) {
+                    row['utm_source'] = reportData.report.connector;
+                  }
+                  if (!row['utm_medium']) {
+                    row['utm_medium'] = 'cpc';
+                  }
                   return row;
                 });
               }
-              const json2csvParser = new JSONParser({fields: Object.keys(res.data[0])});
+              const json2csvParser = new JSONParser({fields: res.schema.map(s => s.name)});
               const csvData = json2csvParser.parse(res.data);
               await client.uploadFrom(csvData, fileName);
             } else {

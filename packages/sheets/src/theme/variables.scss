@@ -1,10 +1,11 @@
 @use '@angular/material' as mat;
 @use 'sass:map';
 @import '@angular/material/theming';
+@include mat.core();
 
 // Define basic palettes
-$app-primary: mat.define-palette(mat.$orange-palette);
-$app-accent: mat.define-palette(mat.$blue-palette, A200, A100, A400);
+$app-primary: mat.define-palette(mat.$blue-palette, A200, A100, A400);
+$app-accent: mat.define-palette(mat.$orange-palette);
 $app-warn: mat.define-palette(mat.$red-palette);
 
 // Define custom palettes using PMA colors (http://mcg.mbitson.com)

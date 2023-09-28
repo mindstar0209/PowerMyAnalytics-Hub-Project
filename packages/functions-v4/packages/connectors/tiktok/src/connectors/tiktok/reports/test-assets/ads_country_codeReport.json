@@ -1,0 +1,47 @@
+[
+  {
+    "metrics": {
+      "result": "0",
+      "real_time_conversion": "0",
+      "conversion": "0",
+      "clicks": "0",
+      "impressions": "0",
+      "real_time_result": "0",
+      "spend": "0.000"
+    },
+    "dimensions": {
+      "country_code": "None",
+      "advertiser_id": "7104045168843653122"
+    }
+  },
+  {
+    "metrics": {
+      "result": "672561",
+      "real_time_conversion": "0",
+      "conversion": "0",
+      "clicks": "144312",
+      "impressions": "9197849",
+      "real_time_result": "672561",
+      "spend": "4078.860"
+    },
+    "dimensions": {
+      "country_code": "MX",
+      "advertiser_id": "7104045168843653122"
+    }
+  },
+  {
+    "metrics": {
+      "result": "0",
+      "real_time_conversion": "0",
+      "conversion": "0",
+      "clicks": "0",
+      "impressions": "0",
+      "real_time_result": "0",
+      "spend": "0.000"
+    },
+    "dimensions": {
+      "country_code": "PE",
+      "advertiser_id": "7104045168843653122"
+    }
+  }
+]

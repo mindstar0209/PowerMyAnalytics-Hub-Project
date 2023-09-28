@@ -99,7 +99,7 @@ export class GoogleMybusinessConnector extends DataConnector<
     sourceNames: ['GOOGLE_MY_BUSINESS'],
     appsScriptId: '1Piin8Q1P-nS5hzIf3hlt_BxkaS15WGerM73H8tK_LZmeOd8pYqeuYZ-g',
     deploymentId: 'AKfycbzIHINVV9n225Eep9or9gUuZqtC978IL8e4ugckK56hcMyVR8YRjqqcpbkPgKyEW_UM',
-    templateId: 'c7a937f4-bc0c-4d1a-b716-6c1eae6ce19d',
+    templateId: 'c5d21e89-2bec-4d76-81a8-1dea8f9e5f8c',
   };
 
   reportTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews', 'search_insights'];

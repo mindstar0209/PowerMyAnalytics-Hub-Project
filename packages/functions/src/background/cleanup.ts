@@ -183,19 +183,18 @@ export class CleanupCron {
         try {
           await sql.query(`KILL ${connection.Id}`);
         } catch (e) {
-          console.error('Failed to kill');
+          console.error('Failed to kill', e.message);
         }
       }
 
-      if (isAsleepLong || isMetaTableLock) {
+      if ((isAsleepLong || isMetaTableLock) && connection.User == 'firebase') {
+        // can kill only firebase connections "You are not owner of thread 43838"
         commands.push(`KILL ${connection.Id}`);
       }
     }
 
-    try {
+    if (commands.length) {
       await sql.query(commands.join('; '));
-    } catch (e) {
-      console.error('Failed to kill', e.message);
     }
   }
 

@@ -1,14 +1,8 @@
 import fetch from 'node-fetch';
-import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import * as httpErrors from 'http-errors';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {CriteoCampaignsReportBody} from '../connectors/criteo/reports/campaigns.report';
-import {CriteoAccount} from '../criteo.account';
-
-interface CriteoSubAccount {
-  id: number;
-  name: string;
-}
+import {CriteoAccount, CriteoSubAccount} from '../criteo.account';
 
 export class CriteoAPIClient {
   private readonly accessToken: string;
@@ -24,28 +18,26 @@ export class CriteoAPIClient {
 
     console.info('requesting Criteo', url, this.accessToken, type, method, body, otherParams);
 
-    let res;
-    try {
-      res = await fetch(url, {
-        headers: {
-          authorization: 'Bearer ' + this.accessToken,
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify(body),
-        method,
-      });
-    } catch (e) {
-      console.error(e);
-      if (e.errno === 'ECONNRESET') {
-        // try to catch fetch econnreset TODO Amit try again live
-        throw new TryAgainSoonError('fetch error, econnreset');
-      }
-      throw new Error('Investigate unknown fetch error');
-    }
+    const res = await fetch(url, {
+      headers: {
+        authorization: 'Bearer ' + this.accessToken,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      method,
+    });
 
     // Must trim before parsing for `type=='report'`
     const text = await res.text();
-    const json = JSON.parse(text.trim());
+    let json: any;
+    try {
+      json = JSON.parse(text.trim());
+    } catch (e) {
+      console.error(e);
+      console.error(text);
+      console.error(text.trim());
+      throw new Error('Investigate unknown fetch error, not JSON');
+    }
 
     if ('message' in json) {
       if (json.message === 'You do not have access to this resource.') {

@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {TwitterAccount, TwitterOAuthProvider} from './twitter.oauth';
@@ -13,7 +13,11 @@ export interface TwitterReportDataConfig extends ReportDataConfig {
   page?: any;
 }
 
-export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuthProvider, TwitterReportDataConfig> {
+export class TwitterConnector extends MigratedDataConnector<
+  TwitterAccount,
+  TwitterOAuthProvider,
+  TwitterReportDataConfig
+> {
   title = 'Twitter Analytics';
   wwwConnectorId = 'twitter';
 
@@ -32,7 +36,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
   dataStudioConfig = {
     appsScriptId: '1Q6Z7h9SVjIgPIQrbV5Csp8zZnl49goemfeQsTTF6oWzbWsli6ww7ftQC',
     deploymentId: 'AKfycbyuHGP0JwDlevtwlwY-jI_dHqEokgcyG3l_ejBC8_cSY78UrbB8i17c',
-    templateId: 'a0afda86-b7dc-4448-9f9d-cc13358f307f',
+    templateId: '4eab51c1-f36a-42da-9e88-ab32f2cf2a1d',
   };
 
   tablesJoin = {

@@ -733,6 +733,7 @@
     "groupCreated": "Group created",
     "groupRenamed": "Group renamed",
     "reportName": "Report Name",
+    "reportNameError": "This report name is taken.",
     "reportSave": "Save",
     "reportCancel": "Cancel",
     "reportRefreshDuringEdit": "Preview",

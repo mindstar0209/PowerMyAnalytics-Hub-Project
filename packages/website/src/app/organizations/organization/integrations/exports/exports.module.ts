@@ -26,6 +26,7 @@ import {ExportRoutingModule} from './exports-routing.module';
 import {ExportsComponent} from './exports.component';
 import {ExportConfigurationsComponent} from './export-configurations/export-configurations.component';
 import {ExportDialogComponent} from './components/export-dialog/export-dialog.component';
+import {ProvidersModule} from '../../providers/providers.module';
 
 @NgModule({
   declarations: [ExportsComponent, ExportConfigurationsComponent, ExportDialogComponent],
@@ -52,6 +53,7 @@ import {ExportDialogComponent} from './components/export-dialog/export-dialog.co
     MatButtonToggleModule,
     MatStepperModule,
     MatProgressSpinnerModule,
+    ProvidersModule,
   ],
 })
 export class ExportsModule {}

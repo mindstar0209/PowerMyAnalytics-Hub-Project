@@ -20,7 +20,7 @@
             <ng-container *ngIf="providersState$ | async as providers">
               <ng-container *ngIf="providers.isInitialized">
                 <!-- Choose destination type -->
-                <mat-spinner *ngIf="destinationTypes.length == 0" [diameter]="50"></mat-spinner>
+                <mat-spinner *ngIf="destinationTypes.length === 0" [diameter]="50"></mat-spinner>
                 <mat-form-field
                   *ngIf="destinationTypes.length > 0"
                   appearance="fill"
@@ -57,7 +57,7 @@
                   *ngIf="form.get('destination.destinationType').value"
                   class="flex-row-between flex-row-align-center">
                   <!-- No account exists-->
-                  <span *ngIf="destinationAccountsFiltered.length == 0" class="color-warn">{{
+                  <span *ngIf="destinationAccountsFiltered.length === 0" class="color-warn">{{
                     t('form.destinationsNone')
                   }}</span>
 
@@ -160,12 +160,12 @@
               <div class="flex-row-between flex-row-align-center">
                 <!-- No report or group exists -->
                 <span
-                  *ngIf="form.get('report.reportOrGroup').value == 'report' && reports.length == 0"
+                  *ngIf="form.get('report.reportOrGroup').value === 'report' && reports.length === 0"
                   class="color-warn"
                   >{{ t('form.reportsNone') }}</span
                 >
                 <span
-                  *ngIf="form.get('report.reportOrGroup').value == 'group' && reportGroups.length == 0"
+                  *ngIf="form.get('report.reportOrGroup').value === 'group' && reportGroups.length === 0"
                   class="color-warn"
                   >{{ t('form.reportGroupsNone') }}</span
                 >
@@ -173,23 +173,23 @@
                 <!-- Select a report or group -->
                 <mat-form-field
                   *ngIf="
-                    (form.get('report.reportOrGroup').value == 'report' && reports.length > 0) ||
-                    (form.get('report.reportOrGroup').value == 'group' && reportGroups.length > 0)
+                    (form.get('report.reportOrGroup').value === 'report' && reports.length > 0) ||
+                    (form.get('report.reportOrGroup').value === 'group' && reportGroups.length > 0)
                   "
                   appearance="fill"
                   class="form-margin-top field-smaller"
                   [matTooltipClass]="'explanation-tooltip'"
                   [matTooltipPosition]="'right'"
                   [matTooltip]="t('form.tooltips.reportGroup')">
-                  <mat-label *ngIf="form.get('report.reportOrGroup').value == 'report'">{{
+                  <mat-label *ngIf="form.get('report.reportOrGroup').value === 'report'">{{
                     t('form.report')
                   }}</mat-label>
-                  <mat-label *ngIf="form.get('report.reportOrGroup').value == 'group'">{{
+                  <mat-label *ngIf="form.get('report.reportOrGroup').value === 'group'">{{
                     t('form.reportGroup')
                   }}</mat-label>
                   <mat-select formControlName="report">
                     <!-- Report groups -->
-                    <ng-container *ngIf="form.get('report.reportOrGroup').value == 'group'">
+                    <ng-container *ngIf="form.get('report.reportOrGroup').value === 'group'">
                       <ng-container *ngFor="let group of reportGroups">
                         <mat-option [value]="group.id"
                           ><span class="option-bold">{{ group.groupName }}</span
@@ -199,7 +199,7 @@
                     </ng-container>
 
                     <!-- Reports -->
-                    <ng-container *ngIf="form.get('report.reportOrGroup').value == 'report'">
+                    <ng-container *ngIf="form.get('report.reportOrGroup').value === 'report'">
                       <ng-container *ngFor="let report of reports">
                         <mat-option [value]="report.id">{{ report.name }}</mat-option>
                       </ng-container>
@@ -215,8 +215,8 @@
                 <button
                   mat-icon-button
                   *ngIf="
-                    form.get('report.reportOrGroup').value == 'report' ||
-                    form.get('report.reportOrGroup').value == 'group'
+                    form.get('report.reportOrGroup').value === 'report' ||
+                    form.get('report.reportOrGroup').value === 'group'
                   "
                   (click)="addReport()"
                   [matTooltipClass]="'explanation-tooltip'"
@@ -272,7 +272,7 @@
               *ngIf="
                 form.get('schedule.schedulePeriod').value &&
                 form.get('schedule.schedulePeriod').value !== 'hour' &&
-                (form.get('schedule.schedulePeriod').value == 'day' || form.get('schedule.schedulePeriodValue').value)
+                (form.get('schedule.schedulePeriod').value === 'day' || form.get('schedule.schedulePeriodValue').value)
               ">
               <mat-label>Hour in Timezone:&nbsp;{{ timezoneName }}</mat-label>
               <mat-select formControlName="schedulePeriodHour">

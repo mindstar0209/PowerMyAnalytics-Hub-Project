@@ -91,6 +91,13 @@
                           <span>&nbsp;{{ destination.account.displayName }}</span>
                           <span *ngIf="destination.account.email"> ({{ destination.account.email }})</span>
                         </div>
+                        <app-remove-account-button
+                          [id]="destination.accountId"
+                          [type]="destination.provider"
+                          [displayName]="destination.account.displayName"
+                          (remove)="onDestinationAccountRemoved(destination.accountId)">
+                        </app-remove-account-button>
+                        <!--                        TODO fix styling to fit mat-option line-->
                       </mat-option>
                     </mat-select>
 

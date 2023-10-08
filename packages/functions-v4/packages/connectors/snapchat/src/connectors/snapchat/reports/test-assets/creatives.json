@@ -19,16 +19,12 @@
       "top_snap_media_id": "523930d4-d892-4545-92ba-6432cf9e3515",
       "top_snap_crop_position": "MIDDLE",
       "ad_product": "SNAP_AD",
-      "collection_properties": {
-        "interaction_zone_id": "66eee22d-1fb8-46a0-8c30-d779399d6d28",
-        "default_fallback_interaction_type": "WEB_VIEW",
-        "web_view_properties": {
-          "url": "https://www.powermyanalytics.com?utm_source=snapchat&utm_medium=cpc&utm_campaign=Awareness&utm_content=mock_content&utm_term=mock_term",
-          "allow_snap_javascript_sdk": false,
-          "use_immersive_mode": false,
-          "deep_link_urls": [],
-          "block_preload": false
-        }
+      "web_view_properties": {
+        "url": "https://www.powermyanalytics.com?utm_source=snapchat&utm_medium=cpc&utm_campaign=Awareness&utm_content=mock_content&utm_term=mock_term",
+        "allow_snap_javascript_sdk": false,
+        "use_immersive_mode": false,
+        "deep_link_urls": [],
+        "block_preload": false
       }
     }
   }

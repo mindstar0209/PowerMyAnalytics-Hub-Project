@@ -10,7 +10,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SnapchatReportDataConfig} from '../constants';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
-import {setupMockAccountsReport} from './_base.dimensions.report.spec';
+import {setupMockBaseDimensionsReport} from './_base.dimensions.report.spec';
 
 describe('SnapchatCreativesReport', () => {
   const account = {id: '123456', adAccounts: [{id: '123456'}, {id: '7890'}]} as unknown as SnapchatAccount;
@@ -32,8 +32,8 @@ describe('SnapchatCreativesReport', () => {
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new SnapchatCreativesReport(),
-    () => setupMockAccountsReport(() => data),
-    'undefined',
+    () => setupMockBaseDimensionsReport(() => data),
+    undefined,
     {type: 'creatives', ad_account: '123456'}
   );
 
@@ -58,7 +58,7 @@ describe('SnapchatCreativesReport', () => {
   });
 
   it('should get an empty report', async () => {
-    setupMockAccountsReport(() => new DataResponse([]));
+    setupMockBaseDimensionsReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 
@@ -66,7 +66,7 @@ describe('SnapchatCreativesReport', () => {
   });
 
   it('should return expected data', async () => {
-    setupMockAccountsReport(() => data);
+    setupMockBaseDimensionsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
     const creative = res.data[0];
@@ -77,8 +77,8 @@ describe('SnapchatCreativesReport', () => {
     expect(creative.creative_name).toEqual('Awareness');
   });
 
-  it('should return expected web_view_properties', async () => {
-    setupMockAccountsReport(() => data);
+  it('should contain UTM`s', async () => {
+    setupMockBaseDimensionsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
     const creative = res.data[0];
@@ -91,8 +91,8 @@ describe('SnapchatCreativesReport', () => {
     expect(utm.term).toEqual('mock_term');
   });
 
-  it('should not contain extra fields', async () => {
-    setupMockAccountsReport(() => data);
+  it('should not contain deleted fields', async () => {
+    setupMockBaseDimensionsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
 
@@ -105,13 +105,22 @@ describe('SnapchatCreativesReport', () => {
   });
 
   it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+    const extras = [
+      new PaginationComplexResponse('https://adsapi.snapchat.com/v1/adaccounts/123456/creatives/cursor=2'),
+    ];
 
-    const reportSpyOn = setupMockAccountsReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockBaseDimensionsReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {...config, page: '1000'});
+    const res = await report.report(account, dateRange, {
+      ...config,
+      page: 'https://adsapi.snapchat.com/v1/adaccounts/123456/creatives/cursor=1',
+    });
 
-    expect(reportSpyOn).toHaveBeenCalledWith('creatives', '1000', '123456');
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      'creatives',
+      '123456',
+      'https://adsapi.snapchat.com/v1/adaccounts/123456/creatives/cursor=1'
+    );
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

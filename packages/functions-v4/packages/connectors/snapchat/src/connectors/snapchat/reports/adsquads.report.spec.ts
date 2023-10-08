@@ -10,7 +10,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SnapchatReportDataConfig} from '../constants';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
-import {setupMockAccountsReport} from './_base.dimensions.report.spec';
+import {setupMockBaseDimensionsReport} from './_base.dimensions.report.spec';
 
 describe('SnapchatAdsquadsReport', () => {
   const account = {id: '123456', adAccounts: [{id: '123456'}, {id: '7890'}]} as unknown as SnapchatAccount;
@@ -32,7 +32,7 @@ describe('SnapchatAdsquadsReport', () => {
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new SnapchatAdsquadsReport(),
-    () => setupMockAccountsReport(() => data),
+    () => setupMockBaseDimensionsReport(() => data),
     undefined,
     {type: 'adsquads', ad_account: '123456'}
   );
@@ -58,7 +58,7 @@ describe('SnapchatAdsquadsReport', () => {
   });
 
   it('should get an empty report', async () => {
-    setupMockAccountsReport(() => new DataResponse([]));
+    setupMockBaseDimensionsReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 
@@ -66,7 +66,7 @@ describe('SnapchatAdsquadsReport', () => {
   });
 
   it('should return expected data', async () => {
-    setupMockAccountsReport(() => data);
+    setupMockBaseDimensionsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
     const adsquad = res.data[0];
@@ -79,8 +79,8 @@ describe('SnapchatAdsquadsReport', () => {
     expect(adsquad.bid).toEqual(1000000);
   });
 
-  it('should not contain extra fields', async () => {
-    setupMockAccountsReport(() => data);
+  it('should not contain deleted fields', async () => {
+    setupMockBaseDimensionsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
 
@@ -90,28 +90,27 @@ describe('SnapchatAdsquadsReport', () => {
       expect(row).not.toHaveProperty('status');
       expect(row).not.toHaveProperty('daily_budget_micro');
       expect(row).not.toHaveProperty('bid_micro');
-    });
-  });
-
-  it('should not contain targeting', async () => {
-    const reportSpyOn = setupMockAccountsReport(() => data);
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(reportSpyOn).toHaveBeenCalledWith('adsquads', undefined, '123456');
-    res.data.forEach((row: DataResponse) => {
       expect(row).not.toHaveProperty('targeting');
     });
   });
 
   it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+    const extras = [
+      new PaginationComplexResponse('https://adsapi.snapchat.com/v1/adaccounts/123456/adsquads/cursor=2'),
+    ];
 
-    const reportSpyOn = setupMockAccountsReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockBaseDimensionsReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {...config, page: '1000'});
+    const res = await report.report(account, dateRange, {
+      ...config,
+      page: 'https://adsapi.snapchat.com/v1/adaccounts/123456/adsquads/cursor=1',
+    });
 
-    expect(reportSpyOn).toHaveBeenCalledWith('adsquads', '1000', '123456');
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      'adsquads',
+      '123456',
+      'https://adsapi.snapchat.com/v1/adaccounts/123456/adsquads/cursor=1'
+    );
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

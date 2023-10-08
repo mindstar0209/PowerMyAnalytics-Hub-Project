@@ -9,7 +9,7 @@ import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {SnapchatConnector} from '../snapchat.connector';
-import {setupMockStatsReport} from './_base.campaign.stats.report.spec';
+import {setupMockStatsReport} from './_base.stats.report.spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 describe('SnapchatStatsRegionReport', () => {
@@ -40,13 +40,14 @@ describe('SnapchatStatsRegionReport', () => {
     {type: 'stats_region', ad_account: '123456'}
   );
 
-  it('should contain modified region fields', async () => {
+  it('should contain modified region', async () => {
     report.type = 'stats_region';
 
     setupMockStatsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
     const stat = res.data[0];
+
     expect(stat.region).toEqual('BLUE MOUNTAINS');
   });
 });

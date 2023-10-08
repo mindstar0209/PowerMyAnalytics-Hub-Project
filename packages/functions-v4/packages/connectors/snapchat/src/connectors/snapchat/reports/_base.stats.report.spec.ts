@@ -11,9 +11,9 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {SnapchatReportDataConfig} from '../constants';
 import path from 'path';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
-import {SnapchatBaseStatsReport} from './_base.campaign.stats.report';
+import {SnapchatBaseStatsReport} from './_base.stats.report';
 
-class MockCampaignStatsReport extends SnapchatBaseStatsReport {
+class MockBaseStatsReport extends SnapchatBaseStatsReport {
   type = 'mock';
   breakdownDimension = 'mock';
 }
@@ -29,29 +29,30 @@ export function setupMockStatsReport(func: CallableFunction) {
   jest.spyOn(SnapchatAuth, 'getClient').mockImplementation(() => api);
   return jest.spyOn(api, 'stats');
 }
+
 describe('SnapchatBaseStatsReport', () => {
   const account = {adAccounts: [{id: '123456'}, {id: '7890'}]} as unknown as SnapchatAccount;
 
-  let report: MockCampaignStatsReport;
+  let report: MockBaseStatsReport;
   let dateRange: DateRange;
   let config: SnapchatReportDataConfig;
   let data: Dictionary;
 
   beforeEach(() => {
-    report = new MockCampaignStatsReport();
+    report = new MockBaseStatsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'mock', ad_account: '123456'};
-    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats.json')));
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats_country.json')));
   });
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new MockCampaignStatsReport(),
+    new MockBaseStatsReport(),
     () => setupMockStatsReport(() => data),
     undefined,
-    {type: 'stats_country', ad_account: '123456'}
+    {type: 'mock', ad_account: '123456'}
   );
 
   it('should always get empty queries', () => {
@@ -60,10 +61,21 @@ describe('SnapchatBaseStatsReport', () => {
     expect(queries).toEqual([]);
   });
 
-  it('should get the correct reportQueries', () => {
+  it('should get the correct report queries', () => {
     const queries = report.reportQueries(account);
 
-    expect(queries).toEqual([{ad_account: '123456'}, {ad_account: '7890'}]);
+    expect(queries).toEqual([
+      {
+        ad_account: '123456',
+        attribution_windows: '',
+        conversion_type: '',
+      },
+      {
+        ad_account: '7890',
+        attribution_windows: '',
+        conversion_type: '',
+      },
+    ]);
   });
 
   it('empty account should get empty queries', () => {

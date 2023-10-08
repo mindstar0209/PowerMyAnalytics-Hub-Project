@@ -7,6 +7,9 @@ export interface SnapchatReportDataConfig extends ReportDataConfig {
   conversion_type?: string;
 }
 
+export interface SnapchatDimensionsReportDataConfig extends ReportDataConfig {
+  ad_account: string;
+}
 export const snapchatCoreMetrics = [
   'impressions',
   'swipes',
@@ -143,3 +146,5 @@ export const statsReportFields = snapchatCoreMetrics
   .concat(snapchatAdditionalMetrics);
 
 export const campaignStatsReportFields = snapchatBreakdownMetrics.concat(snapchatConversionMetrics);
+
+export const MAX_API_CALLS_PER_SEC = 100;

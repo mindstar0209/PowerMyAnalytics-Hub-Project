@@ -13,7 +13,7 @@ describe('Snapchat API (online)', () => {
   beforeAll(async () => {
     servicesInitFirebase(firestore());
     SnapchatAPIClient.rtdb = database();
-    const accountSnapshot = await accountsService.get('snapchat-385e7b61-15a4-4d09-8e32-751bdd05b2c4');
+    const accountSnapshot = await accountsService.get('snapchat-d7648645-61d6-4332-9692-8bd7f44505aa');
     account = await auth.getAccount(accountSnapshot);
     adAccountId = account.adAccounts![0].id;
 
@@ -42,7 +42,7 @@ describe('Snapchat API (online)', () => {
     expect(res).toBeDefined();
   });
 
-  it('should return expected subAccount data', async () => {
+  it('should get expected sub accounts ', async () => {
     const res = await client.accounts();
 
     const subAccount = res[0];
@@ -51,31 +51,31 @@ describe('Snapchat API (online)', () => {
     expect(subAccount).toBeDefined();
   });
 
-  it('should return expected for creatives data', async () => {
-    const res = await client.requestReports('creatives', undefined, adAccountId);
+  it('should get expected creatives', async () => {
+    const res = await client.requestReports('creatives', adAccountId);
 
     expect(res.data).toBeDefined();
   });
 
-  it('should return expected for campaigns data', async () => {
-    const res = await client.requestReports('campaigns', undefined, adAccountId);
+  it('should get expected campaigns', async () => {
+    const res = await client.requestReports('campaigns', adAccountId);
 
     expect(res.data).toBeDefined();
   });
 
-  it('should return expected for ads data', async () => {
-    const res = await client.requestReports('ads', undefined, adAccountId);
+  it('should get expected ads', async () => {
+    const res = await client.requestReports('ads', adAccountId);
 
     expect(res.data).toBeDefined();
   });
 
-  it('should return expected for adsquads data', async () => {
-    const res = await client.requestReports('adsquads', undefined, adAccountId);
+  it('should get expected adsquads', async () => {
+    const res = await client.requestReports('adsquads', adAccountId);
 
     expect(res.data).toBeDefined();
   });
 
-  it('should return expected stats data', async () => {
+  it('should get expected stats', async () => {
     const res = await client.stats(adAccountId, {
       action_report_time: 'conversion',
       granularity: 'TOTAL',

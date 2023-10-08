@@ -1,13 +1,16 @@
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {SnapchatAccount} from '../../../snapchat.account';
-import {SnapchatReportDataConfig} from '../constants';
-import {snapchatDefaultQueries} from './util';
+import {SnapchatDimensionsReportDataConfig} from '../constants';
 
-export abstract class SnapchatDimensionsBaseReport extends DateInvariantConnectorReport<
+export abstract class SnapchatBaseDimensionsReport extends DateInvariantConnectorReport<
   SnapchatAccount,
-  SnapchatReportDataConfig
+  SnapchatDimensionsReportDataConfig
 > {
   queries(account: SnapchatAccount) {
-    return snapchatDefaultQueries(account);
+    const adAccounts = account.adAccounts ?? [];
+
+    return adAccounts.map(a => ({
+      ad_account: a.id,
+    }));
   }
 }

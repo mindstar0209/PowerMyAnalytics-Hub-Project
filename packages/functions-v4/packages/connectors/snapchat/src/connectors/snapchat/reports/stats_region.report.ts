@@ -1,4 +1,4 @@
-import {SnapchatBaseStatsReport} from './_base.campaign.stats.report';
+import {SnapchatBaseStatsReport} from './_base.stats.report';
 
 export class SnapchatStatsRegionReport extends SnapchatBaseStatsReport {
   type = 'stats_region';

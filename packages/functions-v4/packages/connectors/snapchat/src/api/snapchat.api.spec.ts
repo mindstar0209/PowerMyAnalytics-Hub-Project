@@ -2,6 +2,7 @@ import {SnapchatAccount} from '../snapchat.account';
 import {SnapchatAPIClient} from './snapchat.api';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {wait} from '@pma/shared/utils/wait/wait';
+import {MAX_API_CALLS_PER_SEC} from '../connectors/snapchat/constants';
 
 describe('Snapchat API (offline)', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -25,7 +26,7 @@ describe('Snapchat API (offline)', () => {
 
   it('should wait when lock is maxed out', async () => {
     const promises = [];
-    for (let i = 0; i < 102; i++) {
+    for (let i = 0; i < MAX_API_CALLS_PER_SEC + 2; i++) {
       promises.push(client.APILockRetryTime());
     }
 
@@ -37,7 +38,7 @@ describe('Snapchat API (offline)', () => {
 
   it('should unlock after one second', async () => {
     const promises = [];
-    for (let i = 0; i < 101; i++) {
+    for (let i = 0; i < MAX_API_CALLS_PER_SEC + 1; i++) {
       promises.push(client.APILockRetryTime());
     }
 

@@ -22,7 +22,7 @@ describe('SnapchatConnectorSchema', () => {
     } as unknown as SnapchatAccount;
   });
 
-  it('should create schema', () => {
+  it('should create', () => {
     expect(schema).toBeTruthy();
   });
 

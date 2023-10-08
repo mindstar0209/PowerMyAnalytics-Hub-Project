@@ -19,11 +19,11 @@
                 {
                   "impressions": 23433,
                   "swipes": 141,
-                  "country": "au",
+                  "min_age": "18",
+                  "gender": "FEMALE",
                   "conversion_purchases": 3,
                   "spend": 190136020,
-                  "conversion_purchases_value": 22312318,
-                  "region": "Blue Mountains"
+                  "conversion_purchases_value": 22312318
                 }
               ]
             }

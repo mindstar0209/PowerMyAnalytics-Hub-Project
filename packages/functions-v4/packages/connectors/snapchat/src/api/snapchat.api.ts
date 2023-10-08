@@ -5,6 +5,7 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {wait} from '@pma/shared/utils/wait/wait';
 import fetch from 'node-fetch';
 import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
+import {MAX_API_CALLS_PER_SEC} from '../connectors/snapchat/constants';
 
 export class SnapchatAPIClient {
   apiUrl = 'https://adsapi.snapchat.com/v1/';
@@ -21,10 +22,10 @@ export class SnapchatAPIClient {
         const currentSec = Math.floor(Date.now() / 1000);
         if (lock) {
           if (currentSec === lock.sec) {
-            if (lock.count < 100) {
+            if (lock.count < MAX_API_CALLS_PER_SEC) {
               return {sec: lock.sec, count: ++lock.count};
             } else {
-              resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
+              resolve(MAX_API_CALLS_PER_SEC * 10 - (Date.now() % 1000)); // wait the rest of the second
               return; // Abort transaction
             }
           }
@@ -129,9 +130,9 @@ export class SnapchatAPIClient {
     return new DataResponse(req.data);
   }
 
-  async requestReports(type: string, page: string | undefined, ad_account: string) {
+  async requestReports(type: string, ad_account: string, page?: string) {
     const req = await this.request(page || `adaccounts/${ad_account}/${type}`, {limit: 1000}, Boolean(page));
 
-    return new DataResponse(req.data[type]);
+    return new DataResponse(req.data[type], req.extras);
   }
 }

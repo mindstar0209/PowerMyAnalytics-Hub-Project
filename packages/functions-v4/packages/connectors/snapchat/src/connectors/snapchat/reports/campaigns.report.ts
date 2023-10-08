@@ -2,21 +2,22 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
 import {validateAdAccount} from './util';
-import {SnapchatReportDataConfig} from '../constants';
-import {SnapchatDimensionsBaseReport} from './_base.dimensions.report';
+import {SnapchatDimensionsReportDataConfig} from '../constants';
+import {SnapchatBaseDimensionsReport} from './_base.dimensions.report';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export class SnapchatCampaignsReport extends SnapchatDimensionsBaseReport {
+export class SnapchatCampaignsReport extends SnapchatBaseDimensionsReport {
   type = 'campaigns';
 
-  async report(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig) {
+  async report(account: SnapchatAccount, dateRange: DateRange, config: SnapchatDimensionsReportDataConfig) {
     validateAdAccount(account, config.ad_account);
 
     const client = SnapchatAuth.getClient(account);
 
     // https://marketingapi.snapchat.com/docs/#get-all-campaigns
-    const req = await client.requestReports(this.type, config.page, config.ad_account);
+    const campaigns = await client.requestReports(this.type, config.ad_account, config.page);
 
-    return req.map((entity: any) => {
+    const report = campaigns.data.map((entity: any) => {
       const fixed = entity['campaign'];
       fixed.campaign_id = fixed.id;
       fixed.campaign_name = fixed.name;
@@ -33,5 +34,7 @@ export class SnapchatCampaignsReport extends SnapchatDimensionsBaseReport {
 
       return fixed;
     });
+
+    return new DataResponse(report, campaigns.extras);
   }
 }

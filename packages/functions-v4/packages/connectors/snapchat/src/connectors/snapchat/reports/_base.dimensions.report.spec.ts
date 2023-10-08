@@ -1,13 +1,13 @@
 import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatAPIClient} from '../../../api/snapchat.api';
 import {SnapchatAuth} from '../../../auth/snapchat.auth';
-import {SnapchatDimensionsBaseReport} from './_base.dimensions.report';
+import {SnapchatBaseDimensionsReport} from './_base.dimensions.report';
 
-class MockSnapchatAccountReport extends SnapchatDimensionsBaseReport {
+class MockSnapchatBaseDimensionsReport extends SnapchatBaseDimensionsReport {
   type = 'mock';
 }
 
-export function setupMockAccountsReport(func: CallableFunction) {
+export function setupMockBaseDimensionsReport(func: CallableFunction) {
   class MockSnapchatAPI {
     async requestReports(...args: any[]) {
       return func(...args);
@@ -19,13 +19,13 @@ export function setupMockAccountsReport(func: CallableFunction) {
   return jest.spyOn(api, 'requestReports');
 }
 
-describe('SnapchatAccountReport', () => {
+describe('SnapchatBaseDimensionsReport', () => {
   const account = {adAccounts: [{id: '123456'}, {id: '7890'}]} as unknown as SnapchatAccount;
 
-  let report: MockSnapchatAccountReport;
+  let report: MockSnapchatBaseDimensionsReport;
 
   beforeAll(() => {
-    report = new MockSnapchatAccountReport();
+    report = new MockSnapchatBaseDimensionsReport();
   });
 
   it('should get the correct queries', () => {

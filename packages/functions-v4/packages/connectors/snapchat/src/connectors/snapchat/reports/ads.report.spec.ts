@@ -10,7 +10,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {SnapchatReportDataConfig} from '../constants';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
-import {setupMockAccountsReport} from './_base.dimensions.report.spec';
+import {setupMockBaseDimensionsReport} from './_base.dimensions.report.spec';
 
 describe('SnapchatAdsReport', () => {
   const account = {id: '123456', adAccounts: [{id: '123456'}, {id: '7890'}]} as unknown as SnapchatAccount;
@@ -32,7 +32,7 @@ describe('SnapchatAdsReport', () => {
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new SnapchatAdsReport(),
-    () => setupMockAccountsReport(() => data),
+    () => setupMockBaseDimensionsReport(() => data),
     undefined,
     {type: 'ads', ad_account: '123456'}
   );
@@ -58,15 +58,15 @@ describe('SnapchatAdsReport', () => {
   });
 
   it('should get an empty report', async () => {
-    setupMockAccountsReport(() => new DataResponse([]));
+    setupMockBaseDimensionsReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get expected data report', async () => {
-    setupMockAccountsReport(() => data);
+  it('should get expected data', async () => {
+    setupMockBaseDimensionsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
     const entity = res.data[0];
@@ -77,15 +77,15 @@ describe('SnapchatAdsReport', () => {
   });
 
   it('should contain review status reason', async () => {
-    setupMockAccountsReport(() => data);
+    setupMockBaseDimensionsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
 
     expect(res.data[0].review_status_reasons).toEqual('some reason other reason');
   });
 
-  it('should not contain extra fields', async () => {
-    setupMockAccountsReport(() => data);
+  it('should not contain deleted fields', async () => {
+    setupMockBaseDimensionsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
 
@@ -96,13 +96,20 @@ describe('SnapchatAdsReport', () => {
   });
 
   it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+    const extras = [new PaginationComplexResponse('https://adsapi.snapchat.com/v1/adaccounts/123456/ads/cursor=2')];
 
-    const reportSpyOn = setupMockAccountsReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockBaseDimensionsReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {...config, page: '1000'});
+    const res = await report.report(account, dateRange, {
+      ...config,
+      page: 'https://adsapi.snapchat.com/v1/adaccounts/123456/ads/cursor=1',
+    });
 
-    expect(reportSpyOn).toHaveBeenCalledWith('ads', '1000', '123456');
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      'ads',
+      '123456',
+      'https://adsapi.snapchat.com/v1/adaccounts/123456/ads/cursor=1'
+    );
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

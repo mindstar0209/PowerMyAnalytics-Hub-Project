@@ -16,7 +16,11 @@ import path from 'path';
 describe('SnapchatStatsReport', () => {
   const account = {
     id: '123456',
-    adAccounts: [{id: '123456'}, {id: '7890'}, {id: '457', timezone: 'Europe/London'}],
+    adAccounts: [
+      {id: '123456', timezone: 'Europe/London'},
+      {id: '7890', timezone: 'Europe/London'},
+      {id: '457', timezone: 'Europe/London'},
+    ],
   } as unknown as SnapchatAccount;
 
   let report: SnapchatStatsReport;
@@ -34,7 +38,7 @@ describe('SnapchatStatsReport', () => {
       attribution_windows: '',
       conversion_type: '',
     };
-    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats.json')));
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats_daily.json')));
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -59,7 +63,7 @@ describe('SnapchatStatsReport', () => {
     new SnapchatStatsReport(),
     () => setupMockReport(() => data),
     undefined,
-    {type: 'stats', ad_account: '123456', fields: ['campaign']}
+    {type: 'stats', ad_account: '123456'}
   );
 
   it('should fail Ad account not found', async () => {
@@ -98,15 +102,17 @@ describe('SnapchatStatsReport', () => {
     expect(request).toEqual([]);
   });
 
-  it('should return expected data when granularity = TOTAL', async () => {
-    const reportSpyOn = setupMockReport(() => data);
+  it('should get expected data when granularity = TOTAL', async () => {
+    reportSpy = setupMockReport(
+      () => new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats_total.json')))
+    );
 
     const modifiedConfig = {...config, fields: ['ad'], attribution_windows: 'meow,test'};
 
     const res = await report.report(account, dateRange, modifiedConfig);
     const stats = res.data[0];
 
-    expect(reportSpyOn).toHaveBeenCalledWith('457', {
+    expect(reportSpy).toHaveBeenCalledWith('457', {
       action_report_time: 'conversion',
       breakdown: 'campaign',
       conversion_source_types: 'total,web,app,offline',
@@ -124,16 +130,29 @@ describe('SnapchatStatsReport', () => {
     expect(stats.date).toEqual('2023-08-18');
   });
 
-  it('should return expected data when granularity = DAY', async () => {
-    setupMockReport(() => data);
+  it('should get expected data when granularity = DAY', async () => {
+    reportSpy = setupMockReport(
+      () => new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats_daily.json')))
+    );
 
-    const res = await report.report(account, dateRange, {...config, fields: ['campaign']});
+    const res = await report.report(account, dateRange, config);
     const stats = res.data[0];
 
+    expect(reportSpy).toHaveBeenCalledWith('457', {
+      action_report_time: 'conversion',
+      breakdown: 'ad',
+      conversion_source_types: 'total,web,app,offline',
+      end_time: '2022-04-27T00:00:00+01:00',
+      fields:
+        'impressions,swipes,view_time_millis,screen_time_millis,quartile_1,quartile_2,quartile_3,view_completion,spend,video_views,attachment_quartile_1,attachment_quartile_2,attachment_quartile_3,attachment_view_completion,attachment_total_view_time_millis,attachment_video_views,story_opens,story_completes,shares,saves,total_installs,conversion_purchases,conversion_purchases_value,conversion_save,conversion_start_checkout,conversion_add_cart,conversion_view_content,conversion_add_billing,conversion_sign_ups,conversion_searches,conversion_level_completes,conversion_app_opens,conversion_page_views,conversion_subscribe,conversion_ad_click,conversion_ad_view,conversion_complete_tutorial,conversion_invite,conversion_login,conversion_share,conversion_reserve,conversion_achievement_unlocked,conversion_add_to_wishlist,conversion_spend_credits,conversion_rate,conversion_start_trial,conversion_list_view,custom_event_1,custom_event_2,custom_event_3,custom_event_4,custom_event_5,conversion_total_installs_sk_ad_network,conversion_total_installs_sk_ad_network_view,conversion_total_installs_sk_ad_network_total,earned_reach,total_reach,frequency,attachment_uniques,attachment_frequency,uniques,android_installs,ios_installs,position_impressions,paid_impressions,earned_impressions,total_impressions,native_leads,video_views_15s,video_views_time_based,play_time_millis',
+      granularity: 'DAY',
+      start_time: '2021-04-27T00:00:00+01:00',
+    });
+
     expect(res.data.length).toBeGreaterThan(0);
-    expect(stats.campaign_id).toEqual('456');
+    expect(stats.ad_id).toEqual('789');
     expect(stats.spend).toEqual(0.03);
     expect(stats.conversion_purchases_value).toEqual(22.312312);
-    expect(stats.date).toEqual('2023-08-18');
+    expect(stats.date).toEqual('2023-08-03');
   });
 });

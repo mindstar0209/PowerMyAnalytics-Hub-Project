@@ -31,10 +31,9 @@ export class HubspotFormsReport extends ConnectorReport<HubspotAccount, HubSpotR
       (config.fields.includes('form_name') || config.fields.includes('form_type'))
     ) {
       // query form dimensions only if needed
-      const formsReq = await client.formsDimensions();
+      const formsDimensions = await client.formsDimensions();
 
-      const formsRes = formsReq.data;
-      formsRes.forEach((form: any) => {
+      formsDimensions.data.forEach((form: any) => {
         formsDimensionsMap[form.guid] = this.formDimensions(form);
       });
       // TODO after adding formTypes: 'ALL' - shouldn't get to this code

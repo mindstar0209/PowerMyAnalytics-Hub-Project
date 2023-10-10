@@ -34,14 +34,14 @@ describe('HubspotTicketsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getCustomObjects(...args: any[]) {
+      async customObjectById(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getCustomObjects');
+    reportSpy = jest.spyOn(api, 'customObjectById');
 
     return reportSpy;
   }
@@ -51,7 +51,7 @@ describe('HubspotTicketsReport', () => {
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotTicketsReport(),
-    () => setupMockReport(() => data),
+    () => setupMockReport(() => new DataResponse(data)),
     'createdate',
     {type: 'tickets'}
   );
@@ -116,10 +116,46 @@ describe('HubspotTicketsReport', () => {
   });
 
   it('should get expected data', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
+    account.dealOwners = {5260509: 'Patrick Riemers'};
+    account.ticketStages = {
+      '0': {
+        label: 'Support pipeline',
+        stages: {'1': 'New', '2': 'Waiting on contact', '3': 'Waiting on us', '4': 'Closed'},
+      },
+    };
+    account.customproperties = {
+      tickets: [
+        {
+          description: 'Subject of ticket',
+          label: '',
+          name: 'subject',
+          type: 'string',
+        },
+      ],
+    };
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
-    expect(res).toBeDefined();
+    const ticket = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(ticket.createdate).toEqual('2019-01-18T13:54:45.106Z');
+    expect(ticket.date).toEqual('2019-01-18T13:54:45.106Z');
+    expect(ticket.ticket_hs_object_id).toEqual('5549256');
+    expect(ticket.hs_closed_amount_in_home_currency).toEqual(43);
+    expect(ticket.amount_in_home_currency).toEqual(43);
+    expect(ticket.hubspot_owner).toEqual('Patrick Riemers');
+    expect(ticket.hs_pipeline).toEqual('Support pipeline');
+    expect(ticket.custom).toEqual('{"subject":"test"}');
+  });
+
+  it('should not contain deleted fields', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+    const page = res.data[0];
+
+    expect(page).not.toContain('hs_createdate');
+    expect(page).not.toContain('hs_object_id');
   });
 });

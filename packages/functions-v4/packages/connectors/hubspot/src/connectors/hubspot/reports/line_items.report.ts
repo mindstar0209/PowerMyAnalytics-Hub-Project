@@ -19,29 +19,36 @@ export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccou
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && this.type in account.customObjects)
-      return await client.customObjectsReport(account, dateRange, config);
+      return await client.customObjects(account, dateRange, config);
 
     // TODO handling with line items custom properties
     const properties = HubSpotDefaultProperties[this.type];
-    const body = createBody(this.type, config, dateRange, properties);
-    const req = await client.getCustomObjects(this.type, body);
+
+    const body = createBody(config, dateRange, properties);
+
+    const req = await client.customObjectById(this.type, body);
 
     if (Array.isArray(req.data)) {
       // case of split date range
       return req;
     }
+
     const res = req.data.results;
     const indexId = 'line_item_hs_object_id';
     const report = res.map((entity: any) => entity.properties);
+
     report.forEach((datum: any) => {
       datum[indexId] = datum.hs_object_id; // unique name for object id
       delete datum.hs_object_id;
+
       datum.date = datum.createdate;
+
       return datum;
     });
+
     if (report.length) {
       // figure out line item associated deal
-      const associationsReq: DataResponse = await client.getAssociations({
+      const associationsReq = await client.associations({
         inputs: report.map((datum: any) => ({id: datum[indexId]})),
       });
 
@@ -56,6 +63,7 @@ export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccou
         datum.deal_hs_object_id = associations[datum.line_item_hs_object_id];
       });
     }
+
     return new DataResponse(report, req.extras, account.timezone);
   }
 

@@ -26,19 +26,19 @@ describe('HubspotPagesReport', () => {
     report = new HubspotPagesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'pages'};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/pages.json'));
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/pages.json')).breakdowns);
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getPagesTotal(...args: any[]) {
+      async pagesTotal(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getPagesTotal');
+    reportSpy = jest.spyOn(api, 'pagesTotal');
 
     return reportSpy;
   }
@@ -49,7 +49,7 @@ describe('HubspotPagesReport', () => {
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotPagesReport(),
     () => setupMockReport(() => data),
-    'undefined',
+    undefined,
     {type: 'pages'}
   );
 
@@ -68,7 +68,7 @@ describe('HubspotPagesReport', () => {
   });
 
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse({breakdowns: []}));
+    setupMockReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 

@@ -31,19 +31,19 @@ describe('HubspotBaseUtmContentReport', () => {
     report = new MockHubspotBaseUtmContentReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'utm_campaign'};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/utm.json'));
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/utm.json')).breakdowns;
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getUtmReport(...args: any[]) {
+      async utm(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getUtmReport');
+    reportSpy = jest.spyOn(api, 'utm');
 
     return reportSpy;
   }
@@ -72,17 +72,17 @@ describe('HubspotBaseUtmContentReport', () => {
     expect(query.account_id).toEqual('123456');
   });
 
-  it('should get an customObjectsReport', async () => {
+  it('should get custom objects', async () => {
     function setupMockReport(func: CallableFunction) {
       class MockHubspotAPI {
-        async customObjectsReport(...args: any[]) {
+        async customObjects(...args: any[]) {
           return func(...args);
         }
       }
 
       const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
       jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-      reportSpy = jest.spyOn(api, 'customObjectsReport');
+      reportSpy = jest.spyOn(api, 'customObjects');
 
       return reportSpy;
     }
@@ -116,7 +116,7 @@ describe('HubspotBaseUtmContentReport', () => {
   });
 
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse({breakdowns: []}));
+    setupMockReport(() => []);
 
     const res = await report.report(account, dateRange, config);
 

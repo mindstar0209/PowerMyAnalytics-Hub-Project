@@ -4,8 +4,8 @@ import {HubspotAccount} from '../../../hubspot.account';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {formatDateRange} from './utils';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {HubSpotReportDataConfig} from '../constants';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class HubspotLandingPagesReport extends ConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'landing_pages';
@@ -17,15 +17,14 @@ export class HubspotLandingPagesReport extends ConnectorReport<HubspotAccount, H
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
-      return await client.customObjectsReport(account, dateRange, config);
+      return await client.customObjects(account, dateRange, config);
 
     const {start, end} = formatDateRange(dateRange);
     const dateStart = toShortISO(dateRange.start);
 
-    const req = await client.getLandingPages(start, end);
-    const res = req.data.breakdowns;
+    const landingPages = await client.landingPages(start, end);
 
-    const report = res.map((datum: any) => {
+    const report = landingPages.map((datum: any) => {
       datum.date = dateStart;
       datum.landing_page_id = datum.breakdown;
 

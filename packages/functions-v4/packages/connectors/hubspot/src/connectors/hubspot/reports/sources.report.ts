@@ -13,13 +13,15 @@ export class HubspotSourcesReport extends ConnectorReport<HubspotAccount, HubSpo
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
-      return await client.customObjectsReport(account, dateRange, config);
+      return await client.customObjects(account, dateRange, config);
 
     const {start, end} = formatDateRange(dateRange);
+
     // New Contacts By Source, Marketing Performance - Sessions (visits), Contacts and Customers, Contact Performance, Sessions By Source (visits)
-    const req = await client.getSources(start, end);
-    const res = req.data;
-    const report = this.buildData(res);
+    const req = await client.sources(start, end);
+
+    const report = this.buildData(req);
+
     return new DataResponse(report);
   }
 

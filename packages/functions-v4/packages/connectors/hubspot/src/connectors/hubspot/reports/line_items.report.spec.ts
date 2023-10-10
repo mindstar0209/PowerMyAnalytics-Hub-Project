@@ -38,32 +38,32 @@ describe('HubspotLineItemsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getCustomObjects(...args: any[]) {
+      async customObjectById(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getCustomObjects');
+    reportSpy = jest.spyOn(api, 'customObjectById');
 
     return reportSpy;
   }
 
   function setupMockReportFunctions(func: CallableFunction, secondFunc: CallableFunction) {
     class MockHubspotAPI {
-      async getCustomObjects(...args: any[]) {
+      async customObjectById(...args: any[]) {
         return func(...args);
       }
 
-      async getAssociations(...args: any[]) {
+      async associations(...args: any[]) {
         return secondFunc(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getCustomObjects');
+    reportSpy = jest.spyOn(api, 'customObjectById');
 
     return reportSpy;
   }
@@ -75,7 +75,7 @@ describe('HubspotLineItemsReport', () => {
     new HubspotLineItemsReport(),
     () =>
       setupMockReportFunctions(
-        () => new DataResponse(data.data, [], account.timezone),
+        () => new DataResponse(data, [], account.timezone),
 
         () =>
           new DataResponse({
@@ -165,24 +165,24 @@ describe('HubspotLineItemsReport', () => {
   it('should get expected data', async () => {
     function setupMockReport(func: CallableFunction, secondFunc: CallableFunction) {
       class MockHubspotAPI {
-        async getCustomObjects(...args: any[]) {
+        async customObjectById(...args: any[]) {
           return func(...args);
         }
 
-        async getAssociations(...args: any[]) {
+        async associations(...args: any[]) {
           return secondFunc(...args);
         }
       }
 
       const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
       jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-      reportSpy = jest.spyOn(api, 'getCustomObjects');
+      reportSpy = jest.spyOn(api, 'customObjectById');
 
       return reportSpy;
     }
 
     setupMockReport(
-      () => data,
+      () => new DataResponse(data),
       () =>
         new DataResponse({
           results: [
@@ -218,27 +218,27 @@ describe('HubspotLineItemsReport', () => {
     expect(line.deal_hs_object_id).toEqual('1800049983');
   });
 
-  it('should return extras', async () => {
+  it('should pass extras', async () => {
     function setupMockReport(func: CallableFunction, secondFunc: CallableFunction) {
       class MockHubspotAPI {
-        async getCustomObjects(...args: any[]) {
+        async customObjectById(...args: any[]) {
           return func(...args);
         }
 
-        async getAssociations(...args: any[]) {
+        async associations(...args: any[]) {
           return secondFunc(...args);
         }
       }
 
       const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
       jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-      reportSpy = jest.spyOn(api, 'getCustomObjects');
+      reportSpy = jest.spyOn(api, 'customObjectById');
 
       return reportSpy;
     }
 
     setupMockReport(
-      () => new DataResponse(data.data, [new DateSplitComplexResponse(dateRange.start, dateRange.end, false)]),
+      () => new DataResponse(data, [new DateSplitComplexResponse(dateRange.start, dateRange.end, false)]),
       () => new DataResponse({results: []})
     );
 

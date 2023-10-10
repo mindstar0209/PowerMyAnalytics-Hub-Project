@@ -16,7 +16,7 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && this.type in account.customObjects)
-      return await client.customObjectsReport(account, dateRange, config);
+      return await client.customObjects(account, dateRange, config);
 
     const owners = account.dealOwners || {};
     const contactPersona = account.contactPersona || {};
@@ -33,10 +33,11 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
       properties = HubSpotDefaultProperties[this.type].concat(customProperties);
     }
 
-    const req = await client.getContacts(properties.join(','), config.page);
+    const req = await client.contacts(properties.join(','), config.page);
 
     const contacts = req.data.results;
     const customPropertiesSet = new Set(customProperties);
+
     const report = contacts
       .map((c: any) => c.properties)
       .map((datum: any, index: number) => {
@@ -61,9 +62,12 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
         // resolve ids
         fixed.hubspot_owner = owners[fixed.hubspot_owner_id];
         fixed.hs_persona = contactPersona[fixed.hs_persona];
+
         delete contacts[index]; // clean memory
+
         return fixed;
       });
+
     return new DataResponse(report, req.extras, account.timezone);
   }
 

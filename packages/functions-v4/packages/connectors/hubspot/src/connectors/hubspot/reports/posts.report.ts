@@ -13,16 +13,15 @@ export class HubspotPostsReport extends LifetimeConnectorReport<HubspotAccount, 
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
-      return await client.customObjectsReport(account, dateRange, config);
+      return await client.customObjects(account, dateRange, config);
 
     // TODO may need pagination
     if (account.scopes.includes('social')) {
       const client = HubSpotAuth.getClient(account);
 
-      const req = await client.getPosts();
-      const res = req.data;
+      const posts = await client.posts();
 
-      const report = res.map((datum: any) => {
+      const report = posts.map((datum: any) => {
         // TODO unused assigment
         datum.form_id = datum.breakdown;
 
@@ -41,6 +40,7 @@ export class HubspotPostsReport extends LifetimeConnectorReport<HubspotAccount, 
           clicks: datum.clicks, // for other social media metrics, submitted: https://community.hubspot.com/t5/APIs-Integrations/Social-media-reports-via-API/m-p/347026#M34039
         };
       });
+
       return new DataResponse(report);
     } else {
       return new DataResponse([]);

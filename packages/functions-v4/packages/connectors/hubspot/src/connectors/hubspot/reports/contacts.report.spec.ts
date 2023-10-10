@@ -31,19 +31,19 @@ describe('HubspotContactsReport', () => {
     report = new HubspotContactsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'contacts'};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/contacts.json'));
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/contacts.json')));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getContacts(...args: any[]) {
+      async contacts(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getContacts');
+    reportSpy = jest.spyOn(api, 'contacts');
 
     return reportSpy;
   }

@@ -37,6 +37,7 @@ export class HubspotConnectorSchema extends ConnectorSchema {
     // custom objects
     const customObjects = (account as any)?.customObjects || {};
     const customObjectsTables = Object.keys(customObjects);
+
     if (customObjectsTables.length) {
       customObjectsTables.forEach(t => {
         const customObject = customObjects[t];

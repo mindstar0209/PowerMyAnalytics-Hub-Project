@@ -4,7 +4,6 @@ import {HubspotAccount} from '../../../hubspot.account';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {formatDateRange} from './utils';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {HubSpotReportDataConfig} from '../constants';
 
 export class HubspotPagesReport extends ConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
@@ -15,25 +14,23 @@ export class HubspotPagesReport extends ConnectorReport<HubspotAccount, HubSpotR
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
-      return await client.customObjectsReport(account, dateRange, config);
+      return await client.customObjects(account, dateRange, config);
 
     const {start, end} = formatDateRange(dateRange);
     const dateStart = toShortISO(dateRange.start);
 
-    const req = await client.getPagesTotal(start, end);
+    const pagesTotal = await client.pagesTotal(start, end);
 
-    const res = req.data.breakdowns;
-
-    const report = res.map((datum: any) => {
+    return pagesTotal.map((datum: any) => {
       datum.date = dateStart;
       datum.page_id = datum.breakdown;
       datum.page_name = datum.meta;
+
       delete datum.breakdown;
       delete datum.meta;
+
       return datum;
     });
-
-    return new DataResponse(report);
   }
 
   queries(account: HubspotAccount) {

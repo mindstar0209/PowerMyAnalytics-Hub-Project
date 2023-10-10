@@ -6,7 +6,7 @@ export interface HubSpotReportDataConfig extends ReportDataConfig {
   filter?: 'created' | 'modified';
 }
 
-export const HubspotPropertiesTypes: Dictionary<string> = {
+export const HubspotPropertiesTypes: Dictionary = {
   contacts: 'v1',
   deals: 'v1',
   companies: 'v1',
@@ -167,21 +167,21 @@ export const HubSpotDefaultProperties: Dictionary<string[]> = {
 
 export const HubspotRoundingFields: string[] = ['hs_closed_amount_in_home_currency', 'amount_in_home_currency'];
 
-export const HubspotPropertiesIdPref: Dictionary<string> = {
+export const HubspotPropertiesIdPref: Dictionary = {
   contacts: '',
   deals: 'deal_',
   tickets: 'ticket_',
   line_items: 'line_item_',
 };
 
-export const HubSpotForecastCategory: Dictionary<string> = {
+export const HubSpotForecastCategory: Dictionary = {
   OMIT: 'Not forecasted',
   MOST_LIKELY: 'Forecasted',
   PIPELINE: 'Pipeline',
   CLOSED: 'Closed won',
 };
 
-export const HubspotPropertiesSearchLastModifiedDate: Dictionary<string> = {
+export const HubspotPropertiesSearchLastModifiedDate: Dictionary = {
   contacts: 'lastmodifieddate',
   companies: 'hs_lastmodifieddate',
   deals: 'hs_lastmodifieddate',

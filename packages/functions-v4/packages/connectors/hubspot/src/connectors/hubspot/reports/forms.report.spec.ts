@@ -25,19 +25,19 @@ describe('HubspotFormsReport', () => {
     report = new HubspotFormsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'forms'};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/forms.json'));
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/forms.json')).breakdowns;
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getForms(...args: any[]) {
+      async forms(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getForms');
+    reportSpy = jest.spyOn(api, 'forms');
 
     return reportSpy;
   }
@@ -67,7 +67,7 @@ describe('HubspotFormsReport', () => {
   });
 
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse({breakdowns: []}));
+    setupMockReport(() => []);
 
     const res = await report.report(account, dateRange, config);
 
@@ -85,25 +85,25 @@ describe('HubspotFormsReport', () => {
     expect(form.form_id).toEqual('c13c4a76-bfa5-43bc-9dd8-9ccb1a98538e');
   });
 
-  it('should get additional data', async () => {
+  it('should get form dimensions', async () => {
     function setupMockReport(func: CallableFunction, secondFunc: CallableFunction, thirdFunc: CallableFunction) {
       class MockHubspotAPI {
-        async getForms(...args: any[]) {
+        async forms(...args: any[]) {
           return func(...args);
         }
 
-        async getFormsDimensions(...args: any[]) {
+        async formsDimensions(...args: any[]) {
           return secondFunc(...args);
         }
 
-        async getFormReq(...args: any[]) {
+        async formReq(...args: any[]) {
           return thirdFunc(...args);
         }
       }
 
       const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
       jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-      reportSpy = jest.spyOn(api, 'getForms');
+      reportSpy = jest.spyOn(api, 'forms');
 
       return reportSpy;
     }

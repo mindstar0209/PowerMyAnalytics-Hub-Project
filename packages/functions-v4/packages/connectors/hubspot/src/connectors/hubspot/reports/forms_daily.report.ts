@@ -15,11 +15,11 @@ export class HubspotFormsDailyReport extends ConnectorReport<HubspotAccount, Hub
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
-      return await client.customObjectsReport(account, dateRange, config);
+      return await client.customObjects(account, dateRange, config);
 
     const {start, end} = formatDateRange(dateRange);
 
-    const req = await client.getFormsDaily(start, end);
+    const req = await client.formsDaily(start, end);
 
     const report = Object.entries(req.data).map(([date, datum]) => {
       return {date, ...(datum as any)[0]};

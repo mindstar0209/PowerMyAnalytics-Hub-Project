@@ -26,19 +26,19 @@ describe('HubspotGeoReport', () => {
     report = new HubspotGeoReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'geo'};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/geo.json'));
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/geo.json')).breakdowns;
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getGeo(...args: any[]) {
+      async geo(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getGeo');
+    reportSpy = jest.spyOn(api, 'geo');
 
     return reportSpy;
   }
@@ -49,7 +49,7 @@ describe('HubspotGeoReport', () => {
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotGeoReport(),
     () => setupMockReport(() => data),
-    'undefined',
+    undefined,
     {type: 'geo'}
   );
 
@@ -68,7 +68,7 @@ describe('HubspotGeoReport', () => {
   });
 
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse({breakdowns: []}));
+    setupMockReport(() => []);
 
     const res = await report.report(account, dateRange, config);
 

@@ -21,7 +21,7 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && this.type in account.customObjects)
-      return await client.customObjectsReport(account, dateRange, config);
+      return await client.customObjects(account, dateRange, config);
 
     if (!account.scopes.includes('tickets')) {
       // new optional_scope 16/08/2020
@@ -33,9 +33,9 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
     const customProperties = account.customproperties ? account.customproperties[this.type].map(p => p.name) : [];
     const properties = HubSpotDefaultProperties[this.type].concat(customProperties);
     // make 2 reports with different queries - for created and modified reports. if modified failed at list we got the created
-    const body = createBody(this.type, config, dateRange, properties);
+    const body = createBody(config, dateRange, properties);
 
-    const req = await client.getCustomObjects(this.type, body);
+    const req = await client.customObjectById(this.type, body);
 
     if (Array.isArray(req.data)) {
       // case of split date range
@@ -55,6 +55,7 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
 
       datum.date = datum.createdate;
       datum[`${HubspotPropertiesIdPref[this.type]}hs_object_id`] = datum.hs_object_id; // unique name for object id
+
       for (const field of HubspotRoundingFields) {
         if (datum[field]) {
           // Convert these fields to numbers
@@ -64,15 +65,19 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
       // resolve ids
       datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
       const pipelineId = datum.hs_pipeline;
+
       if (pipelineId in ticketStages) {
         datum.hs_pipeline = ticketStages[pipelineId].label;
         datum.hs_pipeline_stage = ticketStages[pipelineId].stages[datum.hs_pipeline_stage];
       }
+
       delete datum.hs_object_id;
 
       datum.custom = collectCustomProperties(datum, customPropertiesSet);
+
       return datum;
     });
+
     return new DataResponse(report, req.extras, account.timezone);
   }
 

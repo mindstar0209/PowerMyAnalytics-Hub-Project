@@ -4,30 +4,34 @@
     {
       "ab": false,
       "ab_variation": false,
-      "absolute_url": "http://presult-1162114.hs-sites.com/-temporary-slug-09c4fcce-8369-4354-ab90-a7711607622e",
-      "analytics_page_id": "90126032409",
-      "analytics_page_type": "standard-page",
+      "absolute_url": "https://grow.presult.nl/lp-mailinglijst-patrick",
+      "analytics_page_id": "129566392332",
+      "analytics_page_type": "landing-page",
       "archived_at": 0,
       "archived_in_dashboard": false,
       "attached_stylesheets": [],
       "audience_access": "PUBLIC",
-      "author": "marcel@presult.nl",
-      "author_name": "Marcel Scheel",
-      "author_username": "marcel@presult.nl",
+      "author": "patrick@presult.nl",
+      "author_name": "Patrick Riemers",
+      "author_username": "patrick@presult.nl",
       "blueprint_type_id": 0,
+      "campaign": "2e09aaeb-40c6-43e5-baa5-625c9a1ae8f8",
+      "campaign_name": "PR-Social-Selling",
+      "campaign_utm": "PR-Social-Selling",
       "category": 1,
       "category_id": 1,
+      "cloned_from": 115727955015,
       "content_access_rule_ids": [],
       "content_access_rule_types": [],
-      "content_type_category": 4,
-      "content_type_category_id": 4,
-      "created": 1667304834854,
+      "content_type_category": 1,
+      "content_type_category_id": 1,
+      "created": 1691755233243,
       "created_by_id": 1603495,
-      "created_time": 1667304834854,
+      "created_time": 1691755233243,
       "css": {},
       "css_text": "",
-      "current_state": "DRAFT",
-      "currently_published": false,
+      "current_state": "PUBLISHED",
+      "currently_published": true,
       "domain": "",
       "featured_image": "",
       "featured_image_alt_text": "",
@@ -35,18 +39,17 @@
       "featured_image_length": 0,
       "featured_image_width": 0,
       "flex_areas": {},
-      "freeze_date": 1682002511533,
+      "freeze_date": 1691756159899,
       "has_content_access_rules": false,
       "has_user_changes": true,
-      "id": 90126032409,
-      "is_draft": true,
+      "html_title": "Mailinglijst Patrick",
+      "id": 129566392332,
+      "is_draft": false,
       "is_instance_layout_page": false,
-      "is_published": false,
+      "is_published": true,
       "keywords": [],
-      "label": "Z test2 met Stats 04 en Pricing 03",
-      "landing_page": false,
-      "last_edit_session_id": 1682002512330,
-      "last_edit_update_id": 0,
+      "label": "LP - Mailinglijst Patrick",
+      "landing_page": true,
       "layout_sections": {
         "body_dnd_area": {
           "cell": false,
@@ -60,7 +63,7 @@
           "is_container": false,
           "is_content_overridden": false,
           "is_in_container": false,
-          "label": "Main content",
+          "label": "Main Content",
           "language_overrides_deprecated": {},
           "name": "body_dnd_area",
           "order": 0,
@@ -83,26 +86,22 @@
             {
               "css_class": "dnd-section",
               "styles": {
+                "breakpoint_styles": {
+                  "default": {
+                    "hidden": false
+                  }
+                },
                 "force_full_width_section": false
               }
             },
             {
-              "css_class": "dnd-section",
-              "styles": {
-                "force_full_width_section": false
-              }
+              "css_class": "dnd-section"
             },
             {
-              "css_class": "dnd-section",
-              "styles": {
-                "force_full_width_section": false
-              }
+              "css_class": "dnd-section"
             },
             {
-              "css_class": "dnd-section",
-              "styles": {
-                "force_full_width_section": false
-              }
+              "css_class": "dnd-section"
             },
             {
               "css_class": "dnd-section",
@@ -116,54 +115,48 @@
             {
               "css_class": "dnd-section",
               "styles": {
-                "force_full_width_section": false
+                "breakpoint_styles": {
+                  "default": {
+                    "padding": {
+                      "bottom": {
+                        "units": "px",
+                        "value": 20
+                      },
+                      "top": {
+                        "units": "px",
+                        "value": 40
+                      }
+                    }
+                  },
+                  "mobile": {
+                    "padding": {
+                      "left": {
+                        "units": "px",
+                        "value": 20
+                      },
+                      "right": {
+                        "units": "px",
+                        "value": 20
+                      }
+                    }
+                  }
+                },
+                "max_width_section_centering": 1000
               }
             },
             {
               "css_class": "dnd-section",
               "styles": {
-                "force_full_width_section": false
-              }
-            },
-            {
-              "css_class": "dnd-section",
-              "styles": {
-                "force_full_width_section": false
-              }
-            },
-            {
-              "css_class": "dnd-section",
-              "styles": {
-                "force_full_width_section": false
-              }
-            },
-            {
-              "css_class": "dnd-section",
-              "styles": {
-                "force_full_width_section": false
-              }
-            },
-            {
-              "css_class": "dnd-section",
-              "styles": {
-                "force_full_width_section": false
-              }
-            },
-            {
-              "css_class": "dnd-section",
-              "styles": {
-                "force_full_width_section": false
-              }
-            },
-            {
-              "css_class": "dnd-section",
-              "styles": {
-                "force_full_width_section": false
-              }
-            },
-            {
-              "css_class": "dnd-section",
-              "styles": {
+                "breakpoint_styles": {
+                  "default": {
+                    "padding": {
+                      "bottom": {
+                        "units": "px",
+                        "value": 20
+                      }
+                    }
+                  }
+                },
                 "force_full_width_section": false
               }
             },
@@ -184,67 +177,91 @@
                 "css_id_str": "",
                 "css_style": "",
                 "editable": false,
-                "id": "body_dnd_area-module-1",
+                "id": "body_dnd_area-column-1",
                 "is_container": false,
                 "is_content_overridden": false,
                 "is_in_container": false,
-                "label": "SR One Col Media 01",
                 "language_overrides_deprecated": {},
-                "name": "body_dnd_area-module-1",
+                "name": "body_dnd_area-column-1",
                 "order": 0,
                 "params": {
-                  "css_class": "dnd-module",
-                  "lead_text": true,
-                  "overrideable": true,
-                  "path": "../custom-modules/SR One Col Media 01",
-                  "schema_version": 2,
-                  "smart_objects": [],
-                  "smart_type": "NOT_SMART",
-                  "widget_name": "SR One Col Media 01",
-                  "wrap_field_tag": "div"
+                  "css_class": "dnd-column"
                 },
                 "root": false,
                 "row": false,
-                "row_meta_data": [],
-                "rows": [],
-                "type": "custom_widget",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-module-2",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "label": "SR Clients Carousel 01",
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-module-2",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-module",
-                  "overrideable": true,
-                  "path": "../custom-modules/SR Clients Carousel 01",
-                  "schema_version": 2,
-                  "smart_objects": [],
-                  "smart_type": "NOT_SMART",
-                  "widget_name": "SR Clients Carousel 01",
-                  "wrap_field_tag": "div"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [],
-                "rows": [],
-                "type": "custom_widget",
+                "row_meta_data": [
+                  {
+                    "css_class": "dnd-row"
+                  }
+                ],
+                "rows": [
+                  {
+                    "0": {
+                      "cell": false,
+                      "cells": [],
+                      "css_class": "",
+                      "css_id": "",
+                      "css_id_str": "",
+                      "css_style": "",
+                      "editable": false,
+                      "id": "body_dnd_area-module-2",
+                      "is_container": false,
+                      "is_content_overridden": false,
+                      "is_in_container": false,
+                      "language_overrides_deprecated": {},
+                      "name": "body_dnd_area-module-2",
+                      "order": 0,
+                      "params": {
+                        "css_class": "dnd-module",
+                        "ctas": [],
+                        "fixed": true,
+                        "logo_default": {
+                          "alt": "PR_logo_pay-off2",
+                          "height": 400,
+                          "loading": "disabled",
+                          "max_height": 200,
+                          "max_width": 200,
+                          "size_type": "auto_custom_max",
+                          "src": "https://grow.presult.nl/hubfs/PR_logo_pay-off2.svg",
+                          "width": 400
+                        },
+                        "logo_link": {
+                          "no_follow": false,
+                          "open_in_new_tab": false,
+                          "url": {
+                            "href": "https://www.presult.nl",
+                            "type": "EXTERNAL"
+                          }
+                        },
+                        "logo_scroll": {
+                          "alt": "PR_logo_pay-off2",
+                          "height": 400,
+                          "loading": "lazy",
+                          "max_height": 200,
+                          "max_width": 200,
+                          "size_type": "auto_custom_max",
+                          "src": "https://1162114.fs1.hubspotusercontent-na1.net/hubfs/1162114/PR_logo_pay-off2.svg",
+                          "width": 400
+                        },
+                        "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Nav Min 01",
+                        "schema_version": 2,
+                        "smart_objects": [],
+                        "smart_type": "NOT_SMART",
+                        "transparent": false,
+                        "wrap_field_tag": "div"
+                      },
+                      "root": false,
+                      "row": false,
+                      "row_meta_data": [],
+                      "rows": [],
+                      "type": "custom_widget",
+                      "w": 12,
+                      "widgets": [],
+                      "x": 0
+                    }
+                  }
+                ],
+                "type": "cell",
                 "w": 12,
                 "widgets": [],
                 "x": 0
@@ -263,789 +280,26 @@
                 "is_container": false,
                 "is_content_overridden": false,
                 "is_in_container": false,
-                "label": "SR Two Col 03",
+                "label": "SR Hero 01",
                 "language_overrides_deprecated": {},
                 "name": "body_dnd_area-module-3",
                 "order": 0,
                 "params": {
                   "css_class": "dnd-module",
-                  "path": "../custom-modules/SR Two Col 03",
-                  "schema_version": 2,
-                  "smart_objects": [],
-                  "smart_type": "NOT_SMART",
-                  "widget_name": "SR Two Col 03",
-                  "wrap_field_tag": "div"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [],
-                "rows": [],
-                "type": "custom_widget",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-module-4",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "label": "SR Three Col 02",
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-module-4",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-module",
-                  "overrideable": true,
-                  "path": "../custom-modules/SR Three Col 02",
-                  "schema_version": 2,
-                  "smart_objects": [],
-                  "smart_type": "NOT_SMART",
-                  "widget_name": "SR Three Col 02",
-                  "wrap_field_tag": "div"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [],
-                "rows": [],
-                "type": "custom_widget",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-module-5",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "label": "SR Showcase 01",
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-module-5",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-module",
-                  "overrideable": true,
-                  "path": "../custom-modules/SR Showcase 01",
-                  "schema_version": 2,
-                  "smart_objects": [],
-                  "smart_type": "NOT_SMART",
-                  "widget_name": "SR Showcase 01",
-                  "wrap_field_tag": "div"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [],
-                "rows": [],
-                "type": "custom_widget",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-module-6",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "label": "SR Cards Testimonial Slider 03",
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-module-6",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-module",
-                  "overrideable": true,
-                  "path": "../custom-modules/SR Cards Testimonial Slider 03",
-                  "schema_version": 2,
-                  "smart_objects": [],
-                  "smart_type": "NOT_SMART",
-                  "widget_name": "SR Cards Testimonial Slider 03",
-                  "wrap_field_tag": "div"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [],
-                "rows": [],
-                "type": "custom_widget",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-column-7",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-column-7",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-column"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [
-                  {
-                    "css_class": "dnd-row"
-                  }
-                ],
-                "rows": [
-                  {
-                    "0": {
-                      "cell": false,
-                      "cells": [],
-                      "css_class": "",
-                      "css_id": "",
-                      "css_id_str": "",
-                      "css_style": "",
-                      "editable": false,
-                      "id": "body_dnd_area-module-8",
-                      "is_container": false,
-                      "is_content_overridden": false,
-                      "is_in_container": false,
-                      "language_overrides_deprecated": {},
-                      "name": "body_dnd_area-module-8",
-                      "order": 0,
-                      "params": {
-                        "column": [
-                          {
-                            "add_to_lightbox": false,
-                            "class": "pb-4 pb-md-0",
-                            "col_content": "",
-                            "col_image": {
-                              "alt": "Group 25 (2)",
-                              "height": 693,
-                              "loading": "lazy",
-                              "max_height": 1385,
-                              "max_width": 1776,
-                              "src": "https://www.lean-labs.com/hubfs/Group%2025%20(2).png",
-                              "width": 888
-                            },
-                            "col_media_type": "image",
-                            "col_overlay_color": {
-                              "color": "#000000",
-                              "css": "rgba(0, 0, 0, 50%)",
-                              "opacity": 50
-                            },
-                            "col_text_align": "auto",
-                            "column_size": [
-                              {
-                                "column_breakpoint": "md",
-                                "column_offset": "0",
-                                "column_width": "12"
-                              }
-                            ],
-                            "custom_column_size": false,
-                            "image_link": {
-                              "no_follow": false,
-                              "open_in_new_tab": false,
-                              "rel": "",
-                              "sponsored": false,
-                              "url": {
-                                "type": "EXTERNAL"
-                              },
-                              "user_generated_content": false
-                            },
-                            "lead_text": false,
-                            "text_color": "auto",
-                            "video": {
-                              "autoplay": true,
-                              "background_video_design": "none",
-                              "custom_accent_color": {
-                                "color": "#000000",
-                                "css": "rgba(0, 0, 0, 20%)",
-                                "opacity": 20
-                              },
-                              "embed_field": {
-                                "source_type": "oembed",
-                                "supported_oembed_types": ["video"]
-                              },
-                              "html_video": ["https://www.lean-labs.com/hubfs/sr-assets/videos/sr-demo.mp4"],
-                              "loop": true,
-                              "muted": true,
-                              "oembed_thumbnail": {
-                                "loading": "disabled",
-                                "src": ""
-                              },
-                              "placeholder_fields": {
-                                "placeholder_description": "Select a video type in the sidebar.",
-                                "placeholder_title": "No video selected"
-                              },
-                              "show_controls": true,
-                              "style_options": {
-                                "oembed_thumbnail_play_button_color": {
-                                  "color": "#ffffff",
-                                  "css": "#ffffff"
-                                }
-                              },
-                              "video_accent_color": "primary",
-                              "video_poster": {
-                                "alt": "Sprocket Rocket Demo",
-                                "size_type": "exact",
-                                "src": "https://f.hubspotusercontent20.net/hubfs/275827/sr-assets/videos/sr-demo-poster.jpg"
-                              },
-                              "video_type": "html_video"
-                            }
-                          },
-                          {
-                            "add_to_lightbox": false,
-                            "col_content": "<div><em>\"We are a small marketing team and need to quickly design and deploy great-looking web pages. </em></div><div><em>Sprocket Rocket has empowered my team to create great-looking pages rapidly. It`s modular, easy-to-use, and works seamlessly with your HubSpot account. I`d recommend this tool to anyone using HubSpot who wants to create modern-looking pages, fast.\"</em></div><div><br><strong>Evan Meyer, Capsim</strong></div>",
-                            "col_media_type": "none",
-                            "col_overlay_color": {
-                              "color": "#000000",
-                              "css": "rgba(0, 0, 0, 50%)",
-                              "opacity": 50
-                            },
-                            "col_text_align": "auto",
-                            "column_size": [
-                              {
-                                "column_breakpoint": "md",
-                                "column_offset": "0",
-                                "column_width": "4"
-                              }
-                            ],
-                            "ctas": [],
-                            "custom_column_size": true,
-                            "heading": [
-                              {
-                                "heading": "\"The fastest way to build professional-looking pages on HubSpot.\"",
-                                "heading_align": "auto",
-                                "heading_color": "auto",
-                                "heading_color_custom": {
-                                  "color": "#30343b",
-                                  "css": "#30343b",
-                                  "opacity": 100
-                                },
-                                "heading_display_size": "auto",
-                                "heading_size": "h3"
-                              }
-                            ],
-                            "image_link": {
-                              "no_follow": false,
-                              "open_in_new_tab": false,
-                              "rel": "",
-                              "sponsored": false,
-                              "url": {
-                                "type": "EXTERNAL"
-                              },
-                              "user_generated_content": false
-                            },
-                            "lead_text": false,
-                            "text_color": "auto",
-                            "video": {
-                              "autoplay": true,
-                              "background_video_design": "none",
-                              "custom_accent_color": {
-                                "color": "#000000",
-                                "css": "rgba(0, 0, 0, 20%)",
-                                "opacity": 20
-                              },
-                              "embed_field": {
-                                "source_type": "oembed",
-                                "supported_oembed_types": ["video"]
-                              },
-                              "html_video": ["https://www.lean-labs.com/hubfs/sr-assets/videos/sr-demo.mp4"],
-                              "loop": true,
-                              "muted": true,
-                              "oembed_thumbnail": {
-                                "loading": "disabled",
-                                "src": ""
-                              },
-                              "placeholder_fields": {
-                                "placeholder_description": "Select a video type in the sidebar.",
-                                "placeholder_title": "No video selected"
-                              },
-                              "show_controls": true,
-                              "style_options": {
-                                "oembed_thumbnail_play_button_color": {
-                                  "color": "#ffffff",
-                                  "css": "#ffffff"
-                                }
-                              },
-                              "video_accent_color": "primary",
-                              "video_poster": {
-                                "alt": "Sprocket Rocket Demo",
-                                "size_type": "exact",
-                                "src": "https://f.hubspotusercontent20.net/hubfs/275827/sr-assets/videos/sr-demo-poster.jpg"
-                              },
-                              "video_type": "html_video"
-                            }
-                          }
-                        ],
-                        "column_horizontal_align": "center",
-                        "css_class": "dnd-module",
-                        "design_settings": {
-                          "layout": "container-fluid",
-                          "spacing": {
-                            "css": "padding-top: 4.875rem;\npadding-right: 0rem;\npadding-bottom: 3.75rem;\npadding-left: 0rem;\nmargin-top: 0rem;\nmargin-bottom: 0rem;\n",
-                            "margin": {
-                              "bottom": {
-                                "units": "rem",
-                                "value": 0
-                              },
-                              "top": {
-                                "units": "rem",
-                                "value": 0
-                              }
-                            },
-                            "padding": {
-                              "bottom": {
-                                "units": "rem",
-                                "value": 3.75
-                              },
-                              "left": {
-                                "units": "rem",
-                                "value": 0
-                              },
-                              "right": {
-                                "units": "rem",
-                                "value": 0
-                              },
-                              "top": {
-                                "units": "rem",
-                                "value": 4.875
-                              }
-                            }
-                          },
-                          "top_bottom_padding": "custom"
-                        },
-                        "enabled": true,
-                        "path": "../custom-modules/SR Two Col 03",
-                        "schema_version": 2,
-                        "smart_objects": [],
-                        "smart_type": "NOT_SMART",
-                        "wrap_field_tag": "div"
-                      },
-                      "root": false,
-                      "row": false,
-                      "row_meta_data": [],
-                      "rows": [],
-                      "type": "custom_widget",
-                      "w": 12,
-                      "widgets": [],
-                      "x": 0
+                  "design_settings": {
+                    "background_image": {
+                      "background_position": "MIDDLE_CENTER",
+                      "background_size": "cover",
+                      "src": "https://1162114.fs1.hubspotusercontent-na1.net/hubfs/1162114/Landing%20pages/Sales%20enablement%20header.jpg"
+                    },
+                    "background_overlay_color": {
+                      "color": "#33323D",
+                      "opacity": 10
                     }
-                  }
-                ],
-                "type": "cell",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "cell_16673048878682",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "language_overrides_deprecated": {},
-                "name": "cell_16673048878682",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-column"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [
-                  {
-                    "css_class": "dnd-row"
-                  }
-                ],
-                "rows": [
-                  {
-                    "0": {
-                      "cell": false,
-                      "cells": [],
-                      "css_class": "",
-                      "css_id": "",
-                      "css_id_str": "",
-                      "css_style": "",
-                      "editable": false,
-                      "id": "widget_1667304887559",
-                      "is_container": false,
-                      "is_content_overridden": false,
-                      "is_in_container": false,
-                      "label": "SR Pricing 03",
-                      "language_overrides_deprecated": {},
-                      "name": "widget_1667304887559",
-                      "order": 0,
-                      "params": {
-                        "column": [
-                          {
-                            "annual_price": "$200/y",
-                            "background_color": "light",
-                            "background_custom": {
-                              "color": "#fff",
-                              "opacity": 100
-                            },
-                            "background_gradient_from": {
-                              "color": "#060f1e",
-                              "opacity": 100
-                            },
-                            "background_gradient_to": {
-                              "color": "#000",
-                              "opacity": 100
-                            },
-                            "background_option": "gradient",
-                            "card_gradient_from": {
-                              "color": "#0C63FF",
-                              "opacity": 100
-                            },
-                            "card_gradient_to": {
-                              "color": "#1897FF",
-                              "opacity": 100
-                            },
-                            "ctas": [
-                              {
-                                "button_text": "Purchase Now",
-                                "cta": "",
-                                "cta_size": "md",
-                                "cta_style": "primary",
-                                "cta_type": "btn",
-                                "link": {
-                                  "no_follow": false,
-                                  "open_in_new_tab": false,
-                                  "url": {
-                                    "href": "#",
-                                    "type": "EXTERNAL"
-                                  }
-                                },
-                                "modal_target": "demo"
-                              }
-                            ],
-                            "features": [
-                              {
-                                "feature": "<p>Unlimited Updates Prachtig</p>"
-                              },
-                              {
-                                "feature": "<p>Built for Hubspot</p>"
-                              },
-                              {
-                                "feature": "<p>10 Projects</p>"
-                              }
-                            ],
-                            "highlight_plan": false,
-                            "price": "$209/mo",
-                            "pricing_name": "Starter",
-                            "recommended": false,
-                            "recommended_background_color": {
-                              "color": "#0c63ff",
-                              "opacity": 100
-                            },
-                            "text_color": "auto",
-                            "text_color_custom": {
-                              "color": "#87909e",
-                              "opacity": 100
-                            }
-                          },
-                          {
-                            "annual_price": "$200/y",
-                            "background_color": "light",
-                            "background_custom": {
-                              "color": "#fff",
-                              "opacity": 100
-                            },
-                            "background_gradient_from": {
-                              "color": "#060f1e",
-                              "opacity": 100
-                            },
-                            "background_gradient_to": {
-                              "color": "#000",
-                              "opacity": 100
-                            },
-                            "background_option": "gradient",
-                            "card_gradient_from": {
-                              "color": "#0C63FF",
-                              "opacity": 100
-                            },
-                            "card_gradient_to": {
-                              "color": "#0C63FF",
-                              "opacity": 100
-                            },
-                            "ctas": [
-                              {
-                                "button_text": "Purchase Now",
-                                "cta": "",
-                                "cta_size": "md",
-                                "cta_style": "secondary",
-                                "cta_type": "btn",
-                                "link": {
-                                  "no_follow": false,
-                                  "open_in_new_tab": false,
-                                  "url": {
-                                    "href": "#",
-                                    "type": "EXTERNAL"
-                                  }
-                                },
-                                "modal_target": "demo"
-                              }
-                            ],
-                            "features": [
-                              {
-                                "feature": "<p>Unlimited Projects</p>"
-                              },
-                              {
-                                "feature": "<p>Branding</p>"
-                              },
-                              {
-                                "feature": "<p>Analytics</p>"
-                              },
-                              {
-                                "feature": "<p>Email Support</p>"
-                              },
-                              {
-                                "feature": "<p>Upgrade Discount</p>"
-                              },
-                              {
-                                "feature": "<p>Custom Interface</p>"
-                              }
-                            ],
-                            "highlight_plan": true,
-                            "price": "$80/mo",
-                            "pricing_name": "Growth",
-                            "recommended": false,
-                            "recommended_background_color": {
-                              "color": "#0c63ff",
-                              "opacity": 100
-                            },
-                            "text_color": "auto",
-                            "text_color_custom": {
-                              "color": "#87909e",
-                              "opacity": 100
-                            }
-                          },
-                          {
-                            "annual_price": "$200/y",
-                            "background_color": "light",
-                            "background_custom": {
-                              "color": "#fff",
-                              "opacity": 100
-                            },
-                            "background_gradient_from": {
-                              "color": "#060f1e",
-                              "opacity": 100
-                            },
-                            "background_gradient_to": {
-                              "color": "#000",
-                              "opacity": 100
-                            },
-                            "background_option": "gradient",
-                            "card_gradient_from": {
-                              "color": "#0C63FF",
-                              "opacity": 100
-                            },
-                            "card_gradient_to": {
-                              "color": "#1897FF",
-                              "opacity": 100
-                            },
-                            "ctas": [
-                              {
-                                "button_text": "Purchase Now",
-                                "cta": "",
-                                "cta_size": "md",
-                                "cta_style": "primary",
-                                "cta_type": "btn",
-                                "link": {
-                                  "no_follow": false,
-                                  "open_in_new_tab": false,
-                                  "url": {
-                                    "href": "#",
-                                    "type": "EXTERNAL"
-                                  }
-                                },
-                                "modal_target": "demo"
-                              }
-                            ],
-                            "features": [
-                              {
-                                "feature": "<p>Unlimited Updates</p>"
-                              },
-                              {
-                                "feature": "<p>Built for Hubspot</p>"
-                              },
-                              {
-                                "feature": "<p>10 Projects</p>"
-                              },
-                              {
-                                "feature": "<p>Email Support</p>"
-                              },
-                              {
-                                "feature": "<p>Analytics</p>"
-                              }
-                            ],
-                            "highlight_plan": false,
-                            "price": "$50/mo",
-                            "pricing_name": "Scale",
-                            "recommended": true,
-                            "recommended_background_color": {
-                              "color": "#0c63ff",
-                              "opacity": 100
-                            },
-                            "text_color": "auto",
-                            "text_color_custom": {
-                              "color": "#87909e",
-                              "opacity": 100
-                            }
-                          }
-                        ],
-                        "css_class": "dnd-module",
-                        "module_id": 87695068511,
-                        "schema_version": 2
-                      },
-                      "root": false,
-                      "row": false,
-                      "row_meta_data": [],
-                      "rows": [],
-                      "type": "custom_widget",
-                      "w": 12,
-                      "widgets": [],
-                      "x": 0
-                    }
-                  }
-                ],
-                "type": "cell",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-module-9",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "label": "SR Two Col 04",
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-module-9",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-module",
+                  },
+                  "height": "small",
                   "overrideable": true,
-                  "path": "../custom-modules/SR Two Col 04",
-                  "schema_version": 2,
-                  "smart_objects": [],
-                  "smart_type": "NOT_SMART",
-                  "widget_name": "SR Two Col 04",
-                  "wrap_field_tag": "div"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [],
-                "rows": [],
-                "type": "custom_widget",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-module-10",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "label": "SR Stats 04",
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-module-10",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-module",
-                  "overrideable": true,
-                  "path": "../custom-modules/SR Stats 04",
-                  "schema_version": 2,
-                  "smart_objects": [],
-                  "smart_type": "NOT_SMART",
-                  "widget_name": "SR Stats 04",
-                  "wrap_field_tag": "div"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [],
-                "rows": [],
-                "type": "custom_widget",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-module-11",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "label": "SR Hero 01",
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-module-11",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-module",
-                  "overrideable": true,
-                  "path": "../custom-modules/SR Hero 01",
+                  "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Hero 01",
                   "schema_version": 2,
                   "smart_objects": [],
                   "smart_type": "NOT_SMART",
@@ -1056,43 +310,13 @@
                 "row": false,
                 "row_meta_data": [],
                 "rows": [],
-                "type": "custom_widget",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-module-12",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "label": "SR Cards Articles 01",
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-module-12",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-module",
-                  "overrideable": true,
-                  "path": "../custom-modules/SR Cards Articles 01",
-                  "schema_version": 2,
-                  "smart_objects": [],
-                  "smart_type": "NOT_SMART",
-                  "widget_name": "SR Cards Articles 01",
-                  "wrap_field_tag": "div"
+                "styles": {
+                  "breakpoint_styles": {
+                    "default": {
+                      "hidden": true
+                    }
+                  }
                 },
-                "root": false,
-                "row": false,
-                "row_meta_data": [],
-                "rows": [],
                 "type": "custom_widget",
                 "w": 12,
                 "widgets": [],
@@ -1108,12 +332,12 @@
                 "css_id_str": "",
                 "css_style": "",
                 "editable": false,
-                "id": "body_dnd_area-column-13",
+                "id": "cell_1676387806455",
                 "is_container": false,
                 "is_content_overridden": false,
                 "is_in_container": false,
                 "language_overrides_deprecated": {},
-                "name": "body_dnd_area-column-13",
+                "name": "cell_1676387806455",
                 "order": 0,
                 "params": {
                   "css_class": "dnd-column"
@@ -1135,253 +359,48 @@
                       "css_id_str": "",
                       "css_style": "",
                       "editable": false,
-                      "id": "body_dnd_area-module-14",
+                      "id": "body_dnd_area-module-4",
                       "is_container": false,
                       "is_content_overridden": false,
                       "is_in_container": false,
+                      "label": "SR Clients Carousel 01",
                       "language_overrides_deprecated": {},
-                      "name": "body_dnd_area-module-14",
+                      "name": "body_dnd_area-module-4",
                       "order": 0,
                       "params": {
-                        "column": [
+                        "css_class": "dnd-module",
+                        "heading": [
                           {
-                            "add_to_lightbox": false,
-                            "class": "p-0",
-                            "col_content": "",
-                            "col_image": {
-                              "alt": "miles",
-                              "height": 798,
-                              "loading": "lazy",
-                              "max_height": 1596,
-                              "max_width": 1923,
-                              "src": "https://www.lean-labs.com/hubfs/miles.jpg",
-                              "width": 961
+                            "heading": "Tevreden B2B klanten",
+                            "heading_align": "auto",
+                            "heading_color": "auto",
+                            "heading_color_custom": {
+                              "color": "#30343b",
+                              "opacity": 100
                             },
-                            "col_media_type": "image",
-                            "col_overlay_color": {
-                              "color": "#000000",
-                              "css": "rgba(0, 0, 0, 50%)",
-                              "opacity": 50
-                            },
-                            "col_text_align": "auto",
-                            "column_size": [
-                              {
-                                "column_breakpoint": "md",
-                                "column_offset": "0",
-                                "column_width": "12"
-                              }
-                            ],
-                            "custom_column_size": false,
-                            "image_link": {
-                              "no_follow": false,
-                              "open_in_new_tab": false,
-                              "rel": "",
-                              "sponsored": false,
-                              "url": {
-                                "type": "EXTERNAL"
-                              },
-                              "user_generated_content": false
-                            },
-                            "lead_text": false,
-                            "text_color": "auto",
-                            "video": {
-                              "autoplay": true,
-                              "background_video_design": "none",
-                              "custom_accent_color": {
-                                "color": "#000000",
-                                "css": "rgba(0, 0, 0, 20%)",
-                                "opacity": 20
-                              },
-                              "embed_field": {
-                                "source_type": "oembed",
-                                "supported_oembed_types": ["video"]
-                              },
-                              "html_video": ["https://www.lean-labs.com/hubfs/sr-assets/videos/sr-demo.mp4"],
-                              "loop": true,
-                              "muted": true,
-                              "oembed_thumbnail": {
-                                "loading": "disabled",
-                                "src": ""
-                              },
-                              "placeholder_fields": {
-                                "placeholder_description": "Select a video type in the sidebar.",
-                                "placeholder_title": "No video selected"
-                              },
-                              "show_controls": true,
-                              "style_options": {
-                                "oembed_thumbnail_play_button_color": {
-                                  "color": "#ffffff",
-                                  "css": "#ffffff"
-                                }
-                              },
-                              "video_accent_color": "primary",
-                              "video_poster": {
-                                "alt": "Sprocket Rocket Demo",
-                                "size_type": "exact",
-                                "src": "https://f.hubspotusercontent20.net/hubfs/275827/sr-assets/videos/sr-demo-poster.jpg"
-                              },
-                              "video_type": "html_video"
-                            }
-                          },
-                          {
-                            "add_to_lightbox": false,
-                            "class": "p-4 p-md-0",
-                            "col_content": "<p>From global theme settings for font styles and color palettes to granular module-by-module design settings, you can customize Sprocket Rocket as much (or as little) as you want.</p>",
-                            "col_media_type": "none",
-                            "col_overlay_color": {
-                              "color": "#000000",
-                              "css": "rgba(0, 0, 0, 50%)",
-                              "opacity": 50
-                            },
-                            "col_text_align": "auto",
-                            "column_size": [
-                              {
-                                "column_breakpoint": "md",
-                                "column_offset": "1",
-                                "column_width": "4"
-                              }
-                            ],
-                            "ctas": [
-                              {
-                                "button_text": "Watch Demo",
-                                "cta_size": "md",
-                                "cta_style": "secondary",
-                                "cta_type": "btn",
-                                "link": {
-                                  "no_follow": false,
-                                  "open_in_new_tab": false,
-                                  "rel": "",
-                                  "sponsored": false,
-                                  "url": {
-                                    "href": "https://share.vidyard.com/watch/dX81hRG56mWdscaqqRu7pv?",
-                                    "type": "EXTERNAL"
-                                  },
-                                  "user_generated_content": false
-                                },
-                                "modal_target": "demo"
-                              }
-                            ],
-                            "custom_column_size": true,
-                            "heading": [
-                              {
-                                "heading": "Layers of design options baked in.",
-                                "heading_align": "auto",
-                                "heading_color": "auto",
-                                "heading_color_custom": {
-                                  "color": "#30343b",
-                                  "css": "#30343b",
-                                  "opacity": 100
-                                },
-                                "heading_display_size": "auto",
-                                "heading_size": "h3"
-                              }
-                            ],
-                            "image_link": {
-                              "no_follow": false,
-                              "open_in_new_tab": false,
-                              "rel": "",
-                              "sponsored": false,
-                              "url": {
-                                "type": "EXTERNAL"
-                              },
-                              "user_generated_content": false
-                            },
-                            "lead_text": false,
-                            "text_color": "white",
-                            "video": {
-                              "autoplay": true,
-                              "background_video_design": "none",
-                              "custom_accent_color": {
-                                "color": "#000000",
-                                "css": "rgba(0, 0, 0, 20%)",
-                                "opacity": 20
-                              },
-                              "embed_field": {
-                                "source_type": "oembed",
-                                "supported_oembed_types": ["video"]
-                              },
-                              "html_video": ["https://www.lean-labs.com/hubfs/sr-assets/videos/sr-demo.mp4"],
-                              "loop": true,
-                              "muted": true,
-                              "oembed_thumbnail": {
-                                "loading": "disabled",
-                                "src": ""
-                              },
-                              "placeholder_fields": {
-                                "placeholder_description": "Select a video type in the sidebar.",
-                                "placeholder_title": "No video selected"
-                              },
-                              "show_controls": true,
-                              "style_options": {
-                                "oembed_thumbnail_play_button_color": {
-                                  "color": "#ffffff",
-                                  "css": "#ffffff"
-                                }
-                              },
-                              "video_accent_color": "primary",
-                              "video_poster": {
-                                "alt": "Sprocket Rocket Demo",
-                                "size_type": "exact",
-                                "src": "https://f.hubspotusercontent20.net/hubfs/275827/sr-assets/videos/sr-demo-poster.jpg"
-                              },
-                              "video_type": "html_video"
-                            }
+                            "heading_display_size": "auto",
+                            "heading_size": "2"
                           }
                         ],
-                        "column_horizontal_align": "flex-start",
-                        "column_vertical_align": "center",
-                        "css_class": "dnd-module",
-                        "design_settings": {
-                          "background_custom": {
-                            "color": "#060f1e",
-                            "css": "#060f1e",
-                            "opacity": 100
-                          },
-                          "background_option": "custom",
-                          "layout": "container-fluid",
-                          "spacing": {
-                            "margin": {
-                              "bottom": {
-                                "units": "rem",
-                                "value": -5
-                              },
-                              "top": {
-                                "units": "rem",
-                                "value": 0
-                              }
-                            },
-                            "padding": {
-                              "bottom": {
-                                "units": "rem",
-                                "value": 6.25
-                              },
-                              "left": {
-                                "units": "rem",
-                                "value": 0
-                              },
-                              "right": {
-                                "units": "rem",
-                                "value": 0
-                              },
-                              "top": {
-                                "units": "rem",
-                                "value": 6.25
-                              }
-                            }
-                          },
-                          "top_bottom_padding": "zero"
-                        },
-                        "enabled": true,
-                        "path": "../custom-modules/SR Two Col 03",
+                        "overrideable": true,
+                        "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Clients Carousel 01",
                         "schema_version": 2,
                         "smart_objects": [],
                         "smart_type": "NOT_SMART",
+                        "widget_name": "SR Clients Carousel 01",
                         "wrap_field_tag": "div"
                       },
                       "root": false,
                       "row": false,
                       "row_meta_data": [],
                       "rows": [],
+                      "styles": {
+                        "breakpoint_styles": {
+                          "default": {
+                            "hidden": true
+                          }
+                        }
+                      },
                       "type": "custom_widget",
                       "w": 12,
                       "widgets": [],
@@ -1390,442 +409,6 @@
                   }
                 ],
                 "type": "cell",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-column-15",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-column-15",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-column"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [
-                  {
-                    "css_class": "dnd-row"
-                  }
-                ],
-                "rows": [
-                  {
-                    "0": {
-                      "cell": false,
-                      "cells": [],
-                      "css_class": "",
-                      "css_id": "",
-                      "css_id_str": "",
-                      "css_style": "",
-                      "editable": false,
-                      "id": "body_dnd_area-module-16",
-                      "is_container": false,
-                      "is_content_overridden": false,
-                      "is_in_container": false,
-                      "language_overrides_deprecated": {},
-                      "name": "body_dnd_area-module-16",
-                      "order": 0,
-                      "params": {
-                        "column": [
-                          {
-                            "add_to_lightbox": false,
-                            "class": "p-4 p-md-0",
-                            "col_content": "<p>Marketers, copywriters, and other non-technical roles can create flowing, on-brand, full-page layouts in 60-90 seconds (or less).</p>",
-                            "col_media_type": "none",
-                            "col_overlay_color": {
-                              "color": "#000000",
-                              "css": "rgba(0, 0, 0, 50%)",
-                              "opacity": 50
-                            },
-                            "col_text_align": "auto",
-                            "column_size": [
-                              {
-                                "column_breakpoint": "md",
-                                "column_offset": "1",
-                                "column_order": 1,
-                                "column_width": "4"
-                              }
-                            ],
-                            "ctas": [
-                              {
-                                "button_text": "See How",
-                                "cta_size": "md",
-                                "cta_style": "primary",
-                                "cta_type": "btn",
-                                "link": {
-                                  "no_follow": false,
-                                  "open_in_new_tab": false,
-                                  "rel": "",
-                                  "sponsored": false,
-                                  "url": {
-                                    "href": "https://share.vidyard.com/watch/GjkdaWD97QtNsJqsznxcu7?",
-                                    "type": "EXTERNAL"
-                                  },
-                                  "user_generated_content": false
-                                },
-                                "modal_target": "demo"
-                              }
-                            ],
-                            "custom_column_size": true,
-                            "heading": [
-                              {
-                                "heading": "Sprocket Rocket App: a HubSpot marketer's dream design tool.",
-                                "heading_align": "auto",
-                                "heading_color": "auto",
-                                "heading_color_custom": {
-                                  "color": "#30343b",
-                                  "css": "#30343b",
-                                  "opacity": 100
-                                },
-                                "heading_display_size": "auto",
-                                "heading_size": "h3"
-                              }
-                            ],
-                            "image_link": {
-                              "no_follow": false,
-                              "open_in_new_tab": false,
-                              "rel": "",
-                              "sponsored": false,
-                              "url": {
-                                "type": "EXTERNAL"
-                              },
-                              "user_generated_content": false
-                            },
-                            "lead_text": false,
-                            "text_color": "dark",
-                            "video": {
-                              "autoplay": true,
-                              "background_video_design": "none",
-                              "custom_accent_color": {
-                                "color": "#000000",
-                                "css": "rgba(0, 0, 0, 20%)",
-                                "opacity": 20
-                              },
-                              "embed_field": {
-                                "source_type": "oembed",
-                                "supported_oembed_types": ["video"]
-                              },
-                              "html_video": ["https://www.lean-labs.com/hubfs/sr-assets/videos/sr-demo.mp4"],
-                              "loop": true,
-                              "muted": true,
-                              "oembed_thumbnail": {
-                                "loading": "disabled",
-                                "src": ""
-                              },
-                              "placeholder_fields": {
-                                "placeholder_description": "Select a video type in the sidebar.",
-                                "placeholder_title": "No video selected"
-                              },
-                              "show_controls": true,
-                              "style_options": {
-                                "oembed_thumbnail_play_button_color": {
-                                  "color": "#ffffff",
-                                  "css": "#ffffff"
-                                }
-                              },
-                              "video_accent_color": "primary",
-                              "video_poster": {
-                                "alt": "Sprocket Rocket Demo",
-                                "size_type": "exact",
-                                "src": "https://f.hubspotusercontent20.net/hubfs/275827/sr-assets/videos/sr-demo-poster.jpg"
-                              },
-                              "video_type": "html_video"
-                            }
-                          },
-                          {
-                            "add_to_lightbox": false,
-                            "class": "p-0",
-                            "col_content": "",
-                            "col_image": {
-                              "alt": "image-1",
-                              "height": 800,
-                              "loading": "lazy",
-                              "max_height": 1600,
-                              "max_width": 1920,
-                              "src": "https://www.lean-labs.com/hubfs/image-1.jpg",
-                              "width": 960
-                            },
-                            "col_media_type": "image",
-                            "col_overlay_color": {
-                              "color": "#000000",
-                              "css": "rgba(0, 0, 0, 50%)",
-                              "opacity": 50
-                            },
-                            "col_text_align": "auto",
-                            "column_size": [
-                              {
-                                "column_breakpoint": "md",
-                                "column_offset": "1",
-                                "column_order": 2,
-                                "column_width": "6"
-                              },
-                              {
-                                "column_breakpoint": "sm",
-                                "column_offset": "0",
-                                "column_order": 1,
-                                "column_width": "12"
-                              }
-                            ],
-                            "custom_column_size": true,
-                            "image_link": {
-                              "no_follow": false,
-                              "open_in_new_tab": false,
-                              "rel": "",
-                              "sponsored": false,
-                              "url": {
-                                "type": "EXTERNAL"
-                              },
-                              "user_generated_content": false
-                            },
-                            "lead_text": false,
-                            "text_color": "auto",
-                            "video": {
-                              "autoplay": true,
-                              "background_video_design": "none",
-                              "custom_accent_color": {
-                                "color": "#000000",
-                                "css": "rgba(0, 0, 0, 20%)",
-                                "opacity": 20
-                              },
-                              "embed_field": {
-                                "source_type": "oembed",
-                                "supported_oembed_types": ["video"]
-                              },
-                              "html_video": ["https://www.lean-labs.com/hubfs/sr-assets/videos/sr-demo.mp4"],
-                              "loop": true,
-                              "muted": true,
-                              "oembed_thumbnail": {
-                                "loading": "disabled",
-                                "src": ""
-                              },
-                              "placeholder_fields": {
-                                "placeholder_description": "Select a video type in the sidebar.",
-                                "placeholder_title": "No video selected"
-                              },
-                              "show_controls": true,
-                              "style_options": {
-                                "oembed_thumbnail_play_button_color": {
-                                  "color": "#ffffff",
-                                  "css": "#ffffff"
-                                }
-                              },
-                              "video_accent_color": "primary",
-                              "video_poster": {
-                                "alt": "Sprocket Rocket Demo",
-                                "size_type": "exact",
-                                "src": "https://f.hubspotusercontent20.net/hubfs/275827/sr-assets/videos/sr-demo-poster.jpg"
-                              },
-                              "video_type": "html_video"
-                            }
-                          }
-                        ],
-                        "css_class": "dnd-module",
-                        "definition_id": "null",
-                        "design_settings": {
-                          "background_color": "light",
-                          "background_custom": {
-                            "color": "#f5f7f9",
-                            "css": "#f5f7f9",
-                            "opacity": 100
-                          },
-                          "background_option": "custom",
-                          "layout": "container-fluid",
-                          "top_bottom_padding": "zero"
-                        },
-                        "enabled": true,
-                        "field_types": {
-                          "background_video": "file",
-                          "class": "text",
-                          "column": "group",
-                          "column_horizontal_align": "choice",
-                          "column_vertical_align": "choice",
-                          "description": "richtext",
-                          "design_settings": "group",
-                          "enabled": "boolean",
-                          "heading": "group",
-                          "hidden_name": "text",
-                          "lead_text": "boolean",
-                          "sr_module_id": "text",
-                          "use_image_as_background": "boolean"
-                        },
-                        "module_id": 87687865889,
-                        "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Two Col 04",
-                        "schema_version": 2,
-                        "smart_objects": [],
-                        "smart_type": "NOT_SMART",
-                        "tag": "module",
-                        "type": "module",
-                        "wrap_field_tag": "div"
-                      },
-                      "root": false,
-                      "row": false,
-                      "row_meta_data": [],
-                      "rows": [],
-                      "type": "custom_widget",
-                      "w": 12,
-                      "widgets": [],
-                      "x": 0
-                    }
-                  }
-                ],
-                "type": "cell",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-module-17",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "label": "SR Offer Bar 06",
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-module-17",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-module",
-                  "path": "../custom-modules/SR Offer Bar 06",
-                  "schema_version": 2,
-                  "smart_objects": [],
-                  "smart_type": "NOT_SMART",
-                  "widget_name": "SR Offer Bar 06",
-                  "wrap_field_tag": "div"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [],
-                "rows": [],
-                "type": "custom_widget",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-module-18",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "label": "SR Cards Team 05",
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-module-18",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-module",
-                  "path": "../custom-modules/SR Cards Team 05",
-                  "schema_version": 2,
-                  "smart_objects": [],
-                  "smart_type": "NOT_SMART",
-                  "widget_name": "SR Cards Team 05",
-                  "wrap_field_tag": "div"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [],
-                "rows": [],
-                "type": "custom_widget",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-module-19",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "label": "SR Tabs Accordion 01",
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-module-19",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-module",
-                  "path": "../custom-modules/SR Tabs Accordion 01",
-                  "schema_version": 2,
-                  "smart_objects": [],
-                  "smart_type": "NOT_SMART",
-                  "widget_name": "SR Tabs Accordion 01",
-                  "wrap_field_tag": "div"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [],
-                "rows": [],
-                "type": "custom_widget",
-                "w": 12,
-                "widgets": [],
-                "x": 0
-              }
-            },
-            {
-              "0": {
-                "cell": false,
-                "cells": [],
-                "css_class": "",
-                "css_id": "",
-                "css_id_str": "",
-                "css_style": "",
-                "editable": false,
-                "id": "body_dnd_area-module-20",
-                "is_container": false,
-                "is_content_overridden": false,
-                "is_in_container": false,
-                "label": "SR Pricing 03",
-                "language_overrides_deprecated": {},
-                "name": "body_dnd_area-module-20",
-                "order": 0,
-                "params": {
-                  "css_class": "dnd-module",
-                  "path": "../custom-modules/SR Pricing 03",
-                  "schema_version": 2,
-                  "smart_objects": [],
-                  "smart_type": "NOT_SMART",
-                  "widget_name": "SR Pricing 03",
-                  "wrap_field_tag": "div"
-                },
-                "root": false,
-                "row": false,
-                "row_meta_data": [],
-                "rows": [],
-                "type": "custom_widget",
                 "w": 12,
                 "widgets": [],
                 "x": 0
@@ -1836,2237 +419,496 @@
           "w": 12,
           "widgets": [],
           "x": 0
+        },
+        "site_footer": {
+          "cell": false,
+          "cells": [],
+          "css_class": "",
+          "css_id": "",
+          "css_id_str": "",
+          "css_style": "",
+          "editable": false,
+          "id": "site_footer",
+          "is_container": false,
+          "is_content_overridden": false,
+          "is_in_container": false,
+          "label": "Modules here will appear on the bottom of every page",
+          "language_overrides_deprecated": {},
+          "name": "site_footer",
+          "order": 0,
+          "params": {},
+          "root": false,
+          "row": false,
+          "row_meta_data": [],
+          "rows": [],
+          "type": "cell",
+          "w": 12,
+          "widgets": [],
+          "x": 0
         }
       },
-      "live_domain": "presult-1162114.hs-sites.com",
+      "live_domain": "grow.presult.nl",
       "mab": false,
       "mab_master": false,
       "mab_variant": false,
+      "meta_description": "mock meta description",
       "meta": {
-        "featured_image_height": 0,
-        "featured_image_width": 0,
-        "has_user_changes": true,
-        "last_edit_session_id": 1682002512330,
-        "last_edit_update_id": 0,
-        "css": {},
-        "password": null,
-        "attached_stylesheets": [],
-        "campaign_name": null,
-        "campaign_utm": null,
-        "css_text": "",
-        "property_for_dynamic_page_slug": null,
-        "property_for_dynamic_page_title": null,
-        "property_for_dynamic_page_meta_description": null,
-        "property_for_dynamic_page_canonical_url": null,
-        "property_for_dynamic_page_featured_image": null,
-        "enable_domain_stylesheets": null,
-        "enable_layout_stylesheets": null,
+        "keywords": [],
+        "page_redirected": false,
+        "header": null,
+        "published_by_id": 1603495,
+        "allowed_slug_conflict": false,
+        "link_rel_canonical_url": null,
+        "page_expiry_enabled": false,
+        "page_expiry_date": null,
+        "page_expiry_redirect_id": null,
+        "page_expiry_redirect_url": null,
+        "deleted_by": null,
+        "state_when_deleted": null,
+        "cloned_from": 115727955015,
+        "staged_from": null,
+        "personas": [],
+        "compose_body": null,
         "featured_image": "",
+        "use_featured_image": false,
         "featured_image_alt_text": "",
-        "footer_html": null,
-        "head_html": null,
-        "html_title": null,
-        "include_default_custom_css": null,
+        "featured_image_width": 0,
+        "featured_image_height": 0,
+        "publish_timezone_offset": null,
+        "theme_settings_values": null,
         "layout_sections": {
           "body_dnd_area": {
-            "x": 0,
-            "w": 12,
-            "is_container": false,
-            "is_in_container": false,
+            "cell": false,
+            "cells": [],
+            "css_class": "",
+            "css_id": "",
+            "css_id_str": "",
+            "css_style": "",
+            "editable": false,
             "id": "body_dnd_area",
+            "is_container": false,
+            "is_content_overridden": false,
+            "is_in_container": false,
+            "label": "Main Content",
+            "language_overrides": {},
             "name": "body_dnd_area",
-            "label": "Main content",
-            "type": "cell",
-            "section_name": null,
+            "order": 0,
             "params": {},
-            "widgets": [],
+            "root": false,
+            "row": false,
+            "row_meta_data": [
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "force_full_width_section": false
+                }
+              },
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "force_full_width_section": false
+                }
+              },
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "breakpoint_styles": {
+                    "default": {
+                      "background_layers": [],
+                      "hidden": false
+                    }
+                  },
+                  "force_full_width_section": false
+                }
+              },
+              {
+                "css_class": "dnd-section"
+              },
+              {
+                "css_class": "dnd-section"
+              },
+              {
+                "css_class": "dnd-section"
+              },
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "force_full_width_section": false
+                }
+              },
+              {
+                "css_class": "dnd-section"
+              },
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "breakpoint_styles": {
+                    "default": {
+                      "background_layers": [],
+                      "padding": {
+                        "bottom": {
+                          "units": "px",
+                          "value": 20
+                        },
+                        "top": {
+                          "units": "px",
+                          "value": 40
+                        }
+                      }
+                    },
+                    "mobile": {
+                      "background_layers": [],
+                      "padding": {
+                        "left": {
+                          "units": "px",
+                          "value": 20
+                        },
+                        "right": {
+                          "units": "px",
+                          "value": 20
+                        }
+                      }
+                    }
+                  },
+                  "max_width_section_centering": 1000
+                }
+              },
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "breakpoint_styles": {
+                    "default": {
+                      "background_layers": [],
+                      "padding": {
+                        "bottom": {
+                          "units": "px",
+                          "value": 20
+                        }
+                      }
+                    }
+                  },
+                  "force_full_width_section": false
+                }
+              },
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "force_full_width_section": false
+                }
+              }
+            ],
             "rows": [
               {
                 "0": {
-                  "x": 0,
-                  "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-module-1",
-                  "name": "body_dnd_area-module-1",
-                  "label": "SR One Col Media 01",
-                  "type": "custom_widget",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-module",
-                    "definition_id": null,
-                    "lead_text": true,
-                    "overrideable": true,
-                    "path": "../custom-modules/SR One Col Media 01",
-                    "schema_version": 2,
-                    "smart_objects": [],
-                    "smart_type": "NOT_SMART",
-                    "widget_name": "SR One Col Media 01",
-                    "wrap_field_tag": "div"
-                  },
-                  "widgets": [],
-                  "rows": [],
-                  "row_meta_data": [],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
                   "cell": false,
+                  "cells": [],
                   "css_class": "",
-                  "css_style": "",
                   "css_id": "",
                   "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
-                  "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-module-2",
-                  "name": "body_dnd_area-module-2",
-                  "label": "SR Clients Carousel 01",
-                  "type": "custom_widget",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-module",
-                    "definition_id": null,
-                    "overrideable": true,
-                    "path": "../custom-modules/SR Clients Carousel 01",
-                    "schema_version": 2,
-                    "smart_objects": [],
-                    "smart_type": "NOT_SMART",
-                    "widget_name": "SR Clients Carousel 01",
-                    "wrap_field_tag": "div"
-                  },
-                  "widgets": [],
-                  "rows": [],
-                  "row_meta_data": [],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
                   "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
                   "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
-                  "w": 12,
+                  "id": "body_dnd_area-column-1",
                   "is_container": false,
+                  "is_content_overridden": false,
                   "is_in_container": false,
-                  "id": "body_dnd_area-module-3",
-                  "name": "body_dnd_area-module-3",
-                  "label": "SR Two Col 03",
-                  "type": "custom_widget",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-module",
-                    "definition_id": null,
-                    "path": "../custom-modules/SR Two Col 03",
-                    "schema_version": 2,
-                    "smart_objects": [],
-                    "smart_type": "NOT_SMART",
-                    "widget_name": "SR Two Col 03",
-                    "wrap_field_tag": "div"
-                  },
-                  "widgets": [],
-                  "rows": [],
-                  "row_meta_data": [],
-                  "cells": [],
                   "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
-                  "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-module-4",
-                  "name": "body_dnd_area-module-4",
-                  "label": "SR Three Col 02",
-                  "type": "custom_widget",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-module",
-                    "definition_id": null,
-                    "overrideable": true,
-                    "path": "../custom-modules/SR Three Col 02",
-                    "schema_version": 2,
-                    "smart_objects": [],
-                    "smart_type": "NOT_SMART",
-                    "widget_name": "SR Three Col 02",
-                    "wrap_field_tag": "div"
-                  },
-                  "widgets": [],
-                  "rows": [],
-                  "row_meta_data": [],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
-                  "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-module-5",
-                  "name": "body_dnd_area-module-5",
-                  "label": "SR Showcase 01",
-                  "type": "custom_widget",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-module",
-                    "definition_id": null,
-                    "overrideable": true,
-                    "path": "../custom-modules/SR Showcase 01",
-                    "schema_version": 2,
-                    "smart_objects": [],
-                    "smart_type": "NOT_SMART",
-                    "widget_name": "SR Showcase 01",
-                    "wrap_field_tag": "div"
-                  },
-                  "widgets": [],
-                  "rows": [],
-                  "row_meta_data": [],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
-                  "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-module-6",
-                  "name": "body_dnd_area-module-6",
-                  "label": "SR Cards Testimonial Slider 03",
-                  "type": "custom_widget",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-module",
-                    "definition_id": null,
-                    "overrideable": true,
-                    "path": "../custom-modules/SR Cards Testimonial Slider 03",
-                    "schema_version": 2,
-                    "smart_objects": [],
-                    "smart_type": "NOT_SMART",
-                    "widget_name": "SR Cards Testimonial Slider 03",
-                    "wrap_field_tag": "div"
-                  },
-                  "widgets": [],
-                  "rows": [],
-                  "row_meta_data": [],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
-                  "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-column-7",
-                  "name": "body_dnd_area-column-7",
-                  "label": null,
-                  "type": "cell",
-                  "section_name": null,
+                  "name": "body_dnd_area-column-1",
+                  "order": 0,
                   "params": {
                     "css_class": "dnd-column"
                   },
-                  "widgets": [],
+                  "root": false,
+                  "row": false,
+                  "row_meta_data": [
+                    {
+                      "css_class": "dnd-row"
+                    }
+                  ],
                   "rows": [
                     {
                       "0": {
-                        "x": 0,
-                        "w": 12,
+                        "cell": false,
+                        "cells": [],
+                        "css_class": "",
+                        "css_id": "",
+                        "css_id_str": "",
+                        "css_style": "",
+                        "editable": false,
+                        "id": "body_dnd_area-module-2",
                         "is_container": false,
+                        "is_content_overridden": false,
                         "is_in_container": false,
-                        "id": "body_dnd_area-module-8",
-                        "name": "body_dnd_area-module-8",
-                        "label": null,
-                        "type": "custom_widget",
-                        "section_name": null,
+                        "language_overrides": {},
+                        "name": "body_dnd_area-module-2",
+                        "order": 0,
                         "params": {
-                          "column": [
-                            {
-                              "add_to_lightbox": false,
-                              "class": "pb-4 pb-md-0",
-                              "col_content": "",
-                              "col_image": {
-                                "alt": "Group 25 (2)",
-                                "height": 693,
-                                "loading": "lazy",
-                                "max_height": 1385,
-                                "max_width": 1776,
-                                "src": "https://www.lean-labs.com/hubfs/Group%2025%20(2).png",
-                                "width": 888
-                              },
-                              "col_media_type": "image",
-                              "col_overlay_color": {
-                                "color": "#000000",
-                                "css": "rgba(0, 0, 0, 50%)",
-                                "opacity": 50
-                              },
-                              "col_text_align": "auto",
-                              "column_size": [
-                                {
-                                  "column_breakpoint": "md",
-                                  "column_offset": "0",
-                                  "column_width": "12"
-                                }
-                              ],
-                              "custom_column_size": false,
-                              "image_link": {
-                                "no_follow": false,
-                                "open_in_new_tab": false,
-                                "rel": "",
-                                "sponsored": false,
-                                "url": {
-                                  "content_id": null,
-                                  "href": null,
-                                  "type": "EXTERNAL"
-                                },
-                                "user_generated_content": false
-                              },
-                              "lead_text": false,
-                              "text_color": "auto",
-                              "video": {
-                                "autoplay": true,
-                                "background_video_design": "none",
-                                "custom_accent_color": {
-                                  "color": "#000000",
-                                  "css": "rgba(0, 0, 0, 20%)",
-                                  "opacity": 20
-                                },
-                                "embed_field": {
-                                  "source_type": "oembed",
-                                  "supported_oembed_types": ["video"]
-                                },
-                                "html_video": ["https://www.lean-labs.com/hubfs/sr-assets/videos/sr-demo.mp4"],
-                                "loop": true,
-                                "muted": true,
-                                "oembed_thumbnail": {
-                                  "loading": "disabled",
-                                  "src": ""
-                                },
-                                "placeholder_fields": {
-                                  "placeholder_description": "Select a video type in the sidebar.",
-                                  "placeholder_title": "No video selected"
-                                },
-                                "show_controls": true,
-                                "style_options": {
-                                  "oembed_thumbnail_play_button_color": {
-                                    "color": "#ffffff",
-                                    "css": "#ffffff"
-                                  }
-                                },
-                                "video_accent_color": "primary",
-                                "video_poster": {
-                                  "alt": "Sprocket Rocket Demo",
-                                  "size_type": "exact",
-                                  "src": "https://f.hubspotusercontent20.net/hubfs/275827/sr-assets/videos/sr-demo-poster.jpg"
-                                },
-                                "video_type": "html_video"
-                              }
-                            },
-                            {
-                              "add_to_lightbox": false,
-                              "col_content": "<div><em>\"We are a small marketing team and need to quickly design and deploy great-looking web pages. </em></div><div><em>Sprocket Rocket has empowered my team to create great-looking pages rapidly. It`s modular, easy-to-use, and works seamlessly with your HubSpot account. I`d recommend this tool to anyone using HubSpot who wants to create modern-looking pages, fast.\"</em></div><div><br><strong>Evan Meyer, Capsim</strong></div>",
-                              "col_media_type": "none",
-                              "col_overlay_color": {
-                                "color": "#000000",
-                                "css": "rgba(0, 0, 0, 50%)",
-                                "opacity": 50
-                              },
-                              "col_text_align": "auto",
-                              "column_size": [
-                                {
-                                  "column_breakpoint": "md",
-                                  "column_offset": "0",
-                                  "column_width": "4"
-                                }
-                              ],
-                              "ctas": [],
-                              "custom_column_size": true,
-                              "heading": [
-                                {
-                                  "heading": "\"The fastest way to build professional-looking pages on HubSpot.\"",
-                                  "heading_align": "auto",
-                                  "heading_color": "auto",
-                                  "heading_color_custom": {
-                                    "color": "#30343b",
-                                    "css": "#30343b",
-                                    "opacity": 100
-                                  },
-                                  "heading_display_size": "auto",
-                                  "heading_size": "h3"
-                                }
-                              ],
-                              "image_link": {
-                                "no_follow": false,
-                                "open_in_new_tab": false,
-                                "rel": "",
-                                "sponsored": false,
-                                "url": {
-                                  "content_id": null,
-                                  "href": null,
-                                  "type": "EXTERNAL"
-                                },
-                                "user_generated_content": false
-                              },
-                              "lead_text": false,
-                              "text_color": "auto",
-                              "video": {
-                                "autoplay": true,
-                                "background_video_design": "none",
-                                "custom_accent_color": {
-                                  "color": "#000000",
-                                  "css": "rgba(0, 0, 0, 20%)",
-                                  "opacity": 20
-                                },
-                                "embed_field": {
-                                  "source_type": "oembed",
-                                  "supported_oembed_types": ["video"]
-                                },
-                                "html_video": ["https://www.lean-labs.com/hubfs/sr-assets/videos/sr-demo.mp4"],
-                                "loop": true,
-                                "muted": true,
-                                "oembed_thumbnail": {
-                                  "loading": "disabled",
-                                  "src": ""
-                                },
-                                "placeholder_fields": {
-                                  "placeholder_description": "Select a video type in the sidebar.",
-                                  "placeholder_title": "No video selected"
-                                },
-                                "show_controls": true,
-                                "style_options": {
-                                  "oembed_thumbnail_play_button_color": {
-                                    "color": "#ffffff",
-                                    "css": "#ffffff"
-                                  }
-                                },
-                                "video_accent_color": "primary",
-                                "video_poster": {
-                                  "alt": "Sprocket Rocket Demo",
-                                  "size_type": "exact",
-                                  "src": "https://f.hubspotusercontent20.net/hubfs/275827/sr-assets/videos/sr-demo-poster.jpg"
-                                },
-                                "video_type": "html_video"
-                              }
-                            }
-                          ],
-                          "column_horizontal_align": "center",
                           "css_class": "dnd-module",
-                          "definition_id": null,
-                          "design_settings": {
-                            "layout": "container-fluid",
-                            "spacing": {
-                              "css": "padding-top: 4.875rem;\npadding-right: 0rem;\npadding-bottom: 3.75rem;\npadding-left: 0rem;\nmargin-top: 0rem;\nmargin-bottom: 0rem;\n",
-                              "margin": {
-                                "bottom": {
-                                  "units": "rem",
-                                  "value": 0
-                                },
-                                "top": {
-                                  "units": "rem",
-                                  "value": 0
-                                }
-                              },
-                              "padding": {
-                                "bottom": {
-                                  "units": "rem",
-                                  "value": 3.75
-                                },
-                                "left": {
-                                  "units": "rem",
-                                  "value": 0
-                                },
-                                "right": {
-                                  "units": "rem",
-                                  "value": 0
-                                },
-                                "top": {
-                                  "units": "rem",
-                                  "value": 4.875
-                                }
-                              }
-                            },
-                            "top_bottom_padding": "custom"
+                          "ctas": [],
+                          "fixed": true,
+                          "logo_default": {
+                            "alt": "PR_logo_pay-off2",
+                            "height": 400,
+                            "loading": "disabled",
+                            "max_height": 200,
+                            "max_width": 200,
+                            "size_type": "auto_custom_max",
+                            "src": "https://grow.presult.nl/hubfs/PR_logo_pay-off2.svg",
+                            "width": 400
                           },
-                          "enabled": true,
-                          "path": "../custom-modules/SR Two Col 03",
+                          "logo_link": {
+                            "no_follow": false,
+                            "open_in_new_tab": false,
+                            "url": {
+                              "href": "https://www.presult.nl",
+                              "type": "EXTERNAL"
+                            }
+                          },
+                          "logo_scroll": {
+                            "alt": "PR_logo_pay-off2",
+                            "height": 400,
+                            "loading": "lazy",
+                            "max_height": 200,
+                            "max_width": 200,
+                            "size_type": "auto_custom_max",
+                            "src": "https://1162114.fs1.hubspotusercontent-na1.net/hubfs/1162114/PR_logo_pay-off2.svg",
+                            "width": 400
+                          },
+                          "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Nav Min 01",
                           "schema_version": 2,
                           "smart_objects": [],
                           "smart_type": "NOT_SMART",
+                          "transparent": false,
                           "wrap_field_tag": "div"
                         },
-                        "widgets": [],
-                        "rows": [],
-                        "row_meta_data": [],
-                        "cells": [],
-                        "language_overrides": {},
                         "root": false,
                         "row": false,
-                        "cell": false,
-                        "css_class": "",
-                        "css_style": "",
-                        "css_id": "",
-                        "css_id_str": "",
-                        "help": null,
-                        "styles": null,
-                        "is_content_overridden": false,
-                        "editable": false,
-                        "order": null,
-                        "merge_in_default_values": null
-                      }
-                    }
-                  ],
-                  "row_meta_data": [
-                    {
-                      "styles": null,
-                      "css_class": "dnd-row",
-                      "label": null
-                    }
-                  ],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
-                  "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "cell_16673048878682",
-                  "name": "cell_16673048878682",
-                  "label": null,
-                  "type": "cell",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-column"
-                  },
-                  "widgets": [],
-                  "rows": [
-                    {
-                      "0": {
-                        "x": 0,
-                        "w": 12,
-                        "is_container": false,
-                        "is_in_container": false,
-                        "id": "widget_1667304887559",
-                        "name": "widget_1667304887559",
-                        "label": "SR Pricing 03",
+                        "row_meta_data": [],
+                        "rows": [],
                         "type": "custom_widget",
-                        "section_name": null,
-                        "params": {
-                          "column": [
-                            {
-                              "annual_price": "$200/y",
-                              "background_color": "light",
-                              "background_custom": {
-                                "color": "#fff",
-                                "opacity": 100
-                              },
-                              "background_gradient_from": {
-                                "color": "#060f1e",
-                                "opacity": 100
-                              },
-                              "background_gradient_to": {
-                                "color": "#000",
-                                "opacity": 100
-                              },
-                              "background_option": "gradient",
-                              "card_gradient_from": {
-                                "color": "#0C63FF",
-                                "opacity": 100
-                              },
-                              "card_gradient_to": {
-                                "color": "#1897FF",
-                                "opacity": 100
-                              },
-                              "ctas": [
-                                {
-                                  "button_text": "Purchase Now",
-                                  "cta": "",
-                                  "cta_size": "md",
-                                  "cta_style": "primary",
-                                  "cta_type": "btn",
-                                  "link": {
-                                    "no_follow": false,
-                                    "open_in_new_tab": false,
-                                    "url": {
-                                      "content_id": null,
-                                      "href": "#",
-                                      "type": "EXTERNAL"
-                                    }
-                                  },
-                                  "modal_target": "demo"
-                                }
-                              ],
-                              "features": [
-                                {
-                                  "feature": "<p>Unlimited Updates Prachtig</p>"
-                                },
-                                {
-                                  "feature": "<p>Built for Hubspot</p>"
-                                },
-                                {
-                                  "feature": "<p>10 Projects</p>"
-                                }
-                              ],
-                              "highlight_plan": false,
-                              "price": "$209/mo",
-                              "pricing_name": "Starter",
-                              "recommended": false,
-                              "recommended_background_color": {
-                                "color": "#0c63ff",
-                                "opacity": 100
-                              },
-                              "text_color": "auto",
-                              "text_color_custom": {
-                                "color": "#87909e",
-                                "opacity": 100
-                              }
-                            },
-                            {
-                              "annual_price": "$200/y",
-                              "background_color": "light",
-                              "background_custom": {
-                                "color": "#fff",
-                                "opacity": 100
-                              },
-                              "background_gradient_from": {
-                                "color": "#060f1e",
-                                "opacity": 100
-                              },
-                              "background_gradient_to": {
-                                "color": "#000",
-                                "opacity": 100
-                              },
-                              "background_option": "gradient",
-                              "card_gradient_from": {
-                                "color": "#0C63FF",
-                                "opacity": 100
-                              },
-                              "card_gradient_to": {
-                                "color": "#0C63FF",
-                                "opacity": 100
-                              },
-                              "ctas": [
-                                {
-                                  "button_text": "Purchase Now",
-                                  "cta": "",
-                                  "cta_size": "md",
-                                  "cta_style": "secondary",
-                                  "cta_type": "btn",
-                                  "link": {
-                                    "no_follow": false,
-                                    "open_in_new_tab": false,
-                                    "url": {
-                                      "content_id": null,
-                                      "href": "#",
-                                      "type": "EXTERNAL"
-                                    }
-                                  },
-                                  "modal_target": "demo"
-                                }
-                              ],
-                              "features": [
-                                {
-                                  "feature": "<p>Unlimited Projects</p>"
-                                },
-                                {
-                                  "feature": "<p>Branding</p>"
-                                },
-                                {
-                                  "feature": "<p>Analytics</p>"
-                                },
-                                {
-                                  "feature": "<p>Email Support</p>"
-                                },
-                                {
-                                  "feature": "<p>Upgrade Discount</p>"
-                                },
-                                {
-                                  "feature": "<p>Custom Interface</p>"
-                                }
-                              ],
-                              "highlight_plan": true,
-                              "price": "$80/mo",
-                              "pricing_name": "Growth",
-                              "recommended": false,
-                              "recommended_background_color": {
-                                "color": "#0c63ff",
-                                "opacity": 100
-                              },
-                              "text_color": "auto",
-                              "text_color_custom": {
-                                "color": "#87909e",
-                                "opacity": 100
-                              }
-                            },
-                            {
-                              "annual_price": "$200/y",
-                              "background_color": "light",
-                              "background_custom": {
-                                "color": "#fff",
-                                "opacity": 100
-                              },
-                              "background_gradient_from": {
-                                "color": "#060f1e",
-                                "opacity": 100
-                              },
-                              "background_gradient_to": {
-                                "color": "#000",
-                                "opacity": 100
-                              },
-                              "background_option": "gradient",
-                              "card_gradient_from": {
-                                "color": "#0C63FF",
-                                "opacity": 100
-                              },
-                              "card_gradient_to": {
-                                "color": "#1897FF",
-                                "opacity": 100
-                              },
-                              "ctas": [
-                                {
-                                  "button_text": "Purchase Now",
-                                  "cta": "",
-                                  "cta_size": "md",
-                                  "cta_style": "primary",
-                                  "cta_type": "btn",
-                                  "link": {
-                                    "no_follow": false,
-                                    "open_in_new_tab": false,
-                                    "url": {
-                                      "content_id": null,
-                                      "href": "#",
-                                      "type": "EXTERNAL"
-                                    }
-                                  },
-                                  "modal_target": "demo"
-                                }
-                              ],
-                              "features": [
-                                {
-                                  "feature": "<p>Unlimited Updates</p>"
-                                },
-                                {
-                                  "feature": "<p>Built for Hubspot</p>"
-                                },
-                                {
-                                  "feature": "<p>10 Projects</p>"
-                                },
-                                {
-                                  "feature": "<p>Email Support</p>"
-                                },
-                                {
-                                  "feature": "<p>Analytics</p>"
-                                }
-                              ],
-                              "highlight_plan": false,
-                              "price": "$50/mo",
-                              "pricing_name": "Scale",
-                              "recommended": true,
-                              "recommended_background_color": {
-                                "color": "#0c63ff",
-                                "opacity": 100
-                              },
-                              "text_color": "auto",
-                              "text_color_custom": {
-                                "color": "#87909e",
-                                "opacity": 100
-                              }
-                            }
-                          ],
-                          "css_class": "dnd-module",
-                          "module_id": 87695068511,
-                          "schema_version": 2
-                        },
+                        "w": 12,
                         "widgets": [],
-                        "rows": [],
-                        "row_meta_data": [],
-                        "cells": [],
-                        "language_overrides": {},
-                        "root": false,
-                        "row": false,
-                        "cell": false,
-                        "css_class": "",
-                        "css_style": "",
-                        "css_id": "",
-                        "css_id_str": "",
-                        "help": null,
-                        "styles": null,
-                        "is_content_overridden": false,
-                        "editable": false,
-                        "order": null,
-                        "merge_in_default_values": null
+                        "x": 0
                       }
                     }
                   ],
-                  "row_meta_data": [
-                    {
-                      "styles": null,
-                      "css_class": "dnd-row",
-                      "label": null
-                    }
-                  ],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
+                  "type": "cell",
                   "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-module-9",
-                  "name": "body_dnd_area-module-9",
-                  "label": "SR Two Col 04",
-                  "type": "custom_widget",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-module",
-                    "definition_id": null,
-                    "overrideable": true,
-                    "path": "../custom-modules/SR Two Col 04",
-                    "schema_version": 2,
-                    "smart_objects": [],
-                    "smart_type": "NOT_SMART",
-                    "widget_name": "SR Two Col 04",
-                    "wrap_field_tag": "div"
-                  },
                   "widgets": [],
-                  "rows": [],
-                  "row_meta_data": [],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
+                  "x": 0
                 }
               },
               {
                 "0": {
-                  "x": 0,
-                  "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-module-10",
-                  "name": "body_dnd_area-module-10",
-                  "label": "SR Stats 04",
-                  "type": "custom_widget",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-module",
-                    "definition_id": null,
-                    "overrideable": true,
-                    "path": "../custom-modules/SR Stats 04",
-                    "schema_version": 2,
-                    "smart_objects": [],
-                    "smart_type": "NOT_SMART",
-                    "widget_name": "SR Stats 04",
-                    "wrap_field_tag": "div"
-                  },
-                  "widgets": [],
-                  "rows": [],
-                  "row_meta_data": [],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
                   "cell": false,
+                  "cells": [],
                   "css_class": "",
-                  "css_style": "",
                   "css_id": "",
                   "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
+                  "css_style": "",
                   "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
-                  "w": 12,
+                  "id": "body_dnd_area-module-3",
                   "is_container": false,
+                  "is_content_overridden": false,
                   "is_in_container": false,
-                  "id": "body_dnd_area-module-11",
-                  "name": "body_dnd_area-module-11",
                   "label": "SR Hero 01",
-                  "type": "custom_widget",
-                  "section_name": null,
+                  "language_overrides": {},
+                  "name": "body_dnd_area-module-3",
+                  "order": 0,
                   "params": {
                     "css_class": "dnd-module",
-                    "definition_id": null,
+                    "design_settings": {
+                      "background_image": {
+                        "background_position": "MIDDLE_CENTER",
+                        "background_size": "cover",
+                        "src": "https://1162114.fs1.hubspotusercontent-na1.net/hubfs/1162114/Landing%20pages/Sales%20enablement%20header.jpg"
+                      },
+                      "background_overlay_color": {
+                        "color": "#33323D",
+                        "opacity": 10
+                      }
+                    },
+                    "height": "small",
                     "overrideable": true,
-                    "path": "../custom-modules/SR Hero 01",
+                    "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Hero 01",
                     "schema_version": 2,
                     "smart_objects": [],
                     "smart_type": "NOT_SMART",
                     "widget_name": "SR Hero 01",
                     "wrap_field_tag": "div"
                   },
-                  "widgets": [],
-                  "rows": [],
-                  "row_meta_data": [],
-                  "cells": [],
-                  "language_overrides": {},
                   "root": false,
                   "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
+                  "row_meta_data": [],
+                  "rows": [],
+                  "styles": {
+                    "breakpoint_styles": {
+                      "default": {
+                        "background_layers": [],
+                        "hidden": true
+                      }
+                    }
+                  },
+                  "type": "custom_widget",
+                  "w": 12,
+                  "widgets": [],
+                  "x": 0
                 }
               },
               {
                 "0": {
-                  "x": 0,
-                  "w": 12,
+                  "cell": false,
+                  "cells": [],
+                  "css_class": "",
+                  "css_id": "",
+                  "css_id_str": "",
+                  "css_style": "",
+                  "editable": false,
+                  "id": "body_dnd_area-module-8",
                   "is_container": false,
+                  "is_content_overridden": false,
                   "is_in_container": false,
-                  "id": "body_dnd_area-module-12",
-                  "name": "body_dnd_area-module-12",
-                  "label": "SR Cards Articles 01",
-                  "type": "custom_widget",
-                  "section_name": null,
+                  "label": "SR Footer Min 01",
+                  "language_overrides": {},
+                  "name": "body_dnd_area-module-8",
+                  "order": 0,
                   "params": {
+                    "content": "<p class=\"small\">©{{ year }} Presult B.V.&nbsp; <a href=\"https://www.presult.nl/privacypolicy\" rel=\"noopener\" target=\"_blank\">Privacy Policy</a></p>",
                     "css_class": "dnd-module",
-                    "definition_id": null,
                     "overrideable": true,
-                    "path": "../custom-modules/SR Cards Articles 01",
+                    "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Footer Min 01",
                     "schema_version": 2,
                     "smart_objects": [],
                     "smart_type": "NOT_SMART",
-                    "widget_name": "SR Cards Articles 01",
+                    "widget_name": "SR Footer Min 01",
                     "wrap_field_tag": "div"
                   },
-                  "widgets": [],
-                  "rows": [],
+                  "root": false,
+                  "row": false,
                   "row_meta_data": [],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
-                  "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-column-13",
-                  "name": "body_dnd_area-column-13",
-                  "label": null,
-                  "type": "cell",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-column"
-                  },
-                  "widgets": [],
-                  "rows": [
-                    {
-                      "0": {
-                        "x": 0,
-                        "w": 12,
-                        "is_container": false,
-                        "is_in_container": false,
-                        "id": "body_dnd_area-module-14",
-                        "name": "body_dnd_area-module-14",
-                        "label": null,
-                        "type": "custom_widget",
-                        "section_name": null,
-                        "params": {
-                          "column": [
-                            {
-                              "add_to_lightbox": false,
-                              "class": "p-0",
-                              "col_content": "",
-                              "col_image": {
-                                "alt": "miles",
-                                "height": 798,
-                                "loading": "lazy",
-                                "max_height": 1596,
-                                "max_width": 1923,
-                                "src": "https://www.lean-labs.com/hubfs/miles.jpg",
-                                "width": 961
-                              },
-                              "col_media_type": "image",
-                              "col_overlay_color": {
-                                "color": "#000000",
-                                "css": "rgba(0, 0, 0, 50%)",
-                                "opacity": 50
-                              },
-                              "col_text_align": "auto",
-                              "column_size": [
-                                {
-                                  "column_breakpoint": "md",
-                                  "column_offset": "0",
-                                  "column_width": "12"
-                                }
-                              ],
-                              "custom_column_size": false,
-                              "image_link": {
-                                "no_follow": false,
-                                "open_in_new_tab": false,
-                                "rel": "",
-                                "sponsored": false,
-                                "url": {
-                                  "content_id": null,
-                                  "href": null,
-                                  "type": "EXTERNAL"
-                                },
-                                "user_generated_content": false
-                              },
-                              "lead_text": false,
-                              "text_color": "auto",
-                              "video": {
-                                "autoplay": true,
-                                "background_video_design": "none",
-                                "custom_accent_color": {
-                                  "color": "#000000",
-                                  "css": "rgba(0, 0, 0, 20%)",
-                                  "opacity": 20
-                                },
-                                "embed_field": {
-                                  "source_type": "oembed",
-                                  "supported_oembed_types": ["video"]
-                                },
-                                "html_video": ["https://www.lean-labs.com/hubfs/sr-assets/videos/sr-demo.mp4"],
-                                "loop": true,
-                                "muted": true,
-                                "oembed_thumbnail": {
-                                  "loading": "disabled",
-                                  "src": ""
-                                },
-                                "placeholder_fields": {
-                                  "placeholder_description": "Select a video type in the sidebar.",
-                                  "placeholder_title": "No video selected"
-                                },
-                                "show_controls": true,
-                                "style_options": {
-                                  "oembed_thumbnail_play_button_color": {
-                                    "color": "#ffffff",
-                                    "css": "#ffffff"
-                                  }
-                                },
-                                "video_accent_color": "primary",
-                                "video_poster": {
-                                  "alt": "Sprocket Rocket Demo",
-                                  "size_type": "exact",
-                                  "src": "https://f.hubspotusercontent20.net/hubfs/275827/sr-assets/videos/sr-demo-poster.jpg"
-                                },
-                                "video_type": "html_video"
-                              }
-                            },
-                            {
-                              "add_to_lightbox": false,
-                              "class": "p-4 p-md-0",
-                              "col_content": "<p>From global theme settings for font styles and color palettes to granular module-by-module design settings, you can customize Sprocket Rocket as much (or as little) as you want.</p>",
-                              "col_media_type": "none",
-                              "col_overlay_color": {
-                                "color": "#000000",
-                                "css": "rgba(0, 0, 0, 50%)",
-                                "opacity": 50
-                              },
-                              "col_text_align": "auto",
-                              "column_size": [
-                                {
-                                  "column_breakpoint": "md",
-                                  "column_offset": "1",
-                                  "column_width": "4"
-                                }
-                              ],
-                              "ctas": [
-                                {
-                                  "button_text": "Watch Demo",
-                                  "cta_size": "md",
-                                  "cta_style": "secondary",
-                                  "cta_type": "btn",
-                                  "link": {
-                                    "no_follow": false,
-                                    "open_in_new_tab": false,
-                                    "rel": "",
-                                    "sponsored": false,
-                                    "url": {
-                                      "content_id": null,
-                                      "href": "https://share.vidyard.com/watch/dX81hRG56mWdscaqqRu7pv?",
-                                      "type": "EXTERNAL"
-                                    },
-                                    "user_generated_content": false
-                                  },
-                                  "modal_target": "demo"
-                                }
-                              ],
-                              "custom_column_size": true,
-                              "heading": [
-                                {
-                                  "heading": "Layers of design options baked in.",
-                                  "heading_align": "auto",
-                                  "heading_color": "auto",
-                                  "heading_color_custom": {
-                                    "color": "#30343b",
-                                    "css": "#30343b",
-                                    "opacity": 100
-                                  },
-                                  "heading_display_size": "auto",
-                                  "heading_size": "h3"
-                                }
-                              ],
-                              "image_link": {
-                                "no_follow": false,
-                                "open_in_new_tab": false,
-                                "rel": "",
-                                "sponsored": false,
-                                "url": {
-                                  "content_id": null,
-                                  "href": null,
-                                  "type": "EXTERNAL"
-                                },
-                                "user_generated_content": false
-                              },
-                              "lead_text": false,
-                              "text_color": "white",
-                              "video": {
-                                "autoplay": true,
-                                "background_video_design": "none",
-                                "custom_accent_color": {
-                                  "color": "#000000",
-                                  "css": "rgba(0, 0, 0, 20%)",
-                                  "opacity": 20
-                                },
-                                "embed_field": {
-                                  "source_type": "oembed",
-                                  "supported_oembed_types": ["video"]
-                                },
-                                "html_video": ["https://www.lean-labs.com/hubfs/sr-assets/videos/sr-demo.mp4"],
-                                "loop": true,
-                                "muted": true,
-                                "oembed_thumbnail": {
-                                  "loading": "disabled",
-                                  "src": ""
-                                },
-                                "placeholder_fields": {
-                                  "placeholder_description": "Select a video type in the sidebar.",
-                                  "placeholder_title": "No video selected"
-                                },
-                                "show_controls": true,
-                                "style_options": {
-                                  "oembed_thumbnail_play_button_color": {
-                                    "color": "#ffffff",
-                                    "css": "#ffffff"
-                                  }
-                                },
-                                "video_accent_color": "primary",
-                                "video_poster": {
-                                  "alt": "Sprocket Rocket Demo",
-                                  "size_type": "exact",
-                                  "src": "https://f.hubspotusercontent20.net/hubfs/275827/sr-assets/videos/sr-demo-poster.jpg"
-                                },
-                                "video_type": "html_video"
-                              }
-                            }
-                          ],
-                          "column_horizontal_align": "flex-start",
-                          "column_vertical_align": "center",
-                          "css_class": "dnd-module",
-                          "definition_id": null,
-                          "design_settings": {
-                            "background_custom": {
-                              "color": "#060f1e",
-                              "css": "#060f1e",
-                              "opacity": 100
-                            },
-                            "background_option": "custom",
-                            "layout": "container-fluid",
-                            "spacing": {
-                              "margin": {
-                                "bottom": {
-                                  "units": "rem",
-                                  "value": -5
-                                },
-                                "top": {
-                                  "units": "rem",
-                                  "value": 0
-                                }
-                              },
-                              "padding": {
-                                "bottom": {
-                                  "units": "rem",
-                                  "value": 6.25
-                                },
-                                "left": {
-                                  "units": "rem",
-                                  "value": 0
-                                },
-                                "right": {
-                                  "units": "rem",
-                                  "value": 0
-                                },
-                                "top": {
-                                  "units": "rem",
-                                  "value": 6.25
-                                }
-                              }
-                            },
-                            "top_bottom_padding": "zero"
-                          },
-                          "enabled": true,
-                          "path": "../custom-modules/SR Two Col 03",
-                          "schema_version": 2,
-                          "smart_objects": [],
-                          "smart_type": "NOT_SMART",
-                          "wrap_field_tag": "div"
-                        },
-                        "widgets": [],
-                        "rows": [],
-                        "row_meta_data": [],
-                        "cells": [],
-                        "language_overrides": {},
-                        "root": false,
-                        "row": false,
-                        "cell": false,
-                        "css_class": "",
-                        "css_style": "",
-                        "css_id": "",
-                        "css_id_str": "",
-                        "help": null,
-                        "styles": null,
-                        "is_content_overridden": false,
-                        "editable": false,
-                        "order": null,
-                        "merge_in_default_values": null
-                      }
-                    }
-                  ],
-                  "row_meta_data": [
-                    {
-                      "styles": null,
-                      "css_class": "dnd-row",
-                      "label": null
-                    }
-                  ],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
-                  "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-column-15",
-                  "name": "body_dnd_area-column-15",
-                  "label": null,
-                  "type": "cell",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-column"
-                  },
-                  "widgets": [],
-                  "rows": [
-                    {
-                      "0": {
-                        "x": 0,
-                        "w": 12,
-                        "is_container": false,
-                        "is_in_container": false,
-                        "id": "body_dnd_area-module-16",
-                        "name": "body_dnd_area-module-16",
-                        "label": null,
-                        "type": "custom_widget",
-                        "section_name": null,
-                        "params": {
-                          "column": [
-                            {
-                              "add_to_lightbox": false,
-                              "class": "p-4 p-md-0",
-                              "col_content": "<p>Marketers, copywriters, and other non-technical roles can create flowing, on-brand, full-page layouts in 60-90 seconds (or less).</p>",
-                              "col_media_type": "none",
-                              "col_overlay_color": {
-                                "color": "#000000",
-                                "css": "rgba(0, 0, 0, 50%)",
-                                "opacity": 50
-                              },
-                              "col_text_align": "auto",
-                              "column_size": [
-                                {
-                                  "column_breakpoint": "md",
-                                  "column_offset": "1",
-                                  "column_order": 1,
-                                  "column_width": "4"
-                                }
-                              ],
-                              "ctas": [
-                                {
-                                  "button_text": "See How",
-                                  "cta_size": "md",
-                                  "cta_style": "primary",
-                                  "cta_type": "btn",
-                                  "link": {
-                                    "no_follow": false,
-                                    "open_in_new_tab": false,
-                                    "rel": "",
-                                    "sponsored": false,
-                                    "url": {
-                                      "content_id": null,
-                                      "href": "https://share.vidyard.com/watch/GjkdaWD97QtNsJqsznxcu7?",
-                                      "type": "EXTERNAL"
-                                    },
-                                    "user_generated_content": false
-                                  },
-                                  "modal_target": "demo"
-                                }
-                              ],
-                              "custom_column_size": true,
-                              "heading": [
-                                {
-                                  "heading": "Sprocket Rocket App: a HubSpot marketer's dream design tool.",
-                                  "heading_align": "auto",
-                                  "heading_color": "auto",
-                                  "heading_color_custom": {
-                                    "color": "#30343b",
-                                    "css": "#30343b",
-                                    "opacity": 100
-                                  },
-                                  "heading_display_size": "auto",
-                                  "heading_size": "h3"
-                                }
-                              ],
-                              "image_link": {
-                                "no_follow": false,
-                                "open_in_new_tab": false,
-                                "rel": "",
-                                "sponsored": false,
-                                "url": {
-                                  "content_id": null,
-                                  "href": null,
-                                  "type": "EXTERNAL"
-                                },
-                                "user_generated_content": false
-                              },
-                              "lead_text": false,
-                              "text_color": "dark",
-                              "video": {
-                                "autoplay": true,
-                                "background_video_design": "none",
-                                "custom_accent_color": {
-                                  "color": "#000000",
-                                  "css": "rgba(0, 0, 0, 20%)",
-                                  "opacity": 20
-                                },
-                                "embed_field": {
-                                  "source_type": "oembed",
-                                  "supported_oembed_types": ["video"]
-                                },
-                                "html_video": ["https://www.lean-labs.com/hubfs/sr-assets/videos/sr-demo.mp4"],
-                                "loop": true,
-                                "muted": true,
-                                "oembed_thumbnail": {
-                                  "loading": "disabled",
-                                  "src": ""
-                                },
-                                "placeholder_fields": {
-                                  "placeholder_description": "Select a video type in the sidebar.",
-                                  "placeholder_title": "No video selected"
-                                },
-                                "show_controls": true,
-                                "style_options": {
-                                  "oembed_thumbnail_play_button_color": {
-                                    "color": "#ffffff",
-                                    "css": "#ffffff"
-                                  }
-                                },
-                                "video_accent_color": "primary",
-                                "video_poster": {
-                                  "alt": "Sprocket Rocket Demo",
-                                  "size_type": "exact",
-                                  "src": "https://f.hubspotusercontent20.net/hubfs/275827/sr-assets/videos/sr-demo-poster.jpg"
-                                },
-                                "video_type": "html_video"
-                              }
-                            },
-                            {
-                              "add_to_lightbox": false,
-                              "class": "p-0",
-                              "col_content": "",
-                              "col_image": {
-                                "alt": "image-1",
-                                "height": 800,
-                                "loading": "lazy",
-                                "max_height": 1600,
-                                "max_width": 1920,
-                                "src": "https://www.lean-labs.com/hubfs/image-1.jpg",
-                                "width": 960
-                              },
-                              "col_media_type": "image",
-                              "col_overlay_color": {
-                                "color": "#000000",
-                                "css": "rgba(0, 0, 0, 50%)",
-                                "opacity": 50
-                              },
-                              "col_text_align": "auto",
-                              "column_size": [
-                                {
-                                  "column_breakpoint": "md",
-                                  "column_offset": "1",
-                                  "column_order": 2,
-                                  "column_width": "6"
-                                },
-                                {
-                                  "column_breakpoint": "sm",
-                                  "column_offset": "0",
-                                  "column_order": 1,
-                                  "column_width": "12"
-                                }
-                              ],
-                              "custom_column_size": true,
-                              "image_link": {
-                                "no_follow": false,
-                                "open_in_new_tab": false,
-                                "rel": "",
-                                "sponsored": false,
-                                "url": {
-                                  "content_id": null,
-                                  "href": null,
-                                  "type": "EXTERNAL"
-                                },
-                                "user_generated_content": false
-                              },
-                              "lead_text": false,
-                              "text_color": "auto",
-                              "video": {
-                                "autoplay": true,
-                                "background_video_design": "none",
-                                "custom_accent_color": {
-                                  "color": "#000000",
-                                  "css": "rgba(0, 0, 0, 20%)",
-                                  "opacity": 20
-                                },
-                                "embed_field": {
-                                  "source_type": "oembed",
-                                  "supported_oembed_types": ["video"]
-                                },
-                                "html_video": ["https://www.lean-labs.com/hubfs/sr-assets/videos/sr-demo.mp4"],
-                                "loop": true,
-                                "muted": true,
-                                "oembed_thumbnail": {
-                                  "loading": "disabled",
-                                  "src": ""
-                                },
-                                "placeholder_fields": {
-                                  "placeholder_description": "Select a video type in the sidebar.",
-                                  "placeholder_title": "No video selected"
-                                },
-                                "show_controls": true,
-                                "style_options": {
-                                  "oembed_thumbnail_play_button_color": {
-                                    "color": "#ffffff",
-                                    "css": "#ffffff"
-                                  }
-                                },
-                                "video_accent_color": "primary",
-                                "video_poster": {
-                                  "alt": "Sprocket Rocket Demo",
-                                  "size_type": "exact",
-                                  "src": "https://f.hubspotusercontent20.net/hubfs/275827/sr-assets/videos/sr-demo-poster.jpg"
-                                },
-                                "video_type": "html_video"
-                              }
-                            }
-                          ],
-                          "css_class": "dnd-module",
-                          "definition_id": "null",
-                          "design_settings": {
-                            "background_color": "light",
-                            "background_custom": {
-                              "color": "#f5f7f9",
-                              "css": "#f5f7f9",
-                              "opacity": 100
-                            },
-                            "background_option": "custom",
-                            "layout": "container-fluid",
-                            "top_bottom_padding": "zero"
-                          },
-                          "enabled": true,
-                          "field_types": {
-                            "background_video": "file",
-                            "class": "text",
-                            "column": "group",
-                            "column_horizontal_align": "choice",
-                            "column_vertical_align": "choice",
-                            "description": "richtext",
-                            "design_settings": "group",
-                            "enabled": "boolean",
-                            "heading": "group",
-                            "hidden_name": "text",
-                            "lead_text": "boolean",
-                            "sr_module_id": "text",
-                            "use_image_as_background": "boolean"
-                          },
-                          "module_id": 87687865889,
-                          "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Two Col 04",
-                          "schema_version": 2,
-                          "smart_objects": [],
-                          "smart_type": "NOT_SMART",
-                          "tag": "module",
-                          "type": "module",
-                          "wrap_field_tag": "div"
-                        },
-                        "widgets": [],
-                        "rows": [],
-                        "row_meta_data": [],
-                        "cells": [],
-                        "language_overrides": {},
-                        "root": false,
-                        "row": false,
-                        "cell": false,
-                        "css_class": "",
-                        "css_style": "",
-                        "css_id": "",
-                        "css_id_str": "",
-                        "help": null,
-                        "styles": null,
-                        "is_content_overridden": false,
-                        "editable": false,
-                        "order": null,
-                        "merge_in_default_values": null
-                      }
-                    }
-                  ],
-                  "row_meta_data": [
-                    {
-                      "styles": null,
-                      "css_class": "dnd-row",
-                      "label": null
-                    }
-                  ],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
-                  "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-module-17",
-                  "name": "body_dnd_area-module-17",
-                  "label": "SR Offer Bar 06",
+                  "rows": [],
                   "type": "custom_widget",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-module",
-                    "definition_id": null,
-                    "path": "../custom-modules/SR Offer Bar 06",
-                    "schema_version": 2,
-                    "smart_objects": [],
-                    "smart_type": "NOT_SMART",
-                    "widget_name": "SR Offer Bar 06",
-                    "wrap_field_tag": "div"
-                  },
-                  "widgets": [],
-                  "rows": [],
-                  "row_meta_data": [],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
                   "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-module-18",
-                  "name": "body_dnd_area-module-18",
-                  "label": "SR Cards Team 05",
-                  "type": "custom_widget",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-module",
-                    "definition_id": null,
-                    "path": "../custom-modules/SR Cards Team 05",
-                    "schema_version": 2,
-                    "smart_objects": [],
-                    "smart_type": "NOT_SMART",
-                    "widget_name": "SR Cards Team 05",
-                    "wrap_field_tag": "div"
-                  },
                   "widgets": [],
-                  "rows": [],
-                  "row_meta_data": [],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
-                  "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-module-19",
-                  "name": "body_dnd_area-module-19",
-                  "label": "SR Tabs Accordion 01",
-                  "type": "custom_widget",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-module",
-                    "definition_id": null,
-                    "path": "../custom-modules/SR Tabs Accordion 01",
-                    "schema_version": 2,
-                    "smart_objects": [],
-                    "smart_type": "NOT_SMART",
-                    "widget_name": "SR Tabs Accordion 01",
-                    "wrap_field_tag": "div"
-                  },
-                  "widgets": [],
-                  "rows": [],
-                  "row_meta_data": [],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
-                }
-              },
-              {
-                "0": {
-                  "x": 0,
-                  "w": 12,
-                  "is_container": false,
-                  "is_in_container": false,
-                  "id": "body_dnd_area-module-20",
-                  "name": "body_dnd_area-module-20",
-                  "label": "SR Pricing 03",
-                  "type": "custom_widget",
-                  "section_name": null,
-                  "params": {
-                    "css_class": "dnd-module",
-                    "definition_id": null,
-                    "path": "../custom-modules/SR Pricing 03",
-                    "schema_version": 2,
-                    "smart_objects": [],
-                    "smart_type": "NOT_SMART",
-                    "widget_name": "SR Pricing 03",
-                    "wrap_field_tag": "div"
-                  },
-                  "widgets": [],
-                  "rows": [],
-                  "row_meta_data": [],
-                  "cells": [],
-                  "language_overrides": {},
-                  "root": false,
-                  "row": false,
-                  "cell": false,
-                  "css_class": "",
-                  "css_style": "",
-                  "css_id": "",
-                  "css_id_str": "",
-                  "help": null,
-                  "styles": null,
-                  "is_content_overridden": false,
-                  "editable": false,
-                  "order": null,
-                  "merge_in_default_values": null
+                  "x": 0
                 }
               }
             ],
-            "row_meta_data": [
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": null,
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              },
-              {
-                "styles": {
-                  "vertical_alignment": null,
-                  "background_color": null,
-                  "background_image": null,
-                  "background_gradient": null,
-                  "margin": null,
-                  "mobile_margin": null,
-                  "padding": null,
-                  "mobile_padding": null,
-                  "max_width_section_centering": null,
-                  "force_full_width_section": false,
-                  "flexbox_positioning": null,
-                  "hidden_on_device": null,
-                  "breakpoint_styles": null
-                },
-                "css_class": "dnd-section",
-                "label": null
-              }
-            ],
-            "cells": [],
-            "language_overrides": {},
-            "root": false,
-            "row": false,
+            "type": "cell",
+            "w": 12,
+            "widgets": [],
+            "x": 0
+          },
+          "site_footer": {
             "cell": false,
+            "cells": [],
             "css_class": "",
-            "css_style": "",
             "css_id": "",
             "css_id_str": "",
-            "help": null,
-            "styles": null,
-            "is_content_overridden": false,
+            "css_style": "",
             "editable": false,
-            "order": null,
-            "merge_in_default_values": null
+            "id": "site_footer",
+            "is_container": false,
+            "is_content_overridden": false,
+            "is_in_container": false,
+            "label": "Modules here will appear on the bottom of every page",
+            "language_overrides": {},
+            "name": "site_footer",
+            "order": 0,
+            "params": {},
+            "root": false,
+            "row": false,
+            "row_meta_data": [],
+            "rows": [],
+            "type": "cell",
+            "w": 12,
+            "widgets": [],
+            "x": 0
           }
         },
-        "link_rel_canonical_url": null,
+        "public_access_rules_enabled": false,
+        "public_access_rules": [],
+        "enable_layout_stylesheets": null,
+        "tweet": null,
+        "tweet_at": null,
+        "campaign_name": "PR-Social-Selling",
+        "campaign_utm": "PR-Social-Selling",
+        "meta_keywords": null,
         "meta_description": null,
-        "page_expiry_date": null,
-        "page_expiry_enabled": null,
-        "page_expiry_redirect_id": null,
-        "page_expiry_redirect_url": null,
-        "publish_immediately": null,
-        "theme_settings_values": null,
-        "use_featured_image": false
+        "tweet_immediately": false,
+        "publish_immediately": true,
+        "security_state": "NONE",
+        "scheduled_update_date": 0,
+        "placement_guids": [],
+        "property_for_dynamic_page_title": null,
+        "property_for_dynamic_page_slug": null,
+        "property_for_dynamic_page_meta_description": null,
+        "property_for_dynamic_page_featured_image": null,
+        "property_for_dynamic_page_canonical_url": null,
+        "preview_image_src": null,
+        "legacy_blog_tabid": null,
+        "legacy_post_guid": null,
+        "performable_variation_letter": null,
+        "style_override_id": null,
+        "has_user_changes": true,
+        "css": {},
+        "css_text": "",
+        "unpublished_at": 0,
+        "html_title": "Mailinglijst Patrick",
+        "head_html": null,
+        "footer_html": null,
+        "attached_stylesheets": [],
+        "enable_domain_stylesheets": null,
+        "include_default_custom_css": null,
+        "past_mab_experiment_ids": [],
+        "password": null,
+        "published_at": 1691756159899,
+        "last_edit_session_id": null,
+        "last_edit_update_id": null
       },
-      "name": "Z test2 met Stats 04 en Pricing 03",
+      "name": "LP - Mailinglijst Patrick",
+      "page_expiry_enabled": false,
       "page_redirected": false,
+      "page_title": "Mailinglijst Patrick",
       "past_mab_experiment_ids": [],
       "personas": [],
       "placement_guids": [],
       "portal_id": 1162114,
-      "preview_key": "LnuSUnBF",
-      "processing_status": "",
+      "preview_key": "PFRcvJWB",
+      "processing_status": "UNDEFINED",
       "public_access_rules": [],
       "public_access_rules_enabled": false,
-      "publish_date": 0,
-      "publish_date_local_time": 0,
-      "published_url": "",
-      "resolved_domain": "presult-1162114.hs-sites.com",
-      "screenshot_preview_taken_at": 1689173711984,
-      "screenshot_preview_url": "https://cdn1.hubspot.net/hubshotv3/prod/e/0/c1f42334-2a04-4bee-ad4a-5d84b1b5a790.png",
+      "publish_date": 1691756159899,
+      "publish_date_local_time": 1691756159899,
+      "publish_immediately": true,
+      "published_at": 1691756159899,
+      "published_by_email": "patrick@presult.nl",
+      "published_by_id": 1603495,
+      "published_by_name": "Patrick Riemers",
+      "published_url": "https://grow.presult.nl/lp-mailinglijst-patrick",
+      "resolved_domain": "grow.presult.nl",
+      "scheduled_update_date": 0,
+      "screenshot_preview_taken_at": 1691756160161,
+      "screenshot_preview_url": "https://cdn1.hubspot.net/hubshotv3/prod/e/0/f6fec634-cae3-4c11-a10c-87a38a9f1bd8.png",
       "sections": {},
       "security_state": "NONE",
-      "site_page": true,
-      "slug": "-temporary-slug-09c4fcce-8369-4354-ab90-a7711607622e",
-      "state": "DRAFT",
-      "subcategory": "site_page",
+      "site_page": false,
+      "slug": "lp-mailinglijst-patrick",
+      "state": "PUBLISHED_OR_SCHEDULED",
+      "subcategory": "landing_page",
       "team_perms": [],
-      "template_path": "@marketplace/Sprocket_Rocket/sr-theme/templates/Sprocket Rocket Home 01.html",
-      "template_path_for_render": "@marketplace/Sprocket_Rocket/sr-theme/templates/Sprocket Rocket Home 01.html",
+      "template_path": "sr pro child/templates/dnd_page.html",
+      "template_path_for_render": "sr pro child/templates/dnd_page.html",
+      "title": "Mailinglijst Patrick",
       "translated_content": {},
       "translations": {},
       "tweet_immediately": false,
       "unpublished_at": 0,
-      "updated": 1682002511533,
-      "updated_by_id": 45284555,
+      "updated": 1691756159904,
+      "updated_by_id": 1603495,
       "upsize_featured_image": false,
-      "url": "http://presult-1162114.hs-sites.com/-temporary-slug-09c4fcce-8369-4354-ab90-a7711607622e",
+      "url": "https://grow.presult.nl/lp-mailinglijst-patrick",
       "use_featured_image": false,
       "user_perms": [],
-      "views": 0,
       "widget_containers": {},
       "widgetcontainers": {},
       "widgets": {}

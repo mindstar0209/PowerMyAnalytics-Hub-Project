@@ -1,55 +1,111 @@
 {
+  "offset": 227,
+  "total": null,
   "lists": [
     {
-      "dynamic": true,
+      "portalId": 1162114,
+      "listId": 33,
+      "createdAt": 1531733177286,
+      "updatedAt": 1607791324036,
+      "name": "B2B mailing 2018",
+      "listType": "STATIC",
+      "authorId": 1603495,
+      "filters": [],
       "metaData": {
+        "size": 4,
+        "lastSizeChangeAt": 1669113388040,
         "processing": "DONE",
-        "size": 161,
+        "lastProcessingStateChangeAt": 1607791325537,
         "error": "",
-        "lastProcessingStateChangeAt": 1477518645996,
-        "lastSizeChangeAt": 1479298304451
+        "listReferencesCount": null,
+        "parentFolderId": null
       },
-      "name": "test emails",
-      "filters": [
-        [
-          {
-            "filterFamily": "PropertyValue",
-            "withinTimeMode": "PAST",
-            "checkPastVersions": false,
-            "type": "string",
-            "property": "email",
-            "value": "test",
-            "operator": "STR_STARTS_WITH"
-          }
-        ]
-      ],
-      "portalId": 62515,
-      "createdAt": 1335448813688,
-      "listId": 1,
-      "updatedAt": 1477944356444,
-      "listType": "DYNAMIC",
-      "internalListId": 220441,
-      "deleteable": true
+      "archived": false,
+      "teamIds": [],
+      "ilsFilterBranch": "",
+      "readOnly": false,
+      "internal": false,
+      "limitExempt": false,
+      "dynamic": false
     },
     {
-      "dynamic": false,
-      "metaData": {
-        "processing": "DONE",
-        "size": 2,
-        "error": "",
-        "lastProcessingStateChangeAt": 1344891893390,
-        "lastSizeChangeAt": 1478203761479
-      },
-      "name": "staticTest",
-      "filters": [],
-      "portalId": 62515,
-      "createdAt": 1344891893390,
-      "listId": 3,
-      "updatedAt": 1463648268810,
+      "portalId": 1162114,
+      "listId": 39,
+      "createdAt": 1538728956455,
+      "updatedAt": 1607791324036,
+      "name": "AGF-Expertsessie",
       "listType": "STATIC",
-      "internalListId": 5
+      "authorId": 5501108,
+      "filters": [],
+      "metaData": {
+        "size": 17,
+        "lastSizeChangeAt": 1695904797045,
+        "processing": "DONE",
+        "lastProcessingStateChangeAt": 1607791325543,
+        "error": "",
+        "listReferencesCount": null,
+        "parentFolderId": null
+      },
+      "archived": false,
+      "teamIds": [],
+      "ilsFilterBranch": "",
+      "readOnly": false,
+      "internal": false,
+      "limitExempt": false,
+      "dynamic": false
+    },
+    {
+      "portalId": 1162114,
+      "listId": 40,
+      "createdAt": 1538730763133,
+      "updatedAt": 1607791324036,
+      "name": "Bio-expertsessie",
+      "listType": "STATIC",
+      "authorId": 5501108,
+      "filters": [],
+      "metaData": {
+        "size": 9,
+        "lastSizeChangeAt": 1669130118543,
+        "processing": "DONE",
+        "lastProcessingStateChangeAt": 1607791325537,
+        "error": "",
+        "listReferencesCount": null,
+        "parentFolderId": null
+      },
+      "archived": false,
+      "teamIds": [],
+      "ilsFilterBranch": "",
+      "readOnly": false,
+      "internal": false,
+      "limitExempt": false,
+      "dynamic": false
+    },
+    {
+      "portalId": 1162114,
+      "listId": 56,
+      "createdAt": 1539860964648,
+      "updatedAt": 1607791324036,
+      "name": "Kennissessie Agrifood 2",
+      "listType": "STATIC",
+      "authorId": 5501108,
+      "filters": [],
+      "metaData": {
+        "size": 6,
+        "lastSizeChangeAt": 1634815917076,
+        "processing": "DONE",
+        "lastProcessingStateChangeAt": 1607791325543,
+        "error": "",
+        "listReferencesCount": null,
+        "parentFolderId": null
+      },
+      "archived": false,
+      "teamIds": [],
+      "ilsFilterBranch": "",
+      "readOnly": false,
+      "internal": false,
+      "limitExempt": false,
+      "dynamic": false
     }
   ],
-  "offset": 2,
-  "has-more": true
+  "has-more": false
 }

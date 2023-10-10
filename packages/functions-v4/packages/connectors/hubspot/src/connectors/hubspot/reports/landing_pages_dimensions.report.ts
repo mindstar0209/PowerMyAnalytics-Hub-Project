@@ -15,10 +15,11 @@ export class HubspotLandingPagesDimensionsReport extends DateInvariantConnectorR
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
-      return await client.customObjectsReport(account, dateRange, config);
+      return await client.customObjects(account, dateRange, config);
 
-    const req = await client.getLandingPagesDimensions(config.page);
-    const res = req.data.objects;
+    const landingPagesDimensions = await client.landingPagesDimensions(config.page);
+
+    const res = landingPagesDimensions.data.objects;
 
     const report = res
       .filter((l: any) => l.landing_page)
@@ -37,7 +38,7 @@ export class HubspotLandingPagesDimensionsReport extends DateInvariantConnectorR
         },
       }));
 
-    return new DataResponse(report, req.extras);
+    return new DataResponse(report, landingPagesDimensions.extras);
   }
 
   queries(account: HubspotAccount) {

@@ -14,13 +14,13 @@ export class HubspotListsReport extends LifetimeConnectorReport<HubspotAccount, 
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
-      return await client.customObjectsReport(account, dateRange, config);
+      return await client.customObjects(account, dateRange, config);
 
     const today = toShortISO(new Date());
 
-    const req = await client.getContactLists(config.page);
+    const contactLists = await client.contactLists(config.page);
 
-    const res = req.data.lists;
+    const res = contactLists.data.lists;
 
     const report = res.map((datum: any) => {
       return {
@@ -33,7 +33,7 @@ export class HubspotListsReport extends LifetimeConnectorReport<HubspotAccount, 
       };
     });
 
-    return new DataResponse(report, req.extras);
+    return new DataResponse(report, contactLists.extras);
   }
 
   queries(account: HubspotAccount) {

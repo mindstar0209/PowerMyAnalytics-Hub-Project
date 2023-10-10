@@ -25,7 +25,9 @@ import fetch from 'node-fetch';
 
 export class HubspotAPIClient {
   apiUrl = 'https://api.hubapi.com/';
+
   static rtdb: FirebaseDatabase;
+
   ref: admin.database.Reference = HubspotAPIClient.rtdb.ref().child('requests').child('hubspot');
 
   constructor(private account: HubspotAccount) {}
@@ -146,7 +148,7 @@ export class HubspotAPIClient {
     }
   }
 
-  async getCustomObjects(customObjectId: string, body: any) {
+  async customObjectById(customObjectId: string, body: any) {
     // lock, 4 requests per second per authentication token.
     let timeToWait;
     do {
@@ -172,7 +174,7 @@ export class HubspotAPIClient {
     return req;
   }
 
-  async getAssociations(body: any) {
+  async associations(body: any) {
     // https://developers.hubspot.com/docs/api/crm/associations/v3
     const req = await this.request('crm/v3/associations/line_items/deals/batch/read', {}, body, 'POST');
 
@@ -185,7 +187,7 @@ export class HubspotAPIClient {
     return req;
   }
 
-  async getCompanies(properties: any, page: any) {
+  async companies(properties: any, page: any) {
     // https://developers.hubspot.com/docs/api/crm/companies
     const req = await this.request('crm/v3/objects/companies', {
       properties: properties,
@@ -203,7 +205,7 @@ export class HubspotAPIClient {
     return req;
   }
 
-  async getEmailStatistics(page: any) {
+  async emailStatistics(page: any) {
     // https://legacydocs.hubspot.com/docs/methods/cms_email/get-all-marketing-email-statistics
     const req = await this.request('marketing-emails/v1/emails/with-statistics', {
       limit: 300,
@@ -219,15 +221,16 @@ export class HubspotAPIClient {
     return req;
   }
 
-  async getForms(start: string, end: string) {
+  async forms(start: string, end: string) {
     // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-by-object
-    return await this.request('analytics/v2/reports/forms/total', {
+    const req = await this.request('analytics/v2/reports/forms/total', {
       start,
       end,
     });
+    return req.data.breakdowns;
   }
 
-  async getFormsDaily(start: string, end: string) {
+  async formsDaily(start: string, end: string) {
     // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-by-object
     return await this.request('analytics/v2/reports/forms/summarize/daily', {
       start,
@@ -235,20 +238,24 @@ export class HubspotAPIClient {
     });
   }
 
-  async getGeo() {
+  async geo() {
     // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-breakdowns
-    return await this.request('analytics/v2/reports/geolocation/total');
+    const req = await this.request('analytics/v2/reports/geolocation/total');
+
+    return req.data.breakdowns;
   }
 
-  async getLandingPages(start: string, end: string) {
+  async landingPages(start: string, end: string) {
     // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-by-object
-    return await this.request('analytics/v2/reports/landing-pages/total', {
+    const req = await this.request('analytics/v2/reports/landing-pages/total', {
       start,
       end,
     });
+
+    return req.data.breakdowns;
   }
 
-  async getLandingPagesDimensions(page: any) {
+  async landingPagesDimensions(page: any) {
     // https://legacydocs.hubspot.com/docs/methods/pages/get_pages
     const req = await this.request('content/api/v2/pages', {
       limit: 1000,
@@ -263,17 +270,19 @@ export class HubspotAPIClient {
     return req;
   }
 
-  async getFormsDimensions() {
+  async formsDimensions() {
     // https://legacydocs.hubspot.com/docs/methods/forms/v2/get_forms
     return await this.request('forms/v2/forms', {formTypes: 'ALL'});
   }
 
-  async getFormReq(formId: string) {
+  async formReq(formId: string) {
     // https://legacydocs.hubspot.com/docs/methods/forms/v2/get_form
-    return await this.request(`forms/v2/forms/${formId}`, 'form');
+    const req = await this.request(`forms/v2/forms/${formId}`, 'form');
+
+    return req.data;
   }
 
-  async getContacts(properties: any, page: any) {
+  async contacts(properties: any, page: any) {
     // https://developers.hubspot.com/docs/api/crm/contacts
     const req = await this.request('crm/v3/objects/contacts', {
       properties: properties,
@@ -291,15 +300,17 @@ export class HubspotAPIClient {
     return req;
   }
 
-  async getPagesTotal(start: string, end: string) {
+  async pagesTotal(start: string, end: string) {
     // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-by-object
-    return await this.request('analytics/v2/reports/pages/total', {
+    const req = await this.request('analytics/v2/reports/pages/total', {
       start,
       end,
     });
+
+    return new DataResponse(req.data.breakdowns);
   }
 
-  async getContactLists(page: any) {
+  async contactLists(page: any) {
     // https://legacydocs.hubspot.com/docs/methods/lists/get_lists
     const res = await this.request('contacts/v1/lists', {
       count: 250,
@@ -320,22 +331,28 @@ export class HubspotAPIClient {
     return res;
   }
 
-  async getUtmReport(type: string, start: string, end: string) {
+  async utm(type: string, start: string, end: string) {
     // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-breakdowns
-    return await this.request(`analytics/v2/reports/utm-${type}s/total`, {start, end});
+    const req = await this.request(`analytics/v2/reports/utm-${type}s/total`, {start, end});
+
+    return req.data.breakdowns;
   }
 
-  async getPosts() {
+  async posts() {
     // https://legacydocs.hubspot.com/docs/methods/social_media/get_broadcasts
-    return await this.request('broadcast/v1/broadcasts');
+    const req = await this.request('broadcast/v1/broadcasts');
+
+    return req.data;
   }
 
-  async getSources(start: string, end: string) {
+  async sources(start: string, end: string) {
     // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-breakdowns
-    return await this.request('analytics/v2/reports/sources/daily', {
+    const req = await this.request('analytics/v2/reports/sources/daily', {
       start,
       end,
     });
+
+    return req.data;
   }
 
   async owners() {
@@ -415,7 +432,7 @@ export class HubspotAPIClient {
   }
 
   // https://developers.hubspot.com/docs/api/crm/crm-custom-objects
-  async customObjects(account: HubspotAccount): Promise<Dictionary<HubSpotCustomObject>> {
+  async accountCustomObjects(account: HubspotAccount): Promise<Dictionary<HubSpotCustomObject>> {
     if (!account.scopes.find((s: any) => s === 'crm.objects.custom.read')) {
       return {};
     }
@@ -437,7 +454,7 @@ export class HubspotAPIClient {
     return customObjects;
   }
 
-  async customObjectsReport(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
+  async customObjects(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     if (!account.customObjects) throw new Error('Custom objects required!');
 
     if (config.fields) {
@@ -448,10 +465,10 @@ export class HubspotAPIClient {
       dateRange.end.setDate(dateRange.end.getDate() + 1);
 
       const properties: string[] = config.fields.map(f => f.slice(config.type.length + 1)).filter(Boolean);
-      const body = createBody(config.type, config, dateRange, properties);
+      const body = createBody(config, dateRange, properties);
 
       // https://developers.hubspot.com/docs/api/crm/search
-      const req = await client.getCustomObjects(account.customObjects[config.type].id, body);
+      const req = await client.customObjectById(account.customObjects[config.type].id, body);
       if (Array.isArray(req.data)) {
         // case of split date range
         return req;

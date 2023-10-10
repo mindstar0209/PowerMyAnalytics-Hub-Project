@@ -11,6 +11,7 @@ import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {HubSpotReportDataConfig} from '../constants';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('HubspotListsReport', () => {
   const account = {id: '123456'} as unknown as HubspotAccount;
@@ -25,19 +26,19 @@ describe('HubspotListsReport', () => {
     report = new HubspotListsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'lists'};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/lists.json'));
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/lists.json')));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getContactLists(...args: any[]) {
+      async contactLists(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getContactLists');
+    reportSpy = jest.spyOn(api, 'contactLists');
 
     return reportSpy;
   }
@@ -48,7 +49,7 @@ describe('HubspotListsReport', () => {
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotListsReport(),
     () => setupMockReport(() => data),
-    'undefined',
+    undefined,
     {type: 'lists'}
   );
 
@@ -90,7 +91,14 @@ describe('HubspotListsReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
-    expect(res).toBeDefined();
+    const list = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(list.date).toEqual(toShortISO(new Date()));
+    expect(list.list_id).toEqual(33);
+    expect(list.list_name).toEqual('B2B mailing 2018');
+    expect(list.list_type).toEqual('STATIC');
+    expect(list.lastSizeChangeAt).toEqual(new Date(list.lastSizeChangeAt));
+    expect(list.size).toEqual(4);
   });
 });

@@ -20,7 +20,7 @@ describe('HubspotConnectorSchema', () => {
     expect(schema).toBeTruthy();
   });
 
-  it('should customize schema from customproperties', async () => {
+  it('should customize schema from custom properties', async () => {
     const items: Schema = [];
     account.customproperties = {
       companies: [
@@ -37,7 +37,7 @@ describe('HubspotConnectorSchema', () => {
     expect(result.length).toBeGreaterThan(0);
   });
 
-  it('should customize schema from customObjects', async () => {
+  it('should customize schema from custom objects', async () => {
     const items: Schema = [];
     account.customObjects = {
       interim_sales_tracking: {

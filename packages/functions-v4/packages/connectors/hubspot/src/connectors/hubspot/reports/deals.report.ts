@@ -23,7 +23,7 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && this.type in account.customObjects)
-      return await client.customObjectsReport(account, dateRange, config);
+      return await client.customObjects(account, dateRange, config);
 
     const dealOwners = account.dealOwners || {};
     const dealStages = account.dealStages || {};
@@ -32,10 +32,10 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
     const properties = HubSpotDefaultProperties[this.type].concat(customProperties);
 
     // make 2 reports with different queries - for created and modified reports. if modified failed at list we got the created
-    const body = createBody(this.type, config, dateRange, properties);
+    const body = createBody(config, dateRange, properties);
 
     // https://developers.hubspot.com/docs/api/crm/search
-    const req = await client.getCustomObjects(this.type, body);
+    const req = await client.customObjectById(this.type, body);
 
     if (Array.isArray(req.data)) {
       // case of split date range
@@ -45,6 +45,7 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
     const res = req.data.results;
     const customPropertiesSet = new Set(customProperties);
     const report = res.map((entity: any) => entity.properties);
+
     report.forEach((datum: any) => {
       // fallback for createdate (hs_createdate is hubspot api-hidden field)
       if (datum.createdate === '') {

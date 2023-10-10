@@ -30,14 +30,14 @@ describe('HubspotSourcesReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getSources(...args: any[]) {
+      async sources(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getSources');
+    reportSpy = jest.spyOn(api, 'sources');
 
     return reportSpy;
   }
@@ -48,7 +48,7 @@ describe('HubspotSourcesReport', () => {
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotSourcesReport(),
     () => setupMockReport(() => data),
-    'undefined',
+    undefined,
     {type: 'sources'}
   );
 

@@ -30,14 +30,14 @@ describe('HubspotEmailsStatsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getEmailStatistics(...args: any[]) {
+      async emailStatistics(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getEmailStatistics');
+    reportSpy = jest.spyOn(api, 'emailStatistics');
 
     return reportSpy;
   }
@@ -47,8 +47,8 @@ describe('HubspotEmailsStatsReport', () => {
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotEmailsStatsReport(),
-    () => setupMockReport(() => data),
-    'undefined',
+    () => setupMockReport(() => new DataResponse(data)),
+    undefined,
     {type: 'emails_stats', page: 0}
   );
 
@@ -87,7 +87,7 @@ describe('HubspotEmailsStatsReport', () => {
   });
 
   it('should get expected data', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
     const emailStat = res.data[0];

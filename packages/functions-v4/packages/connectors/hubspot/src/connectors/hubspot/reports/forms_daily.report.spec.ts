@@ -25,19 +25,19 @@ describe('HubspotFormsDailyReport', () => {
     report = new HubspotFormsDailyReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'forms_daily'};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/forms_daily.json'));
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/forms_daily.json')));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getFormsDaily(...args: any[]) {
+      async formsDaily(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getFormsDaily');
+    reportSpy = jest.spyOn(api, 'formsDaily');
 
     return reportSpy;
   }
@@ -48,7 +48,7 @@ describe('HubspotFormsDailyReport', () => {
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotFormsDailyReport(),
     () => setupMockReport(() => data),
-    'undefined',
+    undefined,
     {type: 'forms_daily'}
   );
 

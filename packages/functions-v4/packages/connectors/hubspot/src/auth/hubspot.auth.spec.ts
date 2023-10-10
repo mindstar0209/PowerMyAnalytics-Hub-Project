@@ -64,7 +64,7 @@ describe('HubspotAuth', () => {
     });
   });
 
-  it('should get  HubspotAPIClient', () => {
+  it('should get HubspotAPIClient', () => {
     expect(HubSpotAuth.getClient({token: 'mewomew'} as unknown as HubSpotAuth)).toBeTruthy();
   });
 });

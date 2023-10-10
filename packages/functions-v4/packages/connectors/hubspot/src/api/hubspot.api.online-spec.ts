@@ -4,7 +4,7 @@ import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/ser
 import {database, firestore} from '@pma-functions/core/src/firebase';
 import {HubSpotAuth} from '../auth/hubspot.auth';
 import * as httpErrors from 'http-errors';
-import {formatDateRange} from '../connectors/hubspot/reports/utils';
+import {createBody, formatDateRange} from '../connectors/hubspot/reports/utils';
 
 describe('Hubspot API', () => {
   const auth = new HubSpotAuth();
@@ -12,25 +12,26 @@ describe('Hubspot API', () => {
   let client: HubspotAPIClient;
   let start: string, end: string;
 
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - 7);
+  const dateRange = {
+    start: startDate,
+    end: new Date(),
+  };
+
   beforeAll(async () => {
     servicesInitFirebase(firestore());
     HubspotAPIClient.rtdb = database();
     const accountSnapshot = await accountsService.get<HubspotAccount>('hubspot-1162114');
     account = await auth.getAccount(accountSnapshot);
+  }, 100000);
 
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - 7);
-    const dateRange = {
-      start: startDate,
-      end: new Date(),
-    };
+  beforeEach(async () => {
+    account = await auth.getAccountByData(account);
+    client = new HubspotAPIClient(account);
     const dr = formatDateRange(dateRange);
     start = dr.start;
     end = dr.end;
-  }, 100000);
-
-  beforeEach(() => {
-    client = new HubspotAPIClient(account);
   });
 
   it('request should fail with invalid token', async () => {
@@ -73,104 +74,137 @@ describe('Hubspot API', () => {
     expect(res.currency).toEqual('EUR');
   });
 
-  it('should get customObjects', async () => {
-    const res = await client.getCustomObjects('line_items', {});
+  it('should get custom object by id', async () => {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 1742);
+    const dateRange = {
+      start: startDate,
+      end: new Date(),
+    };
+
+    const body = createBody({type: 'tickets', filter: 'created'}, dateRange, [
+      'hs_object_id',
+      'createdate',
+      'hs_createdate',
+      'hs_lastmodifieddate',
+      'closed_date',
+      'hubspot_owner_id',
+      'source_type',
+      'hubspot_team_id',
+      'hs_pipeline',
+      'hs_pipeline_stage',
+      'hs_ticket_category',
+      'hs_ticket_priority',
+      'hs_num_times_contacted',
+      'hubspot_owner_assigneddate',
+      'time_to_close',
+      'time_to_first_agent_reply',
+      'num_contacted_notes',
+      'content',
+      'subject',
+      'hs_resolution',
+      'hs_feedback_last_ces_rating',
+      'hs_feedback_last_ces_follow_up',
+      'hs_lastcontacted',
+      'ticketId',
+    ]);
+    const res = await client.customObjectById('tickets', body);
 
     expect(res).toBeDefined();
   });
 
   it('should get associations', async () => {
-    const res = await client.getAssociations({});
+    const res = await client.associations({});
 
     expect(res).toBeDefined();
   });
 
   it('should get companies', async () => {
-    const res = await client.getCompanies({}, 0);
+    const res = await client.companies({}, 0);
 
     expect(res).toBeDefined();
   });
 
-  it('should get emailStatistics', async () => {
-    const res = await client.getEmailStatistics(0);
+  it('should get email statistics', async () => {
+    const res = await client.emailStatistics(0);
 
     expect(res).toBeDefined();
   });
 
   it('should get forms', async () => {
-    const res = await client.getForms(start, end);
+    const res = await client.forms(start, end);
 
     expect(res).toBeDefined();
   });
 
-  it('should get formsDaily', async () => {
-    const res = await client.getFormsDaily(start, end);
+  it('should get forms daily', async () => {
+    const res = await client.formsDaily(start, end);
 
     expect(res).toBeDefined();
   });
 
   it('should get geo', async () => {
-    const res = await client.getGeo();
+    const res = await client.geo();
 
     expect(res).toBeDefined();
   });
 
-  it('should get landingPages', async () => {
-    const res = await client.getLandingPages(start, end);
+  it('should get landing pages', async () => {
+    const res = await client.landingPages(start, end);
 
     expect(res).toBeDefined();
   });
 
-  it('should get landingPagesDimensions', async () => {
-    const res = await client.getLandingPagesDimensions(0);
+  it('should get landing pages dimensions', async () => {
+    const res = await client.landingPagesDimensions(0);
 
     expect(res).toBeDefined();
   });
 
-  it('should get formsDimensions', async () => {
-    const res = await client.getFormsDimensions();
+  it('should get forms dimensions', async () => {
+    const res = await client.formsDimensions();
 
     expect(res).toBeDefined();
   });
 
-  it('should get formReq', async () => {
-    const res = await client.getFormReq('c13c4a76-bfa5-43bc-9dd8-9ccb1a98538e');
+  it('should get form req', async () => {
+    const res = await client.formReq('c13c4a76-bfa5-43bc-9dd8-9ccb1a98538e');
 
     expect(res).toBeDefined();
   });
 
   it('should get contacts', async () => {
-    const res = await client.getContacts({}, 0);
+    const res = await client.contacts({}, 0);
 
     expect(res).toBeDefined();
   });
 
-  it('should get pagesTotal', async () => {
-    const res = await client.getPagesTotal(start, end);
+  it('should get pages total', async () => {
+    const res = await client.pagesTotal(start, end);
 
     expect(res).toBeDefined();
   });
 
-  it('should get contactLists', async () => {
-    const res = await client.getContactLists(0);
+  it('should get contact lists', async () => {
+    const res = await client.contactLists(0);
 
     expect(res).toBeDefined();
   });
 
-  it('should get utmReport', async () => {
-    const res = await client.getUtmReport('campaign', start, end);
+  it('should get utm by campaign', async () => {
+    const res = await client.utm('campaign', start, end);
 
     expect(res).toBeDefined();
   });
 
   it('should get posts', async () => {
-    const res = await client.getPosts();
+    const res = await client.posts();
 
     expect(res).toBeDefined();
   });
 
   it('should get sources', async () => {
-    const res = await client.getSources(start, end);
+    const res = await client.sources(start, end);
 
     expect(res).toBeDefined();
   });
@@ -187,26 +221,26 @@ describe('Hubspot API', () => {
     expect(res).toBeDefined();
   });
 
-  it('should get contactPersona', async () => {
+  it('should get contact persona', async () => {
     const res = await client.contactPersona();
 
     expect(res).toBeDefined();
   });
 
-  it('should get dealOwners', async () => {
+  it('should get deal owners', async () => {
     const res = await client.dealOwners();
 
     expect(res).toBeDefined();
   });
 
-  it('should get pipelineStages', async () => {
+  it('should get pipeline stages', async () => {
     const res = await client.pipelineStages('deals');
 
     expect(res).toBeDefined();
   });
 
-  it('should get customObjects from account', async () => {
-    const res = await client.customObjects(account);
+  it('should get account custom objects', async () => {
+    const res = await client.accountCustomObjects(account);
 
     expect(res).toBeDefined();
   });

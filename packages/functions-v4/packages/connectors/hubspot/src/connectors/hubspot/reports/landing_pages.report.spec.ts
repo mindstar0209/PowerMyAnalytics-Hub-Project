@@ -25,19 +25,19 @@ describe('HubspotLandingPagesReport', () => {
     report = new HubspotLandingPagesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'landing_pages'};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/landing_pages_Report.json'));
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/landing_pages.json')).breakdowns;
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getLandingPages(...args: any[]) {
+      async landingPages(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getLandingPages');
+    reportSpy = jest.spyOn(api, 'landingPages');
 
     return reportSpy;
   }
@@ -48,7 +48,7 @@ describe('HubspotLandingPagesReport', () => {
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotLandingPagesReport(),
     () => setupMockReport(() => data),
-    'undefined',
+    undefined,
     {type: 'landing_pages'}
   );
 
@@ -67,7 +67,7 @@ describe('HubspotLandingPagesReport', () => {
   });
 
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse({breakdowns: []}));
+    setupMockReport(() => []);
 
     const res = await report.report(account, dateRange, config);
 
@@ -78,7 +78,18 @@ describe('HubspotLandingPagesReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
-    expect(res).toBeDefined();
+    const landingPage = res.data[0];
+
+    expect(landingPage.date).toEqual('2021-04-27');
+    expect(landingPage.landing_page_id).toEqual('116282245285');
+  });
+
+  it('should not contain deleted fields', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+    const landingPage = res.data[0];
+
+    expect(landingPage).not.toContain('breakdown');
   });
 });

@@ -30,19 +30,19 @@ describe('HubspotDealsReport', () => {
     report = new HubspotDealsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'deals'};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/deals.json'));
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/deals.json')));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getCustomObjects(...args: any[]) {
+      async customObjectById(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getCustomObjects');
+    reportSpy = jest.spyOn(api, 'customObjectById');
 
     return reportSpy;
   }

@@ -1,10 +1,10 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {HubSpotReportDataConfig} from '../constants';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class HubspotGeoReport extends LifetimeConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'geo';
@@ -14,13 +14,13 @@ export class HubspotGeoReport extends LifetimeConnectorReport<HubspotAccount, Hu
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
-      return await client.customObjectsReport(account, dateRange, config);
+      return await client.customObjects(account, dateRange, config);
 
-    // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-breakdowns
-    const req = await client.getGeo();
-    const res = req.data.breakdowns;
+    const geo = await client.geo();
+
     const today = toShortISO(new Date());
-    const report = res
+
+    const report = geo
       .filter((datum: any) => datum.breakdown.length === 2) // enforce 2-letters form, weird geolocation #2869
       .map((datum: any) => ({
         date: today,

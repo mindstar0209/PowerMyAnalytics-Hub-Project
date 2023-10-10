@@ -25,19 +25,19 @@ describe('HubspotLandingPagesDimensionsReport', () => {
     report = new HubspotLandingPagesDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'landing_pages_dimensions'};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/landing_pages_dimensions.json'));
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/landing_pages_dimensions.json')));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async getLandingPagesDimensions(...args: any[]) {
+      async landingPagesDimensions(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'getLandingPagesDimensions');
+    reportSpy = jest.spyOn(api, 'landingPagesDimensions');
 
     return reportSpy;
   }
@@ -48,7 +48,7 @@ describe('HubspotLandingPagesDimensionsReport', () => {
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotLandingPagesDimensionsReport(),
     () => setupMockReport(() => data),
-    'undefined',
+    undefined,
     {type: 'landing_pages_dimensions'}
   );
 
@@ -90,7 +90,19 @@ describe('HubspotLandingPagesDimensionsReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    //TODO GET REAL DATA
-    expect(res).toBeDefined();
+    const landingPageDimension = res.data[0].landing_page;
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(landingPageDimension.id).toEqual('129566392332');
+    expect(landingPageDimension.name).toEqual('LP - Mailinglijst Patrick');
+    expect(landingPageDimension.description).toEqual('mock meta description');
+    expect(landingPageDimension.author).toEqual('patrick@presult.nl');
+    expect(landingPageDimension.author_name).toEqual('Patrick Riemers');
+    expect(landingPageDimension.image).toEqual(
+      'https://cdn1.hubspot.net/hubshotv3/prod/e/0/f6fec634-cae3-4c11-a10c-87a38a9f1bd8.png'
+    );
+    expect(landingPageDimension.absolute_url).toEqual('https://grow.presult.nl/lp-mailinglijst-patrick');
+    expect(landingPageDimension.live_domain).toEqual('grow.presult.nl');
+    expect(landingPageDimension.publish_date).toEqual(new Date(1691756159899));
   });
 });

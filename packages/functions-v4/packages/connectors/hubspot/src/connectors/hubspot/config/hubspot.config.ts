@@ -30,7 +30,7 @@ export class HubspotConnectorConfig extends ConnectorConfig {
       })
     );
 
-    const customObjects = await client.customObjects(account);
+    const customObjects = await client.accountCustomObjects(account);
 
     await accountsService.update(accountsService.id(account), {
       contactPersona,

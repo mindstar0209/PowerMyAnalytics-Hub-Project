@@ -10,6 +10,8 @@ export class HubspotFormsDailyReport extends ConnectorReport<HubspotAccount, Hub
   type = 'forms_daily';
   // the results are limited to 500 time points (days)
   maxReportDays = 490;
+  isCache = false;
+  isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);

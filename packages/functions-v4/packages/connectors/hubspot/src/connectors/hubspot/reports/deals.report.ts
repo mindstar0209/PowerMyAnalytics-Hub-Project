@@ -11,10 +11,11 @@ import {
   HubspotRoundingFields,
 } from '../constants';
 import {collectCustomProperties, createBody} from './utils';
+import {ConfigItem} from '@pma/shared/types/connector';
 
 export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'deals';
-  dateColumns = ['createdate'];
+  dateColumns = ['createdate', 'hs_lastmodifieddate', 'closedate'];
   groupKeys = ['deal_hs_object_id'];
   isDateRangeExclusive = true;
   isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
@@ -84,5 +85,17 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
       {account_id: account.id, filter: 'created'},
       {account_id: account.id, filter: 'modified'},
     ];
+  }
+
+  datesConfig() {
+    return {
+      type: 'SELECT_MULTIPLE',
+      name: `date_${this.type}`,
+      displayName: `Deals dates based on`,
+      helpText: `What date to go by when reporting ${this.title}`,
+      integrations: {ga: false},
+      options: this.dateColumns.map((field, i) => ({label: field, value: i == 0 ? '' : field})),
+      parameterControl: {allowOverride: true},
+    } as ConfigItem;
   }
 }

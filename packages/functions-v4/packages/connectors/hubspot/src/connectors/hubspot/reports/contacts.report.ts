@@ -4,10 +4,23 @@ import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connec
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {HubSpotDefaultProperties, HubSpotReportDataConfig} from '../constants';
+import {ConfigItem} from '@pma/shared/types/connector';
 
 export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'contacts';
-  dateColumns = ['createdate'];
+  dateColumns = [
+    'createdate',
+    'hs_lifecyclestage_lead_date',
+    'hs_lifecyclestage_marketingqualifiedlead_date',
+    'hs_lifecyclestage_opportunity_date',
+    'hs_lifecyclestage_salesqualifiedlead_date',
+    'hs_lifecyclestage_evangelist_date',
+    'hs_lifecyclestage_customer_date',
+    'hs_lifecyclestage_subscriber_date',
+    'hs_lifecyclestage_other_date',
+    'first_conversion_date',
+    'recent_conversion_date',
+  ];
   groupKeys = ['hs_object_id'];
 
   joins = {companies: {isUnique: true, keys: ['company_hs_object_id']}};
@@ -77,5 +90,17 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
 
   reportQueries(account: HubspotAccount) {
     return [{account_id: account.id}];
+  }
+
+  datesConfig() {
+    return {
+      type: 'SELECT_MULTIPLE',
+      name: `date_${this.type}`,
+      displayName: `Contacts dates based on`,
+      helpText: `What date to go by when reporting ${this.title}`,
+      integrations: {ga: false},
+      options: this.dateColumns.map((field, i) => ({label: field, value: i == 0 ? '' : field})),
+      parameterControl: {allowOverride: true},
+    } as ConfigItem;
   }
 }

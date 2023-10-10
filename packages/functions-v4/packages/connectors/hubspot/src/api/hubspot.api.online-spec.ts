@@ -216,7 +216,7 @@ describe('Hubspot API', () => {
   });
 
   it('should get accessTokens', async () => {
-    const res = await client.accessTokensRequest(account.token.access_token);
+    const res = await client.accessTokens(account.token.access_token);
 
     expect(res).toBeDefined();
   });

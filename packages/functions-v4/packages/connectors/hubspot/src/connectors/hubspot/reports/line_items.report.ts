@@ -12,6 +12,7 @@ export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccou
   dateColumns = ['createdate'];
   groupKeys = ['line_item_hs_object_id'];
   isDateRangeExclusive = true;
+  isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
 
   joins = {deals: {isUnique: true, keys: ['deal_hs_object_id']}};
 

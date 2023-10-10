@@ -16,6 +16,7 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
   dateColumns = ['createdate'];
   groupKeys = ['ticket_hs_object_id'];
   isDateRangeExclusive = true;
+  isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);

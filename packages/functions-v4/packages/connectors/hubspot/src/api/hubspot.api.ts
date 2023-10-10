@@ -34,7 +34,7 @@ export class HubspotAPIClient {
 
   async me(accessToken: string) {
     // scopes and domain
-    const access = await this.accessTokensRequest(accessToken);
+    const access = await this.accessTokens(accessToken);
 
     // account data
     const ownerReq = await this.owners();
@@ -362,7 +362,7 @@ export class HubspotAPIClient {
     return req.data;
   }
 
-  async accessTokensRequest(accessToken: string) {
+  async accessTokens(accessToken: string) {
     // https://legacydocs.hubspot.com/docs/methods/oauth2/get-access-token-information
     const req = await this.request(`oauth/v1/access-tokens/${accessToken}`, 'access token data');
 
@@ -370,7 +370,7 @@ export class HubspotAPIClient {
   }
 
   async properties(type: string, version: string): Promise<{default: any[]; custom: any[]}> {
-    //TODO find docs
+    // get all contact/deal/ticket properties, include custom hubspot properties (account uniques)
     const req = await this.request(`properties/${version}/${type}/properties`, type);
     const properties = req.data;
 
@@ -396,15 +396,22 @@ export class HubspotAPIClient {
   // get all deal owners (for resolving 'hubspot_owner_id' in deals report)
   async dealOwners(): Promise<Dictionary> {
     // https://legacydocs.hubspot.com/docs/methods/owners/get_owners
-    const req = await this.request('owners/v2/owners', 'dealOwners');
+    const req = await this.request('owners/v2/owners');
     const owners = req.data;
 
     const dealOwners: Dictionary = {};
     owners.forEach((owner: any) => {
-      if (!owner.firstName && !owner.lastName) {
+      if (owner.firstName === '' && owner.lastName === '') {
+        // name is sometimes blank
         dealOwners[owner.ownerId] = owner.email || null;
       } else {
-        dealOwners[owner.ownerId] = owner.firstName || owner.lastName;
+        dealOwners[owner.ownerId] = owner.firstName + ' ' + owner.lastName;
+        if (owner.firstName === '') {
+          dealOwners[owner.ownerId] = owner.lastName;
+        }
+        if (owner.lastName === '') {
+          dealOwners[owner.ownerId] = owner.firstName;
+        }
       }
     });
 

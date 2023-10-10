@@ -11,6 +11,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 export class HubspotFormsReport extends ConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'forms';
   maxReportDays = Infinity;
+  isCache = false;
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);

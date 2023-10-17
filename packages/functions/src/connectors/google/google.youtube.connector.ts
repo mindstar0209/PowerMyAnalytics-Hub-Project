@@ -45,6 +45,8 @@ export class GoogleYouTubeConnector extends DataConnector<
     channel: [this.dateColumn, [this.configMainKey]],
   };
 
+  dontFetch: any = new Set<YouTubeType>(['insights']);
+
   tablesJoin = {
     insights: {
       videos: {
@@ -270,23 +272,24 @@ export class GoogleYouTubeConnector extends DataConnector<
         return new DataResponse([channelReport]);
 
       case 'insights':
+        if (!config.fields) {
+          // live only ToS Violations #4074
+          return new DataResponse([]);
+        }
+
         let requestDimensions: string[] = [],
           percentageMetrics: string[] = [];
         let requestMetrics: string[] = Array.from(YouTubeFields['metrics']);
 
-        if (config.fields) {
-          const earningMetrics: string[] = subsetFields(YouTubeFields['earning'], config.fields);
-          if (earningMetrics.length > 0) {
-            // check to see if the client selected one of the earning metrics to verify the scopes
-            this.provider.verifyScopes(account, 'other_google_youtube', this.wwwConnectorId, this.title);
-          }
-
-          requestDimensions = subsetFields(YouTubeFields['dimensions'], config.fields);
-          percentageMetrics = subsetFields(YouTubeFields['percentage'], config.fields);
-          requestMetrics = subsetFields(requestMetrics, config.fields).concat(percentageMetrics).concat(earningMetrics); // viewerPercentage dont fetch with day dimension
-        } else {
-          requestDimensions = ['day'];
+        const earningMetrics: string[] = subsetFields(YouTubeFields['earning'], config.fields);
+        if (earningMetrics.length > 0) {
+          // check to see if the client selected one of the earning metrics to verify the scopes
+          this.provider.verifyScopes(account, 'other_google_youtube', this.wwwConnectorId, this.title);
         }
+
+        requestDimensions = subsetFields(YouTubeFields['dimensions'], config.fields);
+        percentageMetrics = subsetFields(YouTubeFields['percentage'], config.fields);
+        requestMetrics = subsetFields(requestMetrics, config.fields).concat(percentageMetrics).concat(earningMetrics); // viewerPercentage dont fetch with day dimension
 
         path = this.provider.config.api.youtube.analytics;
         res = await this.request(path + 'reports', account.token, {

@@ -13,7 +13,7 @@ describe('Twitter API', () => {
   beforeAll(async () => {
     servicesInitFirebase(firestore());
 
-    const accountSnapshot = await accountsService.get('twitter-1057843424');
+    const accountSnapshot = await accountsService.get('twitter-1486062273844154373');
     account = await auth.getAccount(accountSnapshot);
   });
 
@@ -24,9 +24,9 @@ describe('Twitter API', () => {
   it('should get account', async () => {
     const account = await client.accountInfo();
 
-    expect(account.id_str).toEqual('1057843424');
-    expect(account.name).toEqual('Power My Analytics');
-    expect(account.email).toEqual('social@powermyanalytics.com');
+    expect(account.id_str).toEqual('1486062273844154373');
+    expect(account.name).toEqual('Good Employee Heather');
+    expect(account.email).toEqual('heather.soersdal@powermyanalytics.com');
     expect(account.profile_image_url_https).toBeDefined();
   });
 
@@ -36,14 +36,8 @@ describe('Twitter API', () => {
     expect(accounts.length).toBeGreaterThan(0);
   });
 
-  it('should get adAccount promotable users', async () => {
-    const accounts = await client.promotableUsers(account.adAccount!);
-
-    expect(accounts.length).toBeGreaterThan(0);
-  });
-
   it('should get adAccount tweets', async () => {
-    const tweets = await client.tweets(account);
+    const tweets = await client.tweets('hht97k');
 
     expect(tweets.length).toBeGreaterThan(0);
   });

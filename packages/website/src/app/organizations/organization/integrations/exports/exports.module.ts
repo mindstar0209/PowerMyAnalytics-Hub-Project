@@ -27,6 +27,7 @@ import {ExportsComponent} from './exports.component';
 import {ExportConfigurationsComponent} from './export-configurations/export-configurations.component';
 import {ExportDialogComponent} from './components/export-dialog/export-dialog.component';
 import {ProvidersModule} from '../../providers/providers.module';
+import {MatPseudoCheckboxModule} from '@angular/material/core';
 
 @NgModule({
   declarations: [ExportsComponent, ExportConfigurationsComponent, ExportDialogComponent],
@@ -54,6 +55,7 @@ import {ProvidersModule} from '../../providers/providers.module';
     MatStepperModule,
     MatProgressSpinnerModule,
     ProvidersModule,
+    MatPseudoCheckboxModule,
   ],
 })
 export class ExportsModule {}

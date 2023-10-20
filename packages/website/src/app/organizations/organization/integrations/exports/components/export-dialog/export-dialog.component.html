@@ -73,29 +73,32 @@
                         *ngFor="let destination of destinationAccountsFiltered"
                         [value]="destination.accountId">
                         <!-- Provider logo and account info -->
-                        <div class="flex-row-start-nowrap flex-row-align-center">
-                          <app-picture
-                            class="connector-logo"
-                            [formats]="['svg', 'png']"
-                            [alt]="providers.entities[destination.provider].title"
-                            [matTooltip]="providers.entities[destination.provider].title"
-                            [matTooltipClass]="'explanation-tooltip'"
-                            [srcset]="providers.entities[destination.provider].logoPath"
-                            [encapsulate]="'height'"></app-picture>
+                        <span class="flex-container">
+                          <div class="flex-row-start-nowrap flex-row-align-center">
+                            <app-picture
+                              class="connector-logo"
+                              [formats]="['svg', 'png']"
+                              [alt]="providers.entities[destination.provider].title"
+                              [matTooltip]="providers.entities[destination.provider].title"
+                              [matTooltipClass]="'explanation-tooltip'"
+                              [srcset]="providers.entities[destination.provider].logoPath"
+                              [encapsulate]="'height'"></app-picture>
 
-                          <div class="option-bold provider-title">
-                            {{ providers.entities[destination.provider].title }}
+                            <div class="option-bold provider-title">
+                              {{ providers.entities[destination.provider].title }}
+                            </div>
+                            <span>&nbsp;{{ destination.account.displayName }}</span>
+                            <span *ngIf="destination.account.email"> ({{ destination.account.email }})</span>
                           </div>
-                          <span>&nbsp;{{ destination.account.displayName }}</span>
-                          <span *ngIf="destination.account.email"> ({{ destination.account.email }})</span>
-                        </div>
-                        <app-remove-account-button
-                          [id]="destination.accountId"
-                          [type]="destination.provider"
-                          [displayName]="destination.account.displayName"
-                          (remove)="onDestinationAccountRemoved(destination.accountId)">
-                        </app-remove-account-button>
-                        <!--                        TODO fix styling to fit mat-option line-->
+                          <div class="button-to-end">
+                            <app-remove-account-button
+                              [id]="destination.accountId"
+                              [type]="destination.provider"
+                              [displayName]="destination.account.displayName"
+                              (remove)="onDestinationAccountRemoved(destination.accountId)">
+                            </app-remove-account-button>
+                          </div>
+                        </span>
                       </mat-option>
                     </mat-select>
 
@@ -106,14 +109,15 @@
                       >{{ 'forms.errors.required' | transloco }}</mat-error
                     >
                   </mat-form-field>
-
+                  <span class="spacer-39px"></span>
                   <!-- Add account -->
                   <button
                     mat-icon-button
                     (click)="addAccount()"
                     [matTooltipClass]="'explanation-tooltip'"
                     [matTooltipPosition]="'right'"
-                    [matTooltip]="t('form.tooltips.addAccount')">
+                    [matTooltip]="t('form.tooltips.addAccount')"
+                    class="fix-margin">
                     <mat-icon fontSet="material-icons-outlined" class="color-accent">add</mat-icon>
                   </button>
                 </div>

@@ -53,9 +53,7 @@
                 </mat-form-field>
 
                 <!-- Choose destination account after a provider is selected -->
-                <div
-                  *ngIf="form.get('destination.destinationType').value"
-                  class="flex-row-between flex-row-align-center">
+                <div *ngIf="form.get('destination.destinationType').value" class="flex-row-start-nowrap">
                   <!-- No account exists-->
                   <span *ngIf="destinationAccountsFiltered.length === 0" class="color-warn">{{
                     t('form.destinationsNone')

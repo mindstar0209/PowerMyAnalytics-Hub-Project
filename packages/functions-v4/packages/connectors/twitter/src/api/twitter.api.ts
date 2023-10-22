@@ -113,13 +113,6 @@ export class TwitterAPIClient {
     return this.requestSync('accounts', 'get');
   }
 
-  // async promotableUsers(adAccountId: string) {
-  //   // https://developer.twitter.com/en/docs/twitter-ads-api/campaign-management/api-reference/promotable-users
-  //   return this.requestSync(`accounts/${adAccountId}/promotable_users`, 'get', {
-  //     count: 1000,
-  //   });
-  // }
-
   async tweets(id: string, page: any = {}) {
     // https://developer.twitter.com/en/docs/twitter-ads-api/creatives/api-reference/tweets
     const tweets = await this.request(`accounts/${id}/tweets`, 'get', {
@@ -129,7 +122,6 @@ export class TwitterAPIClient {
       trim_user: true,
       tweet_mode: 'extended', // #3352
       exclude_replies: true,
-      // user_id, // get only main account tweets
       ...page,
     });
 

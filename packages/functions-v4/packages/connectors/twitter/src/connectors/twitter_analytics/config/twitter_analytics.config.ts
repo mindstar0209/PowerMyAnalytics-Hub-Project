@@ -13,8 +13,8 @@ export class TwitterConnectorConfig extends ConnectorConfig {
         {
           type: 'SELECT_MULTIPLE',
           name: 'account_id',
-          displayName: 'AdAccount',
-          helpText: 'Select the AdAccount you want to report on',
+          displayName: 'AdAccounts',
+          helpText: 'Select the Ad account you want to report on',
           options: adAccounts.map(a => ({label: a.name, value: a.id})),
         } as ConfigItem,
       ];
@@ -25,7 +25,9 @@ export class TwitterConnectorConfig extends ConnectorConfig {
   async adAccount(account: TwitterAccount) {
     const client = new TwitterAPIClient(account);
 
-    const adAccounts = await client.accounts();
+    const adAccounts = (await client.accounts()).filter(
+      account => account.approval_status === 'ACCEPTED' || account.approval_status === 'paused'
+    );
 
     return adAccounts.map(adAccount => ({id: adAccount.id, name: adAccount.name}));
   }

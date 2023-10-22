@@ -904,6 +904,7 @@
     "PRO23": "Pro",
     "AGEN": "Agency",
     "ENT": "Single",
+    "ENT23": "Enterprise",
     "title": "Pricing Plans",
     "plansMonthlyYearly": "Monthly plans are paid each month. Yearly plans are paid once per year.",
     "addons": "Addons",
@@ -936,7 +937,8 @@
       "all": "All Plans",
       "volume23": "Single Connector",
       "business23": "Business",
-      "pro23": "Pro"
+      "pro23": "Pro",
+      "enterprise23": "Enterprise"
     },
     "rows": {
       "planName": "Plan name",

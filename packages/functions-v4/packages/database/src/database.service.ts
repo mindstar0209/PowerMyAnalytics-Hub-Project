@@ -440,7 +440,7 @@ export class DatabaseService {
 
     try {
       const result = await slackClient.chat.postMessage({
-        text: `Issue detected for account ${refId}. The value of column ${column} (${datum[column]}) in table ${table} is too large to be represented as integer in the db, should be manually fixed.`,
+        text: `Issue detected for account ${refId}. The value of column ${column} (${datum[column]}) in table ${table} defined in the database with a different format, this needs to be manually fixed. The data that we obtained ${datum}`,
         channel: 'schema_monitor',
       });
       console.log('Slack post result:', result);

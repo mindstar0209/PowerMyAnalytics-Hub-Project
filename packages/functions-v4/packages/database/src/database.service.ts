@@ -322,8 +322,8 @@ export class DatabaseService {
           }
 
           if (isNaN(datum[c]) || datum[c] > Number.MAX_SAFE_INTEGER) {
-            datum = {};
             this.alertChanges(refId, c, datum, table);
+            datum[c] = null;
           }
 
           if (String(datum[c]) !== noTrailingZeros && noTrailingZeros !== '-0' && noTrailingZeros !== '') {
@@ -344,8 +344,8 @@ export class DatabaseService {
               datum[c] = mysqlDate(new Date(value));
             }
           } catch (e) {
-            datum = {};
             this.alertChanges(refId, c, datum, table);
+            datum[c] = null;
           }
         } else {
           datum[c] = value;

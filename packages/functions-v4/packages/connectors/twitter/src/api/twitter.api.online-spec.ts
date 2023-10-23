@@ -36,7 +36,7 @@ describe('Twitter API', () => {
     expect(accounts.length).toBeGreaterThan(0);
   });
 
-  it('should get adAccount tweets', async () => {
+  it('should get ad account tweets', async () => {
     const adAccount = await client.accounts();
     const tweets = await client.tweets(adAccount[0].id);
 

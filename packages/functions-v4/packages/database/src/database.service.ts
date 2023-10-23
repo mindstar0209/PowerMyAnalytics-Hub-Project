@@ -298,7 +298,7 @@ export class DatabaseService {
     };
   }
 
-  async formatDataByTable(table: string, data: Dictionary[]): Promise<void> {
+  async formatDataByTable(table: string, data: Dictionary[], refId: string | undefined): Promise<void> {
     const tableSchema = await this.getTableSchema(table, data);
     console.log('Get table schema done');
 
@@ -322,11 +322,8 @@ export class DatabaseService {
           }
 
           if (isNaN(datum[c]) || datum[c] > Number.MAX_SAFE_INTEGER) {
-            // relate to the issue with bigQuery, report errors which should be manually reviewed and fixed
-            this.alertChanges(
-              `The value of column ${c} (${datum[c]}) is too large to be represented as integer in the db, should be manually fixed.`
-            );
-            datum[c] = null;
+            datum = {};
+            this.alertChanges(refId, c, datum, table);
           }
 
           if (String(datum[c]) !== noTrailingZeros && noTrailingZeros !== '-0' && noTrailingZeros !== '') {
@@ -347,8 +344,8 @@ export class DatabaseService {
               datum[c] = mysqlDate(new Date(value));
             }
           } catch (e) {
-            datum[c] = value;
-            type = modifications[c] = tableSchema[cLower] = 'TEXT';
+            datum = {};
+            this.alertChanges(refId, c, datum, table);
           }
         } else {
           datum[c] = value;
@@ -356,7 +353,7 @@ export class DatabaseService {
 
         // If type is integer but number s float
         if (datum[c] && type === 'INTEGER' && !Number.isInteger(datum[c])) {
-          type = modifications[c] = tableSchema[cLower] = 'DOUBLE';
+          this.alertChanges(refId, c, datum, table);
         }
       });
     });
@@ -435,14 +432,15 @@ export class DatabaseService {
     return [...allKeysSet].filter(k => k.length <= 63); // Filter out long keys
   }
 
-  async alertChanges(message: string): Promise<void> {
+  // relate to the issue with bigQuery, report errors which should be manually reviewed and fixed
+  async alertChanges(refId: string | undefined, column: string, datum: Dictionary, table: string): Promise<void> {
     // TODO find a different place for the key
     const slackToken = 'xoxb-730236437828-3839971604979-DVZ6k4LUALEytnGoQmHE3uPL';
     const slackClient = new WebClient(slackToken);
 
     try {
       const result = await slackClient.chat.postMessage({
-        text: message,
+        text: `Issue detected for account ${refId}. The value of column ${column} (${datum[column]}) in table ${table} is too large to be represented as integer in the db, should be manually fixed.`,
         channel: 'schema_monitor',
       });
       console.log('Slack post result:', result);

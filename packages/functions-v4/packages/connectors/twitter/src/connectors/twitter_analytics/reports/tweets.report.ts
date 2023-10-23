@@ -6,7 +6,7 @@ import {TwitterAccount} from '../../../twitter.account';
 import {TwitterAuth} from '../../../auth/twitter.auth';
 
 export interface TwitterTweetsReportConfig extends ReportDataConfig {
-  accountId: string;
+  ad_account: string;
 }
 
 export class TwitterTweetsReport extends ConnectorReport<TwitterAccount, TwitterTweetsReportConfig> {
@@ -22,7 +22,7 @@ export class TwitterTweetsReport extends ConnectorReport<TwitterAccount, Twitter
     }
 
     // https://developer.twitter.com/en/docs/twitter-ads-api/creatives/api-reference/tweets
-    const tweetsReq = await client.tweets(config.accountId, config.page);
+    const tweetsReq = await client.tweets(config.ad_account, config.page);
     const tweets = tweetsReq.data;
 
     const report = tweets.map((datum: any) => {

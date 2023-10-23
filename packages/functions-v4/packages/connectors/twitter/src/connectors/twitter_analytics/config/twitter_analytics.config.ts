@@ -6,7 +6,7 @@ import {accountsService} from '@pma-functions/core/src/services';
 
 export class TwitterConnectorConfig extends ConnectorConfig {
   async config(account: TwitterAccount) {
-    const adAccounts = await this.adAccount(account);
+    const adAccounts = await this.adAccounts(account);
     if (adAccounts.length) {
       await accountsService.update(accountsService.id(account), {adAccounts});
       return [
@@ -22,11 +22,11 @@ export class TwitterConnectorConfig extends ConnectorConfig {
     return super.config(account);
   }
 
-  async adAccount(account: TwitterAccount) {
+  async adAccounts(account: TwitterAccount) {
     const client = new TwitterAPIClient(account);
 
     const adAccounts = (await client.accounts()).filter(
-      account => account.approval_status === 'ACCEPTED' || account.approval_status === 'paused'
+      account => account.approval_status === 'ACCEPTED' || account.approval_status === 'PAUSED'
     );
 
     return adAccounts.map(adAccount => ({id: adAccount.id, name: adAccount.name}));

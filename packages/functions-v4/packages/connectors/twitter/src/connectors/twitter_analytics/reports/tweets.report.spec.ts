@@ -21,7 +21,7 @@ describe('TwitterTweetsReport', () => {
   beforeEach(() => {
     report = new TwitterTweetsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'tweets', accountId: '111'};
+    config = {type: 'tweets', ad_account: '111'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'tweets.json'))));
   });
 
@@ -92,7 +92,7 @@ describe('TwitterTweetsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(config.accountId, 1000);
+    expect(reportSpyOn).toHaveBeenCalledWith(config.ad_account, 1000);
 
     expect(res).toEqual(new DataResponse([], extras));
   });

@@ -232,6 +232,10 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
       fixed.ITEM_CREATION_DATE = this.buildWalmartDay(fixed.Item_Creation_Date);
       fixed.ITEM_LAST_UPDATED = this.buildWalmartDay(fixed.Item_Last_Updated);
       fixed.PRIMARY_CAT_PATH = fixed.Primary_Category_Path;
+      delete fixed.Offer_Start_Date;
+      delete fixed.Offer_End_Date;
+      delete fixed.Item_Creation_Date;
+      delete fixed.Item_Last_Updated;
       delete fixed.Primary_Category_Path;
 
       return fixed;

@@ -278,6 +278,10 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
           account.token
         );
 
+        if (asyncReq.totalCount === 0) {
+          return new DataResponse([]);
+        }
+
         return new AsyncDataResponse(asyncReq);
       case 'orders':
         // orders can fetch only 180 days back from today

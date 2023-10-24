@@ -160,7 +160,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async asyncRequest(path: string, token: Token): Promise<string> {
+  async asyncRequest(path: string, token: Token): Promise<any> {
     const url = this.config.apiUrl + path;
 
     console.info('Requesting Walmart Async', url, token.access_token);

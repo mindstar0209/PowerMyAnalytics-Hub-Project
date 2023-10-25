@@ -53,10 +53,20 @@ export class TwitterAPIClient {
                 reject(error);
               }
             } else {
-              const json = res.data;
+              const extras = [];
+              // The Twitter servers are up, but overloaded with requests. Try again later.
+              if (resp?.statusCode === 503) {
+                if ('cursor' in otherParams) {
+                  console.log(111111111, res);
+                  extras.push(new PaginationComplexResponse({cursor: otherParams.cursor}));
+                } else {
+                  console.log(2222222, res);
+                  extras.push(new PaginationComplexResponse({cursor: null}));
+                }
+              }
+              const json = res.data ? res.data : [];
 
               // pagination
-              const extras = [];
               if (res.next_cursor) {
                 extras.push(new PaginationComplexResponse({cursor: res.next_cursor}));
               }

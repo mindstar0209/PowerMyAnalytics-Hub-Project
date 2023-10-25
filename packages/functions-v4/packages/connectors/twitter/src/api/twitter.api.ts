@@ -41,28 +41,28 @@ export class TwitterAPIClient {
                 const message = error.allErrors[0].message;
                 if (message === 'Too many requests') {
                   reject(new httpErrors.TooManyRequests('Too many requests. Please wait 15 minutes and try again'));
+                } else {
+                  const errorCode = error.allErrors[0].code;
+                  if (errorCode === 'ACTION_NOT_ALLOWED' || errorCode === 'UNAUTHORIZED_ACCESS') {
+                    reject(new httpErrors.Unauthorized(message));
+                  } else {
+                    reject(new httpErrors.BadRequest(message));
+                  }
                 }
+              } else {
+                reject(error);
+              }
+            } else {
+              const json = res.data;
 
-                const errorCode = error.allErrors[0].code;
-                if (errorCode === 'ACTION_NOT_ALLOWED' || errorCode === 'UNAUTHORIZED_ACCESS') {
-                  reject(new httpErrors.Unauthorized(message));
-                }
-
-                reject(new httpErrors.BadRequest(message));
+              // pagination
+              const extras = [];
+              if (res.next_cursor) {
+                extras.push(new PaginationComplexResponse({cursor: res.next_cursor}));
               }
 
-              reject(error);
+              resolve(new DataResponse(json, extras));
             }
-
-            const json = res.data;
-
-            // pagination
-            const extras = [];
-            if (res.next_cursor) {
-              extras.push(new PaginationComplexResponse({cursor: res.next_cursor}));
-            }
-
-            resolve(new DataResponse(json, extras));
           }
         );
       });

@@ -37,9 +37,6 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
   @Output() addAccount: EventEmitter<any> = new EventEmitter();
 
   constructor(
-    private dialog: MatDialog,
-    private snackBar: MatSnackBar,
-    private transloco: TranslocoService,
     private router: Router,
     private dialogRef: MatDialogRef<ProviderAccountsComponent>,
     private store: Store
@@ -94,33 +91,6 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
     this.addAccount.emit();
   }
 
-  async removeAccount(account: OrganizationModelConnection) {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent);
-
-    const sub = dialogRef.componentInstance.action
-      .pipe(
-        filter(Boolean),
-        tap(() => (dialogRef.componentInstance.isLoading = true)),
-        switchMap(() =>
-          this.store.dispatch(new RemoveProviderAccount(account.id, account.type, account.data.displayName))
-        ),
-        tap(() => this.notifyAccountRemoved(account)),
-        tap(() => dialogRef.close()),
-        catchError(this.handleAccountRemovalError.bind(this)),
-        tap(() => dialogRef.close()),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
-
-    dialogRef
-      .afterClosed()
-      .pipe(
-        tap(() => sub.unsubscribe()),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
-  }
-
   openLookerStudio(connector: ConnectorModel) {
     this.store.dispatch(new OpenConnectorInLookerStudio(connector));
   }
@@ -151,25 +121,5 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
       default:
         return connection[sortHeaderId];
     }
-  }
-
-  /**
-   * TODO docs
-   */
-  private notifyAccountRemoved(account: OrganizationModelConnection) {
-    const translationPath = 'organizations.organization.providers.dialogs.provider.snackbars.accountRemoved';
-    const translationParams = {name: account.data.displayName};
-    const translation = this.transloco.translate(translationPath, translationParams);
-
-    return this.snackBar.open(translation, null, {duration: 3000});
-  }
-
-  private handleAccountRemovalError(e: Error) {
-    this.snackBar.open(e.message, null, {
-      panelClass: 'color-background-warn',
-      duration: 5000,
-    });
-
-    return of(e);
   }
 }

@@ -24,9 +24,16 @@ import {ConnectorsState} from '@store/connectors/connectors.state';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatIconModule} from '@angular/material/icon';
 import {MatCardModule} from '@angular/material/card';
+import {RemoveAccountButtonComponent} from './components/remove-account-button/remove-account-button.component';
 
 @NgModule({
-  declarations: [ProvidersComponent, ProviderDialogComponent, ProviderAccountsComponent, ProviderAccountAddedComponent],
+  declarations: [
+    ProvidersComponent,
+    ProviderDialogComponent,
+    ProviderAccountsComponent,
+    ProviderAccountAddedComponent,
+    RemoveAccountButtonComponent,
+  ],
   imports: [
     CommonModule,
     ProvidersRoutingModule,
@@ -50,5 +57,6 @@ import {MatCardModule} from '@angular/material/card';
     MatIconModule,
     MatCardModule,
   ],
+  exports: [RemoveAccountButtonComponent],
 })
 export class ProvidersModule {}

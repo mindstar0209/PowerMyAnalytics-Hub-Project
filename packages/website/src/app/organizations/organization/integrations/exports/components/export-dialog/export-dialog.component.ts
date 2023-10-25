@@ -340,7 +340,10 @@ export class ExportDialogComponent extends BaseComponent implements OnInit, OnDe
       )
       .subscribe();
   }
-
+  onDestinationAccountRemoved(accountId: string) {
+    this.destinationAccounts = this.destinationAccounts.filter(d => d.accountId !== accountId);
+    this.filterDestinationAccounts();
+  }
   filterDestinationAccounts() {
     // Filter accounts on provider of selected destination type
     const type = this.form.get('destination.destinationType').value;

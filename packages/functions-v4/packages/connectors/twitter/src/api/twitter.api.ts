@@ -57,11 +57,9 @@ export class TwitterAPIClient {
               // The Twitter servers are up, but overloaded with requests. Try again later.
               if (resp?.statusCode === 503) {
                 if ('cursor' in otherParams) {
-                  console.log(111111111, res);
                   extras.push(new PaginationComplexResponse({cursor: otherParams.cursor}));
                 } else {
-                  console.log(2222222, res);
-                  extras.push(new PaginationComplexResponse({cursor: null}));
+                  extras.push(new PaginationComplexResponse(null));
                 }
               }
               const json = res.data ? res.data : [];

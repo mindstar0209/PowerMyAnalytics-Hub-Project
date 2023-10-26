@@ -57,6 +57,35 @@ mat-form-field {
 }
 
 .provider-title {
-  height: 30px;
+  height: 8px;
   margin: 0 8px 18px 16px;
+}
+
+::ng-deep .flex-container {
+  display: flex !important;
+  flex-direction: row !important;
+  width: 100%;
+}
+
+::ng-deep .button-to-end {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+#header {
+  color: #fff;
+}
+
+::ng-deep .mat-mdc-option .mat-pseudo-checkbox-minimal {
+  display: none !important;
+}
+
+.spacer-39px {
+  width: 39px;
+}
+
+.fix-margin {
+  margin-top: 6px;
 }

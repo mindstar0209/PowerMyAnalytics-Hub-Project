@@ -24,7 +24,8 @@
         [appearance]="isStyleFill ? 'fill' : 'outline'"
         [matTooltipClass]="'explanation-tooltip'"
         [matTooltipPosition]="'right'"
-        [matTooltip]="t('helpText.' + field.name) || field.helpText">
+        [matTooltip]="t('helpText.' + field.name) || field.helpText"
+        class="fix-width">
         <mat-label>{{ t(field.name) || field.displayName }}</mat-label>
         <ng-container [ngSwitch]="field.type">
           <input

@@ -1,13 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
-import {
-  AuthorizationError,
-  BadRequestError,
-  CodedError,
-  TooManyRequestsError,
-  UnrecoverableError,
-} from '../../utils/errors/errors';
+import {BadRequestError, CodedError, TooManyRequestsError, UnrecoverableError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -376,9 +370,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           "An account administrator changed this account's authentication settings. To access this Google Ads account, enable 2-Step Verification in your Google account at https://www.google.com/landing/2step"
         ) !== -1
       ) {
-        throw new AuthorizationError(
-          'To access this Google Ads account, enable 2-Step Verification in your Google account at https://www.google.com/landing/2step'
-        );
+        return [];
       } else {
         throw new Error(error);
       }

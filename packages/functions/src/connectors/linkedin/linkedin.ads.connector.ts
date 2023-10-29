@@ -9,7 +9,7 @@ import {DataResponse} from '../base/data-response/data-response';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import fetch from 'node-fetch';
 import * as url from 'url';
-import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
+import {canSplitDateRange, equallySplitDateRange, splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {
   LinkedInAdsCampaignType,
   LinkedInAdsCompanySizeMap,
@@ -1501,15 +1501,37 @@ export class LinkedInAdsConnector extends DataConnector<
 
     const indexFields = ['date']; // indexes for building the results objects
     indexFields.push(LinkedInAdsReportKey[config.type] || typeCampaigns || config.type);
+    let data: any[][];
+    const dif = moment(dateRange.end).diff(moment(dateRange.start), 'days') + 1;
 
-    // split report to 20 fields per request (dateRang + PivotValues + 18 metrics)
-    const data: any[][] = await Promise.all(
-      chunkArray(requestFields, 18).map(async fieldsChunk => {
-        otherParams.fields = fieldsChunk.concat(LinkedInAdsRequiredFields).join(',');
+    if (dif > 28) {
+      const chunks = chunkArray(requestFields, 18)
+        .map(fieldsChunk => {
+          otherParams.fields = fieldsChunk.concat(LinkedInAdsRequiredFields).join(',');
+          return splitDateRange(dateRange, Math.round(dif / 14)).map(range => {
+            return {
+              ...otherParams,
+              ...this.dateFormat(range.start, 'start'),
+              ...this.dateFormat(range.end, 'end'),
+            };
+          });
+        })
+        .flat();
 
-        return await this.reportDataByFields(account.token, config.type, otherParams, typeCampaigns);
-      })
-    );
+      data = await Promise.all(
+        chunks.map(async otherParamsChunk => {
+          return await this.reportDataByFields(account.token, config.type, otherParamsChunk, typeCampaigns);
+        })
+      );
+    } else {
+      // split report to 20 fields per request (dateRang + PivotValues + 18 metrics)
+      data = await Promise.all(
+        chunkArray(requestFields, 18).map(async fieldsChunk => {
+          otherParams.fields = fieldsChunk.concat(LinkedInAdsRequiredFields).join(',');
+          return await this.reportDataByFields(account.token, config.type, otherParams, typeCampaigns);
+        })
+      );
+    }
 
     let report = this.buildData(data, indexFields);
 

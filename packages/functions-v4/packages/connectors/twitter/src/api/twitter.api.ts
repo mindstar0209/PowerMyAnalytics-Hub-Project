@@ -13,7 +13,7 @@ import {clientId} from '../auth/twitter.auth';
 export class TwitterAPIClient {
   constructor(private account: TwitterAccount) {}
 
-  async request(path: string, type: string, otherParams: any = {}): Promise<DataResponse> {
+  private async request(path: string, type: string, otherParams: any = {}): Promise<DataResponse> {
     const token = this.account.token;
 
     console.info('Requesting Twitter', path, token, type, otherParams);

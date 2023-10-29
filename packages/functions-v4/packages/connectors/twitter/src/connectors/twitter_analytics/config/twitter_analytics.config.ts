@@ -5,6 +5,8 @@ import {ConfigItem} from '@pma/shared/types/connector';
 import {accountsService} from '@pma-functions/core/src/services';
 
 export class TwitterConnectorConfig extends ConnectorConfig {
+  mainKeys = ['ad_accountId'];
+
   private adAccountName(adAccount: TwitterSubAccount) {
     return `${adAccount.name} (${adAccount.id})`;
   }

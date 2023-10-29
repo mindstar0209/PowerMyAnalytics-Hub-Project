@@ -27,6 +27,7 @@ import {Request} from 'express';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {ProviderAccountDocument} from '../base/account.document';
 import {accountsService, sql} from '../../services';
+import * as moment from 'moment-timezone';
 
 export type LinkedInAdsType =
   | 'company'

@@ -482,7 +482,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     // Ensure dates have a hyphenated format for BigQuery
     if (data.length > 0) {
       schema.forEach((field: any) => {
-        const dataType = this.getFieldTypeBigQuery(field, data);
+        const dataType = this.getFieldTypeBigQuery(field, data, false);
 
         if (dataType === 'DATETIME') {
           if (data[0][field.name] && data[0][field.name].length === 8) {
@@ -545,7 +545,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     return nameBq.replace(/[_]+/g, '_');
   }
 
-  getFieldTypeBigQuery(field: any, data: any[]) {
+  getFieldTypeBigQuery(field: any, data: any[], isCheckDecimal = true) {
     // Get appropriate BigQuery data type:
     //
     // INT64       Numeric values without fractional components
@@ -566,11 +566,37 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       typeBq = 'BOOL';
     } else if (field.semantics && field.semantics.semanticGroup === 'DATETIME') {
       typeBq = 'DATETIME';
-    } else if (
-      field.semantics &&
-      (field.semantics.semanticGroup === 'CURRENCY' || field.semantics.semanticGroup === 'NUMERIC')
-    ) {
+    } else if (field.semantics && field.semantics.semanticGroup === 'CURRENCY') {
       typeBq = 'NUMERIC';
+    } else if (field.semantics && field.semantics.semanticGroup === 'NUMERIC') {
+      // Decide if the field is integer or numeric
+      typeBq = 'INT64';
+
+      if (field.semantics.semanticGroup === 'PERCENT') {
+        typeBq = 'NUMERIC';
+      } else if (
+        field.semantics.semanticGroup === 'NUMBER' &&
+        field.semantics.formula &&
+        field.semantics.formula.indexOf('/') > -1
+      ) {
+        // Formula uses division
+        typeBq = 'NUMERIC';
+      } else if (isCheckDecimal) {
+        // Inspect data to determine if the field has decimal values
+        let isDecimal = false;
+        for (let i = 0; i < data.length; i++) {
+          if (data[i][field.name] !== null && !Number.isInteger(data[i][field.name])) {
+            isDecimal = true;
+            break;
+          }
+        }
+
+        if (isDecimal) {
+          typeBq = 'NUMERIC';
+        }
+
+        // console.log('BQ field is INT64 or NUMERIC:', field.name, typeBq); // data.slice(0,40).map(d => d[field.name]));
+      }
     }
 
     // console.log('getFieldTypeBigQuery:', dataType, semantics, typeBq);
@@ -583,7 +609,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     reportSchema.forEach((field: any) => {
       fieldsBigQuery.push({
         name: field.name,
-        type: this.getFieldTypeBigQuery(field, tableData),
+        type: this.getFieldTypeBigQuery(field, tableData, true),
         description: field.description,
         mode: 'NULLABLE',
       });

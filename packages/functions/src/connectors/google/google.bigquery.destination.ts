@@ -579,14 +579,14 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       typeBq = 'INT64';
 
       if (
-        (connector &&
-          connector === 'google_ads' &&
+        connector &&
+        ((connector === 'google_ads' &&
           (field.name === 'conversions' ||
             field.name === 'video_quartile_p100_rate' ||
             field.name === 'video_quartile_p25_rate' ||
             field.name === 'video_quartile_p50_rate' ||
             field.name === 'video_quartile_p75_rate')) ||
-        (connector === 'amazonmws' && (field.name === 'item_promotion_discount' || field.name === 'item_tax'))
+          (connector === 'amazonmws' && (field.name === 'item_promotion_discount' || field.name === 'item_tax')))
       ) {
         typeBq = 'NUMERIC';
       } else if (field.semantics.semanticGroup === 'PERCENT') {

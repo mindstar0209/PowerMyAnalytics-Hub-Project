@@ -9,7 +9,7 @@ import {DataResponse} from '../base/data-response/data-response';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import fetch from 'node-fetch';
 import * as url from 'url';
-import {canSplitDateRange, equallySplitDateRange, splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {
   LinkedInAdsCampaignType,
   LinkedInAdsCompanySizeMap,
@@ -27,7 +27,6 @@ import {Request} from 'express';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {ProviderAccountDocument} from '../base/account.document';
 import {accountsService, sql} from '../../services';
-import * as moment from 'moment-timezone';
 
 export type LinkedInAdsType =
   | 'company'
@@ -610,9 +609,8 @@ export class LinkedInAdsConnector extends DataConnector<
     const json = await res.json();
 
     if (
-      json.status === 400 &&
-      json.message ===
-        'The request returns too much data. Try reducing the amount of data returned by requesting fewer metrics, or by batching with a smaller date range or number of search entities.'
+      (json.status === 400 && json.message.includes('The request returns too much data.')) ||
+      json.elements.length == 15000
     ) {
       const dateRange: DateRange = {
         start: new Date(
@@ -679,7 +677,6 @@ export class LinkedInAdsConnector extends DataConnector<
       }
       throw new CodedError(res.status, json.message);
     }
-
     return json;
   }
 
@@ -1503,36 +1500,37 @@ export class LinkedInAdsConnector extends DataConnector<
     const indexFields = ['date']; // indexes for building the results objects
     indexFields.push(LinkedInAdsReportKey[config.type] || typeCampaigns || config.type);
     let data: any[][];
-    const dif = moment(dateRange.end).diff(moment(dateRange.start), 'days') + 1;
+    // const dif = moment(dateRange.end).diff(moment(dateRange.start), 'days') + 1;
+    //
+    // if (dif > 28) {
+    //   const chunks = chunkArray(requestFields, 18)
+    //     .map(fieldsChunk => {
+    //       otherParams.fields = fieldsChunk.concat(LinkedInAdsRequiredFields).join(',');
+    //       return splitDateRange(dateRange, Math.round(dif / 14)).map(range => {
+    //         return {
+    //           ...otherParams,
+    //           ...this.dateFormat(range.start, 'start'),
+    //           ...this.dateFormat(range.end, 'end'),
+    //         };
+    //       });
+    //     })
+    //     .flat();
+    //
+    //   data = await Promise.all(
+    //     chunks.map(async otherParamsChunk => {
+    //       return await this.reportDataByFields(account.token, config.type, otherParamsChunk, typeCampaigns);
+    //     })
+    //   );
+    // } else {
+    // split report to 20 fields per request (dateRang + PivotValues + 18 metrics)
+    data = await Promise.all(
+      chunkArray(requestFields, 18).map(async fieldsChunk => {
+        otherParams.fields = fieldsChunk.concat(LinkedInAdsRequiredFields).join(',');
+        return await this.reportDataByFields(account.token, config.type, otherParams, typeCampaigns);
+      })
+    );
 
-    if (dif > 28) {
-      const chunks = chunkArray(requestFields, 18)
-        .map(fieldsChunk => {
-          otherParams.fields = fieldsChunk.concat(LinkedInAdsRequiredFields).join(',');
-          return splitDateRange(dateRange, Math.round(dif / 14)).map(range => {
-            return {
-              ...otherParams,
-              ...this.dateFormat(range.start, 'start'),
-              ...this.dateFormat(range.end, 'end'),
-            };
-          });
-        })
-        .flat();
-
-      data = await Promise.all(
-        chunks.map(async otherParamsChunk => {
-          return await this.reportDataByFields(account.token, config.type, otherParamsChunk, typeCampaigns);
-        })
-      );
-    } else {
-      // split report to 20 fields per request (dateRang + PivotValues + 18 metrics)
-      data = await Promise.all(
-        chunkArray(requestFields, 18).map(async fieldsChunk => {
-          otherParams.fields = fieldsChunk.concat(LinkedInAdsRequiredFields).join(',');
-          return await this.reportDataByFields(account.token, config.type, otherParams, typeCampaigns);
-        })
-      );
-    }
+    //}
 
     let report = this.buildData(data, indexFields);
 

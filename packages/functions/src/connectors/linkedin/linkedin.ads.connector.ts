@@ -677,6 +677,7 @@ export class LinkedInAdsConnector extends DataConnector<
       }
       throw new CodedError(res.status, json.message);
     }
+
     return json;
   }
 
@@ -1499,6 +1500,7 @@ export class LinkedInAdsConnector extends DataConnector<
 
     const indexFields = ['date']; // indexes for building the results objects
     indexFields.push(LinkedInAdsReportKey[config.type] || typeCampaigns || config.type);
+
     // split report to 20 fields per request (dateRang + PivotValues + 18 metrics)
     const data: any[][] = await Promise.all(
       chunkArray(requestFields, 18).map(async fieldsChunk => {

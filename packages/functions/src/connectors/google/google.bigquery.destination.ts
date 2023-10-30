@@ -586,7 +586,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
             field.name === 'video_quartile_p25_rate' ||
             field.name === 'video_quartile_p50_rate' ||
             field.name === 'video_quartile_p75_rate')) ||
-        (connector === 'google_analytics' && (field.name === 'item_promotion_discount' || field.name === 'item_tax'))
+        (connector === 'amazonmws' && (field.name === 'item_promotion_discount' || field.name === 'item_tax'))
       ) {
         typeBq = 'NUMERIC';
       } else if (field.semantics.semanticGroup === 'PERCENT') {

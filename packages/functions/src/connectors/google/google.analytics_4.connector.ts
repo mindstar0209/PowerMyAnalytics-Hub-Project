@@ -144,7 +144,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     const client = new GoogleAPIClient(googleAuthenticationConfig.api.GA4.report);
 
     const dimensions = (await client.request(`${propertyId}/metadata`, token)).dimensions;
-    return dimensions.filter((f: any) => f.apiName.includes('customEvent:'));
+    return dimensions.filter((f: any) => f.apiName.includes('customEvent:') || f.apiName.includes('customUser:'));
   }
 
   async accounts(token: Token): Promise<GA4Property[]> {
@@ -283,7 +283,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           if (requestedCustom.length) {
             const custom: Dictionary = {};
             for (const [key, value] of Object.entries(fixed)) {
-              if (key.includes('customEvent:')) {
+              if (key.includes('customEvent:') || key.includes('customUser:')) {
                 const fixedKey = fixKey(key);
                 custom[fixedKey] = value;
                 delete fixed[key];

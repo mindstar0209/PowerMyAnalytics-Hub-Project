@@ -572,7 +572,17 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       // Decide if the field is integer or numeric
       typeBq = 'INT64';
 
-      if (field.semantics.semanticGroup === 'PERCENT') {
+      if (
+        field.name === 'conversions' ||
+        field.name === 'item_promotion_discount' ||
+        field.name === 'item_tax' ||
+        field.name === 'video_quartile_p100_rate' ||
+        field.name === 'video_quartile_p25_rate' ||
+        field.name === 'video_quartile_p50_rate' ||
+        field.name === 'video_quartile_p75_rate'
+      ) {
+        typeBq = 'NUMERIC';
+      } else if (field.semantics.semanticGroup === 'PERCENT') {
         typeBq = 'NUMERIC';
       } else if (
         field.semantics.semanticGroup === 'NUMBER' &&

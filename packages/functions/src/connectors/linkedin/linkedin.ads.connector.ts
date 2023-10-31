@@ -608,10 +608,10 @@ export class LinkedInAdsConnector extends DataConnector<
     });
     const json = await res.json();
 
+    //https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/ads-reporting?view=li-lms-2023-01&tabs=http#restrictions
     if (
-      json.status === 400 &&
-      json.message ===
-        'The request returns too much data. Try reducing the amount of data returned by requesting fewer metrics, or by batching with a smaller date range or number of search entities.'
+      (json.status === 400 && json.message.includes('The request returns too much data.')) ||
+      json.elements.length === 15000
     ) {
       const dateRange: DateRange = {
         start: new Date(

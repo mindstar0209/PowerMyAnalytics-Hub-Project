@@ -45,6 +45,9 @@ export class TwitterAPIClient {
                   const errorCode = error.allErrors[0].code;
                   if (errorCode === 'ACTION_NOT_ALLOWED' || errorCode === 'UNAUTHORIZED_ACCESS') {
                     reject(new httpErrors.Unauthorized(message));
+                  }
+                  if (errorCode === 'INVALID_ACCOUNT_SERVICE_LEVEL') {
+                    resolve(new DataResponse([error.allErrors[0].message]));
                   } else {
                     reject(new httpErrors.BadRequest(message));
                   }
@@ -123,7 +126,7 @@ export class TwitterAPIClient {
 
   async tweets(adAccountID: string, page: any = {}) {
     // https://developer.twitter.com/en/docs/twitter-ads-api/creatives/api-reference/tweets
-    const tweets = await this.request(`accounts/${adAccountID}/tweets`, 'get', {
+    const tweets = await this.requestSync(`accounts/${adAccountID}/tweets`, 'get', {
       count: 1000,
       tweet_type: 'PUBLISHED',
       timeline_type: 'ORGANIC',
@@ -132,12 +135,11 @@ export class TwitterAPIClient {
       exclude_replies: true,
       ...page,
     });
-
     // The API is not stable, and for some reason we do not get a tweets array even we have next page
-    if (!Array.isArray(tweets.data)) {
+    if (!Array.isArray(tweets)) {
       throw new Error('API is not stable, sometimes it missing the tweets array, should investigate');
     }
 
-    return tweets;
+    return new DataResponse(tweets);
   }
 }

@@ -11,7 +11,13 @@ import * as fs from 'fs';
 import path from 'path';
 
 describe('TwitterTweetsReport', () => {
-  const account = {id: '123456', adAccounts: [{id: '111'}, {id: '333'}]} as unknown as TwitterAccount;
+  const account = {
+    id: '123456',
+    adAccounts: [
+      {ad_accountId: '111', name: 'test1'},
+      {ad_accountId: '222', name: 'test2'},
+    ],
+  } as unknown as TwitterAccount;
 
   let report: TwitterTweetsReport;
   let dateRange: DateRange;
@@ -28,7 +34,10 @@ describe('TwitterTweetsReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{id: '111'}, {id: '333'}]);
+    expect(queries).toEqual([
+      {ad_accountId: '111', name: 'test1'},
+      {ad_accountId: '222', name: 'test2'},
+    ]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -81,6 +90,8 @@ describe('TwitterTweetsReport', () => {
     expect(res.data[0].all_media).toEqual('https://pbs.twimg.com/media/Fy_cEZXXwAE7gcY.jpg');
     expect(res.data[0].retweet_count).toEqual(0);
     expect(res.data[0].favorite_count).toEqual(0);
+    expect(res.data[0].adAccountId).toEqual('111');
+    expect(res.data[0].subAccountName).toEqual('test1');
 
     expect(res.data[1].attachedUrl).toEqual('https://www.youtube.com/watch?v=GR8CInCBBdU');
   });

@@ -1,13 +1,9 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
-import {TwitterAccount, TwitterSubAccount} from '../../../twitter.account';
+import {TwitterAccount} from '../../../twitter.account';
 import {TwitterAPIClient} from '../../../api/twitter.api';
 import {accountsService} from '@pma-functions/core/src/services';
 
 export class TwitterConnectorConfig extends ConnectorConfig {
-  private adAccountName(adAccount: TwitterSubAccount) {
-    return `${adAccount.name} (${adAccount.id})`;
-  }
-
   async config(account: TwitterAccount) {
     const adAccounts = await this.adAccounts(account);
 
@@ -22,15 +18,6 @@ export class TwitterConnectorConfig extends ConnectorConfig {
       account => account.approval_status === 'ACCEPTED' || account.approval_status === 'PAUSED'
     );
 
-    return adAccounts.map(adAccount => ({id: adAccount.id, name: adAccount.name}));
-  }
-
-  getName(account: TwitterAccount, config: any) {
-    const accounts = account.adAccounts ?? [];
-    const adAccount = accounts.find(a => a.id === config.ad_accountId);
-    if (!adAccount) {
-      return super.getName(account, config);
-    }
-    return this.adAccountName(adAccount);
+    return adAccounts.map(adAccount => ({ad_accountId: adAccount.id, name: adAccount.name}));
   }
 }

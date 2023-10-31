@@ -22,14 +22,15 @@ export class TwitterTweetsReport extends ConnectorReport<TwitterAccount, Twitter
 
     // https://developer.twitter.com/en/docs/twitter-ads-api/creatives/api-reference/tweets
     for (const adAccount of account.adAccounts) {
-      const tweetsReq = await client.tweets(adAccount.id);
+      const tweetsReq = await client.tweets(adAccount.ad_accountId);
 
       const tweets = tweetsReq.data;
-      if (tweets[0] === `This ads account ${adAccount.id} does not have access to tweets.`) {
+      if (tweets[0] === `This ads account ${adAccount.ad_accountId} does not have access to tweets.`) {
         const accessDeny = [
           {
             date: new Date(),
-            adAccountId: adAccount.id,
+            adAccountId: adAccount.ad_accountId,
+            subAccountName: adAccount.name,
             text: tweets[0],
           },
         ];
@@ -57,7 +58,8 @@ export class TwitterTweetsReport extends ConnectorReport<TwitterAccount, Twitter
             all_media,
             retweet_count: datum.retweet_count,
             favorite_count: datum.favorite_count,
-            adAccountId: adAccount.id,
+            adAccountId: adAccount.ad_accountId,
+            subAccountName: adAccount.name,
           };
         });
         data = data.concat(report);

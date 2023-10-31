@@ -29,8 +29,8 @@ export class TwitterTweetsReport extends ConnectorReport<TwitterAccount, Twitter
         const accessDeny = [
           {
             date: new Date(),
-            adAccountId: adAccount.ad_accountId,
-            subAccountName: adAccount.name,
+            ad_accountId: adAccount.ad_accountId,
+            name: adAccount.name,
             text: tweets[0],
           },
         ];
@@ -58,8 +58,8 @@ export class TwitterTweetsReport extends ConnectorReport<TwitterAccount, Twitter
             all_media,
             retweet_count: datum.retweet_count,
             favorite_count: datum.favorite_count,
-            adAccountId: adAccount.ad_accountId,
-            subAccountName: adAccount.name,
+            ad_accountId: adAccount.ad_accountId,
+            name: adAccount.name,
           };
         });
         data = data.concat(report);

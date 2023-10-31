@@ -47,7 +47,7 @@ export class TwitterAPIClient {
                     reject(new httpErrors.Unauthorized(message));
                   }
                   if (errorCode === 'INVALID_ACCOUNT_SERVICE_LEVEL') {
-                    resolve(new DataResponse([error.allErrors[0].message]));
+                    resolve(new DataResponse([message]));
                   } else {
                     reject(new httpErrors.BadRequest(message));
                   }

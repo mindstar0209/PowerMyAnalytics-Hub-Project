@@ -90,8 +90,8 @@ describe('TwitterTweetsReport', () => {
     expect(res.data[0].all_media).toEqual('https://pbs.twimg.com/media/Fy_cEZXXwAE7gcY.jpg');
     expect(res.data[0].retweet_count).toEqual(0);
     expect(res.data[0].favorite_count).toEqual(0);
-    expect(res.data[0].adAccountId).toEqual('111');
-    expect(res.data[0].subAccountName).toEqual('test1');
+    expect(res.data[0].ad_accountId).toEqual('111');
+    expect(res.data[0].name).toEqual('test1');
 
     expect(res.data[1].attachedUrl).toEqual('https://www.youtube.com/watch?v=GR8CInCBBdU');
   });

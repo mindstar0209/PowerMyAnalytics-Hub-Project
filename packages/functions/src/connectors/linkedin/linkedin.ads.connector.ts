@@ -610,7 +610,7 @@ export class LinkedInAdsConnector extends DataConnector<
 
     if (
       (json.status === 400 && json.message.includes('The request returns too much data.')) ||
-      json.elements.length == 15000
+      json.elements.length === 15000
     ) {
       const dateRange: DateRange = {
         start: new Date(

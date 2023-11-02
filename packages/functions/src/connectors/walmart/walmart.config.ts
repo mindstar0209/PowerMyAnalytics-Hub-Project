@@ -15,3 +15,8 @@ export const walmartAuthenticationConfig: WalmartAuthenticationConfig = {
 export const walmartScopes = ['reports', 'orders', 'returns']; // scopes for our reports ('shipping' scope enforce in the account function)
 
 export const walmartOrderStatuses = ['Delivered', 'Shipped', 'Acknowledged', 'Created', 'Cancelled'];
+
+export const walmartAsyncReportType = {
+  inventory: 'ITEM',
+  inventory_performance: 'ITEM_PERFORMANCE',
+};

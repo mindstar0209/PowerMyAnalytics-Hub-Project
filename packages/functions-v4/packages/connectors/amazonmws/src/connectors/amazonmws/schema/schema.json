@@ -116,7 +116,7 @@
     }
   },
   {
-    "name": "traffic_orderItemSessionPercentage",
+    "name": "traffic_unitSessionPercentage",
     "tables": ["sales_and_traffic"],
     "label": "Unit Session Percentage",
     "description": "",

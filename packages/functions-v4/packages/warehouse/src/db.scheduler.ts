@@ -79,8 +79,8 @@ export class DbScheduler extends Scheduler {
     }
   }
 
-  async replaceData(db: DatabaseService, table: string, data: Dictionary[]) {
-    await db.formatDataByTable(table, data); // Format data in place
+  async replaceData(db: DatabaseService, table: string, data: Dictionary[], refId: string | undefined) {
+    await db.formatDataByTable(table, data, refId); // Format data in place
 
     try {
       await db.insert(table, data);
@@ -153,7 +153,7 @@ export class DbScheduler extends Scheduler {
       const filesText = await this.downloadFiles(chunk);
       const data: any[] = Array.from(await this.getFilesData(filesText));
       console.log('Got all files data', data.length);
-      await this.replaceData(db, params.table, data);
+      await this.replaceData(db, params.table, data, task.refId);
     }
 
     if (task.refId) {

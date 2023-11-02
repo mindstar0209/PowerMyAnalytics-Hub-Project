@@ -11,7 +11,7 @@ import * as fs from 'fs';
 import path from 'path';
 
 describe('TwitterTweetsReport', () => {
-  const account = {id: '123456', adAccount: '789'} as unknown as TwitterAccount;
+  const account = {id: '123456', adAccounts: [{id: '111'}, {id: '333'}]} as unknown as TwitterAccount;
 
   let report: TwitterTweetsReport;
   let dateRange: DateRange;
@@ -21,14 +21,14 @@ describe('TwitterTweetsReport', () => {
   beforeEach(() => {
     report = new TwitterTweetsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'tweets'};
+    config = {type: 'tweets', ad_accountId: '111'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'tweets.json'))));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{accountId: '123456'}]);
+    expect(queries).toEqual([{ad_accountId: '111'}, {ad_accountId: '333'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -92,7 +92,7 @@ describe('TwitterTweetsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(account, 1000);
+    expect(reportSpyOn).toHaveBeenCalledWith(config.ad_accountId, 1000);
 
     expect(res).toEqual(new DataResponse([], extras));
   });

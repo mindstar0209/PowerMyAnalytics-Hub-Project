@@ -1279,6 +1279,7 @@ export class LinkedInAdsConnector extends DataConnector<
                       datum.media_urn =
                         entity?.textAd?.media?.id ||
                         entity.content?.article?.thumbnail ||
+                        entity.content?.media?.id ||
                         entity.content?.carousel?.cards[0].media.id;
 
                       destinationUrl = entity.content?.contentLandingPage || entity.contentLandingPage;

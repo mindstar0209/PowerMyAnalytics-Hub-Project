@@ -611,7 +611,7 @@ export class LinkedInAdsConnector extends DataConnector<
     //https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/ads-reporting?view=li-lms-2023-01&tabs=http#restrictions
     if (
       (json.status === 400 && json.message.includes('The request returns too much data.')) ||
-      json.elements.length === 15000
+      (json.elements && json.elements.length === 15000)
     ) {
       const dateRange: DateRange = {
         start: new Date(
@@ -1279,6 +1279,7 @@ export class LinkedInAdsConnector extends DataConnector<
                       datum.media_urn =
                         entity?.textAd?.media?.id ||
                         entity.content?.article?.thumbnail ||
+                        entity.content?.media?.id ||
                         entity.content?.carousel?.cards[0].media.id;
 
                       destinationUrl = entity.content?.contentLandingPage || entity.contentLandingPage;

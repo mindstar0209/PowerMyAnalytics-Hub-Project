@@ -921,6 +921,15 @@ export const videoFields = [
   'created_time',
   'description',
 ];
+export const recommendationsFields = [
+  'created_time',
+  'has_rating',
+  'has_review',
+  'rating',
+  'recommendation_type',
+  'review_text',
+  'reviewer',
+];
 
 export const postReactions = ['like', 'love', 'wow', 'haha', 'sad', 'angry']; // THANKFUL, PRIDE, CARE
 export const postInsightsReactions: Dictionary = {

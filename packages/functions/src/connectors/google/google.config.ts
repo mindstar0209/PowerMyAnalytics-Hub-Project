@@ -329,6 +329,8 @@ export const googleAdsGeo: Dictionary = {
     'metrics.interactions',
     'metrics.video_views',
     'metrics.view_through_conversions',
+    'metrics.top_impression_percentage',
+    'metrics.absolute_top_impression_percentage',
   ],
   geo_breakdown: ['city', 'region', 'postal_code'], // add country in the code
 };

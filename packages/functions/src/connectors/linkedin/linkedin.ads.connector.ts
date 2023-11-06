@@ -549,9 +549,12 @@ export class LinkedInAdsConnector extends DataConnector<
     return this.adAccountName(adAccount, extended);
   }
 
-  async accountConfig(account: LinkedInAccount): Promise<ConfigItem[]> {
-    const accounts = await this.accounts(account.token);
-    await accountsService.update(this.provider.id(account), {accounts});
+  async accountConfig(account: LinkedInAccount, isTasker = false): Promise<ConfigItem[]> {
+    let accounts = account.accounts;
+    if (isTasker || !accounts) {
+      accounts = await this.accounts(account.token);
+      await accountsService.update(this.provider.id(account), {accounts});
+    }
 
     return [
       {

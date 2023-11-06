@@ -168,7 +168,7 @@
     }
   },
   {
-    "name": "review_rating",
+    "name": "avg_review_rating",
     "tables": ["pages"],
     "label": "Average rating (1-5 stars)",
     "formula": "AVG(review_rating)",

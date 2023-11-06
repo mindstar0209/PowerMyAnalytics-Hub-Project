@@ -459,7 +459,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
             has_review: datum.has_review,
             review_recommendation_type: datum.recommendation_type,
             review_text: datum.review_text ?? null,
-            review_rating: datum.rating ?? 0,
+            review_rating: datum.rating ?? null,
           };
         });
 

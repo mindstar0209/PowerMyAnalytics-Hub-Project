@@ -9,6 +9,9 @@ export class AmazonMWSConnectorScheduler extends ConnectorScheduler {
 
   // Optimal solution will be to wait 60sec for report create and 2sec for report status check, but only with adding a lock for the download report 60sec rate limit
   async canRun(task: ConnectorReportTask, manageRef: admin.database.Reference) {
+    if (task.type === 'fees' || task.type === 'inventory_events_FBA') {
+      return true;
+    }
     let canRun = true;
 
     const ref = manageRef.child(task.refId);

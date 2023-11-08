@@ -1,4 +1,9 @@
-import {TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '@pma-functions/shared/src/errors';
+import {
+  TooManyRequestsError,
+  TryAgainSoonError,
+  TryAgainSoonResetAuxiliaryError,
+  UnrecoverableError,
+} from '@pma-functions/shared/src/errors';
 import {memoryLog} from '@pma/shared/utils/inspect/memory';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
@@ -131,7 +136,7 @@ export abstract class Scheduler {
     const canRun = await this.canRun(task, this.manageRef);
     if (!canRun) {
       console.log('Cannot run', task);
-      throw new TryAgainSoonError();
+      throw new TooManyRequestsError();
     }
     await this.preRun(task);
 

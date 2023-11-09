@@ -50,7 +50,7 @@ describe('GoogleSheetsTemplateTester', () => {
     expect(uploadSpy).toHaveBeenCalledTimes(1);
     const [path, buffer]: [string, Buffer] = uploadSpy.mock.calls[0];
     expect(path).toEqual(`screenshots/${template.id}/1. Test.png`);
-    (expect(buffer) as any).toMatchImageSnapshot({failureThreshold: 1, failureThresholdType: 'percent'});
+    (expect(buffer) as any).toMatchImageSnapshot({failureThreshold: 0.01, failureThresholdType: 'percent'});
 
     await expectNoPages();
   }, 60000);

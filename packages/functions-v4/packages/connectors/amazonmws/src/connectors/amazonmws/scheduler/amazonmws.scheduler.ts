@@ -20,6 +20,7 @@ export class AmazonMWSConnectorScheduler extends ConnectorScheduler {
       if (!lock || currentTime - this.restoreWait > lock.time) {
         return {time: currentTime};
       } else {
+        task.scheduleDelaySeconds = (lock ? this.restoreWait - (currentTime - lock.time) : this.restoreWait) / 1000;
         canRun = false; // can't run
         return; // Abort transaction
       }

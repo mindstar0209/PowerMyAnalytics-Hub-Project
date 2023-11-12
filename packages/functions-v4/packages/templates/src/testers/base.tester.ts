@@ -12,7 +12,7 @@ export class ScreenshotError extends Error {
 
 export abstract class TemplateTester {
   abstract types: string[];
-  pageDim = 1920;
+  pageDim = 1920 * 2; // Page dimension in pixels, must be bigger than template
 
   static browser: Browser;
 

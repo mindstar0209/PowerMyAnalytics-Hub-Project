@@ -1,9 +1,4 @@
-import {
-  TooManyRequestsError,
-  TryAgainSoonError,
-  TryAgainSoonResetAuxiliaryError,
-  UnrecoverableError,
-} from '@pma-functions/shared/src/errors';
+import {TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {memoryLog} from '@pma/shared/utils/inspect/memory';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
@@ -49,6 +44,7 @@ export interface Job {
 export interface Task extends Job {
   jobId: string;
   time: number;
+  scheduleDelaySeconds?: number;
 
   async?: any;
   page?: any;
@@ -136,8 +132,12 @@ export abstract class Scheduler {
     const canRun = await this.canRun(task, this.manageRef);
     if (!canRun) {
       console.log('Cannot run', task);
-      throw new TooManyRequestsError();
+      console.log('before scheduler task.jobId', task.jobId);
+      task.scheduleDelaySeconds = task.scheduleDelaySeconds || 60;
+      await this.createTasks([task]); // Create future tasks
+      return;
     }
+    task.scheduleDelaySeconds = 0;
     await this.preRun(task);
 
     // Log task info
@@ -370,8 +370,8 @@ export abstract class Scheduler {
       await this.trackTasks(tasks, isNewTasks);
     }
 
-    console.log('Enqueueing tasks');
-    const queue = (name: string) => getFunctions().taskQueue(`${name}-tasks`);
+    console.log('Enqueueing tasks', tasks);
+    const queue = (name: string) => getFunctions().taskQueue(`${name}1-tasks`);
 
     let succeeded = 0;
     const tasksChunks = chunkArray(tasks, 1000); // connect EMFILE error, limit open sockets
@@ -379,7 +379,7 @@ export abstract class Scheduler {
       const promises = chunk.map(t => {
         const queuePath = t.queue ?? this.path;
 
-        const enqueue = () => queue(queuePath).enqueue(t);
+        const enqueue = () => queue(queuePath).enqueue(t, {scheduleDelaySeconds: t.scheduleDelaySeconds || 0});
         return enqueue().catch(enqueue).catch(enqueue); // try to enqueue 3 times
       });
 

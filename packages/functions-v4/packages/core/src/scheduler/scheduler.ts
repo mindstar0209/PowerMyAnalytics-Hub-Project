@@ -371,7 +371,7 @@ export abstract class Scheduler {
     }
 
     console.log('Enqueueing tasks', tasks);
-    const queue = (name: string) => getFunctions().taskQueue(`${name}1-tasks`);
+    const queue = (name: string) => getFunctions().taskQueue(`${name}-tasks`);
 
     let succeeded = 0;
     const tasksChunks = chunkArray(tasks, 1000); // connect EMFILE error, limit open sockets

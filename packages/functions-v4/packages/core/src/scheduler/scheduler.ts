@@ -134,7 +134,7 @@ export abstract class Scheduler {
       console.log('Cannot run', task);
       console.log('before scheduler task.jobId', task.jobId);
       task.scheduleDelaySeconds = task.scheduleDelaySeconds || 60;
-      await this.createTasks([task]); // Create future tasks
+      await this.createTasks([task], false, false); // Create future tasks
       return;
     }
     task.scheduleDelaySeconds = 0;

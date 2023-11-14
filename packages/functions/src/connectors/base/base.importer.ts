@@ -142,16 +142,24 @@ export abstract class DataImporter<
       throw new Error(error);
     }
 
-    const json = await res.json();
-    // It is possible that an endpoint was not deployed with bucket support
-    if (json.bucketPath) {
-      const {bucketPath, executionId} = json;
-      console.log('Report bucket path', bucketPath, executionId);
+    let json;
+    try {
+      console.log('Parsing res.json');
+      json = await res.json();
+      console.log('Done parsing res.json');
 
-      return this.pollReportDataBucket(bucketPath, 20, 1000);
+      // It is possible that an endpoint was not deployed with bucket support
+      if (json.bucketPath) {
+        const {bucketPath, executionId} = json;
+        console.log('Report bucket path', bucketPath, executionId);
+
+        return this.pollReportDataBucket(bucketPath, 20, 1000);
+      }
+      return json;
+    } catch (e) {
+      console.error('Error parsing json', e);
+      throw e;
     }
-
-    return json;
   }
 
   async getReport(report: ReportDocument, accessToken: string) {
@@ -233,6 +241,16 @@ export abstract class DataImporter<
     const exportData = snapshot.data() as ExportDocument;
     exportData.id = snapshot.id;
     console.log('Export destination:', exportData.id, exportData.destination);
+
+    // Timeout of the export execution so we will be able to update the status of the export
+    const executionTimeout = setTimeout(async () => {
+      console.error('Export timeout error');
+      await snapshot.ref.update({status: 'error', isRunning: false});
+      await LogsService.log(snapshot.ref, 'exports.errorExecution.' + exportData.destination, {
+        error: 'Execution timeout',
+      });
+      return;
+    }, 9 * 59 * 1000); // ~9 minutes
 
     try {
       // Exports require an Enterprise plan
@@ -322,6 +340,7 @@ export abstract class DataImporter<
 
     // Update export status
     await snapshot.ref.update({status: exportStatus, isRunning: false});
+    clearTimeout(executionTimeout);
 
     return [];
   }

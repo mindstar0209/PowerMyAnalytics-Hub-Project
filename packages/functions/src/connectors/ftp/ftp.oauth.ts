@@ -50,21 +50,17 @@ class SFTPClient {
 
   async uploadFrom(data: string, dest: string) {
     return new Promise((resolve, reject) => {
-      try {
-        console.log('uploading', `${this.wd}/${dest}`);
-        const stream = this.client.createWriteStream(`${this.wd}/${dest}`);
-        stream.on('close', () => {
-          console.log('upload complete');
-          resolve(null);
-        });
-        stream.on('error', (e: any) => {
-          reject(e);
-        });
-        stream.write(data);
-        stream.end();
-      } catch (e) {
+      console.log('uploading', `${this.wd}/${dest}`);
+      const stream = this.client.createWriteStream(`${this.wd}/${dest}`);
+      stream.on('close', () => {
+        console.log('upload complete');
+        resolve(null);
+      });
+      stream.on('error', (e: any) => {
         reject(e);
-      }
+      });
+      stream.write(data);
+      stream.end();
     });
   }
 }

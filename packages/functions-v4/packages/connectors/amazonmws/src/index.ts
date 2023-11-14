@@ -18,5 +18,5 @@ export const amazonmws: Dictionary = {
   auth: providerAuth.exports(),
 
   http: amazonmwsConnector.exports(),
-  scheduler: amazonmwsConnectorScheduler.exports(),
+  scheduler1: amazonmwsConnectorScheduler.exports(),
 };

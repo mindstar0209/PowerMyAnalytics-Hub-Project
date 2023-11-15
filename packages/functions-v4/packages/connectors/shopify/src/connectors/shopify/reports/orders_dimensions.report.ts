@@ -15,7 +15,7 @@ export class ShopifyOrdersDimensionsReport extends ShopifyBaseReport {
   async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyBaseReportConfig) {
     const client = ShopifyAuth.getClient(account);
 
-    return client.createOrdersAndDimensionsBulkOperation(dateRange);
+    return client.createOrdersDimensionsBulkOperation(dateRange);
   }
 
   async asyncReportData(

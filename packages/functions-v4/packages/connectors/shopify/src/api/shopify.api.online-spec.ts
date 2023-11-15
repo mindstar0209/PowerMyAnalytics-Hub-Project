@@ -62,7 +62,7 @@ describe('Shopify API', () => {
   }, 100000);
 
   it('should create orders and dimensions bulk operation', async () => {
-    const bulk = await client.createOrdersAndDimensionsBulkOperation(dateRange);
+    const bulk = await client.createOrdersDimensionsBulkOperation(dateRange);
 
     expect(bulk.extras).toBeDefined();
     expect(bulk.extras.length).toBeGreaterThan(0);

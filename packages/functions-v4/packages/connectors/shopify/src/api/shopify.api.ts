@@ -208,7 +208,7 @@ export class ShopifyAPIClient {
     return this.createBulkOperation(query);
   }
 
-  createOrdersAndDimensionsBulkOperation(dateRange: DateRange) {
+  createOrdersDimensionsBulkOperation(dateRange: DateRange) {
     const innerQuery = `
             tags
             physicalLocation {
@@ -254,20 +254,6 @@ export class ShopifyAPIClient {
               country
               company
             }
-            cartDiscountAmountSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            totalDiscountsSet 
-            {
-              shopMoney 
-              {
-                amount
-              }
-            }
             publication 
             {
             name
@@ -280,7 +266,6 @@ export class ShopifyAPIClient {
               email
               tags
             }
-            tags
             currencyCode
             confirmed
             closedAt
@@ -339,44 +324,10 @@ export class ShopifyAPIClient {
             presentmentCurrencyCode
             unpaid
             updatedAt
-            subtotalLineItemsQuantity
-            totalReceivedSet {
-              shopMoney {
-                amount
-              }
-            }
-            totalPriceSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            totalShippingPriceSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            totalTaxSet 
-            {
-              shopMoney 
-              {
-               amount
-              }
-            }
             refunds
             {
               id
               createdAt
-              totalRefundedSet
-              {
-                shopMoney
-                {
-                  amount
-                }
-              }
             }
             `;
 

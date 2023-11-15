@@ -54,8 +54,12 @@ export class ShopifyAPIClient {
   private async request(path: string, params = {}) {
     const token = this.account.token;
 
-    const url = `https://${token.shop_id}${path}?${new URLSearchParams(params)}`;
-
+    let url;
+    if (path.includes('orders')) {
+      url = path.startsWith('https') ? path : `https://${path}?${new URLSearchParams(params)}`;
+    } else {
+      url = `https://${token.shop_id}${path}?${new URLSearchParams(params)}`;
+    }
     console.info('Requesting Shopify', url, this.account.token, params);
 
     const res = await fetch(url, {
@@ -69,6 +73,22 @@ export class ShopifyAPIClient {
         throw new httpErrors.Unauthorized(json.errors);
       }
       throw new Error(json.errors);
+    }
+
+    if (path.includes('orders')) {
+      // Pagination
+      const nextLink = res.headers.get('Link');
+      if (nextLink) {
+        const pattern = /<([^>]+)>;\s*rel="next"/;
+        const match = nextLink.match(pattern);
+
+        if (match) {
+          const nextPage = match[1];
+          console.log('In pagination');
+          const next = await this.request(nextPage, this.account.token);
+          json['orders'] = json['orders'].concat(next.data['orders']);
+        }
+      }
     }
 
     return new DataResponse(json);
@@ -553,5 +573,22 @@ export class ShopifyAPIClient {
     }
 
     return requestStatus;
+  }
+
+  async ordersRequest(dateRange: DateRange) {
+    const path = this.account.token.shop_id + '.myshopify.com/admin/api/2023-10/orders.json';
+
+    const start = this.formatDate(dateRange.start);
+    const end = this.formatDate(dateRange.end);
+
+    const params = {
+      limit: 250,
+      status: 'Any',
+      processed_at_min: start,
+      processed_at_max: end,
+    };
+
+    const orders = await this.request(path, params);
+    return orders.data.orders;
   }
 }

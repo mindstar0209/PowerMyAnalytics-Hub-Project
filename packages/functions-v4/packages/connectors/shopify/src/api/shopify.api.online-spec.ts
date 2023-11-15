@@ -18,7 +18,7 @@ describe('Shopify API', () => {
 
   beforeEach(() => {
     client = new ShopifyAPIClient(account);
-    dateRange = {start: new Date('2020-01-01'), end: new Date()};
+    dateRange = {start: new Date('2023-11-12'), end: new Date()};
   });
 
   it('request should fail with wrong access token', async () => {
@@ -54,6 +54,12 @@ describe('Shopify API', () => {
 
     expect(shop.plan_name).toBeDefined();
   });
+
+  it('should get orders', async () => {
+    const orders = await client.ordersRequest(dateRange);
+
+    expect(orders).toBeDefined();
+  }, 100000);
 
   it('should create orders and dimensions bulk operation', async () => {
     const bulk = await client.createOrdersAndDimensionsBulkOperation(dateRange);

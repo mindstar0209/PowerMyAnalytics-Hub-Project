@@ -249,7 +249,6 @@ export abstract class DataImporter<
       await LogsService.log(snapshot.ref, 'exports.errorExecution.' + exportData.destination, {
         error: 'Execution timeout',
       });
-      return;
     }, 9 * 59 * 1000); // ~9 minutes
 
     try {

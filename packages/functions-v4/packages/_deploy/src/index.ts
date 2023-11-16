@@ -1,6 +1,5 @@
 import {firestore} from '@pma-functions/core/src/firebase';
 import {servicesInitFirebase} from '@pma-functions/core/src/services';
-
 import * as adrollConnectorsFunctions from '@pma-functions/connectors-adroll';
 import * as criteoConnectorsFunctions from '@pma-functions/connectors-criteo';
 import * as dummyConnectorsFunctions from '@pma-functions/connectors-dummy';
@@ -22,6 +21,7 @@ import * as campaignmonitorConnectorFunctions from '@pma-functions/connectors-ca
 import * as taboolaConnectorFunctions from '@pma-functions/connectors-taboola';
 import * as amazonmwsConnectorFunctions from '@pma-functions/connectors-amazonmws';
 import * as twitterAnalyticsConnectorFunctions from '@pma-functions/connectors-twitter';
+import * as amazonConnectorFunctions from '@pma-functions/connectors-amazon';
 
 servicesInitFirebase(firestore());
 
@@ -52,4 +52,5 @@ export const connectors = {
   ...taboolaConnectorFunctions,
   ...amazonmwsConnectorFunctions,
   ...twitterAnalyticsConnectorFunctions,
+  ...amazonConnectorFunctions,
 };

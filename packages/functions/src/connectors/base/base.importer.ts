@@ -335,11 +335,12 @@ export abstract class DataImporter<
         console.log(e);
         throw e;
       }
+    } finally {
+      clearTimeout(executionTimeout);
     }
 
     // Update export status
     await snapshot.ref.update({status: exportStatus, isRunning: false});
-    clearTimeout(executionTimeout);
 
     return [];
   }

@@ -1,5 +1,6 @@
 import {firestore} from '@pma-functions/core/src/firebase';
 import {servicesInitFirebase} from '@pma-functions/core/src/services';
+
 import * as adrollConnectorsFunctions from '@pma-functions/connectors-adroll';
 import * as criteoConnectorsFunctions from '@pma-functions/connectors-criteo';
 import * as dummyConnectorsFunctions from '@pma-functions/connectors-dummy';

@@ -60,9 +60,12 @@ export function buildV2Body(body: any, columns: string[], date: Date) {
   } as AmazonV2Body;
 }
 
+const dateRangeSensitiveByCampaignType: Dictionary<number> = {sp: 30, sb: 1, sd: 1};
+
 export abstract class AmazonBasePerformanceReport extends ConnectorReport<AmazonAdsAccount, AmazonAdsReportDataConfig> {
   isLive = false;
-  maxReportDays = 1;
+  dateRangeSensitiveSecondaryKey = 'campaignType';
+  maxReportDays = dateRangeSensitiveByCampaignType;
   dataAvailabilityDescription = 'For api v2 date is 60 days and for api v3 date is 95 days';
 
   fieldsMapper = new FieldsMapper(amazonFieldsLegacyToAPI);

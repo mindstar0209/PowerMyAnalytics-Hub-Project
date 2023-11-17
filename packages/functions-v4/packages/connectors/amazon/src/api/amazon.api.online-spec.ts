@@ -65,10 +65,10 @@ describe('Amazon Ads API', () => {
     expect(adgroup.data).toBeDefined();
   }, 500000);
 
-  it('should get adGroup sp report', async () => {
+  fit('should get adGroup sp report', async () => {
     configSp.type = 'adGroups';
     const adgroup = await client.adGroupsAndCampaigns(configSp, 'adGroups');
-
+    console.log(adgroup);
     expect(adgroup.data).toBeDefined();
   }, 500000);
 

@@ -9,6 +9,7 @@ import {
   AmazonV2Body,
   AmazonV3Body,
   AmazonV3Configuration,
+  campaignBiddingStrategy,
 } from '../constants';
 import {AmazonAuth} from '../../../auth/amazon.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
@@ -127,15 +128,29 @@ export abstract class AmazonBasePerformanceReport extends ConnectorReport<Amazon
 
     const report = await client.downloadReport(reportStatus, config);
 
-    // report is only for one day
-    const end = toShortISO(dateRange.end);
-    report.forEach(datum => {
-      datum.date = end;
-    });
+    if (reportStatus.location) {
+      // v2
+      // report is only for one day
+      const end = toShortISO(dateRange.end);
+      report.forEach(datum => {
+        datum.date = end;
+      });
+    }
+
+    if (config.campaignType === 'sp' && report[0].campaignBiddingStrategy) {
+      report.forEach(datum => {
+        datum.campaignStrategy = datum.campaignBiddingStrategy;
+        delete datum.campaignBiddingStrategy;
+
+        datum.campaignStrategy = campaignBiddingStrategy[datum.campaignStrategy];
+        if (datum.costPerClick > 0) {
+          datum.costType = 'CPC';
+        }
+      });
+    }
 
     return new DataResponse(report);
   }
-
   async report(account: AmazonAdsAccount, dateRange: DateRange, config: AmazonAdsReportDataConfig) {
     const client = AmazonAuth.getClient(account);
     let daysLimit = 60; // v2

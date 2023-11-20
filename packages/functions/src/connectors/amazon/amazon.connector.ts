@@ -574,7 +574,7 @@ export class AmazonAdsConnector extends DataConnector<
               ];
               break;
             case 'performance_asins':
-              metrics = amazonAdsAsinsReportMetrics['sp'] as string[];
+              metrics = Array.from(amazonAdsAsinsReportMetrics['sp'] as string[]); // #4042
               groupBy = ['asin'];
               reportTypeId = 'spPurchasedProduct';
               filters = [

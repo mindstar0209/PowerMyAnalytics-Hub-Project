@@ -5,7 +5,9 @@ import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/repo
 import {TwitterAccount} from '../../../twitter.account';
 import {TwitterAuth} from '../../../auth/twitter.auth';
 
-export type TwitterTweetsReportConfig = ReportDataConfig;
+export interface TwitterTweetsReportConfig extends ReportDataConfig {
+  ad_accountId: string;
+}
 
 export class TwitterTweetsReport extends ConnectorReport<TwitterAccount, TwitterTweetsReportConfig> {
   type = 'tweets';
@@ -15,12 +17,12 @@ export class TwitterTweetsReport extends ConnectorReport<TwitterAccount, Twitter
   async report(account: TwitterAccount, dateRange: DateRange, config: TwitterTweetsReportConfig) {
     const client = TwitterAuth.getClient(account);
 
-    if (!account.adAccount) {
+    if (!account.adAccounts?.length) {
       return new DataResponse([]);
     }
 
     // https://developer.twitter.com/en/docs/twitter-ads-api/creatives/api-reference/tweets
-    const tweetsReq = await client.tweets(account, config.page);
+    const tweetsReq = await client.tweets(config.ad_accountId, config.page);
     const tweets = tweetsReq.data;
 
     const report = tweets.map((datum: any) => {
@@ -52,6 +54,7 @@ export class TwitterTweetsReport extends ConnectorReport<TwitterAccount, Twitter
   }
 
   queries(account: TwitterAccount) {
-    return [{accountId: account.id}];
+    const adAccounts = account.adAccounts ?? [];
+    return adAccounts.map(a => ({ad_accountId: a.id}));
   }
 }

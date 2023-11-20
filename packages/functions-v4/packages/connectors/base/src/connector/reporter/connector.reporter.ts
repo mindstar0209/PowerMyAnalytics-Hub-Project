@@ -435,11 +435,12 @@ export class ConnectorReporter {
   }
 
   extraReportParameters(): Dictionary<string | number> {
-    const extra: Dictionary<string | number> = {};
+    const extra: Dictionary = {};
 
     const billing = this.organization.get('billing') as OrganizationDocumentBilling;
     extra.Subscription = billing.subscriptionId.slice(-8);
     extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.connector.metadata.logo}.png`;
+    extra.executionId = this.reqParams.executionId; // for debugging successful report executions
 
     extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
     extra.Payment = SubscriptionsService.paymentURL(this.organization);

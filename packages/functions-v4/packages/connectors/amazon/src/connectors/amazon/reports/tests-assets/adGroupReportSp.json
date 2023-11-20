@@ -1,0 +1,40 @@
+{
+  "adGroups": [
+    {
+      "adGroupId": "155261614340421",
+      "campaignId": "256138329581371",
+      "defaultBid": 0.4,
+      "name": "Fisherman's Caps",
+      "state": "ENABLED"
+    },
+    {
+      "adGroupId": "122681700601411",
+      "campaignId": "71337208137835",
+      "defaultBid": 0.3,
+      "name": "Olive Oil Soap",
+      "state": "ENABLED"
+    },
+    {
+      "adGroupId": "188133018904492",
+      "campaignId": "71337208137835",
+      "defaultBid": 0.3,
+      "name": "Olive Oil Soap 2",
+      "state": "ENABLED"
+    },
+    {
+      "adGroupId": "257411305391738",
+      "campaignId": "86838977871481",
+      "defaultBid": 0.4,
+      "name": "Worry Beads",
+      "state": "ENABLED"
+    },
+    {
+      "adGroupId": "215590406640696",
+      "campaignId": "86838977871481",
+      "defaultBid": 0.4,
+      "name": "Easter Egg Dye",
+      "state": "ENABLED"
+    }
+  ],
+  "totalResults": 5
+}

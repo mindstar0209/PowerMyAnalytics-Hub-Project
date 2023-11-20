@@ -11,7 +11,7 @@ import {SubscriptionsService} from '@pma-functions/core/src/services/subscriptio
  * Organization middleware when passing organization ID
  */
 export const organizationMiddleware: RequestHandler = async (req, res, next, checkSubscription = true) => {
-  if (!res.locals.uid) {
+  if (!res.locals.uid && !res.locals.tokenSnapshot) {
     throw new httpErrors.InternalServerError('Must use an authMiddleware before accountMiddleware');
   }
 

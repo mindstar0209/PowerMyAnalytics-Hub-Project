@@ -53,7 +53,7 @@ export class AmazonMWSFeesReport extends ConnectorReport<AmazonMWSAccount, Amazo
     const processFees = (item: any, data: any, report: any[]) => {
       const feeArray = Array.isArray(item.ItemFeeList) ? item.ItemFeeList : [item.ItemFeeList];
       feeArray.forEach((e: any) => {
-        if (e.FeeAmount.CurrencyAmount !== 0) {
+        if (e.FeeAmount?.CurrencyAmount !== 0) {
           report.push({
             ...data,
             category: 'ItemFees',

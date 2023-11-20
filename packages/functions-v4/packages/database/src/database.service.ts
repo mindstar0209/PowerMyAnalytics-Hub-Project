@@ -3,12 +3,12 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {OrganizationDocumentSQLDatabase} from '@pma/shared/types/organization';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
-import {LogsService} from '@pma-functions/logs/src/logs.service';
 
 import {DatabaseServiceConfigModel} from './database.config';
 import {SQLGenerator} from './database.service.utils';
 import {decrypt} from '@pma-functions/encryption/src/encryption';
 import {OrganizationsService} from '@pma-functions/core/src/services/organizations/organizations.service';
+import {WebClient} from '@slack/web-api';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']); // ER_CON_COUNT_ERROR - retry on connections count is making the problem worse
 
@@ -298,7 +298,7 @@ export class DatabaseService {
     };
   }
 
-  async formatDataByTable(table: string, data: Dictionary[]): Promise<void> {
+  async formatDataByTable(table: string, data: Dictionary[], refId: string | undefined): Promise<void> {
     const tableSchema = await this.getTableSchema(table, data);
     console.log('Get table schema done');
 
@@ -322,11 +322,8 @@ export class DatabaseService {
           }
 
           if (isNaN(datum[c]) || datum[c] > Number.MAX_SAFE_INTEGER) {
-            const message = `Changing '${table} - ${c}' to be a text field - Number is not parsable - '${value}' or greater than max safe integer`;
-            void LogsService.log(null, 'database.schemaChange', {message}).then().catch();
-            console.error(message);
-            datum[c] = value; // save original
-            type = modifications[c] = tableSchema[cLower] = 'TEXT';
+            this.alertChanges(refId, c, datum, table);
+            datum[c] = null;
           }
 
           if (String(datum[c]) !== noTrailingZeros && noTrailingZeros !== '-0' && noTrailingZeros !== '') {
@@ -347,8 +344,8 @@ export class DatabaseService {
               datum[c] = mysqlDate(new Date(value));
             }
           } catch (e) {
-            datum[c] = value;
-            type = modifications[c] = tableSchema[cLower] = 'TEXT';
+            this.alertChanges(refId, c, datum, table);
+            datum[c] = null;
           }
         } else {
           datum[c] = value;
@@ -356,7 +353,7 @@ export class DatabaseService {
 
         // If type is integer but number s float
         if (datum[c] && type === 'INTEGER' && !Number.isInteger(datum[c])) {
-          type = modifications[c] = tableSchema[cLower] = 'DOUBLE';
+          this.alertChanges(refId, c, datum, table);
         }
       });
     });
@@ -433,5 +430,22 @@ export class DatabaseService {
     const allKeysSet: Set<string> = new Set<string>();
     data.map(o => Object.keys(o).forEach(k => allKeysSet.add(k)));
     return [...allKeysSet].filter(k => k.length <= 63); // Filter out long keys
+  }
+
+  // relate to the issue with bigQuery, report errors which should be manually reviewed and fixed
+  async alertChanges(refId: string | undefined, column: string, datum: Dictionary, table: string): Promise<void> {
+    // TODO find a different place for the key
+    const slackToken = 'xoxb-730236437828-3839971604979-DVZ6k4LUALEytnGoQmHE3uPL';
+    const slackClient = new WebClient(slackToken);
+
+    try {
+      const result = await slackClient.chat.postMessage({
+        text: `Issue detected for account ${refId}. The value of column ${column} (${datum[column]}) in table ${table} defined in the database with a different format, this needs to be manually fixed. The data that we obtained ${datum}`,
+        channel: 'schema_monitor',
+      });
+      console.log('Slack post result:', result);
+    } catch (error) {
+      console.log('Slack post error:', error);
+    }
   }
 }

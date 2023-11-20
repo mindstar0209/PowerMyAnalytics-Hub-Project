@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {TwitterAccount, TwitterOAuthProvider} from './twitter.oauth';
@@ -13,7 +13,11 @@ export interface TwitterReportDataConfig extends ReportDataConfig {
   page?: any;
 }
 
-export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuthProvider, TwitterReportDataConfig> {
+export class TwitterConnector extends MigratedDataConnector<
+  TwitterAccount,
+  TwitterOAuthProvider,
+  TwitterReportDataConfig
+> {
   title = 'Twitter Analytics';
   wwwConnectorId = 'twitter';
 

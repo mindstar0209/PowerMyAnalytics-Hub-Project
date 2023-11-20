@@ -56,6 +56,7 @@ export class ShopifyAPIClient {
 
     let url;
     if (path.includes('orders')) {
+      // The URL changes depending on whether there is pagination.
       url = path.startsWith('https') ? path : `https://${path}?${new URLSearchParams(params)}`;
     } else {
       url = `https://${token.shop_id}${path}?${new URLSearchParams(params)}`;

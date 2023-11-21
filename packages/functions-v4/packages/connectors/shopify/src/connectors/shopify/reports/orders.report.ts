@@ -37,7 +37,7 @@ export class ShopifyOrdersReport extends ConnectorReport {
 
       // Order row
       report.push({
-        date: datum.processed_at,
+        date: datum.processed_at.substring(0, 19),
         order_id: datum.id,
         entity_id: datum.id, // required for define unique row, now that orders and refunds are in the same table.
         order_discount_amount: -discountAmount,
@@ -80,7 +80,7 @@ export class ShopifyOrdersReport extends ConnectorReport {
           refundTotalAmount = refundNetSales + refundTax - refundShipping; // refundShipping have negative sign
 
           report.push({
-            date: r.created_at,
+            date: r.created_at.substring(0, 19),
             order_id: datum.id,
             entity_id: datum.id + '_' + r.id,
             order_discount_amount: 0,

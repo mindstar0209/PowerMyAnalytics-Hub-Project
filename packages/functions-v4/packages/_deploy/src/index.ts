@@ -23,6 +23,7 @@ import * as taboolaConnectorFunctions from '@pma-functions/connectors-taboola';
 import * as amazonmwsConnectorFunctions from '@pma-functions/connectors-amazonmws';
 import * as twitterAnalyticsConnectorFunctions from '@pma-functions/connectors-twitter';
 import * as amazonConnectorFunctions from '@pma-functions/connectors-amazon';
+import * as snapchatConnectorFunctions from '@pma-functions/connectors-snapchat';
 
 servicesInitFirebase(firestore());
 
@@ -54,4 +55,5 @@ export const connectors = {
   ...amazonmwsConnectorFunctions,
   ...twitterAnalyticsConnectorFunctions,
   ...amazonConnectorFunctions,
+  ...snapchatConnectorFunctions,
 };

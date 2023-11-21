@@ -1,0 +1,29 @@
+{
+  "request_status": "SUCCESS",
+  "request_id": "595d5b3c-0e84-45c7-a623-c1574e7c2754",
+  "timeseries_stats": [
+    {
+      "timeseries_stat": {
+        "start_time": "2023-08-03T00:00:00.000+02:00",
+        "end_time": "2023-09-03T00:00:00.000+02:00",
+        "breakdown_stats": {
+          "ad": [
+            {
+              "start_time": "2023-08-03T00:00:00.000+02:00",
+              "id": "789",
+              "timeseries": [
+                {
+                  "start_time": "2023-08-03T00:00:00.000+02:00",
+                  "stats": {
+                    "spend": 30000,
+                    "conversion_purchases_value": 22312312
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

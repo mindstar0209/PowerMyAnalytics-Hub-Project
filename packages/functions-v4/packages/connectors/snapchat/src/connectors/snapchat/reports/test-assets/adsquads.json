@@ -1,0 +1,60 @@
+[
+  {
+    "sub_request_status": "SUCCESS",
+    "adsquad": {
+      "id": "d4517339-7574-464c-9e09-2583bc07a77f",
+      "updated_at": "2020-10-06T04:08:05.340Z",
+      "created_at": "2019-12-22T17:25:31.882Z",
+      "name": "Collection Ad, United States, All Genders, 22+",
+      "status": "ACTIVE",
+      "campaign_id": "b0cf1bce-1a26-4d8e-a016-39d58a10e058",
+      "type": "SNAP_ADS",
+      "targeting": {
+        "regulated_content": false,
+        "demographics": [
+          {
+            "min_age": "22",
+            "languages": ["en"],
+            "advanced_demographics": ["DLXD_100"]
+          }
+        ],
+        "geos": [
+          {
+            "country_code": "us"
+          }
+        ],
+        "devices": [
+          {
+            "marketing_name": ["Apple/"]
+          }
+        ],
+        "enable_targeting_expansion": true,
+        "auto_expansion_options": {
+          "interest_expansion_option": {
+            "enabled": true
+          }
+        }
+      },
+      "targeting_reach_status": "VALID",
+      "placement": "UNSUPPORTED",
+      "billing_event": "IMPRESSION",
+      "auto_bid": true,
+      "target_bid": false,
+      "bid_strategy": "AUTO_BID",
+      "bid_micro": 1000000000000,
+      "daily_budget_micro": 20000000,
+      "start_time": "2019-12-22T17:25:31.639Z",
+      "end_time": "2019-12-23T07:59:59.000Z",
+      "optimization_goal": "SWIPES",
+      "delivery_constraint": "DAILY_BUDGET",
+      "pacing_type": "STANDARD",
+      "child_ad_type": "COLLECTION",
+      "forced_view_setting": "NONE",
+      "creation_state": "PUBLISHED",
+      "delivery_status": ["INVALID_END_TIME", "INVALID_EFFECTIVE_INVALID"],
+      "skadnetwork_properties": {
+        "status": "NEVER_ENROLLED"
+      }
+    }
+  }
+]

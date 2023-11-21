@@ -96,7 +96,7 @@ export class ShopifyOrdersReport extends ConnectorReport {
         });
       }
     });
-    return new DataResponse(report, [], account.timezone);
+    return new DataResponse(report, []);
   }
 
   queries(account: ShopifyAccount) {

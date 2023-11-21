@@ -4,59 +4,113 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {SnapchatAccount} from '../../../snapchat.account';
 import {SnapchatConnector} from '../snapchat.connector';
-import {SnapchatAdsquadsReport, SnapchatAdsquadsReportConfig} from './adsquads.report';
+import {SnapchatAdsquadsReport} from './adsquads.report';
+import {UnrecoverableError} from '@pma-functions/shared/src/errors';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {SnapchatReportDataConfig} from '../constants';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
+import {setupMockBaseDimensionsReport} from './_base.dimensions.report.spec';
 
 describe('SnapchatAdsquadsReport', () => {
-  const account = {id: '123456'} as unknown as SnapchatAccount;
+  const account = {id: '123456', adAccounts: [{id: '123456'}, {id: '7890'}]} as unknown as SnapchatAccount;
 
   let report: SnapchatAdsquadsReport;
   let dateRange: DateRange;
-  let config: SnapchatAdsquadsReportConfig;
-  let data: any[];
+  let config: SnapchatReportDataConfig;
+  let data: Dictionary;
 
   beforeEach(() => {
     report = new SnapchatAdsquadsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'adsquads'};
-    data = []; // TODO automate
+    config = {type: 'adsquad', ad_account: '123456'};
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/adsquads.json')));
   });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
-  });
-
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new SnapchatAdsquadsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockBaseDimensionsReport(() => data),
+    undefined,
+    {type: 'adsquads', ad_account: '123456'}
   );
 
+  it('should fail Ad account not found', async () => {
+    const invalidConfig = {...config, ad_account: 'meowmewo'};
+
+    await expect(report.report(account, dateRange, invalidConfig)).rejects.toThrow(
+      new UnrecoverableError('Ad account not found')
+    );
+  });
+
+  it('should get the correct queries', () => {
+    const queries = report.queries(account);
+
+    expect(queries).toEqual([{ad_account: '123456'}, {ad_account: '7890'}]);
+  });
+
+  it('empty account should get empty queries', () => {
+    const request = report.queries({} as any);
+
+    expect(request).toEqual([]);
+  });
+
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    setupMockBaseDimensionsReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
   });
 
+  it('should return expected data', async () => {
+    setupMockBaseDimensionsReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+    const adsquad = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(adsquad.ad_squad_id).toEqual('d4517339-7574-464c-9e09-2583bc07a77f');
+    expect(adsquad.ad_squad_name).toEqual('Collection Ad, United States, All Genders, 22+');
+    expect(adsquad.ad_squad_status).toEqual('ACTIVE');
+    expect(adsquad.daily_budget).toEqual(20);
+    expect(adsquad.bid).toEqual(1000000);
+  });
+
+  it('should not contain deleted fields', async () => {
+    setupMockBaseDimensionsReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+
+    res.data.forEach((row: DataResponse) => {
+      expect(row).not.toHaveProperty('id');
+      expect(row).not.toHaveProperty('name');
+      expect(row).not.toHaveProperty('status');
+      expect(row).not.toHaveProperty('daily_budget_micro');
+      expect(row).not.toHaveProperty('bid_micro');
+      expect(row).not.toHaveProperty('targeting');
+    });
+  });
+
   it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+    const extras = [
+      new PaginationComplexResponse('https://adsapi.snapchat.com/v1/adaccounts/123456/adsquads/cursor=2'),
+    ];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockBaseDimensionsReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, {
+      ...config,
+      page: 'https://adsapi.snapchat.com/v1/adaccounts/123456/adsquads/cursor=1',
+    });
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      'adsquads',
+      '123456',
+      'https://adsapi.snapchat.com/v1/adaccounts/123456/adsquads/cursor=1'
+    );
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

@@ -1,62 +1,53 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {SnapchatStatsRegionReport} from './stats_region.report';
 import {SnapchatAccount} from '../../../snapchat.account';
+import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
+import {SnapchatReportDataConfig} from '../constants';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {SnapchatStatsReport} from './stats.report';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {SnapchatConnector} from '../snapchat.connector';
-import {SnapchatStatsRegionReport, SnapchatStatsRegionReportConfig} from './stats_region.report';
+import {setupMockStatsReport} from './_base.stats.report.spec';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 describe('SnapchatStatsRegionReport', () => {
-  const account = {id: '123456'} as unknown as SnapchatAccount;
+  const account = {
+    id: '123456',
+    adAccounts: [{id: '123456'}, {id: '7890'}, {id: '457', timezone: 'Europe/London'}],
+  } as unknown as SnapchatAccount;
 
   let report: SnapchatStatsRegionReport;
   let dateRange: DateRange;
-  let config: SnapchatStatsRegionReportConfig;
-  let data: any[];
+  let config: SnapchatReportDataConfig;
+  let data: Dictionary;
 
   beforeEach(() => {
     report = new SnapchatStatsRegionReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'stats_region'};
-    data = []; // TODO automate
+    config = {type: 'stats', ad_account: '457', fields: ['ad']};
+    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/stats_region.json')));
   });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
-  });
-
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
     new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new SnapchatStatsRegionReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    new SnapchatStatsReport(),
+    () => setupMockStatsReport(() => data),
+    undefined,
+    {type: 'stats_region', ad_account: '123456'}
   );
 
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+  it('should contain modified region', async () => {
+    report.type = 'stats_region';
+
+    setupMockStatsReport(() => data);
 
     const res = await report.report(account, dateRange, config);
+    const stat = res.data[0];
 
-    expect(res).toEqual(new DataResponse([]));
-  });
-
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(stat.region).toEqual('BLUE MOUNTAINS');
   });
 });

@@ -1,44 +1,45 @@
-import {Schema} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
 import {SnapchatAccount} from '../../../snapchat.account';
+import * as httpErrors from 'http-errors';
+import {Schema, SchemaItem} from '@pma/shared/types/connector';
 
 export class SnapchatConnectorSchema extends ConnectorSchema {
-  getCurrency(config?: Dictionary<string>, account?: SnapchatAccount): string | null {
-    // TODO: Add account / subaccount currency
-    return config?.currency ?? account?.currency ?? null;
+  getCurrency(config?: Dictionary<string>, account?: SnapchatAccount): string | null | string[] {
+    if (config?.currency) {
+      return config.currency;
+    }
+
+    if (account && config && config.ad_account) {
+      const relevantAccountIds = config.ad_account as unknown as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
+
+      const allAccounts = account.adAccounts ?? [];
+      const accounts = allAccounts.filter(({id}) => relevantAccountIds.has(id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new httpErrors.BadRequest('Can not access one or more of these snapchat accounts. Please reconnect. | ');
+      }
+
+      return accounts.map(a => a.currency);
+    }
+
+    return null;
   }
 
   async customize(schema: Schema, config?: Dictionary<string>, account?: SnapchatAccount) {
-    // TODO fix schema if needed
-    const schema = await super.schema(req, forceAdmin);
-    if (req && 'accountSnapshot' in req) {
-      const config = this.getReqConfig(req);
-      const relevantAccountIds = config[this.configMainKey];
-      console.log('relevantAccountIds', relevantAccountIds);
-      const allAccounts = req.accountSnapshot.get('adAccounts') || [];
-      const accounts = allAccounts.filter(({id}) => relevantAccountIds.has(id));
-      if (accounts.length < relevantAccountIds.size) {
-        throw new BadRequestError('Can not access one or more of these snapchat accounts. Please reconnect. | ');
-      }
-      this.accountSchemaCurrency(
-        schema,
-        accounts.map(a => a.currency)
-      );
-    }
-    // Add currency field
+    //Add currency field
     schema.push({
       name: 'currency',
-      tables: this.reportTypes,
       label: 'Currency',
       description: 'The currency of the account',
       dataType: 'STRING',
-      dependencies: [this.configMainKey],
+      dependencies: ['ad_account'],
       semantics: {
         conceptType: 'DIMENSION',
         semanticType: 'TEXT',
       },
-    });
+    } as SchemaItem);
+
     return schema;
   }
 }

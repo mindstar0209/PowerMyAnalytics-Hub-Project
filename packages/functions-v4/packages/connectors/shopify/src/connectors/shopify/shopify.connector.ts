@@ -7,7 +7,6 @@ import {ShopifyProvider} from '../../provider/shopify.provider';
 import {ShopifyConnectorConfig} from './config/shopify.config';
 import {ShopifyConnectorSchema} from './schema/shopify.schema';
 import {ShopifyAccount} from '../../shopify.account';
-import {ShopifyOrdersAndDimensionsReport} from './reports/orders_and_dimensions.report';
 import {ShopifyOrdersDimensionsReport} from './reports/orders_dimensions.report';
 import {ShopifyOrdersReport} from './reports/orders.report';
 import {ShopifyLineItemsReport} from './reports/line_items.report';
@@ -27,7 +26,6 @@ export class ShopifyConnector extends Connector<ShopifyAccount> {
   secrets = ['SHOPIFY_CLIENT_SECRET', 'SHOPIFY_API_SECRET_KEY'];
 
   reports = [
-    new ShopifyOrdersAndDimensionsReport(),
     new ShopifyOrdersReport(),
     new ShopifyOrdersDimensionsReport(),
     new ShopifyInventoryReport(),

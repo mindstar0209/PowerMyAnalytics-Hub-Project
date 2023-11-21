@@ -525,7 +525,7 @@ export abstract class DataConnector<
   ): InitialTask {
     report.params.dateRange.exclusive = false;
 
-    //Base report throws 408: "Timeout: The request has timed out" based on the source. For the task we should not care about it
+    // Base report throws 408: "Timeout: The request has timed out" based on the source. For the task we should not care about it
     const query = req.query;
     delete query.source;
 
@@ -740,6 +740,7 @@ export abstract class DataConnector<
   async runReportTask(task: Task) {
     const accountSnapshot = await accountsService.accountRef(task.refId).get();
     const organizationSnapshot = await organizationsService.organizationRef(task.query.organizationId).get();
+
     const reportParams = this.reportRequestParams({
       query: JSON.parse(task.query.query),
       body: JSON.parse(task.query.body),

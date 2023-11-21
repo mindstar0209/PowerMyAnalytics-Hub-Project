@@ -9,7 +9,6 @@ import {
   AmazonV2Body,
   AmazonV3Body,
   AmazonV3Configuration,
-  campaignBiddingStrategy,
 } from '../constants';
 import {AmazonAuth} from '../../../auth/amazon.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
@@ -70,6 +69,10 @@ export abstract class AmazonBasePerformanceReport extends ConnectorReport<Amazon
   dataAvailabilityDescription = 'For api v2 date is 60 days and for api v3 date is 95 days';
 
   fieldsMapper = new FieldsMapper(amazonFieldsLegacyToAPI);
+
+  buildData(report: any, campaignType: string) {
+    return report;
+  }
 
   abstract buildBody(
     config: AmazonAdsReportDataConfig,
@@ -137,17 +140,7 @@ export abstract class AmazonBasePerformanceReport extends ConnectorReport<Amazon
       });
     }
 
-    if (config.campaignType === 'sp' && report[0].campaignBiddingStrategy) {
-      report.forEach(datum => {
-        datum.campaignStrategy = datum.campaignBiddingStrategy;
-        delete datum.campaignBiddingStrategy;
-
-        datum.campaignStrategy = campaignBiddingStrategy[datum.campaignStrategy];
-        if (datum.costPerClick > 0) {
-          datum.costType = 'CPC';
-        }
-      });
-    }
+    this.buildData(report, config.campaignType);
 
     return new DataResponse(report);
   }

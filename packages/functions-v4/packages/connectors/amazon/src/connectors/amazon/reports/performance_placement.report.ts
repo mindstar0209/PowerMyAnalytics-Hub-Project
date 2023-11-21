@@ -1,7 +1,7 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonAdsAccount} from '../../../amazon.account';
 import {AmazonBasePerformanceReport, buildV2Body, buildV3Body} from './_basePerformanceReport';
-import {AmazonBody, spCampaignsType, V2Body} from '../constants';
+import {AmazonBody, campaignBiddingStrategy, spCampaignsType, V2Body} from '../constants';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AmazonAdsReportDataConfig} from './_baseDimensionsReport';
 
@@ -32,6 +32,17 @@ export class AmazonPerformancePlacementReport extends AmazonBasePerformanceRepor
       return buildV2Body(body, metrics, dateRange.end);
     } else {
       throw new Error('campaignType is missing');
+    }
+  }
+
+  buildData(report: any, campaignType: string): any {
+    if (campaignType === 'sp') {
+      report.forEach((datum: any) => {
+        datum.campaignStrategy = datum.campaignBiddingStrategy;
+        delete datum.campaignBiddingStrategy;
+
+        datum.campaignStrategy = campaignBiddingStrategy[datum.biddingStrategy];
+      });
     }
   }
 

@@ -55,6 +55,8 @@ export abstract class DataImporter<
   tasksIncludeQuery = false;
   minTaskDays = 7;
 
+  getReportErrors: string[] = [];
+
   async reportData(account: T, dateRange: DateRange, config: DataImporterDataConfig): Promise<AsyncDataResponse> {
     return new DataResponse([]);
   }
@@ -144,9 +146,7 @@ export abstract class DataImporter<
 
     let json;
     try {
-      console.log('Parsing res.json');
       json = await res.json();
-      console.log('Done parsing res.json');
 
       // It is possible that an endpoint was not deployed with bucket support
       if (json.bucketPath) {
@@ -228,6 +228,11 @@ export abstract class DataImporter<
   }
 
   async run(task: Task): Promise<Task[]> {
+    if (task.subType !== 'imports') {
+      console.warn(`DataImporter.run: Unsupported task subType ${task.subType}`);
+      return [];
+    }
+
     const snapshot: DocumentSnapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
     if (!snapshot.exists) {
       throw new UnrecoverableError("Reference for task doesn't exist");
@@ -313,29 +318,38 @@ export abstract class DataImporter<
           }
 
           // Add report/request
-          const request = this.getReport(report, accessToken) as any;
-          reportsData[r.id] = {report, request};
+          return this.getReport(report, accessToken)
+            .then(response => {
+              const request = Promise.resolve(response);
+              reportsData[r.id] = {report, request};
+            })
+            .catch((e: any) => {
+              this.getReportErrors.push(`Exporting report '${report.name}', ${e.message}`);
+            });
         })
       );
 
       // Export reports
       await this.exportReports(account, exportData, reportsData);
-      await LogsService.log(snapshot.ref, 'exports.successExecution', {});
+      if (this.getReportErrors.length === 0) {
+        await LogsService.log(snapshot.ref, 'exports.successExecution', {});
+      }
     } catch (e) {
-      if (e instanceof ExportError) {
+      if (!(e instanceof ExportError)) {
+        e.messages = [e.message];
+      }
+      this.getReportErrors.push(...e.messages);
+    } finally {
+      if (this.getReportErrors.length > 0) {
         // Log export errors
         exportStatus = 'error';
-        console.log('Export errors:', e.messages);
+        console.log('Export errors:', this.getReportErrors);
         await Promise.all(
-          e.messages.map(async error => {
+          this.getReportErrors.map(async (error: any) => {
             return LogsService.log(snapshot.ref, 'exports.errorExecution.' + exportData.destination, {error});
           })
         );
-      } else {
-        console.log(e);
-        throw e;
       }
-    } finally {
       clearTimeout(executionTimeout);
     }
 

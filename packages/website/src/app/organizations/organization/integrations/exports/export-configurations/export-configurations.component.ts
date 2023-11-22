@@ -289,7 +289,9 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
   exportPause(e: ExportModel) {
     const title = this.transloco.translate(this.translationPathRoot + 'exportPauseConfirm');
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
-
+    if (e.isRunning === true) {
+      e.isRunning = false;
+    }
     dialogRef.componentInstance.action
       .pipe(
         filter(Boolean),

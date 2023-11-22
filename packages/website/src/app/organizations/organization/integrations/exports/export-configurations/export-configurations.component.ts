@@ -21,6 +21,7 @@ import {ReportsStateModel} from '@core/store/reports/reports.state';
 import {RemoveExport, UpdateExportStatus, RunExportTask} from '@core/store/exports/exports.actions';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {ExportScheduleParsed, parseExportSchedule} from '@shared/utils/schedule';
+import {ExportsService} from '../../../../../core/services/exports/exports.service';
 
 @Component({
   selector: 'app-export-configuration',
@@ -70,7 +71,8 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
     private activatedRoute: ActivatedRoute,
     private transloco: TranslocoService,
     private snackBar: MatSnackBar,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private exportsService: ExportsService
   ) {
     super();
   }
@@ -289,9 +291,12 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
   exportPause(e: ExportModel) {
     const title = this.transloco.translate(this.translationPathRoot + 'exportPauseConfirm');
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
-    if (e.isRunning === true) {
-      e.isRunning = false;
-    }
+    // if (e.isRunning === true) {
+    //   this.exportsService.updateExportRunningFlag(e.id, false).catch(err => {
+    //     console.log('Error updating export running flag:', err);
+    //   });
+    // }
+    console.log('Export is running:', e.isRunning, 'e.id: ', e.id);
     dialogRef.componentInstance.action
       .pipe(
         filter(Boolean),
@@ -306,7 +311,14 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
         tap(() => dialogRef.close()),
         takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
       )
-      .subscribe();
+      .subscribe(() => {
+        // Check property value and set it to false
+        if (e.isRunning) {
+          this.exportsService.updateExportRunningFlag(e.id, false).catch(err => {
+            console.log('Error updating export running flag:', err);
+          });
+        }
+      });
   }
 
   exportResume(e: ExportModel) {

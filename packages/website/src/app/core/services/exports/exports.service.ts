@@ -166,7 +166,9 @@ export class ExportsService extends BaseService {
   updateExportStatus(id: string, status: ExportStatus): Promise<void> {
     return this.ref(id).update({status});
   }
-
+  updateExportRunningFlag(id: string, isRunning: boolean): Promise<void> {
+    return this.ref(id).update({isRunning});
+  }
   updateExportReportsDeleted(id: string): Promise<void> {
     return this.ref(id).update({status: 'error', statusMessage: 'The exported report(s) were deleted'});
   }

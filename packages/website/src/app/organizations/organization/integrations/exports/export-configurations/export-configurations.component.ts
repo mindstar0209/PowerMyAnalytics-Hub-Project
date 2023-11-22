@@ -291,12 +291,6 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
   exportPause(e: ExportModel) {
     const title = this.transloco.translate(this.translationPathRoot + 'exportPauseConfirm');
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
-    // if (e.isRunning === true) {
-    //   this.exportsService.updateExportRunningFlag(e.id, false).catch(err => {
-    //     console.log('Error updating export running flag:', err);
-    //   });
-    // }
-    console.log('Export is running:', e.isRunning, 'e.id: ', e.id);
     dialogRef.componentInstance.action
       .pipe(
         filter(Boolean),
@@ -312,7 +306,6 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
         takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
       )
       .subscribe(() => {
-        // Check property value and set it to false
         if (e.isRunning) {
           this.exportsService.updateExportRunningFlag(e.id, false).catch(err => {
             console.log('Error updating export running flag:', err);

@@ -27,14 +27,8 @@ describe('ShopifyOrdersReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ordersReport.json'))));
   });
 
-  it('should always get empty queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([]);
-  });
-
   it('should get the correct report queries', async () => {
-    const queries = report.reportQueries(account as any);
+    const queries = report.queries(account as any);
 
     expect(queries).toEqual([{shop_id: '123456'}]);
   });

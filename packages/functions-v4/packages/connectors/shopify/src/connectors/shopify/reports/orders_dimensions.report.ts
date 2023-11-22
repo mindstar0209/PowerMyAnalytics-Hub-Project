@@ -83,12 +83,4 @@ export class ShopifyOrdersDimensionsReport extends ShopifyBaseReport {
       })
     );
   }
-
-  queries(account: ShopifyAccount) {
-    return [];
-  }
-
-  reportQueries(account: ShopifyAccount) {
-    return super.queries(account);
-  }
 }

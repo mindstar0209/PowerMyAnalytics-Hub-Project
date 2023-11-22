@@ -100,10 +100,6 @@ export class ShopifyOrdersReport extends ConnectorReport {
   }
 
   queries(account: ShopifyAccount) {
-    return [];
-  }
-
-  reportQueries(account: ShopifyAccount) {
     return [{shop_id: account.id}];
   }
 }

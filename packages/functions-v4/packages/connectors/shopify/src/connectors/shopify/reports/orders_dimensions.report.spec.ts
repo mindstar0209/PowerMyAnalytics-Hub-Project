@@ -19,18 +19,6 @@ describe('ShopifyOrdersDimensionsReport', () => {
     data = [{orders: {id: '123', amount: 125}, orders_dimensions: {id: '123', sku: '456'}}];
   });
 
-  it('should always get empty queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([]);
-  });
-
-  it('should get the correct report queries', async () => {
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([{shop_id: '123456'}]);
-  });
-
   describe('extended implementation of asyncReportData', () => {
     const originalImplementation = ShopifyBaseReport.prototype.asyncReportData;
 

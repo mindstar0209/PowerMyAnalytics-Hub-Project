@@ -550,19 +550,19 @@ export abstract class DataConnector<
     return JSON.stringify(JSON.parse(String(content))[0]);
   }
 
-  reportSetTimeout(req: express.Request, res: express.Response, next: express.NextFunction) {
-    // The report should timeout after 60 seconds for apps script sources (Data Studio and Google Sheets)
-    if (req.query.source && ['google_data_studio', 'google_sheets'].includes(req.query.source as string)) {
-      res.locals.timeoutId = setTimeout(() => {
-        try {
-          throw new CodedError(408, 'Timeout: The request has timed out');
-        } catch (e) {
-          next(e);
-          return;
-        }
-      }, 10 * 1000);
-    }
-  }
+  // reportSetTimeout(req: express.Request, res: express.Response, next: express.NextFunction) {
+  //   // The report should timeout after 60 seconds for apps script sources (Data Studio and Google Sheets)
+  //   if (req.query.source && ['google_data_studio', 'google_sheets'].includes(req.query.source as string)) {
+  //     res.locals.timeoutId = setTimeout(() => {
+  //       try {
+  //         throw new CodedError(408, 'Timeout: The request has timed out');
+  //       } catch (e) {
+  //         next(e);
+  //         return;
+  //       }
+  //     }, 10 * 1000);
+  //   }
+  // }
 
   // The timeout was added to prevent the function from keep running after GCP timed out
   async reportRequestHandleTimeout(req: express.Request, res: express.Response, next: express.NextFunction) {
@@ -577,7 +577,14 @@ export abstract class DataConnector<
   }
 
   async reportRequest(req: express.Request, res: express.Response, next: express.NextFunction) {
-    this.reportSetTimeout(req, res, next);
+    const apiTimeout = 10 * 1000;
+    if (req.query.source && ['google_data_studio', 'google_sheets'].includes(req.query.source as string)) {
+      // Set the server response timeout for all HTTP requests
+      res.setTimeout(apiTimeout, () => {
+        let err = new CodedError(504, 'Timeout: The request has timed out');
+        next(err);
+      });
+    }
     // Require an organization-level token for API access
     const urlTokenGeneration = 'https://hub.powermyanalytics.com/organizations?orgRoute=integrations/api';
 

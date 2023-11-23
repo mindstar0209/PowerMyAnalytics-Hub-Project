@@ -79,8 +79,8 @@ export class DbScheduler extends Scheduler {
     }
   }
 
-  async replaceData(db: DatabaseService, table: string, data: Dictionary[]) {
-    await db.formatDataByTable(table, data); // Format data in place
+  async replaceData(db: DatabaseService, table: string, data: Dictionary[], refId: string | undefined) {
+    await db.formatDataByTable(table, data, refId); // Format data in place
 
     try {
       await db.insert(table, data);
@@ -153,7 +153,7 @@ export class DbScheduler extends Scheduler {
       const filesText = await this.downloadFiles(chunk);
       const data: any[] = Array.from(await this.getFilesData(filesText));
       console.log('Got all files data', data.length);
-      await this.replaceData(db, params.table, data);
+      await this.replaceData(db, params.table, data, task.refId);
     }
 
     if (task.refId) {
@@ -267,32 +267,49 @@ export function chunkId(chunk: Dictionary[], groupKeys?: string[]): string {
 
 export async function saveToFile(report: DataResponse, task: Task, bucket: Bucket, chunkGroupKeys?: string[]) {
   // Is the report a complex one, creating multiple tables?
-  const reportData: Dictionary<any[]> = isIterable(report.data) ? {'': report.data} : report.data;
+  const isIterableData = isIterable(report.data);
+  const reportData: Dictionary<any[]> = isIterableData ? {'': report.data} : report.data;
 
   for (const [type, data] of Object.entries(reportData)) {
-    const chunkBasePath = type === '' ? task.tracker : task.tracker + '/' + type;
     const now = new Date();
 
     memoryLog('Saving data to file');
     const chunks = chunkArrayIterator(data, 10000);
-    for (const chunk of chunks) {
-      // Get chunk date range for metadata
-      const currentChunkDateRange: DateRange = chunkDateRange(chunk, task.params!);
-      const metadata: Dictionary<string> = {
-        start: currentChunkDateRange.start.toISOString(),
-        end: currentChunkDateRange.end.toISOString(),
-      };
+    for (const fullChunk of chunks) {
+      let subTypes = [type];
+      if (isIterableData) {
+        const childTables = task.params!.childTables ?? [];
+        if (childTables.length) {
+          subTypes = childTables;
+        }
+      }
 
-      if (chunk.length > 0) {
-        // Save data to file
-        memoryLog('Saving chunk');
-        const currentChunkId = chunkId(chunk, chunkGroupKeys);
+      for (const subType of subTypes) {
+        console.log('subType', subType);
+        const chunkBasePath = subType === '' ? task.tracker : task.tracker + '/' + subType;
+        let chunk = isIterableData && subType !== '' ? fullChunk.map(d => d[subType]) : fullChunk;
+        chunk = chunk.filter(Boolean); // remove empty child table rows
 
-        // Add query parameters and dataFreshness date
-        chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
+        // Get chunk date range for metadata
+        const currentChunkDateRange: DateRange = chunkDateRange(chunk, task.params!);
+        console.log('currentChunkDateRange', currentChunkDateRange);
 
-        const file = bucket.file(`${chunkBasePath}/${currentChunkId}.json`);
-        await file.save(JSON.stringify(chunk), {gzip: true, metadata: {metadata}});
+        const metadata: Dictionary<string> = {
+          start: currentChunkDateRange.start.toISOString(),
+          end: currentChunkDateRange.end.toISOString(),
+        };
+
+        if (chunk.length > 0) {
+          // Save data to file
+          memoryLog('Saving chunk');
+          const currentChunkId = chunkId(chunk, chunkGroupKeys);
+
+          // Add query parameters and dataFreshness date
+          chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
+
+          const file = bucket.file(`${chunkBasePath}/${currentChunkId}.json`);
+          await file.save(JSON.stringify(chunk), {gzip: true, metadata: {metadata}});
+        }
       }
     }
   }

@@ -274,6 +274,7 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
     const dialogRef = this.dialog.open(ExportDialogComponent, {
       data: {exportEdit, destinationType: this.destinationType},
       panelClass: ['export-dialog', 'main-dialog'],
+      autoFocus: false,
     });
 
     dialogRef

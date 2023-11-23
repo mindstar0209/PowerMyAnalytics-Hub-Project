@@ -135,9 +135,9 @@ export const anyAuthMiddleware: RequestHandler = async (req, res, next) => {
       await authMiddleware(req, res, next);
     } catch (e) {
       try {
-        await apiAuthMiddleware(req, res, next);
-      } catch (e) {
         await internalRoutingAuthMiddleware(req, res, next);
+      } catch (e) {
+        await apiAuthMiddleware(req, res, next);
       }
     }
   }

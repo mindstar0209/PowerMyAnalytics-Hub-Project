@@ -1,9 +1,10 @@
-import {Scheduler, Task} from './scheduler';
+import {Scheduler, Task, TaskLike} from './scheduler';
 import {setupFirebaseTestEnvironment} from '../firebase.extend-spec';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {Storage} from '@google-cloud/storage';
-import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
+import {TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '@pma-functions/shared/src/errors';
+import * as httpErrors from 'http-errors';
 
 const MOCK_DATES = {start: new Date(), end: new Date(), exclusive: false};
 
@@ -26,6 +27,10 @@ describe('Scheduler', () => {
 
     async run(task: Task): Promise<Task[]> {
       return [];
+    }
+
+    async createTasks(tasks: TaskLike[], isNewTasks = false, track = true) {
+      return 0;
     }
   }
 
@@ -66,7 +71,7 @@ describe('Scheduler', () => {
     expect(managementSnapshot.val()).toEqual({'123': true});
   });
 
-  it('canRun should stop tasks from running if false', async () => {
+  it('canRun should run after 60 sec if false', async () => {
     class MockScheduler extends MockSchedulerBase {
       async canRun(task: Task) {
         return false;
@@ -76,7 +81,26 @@ describe('Scheduler', () => {
     const scheduler = new MockScheduler();
 
     const task: Task = {refId: '123', dates: MOCK_DATES} as any;
-    expect(scheduler.wrapRun(task)).rejects.toThrow(new TryAgainSoonError());
+
+    await scheduler.wrapRun(task);
+
+    expect(task.scheduleDelaySeconds).toEqual(60);
+  });
+
+  it('canRun should override default time interval, if false', async () => {
+    class MockScheduler extends MockSchedulerBase {
+      async canRun(task: Task) {
+        return false;
+      }
+    }
+
+    const scheduler = new MockScheduler();
+
+    const task: Task = {refId: '123', dates: MOCK_DATES, scheduleDelaySeconds: 50} as any;
+
+    await scheduler.wrapRun(task);
+
+    expect(task.scheduleDelaySeconds).toEqual(50);
   });
 
   it('Finished "postRun" task should have tracker not existing', async () => {
@@ -121,5 +145,118 @@ describe('Scheduler', () => {
 
     const trackerSnap2 = await trackerRef.get();
     expect(trackerSnap2.val()).toEqual(1);
+  });
+
+  it('Should rethrow when try again soon error', async () => {
+    const scheduler = new MockSchedulerBase();
+
+    const task: Task = {refId: '123', dates: MOCK_DATES} as any;
+
+    const runSpy = jest.spyOn(scheduler, 'run').mockImplementation(() => {
+      throw new TryAgainSoonError();
+    });
+    const failurePostRunSpy = jest.spyOn(scheduler, 'failurePostRun');
+    const createTasksSpy = jest.spyOn(scheduler, 'createTasks');
+
+    try {
+      await scheduler.wrapRun(task);
+      expect('should throw an error').toEqual(false);
+    } catch (error) {
+      expect(error).toBeInstanceOf(TryAgainSoonError);
+    }
+
+    expect(runSpy).toHaveBeenCalled();
+    expect(failurePostRunSpy).toHaveBeenCalled();
+    expect(createTasksSpy).not.toHaveBeenCalled();
+  });
+
+  it('Should reset job when try again soon reset auxiliary error', async () => {
+    const scheduler = new MockSchedulerBase();
+
+    const task: Task = {refId: '123', dates: MOCK_DATES} as any;
+
+    const runSpy = jest.spyOn(scheduler, 'run').mockImplementation(() => {
+      throw new TryAgainSoonResetAuxiliaryError();
+    });
+    const failurePostRunSpy = jest.spyOn(scheduler, 'failurePostRun');
+    const createTasksSpy = jest.spyOn(scheduler, 'createTasks');
+
+    await scheduler.wrapRun(task);
+
+    expect(runSpy).toHaveBeenCalled();
+    expect(failurePostRunSpy).toHaveBeenCalled();
+    expect(createTasksSpy).toHaveBeenCalled();
+  });
+
+  it('Should not reset job when resets maxed out', async () => {
+    const scheduler = new MockSchedulerBase();
+
+    const task: Task = {refId: '123', dates: MOCK_DATES, resets: Scheduler.RESET_TOLERANCE - 1} as any;
+
+    const runSpy = jest.spyOn(scheduler, 'run').mockImplementation(() => {
+      throw new TryAgainSoonResetAuxiliaryError();
+    });
+    const failurePostRunSpy = jest.spyOn(scheduler, 'failurePostRun');
+    const createTasksSpy = jest.spyOn(scheduler, 'createTasks');
+
+    await scheduler.wrapRun(task);
+
+    expect(runSpy).toHaveBeenCalled();
+    expect(failurePostRunSpy).toHaveBeenCalled();
+    expect(createTasksSpy).not.toHaveBeenCalled();
+  });
+
+  it('Should not retry job when permanent error', async () => {
+    const scheduler = new MockSchedulerBase();
+
+    const task: Task = {refId: '123', dates: MOCK_DATES} as any;
+
+    const runSpy = jest.spyOn(scheduler, 'run').mockImplementation(() => {
+      throw new httpErrors.BadRequest();
+    });
+    const failurePostRunSpy = jest.spyOn(scheduler, 'failurePostRun');
+    const createTasksSpy = jest.spyOn(scheduler, 'createTasks');
+
+    await scheduler.wrapRun(task);
+
+    expect(runSpy).toHaveBeenCalled();
+    expect(failurePostRunSpy).toHaveBeenCalled();
+    expect(createTasksSpy).not.toHaveBeenCalled();
+  });
+
+  it('Should retry job when error', async () => {
+    const scheduler = new MockSchedulerBase();
+
+    const task: Task = {refId: '123', dates: MOCK_DATES} as any;
+
+    const runSpy = jest.spyOn(scheduler, 'run').mockImplementation(() => {
+      throw new Error();
+    });
+    const failurePostRunSpy = jest.spyOn(scheduler, 'failurePostRun');
+    const createTasksSpy = jest.spyOn(scheduler, 'createTasks');
+
+    await scheduler.wrapRun(task);
+
+    expect(runSpy).toHaveBeenCalled();
+    expect(failurePostRunSpy).toHaveBeenCalled();
+    expect(createTasksSpy).toHaveBeenCalled();
+  });
+
+  it('Should not retry job when failed maxed out', async () => {
+    const scheduler = new MockSchedulerBase();
+
+    const task: Task = {refId: '123', dates: MOCK_DATES, failed: Scheduler.FAILED_TOLERANCE - 1} as any;
+
+    const runSpy = jest.spyOn(scheduler, 'run').mockImplementation(() => {
+      throw new Error();
+    });
+    const failurePostRunSpy = jest.spyOn(scheduler, 'failurePostRun');
+    const createTasksSpy = jest.spyOn(scheduler, 'createTasks');
+
+    await scheduler.wrapRun(task);
+
+    expect(runSpy).toHaveBeenCalled();
+    expect(failurePostRunSpy).toHaveBeenCalled();
+    expect(createTasksSpy).not.toHaveBeenCalled();
   });
 });

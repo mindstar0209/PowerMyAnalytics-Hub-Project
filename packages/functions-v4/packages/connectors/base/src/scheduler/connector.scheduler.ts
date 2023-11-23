@@ -74,10 +74,10 @@ export class ConnectorScheduler extends Scheduler {
     }
   }
 
-  getReporter(task: ConnectorReportTask) {
-    const reporter = this.connector.reports.find(r => r.type === task.type);
+  getReporter(type: string) {
+    const reporter = this.connector.reports.find(r => r.type === type);
     if (!reporter) {
-      throw new UnrecoverableError(`Unknown report type "${task.type}"`);
+      throw new UnrecoverableError(`Unknown report type "${type}"`);
     }
     return reporter;
   }
@@ -93,7 +93,7 @@ export class ConnectorScheduler extends Scheduler {
       return this.runConfigTask(task, account);
     }
 
-    const reporter = this.getReporter(task);
+    const reporter = this.getReporter(task.type);
 
     const report: DataResponse = await this.runDataTask(reporter, task, account);
     memoryLog('After getting report data');
@@ -185,17 +185,18 @@ export class ConnectorScheduler extends Scheduler {
     }
 
     // If child tables, make DB task per table
-    const reporter = this.getReporter(task);
-    const children = this.getChildren(reporter);
-    if (children.length) {
+    const childTables = task.params!.childTables ?? [];
+    if (childTables.length) {
       return flatArrayList(
         dbs.map(db =>
-          children.map(c => {
+          childTables.map(c => {
+            const childReport = this.getReporter(c);
+
             // create db task for the child table using the relevant tracker
             const fakeTask = cloneDeep(task);
-            fakeTask.type = c.type;
-            fakeTask.params = this.buildJobParams(c);
-            fakeTask.tracker = `${task.tracker}/${c.type}`;
+            fakeTask.type = childReport.type;
+            fakeTask.params = this.buildJobParams(childReport);
+            fakeTask.tracker = `${task.tracker}/${childReport.type}`;
 
             return dbTask(fakeTask, db);
           })
@@ -214,7 +215,7 @@ export class ConnectorScheduler extends Scheduler {
     };
   }
 
-  private accountReportJobs(
+  accountReportJobs(
     account: ProviderAccountDocument,
     report: ConnectorReport,
     dateRange: DateRange<string>,
@@ -238,13 +239,21 @@ export class ConnectorScheduler extends Scheduler {
       dates.end = dates.start = new Date();
     }
 
+    const params = this.buildJobParams(report);
+
+    // Find child reports
+    const children = this.getChildren(report);
+    if (children.length) {
+      params.childTables = children.map(c => c.type);
+    }
+
     return splitDateRange(dates, report.maxReportDays).map((datesSplit: any) => ({
       type: report.type,
       refId: accountsService.id(account),
       collection: 'accounts',
       query,
       dates: datesSplit,
-      params: this.buildJobParams(report),
+      params,
       tracker: `${this.path}/tracker/${report.type}/${uuid()}`,
     }));
   }

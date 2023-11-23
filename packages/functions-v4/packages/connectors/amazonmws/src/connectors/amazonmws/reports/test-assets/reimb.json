@@ -1,0 +1,42 @@
+[
+  {
+    "approval-date": "2023-06-28T23:07:25+00:00",
+    "reimbursement-id": "12879626461",
+    "case-id": "",
+    "amazon-order-id": "111-9093152-1473832",
+    "reason": "CustomerReturn",
+    "sku": "FF-LQFE-ZF3H",
+    "fnsku": "B08GL31NQS",
+    "asin": "B08GL31NQS",
+    "product-name": "Blue Tees Golf Series 1 Sport Slope Laser Rangefinder for Golf 650 Yards Range - Slope Measurement, Flag Lock Technology with Pulse Vibration, 6X Magnification",
+    "condition": "NewItem",
+    "currency-unit": "USD",
+    "amount-per-unit": "131.64",
+    "amount-total": "131.64",
+    "quantity-reimbursed-cash": "1",
+    "quantity-reimbursed-inventory": "0",
+    "quantity-reimbursed-total": "1",
+    "original-reimbursement-id": "",
+    "original-reimbursement-type": ""
+  },
+  {
+    "approval-date": "2023-06-28T17:03:53+00:00",
+    "reimbursement-id": "12872553191",
+    "case-id": "",
+    "amazon-order-id": "114-1783590-9931400",
+    "reason": "CustomerServiceIssue",
+    "sku": "DV-HTG-DT1-BK",
+    "fnsku": "B0B1LFXC9W",
+    "asin": "B0B1LFXC9W",
+    "product-name": "Blue Tees Golf 6-in-1 Premium Divot Tool & Ball Marker - Bottle Opener - Club Tee - Groove Cleaner - Putting Alignment - Designed to Be The Ultimate Tool for The Green - Black",
+    "condition": "NewItem",
+    "currency-unit": "USD",
+    "amount-per-unit": "13.77",
+    "amount-total": "13.77",
+    "quantity-reimbursed-cash": "1",
+    "quantity-reimbursed-inventory": "0",
+    "quantity-reimbursed-total": "1",
+    "original-reimbursement-id": "",
+    "original-reimbursement-type": ""
+  }
+]

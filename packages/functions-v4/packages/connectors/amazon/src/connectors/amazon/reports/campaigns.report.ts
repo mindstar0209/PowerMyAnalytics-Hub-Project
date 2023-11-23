@@ -1,0 +1,43 @@
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {AmazonBaseDimensionsReport} from './_baseDimensionsReport';
+
+export class AmazonCampaignsReport extends AmazonBaseDimensionsReport {
+  type = 'campaigns';
+
+  buildData(res: DataResponse, campaignType: string, vendor: string) {
+    if (campaignType === 'sp') {
+      res = new DataResponse(res.data.campaigns, res.extras);
+    }
+
+    return res.map(datum => {
+      datum.campaignName = datum.name;
+      delete datum.name;
+
+      datum.campaignTargetingType = datum.targetingType; // #3527
+      delete datum.targetingType;
+
+      delete datum.bidding;
+      delete datum.creative;
+      delete datum.dynamicBidding;
+
+      if (campaignType === 'sp') {
+        datum.dailyBudget = datum.budget.budget;
+        delete datum.budget;
+      } else {
+        // build date fields from YYYYMMDD
+        ['startDate', 'endDate'].forEach(d => {
+          if (datum[d]) {
+            datum[d] = datum[d].slice(0, 4) + '-' + datum[d].slice(4, 6) + '-' + datum[d].slice(6, 8);
+          }
+        });
+      }
+
+      datum.status = datum.endDate ? (datum.endDate < toShortISO(new Date()) ? 'Ended' : 'Running') : 'Running';
+
+      datum.profileType = vendor; // required for calculating Orders and Sales formulas https://advertising.amazon.com/help/ref=ams_head_help?entityId=ENTITY1JL1IRSSRZXDY#GG44RFW942U9F6F5
+
+      return datum;
+    });
+  }
+}

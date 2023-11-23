@@ -340,6 +340,7 @@
   "organizations.organization.sources.actions.refreshClick": "Re-connnect account",
   "organizations.organization.sources.actions.scopes": "Show authorized scopes",
   "organizations.organization.accountDetail.title": "Account Detail",
+  "organizations.organization.accountDetail.actions.copyAccountAndSubAccountIDs": "Click to Copy Organization, Account and Sub-Account IDs",
   "organizations.organization.accountDetail.data.lastUsed": "Last Used",
   "organizations.organization.accountDetail.data.warehousedMb": "Warehoused MB",
   "organizations.organization.accountDetail.logs": "Logs",
@@ -611,6 +612,7 @@
     "addAccountsConfirmMessage": "You will be billed for all added accounts.",
     "addAccountsDone": "Accounts were added",
     "dialogs.import.title": "Choose your accounts",
+    "subtitle": "Power My Analytics IP: 35.188.118.242",
     "dialogs.import.form.connector": "Connector Config",
     "dialogs.import.form.connector.type": "Connector",
     "dialogs.import.form.connector.accountId": "Connector Account",
@@ -731,6 +733,7 @@
     "groupCreated": "Group created",
     "groupRenamed": "Group renamed",
     "reportName": "Report Name",
+    "reportNameError": "This report name is taken.",
     "reportSave": "Save",
     "reportCancel": "Cancel",
     "reportRefreshDuringEdit": "Preview",
@@ -901,6 +904,7 @@
     "PRO23": "Pro",
     "AGEN": "Agency",
     "ENT": "Single",
+    "ENT23": "Enterprise",
     "title": "Pricing Plans",
     "plansMonthlyYearly": "Monthly plans are paid each month. Yearly plans are paid once per year.",
     "addons": "Addons",
@@ -933,7 +937,8 @@
       "all": "All Plans",
       "volume23": "Single Connector",
       "business23": "Business",
-      "pro23": "Pro"
+      "pro23": "Pro",
+      "enterprise23": "Enterprise"
     },
     "rows": {
       "planName": "Plan name",

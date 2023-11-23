@@ -1,0 +1,119 @@
+[
+  {
+    "name": "Kindertattoos SBP - Pirat",
+    "budget": 25,
+    "startDate": "20220301",
+    "endDate": "20220912",
+    "bidOptimization": false,
+    "bidMultiplier": 0,
+    "portfolioId": 227795081765710,
+    "adFormat": "productCollection",
+    "campaignId": 144349863408296740,
+    "budgetType": "daily",
+    "state": "enabled",
+    "servingStatus": "running",
+    "creative": {
+      "brandName": "lila liebt dich",
+      "brandLogoAssetID": "amzn1.assetlibrary.asset1.2f98827e7ee544b40e69bb4b622b966f:version_v1",
+      "headline": "Hautfreundliche Kindertattoos – made in Germany",
+      "asins": ["B09RQRRL2F", "B07H1JN3HN", "B09RQS1NC7"],
+      "customImageCrop": {
+        "left": 0,
+        "top": 0,
+        "height": 628,
+        "width": 1200
+      },
+      "brandLogoCrop": {
+        "left": 0,
+        "top": 0,
+        "height": 400,
+        "width": 400
+      },
+      "customImageAssetId": "amzn1.assetlibrary.asset1.e8c5799eb1ee4326ea9901de1a09b5ed:version_v1",
+      "brandLogoUrl": "https://m.media-amazon.com/images/S/al-eu-726f4d26-7fdb/5a7522ed-e139-4fdf-85f8-099a3db7341b.jpg",
+      "customImageUrl": "https://m.media-amazon.com/images/S/al-eu-726f4d26-7fdb/231b5ef9-a619-4211-b15a-31009bcf55b3.png"
+    },
+    "landingPage": {
+      "pageType": "productList",
+      "url": "https://www.amazon.de/stores/page/1062F2AE-A72B-4ECC-9C6B-B69B5894F3B8"
+    },
+    "supplySource": "AMAZON"
+  },
+  {
+    "name": "Kindertattoos SBP - Meerjungfrau",
+    "budget": 25,
+    "startDate": "20220301",
+    "bidOptimization": false,
+    "bidMultiplier": 0,
+    "portfolioId": 227795081765710,
+    "adFormat": "productCollection",
+    "campaignId": 144379581269531070,
+    "budgetType": "daily",
+    "state": "enabled",
+    "servingStatus": "running",
+    "creative": {
+      "brandName": "lila liebt dich",
+      "brandLogoAssetID": "amzn1.assetlibrary.asset1.2f98827e7ee544b40e69bb4b622b966f:version_v1",
+      "headline": "Hautfreundliche Kindertattoos – made in Germany",
+      "asins": ["B09RQS633S", "B09RQS1NC7", "B07H1JN3HN"],
+      "customImageCrop": {
+        "left": 0,
+        "top": 0,
+        "height": 628,
+        "width": 1200
+      },
+      "brandLogoCrop": {
+        "left": 0,
+        "top": 0,
+        "height": 400,
+        "width": 400
+      },
+      "customImageAssetId": "amzn1.assetlibrary.asset1.265f6c75166fde0c745f5cad3b85f5be:version_v1",
+      "brandLogoUrl": "https://m.media-amazon.com/images/S/al-eu-726f4d26-7fdb/5a7522ed-e139-4fdf-85f8-099a3db7341b.jpg",
+      "customImageUrl": "https://m.media-amazon.com/images/S/al-eu-726f4d26-7fdb/359bec8c-752c-4252-a54b-ea8316471c9a.png"
+    },
+    "landingPage": {
+      "pageType": "productList",
+      "url": "https://www.amazon.de/stores/page/63B2D356-FF15-4E12-93D8-91B8C07B9FD9"
+    },
+    "supplySource": "AMAZON"
+  },
+  {
+    "name": "HART TrailerBox - SBA – HLS",
+    "budget": 25,
+    "startDate": "20220307",
+    "bidOptimization": true,
+    "portfolioId": 41526063220335,
+    "adFormat": "productCollection",
+    "campaignId": 144264392122589060,
+    "budgetType": "daily",
+    "state": "paused",
+    "servingStatus": "paused",
+    "creative": {
+      "brandName": "HARTWERK",
+      "brandLogoAssetID": "amzn1.assetlibrary.asset1.3fddaf7ddc6d82b3ac360309c141a66a:version_v1",
+      "headline": "Anhängerschloss inkl. praktischer Tasche",
+      "asins": ["B09RKJXJLC"],
+      "customImageCrop": {
+        "left": 0,
+        "top": 0,
+        "height": 628,
+        "width": 1200
+      },
+      "brandLogoCrop": {
+        "left": 0,
+        "top": 0,
+        "height": 400,
+        "width": 400
+      },
+      "customImageAssetId": "amzn1.assetlibrary.asset1.1849c59940b47d8503e3152e8b90fa68:version_v1",
+      "brandLogoUrl": "https://m.media-amazon.com/images/S/al-eu-726f4d26-7fdb/9d80400d-8c85-4eee-9eb7-ab600ba79a8a.png",
+      "customImageUrl": "https://m.media-amazon.com/images/S/al-eu-726f4d26-7fdb/91557b67-e477-47cd-9dbc-cf42649f9e6d.png"
+    },
+    "landingPage": {
+      "pageType": "productList",
+      "url": "https://www.amazon.de/stores/page/153AB34C-A0B7-46F1-81E1-E989C03DCE46"
+    },
+    "supplySource": "AMAZON"
+  }
+]

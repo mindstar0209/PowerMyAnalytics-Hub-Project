@@ -1,0 +1,42 @@
+[
+  {
+    "attributedSalesNewToBrand14d": 99.97,
+    "cost": 44.77,
+    "campaignId": 144342067284581220,
+    "attributedSales14dSameSKU": 99.97,
+    "attributedOrdersNewToBrandPercentage14d": 100,
+    "attributedDetailPageViewsClicks14d": 41,
+    "impressions": 3484,
+    "dpv14d": 44,
+    "unitsSold14d": 3,
+    "attributedOrderRateNewToBrand14d": 15.79,
+    "attributedConversions14d": 3,
+    "attributedConversions14dSameSKU": 3,
+    "clicks": 19,
+    "attributedOrdersNewToBrand14d": 3,
+    "attributedUnitsOrderedNewToBrand14d": 3,
+    "attributedSales14d": 99.97,
+    "attributedSalesNewToBrandPercentage14d": 100,
+    "attributedUnitsOrderedNewToBrandPercentage14d": 100
+  },
+  {
+    "attributedSalesNewToBrand14d": 66.98,
+    "cost": 22.02,
+    "campaignId": 144125834956834600,
+    "attributedSales14dSameSKU": 53.98,
+    "attributedOrdersNewToBrandPercentage14d": 50,
+    "attributedDetailPageViewsClicks14d": 10,
+    "impressions": 4190,
+    "dpv14d": 19,
+    "unitsSold14d": 4,
+    "attributedOrderRateNewToBrand14d": 9.52,
+    "attributedConversions14d": 4,
+    "attributedConversions14dSameSKU": 2,
+    "clicks": 21,
+    "attributedOrdersNewToBrand14d": 2,
+    "attributedUnitsOrderedNewToBrand14d": 2,
+    "attributedSales14d": 253.96,
+    "attributedSalesNewToBrandPercentage14d": 26.37,
+    "attributedUnitsOrderedNewToBrandPercentage14d": 50
+  }
+]

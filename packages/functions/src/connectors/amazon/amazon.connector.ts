@@ -48,7 +48,7 @@ export interface AmazonAdsReportDataConfig extends ReportDataConfig {
   profile_id: string;
   campaignType: AmazonAdsCampaignType;
   tactic?: string;
-  page?: number;
+  page?: number | string;
 }
 
 export interface AmazonAdsSubAccount {
@@ -162,7 +162,7 @@ export class AmazonAdsConnector extends DataConnector<
     sourceNames: ['AMAZON_ADS'],
     appsScriptId: '1oB9eaXnPwmOu8ekAyyZpxv5Tqwc5F7KqhQbVVDzp-B6Svtal5HeU2AWn',
     deploymentId: 'AKfycbx2nYZLvTT2Qg1Kg6h-HMPRbk2ss5n8-rouvMDFxNN7_GLnVbhN8gI',
-    templateId: 'ce06c8cd-d0db-4ebe-bb21-5943885aab3b', // owner: dev1@powermyanalytics.com
+    templateId: '62586551-e906-409a-aa81-e2e7f96a9f7c',
   };
 
   reportTypes: AmazonAdsType[] = AmazonAdsDimensionsCommonTypes.concat(
@@ -384,7 +384,7 @@ export class AmazonAdsConnector extends DataConnector<
     return new DataResponse(report);
   }
 
-  buildCampaignsData(data: any[], type: 'seller' | 'vendor'): any[] {
+  buildCampaignsData(data: any[], type: 'seller' | 'vendor', campaignType: string): any[] {
     return data.map(datum => {
       datum.campaignName = datum.name;
       delete datum.name;
@@ -394,13 +394,20 @@ export class AmazonAdsConnector extends DataConnector<
 
       delete datum.bidding;
       delete datum.creative;
+      delete datum.dynamicBidding;
 
-      // build date fields from YYYYMMDD
-      ['startDate', 'endDate'].forEach(d => {
-        if (datum[d]) {
-          datum[d] = datum[d].slice(0, 4) + '-' + datum[d].slice(4, 6) + '-' + datum[d].slice(6, 8);
-        }
-      });
+      if (campaignType === 'sp') {
+        datum.dailyBudget = datum.budget.budget;
+        delete datum.budget;
+      } else {
+        // build date fields from YYYYMMDD
+        ['startDate', 'endDate'].forEach(d => {
+          if (datum[d]) {
+            datum[d] = datum[d].slice(0, 4) + '-' + datum[d].slice(4, 6) + '-' + datum[d].slice(6, 8);
+          }
+        });
+      }
+
       datum.status = datum.endDate ? (datum.endDate < toShortISO(new Date()) ? 'Ended' : 'Running') : 'Running';
 
       datum.profileType = type; // required for calculating Orders and Sales formulas https://advertising.amazon.com/help/ref=ams_head_help?entityId=ENTITY1JL1IRSSRZXDY#GG44RFW942U9F6F5
@@ -427,34 +434,57 @@ export class AmazonAdsConnector extends DataConnector<
     let req: DataResponse, res: any, report: any[];
 
     let version,
+      body: Dictionary | null = {},
       type,
       path,
       metrics: string[] = [];
     switch (config.type) {
       case 'campaigns':
       case 'adGroups':
-        version = config.campaignType === 'sp' ? 'v2/' : '';
-        req = await this.provider.request(
-          `${amazonAdsRegions[account.token.region].apiUrl}${version}${config.campaignType}/${config.type}`,
-          'GET',
-          {
-            'Amazon-Advertising-API-ClientId': account.token.clientId,
-            'Amazon-Advertising-API-Scope': config.profile_id,
-            Authorization: 'Bearer ' + account.token.access_token,
-          },
-          null,
-          {
+        const headers: any = {
+          'Amazon-Advertising-API-ClientId': account.token.clientId,
+          'Amazon-Advertising-API-Scope': config.profile_id,
+          Authorization: 'Bearer ' + account.token.access_token,
+        };
+
+        let method,
+          otherParams = {};
+        if (config.campaignType === 'sp') {
+          // https://advertising.amazon.com/API/docs/en-us/sponsored-products/3-0/openapi/prod#tag/Campaigns/operation/ListSponsoredProductsCampaigns
+          if (config.page) {
+            body.nextToken = config.page;
+          }
+
+          const singularType = config.type.slice(0, -1);
+          const contentType = `application/vnd.sp${singularType}.v3+json`;
+          headers['Accept'] = contentType;
+          headers['Content-Type'] = contentType;
+          path = `${amazonAdsRegions[account.token.region].apiUrl}${config.campaignType}/${config.type}/list`;
+          method = 'POST';
+        } else {
+          body = null;
+          path = `${amazonAdsRegions[account.token.region].apiUrl}${config.campaignType}/${config.type}`;
+          method = 'GET';
+          otherParams = {
             count: 5000, // max 5000
             startIndex: config.page || 0,
-          }
-        );
+          };
+        }
+
+        req = await this.provider.request(path, method, headers, body, otherParams);
         res = req.data;
 
         switch (config.type) {
           case 'campaigns':
-            report = this.buildCampaignsData(res, profile.type);
+            if (config.campaignType === 'sp') {
+              res = res.campaigns;
+            }
+            report = this.buildCampaignsData(res, profile.type, config.campaignType);
             break;
           case 'adGroups':
+            if (config.campaignType === 'sp') {
+              res = res.adGroups;
+            }
             report = this.buildAdGroupsData(res);
             break;
         }
@@ -488,7 +518,6 @@ export class AmazonAdsConnector extends DataConnector<
           return new DataResponse([]);
         }
 
-        let body: Dictionary = {};
         let additionalMetrics: any[] = [];
 
         // v3 https://advertising.amazon.com/API/docs/en-us/reporting/v3/report-types
@@ -545,7 +574,7 @@ export class AmazonAdsConnector extends DataConnector<
               ];
               break;
             case 'performance_asins':
-              metrics = amazonAdsAsinsReportMetrics['sp'] as string[];
+              metrics = Array.from(amazonAdsAsinsReportMetrics['sp'] as string[]); // #4042
               groupBy = ['asin'];
               reportTypeId = 'spPurchasedProduct';
               filters = [

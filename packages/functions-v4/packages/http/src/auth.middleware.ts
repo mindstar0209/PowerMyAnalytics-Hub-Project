@@ -62,6 +62,27 @@ export function jwtAuthMiddleware(firestore: FirebaseFirestore): RequestHandler 
 }
 
 /**
+ * Authentication middleware when using organization-level access tokens for API
+ */
+export function apiAuthMiddleware(firestore: FirebaseFirestore): RequestHandler {
+  return async (req: express.Request, res: express.Response, next) => {
+    console.info({url: req.url, authorization: req.headers.authorization, body: req.body});
+
+    const token = getAuthToken(req);
+
+    const collection = await firestore.collection('tokens').where('apiToken', '==', token).limit(1).get();
+
+    if (collection.docs.length === 0) {
+      throw new httpErrors.Unauthorized('API access token is invalid');
+    }
+
+    res.locals.tokenSnapshot = collection.docs[0];
+
+    next();
+  };
+}
+
+/**
  * Authentication middleware when using internal routing secret key
  */
 export function internalRoutingAuthMiddleware(firestore: FirebaseFirestore): RequestHandler {
@@ -114,7 +135,11 @@ export function anyAuthMiddleware(firestore: FirebaseFirestore, auth: FirebaseAu
       try {
         await authMiddleware(auth, firestore)(req, res, next);
       } catch (e) {
-        await internalRoutingAuthMiddleware(firestore)(req, res, next);
+        try {
+          await internalRoutingAuthMiddleware(firestore)(req, res, next);
+        } catch (e) {
+          await apiAuthMiddleware(firestore)(req, res, next);
+        }
       }
     }
   };

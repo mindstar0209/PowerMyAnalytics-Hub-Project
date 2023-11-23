@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {TaboolaAccount, TaboolaOAuthProvider} from './taboola.oauth';
@@ -26,7 +26,11 @@ export interface TaboolaReportDataConfig extends ReportDataConfig {
   account_id: string;
 }
 
-export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuthProvider, TaboolaReportDataConfig> {
+export class TaboolaConnector extends MigratedDataConnector<
+  TaboolaAccount,
+  TaboolaOAuthProvider,
+  TaboolaReportDataConfig
+> {
   configMainKey = 'account_id';
 
   dontFetch = new Set<TaboolaType>([

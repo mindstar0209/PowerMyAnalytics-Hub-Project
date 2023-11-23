@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
@@ -63,7 +63,7 @@ export interface SnapchatSubAccount {
   updated_at: Date;
 }
 
-export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOAuthProvider> {
+export class SnapchatConnector extends MigratedDataConnector<SnapchatAccount, SnapchatOAuthProvider> {
   configMainKey = 'ad_account';
 
   dontFetch = new Set<SnapchatType>(['stats_country', 'stats_region', 'stats_gender_age_bucket']);

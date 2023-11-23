@@ -132,8 +132,7 @@ export abstract class AmazonBasePerformanceReport extends ConnectorReport<Amazon
     const report = await client.downloadReport(reportStatus, config);
 
     if (reportStatus.location) {
-      // v2
-      // report is only for one day
+      // v2 report is only for one day
       const end = toShortISO(dateRange.end);
       report.forEach(datum => {
         datum.date = end;

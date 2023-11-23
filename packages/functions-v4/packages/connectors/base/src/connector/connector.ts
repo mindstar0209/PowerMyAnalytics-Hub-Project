@@ -220,36 +220,20 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     app.post('/schema', middleware, this.schemaRequest.bind(this));
   }
 
-  reportSetTimeout(req: express.Request, res: express.Response, next: express.NextFunction) {
-    // The report should timeout after 60 seconds for apps script sources (Data Studio and Google Sheets)
-    if (req.query.source && ['google_data_studio', 'google_sheets'].includes(req.query.source as string)) {
-      return setTimeout(() => {
-        try {
-          throw new CodedError(408, 'Timeout: The request has timed out');
-        } catch (e) {
-          next(e);
-          return;
-        }
-      }, 10 * 1000);
-    }
-    return null;
-  }
-
   // The timeout was added to prevent the function from keep running after GCP timed out
-  async reportRequestHandleTimeout(req: express.Request, res: express.Response, next: express.NextFunction) {
-    const timeoutId = this.reportSetTimeout(req, res, next);
+  async reportRequestHandleTimeout(req: express.Request, res: express.Response) {
     try {
-      await this.reportRequest(req, res, next);
+      await this.reportRequest(req, res);
     } finally {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
+      if (res.locals.timeoutId) {
+        clearTimeout(res.locals.timeoutId);
       }
     }
     return;
   }
 
   /** Report **/
-  async reportRequest(req: express.Request, res: express.Response, next: express.NextFunction) {
+  async reportRequest(req: express.Request, res: express.Response) {
     if (res.locals.uid && !req.query.source) {
       // Require an organization-level token for API access
       const urlTokenGeneration = 'https://hub.powermyanalytics.com/organizations?orgRoute=integrations/api';

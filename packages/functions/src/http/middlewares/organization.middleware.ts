@@ -12,6 +12,7 @@ import {
 } from '../../utils/errors/errors';
 import {organizationsService} from '../../services';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {asyncLocalStorage} from '../async/asyncLocalStorage';
 
 /**
  * Organization middleware when passing organization ID
@@ -27,6 +28,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   ) as string;
 
   if (!organizationId) {
+    asyncLocalStorage.disable();
     throw new MissingParamError('organization');
   }
 
@@ -35,6 +37,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   const snapshot = await organizationsService.organizationRef(organizationId).get();
 
   if (!snapshot.exists) {
+    asyncLocalStorage.disable();
     throw new EntityNotFoundError('organization');
   }
 
@@ -44,6 +47,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   if (checkSubscription) {
     const billing = snapshot.get('billing') as OrganizationDocumentBilling;
     if (!SubscriptionsService.isActive(billing.status)) {
+      asyncLocalStorage.disable();
       throw new SubscriptionExpiredError(billing.subscriptionId, organizationId, req.userSnapshot.get('email'));
     }
   }
@@ -52,6 +56,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   if (req.tokenSnapshot) {
     const organizationRef: FirebaseFirestore.DocumentReference = req.tokenSnapshot.get('organization');
     if (organizationRef.id !== organizationId) {
+      asyncLocalStorage.disable();
       throw new ForbiddenError('API access token does not belong to the organization');
     }
   } else if (req.uid) {
@@ -59,6 +64,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
     if (!(req.uid in organizationUsers)) {
       const userIsAdmin = req.userSnapshot.get('isAdmin') || false;
       if (!userIsAdmin) {
+        asyncLocalStorage.disable();
         throw new ForbiddenError(
           'You are not part of this organization, please check your access token or organization ID'
         );
@@ -78,6 +84,7 @@ export const organizationMiddlewareNoSubscriptionCheck: RequestHandler = (req, r
 export const permissionMiddleware = (action: RoleAction): RequestHandler => {
   return (req, res, next) => {
     if (!req.uid) {
+      asyncLocalStorage.disable();
       res.status(500).send({message: 'Must use organizationMiddleware before permissionMiddleware'});
       return;
     }
@@ -86,6 +93,7 @@ export const permissionMiddleware = (action: RoleAction): RequestHandler => {
     const userIsAdmin = req.userSnapshot.get('isAdmin') || false;
 
     if (!Role.can(action, userRole) && !userIsAdmin) {
+      asyncLocalStorage.disable();
       res.sendStatus(403);
       return;
     }

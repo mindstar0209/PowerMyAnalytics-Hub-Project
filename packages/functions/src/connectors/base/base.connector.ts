@@ -55,7 +55,8 @@ import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
 import {GetFilesOptions} from '@google-cloud/storage/build/src/bucket';
-
+import {asyncLocalStorage} from '../../http/async/asyncLocalStorage';
+import {httpClientsTimoutMiddleWare} from '../../http/middlewares/httpClient.middleware';
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
 
@@ -206,8 +207,9 @@ export abstract class DataConnector<
   async syncAsyncReportData(account_: T, dateRange: DateRange, config: S, reportInfo: any): Promise<DataResponse> {
     let reportStatus: any, account: T;
     do {
+      if (asyncLocalStorage.getStore() === undefined) throw new CodedError(503, 'Timeout: The request has timed out');
       await wait(this.asyncPollingWait);
-      console.info('Polling report', reportInfo);
+      console.info(`Polling report reportInfo ${reportInfo} executionId ${asyncLocalStorage.getStore()}`);
 
       account = await this.provider.getAccountByData(account_); // Refresh token if needed
       try {
@@ -552,8 +554,13 @@ export abstract class DataConnector<
 
   // The timeout was added to prevent the function from keep running after GCP timed out
   async reportRequestHandleTimeout(req: express.Request, res: express.Response, next: express.NextFunction) {
+    if (asyncLocalStorage.getStore() === undefined) {
+      clearTimeout(res.locals.timeoutId);
+      return;
+    }
+
     try {
-      await this.reportRequest(req, res, next);
+      await this.reportRequest(req, res);
     } finally {
       if (res.locals.timeoutId) {
         clearTimeout(res.locals.timeoutId);
@@ -562,14 +569,8 @@ export abstract class DataConnector<
     return;
   }
 
-  async reportRequest(req: express.Request, res: express.Response, next: express.NextFunction) {
+  async reportRequest(req: express.Request, res: express.Response) {
     // The report should timeout after 60 seconds for apps script sources (Data Studio and Google Sheets)
-    if (req.query.source && ['google_data_studio', 'google_sheets'].includes(req.query.source as string)) {
-      res.setTimeout(60000, () => {
-        let err = new CodedError(504, 'Timeout: The request has timed out');
-        next(err);
-      });
-    }
     // Require an organization-level token for API access
     const urlTokenGeneration = 'https://hub.powermyanalytics.com/organizations?orgRoute=integrations/api';
 
@@ -1260,6 +1261,7 @@ export abstract class DataConnector<
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(compression({memLevel: 6})); // Compress the report output, firebase only allows 10MB
+    app.use(httpClientsTimoutMiddleWare);
     app.use(anyAuthMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
     // app.use(pageViewMiddleware(this.type, 'report', 'Report ' + this.title)); // Track Page View
@@ -1267,7 +1269,6 @@ export abstract class DataConnector<
     app.get('/', this.reportRequestHandleTimeout.bind(this));
     app.post('/', this.reportRequestHandleTimeout.bind(this));
     app.use(errorMiddleware); // Handle errors
-
     return app;
   }
 

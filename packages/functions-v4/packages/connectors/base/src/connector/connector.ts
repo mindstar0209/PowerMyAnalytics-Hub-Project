@@ -24,7 +24,6 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {MAX_TIMEOUT_SECONDS} from 'firebase-functions';
-import {CodedError} from '@pma-functions/shared/src/errors';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -220,18 +219,6 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     app.post('/schema', middleware, this.schemaRequest.bind(this));
   }
 
-  // The timeout was added to prevent the function from keep running after GCP timed out
-  async reportRequestHandleTimeout(req: express.Request, res: express.Response) {
-    try {
-      await this.reportRequest(req, res);
-    } finally {
-      if (res.locals.timeoutId) {
-        clearTimeout(res.locals.timeoutId);
-      }
-    }
-    return;
-  }
-
   /** Report **/
   async reportRequest(req: express.Request, res: express.Response) {
     if (res.locals.uid && !req.query.source) {
@@ -299,8 +286,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     ];
 
     const reportMiddleware = [...middleware, query('start').exists(), query('end').exists(), query('fields').exists()];
-    app.get('/report', [...reportMiddleware, query('config').exists()], this.reportRequestHandleTimeout.bind(this));
-    app.post('/report', [...reportMiddleware, body('config').exists()], this.reportRequestHandleTimeout.bind(this));
+    app.get('/report', [...reportMiddleware, query('config').exists()], this.reportRequest.bind(this));
+    app.post('/report', [...reportMiddleware, body('config').exists()], this.reportRequest.bind(this));
 
     // TODO move "poll report" and "creare async report" to `GET/POST scheduler/report`
     // const pollMiddleware = [...middleware, query('asyncId').exists()];

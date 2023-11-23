@@ -1,6 +1,12 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonAdsAccount} from '../../../amazon.account';
-import {AmazonBody, amazonMWSMarketplaces, campaignBiddingStrategy, spCampaignsTypes, V2Body} from '../constants';
+import {
+  AmazonBody,
+  amazonMWSMarketplaces,
+  campaignBiddingStrategy,
+  spCampaignReportIdFields,
+  V2Body,
+} from '../constants';
 import {AmazonBasePerformanceReport, buildV2Body, buildV3Body} from './_basePerformanceReport';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AmazonAdsReportDataConfig} from './_baseDimensionsReport';
@@ -17,7 +23,7 @@ export class AmazonPerformanceCampaignsReport extends AmazonBasePerformanceRepor
       let columns = this.fieldsMapper.translate(metrics);
       const groupBy = ['campaign'];
       const reportTypeId = 'spCampaigns';
-      columns = columns.concat(spCampaignsTypes);
+      columns = columns.concat(spCampaignReportIdFields);
 
       return buildV3Body(columns, reportTypeId, groupBy, dateRange);
     } else {

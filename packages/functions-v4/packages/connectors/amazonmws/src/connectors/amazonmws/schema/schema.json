@@ -116,19 +116,6 @@
     }
   },
   {
-    "name": "traffic_orderItemSessionPercentageB2B",
-    "tables": ["sales_and_traffic"],
-    "label": "Order items Session Percentage B2B",
-    "description": "",
-    "formula": "SUM(sales_totalOrderItemsB2B)/SUM(traffic_sessionsB2B)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT"
-    }
-  },
-  {
     "name": "traffic_unitSessionPercentage",
     "tables": ["sales_and_traffic"],
     "label": "Unit Session Percentage",
@@ -142,20 +129,7 @@
     }
   },
   {
-    "name": "traffic_unitSessionPercentageB2B",
-    "tables": ["sales_and_traffic"],
-    "label": "Unit Session Percentage B2B",
-    "description": "",
-    "formula": "SUM(sales_unitsOrderedB2B)/SUM(traffic_sessionsB2B)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT"
-    }
-  },
-  {
-    "name": "traffic_averageOfferCount",
+    "name": "avg_traffic_averageOfferCount",
     "tables": ["sales_and_traffic"],
     "label": "Average Offer Count",
     "description": "",

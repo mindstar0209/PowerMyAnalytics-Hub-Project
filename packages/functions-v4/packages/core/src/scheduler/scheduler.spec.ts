@@ -71,7 +71,7 @@ describe('Scheduler', () => {
     expect(managementSnapshot.val()).toEqual({'123': true});
   });
 
-  it('canRun should stop tasks from running if false', async () => {
+  it('canRun should run after 60 sec if false', async () => {
     class MockScheduler extends MockSchedulerBase {
       async canRun(task: Task) {
         return false;
@@ -82,12 +82,25 @@ describe('Scheduler', () => {
 
     const task: Task = {refId: '123', dates: MOCK_DATES} as any;
 
-    try {
-      await scheduler.wrapRun(task);
-      expect('should throw an error').toEqual(false);
-    } catch (error) {
-      expect(error).toBeInstanceOf(TryAgainSoonError);
+    await scheduler.wrapRun(task);
+
+    expect(task.scheduleDelaySeconds).toEqual(60);
+  });
+
+  it('canRun should override default time interval, if false', async () => {
+    class MockScheduler extends MockSchedulerBase {
+      async canRun(task: Task) {
+        return false;
+      }
     }
+
+    const scheduler = new MockScheduler();
+
+    const task: Task = {refId: '123', dates: MOCK_DATES, scheduleDelaySeconds: 50} as any;
+
+    await scheduler.wrapRun(task);
+
+    expect(task.scheduleDelaySeconds).toEqual(50);
   });
 
   it('Finished "postRun" task should have tracker not existing', async () => {

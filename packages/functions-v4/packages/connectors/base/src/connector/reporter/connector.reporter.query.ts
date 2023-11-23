@@ -226,7 +226,14 @@ export class ReportQuery {
         if (exclusive) {
           taskEnd.setDate(taskEnd.getDate() + 1); // date range is exclusive
         }
-        return splitDateRange({...dates, exclusive}, this.reporter.report.maxReportDays, this.reporter.report.type);
+        const secondaryKey = this.reporter.report.dateRangeSensitiveSecondaryKey;
+        const secondaryValue = secondaryKey ? this.query[secondaryKey] : undefined;
+        return splitDateRange(
+          {...dates, exclusive},
+          this.reporter.report.maxReportDays,
+          this.reporter.report.type,
+          secondaryValue
+        );
       })
       .reduce((a, b) => a.concat(b), []);
 

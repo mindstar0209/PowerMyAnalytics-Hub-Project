@@ -60,12 +60,19 @@ export function buildV2Body(body: any, columns: string[], date: Date) {
   } as AmazonV2Body;
 }
 
+const dateRangeSensitiveByCampaignType: Dictionary<number> = {sp: 30, sb: 1, sd: 1};
+
 export abstract class AmazonBasePerformanceReport extends ConnectorReport<AmazonAdsAccount, AmazonAdsReportDataConfig> {
   isLive = false;
-  maxReportDays = 1;
+  dateRangeSensitiveSecondaryKey = 'campaignType';
+  maxReportDays = dateRangeSensitiveByCampaignType;
   dataAvailabilityDescription = 'For api v2 date is 60 days and for api v3 date is 95 days';
 
   fieldsMapper = new FieldsMapper(amazonFieldsLegacyToAPI);
+
+  buildData(report: any, campaignType: string) {
+    return report;
+  }
 
   abstract buildBody(
     config: AmazonAdsReportDataConfig,
@@ -124,15 +131,18 @@ export abstract class AmazonBasePerformanceReport extends ConnectorReport<Amazon
 
     const report = await client.downloadReport(reportStatus, config);
 
-    // report is only for one day
-    const end = toShortISO(dateRange.end);
-    report.forEach(datum => {
-      datum.date = end;
-    });
+    if (reportStatus.location) {
+      // v2 report is only for one day
+      const end = toShortISO(dateRange.end);
+      report.forEach(datum => {
+        datum.date = end;
+      });
+    }
+
+    this.buildData(report, config.campaignType);
 
     return new DataResponse(report);
   }
-
   async report(account: AmazonAdsAccount, dateRange: DateRange, config: AmazonAdsReportDataConfig) {
     const client = AmazonAuth.getClient(account);
     let daysLimit = 60; // v2

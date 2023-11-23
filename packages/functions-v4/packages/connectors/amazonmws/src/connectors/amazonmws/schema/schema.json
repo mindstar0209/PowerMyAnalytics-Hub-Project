@@ -129,7 +129,7 @@
     }
   },
   {
-    "name": "traffic_averageOfferCount",
+    "name": "avg_traffic_averageOfferCount",
     "tables": ["sales_and_traffic"],
     "label": "Average Offer Count",
     "description": "",

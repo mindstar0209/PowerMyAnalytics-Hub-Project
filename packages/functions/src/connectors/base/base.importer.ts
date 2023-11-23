@@ -55,8 +55,6 @@ export abstract class DataImporter<
   tasksIncludeQuery = false;
   minTaskDays = 7;
 
-  getReportErrors: string[] = [];
-
   async reportData(account: T, dateRange: DateRange, config: DataImporterDataConfig): Promise<AsyncDataResponse> {
     return new DataResponse([]);
   }
@@ -232,6 +230,7 @@ export abstract class DataImporter<
       console.warn(`DataImporter.run: Unsupported task subType ${task.subType}`);
       return [];
     }
+    const getReportErrors: string[] = [];
 
     const snapshot: DocumentSnapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
     if (!snapshot.exists) {
@@ -324,28 +323,28 @@ export abstract class DataImporter<
               reportsData[r.id] = {report, request};
             })
             .catch((e: any) => {
-              this.getReportErrors.push(`Exporting report '${report.name}', ${e.message}`);
+              getReportErrors.push(`Exporting report '${report.name}', ${e.message}`);
             });
         })
       );
 
       // Export reports
       await this.exportReports(account, exportData, reportsData);
-      if (this.getReportErrors.length === 0) {
+      if (getReportErrors.length === 0) {
         await LogsService.log(snapshot.ref, 'exports.successExecution', {});
       }
     } catch (e) {
       if (!(e instanceof ExportError)) {
         e.messages = [e.message];
       }
-      this.getReportErrors.push(...e.messages);
+      getReportErrors.push(...e.messages);
     } finally {
-      if (this.getReportErrors.length > 0) {
+      if (getReportErrors.length > 0) {
         // Log export errors
         exportStatus = 'error';
-        console.log('Export errors:', this.getReportErrors);
+        console.log('Export errors:', getReportErrors);
         await Promise.all(
-          this.getReportErrors.map(async (error: any) => {
+          getReportErrors.map(async (error: any) => {
             return LogsService.log(snapshot.ref, 'exports.errorExecution.' + exportData.destination, {error});
           })
         );

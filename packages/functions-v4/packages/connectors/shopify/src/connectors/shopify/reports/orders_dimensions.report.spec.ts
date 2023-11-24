@@ -16,7 +16,7 @@ describe('ShopifyOrdersDimensionsReport', () => {
     account = {id: '123456'} as unknown as ShopifyAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'orders_dimensions'};
-    data = [{orders: {id: '123', amount: 125}, orders_dimensions: {id: '123', sku: '456'}}];
+    data = [{id: '123', sku: '456'}];
   });
 
   describe('extended implementation of asyncReportData', () => {

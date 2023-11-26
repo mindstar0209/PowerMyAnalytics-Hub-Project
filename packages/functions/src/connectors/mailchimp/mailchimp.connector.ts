@@ -22,7 +22,7 @@ type MailChimpType =
   | 'automations'
   | 'automation_emails'
   | 'landing_pages'
-  | 'customer_journey';
+  | 'customer_journeys';
 
 export interface MailChimpReportDataConfig extends ReportDataConfig {
   type: MailChimpType;
@@ -49,7 +49,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     'automations',
     'automation_emails',
     'landing_pages',
-    'customer_journey',
+    'customer_journeys',
   ];
   tablesPriority = ['campaigns', 'lists', 'automations'];
   noQueriesCustomErrors = {
@@ -69,7 +69,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     'list_growth',
     'automations',
     'automation_emails',
-    'customer_journey',
+    'customer_journeys',
   ]);
 
   tablesJoin = {
@@ -337,7 +337,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
         });
         return new DataResponse(eReportData, eReport.extras, timezone);
 
-      case 'customer_journey':
+      case 'customer_journeys':
         const cReport = await this.provider.request(
           client,
           'customer-journeys/journeys/' +

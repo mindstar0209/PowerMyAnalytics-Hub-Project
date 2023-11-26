@@ -1,16 +1,11 @@
 import {ErrorRequestHandler} from 'express';
 // eslint-disable-next-line
 import 'express-async-errors';
-import {asyncLocalStorage} from '../async/asyncLocalStorage';
 
 /**
  * General HTTP error middleware
  */
 export const errorMiddleware: ErrorRequestHandler = async (e, req, res, next) => {
-  asyncLocalStorage.disable();
-  if (res.locals.timeoutId) {
-    clearTimeout(res.locals.timeoutId);
-  }
   if (e.code && typeof e.code === 'number' && e.code > 0) {
     console.warn('errorMiddleware', 'Error to client', e.message, e.code);
   } else {

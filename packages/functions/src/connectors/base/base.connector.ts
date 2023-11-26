@@ -56,7 +56,10 @@ import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
 import {GetFilesOptions} from '@google-cloud/storage/build/src/bucket';
 import {asyncLocalStorage} from '../../http/async/asyncLocalStorage';
-import {httpClientsTimoutMiddleWare} from '../../http/middlewares/httpClient.middleware';
+import {
+  httpClientsTimoutMiddleWare,
+  httpClientsTimoutTerminationMiddleWare,
+} from '../../http/middlewares/httpClient.middleware';
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
 
@@ -552,7 +555,7 @@ export abstract class DataConnector<
     return JSON.stringify(JSON.parse(String(content))[0]);
   }
 
-  async reportRequest(req: express.Request, res: express.Response) {
+  async reportRequest(req: express.Request, res: express.Response, next: express.NextFunction) {
     // Require an organization-level token for API access
     const urlTokenGeneration = 'https://hub.powermyanalytics.com/organizations?orgRoute=integrations/api';
 
@@ -575,7 +578,7 @@ export abstract class DataConnector<
           throw e;
         }
       }
-      return;
+      next();
     }
 
     const reportParams = this.reportRequestParams(req);
@@ -587,7 +590,7 @@ export abstract class DataConnector<
       const task = this.getReportTask(req, report, req.accountSnapshot.id, req.organizationSnapshot.id);
       await this.tasker.create([task]);
       res.send(JSON.stringify({asyncId: task.tracker, executionId: report.executionId}));
-      return;
+      next();
     }
 
     // This is a bucket implementation to deal with GCF HTTP response limit (10MB). It supported only by this.isBucketsSupported flag, because the solution have some issues, for example Shopify.
@@ -607,7 +610,7 @@ export abstract class DataConnector<
       stream.end();
 
       res.send(JSON.stringify({bucketPath: folderId, executionId: report.executionId}));
-      return;
+      next();
     }
 
     for await (const chunk of report.getAsString()) {
@@ -617,6 +620,7 @@ export abstract class DataConnector<
       }
     }
     res.send();
+    next();
   }
 
   /**
@@ -1251,6 +1255,7 @@ export abstract class DataConnector<
     app.get('/', this.reportRequest.bind(this));
     app.post('/', this.reportRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
+    app.use(httpClientsTimoutTerminationMiddleWare);
     return app;
   }
 

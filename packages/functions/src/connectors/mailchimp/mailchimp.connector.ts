@@ -341,7 +341,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
         const cReport = await this.provider.request(
           client,
           'customer-journeys/journeys/' +
-            config.automation_id +
+            config.customer_journey_id +
             '/steps?exclude_fields=steps.action_details.email._links,steps.action_settings',
           1000,
           'customer-journeys',
@@ -358,7 +358,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
             delete c.emails_sent;
 
             return {
-              automation_id: config.automation_id,
+              customer_journey_id: config.customer_journey_id,
               email_id,
               day,
               ...c,

@@ -3,7 +3,6 @@ import {admin} from '../../firebase';
 import {UsersService} from '../../services/users.service';
 import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
 import * as crypto from 'crypto';
-import {asyncLocalStorage} from '../async/asyncLocalStorage';
 
 require('dotenv').config();
 
@@ -13,7 +12,7 @@ const getAuthToken = (req: Request) => {
   if (authHeader && authHeader.startsWith('Bearer ')) {
     return authHeader.split(' ')[1];
   }
-  asyncLocalStorage.disable();
+
   throw new AuthorizationError('No valid authorization header');
 };
 
@@ -27,14 +26,12 @@ export const authMiddleware: RequestHandler = async (req, res, next) => {
     req.authId = await admin.auth().verifyIdToken(token);
     req.uid = req.authId.uid;
   } catch (e) {
-    asyncLocalStorage.disable();
     throw new AuthorizationError('Firebase ID token is invalid');
   }
 
   try {
     req.userSnapshot = await UsersService.userRef(req.uid).get();
   } catch (e) {
-    asyncLocalStorage.disable();
     throw new NotFoundError('user');
   }
 
@@ -52,7 +49,6 @@ export const jwtAuthMiddleware: RequestHandler = async (req, res, next) => {
   const collection = await admin.firestore().collection('users').where('apiToken', '==', token).limit(1).get();
 
   if (collection.docs.length === 0) {
-    asyncLocalStorage.disable();
     throw new AuthorizationError('Failed while verifying OAuth ID token');
   }
 
@@ -73,7 +69,6 @@ export const apiAuthMiddleware: RequestHandler = async (req, res, next) => {
   const collection = await admin.firestore().collection('tokens').where('apiToken', '==', token).limit(1).get();
 
   if (collection.docs.length === 0) {
-    asyncLocalStorage.disable();
     throw new AuthorizationError('API access token is invalid');
   }
 
@@ -102,7 +97,6 @@ export const internalRoutingAuthMiddleware: RequestHandler = async (req, res, ne
   }
 
   if (!isValidRouting) {
-    asyncLocalStorage.disable();
     throw new AuthorizationError('Routing token is invalid');
   }
 
@@ -117,7 +111,6 @@ export const internalRoutingAuthMiddleware: RequestHandler = async (req, res, ne
   try {
     req.userSnapshot = await UsersService.userRef(req.uid).get();
   } catch (e) {
-    asyncLocalStorage.disable();
     throw new NotFoundError('user');
   }
 

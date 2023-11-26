@@ -207,8 +207,8 @@ export abstract class DataConnector<
   async syncAsyncReportData(account_: T, dateRange: DateRange, config: S, reportInfo: any): Promise<DataResponse> {
     let reportStatus: any, account: T;
     do {
-      if (asyncLocalStorage.getStore() === undefined) throw new CodedError(503, 'Timeout: The request has timed out');
       await wait(this.asyncPollingWait);
+      if (asyncLocalStorage.getStore() === undefined) throw new CodedError(503, 'Timeout: The request has timed out');
       console.info(`Polling report reportInfo ${reportInfo} executionId ${asyncLocalStorage.getStore()}`);
 
       account = await this.provider.getAccountByData(account_); // Refresh token if needed
@@ -552,25 +552,7 @@ export abstract class DataConnector<
     return JSON.stringify(JSON.parse(String(content))[0]);
   }
 
-  // The timeout was added to prevent the function from keep running after GCP timed out
-  async reportRequestHandleTimeout(req: express.Request, res: express.Response, next: express.NextFunction) {
-    if (asyncLocalStorage.getStore() === undefined) {
-      clearTimeout(res.locals.timeoutId);
-      return;
-    }
-
-    try {
-      await this.reportRequest(req, res);
-    } finally {
-      if (res.locals.timeoutId) {
-        clearTimeout(res.locals.timeoutId);
-      }
-    }
-    return;
-  }
-
   async reportRequest(req: express.Request, res: express.Response) {
-    // The report should timeout after 60 seconds for apps script sources (Data Studio and Google Sheets)
     // Require an organization-level token for API access
     const urlTokenGeneration = 'https://hub.powermyanalytics.com/organizations?orgRoute=integrations/api';
 
@@ -1266,8 +1248,8 @@ export abstract class DataConnector<
     app.use(organizationMiddleware); // Validate organization
     // app.use(pageViewMiddleware(this.type, 'report', 'Report ' + this.title)); // Track Page View
     app.use(accountMiddleware); // Validate account
-    app.get('/', this.reportRequestHandleTimeout.bind(this));
-    app.post('/', this.reportRequestHandleTimeout.bind(this));
+    app.get('/', this.reportRequest.bind(this));
+    app.post('/', this.reportRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
     return app;
   }

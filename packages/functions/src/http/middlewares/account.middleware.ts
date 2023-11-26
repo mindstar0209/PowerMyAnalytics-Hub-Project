@@ -1,7 +1,6 @@
 import {RequestHandler} from 'express';
 import {BadRequestError, NotFoundError, ServerError} from '../../utils/errors/errors';
 import {accountsService} from '../../services';
-import {asyncLocalStorage} from '../async/asyncLocalStorage';
 
 /**
  * Account middleware when passing account ID
@@ -25,14 +24,12 @@ export const accountMiddleware: RequestHandler = async (req, res, next) => {
   console.log({accountId});
 
   if (!accountId) {
-    asyncLocalStorage.disable();
     throw new BadRequestError('Missing accountId');
   }
 
   const snapshot = await accountsService.accountRef(accountId).get();
 
   if (!snapshot.exists) {
-    asyncLocalStorage.disable();
     const type = accountId.split('-')[0];
     const link = `https://hub.powermyanalytics.com/organizations/${req.organizationSnapshot.id}/providers?provider=${type}`;
     throw new NotFoundError(`Account doesn't exist. Please reconnect at ${link}`);

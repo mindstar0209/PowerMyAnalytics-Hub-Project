@@ -11,7 +11,7 @@ export const httpClientsTimoutMiddleWare: RequestHandler = async (req, res, next
           asyncLocalStorage.disable();
           next(new CodedError(503, 'Timeout: The request has timed out'));
         }
-      }, 57000); // 2-3 might be spent on other's middlewares
+      }, 57000); // 2-3 seconds might be spent on other's middlewares
     }
     next();
   });

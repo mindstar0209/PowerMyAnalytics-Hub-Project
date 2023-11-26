@@ -21,7 +21,8 @@ export class AmazonPerformanceAsinsReport extends AmazonBasePerformanceReport {
     metrics: string[],
     profileType?: string
   ): AmazonBody {
-    metrics = amazonAdsAsinsReportMetrics[config.campaignType] as string[];
+    // #4042
+    metrics = Array.from(amazonAdsAsinsReportMetrics[config.campaignType] as string[]);
     if (profileType === 'seller') {
       metrics.push('sku'); // sku field supported only for sellers (not for vendors)
     }

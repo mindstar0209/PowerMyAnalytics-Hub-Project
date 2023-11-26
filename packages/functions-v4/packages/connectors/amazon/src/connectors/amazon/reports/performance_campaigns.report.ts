@@ -1,6 +1,12 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonAdsAccount} from '../../../amazon.account';
-import {AmazonBody, amazonMWSMarketplaces, V2Body} from '../constants';
+import {
+  AmazonBody,
+  amazonMWSMarketplaces,
+  campaignBiddingStrategy,
+  spCampaignReportIdFields,
+  V2Body,
+} from '../constants';
 import {AmazonBasePerformanceReport, buildV2Body, buildV3Body} from './_basePerformanceReport';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AmazonAdsReportDataConfig} from './_baseDimensionsReport';
@@ -14,9 +20,10 @@ export class AmazonPerformanceCampaignsReport extends AmazonBasePerformanceRepor
 
   buildBody(config: AmazonAdsReportDataConfig, dateRange: DateRange, metrics: string[]): AmazonBody {
     if (config.campaignType === 'sp') {
-      const columns = this.fieldsMapper.translate(metrics);
+      let columns = this.fieldsMapper.translate(metrics);
       const groupBy = ['campaign'];
       const reportTypeId = 'spCampaigns';
+      columns = columns.concat(spCampaignReportIdFields);
 
       return buildV3Body(columns, reportTypeId, groupBy, dateRange);
     } else {
@@ -28,6 +35,15 @@ export class AmazonPerformanceCampaignsReport extends AmazonBasePerformanceRepor
       }
 
       return buildV2Body(body, metrics, dateRange.end);
+    }
+  }
+
+  buildData(report: any, campaignType: string): any {
+    if (campaignType === 'sp') {
+      report.forEach((datum: any) => {
+        datum.campaignStrategy = campaignBiddingStrategy[datum.biddingStrategy];
+        delete datum.campaignBiddingStrategy;
+      });
     }
   }
 

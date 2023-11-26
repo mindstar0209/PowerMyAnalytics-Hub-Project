@@ -16,8 +16,9 @@ export const httpClientsTimoutMiddleWare: RequestHandler = (req, res, next) => {
   });
 };
 export const httpClientsTimoutTerminationMiddleWare: RequestHandler = (req, res, next) => {
-  asyncLocalStorage.disable();
   if (res.locals.timeoutId) {
+    asyncLocalStorage.disable();
     clearTimeout(res.locals.timeoutId);
   }
+  next();
 };

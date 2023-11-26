@@ -579,6 +579,7 @@ export abstract class DataConnector<
         }
       }
       next();
+      return;
     }
 
     const reportParams = this.reportRequestParams(req);
@@ -591,6 +592,7 @@ export abstract class DataConnector<
       await this.tasker.create([task]);
       res.send(JSON.stringify({asyncId: task.tracker, executionId: report.executionId}));
       next();
+      return;
     }
 
     // This is a bucket implementation to deal with GCF HTTP response limit (10MB). It supported only by this.isBucketsSupported flag, because the solution have some issues, for example Shopify.
@@ -608,9 +610,9 @@ export abstract class DataConnector<
       }
       stream.write(']');
       stream.end();
-
       res.send(JSON.stringify({bucketPath: folderId, executionId: report.executionId}));
       next();
+      return;
     }
 
     for await (const chunk of report.getAsString()) {

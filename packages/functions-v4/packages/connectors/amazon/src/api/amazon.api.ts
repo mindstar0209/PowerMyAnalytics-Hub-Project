@@ -122,28 +122,59 @@ export class AmazonAPIClient {
     return Object.values({...managedProfiles, ...profiles}); // order matter, managedProfiles doesn't have info about the account currency and timezone
   }
 
-  async adGroupsAndCampaigns(config: AmazonAdsReportDataConfig, reportType: string) {
+  buildHeaders(config: any): Promise<any> {
     const headers: any = {
       'Amazon-Advertising-API-ClientId': this.account.token.clientId,
       'Amazon-Advertising-API-Scope': config.profile_id,
       Authorization: 'Bearer ' + this.account.token.access_token,
     };
 
+    const singularType = config.type.slice(0, -1);
+    const contentType =
+      config.campaignType === 'sp'
+        ? `application/vnd.sp${singularType}.v3+json`
+        : `application/vnd.sb${singularType}resource.v4+json`;
+
+    headers['Accept'] = contentType;
+    headers['Content-Type'] = contentType;
+
+    return headers;
+  }
+
+  async adGroupsAndCampaigns(config: AmazonAdsReportDataConfig, reportType: string) {
+    // const headers: any = {
+    //   'Amazon-Advertising-API-ClientId': this.account.token.clientId,
+    //   'Amazon-Advertising-API-Scope': config.profile_id,
+    //   Authorization: 'Bearer ' + this.account.token.access_token,
+    // };
+
     let method,
       path,
+      headers,
+      // contentType,
       otherParams = {};
     let body: Dictionary | null = {};
-    if (config.campaignType === 'sp') {
+    if (config.campaignType !== 'sd') {
       // https://advertising.amazon.com/API/docs/en-us/sponsored-products/3-0/openapi/prod#tag/Campaigns/operation/ListSponsoredProductsCampaigns
       if (config.page) {
         body.nextToken = config.page;
       }
+      // body.includeExtendedDataFields = 'true';
+      body.stateFilter = {
+        include: ['ARCHIVED', 'PAUSED', 'ENABLED'],
+      };
 
-      const singularType = config.type.slice(0, -1);
-      const contentType = `application/vnd.sp${singularType}.v3+json`;
-      headers['Accept'] = contentType;
-      headers['Content-Type'] = contentType;
-      path = `${amazonAdsRegions[this.account.token.region].apiUrl}${config.campaignType}/${config.type}/list`;
+      headers = this.buildHeaders(config);
+
+      // const singularType = config.type.slice(0, -1);
+      // contentType = config.campaignType === 'sp' ?`application/vnd.sp${singularType}.v3+json` : `application/vnd.sbadgroupresource.v4+json`;
+      // headers['Accept'] = contentType;
+      // headers['Content-Type'] = contentType;
+      const pathSp = `${amazonAdsRegions[this.account.token.region].apiUrl}${config.campaignType}/${config.type}/list`;
+      const pathSb = `${amazonAdsRegions[this.account.token.region].apiUrl}${config.campaignType}/v4/${
+        config.type
+      }/list`;
+      path = config.campaignType === 'sp' ? pathSp : pathSb;
       method = 'POST';
     } else {
       body = null;

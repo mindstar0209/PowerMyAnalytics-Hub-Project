@@ -7,9 +7,10 @@ export class AmazonAdGroupsReport extends AmazonBaseDimensionsReport {
   joins = {campaigns: {canUseQuery: true, isUnique: true, keys: ['campaignId']}};
 
   buildData(res: DataResponse, campaignType: string): DataResponse {
-    if (campaignType === 'sp') {
+    if (campaignType !== 'sp') {
       res = res = new DataResponse(res.data.adGroups, res.extras);
     }
+
     return res.map(datum => {
       datum.adGroupName = datum.name;
       delete datum.name;

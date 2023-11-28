@@ -1,0 +1,68 @@
+<ng-container *transloco="let t; read: 'organizations.organization.pauseSurvey'" class="survey-container">
+  <mat-card class="survey-title flex-row-end">
+    <span class="flex-row">
+      <span class="space-between">
+        <mat-panel-title style="font-size: 20px">{{ t('title') }}</mat-panel-title>
+        <button mat-icon-button (click)="dialogRef.close()" type="button">
+          <mat-icon fontIcon="close" class="close-icon-button"></mat-icon>
+        </button>
+      </span>
+      <mat-card-subtitle>{{ t('subtitle') }}</mat-card-subtitle>
+    </span>
+  </mat-card>
+  <ng-container mat-dialog-content class="survey-dialog-content">
+    <form [formGroup]="surveyForm" mat-dialog-content class="survey-dialog-content">
+      <mat-card class="survey-card">
+        <mat-panel-title>{{ t('reasonQuestion') }}</mat-panel-title>
+        <br />
+        <mat-radio-group formControlName="reason">
+          <mat-radio-button [value]="t('seasonality')">{{ t('seasonality') }}</mat-radio-button>
+          <mat-radio-button [value]="t('financial')">{{ t('financial') }}</mat-radio-button>
+          <mat-radio-button [value]="t('unsatisfactory')">{{ t('unsatisfactory') }}</mat-radio-button>
+          <mat-radio-button [value]="t('switched')">{{ t('switched') }}</mat-radio-button>
+          <mat-radio-button [value]="t('unnecessary')">{{ t('unnecessary') }}</mat-radio-button>
+          <br />
+          <mat-radio-button [value]="t('other')">{{ t('other') }}</mat-radio-button>
+        </mat-radio-group>
+        <br />
+        <mat-form-field
+          appearance="fill"
+          *ngIf="surveyForm.get('reason').value === t('other')"
+          class="half-width survey-form-field full-width">
+          <mat-label>Please specify</mat-label>
+          <input matInput formControlName="otherReason" />
+        </mat-form-field>
+      </mat-card>
+      <br />
+      <mat-card class="survey-card">
+        <mat-panel-title>{{ t('expectResumeQuestion') }}</mat-panel-title>
+        <br />
+        <mat-radio-group formControlName="expectResume">
+          <mat-radio-button [value]="t('lessThanThreeMonths')">{{ t('lessThanThreeMonths') }}</mat-radio-button>
+          <mat-radio-button [value]="t('threeToSixMonths')">{{ t('threeToSixMonths') }}</mat-radio-button>
+          <mat-radio-button [value]="t('moreThanSixMonths')">{{ t('moreThanSixMonths') }}</mat-radio-button>
+          <br />
+        </mat-radio-group>
+
+        <br />
+      </mat-card>
+      <br />
+      <span class="survey-button-container full-width space-between">
+        <button mat-flat-button class="button-warn" *ngIf="isAdmin" (click)="adminPause()">
+          <mat-icon fontIcon="logout"></mat-icon>
+          Admin Pause
+        </button>
+        <button
+          mat-flat-button
+          class="button-warn"
+          [disabled]="surveyReported || !isFormSubmitable"
+          type="submit"
+          (click)="onSubmit()">
+          <mat-icon class="button-icon">logout</mat-icon>
+          {{ t('pauseSubscription') }}
+        </button>
+      </span>
+    </form>
+  </ng-container>
+  <mat-progress-bar class="progress-bar" color="accent" *ngIf="surveyReported" mode="indeterminate"></mat-progress-bar>
+</ng-container>

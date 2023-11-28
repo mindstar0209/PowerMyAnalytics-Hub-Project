@@ -70,7 +70,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       locations: 'https://mybusinessbusinessinformation.googleapis.com/v1/',
       insights: 'https://businessprofileperformance.googleapis.com/v1/',
     },
-    ads: 'https://googleads.googleapis.com/v14/',
+    ads: 'https://googleads.googleapis.com/v15/',
     analytics: {
       main: 'https://www.googleapis.com/analytics/v3/',
       uploads: 'https://www.googleapis.com/upload/analytics/v3/',
@@ -312,6 +312,8 @@ export const googleAdsSqlQueries: Dictionary = {
     'SELECT segments.date, ad_group.id, campaign.id, ad_group_criterion.labels, ad_group_criterion.position_estimates.first_page_cpc_micros, ad_group_criterion.position_estimates.first_position_cpc_micros, ad_group_criterion.status, ad_group_criterion.keyword.text, ad_group_criterion.system_serving_status, ad_group_criterion.keyword.match_type, ad_group_criterion.approval_status, ad_group_criterion.final_urls,metrics.historical_quality_score, metrics.gmail_secondary_clicks, metrics.all_conversions_value ,metrics.conversions_value, metrics.current_model_attributed_conversions, metrics.cross_device_conversions, metrics.conversions, metrics.clicks, metrics.impressions, metrics.cost_micros, metrics.interactions, metrics.gmail_saves, metrics.gmail_forwards, metrics.engagements, metrics.current_model_attributed_conversions_value, metrics.all_conversions, metrics.view_through_conversions, metrics.video_views, metrics.video_quartile_p75_rate, metrics.video_quartile_p25_rate, metrics.video_quartile_p50_rate, metrics.video_quartile_p100_rate, metrics.conversions_by_conversion_date, metrics.conversions_value_by_conversion_date FROM keyword_view WHERE segments.date',
   search:
     'SELECT search_term_view.search_term, search_term_view.ad_group, search_term_view.status, segments.search_term_match_type, segments.keyword.info.match_type, segments.date, ad_group.id, campaign.id, metrics.view_through_conversions, metrics.impressions, metrics.engagements, metrics.conversions, metrics.conversions_value, metrics.cost_micros, metrics.cross_device_conversions, metrics.interactions, search_term_view.ad_group, search_term_view.status, search_term_view.search_term, metrics.clicks, segments.keyword.info.text, metrics.all_conversions, metrics.all_conversions_value FROM search_term_view WHERE segments.date',
+  local_service_leads:
+    'SELECT local_services_lead.category_id, local_services_lead.contact_details, local_services_lead.creation_date_time, local_services_lead.lead_charged, local_services_lead.lead_status, local_services_lead.lead_type, local_services_lead.service_id, local_services_lead.id FROM local_services_lead WHERE local_services_lead.creation_date_time',
 };
 
 export const googleAdsGeo: Dictionary = {

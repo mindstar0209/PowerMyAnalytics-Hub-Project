@@ -26,6 +26,7 @@ export class ExitSurveyComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.surveyForm = new FormGroup({
+      mistake: new FormControl(''),
       reason: new FormControl(''),
       competitor: new FormControl(''),
       otherReason: new FormControl(''),
@@ -39,8 +40,8 @@ export class ExitSurveyComponent implements OnInit, OnDestroy {
       issuesOrErrors: new FormControl(false),
       noDataDestinations: new FormControl(false),
       difficult: new FormControl(false),
-      newDataSource: new FormControl(''),
       supportTicket: new FormControl(''),
+      requestMoreDataSources: new FormControl(''),
     });
     this.initialState = this.surveyForm.value;
     this.surveyForm.get('reason').valueChanges.subscribe(value => {
@@ -92,12 +93,12 @@ export class ExitSurveyComponent implements OnInit, OnDestroy {
     const formValues = this.surveyForm.value;
 
     const response = {
-      Radio: '',
-      Radio2: '',
-      Checkbox: [],
-      Radio3: '',
-      Radio1: '',
-      MultiLine: '',
+      Checkbox: [], // checkboxes
+      MultiLine: '', // budget
+      MultiLine1: '', // more sources
+      Radio: '', // first radio
+      Radio2: '', // moving other service
+      Radio1: '', // boolean submit ticket
       SingleLine: this.data.subId,
     };
 
@@ -109,24 +110,28 @@ export class ExitSurveyComponent implements OnInit, OnDestroy {
     }
 
     response.Checkbox = this.selectedValues;
-    response.Radio3 = formValues.newDataSource ? 'Yes' : 'No';
-    response.Radio1 = formValues.supportTicket ? 'Yes' : 'No';
+    response.Radio1 = formValues.supportTicket;
 
     if (formValues.pricey) {
       response.MultiLine = formValues.priceyReason;
+    }
+    if (formValues.noDataSources) {
+      response.MultiLine1 = formValues.requestMoreDataSources;
     }
 
     return response;
   }
   async onSubmit() {
-    const feedbackData = this.transformSurveyFormValues();
+    const feedbackData = {
+      data: this.transformSurveyFormValues(),
+      surveyType: 'exitSurvey',
+    };
     this.surveyReported = true;
     try {
       await this.service.sendSurveyFeedback(feedbackData);
       await this.dialogRef.close(this.surveyReported);
     } catch (error) {
-      this.surveyReported = false;
-      throw error;
+      this.dialogRef.close(this.surveyReported);
     }
   }
   adminCancel() {

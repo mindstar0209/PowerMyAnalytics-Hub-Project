@@ -18,6 +18,7 @@
         <br />
         <mat-radio-group formControlName="reason">
           <mat-radio-button [value]="t('noInterest')">{{ t('noInterest') }}</mat-radio-button>
+          <mat-radio-button [value]="t('mistake')">{{ t('mistake') }}</mat-radio-button>
           <mat-radio-button [value]="t('developOwn')">{{ t('developOwn') }}</mat-radio-button>
           <mat-radio-button [value]="t('movingService')">{{ t('movingService') }}</mat-radio-button>
           <mat-radio-button [value]="t('userLeft')">{{ t('userLeft') }}</mat-radio-button>
@@ -95,15 +96,17 @@
         <div *ngIf="surveyForm.get('noDataSources').value">
           <br />
           <mat-panel-title
-            >Did you
-            <a class="link" href="https://support.powermyanalytics.com/portal/en/kb/articles/submit-a-ticket">
-              request a new data source?</a
-            ></mat-panel-title
-          >
-          <mat-radio-group formControlName="newDataSource">
-            <mat-radio-button value="true">Yes</mat-radio-button>
-            <mat-radio-button (change)="onCheckboxChange('No', 3)">No</mat-radio-button>
-          </mat-radio-group>
+            >What additional sources did you need?
+            <mat-form-field appearance="fill" class="half-width survey-form-field">
+              <mat-label>Please specify</mat-label>
+              <textarea matInput formControlName="requestMoreDataSources"></textarea>
+            </mat-form-field>
+          </mat-panel-title>
+
+          <!--          <mat-radio-group formControlName="newDataSource">-->
+          <!--            <mat-radio-button value="true">Yes</mat-radio-button>-->
+          <!--            <mat-radio-button (change)="onCheckboxChange('No', 3)">No</mat-radio-button>-->
+          <!--          </mat-radio-group>-->
         </div>
         <div *ngIf="surveyForm.get('issuesOrErrors').value">
           <br />

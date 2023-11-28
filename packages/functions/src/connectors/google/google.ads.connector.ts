@@ -1177,7 +1177,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             lead_id: datum.localServicesLead.id,
             date,
             month: toShortISO(date, 'month').replace('-', ''),
-            business_category: lsl.categoryId.split('xcat:service_area_')[1],
+            business_category: lsl.categoryId?.split('xcat:service_area_')[1],
             service_type: lsl.serviceId,
             phone_number: lsl.contactDetails.phoneNumber,
             consumer_name: lsl.contactDetails.consumerName,

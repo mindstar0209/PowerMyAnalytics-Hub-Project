@@ -5,11 +5,11 @@ import {FeedbackService} from '@core/services/http-feeback/feedback.service';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 
 @Component({
-  selector: 'app-survey',
-  templateUrl: './survey.component.html',
-  styleUrls: ['./survey.component.scss'],
+  selector: 'app-exit-survey',
+  templateUrl: './exit-survey.component.html',
+  styleUrls: ['./exit-survey.component.scss'],
 })
-export class SurveyComponent implements OnInit, OnDestroy {
+export class ExitSurveyComponent implements OnInit, OnDestroy {
   surveyForm: FormGroup;
   initialState = {};
   isFormStateChanged = false;
@@ -19,7 +19,7 @@ export class SurveyComponent implements OnInit, OnDestroy {
   constructor(
     private service: FeedbackService,
     private httpErrorsService: HttpErrorsService,
-    public dialogRef: MatDialogRef<SurveyComponent>,
+    public dialogRef: MatDialogRef<ExitSurveyComponent>,
     public diag: MatDialog,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) {}

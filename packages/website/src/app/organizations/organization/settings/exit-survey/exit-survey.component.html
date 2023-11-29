@@ -29,7 +29,7 @@
         <mat-form-field
           appearance="fill"
           *ngIf="surveyForm.get('reason').value === t('other')"
-          class="half-width survey-form-field">
+          class="flex-row-align-center full-width survey-multiline-form-field">
           <mat-label>Please specify</mat-label>
           <input matInput formControlName="otherReason" />
         </mat-form-field>
@@ -46,7 +46,7 @@
           </mat-radio-group>
         </div>
         <mat-form-field
-          class="survey-form-field half-width"
+          class="flex-row-align-center full-width survey-multiline-form-field"
           appearance="fill"
           *ngIf="surveyForm.get('movingToCompetitor').value === 'otherCompetitor'">
           <mat-label>Please specify</mat-label>
@@ -97,16 +97,11 @@
           <br />
           <mat-panel-title
             >What additional sources did you need?
-            <mat-form-field appearance="fill" class="half-width survey-form-field">
+            <mat-form-field appearance="fill" class="flex-row-align-center full-width survey-multiline-form-field">
               <mat-label>Please specify</mat-label>
               <textarea matInput formControlName="requestMoreDataSources"></textarea>
             </mat-form-field>
           </mat-panel-title>
-
-          <!--          <mat-radio-group formControlName="newDataSource">-->
-          <!--            <mat-radio-button value="true">Yes</mat-radio-button>-->
-          <!--            <mat-radio-button (change)="onCheckboxChange('No', 3)">No</mat-radio-button>-->
-          <!--          </mat-radio-group>-->
         </div>
         <div *ngIf="surveyForm.get('issuesOrErrors').value">
           <br />

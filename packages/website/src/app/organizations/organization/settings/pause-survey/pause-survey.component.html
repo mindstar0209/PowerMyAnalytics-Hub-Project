@@ -28,7 +28,7 @@
         <mat-form-field
           appearance="fill"
           *ngIf="surveyForm.get('reason').value === t('other')"
-          class="half-width survey-form-field full-width">
+          class="flex-row-align-center full-width survey-multiline-form-field">
           <mat-label>Please specify</mat-label>
           <input matInput formControlName="otherReason" />
         </mat-form-field>

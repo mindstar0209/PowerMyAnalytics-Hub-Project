@@ -15,6 +15,7 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {MailChimpConnectorSchema} from './schema/mailchimp.schema';
+import {MailchimpCustomersJourneysReport} from './reports/customer_journeys.report';
 
 export class MailchimpConnector extends Connector<MailchimpAccount> {
   type = 'mailchimp';
@@ -42,6 +43,7 @@ export class MailchimpConnector extends Connector<MailchimpAccount> {
     new MailchimpListGrowthReport(),
     new MailchimpCampaignsDimensionsReport(),
     new MailchimpLandingPagesReport(),
+    new MailchimpCustomersJourneysReport(),
   ];
 
   dataStudioConfig = {

@@ -126,7 +126,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
       1000,
       'customer-journeys'
     );
-    return res.map((c: any) => ({id: c.id, name: c.settings.title}));
+    return res.map((c: any) => ({id: c.id, name: c.journey_name}));
   }
 
   async accountConfig(account: MailChimpAccount, isTasker = false): Promise<ConfigItem[]> {

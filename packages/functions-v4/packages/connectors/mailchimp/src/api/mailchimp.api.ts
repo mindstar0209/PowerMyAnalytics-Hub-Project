@@ -139,6 +139,10 @@ export class MailchimpAPIClient {
     );
     return res.map((c: any) => ({id: c.id, name: c.settings.title}));
   }
+  async customerJourneys(): Promise<MailchimpEntity[]> {
+    const res = await this.request('/customer-journeys/journeys?fields=journeys.id,journeys.journey_name', 1000);
+    return res.data.journeys.map((c: any) => ({id: c.id, name: c.journey_name}));
+  }
 
   async listsReport(page?: number) {
     return this.request(
@@ -178,6 +182,15 @@ export class MailchimpAPIClient {
 
   async automationEmailsReport(automationId: string, page?: number) {
     return this.request(`/automations/${automationId}/emails?exclude_fields=emails._links`, 1000, 'emails', page || 0);
+  }
+
+  async customerJourneysReport(customerJourneyId: string, page?: number) {
+    return this.request(
+      `/customer-journeys/journeys/${customerJourneyId}/steps?exclude_fields=steps.action_details.email._links,steps.action_settings`,
+      1000,
+      'customer-journeys',
+      page || 0
+    );
   }
 
   async listGrowthReport(listId: string, page?: number) {

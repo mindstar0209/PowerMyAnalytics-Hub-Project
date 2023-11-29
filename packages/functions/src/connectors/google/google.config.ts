@@ -995,6 +995,7 @@ export const GA4Fields: Dictionary = {
     'nthMonth',
     'nthWeek',
     'nthYear',
+    'yearMonth',
     'operatingSystem',
     'operatingSystemVersion',
     'operatingSystemWithVersion',

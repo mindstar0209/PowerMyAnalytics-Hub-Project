@@ -140,8 +140,12 @@ export class MailchimpAPIClient {
     return res.map((c: any) => ({id: c.id, name: c.settings.title}));
   }
   async customerJourneys(): Promise<MailchimpEntity[]> {
-    const res = await this.request('/customer-journeys/journeys?fields=journeys.id,journeys.journey_name', 1000);
-    return res.data.journeys.map((c: any) => ({id: c.id, name: c.journey_name}));
+    const res = await this.request(
+      '/customer-journeys/journeys?fields=journeys.id,journeys.journey_name',
+      1000,
+      'journeys'
+    );
+    return res.data.map((c: any) => ({id: c.id, name: c.journey_name}));
   }
 
   async listsReport(page?: number) {

@@ -66,6 +66,8 @@ export class AmazonAPIClient {
   }
 
   private async getProfiles(): Promise<Dictionary<AmazonAdsSubAccount>> {
+    const profiles: Dictionary<AmazonAdsSubAccount> = {};
+
     // https://advertising.amazon.com/API/docs/en-us/reference/2/profiles
     const adAccountsReq = await this.request(
       `${amazonAdsRegions[this.account.token.region].apiUrl}v2/profiles`,
@@ -73,17 +75,24 @@ export class AmazonAPIClient {
       this.baseHeaders
     );
 
-    const profiles = adAccountsReq.data
-      .filter((account: any) => account.accountInfo.type === 'seller' || account.accountInfo.type === 'vendor')
-      .map((account: any) => ({
-        id: String(account.profileId),
-        name: account.accountInfo.name,
-        type: account.accountInfo.type,
-        currency: account.currencyCode,
-        marketplaceId: account.accountInfo.marketplaceStringId,
-        timezone: account.timezone,
-      }));
-    return profiles as Dictionary<AmazonAdsSubAccount>;
+    const adAccounts = adAccountsReq.data;
+    adAccounts.forEach((account: any) => {
+      // Amazon Ads reporting support only seller and vendor accounts (for example, type agency is not allowed)
+      if (account.accountInfo.type === 'seller' || account.accountInfo.type === 'vendor') {
+        const profileId = String(account.profileId);
+
+        profiles[profileId] = {
+          id: profileId,
+          name: account.accountInfo.name,
+          type: account.accountInfo.type,
+          currency: account.currencyCode,
+          marketplaceId: account.accountInfo.marketplaceStringId,
+          timezone: account.timezone,
+        };
+      }
+    });
+
+    return profiles;
   }
 
   private async getManagedProfiles(): Promise<Dictionary<AmazonAdsSubAccount>> {

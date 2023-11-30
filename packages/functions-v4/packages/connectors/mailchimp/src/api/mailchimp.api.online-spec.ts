@@ -101,7 +101,7 @@ describe('Mailchimp API', () => {
     const journeys = await client.customerJourneys();
     const report = await client.customerJourneysReport(journeys[0].id);
 
-    expect(isExcludeFields(report.data, ['_links'])).toBeTruthy();
+    expect(isExcludeFields(report.data.steps, ['action_settings'])).toBeTruthy();
   }, 10000);
 
   it('should get list growth report report without excluded fields', async () => {

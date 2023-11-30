@@ -6,23 +6,23 @@ import {MailchimpAuth} from '../../../auth/mailchimp.auth';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
-export interface MailchimpCustomersJourneysReportConfig extends ReportDataConfig {
+export interface MailchimpCustomerJourneysReportConfig extends ReportDataConfig {
   customer_journey_id: string;
 }
 
-export class MailchimpCustomersJourneysReport extends DateInvariantConnectorReport<
+export class MailchimpCustomerJourneysReport extends DateInvariantConnectorReport<
   MailchimpAccount,
-  MailchimpCustomersJourneysReportConfig
+  MailchimpCustomerJourneysReportConfig
 > {
   type = 'customer_journeys';
 
-  async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpCustomersJourneysReportConfig) {
+  async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpCustomerJourneysReportConfig) {
     const client = MailchimpAuth.getClient(account);
     const day: string = toShortISO(new Date());
 
     const journeys = await client.customerJourneysReport(config.customer_journey_id, config.page);
 
-    const report = journeys.data.steps
+    const report = journeys.data
       .filter((step: any) => step.step_type === 'action-send_email')
       .map((c: any) => c.action_details.email)
       .map((c: any) => {

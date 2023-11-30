@@ -33,11 +33,11 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as express from 'express';
-import {BadRequestError} from '../../utils/errors/errors';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {ReportFilter} from '../../../../shared/types/filter/filter';
 import {accountsService} from '../../services';
 import {DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
+import {BadRequestError} from '../../utils/errors/errors';
 
 export interface FacebookAdAccount {
   id: string;
@@ -236,6 +236,9 @@ export class FacebookAdsConnector extends DataConnector<
       accountsFields.push('business');
       accountsFields.push('business_name');
     }
+    accountsFields.push('ads_management');
+    accountsFields.push('ads_read');
+    accountsFields.push('attribution_read');
     try {
       let adAccounts: FacebookAdAccount[] = await this.provider.requestSync('me/adaccounts', token, accountsFields, {
         limit: 1000,
@@ -354,6 +357,7 @@ export class FacebookAdsConnector extends DataConnector<
 
   getConfigName(account: FacebookAccount, config: any) {
     const adAccounts = account.accounts || [];
+    console.log(adAccounts.map(a => a.id));
     const adAccount = adAccounts.find(a => a.id === config[this.configMainKey]);
     if (!adAccount) {
       return super.getConfigName(account, config);
@@ -400,7 +404,6 @@ export class FacebookAdsConnector extends DataConnector<
         semanticType: 'TEXT',
       },
     });
-
     // Add custom conversions
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
@@ -612,7 +615,7 @@ export class FacebookAdsConnector extends DataConnector<
   ) {
     const limit = (config.page ? config.page.limit || null : null) || 1000;
     const after = config.page ? config.page.after || undefined : undefined;
-
+    await this.getAdAccounts(account.token);
     const req = await this.provider.asyncReportData(account, dateRange, config, reportInfo, reportStatus, limit, after);
 
     switch (config.type) {

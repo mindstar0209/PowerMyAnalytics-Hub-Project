@@ -7,22 +7,22 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {MailchimpConnector} from '../mailchimp.connector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
-import {MailchimpCustomersJourneysReport, MailchimpCustomersJourneysReportConfig} from './customer_journeys.report';
+import {MailchimpCustomerJourneysReport, MailchimpCustomerJourneysReportConfig} from './customer_journeys.report';
 import path from 'path';
 
 describe('Mailchimp Customer journeys report', () => {
   const account = {id: '33369841'} as unknown as MailchimpAccount;
 
-  let report: MailchimpCustomersJourneysReport;
+  let report: MailchimpCustomerJourneysReport;
   let dateRange: DateRange;
-  let config: MailchimpCustomersJourneysReportConfig;
+  let config: MailchimpCustomerJourneysReportConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new MailchimpCustomersJourneysReport();
+    report = new MailchimpCustomerJourneysReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'customer_journeys', customer_journey_id: '2175ff6dff'};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/customer_journeys.json'));
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/customer_journeys.json')).steps;
   });
 
   it('should get empty queries', async () => {
@@ -56,13 +56,13 @@ describe('Mailchimp Customer journeys report', () => {
   testConnectorReport(
     account,
     new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new MailchimpCustomersJourneysReport(),
+    new MailchimpCustomerJourneysReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'send_time'
+    undefined
   );
 
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse({steps: []}));
+    setupMockReport(() => new DataResponse([]));
 
     const journeys = await report.report(account, dateRange, config);
 
@@ -72,7 +72,7 @@ describe('Mailchimp Customer journeys report', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse({steps: []}, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 

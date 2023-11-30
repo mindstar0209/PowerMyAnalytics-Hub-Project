@@ -188,7 +188,7 @@ export class MailchimpAPIClient {
     return this.request(
       `/customer-journeys/journeys/${customerJourneyId}/steps?exclude_fields=steps.action_details.email._links,steps.action_settings`,
       1000,
-      'customer-journeys',
+      'steps',
       page || 0
     );
   }

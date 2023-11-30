@@ -344,7 +344,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
             config.customer_journey_id +
             '/steps?exclude_fields=steps.action_details.email._links,steps.action_settings',
           1000,
-          'customer-journeys',
+          'steps',
           config.page || 0
         );
         const cReportData = cReport.data
@@ -353,7 +353,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
           .map((c: any) => {
             const email_id = c.id;
             delete c.id;
-            delete c.workflow_id; // Just another name for automation id
+            delete c.type; // alias for step.step_type
             const automation_emails_sent = c.emails_sent;
             delete c.emails_sent;
 

@@ -124,7 +124,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
       client,
       '/customer-journeys/journeys?fields=journeys.id,journeys.journey_name',
       1000,
-      'customer-journeys'
+      'journeys'
     );
     return res.map((c: any) => ({id: c.id, name: c.journey_name}));
   }

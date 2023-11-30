@@ -58,7 +58,8 @@ describe('Mailchimp Customer journeys report', () => {
     new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new MailchimpCustomerJourneysReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    undefined
+    undefined,
+    {type: 'customer_journey', customer_journey_id: 'abc'}
   );
 
   it('should get an empty report', async () => {

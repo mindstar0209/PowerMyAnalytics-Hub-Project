@@ -10,6 +10,7 @@ export type TwitterTweetsReportConfig = ReportDataConfig;
 export class TwitterTweetsReport extends ConnectorReport<TwitterAccount, TwitterTweetsReportConfig> {
   type = 'tweets';
 
+  isLive = false;
   maxReportDays = Infinity;
 
   async report(account: TwitterAccount, dateRange: DateRange, config: TwitterTweetsReportConfig) {

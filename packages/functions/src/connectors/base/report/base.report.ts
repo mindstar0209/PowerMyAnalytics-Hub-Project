@@ -96,11 +96,11 @@ export class DataConnectorReport {
 
     this.resFields = new Set(params.fields);
 
-    // The report should timeout after 60 seconds for apps script sources (Data Studio and Google Sheets)
+    // The report should timeout after ~6min (appscript Script runtime quota) for apps script sources (Data Studio and Google Sheets)
     if (params.source && ['google_data_studio', 'google_sheets'].includes(params.source)) {
       this.timeoutId = setTimeout(() => {
         throw new CodedError(408, 'Timeout: The request has timed out');
-      }, 60 * 1000);
+      }, 330 * 1000); // 5.5min since we have gap between the beginning of the execution and the timeout initialization
     }
   }
 

@@ -41,6 +41,7 @@ export class MailchimpCustomerJourneysReport extends DateInvariantConnectorRepor
           send_time: c.send_time !== '' ? new Date(c.send_time) : null,
         };
       });
+
     return new DataResponse(report, journeys.extras, account.timezone);
   }
 

@@ -128,6 +128,7 @@ export class MailchimpAPIClient {
       1000,
       'campaigns'
     );
+
     return res.map((c: any) => ({id: c.id, name: c.settings.title}));
   }
 
@@ -137,6 +138,7 @@ export class MailchimpAPIClient {
       1000,
       'automations'
     );
+
     return res.map((c: any) => ({id: c.id, name: c.settings.title}));
   }
   async customerJourneys(): Promise<MailchimpEntity[]> {
@@ -145,6 +147,7 @@ export class MailchimpAPIClient {
       1000,
       'journeys'
     );
+
     return res.data.map((c: any) => ({id: c.id, name: c.journey_name}));
   }
 

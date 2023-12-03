@@ -13,7 +13,7 @@ import {clientId} from '../auth/twitter.auth';
 export class TwitterAPIClient {
   constructor(private account: TwitterAccount) {}
 
-  async request(path: string, type: string, otherParams: any = {}): Promise<DataResponse> {
+  private async request(path: string, type: string, otherParams: any = {}): Promise<DataResponse> {
     const token = this.account.token;
 
     console.info('Requesting Twitter', path, token, type, otherParams);
@@ -41,28 +41,39 @@ export class TwitterAPIClient {
                 const message = error.allErrors[0].message;
                 if (message === 'Too many requests') {
                   reject(new httpErrors.TooManyRequests('Too many requests. Please wait 15 minutes and try again'));
+                } else {
+                  const errorCode = error.allErrors[0].code;
+                  if (errorCode === 'ACTION_NOT_ALLOWED' || errorCode === 'UNAUTHORIZED_ACCESS') {
+                    reject(new httpErrors.Unauthorized(message));
+                  }
+                  if (errorCode === 'INVALID_ACCOUNT_SERVICE_LEVEL') {
+                    resolve(new DataResponse([message]));
+                  } else {
+                    reject(new httpErrors.BadRequest(message));
+                  }
                 }
-
-                const errorCode = error.allErrors[0].code;
-                if (errorCode === 'ACTION_NOT_ALLOWED' || errorCode === 'UNAUTHORIZED_ACCESS') {
-                  reject(new httpErrors.Unauthorized(message));
+              } else {
+                reject(error);
+              }
+            } else {
+              const extras = [];
+              // The Twitter servers are up, but overloaded with requests. Try again later.
+              if (resp?.statusCode === 503) {
+                if ('cursor' in otherParams) {
+                  extras.push(new PaginationComplexResponse({cursor: otherParams.cursor}));
+                } else {
+                  extras.push(new PaginationComplexResponse(null));
                 }
+              }
+              const json = res.data ? res.data : [];
 
-                reject(new httpErrors.BadRequest(message));
+              // pagination
+              if (res.next_cursor) {
+                extras.push(new PaginationComplexResponse({cursor: res.next_cursor}));
               }
 
-              reject(error);
+              resolve(new DataResponse(json, extras));
             }
-
-            const json = res.data;
-
-            // pagination
-            const extras = [];
-            if (res.next_cursor) {
-              extras.push(new PaginationComplexResponse({cursor: res.next_cursor}));
-            }
-
-            resolve(new DataResponse(json, extras));
           }
         );
       });
@@ -115,7 +126,7 @@ export class TwitterAPIClient {
 
   async tweets(adAccountID: string, page: any = {}) {
     // https://developer.twitter.com/en/docs/twitter-ads-api/creatives/api-reference/tweets
-    const tweets = await this.request(`accounts/${adAccountID}/tweets`, 'get', {
+    const tweets = await this.requestSync(`accounts/${adAccountID}/tweets`, 'get', {
       count: 1000,
       tweet_type: 'PUBLISHED',
       timeline_type: 'ORGANIC',
@@ -124,12 +135,11 @@ export class TwitterAPIClient {
       exclude_replies: true,
       ...page,
     });
-
     // The API is not stable, and for some reason we do not get a tweets array even we have next page
-    if (!Array.isArray(tweets.data)) {
+    if (!Array.isArray(tweets)) {
       throw new Error('API is not stable, sometimes it missing the tweets array, should investigate');
     }
 
-    return tweets;
+    return new DataResponse(tweets);
   }
 }

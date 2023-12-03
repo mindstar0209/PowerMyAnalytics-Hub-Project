@@ -286,7 +286,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
 
     return {
       id: res.id,
-      name: res.domain ? res.domain.split('.myshopify.com')[0] : res.name,
+      name: res.domain ? res.domain.split('.myshopify.com')[0] : res.name, // #3638
       email: res.email,
       photoURL: null,
       currency: res.currency,

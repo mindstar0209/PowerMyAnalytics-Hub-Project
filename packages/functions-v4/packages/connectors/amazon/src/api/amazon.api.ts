@@ -160,15 +160,8 @@ export class AmazonAPIClient {
   }
 
   async adGroupsAndCampaigns(config: AmazonAdsReportDataConfig, reportType: string) {
-    // const headers: any = {
-    //   'Amazon-Advertising-API-ClientId': this.account.token.clientId,
-    //   'Amazon-Advertising-API-Scope': config.profile_id,
-    //   Authorization: 'Bearer ' + this.account.token.access_token,
-    // };
-
     let method,
       path,
-      // contentType,
       otherParams = {};
     let body: Dictionary | null = {};
     const headers = this.buildHeaders(config);
@@ -182,10 +175,6 @@ export class AmazonAPIClient {
         include: ['ARCHIVED', 'PAUSED', 'ENABLED'],
       };
 
-      // const singularType = config.type.slice(0, -1);
-      // contentType = config.campaignType === 'sp' ?`application/vnd.sp${singularType}.v3+json` : `application/vnd.sbadgroupresource.v4+json`;
-      // headers['Accept'] = contentType;
-      // headers['Content-Type'] = contentType;
       const pathSp = `${amazonAdsRegions[this.account.token.region].apiUrl}${config.campaignType}/${config.type}/list`;
       const pathSb = `${amazonAdsRegions[this.account.token.region].apiUrl}${config.campaignType}/v4/${
         config.type
@@ -243,13 +232,6 @@ export class AmazonAPIClient {
       }
     );
     return req.data;
-  }
-
-  fixIds(txt: string) {
-    // campaignId and adGroupId are numbers (javascript cant handle big integers, convert to string)
-    return txt
-      .replace(/"campaignId": ?(\d+)/g, '"campaignId":$1,"newCampaignId":"$1"')
-      .replace(/"adGroupId": ?(\d+)/g, '"adGroupId":$1,"newAdGroupId":"$1"');
   }
 
   async downloadReport(reportStatus: any, config: AmazonAdsReportDataConfig) {

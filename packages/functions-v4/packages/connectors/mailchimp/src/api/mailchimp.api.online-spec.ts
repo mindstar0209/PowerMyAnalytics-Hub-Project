@@ -34,7 +34,7 @@ describe('Mailchimp API', () => {
     expect(metadataLogin.email).toEqual('promotions@greekmarket.com');
     expect(metadata.accountname).toEqual('Greek Market');
     expect(metadataLogin.avatar).toEqual(
-      'http://gallery.mailchimp.com/6e8c5b4a8e225fa7017f825b9/avatar/GreekMarketLogo.jpg'
+      'https://mcusercontent.com/6e8c5b4a8e225fa7017f825b9/avatar/ffb639f3-9d43-4b34-a3bb-23e5f87da90d.jpg'
     );
 
     expect(dcSpy).toHaveBeenCalledWith(account.metadata.dc);
@@ -99,12 +99,9 @@ describe('Mailchimp API', () => {
 
   it('should get customer journeys report without excluded fields', async () => {
     const journeys = await client.customerJourneys();
-    if (journeys.length > 0) {
-      const report = await client.customerJourneysReport(journeys[0].id);
+    const report = await client.customerJourneysReport(journeys[0].id);
 
-      expect(isExcludeFields(report.data.steps, ['action_settings'])).toBeTruthy();
-    }
-    expect(journeys).toBeDefined();
+    expect(isExcludeFields(report.data, ['action_settings'])).toBeTruthy();
   }, 10000);
 
   it('should get list growth report report without excluded fields', async () => {

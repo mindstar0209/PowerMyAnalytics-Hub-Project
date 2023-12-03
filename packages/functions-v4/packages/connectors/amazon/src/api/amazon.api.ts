@@ -161,11 +161,10 @@ export class AmazonAPIClient {
 
     let method,
       path,
-      headers,
       // contentType,
       otherParams = {};
     let body: Dictionary | null = {};
-    headers = this.buildHeaders(config);
+    const headers = this.buildHeaders(config);
     if (config.campaignType !== 'sd') {
       // https://advertising.amazon.com/API/docs/en-us/sponsored-products/3-0/openapi/prod#tag/Campaigns/operation/ListSponsoredProductsCampaigns
       if (config.page) {
@@ -240,8 +239,10 @@ export class AmazonAPIClient {
   }
 
   fixIds(txt: string) {
-    // Ids are numbers (javascript cant handle big integers, convert to string)
-    return txt.replace(/"campaignId": ?(\d+)/g, '"campaignId":"$1"').replace(/adGroupId": ?(\d+)/g, 'adGroupId":"$1"');
+    // campaignId and adGroupId are numbers (javascript cant handle big integers, convert to string)
+    return txt
+      .replace(/"campaignId": ?(\d+)/g, '"campaignId":$1,"newCampaignId":"$1"')
+      .replace(/"adGroupId": ?(\d+)/g, '"adGroupId":$1,"newAdGroupId":"$1"');
   }
 
   async downloadReport(reportStatus: any, config: AmazonAdsReportDataConfig) {
@@ -261,8 +262,8 @@ export class AmazonAPIClient {
     }
     const content = await new RemoteUnZipper(downloadUrl as string, 'gz').load();
     console.info('done downloading');
-    const text = this.fixIds(content as string);
+    const report = this.fixIds(content as string);
 
-    return this.fieldsMapper.buildData(JSON.parse(text as string));
+    return this.fieldsMapper.buildData(JSON.parse(report as string));
   }
 }

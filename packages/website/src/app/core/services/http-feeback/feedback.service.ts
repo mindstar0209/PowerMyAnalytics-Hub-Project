@@ -16,6 +16,6 @@ export class FeedbackService extends BaseService {
     return this.http
       .post(this.endpoint + '/create-survey-response', feedbackData)
       .pipe(first())
-      .toPromise() as Promise<unknown>;
+      .toPromise() as Promise<Response>;
   }
 }

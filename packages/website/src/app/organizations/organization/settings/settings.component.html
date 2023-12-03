@@ -73,7 +73,11 @@
                   *ngIf="billingService.canCancel(organization, user)"
                   [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
                   (click)="
-                    openDialog(organization.id, t('cancelSubscriptionConfirm'), t('cancelSubscriptionConfirmContent'))
+                    openExitSurvey(
+                      organization.id,
+                      t('cancelSubscriptionConfirm'),
+                      t('cancelSubscriptionConfirmContent')
+                    )
                   ">
                   <mat-icon class="button-icon">logout</mat-icon>
                   {{ t('cancelSubscription') }}
@@ -97,7 +101,7 @@
                   *ngIf="billingService.canPause(organization, user)"
                   [disabled]="!billingService.canChangeSubscriptionStatus(organization, user)"
                   (click)="
-                    pauseTogglePlan(
+                    openPauseSurvey(
                       organization.billing.status,
                       t('pauseSubscriptionConfirm', {name: organization.name})
                     )

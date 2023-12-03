@@ -22,7 +22,8 @@ import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {Router} from '@angular/router';
 import {SettingsService} from '@core/services/settings/settings.service';
 import {BillingService} from '@core/services/billing/billing.service';
-import {SurveyComponent} from './survey/survey.component';
+import {ExitSurveyComponent} from './exit-survey/exit-survey.component';
+import {PauseSurveyComponent} from './pause-survey/pause-survey.component';
 
 interface SettingItem {
   itemKey: string;
@@ -243,8 +244,8 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       )
       .subscribe();
   }
-  async openDialog(id, confirm, content) {
-    const dialogRef = this.survey.open(SurveyComponent, {
+  async openExitSurvey(id, confirm, content) {
+    const dialogRef = this.survey.open(ExitSurveyComponent, {
       width: '80%',
       minWidth: '588px',
       minHeight: '366px',
@@ -268,6 +269,37 @@ export class SettingsComponent extends BaseComponent implements OnInit {
             verticalPosition: 'bottom',
           });
           await this.cancelSubscription(id, confirm, content);
+        }
+      } catch (e) {
+        throw e.message;
+      }
+    });
+  }
+  async openPauseSurvey(status, confirm) {
+    const dialogRef = this.survey.open(PauseSurveyComponent, {
+      width: '80%',
+      minWidth: '588px',
+      minHeight: '366px',
+      maxWidth: '765px',
+      autoFocus: false,
+      panelClass: ['survey-dialog'],
+      data: {
+        admin: this.user.isAdmin,
+        subId: this.organization.billing.subscriptionId,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(async result => {
+      try {
+        if (result === 'adminCancel') {
+          await this.pauseTogglePlan(status, confirm);
+        }
+        if (result === true) {
+          this.snackBar.open('Thank you for your feedback!' + '\n', null, {
+            duration: 5000,
+            verticalPosition: 'bottom',
+          });
+          await this.pauseTogglePlan(status, confirm);
         }
       } catch (e) {
         throw e.message;

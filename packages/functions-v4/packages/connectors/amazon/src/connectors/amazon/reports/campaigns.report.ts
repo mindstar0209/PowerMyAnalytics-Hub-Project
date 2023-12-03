@@ -17,6 +17,7 @@ export class AmazonCampaignsReport extends AmazonBaseDimensionsReport {
       delete datum.bidding;
       delete datum.creative;
       delete datum.dynamicBidding;
+      delete datum.smartDefault;
 
       if (campaignType === 'sp') {
         datum.campaignTargetingType = datum.targetingType; // #3527

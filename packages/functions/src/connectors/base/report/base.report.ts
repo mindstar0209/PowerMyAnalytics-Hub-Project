@@ -527,10 +527,6 @@ export class DataConnectorReport {
         yield chunk;
       }
 
-      if (this.timeoutId) {
-        clearTimeout(this.timeoutId);
-      }
-
       await this.updateLog({
         status: 200,
         responseBytes,
@@ -550,10 +546,6 @@ export class DataConnectorReport {
 
     try {
       const report = await this.getWrapped();
-
-      if (this.timeoutId) {
-        clearTimeout(this.timeoutId);
-      }
 
       await this.updateLog({
         status: 200,

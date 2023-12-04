@@ -211,7 +211,10 @@ export abstract class DataConnector<
     let reportStatus: any, account: T;
     do {
       await wait(this.asyncPollingWait);
-      if (asyncLocalStorage.getStore() === undefined) throw new CodedError(503, 'Timeout: The request has timed out');
+      // The report should timeout after ~6min (appscript Script runtime quota) for apps script sources (Data Studio and Google Sheets)
+      if (asyncLocalStorage.getStore() === undefined) {
+        throw new CodedError(503, 'Timeout: The request has timed out');
+      }
       console.info(`Polling report reportInfo ${reportInfo} executionId ${asyncLocalStorage.getStore()}`);
 
       account = await this.provider.getAccountByData(account_); // Refresh token if needed

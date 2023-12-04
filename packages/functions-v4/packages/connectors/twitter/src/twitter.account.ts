@@ -5,6 +5,6 @@ export interface TwitterAccount extends ProviderAccountDocument {
 }
 
 export interface TwitterSubAccount {
-  id: string;
+  ad_accountId: string;
   name: string;
 }

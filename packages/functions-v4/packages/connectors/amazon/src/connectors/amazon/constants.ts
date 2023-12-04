@@ -76,6 +76,7 @@ export const amazonAdsSBVideoMetrics: string[] = [
 // https://advertising.amazon.com/API/docs/en-us/concepts/reporting/report-types#available-metrics
 export const amazonAdsMetrics: TypedDictionary<AmazonAdsCampaignType, string[]> = {
   sp: [
+    'date',
     'campaignId',
     'clicks',
     'cost',
@@ -172,6 +173,7 @@ export const amazonAdsReportAdditionalMetrics: Dictionary<string[]> = {
 
 export const amazonAdsAsinsReportMetrics: TypedDictionary<AmazonAdsCampaignType, string[]> = {
   sp: [
+    'date',
     'campaignId',
     'adGroupId',
     'asin',
@@ -267,6 +269,14 @@ export const amazonFieldsLegacyToAPI: Dictionary<string> = {
   keywordStatus: 'adKeywordStatus',
   targetingExpression: 'keyword',
   targetingType: 'keywordType',
+};
+
+export const spCampaignReportIdFields = ['campaignBiddingStrategy', 'costPerClick'];
+
+export const campaignBiddingStrategy: Dictionary<string> = {
+  legacy: 'Dynamic bids - down only',
+  optimizeForSales: 'Dynamic bids - up and down',
+  manual: 'Fixed bids',
 };
 
 export interface AmazonMWSMarketplace {

@@ -41,7 +41,8 @@ export type GoogleAdsType =
   | 'geotargets_postal_code'
   | 'age'
   | 'gender'
-  | 'shopping';
+  | 'shopping'
+  | 'local_service_leads';
 
 export interface GoogleAdsReportDataConfig extends ReportDataConfig {
   type: GoogleAdsType;
@@ -226,6 +227,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     'age',
     'gender',
     'shopping',
+    'local_service_leads',
   ];
 
   constructor() {
@@ -1161,6 +1163,29 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           };
 
           return {...fixed, ...this.camelToSnakeCase(datum.metrics), ...this.camelToSnakeCase(datum.segments)};
+        });
+        return new DataResponse(report, req.extras);
+
+      case 'local_service_leads':
+        req = await reportQuery(googleAdsSqlQueries[config.type] + ` BETWEEN '${start}' AND '${end}'`);
+        res = req.data.results || [];
+
+        report = res.map((datum: any) => {
+          const lsl = datum.localServicesLead;
+          const date = lsl.creationDateTime;
+          const fixed: any = {
+            lead_id: datum.localServicesLead.id,
+            date,
+            month: toShortISO(date, 'month').replace('-', ''),
+            business_category: lsl.categoryId?.split('xcat:service_area_')[1],
+            service_type: lsl.serviceId,
+            phone_number: lsl.contactDetails.phoneNumber,
+            consumer_name: lsl.contactDetails.consumerName,
+            lead_type: lsl.leadType,
+            lead_status: lsl.leadStatus,
+            lead_charged_status: lsl.leadCharged ? 'Charged' : 'Not Charged',
+          };
+          return fixed;
         });
         return new DataResponse(report, req.extras);
 

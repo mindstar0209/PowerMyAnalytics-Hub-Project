@@ -62,6 +62,12 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
       name: 'shop',
       displayName: 'Store address',
       helpText: 'Example: greekmarket.myshopify.com',
+      options: [
+        {
+          label: 'Follow the instructions in this article to connect.',
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-shopify',
+        },
+      ],
     },
   ]);
 

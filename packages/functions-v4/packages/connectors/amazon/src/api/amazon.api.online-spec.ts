@@ -68,7 +68,6 @@ describe('Amazon Ads API', () => {
   it('should get adGroup sp report', async () => {
     configSp.type = 'adGroups';
     const adgroup = await client.adGroupsAndCampaigns(configSp, 'adGroups');
-
     expect(adgroup.data).toBeDefined();
   }, 500000);
 

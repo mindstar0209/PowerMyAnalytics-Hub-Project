@@ -29,6 +29,7 @@ export class GoogleAPIClient {
       const waitSeconds = Math.pow(2, backoffPower) + Math.random();
       console.log('Waiting', waitSeconds, 'seconds');
       await wait(Math.round(waitSeconds * 1000)); //Exponential backoff as per google spec https://developers.google.com/analytics/devguides/reporting/core/v3/errors#backoff
+      checkAsyncLocalStorageForTimeout();
     }
 
     if (!url.includes('bigquery')) {

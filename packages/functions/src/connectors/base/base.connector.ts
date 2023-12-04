@@ -55,7 +55,7 @@ import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
 import {GetFilesOptions} from '@google-cloud/storage/build/src/bucket';
-import {asyncLocalStorage} from '../../http/async/asyncLocalStorage';
+import {checkAsyncLocalStorageForTimeout} from '../../http/async/asyncLocalStorage';
 import {
   httpClientsTimoutMiddleWare,
   httpClientsTimoutTerminationMiddleWare,
@@ -211,11 +211,7 @@ export abstract class DataConnector<
     let reportStatus: any, account: T;
     do {
       await wait(this.asyncPollingWait);
-      // The report should timeout after ~6min (appscript Script runtime quota) for apps script sources (Data Studio and Google Sheets)
-      if (asyncLocalStorage.getStore() === undefined) {
-        throw new CodedError(503, 'Timeout: The request has timed out');
-      }
-      console.info(`Polling report reportInfo ${reportInfo} executionId ${asyncLocalStorage.getStore()}`);
+      checkAsyncLocalStorageForTimeout();
 
       account = await this.provider.getAccountByData(account_); // Refresh token if needed
       try {

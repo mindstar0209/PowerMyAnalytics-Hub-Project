@@ -21,31 +21,23 @@ export class HubspotEmailsStatsReport extends LifetimeConnectorReport<HubspotAcc
     const req = await client.emailStatistics(config.page);
 
     const res = req.data.objects.filter((r: any) => r.stats);
-    const report = res.map((datum: any) =>
-      Object.assign(
-        Object.assign(
-          {
-            date: today,
-            publishDate: new Date(datum.publishDate),
-            campaignName: datum.campaignName,
-            campaignUtm: datum.campaignUtm,
-            type: datum.emailType,
-            name: datum.name,
-            primaryEmailCampaignId: datum.primaryEmailCampaignId,
-            reportId: datum.id,
-            subject: datum.subject,
-            url: datum.url,
-            fromName: datum.fromName,
-            replyTo: datum.replyTo,
-          },
-          datum.stats.counters
-        ),
-        {
-          open_device_breakdown: JSON.stringify(datum.stats.deviceBreakdown.open_device_type),
-          click_device_breakdown: JSON.stringify(datum.stats.deviceBreakdown.click_device_type),
-        }
-      )
-    );
+    const report = res.map((datum: any) => ({
+      date: today,
+      publishDate: new Date(datum.publishDate),
+      campaignName: datum.campaignName,
+      campaignUtm: datum.campaignUtm,
+      type: datum.emailType,
+      name: datum.name,
+      primaryEmailCampaignId: datum.primaryEmailCampaignId,
+      reportId: datum.id,
+      subject: datum.subject,
+      url: datum.url,
+      fromName: datum.fromName,
+      replyTo: datum.replyTo,
+      ...datum.stats.counters,
+      open_device_breakdown: JSON.stringify(datum.stats.deviceBreakdown.open_device_type),
+      click_device_breakdown: JSON.stringify(datum.stats.deviceBreakdown.click_device_type),
+    }));
 
     return new DataResponse(report, req.extras);
   }

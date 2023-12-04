@@ -16,7 +16,7 @@ import {
   equallySplitTime,
 } from '@pma-functions/shared/src/split-date-range/split-date-range';
 
-import {HubSpotReportDataConfig} from '../connectors/hubspot/constants';
+import {HubspotPropertiesTypes, HubSpotReportDataConfig} from '../connectors/hubspot/constants';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {HubSpotAuth} from '../auth/hubspot.auth';
@@ -42,7 +42,7 @@ export class HubspotAPIClient {
     delete owner.portalId;
 
     // timezone and currency
-    const me = await this.accountDetail();
+    const me = await this.accountDetails();
 
     return {
       id: String(access.hub_id),
@@ -57,7 +57,7 @@ export class HubspotAPIClient {
     };
   }
 
-  private async accountDetail() {
+  private async accountDetails() {
     // https://legacydocs.hubspot.com/docs/methods/get-account-details
     const meReq = await this.request('integrations/v1/me');
 
@@ -168,10 +168,14 @@ export class HubspotAPIClient {
 
     // pagination CRM
     if (json.paging) {
-      return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
+      return this.paginationCRM(json);
     }
 
     return req;
+  }
+
+  private paginationCRM(json: any): DataResponse {
+    return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
   }
 
   async associations(body: any) {
@@ -369,7 +373,8 @@ export class HubspotAPIClient {
     return req.data;
   }
 
-  async properties(type: string, version: string): Promise<{default: any[]; custom: any[]}> {
+  async properties(type: string): Promise<{default: any[]; custom: any[]}> {
+    const version = HubspotPropertiesTypes[type];
     // get all contact/deal/ticket properties, include custom hubspot properties (account uniques)
     const req = await this.request(`properties/${version}/${type}/properties`, type);
     const properties = req.data;
@@ -382,7 +387,7 @@ export class HubspotAPIClient {
 
   // get all contact persona (for resolving 'hubspot_owner_id' in deals report)
   async contactPersona(): Promise<Dictionary> {
-    const res = await this.properties('contacts', 'v1');
+    const res = await this.properties('contacts');
     const contactPersona: Dictionary = {};
     res.default
       .find(p => p.name === 'hs_persona')
@@ -423,7 +428,6 @@ export class HubspotAPIClient {
   async pipelineStages(type: string): Promise<Dictionary> {
     //https://legacydocs.hubspot.com/docs/methods/pipelines/get_pipelines_for_object_type
     const req = await this.request(`crm-pipelines/v1/pipelines/${type}`);
-
     const pipelines = req.data.results;
 
     const stages: Dictionary = {};

@@ -22,12 +22,6 @@ export class HubspotPostsReport extends LifetimeConnectorReport<HubspotAccount, 
       const posts = await client.posts();
 
       const report = posts.map((datum: any) => {
-        // TODO unused assigment
-        datum.form_id = datum.breakdown;
-
-        delete datum.breakdown;
-        delete datum.mappedBreakdown;
-
         return {
           date: new Date(datum.triggerAt),
           createdAt: new Date(datum.createdAt),

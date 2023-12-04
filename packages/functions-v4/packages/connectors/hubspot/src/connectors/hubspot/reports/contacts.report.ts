@@ -22,6 +22,7 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
     'recent_conversion_date',
   ];
   groupKeys = ['hs_object_id'];
+  interpolate = false;
 
   joins = {companies: {isUnique: true, keys: ['company_hs_object_id']}};
 

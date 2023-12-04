@@ -15,6 +15,7 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
   type = 'tickets';
   dateColumns = ['createdate'];
   groupKeys = ['ticket_hs_object_id'];
+  interpolate = false;
   isDateRangeExclusive = true;
   isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
 
@@ -66,7 +67,6 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
       // resolve ids
       datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
       const pipelineId = datum.hs_pipeline;
-
       if (pipelineId in ticketStages) {
         datum.hs_pipeline = ticketStages[pipelineId].label;
         datum.hs_pipeline_stage = ticketStages[pipelineId].stages[datum.hs_pipeline_stage];

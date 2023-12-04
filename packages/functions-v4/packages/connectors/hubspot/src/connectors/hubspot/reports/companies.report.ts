@@ -10,6 +10,7 @@ export class HubspotCompaniesReport extends LifetimeConnectorReport<HubspotAccou
   type = 'companies';
   dateColumns = ['createdate'];
   groupKeys = ['company_hs_object_id'];
+  interpolate = false;
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);
@@ -43,11 +44,9 @@ export class HubspotCompaniesReport extends LifetimeConnectorReport<HubspotAccou
     return new DataResponse(report, req.extras, account.timezone);
   }
 
-  queries(account: HubspotAccount) {
-    return [];
-  }
-
   reportQueries(account: HubspotAccount) {
-    return [{account_id: account.id, type: this.type}];
+    if (account.customObjects && this.type in account.customObjects)
+      return [{account_id: account.id, filter: 'created'}];
+    return [];
   }
 }

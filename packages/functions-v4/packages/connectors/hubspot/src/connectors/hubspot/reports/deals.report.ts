@@ -17,6 +17,7 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
   type = 'deals';
   dateColumns = ['createdate', 'hs_lastmodifieddate', 'closedate'];
   groupKeys = ['deal_hs_object_id'];
+  interpolate = false;
   isDateRangeExclusive = true;
   isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
 
@@ -55,6 +56,7 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
       delete datum.hs_createdate;
       datum.date = datum.createdate;
       datum[`${HubspotPropertiesIdPref[this.type]}hs_object_id`] = datum.hs_object_id; // unique name for object id
+
       for (const field of HubspotRoundingFields) {
         if (datum[field]) {
           // Convert these fields to numbers

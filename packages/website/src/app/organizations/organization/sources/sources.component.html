@@ -121,7 +121,7 @@
 
       <!-- Historic usage (admins only) -->
       <div *ngIf="isAdmin" class="flex-row-end flex-row-align-center note-margin">
-        <mat-form-field class="usage-historic">
+        <mat-form-field id="historic-usage">
           <mat-label>{{ t('historicUsageDate') }}</mat-label>
           <input
             matInput
@@ -129,7 +129,8 @@
             [min]="'2022-05-25'"
             [disabled]="true"
             [(ngModel)]="usageHistoricDate"
-            (dateChange)="getHistoricUsage()" />
+            (dateChange)="getHistoricUsage()"
+            [matTooltip]="'Admins Only'" />
           <mat-datepicker-toggle [for]="billingDate" matSuffix></mat-datepicker-toggle>
           <mat-datepicker #billingDate disabled="false"></mat-datepicker>
         </mat-form-field>

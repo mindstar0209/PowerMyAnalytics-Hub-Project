@@ -352,6 +352,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   setOrganizationName() {
     const name = this.form.get('organizationName').value;
     this.store.dispatch(new SetOrganizationName(name));
+    this.showSaveButton = false;
   }
 
   cancelSubscription(organizationId: string, title: string, message: string = '') {

@@ -11,6 +11,19 @@ export class AmazonAdGroupsReport extends AmazonBaseDimensionsReport {
       res = res = new DataResponse(res.data.adGroups, res.extras);
     }
 
+    if (campaignType === 'sb') {
+      return res.map(datum => {
+        datum.adGroupName = datum.name;
+        datum.newAdGroupId = datum.adGroupId;
+        datum.adGroupId = parseInt(datum.adGroupId);
+        datum.newCampaignId = datum.campaignId;
+        datum.campaignId = parseInt(datum.campaignId);
+        delete datum.name;
+
+        return datum;
+      });
+    }
+
     return res.map(datum => {
       datum.adGroupName = datum.name;
       delete datum.name;

@@ -170,7 +170,6 @@ export class AmazonAPIClient {
       if (config.page) {
         body.nextToken = config.page;
       }
-      // body.includeExtendedDataFields = 'true';
       body.stateFilter = {
         include: ['ARCHIVED', 'PAUSED', 'ENABLED'],
       };

@@ -25,6 +25,12 @@ export class AmazonCampaignsReport extends AmazonBaseDimensionsReport {
         delete datum.budget;
         delete datum.targetingType;
       }
+
+      if (campaignType === 'sb') {
+        datum.newCampaignId = datum.campaignId;
+        datum.campaignId = parseInt(datum.campaignId);
+      }
+
       if (campaignType === 'sd') {
         // build date fields from YYYYMMDD
         ['startDate', 'endDate'].forEach(d => {

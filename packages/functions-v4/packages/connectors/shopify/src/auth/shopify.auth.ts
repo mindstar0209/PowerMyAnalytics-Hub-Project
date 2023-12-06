@@ -232,7 +232,7 @@ export class ShopifyAuth extends TwoStepAuth<ShopifyAccount> {
 
     return {
       id: String(shop.id),
-      name: shop.domain ? shop.domain.split('.myshopify.com')[0] : shop.name, // #3638
+      name: token.shop_id, // #3638
       email: shop.email,
       photoURL: null,
       currency: shop.currency,

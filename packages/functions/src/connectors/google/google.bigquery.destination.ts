@@ -570,7 +570,13 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
     if (field.dataType === 'BOOLEAN') {
       typeBq = 'BOOL';
-    } else if (field.semantics && field.semantics.semanticGroup === 'DATETIME') {
+    } else if (
+      field.semantics &&
+      field.semantics.semanticGroup === 'DATETIME' &&
+      (field.semantics.semanticType === 'YEAR_MONTH_DAY' ||
+        field.semantics.semanticType === 'YEAR_MONTH_DAY_HOUR' ||
+        field.semantics.semanticType === 'YEAR_MONTH_DAY_SECOND')
+    ) {
       typeBq = 'DATETIME';
     } else if (field.semantics && field.semantics.semanticGroup === 'CURRENCY') {
       typeBq = 'NUMERIC';

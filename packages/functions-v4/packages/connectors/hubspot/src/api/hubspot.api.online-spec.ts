@@ -22,7 +22,7 @@ describe('Hubspot API', () => {
   beforeAll(async () => {
     servicesInitFirebase(firestore());
     HubspotAPIClient.rtdb = database();
-    const accountSnapshot = await accountsService.get<HubspotAccount>('hubspot-1162114');
+    const accountSnapshot = await accountsService.get<HubspotAccount>('hubspot-25437283');
     account = await auth.getAccount(accountSnapshot);
   }, 100000);
 
@@ -168,7 +168,9 @@ describe('Hubspot API', () => {
   });
 
   it('should get form req', async () => {
-    const res = await client.formReq('c13c4a76-bfa5-43bc-9dd8-9ccb1a98538e');
+    const forms = await client.formsDimensions();
+
+    const res = await client.formReq(forms.data[0].guid);
 
     expect(res).toBeDefined();
   });
@@ -243,5 +245,25 @@ describe('Hubspot API', () => {
     const res = await client.accountCustomObjects(account);
 
     expect(res).toBeDefined();
+  });
+  it('should get customObject', async () => {
+    const res = await client.accountCustomObjects(account);
+    const dateRange = {
+      start: new Date('2022-01-01'),
+      end: new Date(),
+    };
+    const customOjb = await client.customObject(account, dateRange, {
+      fields: [
+        'deal_hs_object_id',
+        'createdate',
+        'dealstage',
+        'amount',
+        'custom_obj_ceremonies',
+        'hs_analytics_source',
+        'hs_closed_amount',
+      ],
+      type: Object.keys(res)[0],
+    });
+    expect(customOjb).toBeDefined();
   });
 });

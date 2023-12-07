@@ -17,6 +17,7 @@ describe('HubspotCompaniesReport', () => {
     id: '123456',
     scopes: [],
     customproperties: {companies: [{name: 'companieId'}]},
+    customObjects: {custom_obj_REViEWS: {id: '123', name: 'Reviews'}},
   } as unknown as HubspotAccount;
 
   let report: HubspotCompaniesReport;
@@ -59,15 +60,20 @@ describe('HubspotCompaniesReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([]);
+    expect(queries).toEqual([{account_id: '123456'}]);
   });
 
   it('should get the correct reportQueries', async () => {
     const queries = report.reportQueries(account as any);
 
-    const query = queries[0];
-
-    expect(query.account_id).toEqual('123456');
+    expect(queries).toEqual([
+      {account_id: '123456'},
+      {
+        account_id: '123456',
+        company_hs_object_id: '123',
+        filter: 'created',
+      },
+    ]);
   });
 
   it('should get an empty report', async () => {

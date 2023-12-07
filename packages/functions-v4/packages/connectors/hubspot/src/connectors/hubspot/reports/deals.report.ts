@@ -25,7 +25,7 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && this.type in account.customObjects)
-      return await client.customObjects(account, dateRange, config);
+      return await client.customObject(account, dateRange, config);
 
     const dealOwners = account.dealOwners || {};
     const dealStages = account.dealStages || {};
@@ -87,6 +87,10 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
       {account_id: account.id, filter: 'created'},
       {account_id: account.id, filter: 'modified'},
     ];
+  }
+
+  reportQueries(account: HubspotAccount) {
+    return [{account_id: account.id}];
   }
 
   datesConfig() {

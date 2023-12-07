@@ -30,7 +30,7 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && this.type in account.customObjects)
-      return await client.customObjects(account, dateRange, config);
+      return await client.customObject(account, dateRange, config);
 
     const owners = account.dealOwners || {};
     const contactPersona = account.contactPersona || {};

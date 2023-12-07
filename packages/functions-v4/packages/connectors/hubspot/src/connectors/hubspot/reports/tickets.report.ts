@@ -23,7 +23,7 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && this.type in account.customObjects)
-      return await client.customObjects(account, dateRange, config);
+      return await client.customObject(account, dateRange, config);
 
     if (!account.scopes.includes('tickets')) {
       // new optional_scope 16/08/2020
@@ -83,6 +83,13 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
   }
 
   queries(account: HubspotAccount) {
+    return [
+      {account_id: account.id, filter: 'created'},
+      {account_id: account.id, filter: 'modified'},
+    ];
+  }
+
+  reportQueries(account: HubspotAccount) {
     return [
       {account_id: account.id, filter: 'created'},
       {account_id: account.id, filter: 'modified'},

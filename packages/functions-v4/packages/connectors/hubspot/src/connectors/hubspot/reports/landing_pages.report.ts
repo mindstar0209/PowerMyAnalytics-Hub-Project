@@ -18,7 +18,7 @@ export class HubspotLandingPagesReport extends ConnectorReport<HubspotAccount, H
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
-      return await client.customObjects(account, dateRange, config);
+      return await client.customObject(account, dateRange, config);
 
     const {start, end} = formatDateRange(dateRange);
     const dateStart = toShortISO(dateRange.start);
@@ -38,10 +38,12 @@ export class HubspotLandingPagesReport extends ConnectorReport<HubspotAccount, H
   }
 
   queries(account: HubspotAccount) {
-    return [];
+    return [{account_id: account.id}];
   }
 
   reportQueries(account: HubspotAccount) {
-    return [{account_id: account.id}];
+    if (account.customObjects && this.type in account.customObjects)
+      return [{account_id: account.id, filter: 'created'}];
+    return this.queries(account);
   }
 }

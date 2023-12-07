@@ -465,7 +465,7 @@ export class HubspotAPIClient {
     return customObjects;
   }
 
-  async customObjects(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
+  async customObject(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     if (!account.customObjects) throw new Error('Custom objects required!');
 
     if (config.fields) {

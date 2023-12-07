@@ -16,7 +16,7 @@ export class HubspotCompaniesReport extends LifetimeConnectorReport<HubspotAccou
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
-      return await client.customObjects(account, dateRange, config);
+      return await client.customObject(account, dateRange, config);
 
     const customProperties: string[] = account.customproperties
       ? account.customproperties[config.type].map(p => p.name)
@@ -44,9 +44,11 @@ export class HubspotCompaniesReport extends LifetimeConnectorReport<HubspotAccou
     return new DataResponse(report, req.extras, account.timezone);
   }
 
+  queries(account: HubspotAccount) {
+    return [{account_id: account.id}];
+  }
+
   reportQueries(account: HubspotAccount) {
-    if (account.customObjects && this.type in account.customObjects)
-      return [{account_id: account.id, filter: 'created'}];
-    return [];
+    return this.queries(account);
   }
 }

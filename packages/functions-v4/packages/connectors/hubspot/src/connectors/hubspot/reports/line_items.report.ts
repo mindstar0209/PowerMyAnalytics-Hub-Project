@@ -20,7 +20,7 @@ export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccou
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && this.type in account.customObjects)
-      return await client.customObjects(account, dateRange, config);
+      return await client.customObject(account, dateRange, config);
 
     // TODO handling with line items custom properties
     const properties = HubSpotDefaultProperties[this.type];
@@ -69,6 +69,13 @@ export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccou
   }
 
   queries(account: HubspotAccount) {
+    return [
+      {account_id: account.id, filter: 'created'},
+      {account_id: account.id, filter: 'modified'},
+    ];
+  }
+
+  reportQueries(account: HubspotAccount) {
     return [
       {account_id: account.id, filter: 'created'},
       {account_id: account.id, filter: 'modified'},

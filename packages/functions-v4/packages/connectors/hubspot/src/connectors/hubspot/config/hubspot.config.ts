@@ -20,7 +20,7 @@ export class HubspotConnectorConfig extends ConnectorConfig {
 
     await Promise.all(
       Object.entries(HubspotPropertiesTypes).map(async ([type, version]) => {
-        const properties = await client.properties(type, version as unknown as string);
+        const properties = await client.properties(type);
         customproperties[type] = properties.custom.map(p => ({
           name: p.name,
           label: p.label,

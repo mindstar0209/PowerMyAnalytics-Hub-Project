@@ -17,7 +17,7 @@ export abstract class HubspotBaseUtmContentReport extends ConnectorReport<Hubspo
     const client = HubSpotAuth.getClient(account);
 
     if (account.customObjects && config.type in account.customObjects)
-      return await client.customObjects(account, dateRange, config);
+      return await client.customObject(account, dateRange, config);
 
     const {start, end} = formatDateRange(dateRange);
     const dateStart = toShortISO(dateRange.start);
@@ -34,13 +34,5 @@ export abstract class HubspotBaseUtmContentReport extends ConnectorReport<Hubspo
     });
 
     return new DataResponse(report);
-  }
-
-  queries(account: HubspotAccount) {
-    return [];
-  }
-
-  reportQueries(account: HubspotAccount) {
-    return [{account_id: account.id}];
   }
 }

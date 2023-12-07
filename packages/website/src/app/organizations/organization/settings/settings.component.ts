@@ -70,6 +70,9 @@ export class SettingsComponent extends BaseComponent implements OnInit {
 
   // Hub settings
   form: FormGroup;
+  organizationName = '';
+  originalName = '';
+  showSaveButton = false;
 
   // Other settings
   settingGroups: SettingGroup[] = [
@@ -243,6 +246,18 @@ export class SettingsComponent extends BaseComponent implements OnInit {
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+    this.form
+      .get('organizationName')
+      .valueChanges.pipe(
+        distinctUntilChanged(),
+        tap(value => {
+          this.showSaveButton = value !== this.organization.name;
+        })
+      )
+      .subscribe();
+  }
+  resetOrganizationName() {
+    this.form.patchValue({organizationName: this.organization.name});
   }
   async openExitSurvey(id, confirm, content) {
     const dialogRef = this.survey.open(ExitSurveyComponent, {
@@ -337,6 +352,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   setOrganizationName() {
     const name = this.form.get('organizationName').value;
     this.store.dispatch(new SetOrganizationName(name));
+    this.showSaveButton = false;
   }
 
   cancelSubscription(organizationId: string, title: string, message: string = '') {

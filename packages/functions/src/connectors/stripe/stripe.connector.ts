@@ -206,9 +206,6 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
         report = [];
 
-        const util = require('util');
-        console.log(util.inspect(res.data, {showHidden: false, depth: null}));
-
         res.data.forEach((datum: any) =>
           report.push({
             date: new Date(datum.created * 1000), // Unix epoch

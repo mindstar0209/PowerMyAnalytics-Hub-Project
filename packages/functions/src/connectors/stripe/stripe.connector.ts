@@ -30,12 +30,12 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         keys: ['customer_id'],
       },
     },
-    subscriptions: {
-      customers: {
-        isUnique: true,
-        keys: ['customer_id'],
-      },
-    },
+    // subscriptions: {
+    //   customers: {
+    //     isUnique: true,
+    //     keys: ['customer_id'],
+    //   },
+    // },
   };
 
   dataStudioConfig = {
@@ -50,6 +50,15 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
   constructor() {
     super('stripe', new StripeOAuthProvider());
     this.init();
+  }
+
+  validateDate(date: any) {
+    // Unix epoch fix && Date might be null
+    if (date === null) {
+      return null;
+    } else {
+      return new Date(date * 1000);
+    }
   }
 
   async reportData(
@@ -224,21 +233,21 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
               interval: datum.plan.interval,
               amount: datum.plan.amount,
               status: datum.status,
-              created: new Date(datum.created * 1000), // Unix epoch
-              // start: '', // TODO find a way to display start date
-              start_date: new Date(datum.start_date * 1000), // Unix epoch
-              current_period_start: new Date(datum.current_period_start * 1000), // Unix epoch
-              current_period_end: new Date(datum.current_period_end * 1000), // Unix epoch
-              trial_start: new Date(datum.trial_start * 1000), // Unix epoch - TODO Might be null
-              trial_end: new Date(datum.trial_end * 1000), // Unix epoch - TODO Might be null
+              created: this.validateDate(datum.created),
+              // start: '',
+              start_date: this.validateDate(datum.start_date),
+              current_period_start: this.validateDate(datum.current_period_start),
+              current_period_end: this.validateDate(datum.current_period_end),
+              trial_start: this.validateDate(datum.trial_start),
+              trial_end: this.validateDate(datum.trial_end),
               application_fee_percent: datum.application_fee_percent,
-              // coupon: '', // TODO find a way to display coupon name currently not available in this report
-              // tax_percent: datum.tax_percent, // TODO find a way to display tax percent currently not available in this report
-              canceled_at: new Date(datum.canceled_at * 1000), // Unix epoch
+              // coupon: '',
+              // tax_percent: '',
+              canceled_at: this.validateDate(datum.canceled_at),
               cancel_at_period_end: datum.cancel_at_period_end,
-              ended_at: new Date(datum.ended_at * 1000), // Unix epoch - TODO Might be null
-              // exclusive_tax_rates: '', // TODO find a way to display tax rates currently not available in this report
-              // inclusive_tax_rates: '', // TODO find a way to display tax rates currently not available in this report
+              ended_at: this.validateDate(datum.ended_at),
+              // exclusive_tax_rates: '',
+              // inclusive_tax_rates: '',
               invoice_id: datum.metadata.invoice_id || null, // might not exist
               invoice_name: datum.metadata.invoice_name || null, // might not exist
               created_by: datum.metadata.created_by || null, // might not exist

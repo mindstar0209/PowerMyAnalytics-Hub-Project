@@ -222,7 +222,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         report = [];
         res.data.forEach((datum: any) =>
           report.push({
-            date: new Date(datum.created * 1000), // Unix epoch
+            date: this.validateDate(datum.created),
             subscription: {
               subscription_id: datum.id,
               customer_id: datum.customer,

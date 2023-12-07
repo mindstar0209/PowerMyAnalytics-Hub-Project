@@ -3,7 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {StripeAccount, StripeOAuthProvider} from './stripe.oauth';
 
-type StripeType = 'balance' | 'transactions' | 'charges' | 'customers';
+type StripeType = 'balance' | 'transactions' | 'charges' | 'customers' | 'subscriptions';
 
 export interface StripeReportDataConfig extends ReportDataConfig {
   type: StripeType;
@@ -38,7 +38,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
     templateId: '5187ff4a-8358-49d1-8181-dac5c15a7147',
   };
 
-  reportTypes: StripeType[] = ['balance', 'transactions', 'charges', 'customers'];
+  reportTypes: StripeType[] = ['balance', 'transactions', 'charges', 'customers', 'subscriptions'];
   tablesPriority = ['customers'];
 
   constructor() {
@@ -191,6 +191,59 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           })
         );
 
+        return new DataResponse(report, req.extras, account.timezone);
+      case 'subscriptions':
+        // https://stripe.com/docs/api/subscriptions/list
+        req = await this.provider.requestReport(account.token, 'subscriptions', 'list', {
+          limit: 100,
+          created: {
+            gte: Math.floor(start.getTime() / 1000),
+            lte: Math.floor(end.getTime() / 1000),
+          },
+          ...config.page,
+        });
+        res = req.data;
+
+        report = [];
+
+        // const util = require('util');
+        // console.log(util.inspect(res.data, {showHidden: false, depth: null}));
+
+        res.data.forEach((datum: any) =>
+          report.push({
+            date: new Date(datum.created * 1000), // Unix epoch
+            subscription: {
+              subscription_id: datum.id,
+              customer_id: datum.customer, // for join, use for "Spend per customer"
+              description: datum.description,
+              plan: datum.plan.id,
+              product: datum.plan.product, // TODO find a way to display product name currently it is id
+              quantity: datum.quantity,
+              interval: datum.plan.interval,
+              amount: datum.plan.amount,
+              status: datum.status,
+              created: new Date(datum.created * 1000), // Unix epoch
+              // start: '', // TODO find a way to display start date
+              start_date: new Date(datum.start_date * 1000), // Unix epoch
+              current_period_start: new Date(datum.current_period_start * 1000), // Unix epoch
+              current_period_end: new Date(datum.current_period_end * 1000), // Unix epoch
+              trial_start: new Date(datum.trial_start * 1000), // Unix epoch
+              trial_end: new Date(datum.trial_end * 1000), // Unix epoch
+              application_fee_percent: datum.application_fee_percent,
+              // coupon: '', // TODO find a way to display coupon name currently it is id
+              // tax_percent: datum.tax_percent, // TODO find a way to display tax percent
+              canceled_at: new Date(datum.canceled_at * 1000), // Unix epoch
+              cancel_at_period_end: datum.cancel_at_period_end,
+              ended_at: new Date(datum.ended_at * 1000), // Unix epoch
+              // exclusive_tax_rates: '', // TODO find a way to display tax rates
+              // inclusive_tax_rates: '', // TODO find a way to display tax rates
+              invoice_id: datum.metadata.invoice_id || null, // might not exist
+              invoice_name: datum.metadata.invoice_name || null, // might not exist
+              created_by: datum.metadata.created_by || null, // might not exist
+              receipt_id: datum.metadata.receipt_id || null, // might not exist
+            },
+          })
+        );
         return new DataResponse(report, req.extras, account.timezone);
       default:
         throw new Error('Must supply type');

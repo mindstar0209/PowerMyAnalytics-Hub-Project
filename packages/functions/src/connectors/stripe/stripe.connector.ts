@@ -30,6 +30,12 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         keys: ['customer_id'],
       },
     },
+    subscriptions: {
+      customers: {
+        isUnique: true,
+        keys: ['customer_id'],
+      },
+    },
   };
 
   dataStudioConfig = {
@@ -205,13 +211,12 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         res = req.data;
 
         report = [];
-
         res.data.forEach((datum: any) =>
           report.push({
             date: new Date(datum.created * 1000), // Unix epoch
             subscription: {
               subscription_id: datum.id,
-              customer_id: datum.customer, // for join, use for "Spend per customer"
+              customer_id: datum.customer,
               description: datum.description,
               plan: datum.plan.id,
               product: datum.plan.product, // TODO find a way to display product name currently it is id
@@ -224,14 +229,14 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
               start_date: new Date(datum.start_date * 1000), // Unix epoch
               current_period_start: new Date(datum.current_period_start * 1000), // Unix epoch
               current_period_end: new Date(datum.current_period_end * 1000), // Unix epoch
-              trial_start: new Date(datum.trial_start * 1000), // Unix epoch
-              trial_end: new Date(datum.trial_end * 1000), // Unix epoch
+              trial_start: new Date(datum.trial_start * 1000), // Unix epoch - TODO Might be null
+              trial_end: new Date(datum.trial_end * 1000), // Unix epoch - TODO Might be null
               application_fee_percent: datum.application_fee_percent,
               // coupon: '', // TODO find a way to display coupon name currently not available in this report
               // tax_percent: datum.tax_percent, // TODO find a way to display tax percent currently not available in this report
               canceled_at: new Date(datum.canceled_at * 1000), // Unix epoch
               cancel_at_period_end: datum.cancel_at_period_end,
-              ended_at: new Date(datum.ended_at * 1000), // Unix epoch
+              ended_at: new Date(datum.ended_at * 1000), // Unix epoch - TODO Might be null
               // exclusive_tax_rates: '', // TODO find a way to display tax rates currently not available in this report
               // inclusive_tax_rates: '', // TODO find a way to display tax rates currently not available in this report
               invoice_id: datum.metadata.invoice_id || null, // might not exist

@@ -206,8 +206,8 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
         report = [];
 
-        // const util = require('util');
-        // console.log(util.inspect(res.data, {showHidden: false, depth: null}));
+        const util = require('util');
+        console.log(util.inspect(res.data, {showHidden: false, depth: null}));
 
         res.data.forEach((datum: any) =>
           report.push({
@@ -230,13 +230,13 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
               trial_start: new Date(datum.trial_start * 1000), // Unix epoch
               trial_end: new Date(datum.trial_end * 1000), // Unix epoch
               application_fee_percent: datum.application_fee_percent,
-              // coupon: '', // TODO find a way to display coupon name currently it is id
-              // tax_percent: datum.tax_percent, // TODO find a way to display tax percent
+              // coupon: '', // TODO find a way to display coupon name currently not available in this report
+              // tax_percent: datum.tax_percent, // TODO find a way to display tax percent currently not available in this report
               canceled_at: new Date(datum.canceled_at * 1000), // Unix epoch
               cancel_at_period_end: datum.cancel_at_period_end,
               ended_at: new Date(datum.ended_at * 1000), // Unix epoch
-              // exclusive_tax_rates: '', // TODO find a way to display tax rates
-              // inclusive_tax_rates: '', // TODO find a way to display tax rates
+              // exclusive_tax_rates: '', // TODO find a way to display tax rates currently not available in this report
+              // inclusive_tax_rates: '', // TODO find a way to display tax rates currently not available in this report
               invoice_id: datum.metadata.invoice_id || null, // might not exist
               invoice_name: datum.metadata.invoice_name || null, // might not exist
               created_by: datum.metadata.created_by || null, // might not exist

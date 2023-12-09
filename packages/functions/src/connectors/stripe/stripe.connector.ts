@@ -30,12 +30,12 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         keys: ['customer_id'],
       },
     },
-    // subscriptions: {
-    //   customers: {
-    //     isUnique: true,
-    //     keys: ['customer_id'],
-    //   },
-    // },
+    subscriptions: {
+      customers: {
+        isUnique: true,
+        keys: ['customer_id'],
+      },
+    },
   };
 
   dataStudioConfig = {
@@ -255,6 +255,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
             },
           })
         );
+
         return new DataResponse(report, req.extras, account.timezone);
       default:
         throw new Error('Must supply type');

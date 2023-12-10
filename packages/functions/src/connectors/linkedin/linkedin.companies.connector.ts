@@ -329,8 +329,9 @@ export class LinkedInCompaniesConnector extends DataConnector<
       if (
         type === 'posts_share' &&
         json.status === 404 &&
-        json.message ===
+        json.message.indexOf(
           'Unable to get activityIds from any of the given shares. Either the shares/ugcPosts do not have corresponding activities or the organizational entity did not post them.'
+        ) !== -1
       ) {
         return new DataResponse([]);
       }

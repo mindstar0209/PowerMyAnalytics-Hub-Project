@@ -1,7 +1,7 @@
 import {DataConnector, ExtraTablesJoin} from '../base.connector';
 import {DateRange} from '../../../../../shared/interfaces/date-range';
 import * as express from 'express';
-import {BadRequestError, ServerError} from '../../../utils/errors/errors';
+import {BadRequestError, CodedError, ServerError} from '../../../utils/errors/errors';
 import {Dictionary, TypedDictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {intersect} from '../../../utils/intersect/intersect';
 import {ProviderAccountDocument} from '../account.document';
@@ -77,6 +77,7 @@ export class DataConnectorReport {
   log!: SystemLogEntry;
 
   executionId: string | null = this.req ? this.req.header('function-execution-id') || null : null;
+  timeoutId?: NodeJS.Timeout;
 
   constructor(
     public connector: DataConnector,
@@ -94,6 +95,13 @@ export class DataConnectorReport {
     }
 
     this.resFields = new Set(params.fields);
+
+    // The report should timeout after ~6min (appscript Script runtime quota) for apps script sources (Data Studio and Google Sheets)
+    if (params.source && ['google_data_studio', 'google_sheets'].includes(params.source)) {
+      this.timeoutId = setTimeout(() => {
+        throw new CodedError(408, 'Timeout: The request has timed out');
+      }, 330 * 1000); // 5.5min since we have gap between the beginning of the execution and the timeout initialization
+    }
   }
 
   async logReport(accountId: string) {
@@ -527,6 +535,10 @@ export class DataConnectorReport {
         yield chunk;
       }
 
+      if (this.timeoutId) {
+        clearTimeout(this.timeoutId);
+      }
+
       await this.updateLog({
         status: 200,
         responseBytes,
@@ -546,6 +558,10 @@ export class DataConnectorReport {
 
     try {
       const report = await this.getWrapped();
+
+      if (this.timeoutId) {
+        clearTimeout(this.timeoutId);
+      }
 
       await this.updateLog({
         status: 200,

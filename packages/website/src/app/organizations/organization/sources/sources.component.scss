@@ -23,8 +23,11 @@
   left: 6px;
 }
 
-.usage-historic {
-  width: 140px;
+#historic-usage {
+  margin-right: 5px;
+  width: 170px;
+  display: flex;
+  flex-direction: column !important;
 }
 
 /* Accounts table */
@@ -52,7 +55,7 @@ td.mat-column-connections {
 }
 
 .timezone {
-  width: 200px;
+  width: 300px;
   padding-right: 16px;
   font-size: 12px;
   white-space: nowrap;
@@ -144,4 +147,8 @@ app-accounts {
   display: inline-block !important;
   top: 8px;
   margin-right: 16px;
+}
+
+.mat-mdc-form-field {
+  flex-direction: unset !important;
 }

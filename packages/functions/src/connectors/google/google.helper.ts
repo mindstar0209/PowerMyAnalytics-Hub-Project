@@ -1,8 +1,8 @@
-import fetch from 'node-fetch';
 import {Token} from 'simple-oauth2';
 import {AuthorizationError, BadRequestError, CodedError, TooManyRequestsError} from '../../utils/errors/errors';
 import {wait} from '../../../../shared/utils/wait/wait';
 import * as queryString from 'query-string';
+import {checkAsyncLocalStorageForTimeout} from '../../http/async/asyncLocalStorage';
 
 export class GoogleAPIClient {
   constructor(private apiUrl: string) {}
@@ -16,6 +16,8 @@ export class GoogleAPIClient {
     paginationType?: string,
     startIndex?: number
   ): Promise<any> {
+    checkAsyncLocalStorageForTimeout();
+
     let url = path.startsWith('http') ? path : this.apiUrl + path;
     if (startIndex) {
       const delimiter = url.indexOf('?') > -1 ? '&' : '?';
@@ -26,6 +28,7 @@ export class GoogleAPIClient {
       const waitSeconds = Math.pow(2, backoffPower) + Math.random();
       console.log('Waiting', waitSeconds, 'seconds');
       await wait(Math.round(waitSeconds * 1000)); //Exponential backoff as per google spec https://developers.google.com/analytics/devguides/reporting/core/v3/errors#backoff
+      checkAsyncLocalStorageForTimeout();
     }
 
     if (!url.includes('bigquery')) {

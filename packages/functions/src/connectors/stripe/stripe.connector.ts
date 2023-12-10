@@ -222,10 +222,10 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         report = [];
         res.data.forEach((datum: any) =>
           report.push({
-            date: this.validateDate(datum.created),
+            date: new Date(datum.created * 1000),
             subscription: {
-              subscription_id: datum.id,
-              customer_id: datum.customer,
+              id: datum.id,
+              subscription_customer_id: datum.customer,
               description: datum.description,
               plan: datum.plan.id,
               product: datum.plan.product, // TODO find a way to display product name currently it is id

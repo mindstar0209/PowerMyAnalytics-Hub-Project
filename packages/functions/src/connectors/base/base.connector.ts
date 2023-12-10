@@ -211,6 +211,7 @@ export abstract class DataConnector<
     let reportStatus: any, account: T;
     do {
       await wait(this.asyncPollingWait);
+      console.info('Polling report', reportInfo);
       checkAsyncLocalStorageForTimeout();
 
       account = await this.provider.getAccountByData(account_); // Refresh token if needed

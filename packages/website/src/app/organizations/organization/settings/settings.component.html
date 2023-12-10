@@ -12,17 +12,38 @@
             <div class="flex-row-between flex-row-align-end">
               <!-- Left side -->
               <div>
-                <!-- Allow renaming of hub when current user is an owner -->
-                <ng-container class="setting" *ngIf="billingService.isOwner(organization, user)">
-                  <form id="form" [formGroup]="form">
-                    <div class="setting">
-                      <div class="setting-label">{{ t('organizationName') }}:</div>
-                      <mat-form-field id="org-title" appearance="outline">
-                        <input formControlName="organizationName" [value]="organization.name" matInput />
-                      </mat-form-field>
-                    </div>
-                  </form>
-                </ng-container>
+                <span class="hub-name-and-button">
+                  <!-- Allow renaming of hub when current user is an owner -->
+                  <ng-container class="setting" *ngIf="billingService.isOwner(organization, user)">
+                    <form id="form" [formGroup]="form">
+                      <div class="setting">
+                        <div class="setting-label">{{ t('organizationName') }}:</div>
+                        <mat-form-field id="org-title" appearance="outline">
+                          <button
+                            mat-icon-button
+                            class="scale-80"
+                            matSuffix
+                            (click)="resetOrganizationName()"
+                            *ngIf="showSaveButton">
+                            <mat-icon>undo</mat-icon>
+                          </button>
+                          <input formControlName="organizationName" [value]="organization.name" matInput />
+                        </mat-form-field>
+                      </div>
+                    </form>
+                  </ng-container>
+                  <!-- Save hub name (only owner) -->
+                  <button
+                    mat-flat-button
+                    class="button-standard button-align"
+                    *ngIf="billingService.isOwner(organization, user) && showSaveButton"
+                    [disabled]="!showSaveButton"
+                    (click)="setOrganizationName()"
+                    form="form">
+                    <mat-icon class="button-icon">save</mat-icon>
+                    {{ t('save') }}
+                  </button>
+                </span>
 
                 <div class="setting" *ngIf="organization.users[user.uid] && organization.users[user.uid] !== 'owner'">
                   <div class="setting-label">{{ t('organizationName') }}:</div>
@@ -124,18 +145,6 @@
                   ">
                   <mat-icon class="button-icon">play_arrow</mat-icon>
                   {{ t('resumeSubscription') }}
-                </button>
-
-                <!-- Save hub name (only owner) -->
-                <button
-                  mat-flat-button
-                  class="button-standard"
-                  *ngIf="billingService.isOwner(organization, user)"
-                  [disabled]="!form.valid"
-                  (click)="setOrganizationName()"
-                  form="form">
-                  <mat-icon class="button-icon">save</mat-icon>
-                  {{ t('save') }}
                 </button>
               </div>
             </div>

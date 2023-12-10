@@ -49,16 +49,21 @@ const shopifyAuthMiddleware: RequestHandler = async (req, res, next) => {
 
 const shopifyCredentialsFields: ConfigItem[] = [
   {
-    type: 'TEXTINPUT',
-    name: 'shop',
-    displayName: 'Store address',
-    helpText: 'Example: greekmarket.myshopify.com',
+    type: 'INFO_LIST',
+    name: 'shopifyInstructions',
+    displayName: 'Obtain your store address',
     options: [
       {
         label: 'Follow the instructions in this article to connect.',
         value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-shopify',
       },
     ],
+  },
+  {
+    type: 'TEXTINPUT',
+    name: 'shop',
+    displayName: 'Store address',
+    helpText: 'Example: greekmarket.myshopify.com',
   },
 ];
 
@@ -232,7 +237,7 @@ export class ShopifyAuth extends TwoStepAuth<ShopifyAccount> {
 
     return {
       id: String(shop.id),
-      name: shop.name,
+      name: token.shop_id, // #3638
       email: shop.email,
       photoURL: null,
       currency: shop.currency,

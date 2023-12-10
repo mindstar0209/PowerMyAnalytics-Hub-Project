@@ -93,6 +93,12 @@ export class GoogleMybusinessConnector extends DataConnector<
         keys: ['account_id', 'location_id'],
       },
     },
+    search_insights: {
+      locations: {
+        isUnique: true,
+        keys: ['account_id', 'location_id'],
+      },
+    },
   };
 
   dataStudioConfig = {

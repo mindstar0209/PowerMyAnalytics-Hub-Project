@@ -338,7 +338,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
         return new DataResponse(eReportData, eReport.extras, timezone);
 
       case 'customer_journeys':
-        const cReport = await this.provider.request(
+        const cjReport = await this.provider.request(
           client,
           'customer-journeys/journeys/' +
             config.customer_journey_id +
@@ -347,7 +347,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
           'steps',
           config.page || 0
         );
-        const cReportData = cReport.data
+        const cjReportData = cjReport.data
           .filter((step: any) => step.step_type === 'action-send_email')
           .map((c: any) => c.action_details.email)
           .map((c: any) => {
@@ -366,7 +366,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
               send_time: c.send_time !== '' ? new Date(c.send_time) : null,
             };
           });
-        return new DataResponse(cReportData, cReport.extras, timezone);
+        return new DataResponse(cjReportData, cjReport.extras, timezone);
 
       case 'landing_pages':
         const reporting = await this.provider.request(

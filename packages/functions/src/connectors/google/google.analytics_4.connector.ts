@@ -140,11 +140,21 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     return schema;
   }
 
-  async getCustomEventDimensions(token: Token, propertyId: string) {
+  async getCustomDimensions(token: Token, propertyId: string) {
     const client = new GoogleAPIClient(googleAuthenticationConfig.api.GA4.report);
 
     const dimensions = (await client.request(`${propertyId}/metadata`, token)).dimensions;
-    return dimensions.filter((f: any) => f.apiName.includes('customEvent:') || f.apiName.includes('customUser:'));
+
+    const customPrefixes = [
+      'customEvent:',
+      'customUser:',
+      'sessionCustomChannelGroup:',
+      'firstUserCustomChannelGroup:',
+      'customChannelGroup:',
+    ];
+    const filterCondition = (f: any) => customPrefixes.some(prefix => f.apiName.includes(prefix));
+
+    return dimensions.filter(filterCondition);
   }
 
   async accounts(token: Token): Promise<GA4Property[]> {
@@ -169,7 +179,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
       properties.map(async (p: GA4Property) => {
         p.customDimensions = {};
         try {
-          const customDimensions = await this.getCustomEventDimensions(token, p.id);
+          const customDimensions = await this.getCustomDimensions(token, p.id);
           customDimensions.forEach((cd: any) => {
             p.customDimensions[cd.apiName] = cd.uiName;
           });
@@ -283,7 +293,14 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           if (requestedCustom.length) {
             const custom: Dictionary = {};
             for (const [key, value] of Object.entries(fixed)) {
-              if (key.includes('customEvent:') || key.includes('customUser:')) {
+              const customPrefixes = [
+                'customEvent:',
+                'customUser:',
+                'sessionCustomChannelGroup:',
+                'firstUserCustomChannelGroup:',
+                'customChannelGroup:',
+              ];
+              if (customPrefixes.some(prefix => key.includes(prefix))) {
                 const fixedKey = fixKey(key);
                 custom[fixedKey] = value;
                 delete fixed[key];

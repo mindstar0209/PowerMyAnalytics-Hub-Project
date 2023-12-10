@@ -15,13 +15,11 @@ import {
   equallySplitDateRange,
   equallySplitTime,
 } from '@pma-functions/shared/src/split-date-range/split-date-range';
-
 import {HubspotPropertiesTypes, HubSpotReportDataConfig} from '../connectors/hubspot/constants';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {HubSpotAuth} from '../auth/hubspot.auth';
-import {createBody} from '../connectors/hubspot/reports/utils';
 import fetch from 'node-fetch';
+import {createBody} from '../connectors/hubspot/reports/utils';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 
 export class HubspotAPIClient {
   apiUrl = 'https://api.hubapi.com/';
@@ -148,7 +146,13 @@ export class HubspotAPIClient {
     }
   }
 
-  async customObjectById(customObjectId: string, body: any) {
+  async searchByType(type: string, config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
+    const body: any = createBody(config, dateRange, properties);
+
+    return await this.request(`crm/v3/objects/${type}/search`, {}, body, 'POST');
+  }
+
+  async customObject(customObjectId: string, body: any) {
     // lock, 4 requests per second per authentication token.
     let timeToWait;
     do {
@@ -463,53 +467,6 @@ export class HubspotAPIClient {
     });
 
     return customObjects;
-  }
-
-  async customObject(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
-    if (!account.customObjects) throw new Error('Custom objects required!');
-
-    if (config.fields) {
-      const client = HubSpotAuth.getClient(account);
-
-      // Custom objects should behave as dateRangeExclusive tables
-      dateRange.exclusive = true;
-      dateRange.end.setDate(dateRange.end.getDate() + 1);
-
-      const properties: string[] = config.fields.map(f => f.slice(config.type.length + 1)).filter(Boolean);
-      const body = createBody(config, dateRange, properties);
-
-      // https://developers.hubspot.com/docs/api/crm/search
-      const req = await client.customObjectById(account.customObjects[config.type].id, body);
-      if (Array.isArray(req.data)) {
-        // case of split date range
-        return req;
-      }
-      const res = req.data.results;
-
-      const dealOwners = account.dealOwners || {};
-
-      const report = res
-        .map((entity: any) => entity.properties)
-        .map((datum: any) => {
-          const date = datum.hs_createdate;
-
-          // resolve ids
-          if (datum.hubspot_owner_id) {
-            datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
-          }
-
-          // add custom object table name as fields prefix
-          datum = {[config.type]: datum};
-
-          datum.date = date;
-
-          return datum;
-        });
-
-      return new DataResponse(report, req.extras, account.timezone);
-    }
-
-    return new DataResponse([]);
   }
 
   private getPropertyRequiredFields(p: any): HubSpotCustomProperty {

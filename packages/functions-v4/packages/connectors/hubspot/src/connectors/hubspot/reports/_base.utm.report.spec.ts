@@ -72,49 +72,6 @@ describe('HubspotBaseUtmContentReport', () => {
     expect(query.account_id).toEqual('123456');
   });
 
-  it('should get custom objects', async () => {
-    function setupMockReport(func: CallableFunction) {
-      class MockHubspotAPI {
-        async customObjects(...args: any[]) {
-          return func(...args);
-        }
-      }
-
-      const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-      jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-      reportSpy = jest.spyOn(api, 'customObject');
-
-      return reportSpy;
-    }
-
-    setupMockReport(() => new DataResponse({customObjects: []}));
-
-    const res = await report.report(
-      {
-        ...account,
-        customObjects: {
-          utm_campaign: {
-            id: '123',
-            name: 'mock',
-            searchableProperties: ['mock'],
-            properties: [
-              {
-                type: 'mock_type',
-                name: 'mock_name',
-                label: 'mock_label',
-                description: 'mock_description',
-              },
-            ],
-          },
-        },
-      },
-      dateRange,
-      config
-    );
-
-    expect(res).toEqual(new DataResponse({customObjects: []}));
-  });
-
   it('should get an empty report', async () => {
     setupMockReport(() => []);
 

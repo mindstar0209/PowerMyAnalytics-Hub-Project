@@ -9,7 +9,7 @@ import {
   HubSpotReportDataConfig,
   HubspotRoundingFields,
 } from '../constants';
-import {collectCustomProperties, createBody} from './utils';
+import {collectCustomProperties} from './utils';
 
 export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'tickets';
@@ -20,32 +20,23 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
   isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
-    const client = HubSpotAuth.getClient(account);
-
-    if (account.customObjects && this.type in account.customObjects)
-      return await client.customObject(account, dateRange, config);
-
     if (!account.scopes.includes('tickets')) {
       // new optional_scope 16/08/2020
       return new DataResponse([]);
     }
 
+    const client = HubSpotAuth.getClient(account);
+
     const dealOwners = account.dealOwners || {};
     const ticketStages = account.ticketStages || {};
+
     const customProperties = account.customproperties ? account.customproperties[this.type].map(p => p.name) : [];
     const properties = HubSpotDefaultProperties[this.type].concat(customProperties);
+
     // make 2 reports with different queries - for created and modified reports. if modified failed at list we got the created
-    const body = createBody(config, dateRange, properties);
-
-    const req = await client.customObjectById(this.type, body);
-
-    if (Array.isArray(req.data)) {
-      // case of split date range
-      return req;
-    }
-    const res = req.data.results;
+    const req = await client.searchByType(this.type, config, dateRange, properties);
     const customPropertiesSet = new Set(customProperties);
-    const report = res.map((entity: any) => entity.properties);
+    const report = req.map((entity: any) => entity.properties);
 
     report.forEach((datum: any) => {
       // fallback for createdate (hs_createdate is hubspot api-hidden field)
@@ -90,9 +81,6 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
   }
 
   reportQueries(account: HubspotAccount) {
-    return [
-      {account_id: account.id, filter: 'created'},
-      {account_id: account.id, filter: 'modified'},
-    ];
+    return this.queries(account);
   }
 }

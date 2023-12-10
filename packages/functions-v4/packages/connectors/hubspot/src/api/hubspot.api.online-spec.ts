@@ -108,7 +108,7 @@ describe('Hubspot API', () => {
       'hs_lastcontacted',
       'ticketId',
     ]);
-    const res = await client.customObjectById('tickets', body);
+    const res = await client.customObject('tickets', body);
 
     expect(res).toBeDefined();
   });

@@ -14,9 +14,6 @@ export class HubspotLandingPagesDimensionsReport extends DateInvariantConnectorR
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);
 
-    if (account.customObjects && config.type in account.customObjects)
-      return await client.customObject(account, dateRange, config);
-
     const landingPagesDimensions = await client.landingPagesDimensions(config.page);
 
     const res = landingPagesDimensions.data.objects;
@@ -39,15 +36,5 @@ export class HubspotLandingPagesDimensionsReport extends DateInvariantConnectorR
       }));
 
     return new DataResponse(report, landingPagesDimensions.extras);
-  }
-
-  queries(account: HubspotAccount) {
-    return [{account_id: account.id}];
-  }
-
-  reportQueries(account: HubspotAccount) {
-    if (account.customObjects && this.type in account.customObjects)
-      return [{account_id: account.id, filter: 'created'}];
-    return this.queries(account);
   }
 }

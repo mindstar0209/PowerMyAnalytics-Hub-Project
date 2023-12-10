@@ -38,21 +38,21 @@ describe('HubspotLineItemsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async customObjectById(...args: any[]) {
+      async customObject(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'customObjectById');
+    reportSpy = jest.spyOn(api, 'customObject');
 
     return reportSpy;
   }
 
   function setupMockReportFunctions(func: CallableFunction, secondFunc: CallableFunction) {
     class MockHubspotAPI {
-      async customObjectById(...args: any[]) {
+      async customObject(...args: any[]) {
         return func(...args);
       }
 
@@ -63,7 +63,7 @@ describe('HubspotLineItemsReport', () => {
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'customObjectById');
+    reportSpy = jest.spyOn(api, 'customObject');
 
     return reportSpy;
   }
@@ -165,7 +165,7 @@ describe('HubspotLineItemsReport', () => {
   it('should get expected data', async () => {
     function setupMockReport(func: CallableFunction, secondFunc: CallableFunction) {
       class MockHubspotAPI {
-        async customObjectById(...args: any[]) {
+        async searchByType(...args: any[]) {
           return func(...args);
         }
 
@@ -176,7 +176,7 @@ describe('HubspotLineItemsReport', () => {
 
       const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
       jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-      reportSpy = jest.spyOn(api, 'customObjectById');
+      reportSpy = jest.spyOn(api, 'searchByType');
 
       return reportSpy;
     }
@@ -221,7 +221,7 @@ describe('HubspotLineItemsReport', () => {
   it('should pass extras', async () => {
     function setupMockReport(func: CallableFunction, secondFunc: CallableFunction) {
       class MockHubspotAPI {
-        async customObjectById(...args: any[]) {
+        async customObject(...args: any[]) {
           return func(...args);
         }
 
@@ -232,7 +232,7 @@ describe('HubspotLineItemsReport', () => {
 
       const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
       jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-      reportSpy = jest.spyOn(api, 'customObjectById');
+      reportSpy = jest.spyOn(api, 'customObject');
 
       return reportSpy;
     }

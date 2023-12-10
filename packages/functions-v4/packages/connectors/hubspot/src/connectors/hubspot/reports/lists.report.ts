@@ -13,9 +13,6 @@ export class HubspotListsReport extends LifetimeConnectorReport<HubspotAccount, 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);
 
-    if (account.customObjects && config.type in account.customObjects)
-      return await client.customObject(account, dateRange, config);
-
     const today = toShortISO(new Date());
 
     const contactLists = await client.contactLists(config.page);
@@ -34,15 +31,5 @@ export class HubspotListsReport extends LifetimeConnectorReport<HubspotAccount, 
     });
 
     return new DataResponse(report, contactLists.extras);
-  }
-
-  queries(account: HubspotAccount) {
-    return [{account_id: account.id}];
-  }
-
-  reportQueries(account: HubspotAccount) {
-    if (account.customObjects && this.type in account.customObjects)
-      return [{account_id: account.id, filter: 'created'}];
-    return this.queries(account);
   }
 }

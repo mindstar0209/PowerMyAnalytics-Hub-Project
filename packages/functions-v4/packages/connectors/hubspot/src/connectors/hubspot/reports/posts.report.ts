@@ -10,11 +10,6 @@ export class HubspotPostsReport extends LifetimeConnectorReport<HubspotAccount, 
   groupKeys = ['post_id'];
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
-    const client = HubSpotAuth.getClient(account);
-
-    if (account.customObjects && config.type in account.customObjects)
-      return await client.customObject(account, dateRange, config);
-
     // TODO may need pagination
     if (account.scopes.includes('social')) {
       const client = HubSpotAuth.getClient(account);
@@ -39,15 +34,5 @@ export class HubspotPostsReport extends LifetimeConnectorReport<HubspotAccount, 
     } else {
       return new DataResponse([]);
     }
-  }
-
-  queries(account: HubspotAccount) {
-    return [{account_id: account.id}];
-  }
-
-  reportQueries(account: HubspotAccount) {
-    if (account.customObjects && this.type in account.customObjects)
-      return [{account_id: account.id, filter: 'created'}];
-    return this.queries(account);
   }
 }

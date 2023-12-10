@@ -12,9 +12,6 @@ export class HubspotSourcesReport extends ConnectorReport<HubspotAccount, HubSpo
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);
 
-    if (account.customObjects && config.type in account.customObjects)
-      return await client.customObject(account, dateRange, config);
-
     const {start, end} = formatDateRange(dateRange);
 
     // New Contacts By Source, Marketing Performance - Sessions (visits), Contacts and Customers, Contact Performance, Sessions By Source (visits)
@@ -37,15 +34,5 @@ export class HubspotSourcesReport extends ConnectorReport<HubspotAccount, HubSpo
     });
 
     return report;
-  }
-
-  queries(account: HubspotAccount) {
-    return [{account_id: account.id}];
-  }
-
-  reportQueries(account: HubspotAccount) {
-    if (account.customObjects && this.type in account.customObjects)
-      return [{account_id: account.id, filter: 'created'}];
-    return this.queries(account);
   }
 }

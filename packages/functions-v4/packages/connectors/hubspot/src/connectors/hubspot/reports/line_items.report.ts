@@ -4,7 +4,6 @@ import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connec
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {HubSpotDefaultProperties, HubSpotReportDataConfig} from '../constants';
-import {createBody} from './utils';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
@@ -19,24 +18,18 @@ export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccou
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);
 
-    if (account.customObjects && this.type in account.customObjects)
-      return await client.customObject(account, dateRange, config);
-
     // TODO handling with line items custom properties
     const properties = HubSpotDefaultProperties[this.type];
 
-    const body = createBody(config, dateRange, properties);
-
-    const req = await client.customObjectById(this.type, body);
+    const req = await client.searchByType(this.type, config, dateRange, properties);
 
     if (Array.isArray(req.data)) {
       // case of split date range
       return req;
     }
 
-    const res = req.data.results;
     const indexId = 'line_item_hs_object_id';
-    const report = res.map((entity: any) => entity.properties);
+    const report = req.map((entity: any) => entity.properties);
 
     report.forEach((datum: any) => {
       datum[indexId] = datum.hs_object_id; // unique name for object id
@@ -76,9 +69,6 @@ export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccou
   }
 
   reportQueries(account: HubspotAccount) {
-    return [
-      {account_id: account.id, filter: 'created'},
-      {account_id: account.id, filter: 'modified'},
-    ];
+    return this.queries(account);
   }
 }

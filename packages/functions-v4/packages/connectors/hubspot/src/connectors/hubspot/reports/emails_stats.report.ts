@@ -13,9 +13,6 @@ export class HubspotEmailsStatsReport extends LifetimeConnectorReport<HubspotAcc
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);
 
-    if (account.customObjects && config.type in account.customObjects)
-      return await client.customObject(account, dateRange, config);
-
     const today = toShortISO(new Date());
 
     const req = await client.emailStatistics(config.page);
@@ -40,13 +37,5 @@ export class HubspotEmailsStatsReport extends LifetimeConnectorReport<HubspotAcc
     }));
 
     return new DataResponse(report, req.extras);
-  }
-
-  queries(account: HubspotAccount) {
-    return [{account_id: account.id}];
-  }
-
-  reportQueries(account: HubspotAccount) {
-    return this.queries(account);
   }
 }

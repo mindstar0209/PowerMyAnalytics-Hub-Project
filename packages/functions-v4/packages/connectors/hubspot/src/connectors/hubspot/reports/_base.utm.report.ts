@@ -16,9 +16,6 @@ export abstract class HubspotBaseUtmContentReport extends ConnectorReport<Hubspo
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);
 
-    if (account.customObjects && config.type in account.customObjects)
-      return await client.customObject(account, dateRange, config);
-
     const {start, end} = formatDateRange(dateRange);
     const dateStart = toShortISO(dateRange.start);
 

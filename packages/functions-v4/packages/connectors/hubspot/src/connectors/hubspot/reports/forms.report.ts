@@ -16,9 +16,6 @@ export class HubspotFormsReport extends ConnectorReport<HubspotAccount, HubSpotR
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);
 
-    if (account.customObjects && config.type in account.customObjects)
-      return await client.customObject(account, dateRange, config);
-
     const {start, end} = formatDateRange(dateRange);
     const dateStart = toShortISO(dateRange.start);
 
@@ -76,15 +73,5 @@ export class HubspotFormsReport extends ConnectorReport<HubspotAccount, HubSpotR
       form_name: form.name,
       form_type: form.formType,
     };
-  }
-
-  queries(account: HubspotAccount) {
-    return [{account_id: account.id}];
-  }
-
-  reportQueries(account: HubspotAccount) {
-    if (account.customObjects && this.type in account.customObjects)
-      return [{account_id: account.id, filter: 'created'}];
-    return this.queries(account);
   }
 }

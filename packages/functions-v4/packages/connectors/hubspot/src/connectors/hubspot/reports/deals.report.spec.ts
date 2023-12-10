@@ -42,7 +42,7 @@ describe('HubspotDealsReport', () => {
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'customObjectById');
+    reportSpy = jest.spyOn(api, 'customObject');
 
     return reportSpy;
   }

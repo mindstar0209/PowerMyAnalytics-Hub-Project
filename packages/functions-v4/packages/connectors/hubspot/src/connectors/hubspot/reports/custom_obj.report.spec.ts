@@ -16,8 +16,7 @@ describe('CustomObjectsReport', () => {
   const account = {
     id: '123456',
     scopes: [],
-    dealOwners: {abc: 'mockDealOwner'},
-    customobjects: {},
+    customObjects: {custom_obj_REViEWS: {id: '123', name: 'Reviews'}},
   } as unknown as HubspotAccount;
 
   let report: CustomObjectsReport;
@@ -29,7 +28,7 @@ describe('CustomObjectsReport', () => {
   beforeEach(() => {
     report = new CustomObjectsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'deals'};
+    config = {type: 'custom_objects'};
     data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/custom_objects.json')));
   });
 
@@ -42,7 +41,7 @@ describe('CustomObjectsReport', () => {
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'customObjectById');
+    reportSpy = jest.spyOn(api, 'customObject');
 
     return reportSpy;
   }
@@ -60,10 +59,13 @@ describe('CustomObjectsReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([
-      {account_id: '123456', filter: 'created'},
-      {account_id: '123456', filter: 'modified'},
-    ]);
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the correct reportQueries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{custom_obj_REViEWS: [{account_id: '123456', filter: 'cretated'}]}]);
   });
 
   it('should get an empty report', async () => {

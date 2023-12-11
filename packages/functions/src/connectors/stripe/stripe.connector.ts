@@ -222,10 +222,9 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         report = [];
         res.data.forEach((datum: any) =>
           report.push({
-            date: new Date(datum.created * 1000),
+            date: new Date(datum.created * 1000), // Unix epoch
             subscription: {
               id: datum.id,
-              subscription_customer_id: datum.customer,
               description: datum.description,
               plan: datum.plan.id,
               product: datum.plan.product, // TODO find a way to display product name currently it is id
@@ -253,6 +252,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
               created_by: datum.metadata.created_by || null, // might not exist
               receipt_id: datum.metadata.receipt_id || null, // might not exist
             },
+            customer_id: datum.customer, // for join
           })
         );
 

@@ -1,10 +1,10 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {asyncReportDataUtil, asyncReportStatusUtil} from './util';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export interface AmazonMWSReportConfig extends ReportDataConfig {
   status?: string | string[];
@@ -20,11 +20,9 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
   isBackfill = false;
   isJSON = false; // Indicates if the report is coming from the API as a CSV or as JSON
 
-  abstract buildData(
-    res: DataResponse,
-    config: AmazonMWSReportConfig,
-    account: AmazonMWSAccount
-  ): DataResponse | Promise<any>;
+  buildData(report: any, config: AmazonMWSReportConfig, account: AmazonMWSAccount): DataResponse {
+    return report;
+  }
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
@@ -49,7 +47,9 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
     if (res.length === 0) {
       return res;
     }
-    return this.buildData(res, config, account);
+    const data = this.buildData(res, config, account);
+    console.log(data);
+    return data;
   }
 
   queries(account: AmazonMWSAccount) {

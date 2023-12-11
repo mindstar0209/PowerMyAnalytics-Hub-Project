@@ -3,6 +3,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {AmazonMWSByMarketplaceReportConfig, queriesByMarketplace} from './util';
 import {BaseReports} from './_baseReports';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class BaseAmazonMWSSalesAndTraffic extends BaseReports {
   type = 'sales_and_traffic';
@@ -27,6 +28,37 @@ export class BaseAmazonMWSSalesAndTraffic extends BaseReports {
     };
     // https://developer-docs.amazon.com/sp-api/docs/report-type-values-analytics
     return client.spByMarketplaceReport(this.reportType, config.marketplace_id, otherParams);
+  }
+
+  buildData(res: DataResponse, config: AmazonMWSByMarketplaceReportConfig, account: AmazonMWSAccount): DataResponse {
+    let data = res.data.salesAndTrafficByAsin ?? [];
+    const salesAndTrafficByAsin = data.map((item: any) => {
+      const {parentAsin, childAsin, salesByAsin, trafficByAsin} = item;
+      const asin = childAsin;
+      delete salesByAsin.orderedProductSales;
+      return {
+        parentAsin,
+        asin,
+        salesByAsin,
+        trafficByAsin,
+      };
+    });
+    data = res.data.salesAndTrafficByDate ?? [];
+    const salesAndTrafficByDate = data.map((item: any) => {
+      const {date, salesByDate, trafficByDate} = item;
+      return {
+        date,
+        sales: salesByDate,
+        traffic: trafficByDate,
+      };
+    });
+
+    return new DataResponse([
+      {
+        salesAndTrafficByAsin: salesAndTrafficByAsin,
+        salesAndTraffic: salesAndTrafficByDate,
+      },
+    ]);
   }
 
   queries(account: AmazonMWSAccount) {

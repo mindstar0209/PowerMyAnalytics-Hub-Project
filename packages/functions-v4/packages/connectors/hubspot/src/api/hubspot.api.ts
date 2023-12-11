@@ -68,7 +68,6 @@ export class HubspotAPIClient {
       authorization: 'Bearer ' + this.account.token.access_token,
       'content-type': 'application/json',
     };
-
     const actualBody = body ? {body: JSON.stringify(body)} : {};
 
     // console.info('requesting HubSpot', url, token.access_token, type, otherParams, actualBody, method);
@@ -148,11 +147,11 @@ export class HubspotAPIClient {
 
   async searchByType(type: string, config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
     const body: any = createBody(config, dateRange, properties);
-
     return await this.request(`crm/v3/objects/${type}/search`, {}, body, 'POST');
   }
 
-  async customObject(customObjectId: string, body: any) {
+  async customObject(customObjectId: string, config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
+    const body: any = createBody(config, dateRange, properties);
     // lock, 4 requests per second per authentication token.
     let timeToWait;
     do {
@@ -179,20 +178,12 @@ export class HubspotAPIClient {
   }
 
   private paginationCRM(json: any): DataResponse {
-    return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
+    return new DataResponse(json.request, [new PaginationComplexResponse(json.paging.next.after)]);
   }
 
   async associations(body: any) {
     // https://developers.hubspot.com/docs/api/crm/associations/v3
-    const req = await this.request('crm/v3/associations/line_items/deals/batch/read', {}, body, 'POST');
-
-    const json = req.data;
-
-    // pagination CRM
-    if (json.paging) {
-      return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
-    }
-    return req;
+    return await this.request('crm/v3/associations/line_items/deals/batch/read', {}, body, 'POST');
   }
 
   async companies(properties: any, page: any) {

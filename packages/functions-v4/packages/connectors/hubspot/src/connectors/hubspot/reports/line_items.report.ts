@@ -29,12 +29,11 @@ export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccou
     }
 
     const indexId = 'line_item_hs_object_id';
-    const report = req.map((entity: any) => entity.properties);
 
+    const report = req.data.results.map((entity: any) => entity.properties);
     report.forEach((datum: any) => {
       datum[indexId] = datum.hs_object_id; // unique name for object id
       delete datum.hs_object_id;
-
       datum.date = datum.createdate;
 
       return datum;
@@ -47,8 +46,8 @@ export class HubspotLineItemsReport extends LifetimeConnectorReport<HubspotAccou
       });
 
       const associationsRes = associationsReq.data.results;
-      const associations: Dictionary = {};
 
+      const associations: Dictionary = {};
       associationsRes.forEach((datum: any) => {
         associations[datum.from.id] = datum.to[0].id;
       });

@@ -4,7 +4,7 @@ import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/ser
 import {database, firestore} from '@pma-functions/core/src/firebase';
 import {HubSpotAuth} from '../auth/hubspot.auth';
 import * as httpErrors from 'http-errors';
-import {createBody, formatDateRange} from '../connectors/hubspot/reports/utils';
+import {formatDateRange} from '../connectors/hubspot/reports/utils';
 
 describe('Hubspot API', () => {
   const auth = new HubSpotAuth();
@@ -81,8 +81,7 @@ describe('Hubspot API', () => {
       start: startDate,
       end: new Date(),
     };
-
-    const body = createBody({type: 'tickets', filter: 'created'}, dateRange, [
+    const res = await client.searchByType('tickets', {type: 'tickets', filter: 'created'}, dateRange, [
       'hs_object_id',
       'createdate',
       'hs_createdate',
@@ -108,7 +107,6 @@ describe('Hubspot API', () => {
       'hs_lastcontacted',
       'ticketId',
     ]);
-    const res = await client.customObject('tickets', body);
 
     expect(res).toBeDefined();
   });
@@ -252,7 +250,8 @@ describe('Hubspot API', () => {
       start: new Date('2022-01-01'),
       end: new Date(),
     };
-    const customOjb = await client.customObject(account, dateRange, {
+
+    const customOjb = await client.customObject(res[Object.keys(res)[0]].id, account, dateRange, {
       fields: [
         'deal_hs_object_id',
         'createdate',

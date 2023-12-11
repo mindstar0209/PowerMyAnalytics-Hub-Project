@@ -10,13 +10,16 @@ export function formatDateRange(dateRange: DateRange) {
 }
 
 export function collectCustomProperties(datum: any, customProperties: Set<string>) {
-  const custom = Object.keys(datum).reduce((result: any, key) => {
-    if (customProperties.has(key) && datum[key] !== null) {
-      result[key] = datum[key];
+  const custom: any = {};
+  Object.keys(datum).forEach(key => {
+    if (customProperties.has(key)) {
+      if (datum[key]) {
+        // do not insert null's to the custom string
+        custom[key] = datum[key];
+      }
       delete datum[key];
     }
-    return result;
-  }, {});
+  });
 
   return JSON.stringify(custom);
 }

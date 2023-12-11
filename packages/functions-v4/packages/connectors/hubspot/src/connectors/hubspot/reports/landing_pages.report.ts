@@ -24,8 +24,8 @@ export class HubspotLandingPagesReport extends ConnectorReport<HubspotAccount, H
 
     const report = landingPages.map((datum: any) => {
       datum.date = dateStart;
-      datum.landing_page_id = datum.breakdown;
 
+      datum.landing_page_id = datum.breakdown;
       delete datum.breakdown;
 
       return datum;

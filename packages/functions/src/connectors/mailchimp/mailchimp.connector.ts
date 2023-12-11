@@ -402,6 +402,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     const lists = account.lists ? account.lists : [];
     const campaigns = account.campaigns ? account.campaigns : [];
     const automations = account.automations ? account.automations : [];
+    const customerJourneys = account.customerJourneys ? account.customerJourneys : [];
 
     const queries: Dictionary = {
       lists: [{[this.mainKey]: account.id}],
@@ -412,6 +413,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
       unsubscribes: campaigns.map(c => ({campaign_id: c.id})),
       automation_emails: automations.map(a => ({automation_id: a.id})),
       landing_pages: [{[this.mainKey]: account.id}],
+      customer_journeys: customerJourneys.map(c => ({customer_journey_id: c.id})),
     };
 
     if (['admin', 'owner'].indexOf(account.metadata.role) === -1) {

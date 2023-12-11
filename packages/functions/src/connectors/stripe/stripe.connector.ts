@@ -54,11 +54,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
   validateDate(date: any) {
     // Unix epoch fix && Date might be null
-    if (date === null) {
-      return null;
-    } else {
-      return new Date(date * 1000);
-    }
+    return date ? new Date(date * 1000) : null;
   }
 
   async reportData(
@@ -227,30 +223,25 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
               id: datum.id,
               description: datum.description,
               plan: datum.plan.id,
-              product: datum.plan.product, // TODO find a way to display product name currently it is id
+              product_id: datum.plan.product, // TODO find a way to display product name currently it is id
               quantity: datum.quantity,
               interval: datum.plan.interval,
               amount: datum.plan.amount,
               status: datum.status,
               created: this.validateDate(datum.created),
-              // start: '',
               start_date: this.validateDate(datum.start_date),
               current_period_start: this.validateDate(datum.current_period_start),
               current_period_end: this.validateDate(datum.current_period_end),
               trial_start: this.validateDate(datum.trial_start),
               trial_end: this.validateDate(datum.trial_end),
               application_fee_percent: datum.application_fee_percent,
-              // coupon: '',
-              // tax_percent: '',
               canceled_at: this.validateDate(datum.canceled_at),
               cancel_at_period_end: datum.cancel_at_period_end,
               ended_at: this.validateDate(datum.ended_at),
-              // exclusive_tax_rates: '',
-              // inclusive_tax_rates: '',
-              invoice_id: datum.metadata.invoice_id || null, // might not exist
-              invoice_name: datum.metadata.invoice_name || null, // might not exist
-              created_by: datum.metadata.created_by || null, // might not exist
-              receipt_id: datum.metadata.receipt_id || null, // might not exist
+              invoice_id: datum.metadata.invoice_id,
+              invoice_name: datum.metadata.invoice_name,
+              created_by: datum.metadata.created_by,
+              receipt_id: datum.metadata.receipt_id,
             },
             customer_id: datum.customer, // for join
           })

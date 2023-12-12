@@ -10,7 +10,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {HubSpotReportDataConfig} from '../constants';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
-import {CustomObjectsReport} from './custom_obj.report';
+import {HubspotCustomObjectsReport} from './custom_obj.report';
 
 describe('CustomObjectsReport', () => {
   const account = {
@@ -19,14 +19,14 @@ describe('CustomObjectsReport', () => {
     customObjects: {custom_obj_REViEWS: {id: '123', name: 'Reviews'}},
   } as unknown as HubspotAccount;
 
-  let report: CustomObjectsReport;
+  let report: HubspotCustomObjectsReport;
   let dateRange: DateRange;
   let config: HubSpotReportDataConfig;
   let data: Dictionary;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    report = new CustomObjectsReport();
+    report = new HubspotCustomObjectsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'custom_objects'};
     data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/custom_objects.json')));
@@ -50,7 +50,7 @@ describe('CustomObjectsReport', () => {
   testConnectorReport(
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new CustomObjectsReport(),
+    new HubspotCustomObjectsReport(),
     () => setupMockReport(() => data),
     'createdate',
     {type: 'custom_objects'}

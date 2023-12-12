@@ -7,7 +7,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
 
-export class CustomObjectsReport extends ConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
+export class HubspotCustomObjectsReport extends ConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'custom_objects';
   isCache = false;
 
@@ -17,7 +17,6 @@ export class CustomObjectsReport extends ConnectorReport<HubspotAccount, HubSpot
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig): Promise<DataResponse> {
     if (!account.customObjects) throw new Error('Custom objects required!');
-
     if (config.fields) {
       const client = HubSpotAuth.getClient(account);
 

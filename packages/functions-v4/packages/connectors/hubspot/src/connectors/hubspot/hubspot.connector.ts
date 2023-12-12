@@ -29,7 +29,7 @@ import {HubspotLandingPagesDimensionsReport} from './reports/landing_pages_dimen
 import {HubspotLineItemsReport} from './reports/line_items.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {HubSpotTrafficSource} from './constants';
-import {CustomObjectsReport} from './reports/custom_obj.report';
+import {HubspotCustomObjectsReport} from './reports/custom_obj.report';
 
 export class HubspotConnector extends Connector<HubspotAccount> {
   type = 'hubspot';
@@ -64,7 +64,7 @@ export class HubspotConnector extends Connector<HubspotAccount> {
     new HubspotPostsReport(),
     new HubspotLandingPagesDimensionsReport(),
     new HubspotLineItemsReport(),
-    new CustomObjectsReport(),
+    new HubspotCustomObjectsReport(),
   ];
 
   dataStudioConfig = {

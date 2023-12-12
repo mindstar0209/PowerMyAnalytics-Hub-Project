@@ -12,7 +12,7 @@ export interface AppleSearchAdsAccount extends ProviderAccountDocument {
   campaigns?: any[];
 }
 
-export class AppleOAuthProvider extends ConnectorCredentialsOAuthProvider<
+export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvider<
   AppleSearchAdsAccount,
   AppleSearchAdsAuthenticationConfig
 > {

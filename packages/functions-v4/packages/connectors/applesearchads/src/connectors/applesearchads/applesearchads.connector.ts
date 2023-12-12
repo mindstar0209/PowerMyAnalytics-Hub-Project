@@ -1,0 +1,46 @@
+import {Connector} from '@pma-functions/connectors-base/src/connector/connector';
+import {Metadata} from '@pma-functions/connectors-base/src/metadata/metadata';
+import {FirebaseAuth} from '@firebase/auth-types';
+import {FirebaseFirestore} from '@firebase/firestore-types';
+import {FirebaseDatabase} from '@firebase/database-types';
+import {AppleSearchAdsProvider} from '../../provider/applesearchads.provider';
+import {AppleSearchAdsConnectorConfig} from './config/applesearchads.config';
+
+import {AppleSearchAdsAccount} from '../../applesearchads.account';
+import {AppleSearchAdsCampaignsDimensionsReport} from './reports/campaigns_dimensions.report';
+import {AppleSearchAdsAdgroupsDimensionsReport} from './reports/adgroups_dimensions.report';
+import {AppleSearchAdsAdsDimensionsReport} from './reports/ads_dimensions.report';
+import {AppleSearchAdsCampaignsReport} from './reports/campaigns.report';
+import {AppleSearchAdsAdgroupsReport} from './reports/adgroups.report';
+import {AppleSearchAdsAdsReport} from './reports/ads.report';
+
+export class AppleSearchAdsConnector extends Connector<AppleSearchAdsAccount> {
+  type = 'applesearchads';
+
+  provider = new AppleSearchAdsProvider();
+  metadata = new Metadata(this.type, 'Apple Search Ads');
+
+  config = new AppleSearchAdsConnectorConfig();
+
+  customSchema = require('./schema/schema.json');
+
+  reports = [
+    new AppleSearchAdsCampaignsDimensionsReport(),
+    new AppleSearchAdsAdgroupsDimensionsReport(),
+    new AppleSearchAdsAdsDimensionsReport(),
+    new AppleSearchAdsCampaignsReport(),
+    new AppleSearchAdsAdgroupsReport(),
+    new AppleSearchAdsAdsReport(),
+  ];
+
+  dataStudioConfig = {
+    appsScriptId: '',
+    deploymentId: '',
+    templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559',
+  };
+
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
+    super(database, firestore, auth);
+    this.init();
+  }
+}

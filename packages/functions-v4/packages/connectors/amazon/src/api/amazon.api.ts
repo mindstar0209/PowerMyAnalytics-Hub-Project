@@ -22,6 +22,13 @@ export class AmazonAPIClient {
     Authorization: 'Bearer ' + this.account.token.access_token,
   };
 
+  fixIds(txt: string) {
+    // campaignId and adGroupId are numbers (javascript cant handle big integers, convert to string)
+    return txt
+      .replace(/"campaignId": ?(\d+)/g, '"campaignId":$1,"newCampaignId":"$1"')
+      .replace(/"adGroupId": ?(\d+)/g, '"adGroupId":$1,"newAdGroupId":"$1"');
+  }
+
   private async request(path: string, method = 'GET', headers = {}, body: any = null, otherParams: any = {}) {
     const url = Object.keys(otherParams).length === 0 ? path : `${path}?${new URLSearchParams(otherParams)}`;
 
@@ -34,7 +41,7 @@ export class AmazonAPIClient {
       // #2828 may support exponential backoff https://advertising.amazon.com/API/docs/en-us/concepts/rate-limiting
       throw new TryAgainSoonError();
     }
-    const text = await res.text();
+    const text = this.fixIds(await res.text());
     let json;
     try {
       json = JSON.parse(text);
@@ -224,7 +231,8 @@ export class AmazonAPIClient {
     }
     const content = await new RemoteUnZipper(downloadUrl as string, 'gz').load();
     console.info('done downloading');
+    const report = this.fixIds(content as string);
 
-    return this.fieldsMapper.buildData(JSON.parse(content as string));
+    return this.fieldsMapper.buildData(JSON.parse(report as string));
   }
 }

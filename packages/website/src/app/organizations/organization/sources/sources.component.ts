@@ -555,12 +555,6 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     return of(e);
   }
 
-  canEditTimezone(account: any): boolean {
-    const isFacebook = account.provider === 'facebook';
-    const isPinterest = account.provider === 'pinterest' || account.provider === 'pinterestv5';
-    return !(isFacebook || isPinterest);
-  }
-
   isTimezoneNote(account: OrganizationModelConnectionUsage): boolean {
     if (account.provider === 'pinterest' || account.provider === 'pinterestv5' || account.provider === 'facebook') {
       return true;

@@ -58,16 +58,21 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
 
   providerDetails = new OAuthDetailsProvider(this, [
     {
-      type: 'TEXTINPUT',
-      name: 'shop',
-      displayName: 'Store address',
-      helpText: 'Example: greekmarket.myshopify.com',
+      type: 'INFO_LIST',
+      name: 'shopifyInstructions',
+      displayName: 'Obtain your store address',
       options: [
         {
           label: 'Follow the instructions in this article to connect.',
           value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-shopify',
         },
       ],
+    },
+    {
+      type: 'TEXTINPUT',
+      name: 'shop',
+      displayName: 'Store address',
+      helpText: 'Example: greekmarket.myshopify.com',
     },
   ]);
 
@@ -286,7 +291,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
 
     return {
       id: res.id,
-      name: res.name,
+      name: token.shop_id, // #3638
       email: res.email,
       photoURL: null,
       currency: res.currency,

@@ -1,4 +1,4 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -11,7 +11,13 @@ import * as fs from 'fs';
 import path from 'path';
 
 describe('TwitterTweetsReport', () => {
-  const account = {id: '123456', adAccounts: [{id: '111'}, {id: '333'}]} as unknown as TwitterAccount;
+  const account = {
+    id: '123456',
+    adAccounts: [
+      {ad_accountId: '111', name: 'test1'},
+      {ad_accountId: '222', name: 'test2'},
+    ],
+  } as unknown as TwitterAccount;
 
   let report: TwitterTweetsReport;
   let dateRange: DateRange;
@@ -21,14 +27,17 @@ describe('TwitterTweetsReport', () => {
   beforeEach(() => {
     report = new TwitterTweetsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'tweets', ad_accountId: '111'};
+    config = {type: 'tweets'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'tweets.json'))));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{ad_accountId: '111'}, {ad_accountId: '333'}]);
+    expect(queries).toEqual([
+      {ad_accountId: '111', name: 'test1'},
+      {ad_accountId: '222', name: 'test2'},
+    ]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -81,19 +90,9 @@ describe('TwitterTweetsReport', () => {
     expect(res.data[0].all_media).toEqual('https://pbs.twimg.com/media/Fy_cEZXXwAE7gcY.jpg');
     expect(res.data[0].retweet_count).toEqual(0);
     expect(res.data[0].favorite_count).toEqual(0);
+    expect(res.data[0].ad_accountId).toEqual('111');
+    expect(res.data[0].name).toEqual('test1');
 
     expect(res.data[1].attachedUrl).toEqual('https://www.youtube.com/watch?v=GR8CInCBBdU');
-  });
-
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(config.ad_accountId, 1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
   });
 });

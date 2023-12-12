@@ -1,5 +1,5 @@
 import {GoogleAPIClient} from './google.helper';
-import {GA4CachedFields, GA4Datetime, GA4Fields, googleAuthenticationConfig} from './google.config';
+import {GA4CachedFields, GA4customPrefixes, GA4Datetime, GA4Fields, googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
@@ -145,14 +145,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
     const dimensions = (await client.request(`${propertyId}/metadata`, token)).dimensions;
 
-    const customPrefixes = [
-      'customEvent:',
-      'customUser:',
-      'sessionCustomChannelGroup:',
-      'firstUserCustomChannelGroup:',
-      'customChannelGroup:',
-    ];
-    const filterCondition = (f: any) => customPrefixes.some(prefix => f.apiName.includes(prefix));
+    const filterCondition = (f: any) => GA4customPrefixes.some(prefix => f.apiName.includes(prefix));
 
     return dimensions.filter(filterCondition);
   }
@@ -293,14 +286,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           if (requestedCustom.length) {
             const custom: Dictionary = {};
             for (const [key, value] of Object.entries(fixed)) {
-              const customPrefixes = [
-                'customEvent:',
-                'customUser:',
-                'sessionCustomChannelGroup:',
-                'firstUserCustomChannelGroup:',
-                'customChannelGroup:',
-              ];
-              if (customPrefixes.some(prefix => key.includes(prefix))) {
+              if (GA4customPrefixes.some(prefix => key.includes(prefix))) {
                 const fixedKey = fixKey(key);
                 custom[fixedKey] = value;
                 delete fixed[key];

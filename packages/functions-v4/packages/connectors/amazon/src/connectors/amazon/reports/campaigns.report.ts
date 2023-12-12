@@ -6,7 +6,7 @@ export class AmazonCampaignsReport extends AmazonBaseDimensionsReport {
   type = 'campaigns';
 
   buildData(res: DataResponse, campaignType: string, vendor: string) {
-    if (campaignType !== 'sd') {
+    if (campaignType === 'sp' || campaignType === 'sb') {
       res = new DataResponse(res.data.campaigns, res.extras);
     }
 

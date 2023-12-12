@@ -165,7 +165,7 @@ export class AmazonAPIClient {
       otherParams = {};
     let body: Dictionary | null = {};
     const headers = this.buildHeaders(config);
-    if (config.campaignType !== 'sd') {
+    if (config.campaignType === 'sp' || config.campaignType === 'sb') {
       // https://advertising.amazon.com/API/docs/en-us/sponsored-products/3-0/openapi/prod#tag/Campaigns/operation/ListSponsoredProductsCampaigns
       if (config.page) {
         body.nextToken = config.page;
@@ -174,11 +174,10 @@ export class AmazonAPIClient {
         include: ['ARCHIVED', 'PAUSED', 'ENABLED'],
       };
 
-      const pathSp = `${amazonAdsRegions[this.account.token.region].apiUrl}${config.campaignType}/${config.type}/list`;
-      const pathSb = `${amazonAdsRegions[this.account.token.region].apiUrl}${config.campaignType}/v4/${
+      const version = config.campaignType !== 'sp' ? '/v4' : '';
+      path = `${amazonAdsRegions[this.account.token.region].apiUrl}${config.campaignType}${version}/${
         config.type
       }/list`;
-      path = config.campaignType === 'sp' ? pathSp : pathSb;
       method = 'POST';
     } else {
       body = null;

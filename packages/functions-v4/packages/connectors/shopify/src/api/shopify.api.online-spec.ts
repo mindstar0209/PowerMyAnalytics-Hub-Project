@@ -18,7 +18,12 @@ describe('Shopify API', () => {
 
   beforeEach(() => {
     client = new ShopifyAPIClient(account);
-    dateRange = {start: new Date('2023-11-12'), end: new Date()};
+    const start = new Date();
+    // The tests are running sequentially because we can't request new bulk operation before the previous is completed/canceled
+    // Each time we have to cancelBulkOperation, which take a lot of time in case of big dateRange
+    // the tests are async, that means they don't return any data, only the link to get the data
+    start.setDate(start.getDate() - 3);
+    dateRange = {start: start, end: new Date()};
   });
 
   it('request should fail with wrong access token', async () => {
@@ -72,7 +77,7 @@ describe('Shopify API', () => {
     await client.cancelBulkOperation(bulkId);
 
     expect(bulkId).toBeDefined();
-  }, 220000); // must set long timeout because canceling the job is taking a lot of time
+  }, 120000); // must set long timeout because canceling the job is taking a lot of time
 
   it('should create line items bulk operation', async () => {
     const spy = jest.spyOn(client, 'createOrdersBulkOperation');
@@ -91,7 +96,7 @@ describe('Shopify API', () => {
     await client.cancelBulkOperation(bulkId);
 
     expect(bulkId).toBeDefined();
-  }, 220000);
+  }, 120000);
 
   it('should create inventory bulk operation', async () => {
     const bulk = await client.createInventoryBulkOperation();
@@ -104,7 +109,7 @@ describe('Shopify API', () => {
     await client.cancelBulkOperation(bulkId);
 
     expect(bulkId).toBeDefined();
-  }, 360000);
+  }, 60000);
 
   it('should create inventory variations bulk operation', async () => {
     const spy = jest.spyOn(client, 'createProductsBulkOperation');
@@ -122,5 +127,5 @@ describe('Shopify API', () => {
     await client.cancelBulkOperation(bulkId);
 
     expect(bulkId).toBeDefined();
-  }, 260000);
+  }, 60000);
 });

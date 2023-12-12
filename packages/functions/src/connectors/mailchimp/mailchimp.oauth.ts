@@ -18,6 +18,7 @@ export interface MailChimpAccount extends ProviderAccountDocument {
   lists?: any[];
   campaigns?: any[];
   automations?: any[];
+  customerJourneys?: any[];
 }
 
 export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<

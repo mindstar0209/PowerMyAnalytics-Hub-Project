@@ -147,7 +147,13 @@ export class HubspotAPIClient {
 
   async searchByType(type: string, config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
     const body: any = createBody(config, dateRange, properties);
-    return await this.request(`crm/v3/objects/${type}/search`, {}, body, 'POST');
+    const req = await this.request(`crm/v3/objects/${type}/search`, {}, body, 'POST');
+    // pagination
+    if (req.data.paging) {
+      return this.paginationData(req.data);
+    }
+
+    return req;
   }
 
   async customObject(customObjectId: string, config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
@@ -162,21 +168,22 @@ export class HubspotAPIClient {
     // https://developers.hubspot.com/docs/api/crm/search
     const req = await this.request(`crm/v3/objects/${customObjectId}/search`, {}, body, 'POST');
 
-    const json = req.data;
-
     //split date range - search CRM 10,000 entities limit per request
-    if (json.total > 10000) {
-      return this.splitDateRange(json, body);
+    if (req.data.total > 10000) {
+      return this.splitDateRange(req.data, body);
     }
 
     // pagination CRM
-    if (json.paging) {
-      return this.paginationCRM(json);
+    if (req.data.paging) {
+      return this.paginationCRM(req.data);
     }
 
     return req;
   }
 
+  private paginationData(json: any): DataResponse {
+    return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
+  }
   private paginationCRM(json: any): DataResponse {
     return new DataResponse(json.request, [new PaginationComplexResponse(json.paging.next.after)]);
   }

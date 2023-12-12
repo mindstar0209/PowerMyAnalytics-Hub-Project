@@ -36,23 +36,9 @@ describe('HubspotLineItemsReport', () => {
     data = dataFromFile(path.resolve(__dirname, 'test-assets/line_items.json'));
   });
 
-  function setupMockReport(func: CallableFunction) {
+  function setupMockReport(func: CallableFunction, secondFunc: CallableFunction) {
     class MockHubspotAPI {
-      async customObject(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-    jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'customObject');
-
-    return reportSpy;
-  }
-
-  function setupMockReportFunctions(func: CallableFunction, secondFunc: CallableFunction) {
-    class MockHubspotAPI {
-      async customObject(...args: any[]) {
+      async searchByType(...args: any[]) {
         return func(...args);
       }
 
@@ -63,7 +49,7 @@ describe('HubspotLineItemsReport', () => {
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'customObject');
+    reportSpy = jest.spyOn(api, 'searchByType');
 
     return reportSpy;
   }
@@ -74,7 +60,7 @@ describe('HubspotLineItemsReport', () => {
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotLineItemsReport(),
     () =>
-      setupMockReportFunctions(
+      setupMockReport(
         () => new DataResponse(data, [], account.timezone),
 
         () =>
@@ -113,8 +99,26 @@ describe('HubspotLineItemsReport', () => {
     ]);
   });
 
+  it('should get the correct reportQueries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([
+      {
+        account_id: '123456',
+        filter: 'created',
+      },
+      {
+        account_id: '123456',
+        filter: 'modified',
+      },
+    ]);
+  });
+
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
+    setupMockReport(
+      () => new DataResponse({results: []}),
+      () => {}
+    );
 
     const res = await report.report(account, dateRange, config);
 
@@ -124,15 +128,21 @@ describe('HubspotLineItemsReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockReport(
+      () => new DataResponse([], extras),
+      () => {}
+    );
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('line_items', {
-      after: 1000,
-      filterGroups: [{}],
-      limit: 100,
-      properties: [
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      'line_items',
+      {
+        page: 1000,
+        type: 'line_items',
+      },
+      dateRange,
+      [
         'hs_object_id',
         'createdate',
         'hs_createdate',
@@ -156,8 +166,8 @@ describe('HubspotLineItemsReport', () => {
         'price',
         'quantity',
         'tax',
-      ],
-    });
+      ]
+    );
 
     expect(res).toEqual(new DataResponse([], extras));
   });
@@ -218,25 +228,7 @@ describe('HubspotLineItemsReport', () => {
     expect(line.deal_hs_object_id).toEqual('1800049983');
   });
 
-  it('should pass extras', async () => {
-    function setupMockReport(func: CallableFunction, secondFunc: CallableFunction) {
-      class MockHubspotAPI {
-        async customObject(...args: any[]) {
-          return func(...args);
-        }
-
-        async associations(...args: any[]) {
-          return secondFunc(...args);
-        }
-      }
-
-      const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
-      jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-      reportSpy = jest.spyOn(api, 'customObject');
-
-      return reportSpy;
-    }
-
+  it('should return DateSplitComplexResponse', async () => {
     setupMockReport(
       () => new DataResponse(data, [new DateSplitComplexResponse(dateRange.start, dateRange.end, false)]),
       () => new DataResponse({results: []})

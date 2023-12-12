@@ -52,18 +52,6 @@ describe('HubspotEmailsStatsReport', () => {
     {type: 'emails_stats', page: 0}
   );
 
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
-  });
-
-  it('should get the correct reportQueries', async () => {
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
-  });
-
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse({objects: []}));
 

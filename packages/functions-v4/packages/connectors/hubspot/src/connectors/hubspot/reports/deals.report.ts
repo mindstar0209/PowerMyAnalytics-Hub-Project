@@ -1,5 +1,5 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
@@ -78,7 +78,7 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
       return datum;
     });
 
-    return new DataResponse(report, [new PaginationComplexResponse(req.data.paging.next.after)], account.timezone);
+    return new DataResponse(report, req.extras, account.timezone);
   }
 
   queries(account: HubspotAccount) {

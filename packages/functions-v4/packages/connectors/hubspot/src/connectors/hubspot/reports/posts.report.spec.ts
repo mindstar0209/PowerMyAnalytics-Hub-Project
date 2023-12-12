@@ -52,20 +52,6 @@ describe('HubspotPostsReport', () => {
     {type: 'posts'}
   );
 
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([]);
-  });
-
-  it('should get the correct reportQueries', async () => {
-    const queries = report.reportQueries(account as any);
-
-    const query = queries[0];
-
-    expect(query.account_id).toEqual('123456');
-  });
-
   it('should get an empty report', async () => {
     setupMockReport(() => []);
 

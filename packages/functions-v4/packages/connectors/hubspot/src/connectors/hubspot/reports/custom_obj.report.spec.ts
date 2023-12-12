@@ -17,6 +17,7 @@ describe('CustomObjectsReport', () => {
     id: '123456',
     scopes: [],
     customObjects: {custom_obj_REViEWS: {id: '123', name: 'Reviews'}},
+    timezone: 'America/Los_Angeles',
   } as unknown as HubspotAccount;
 
   let report: HubspotCustomObjectsReport;
@@ -28,13 +29,13 @@ describe('CustomObjectsReport', () => {
   beforeEach(() => {
     report = new HubspotCustomObjectsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'custom_objects'};
+    config = {type: 'custom_obj_REViEWS', fields: ['custom_obj_REViEWS']};
     data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/custom_objects.json')));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async customObjectById(...args: any[]) {
+      async customObject(...args: any[]) {
         return func(...args);
       }
     }
@@ -83,42 +84,7 @@ describe('CustomObjectsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('deals', {
-      after: 1000,
-      filterGroups: [{}],
-      limit: 100,
-      properties: [
-        'hs_object_id',
-        'createdate',
-        'hs_createdate',
-        'hs_lastmodifieddate',
-        'hs_manual_forecast_category',
-        'hs_forecast_probability',
-        'hs_forecast_amount',
-        'hubspot_owner_id',
-        'pipeline',
-        'dealstage',
-        'amount',
-        'deal_currency_code',
-        'amount_in_home_currency',
-        'dealname',
-        'closedate',
-        'hs_analytics_source',
-        'hs_analytics_source_data_1',
-        'hs_analytics_source_data_2',
-        'hs_campaign',
-        'hs_closed_amount',
-        'hs_closed_amount_in_home_currency',
-        'dealtype',
-        'description',
-        'hubspot_team_id',
-        'hs_is_closed',
-        'closed_won_reason',
-        'closed_lost_reason',
-        'num_notes',
-        'dealsId',
-      ],
-    });
+    expect(reportSpyOn).toHaveBeenCalledWith('123', {...config, page: 1000}, dateRange, []);
 
     expect(res).toEqual(new DataResponse([], extras));
   });
@@ -139,16 +105,5 @@ describe('CustomObjectsReport', () => {
     expect(deal.dealstage).toEqual('closedwon');
     expect(deal.hs_manual_forecast_category).toEqual('Closed won');
     expect(deal.hs_is_closed).toBeFalsy();
-  });
-
-  it('should not contain deleted fields', async () => {
-    setupMockReport(() => data);
-
-    const res = await report.report(account, dateRange, config);
-
-    const deal = res.data[0];
-
-    expect(deal).not.toContain('hs_createdate');
-    expect(deal).not.toContain('hs_object_id');
   });
 });

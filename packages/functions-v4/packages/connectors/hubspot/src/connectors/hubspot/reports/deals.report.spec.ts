@@ -35,14 +35,14 @@ describe('HubspotDealsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async customObjectById(...args: any[]) {
+      async searchByType(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'customObject');
+    reportSpy = jest.spyOn(api, 'searchByType');
 
     return reportSpy;
   }
@@ -66,6 +66,15 @@ describe('HubspotDealsReport', () => {
     ]);
   });
 
+  it('should get the correct reportQueries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([
+      {account_id: '123456', filter: 'created'},
+      {account_id: '123456', filter: 'modified'},
+    ]);
+  });
+
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse({results: []}));
 
@@ -81,11 +90,14 @@ describe('HubspotDealsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('deals', {
-      after: 1000,
-      filterGroups: [{}],
-      limit: 100,
-      properties: [
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      'deals',
+      {
+        page: 1000,
+        type: 'deals',
+      },
+      dateRange,
+      [
         'hs_object_id',
         'createdate',
         'hs_createdate',
@@ -115,8 +127,8 @@ describe('HubspotDealsReport', () => {
         'closed_lost_reason',
         'num_notes',
         'dealsId',
-      ],
-    });
+      ]
+    );
 
     expect(res).toEqual(new DataResponse([], extras));
   });

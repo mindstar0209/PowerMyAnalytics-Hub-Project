@@ -1,7 +1,7 @@
 import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
-import {AppleSearchAdsAccount, AppleSearchAdsOAuthProvider} from './applesearchads.oauth';
+import {AppleSearchAdsAccount, AppleOAuthProvider} from './applesearchads.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
@@ -22,7 +22,7 @@ export interface AppleSearchAdsReportDataConfig extends ReportDataConfig {
   campaignId?: string;
 }
 
-export class AppleSearchAdsConnector extends MigratedDataConnector<AppleSearchAdsAccount, AppleSearchAdsOAuthProvider> {
+export class AppleSearchAdsConnector extends MigratedDataConnector<AppleSearchAdsAccount, AppleOAuthProvider> {
   dateRangeInvariant = new Set<AppleSearchAdsType>(['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions']);
   dateRangeSensitive: Dictionary<number> = {
     campaigns: 90,
@@ -46,7 +46,7 @@ export class AppleSearchAdsConnector extends MigratedDataConnector<AppleSearchAd
   ];
 
   constructor() {
-    super('applesearchads', new AppleSearchAdsOAuthProvider());
+    super('apple_searchads', new AppleOAuthProvider());
     this.init();
   }
 

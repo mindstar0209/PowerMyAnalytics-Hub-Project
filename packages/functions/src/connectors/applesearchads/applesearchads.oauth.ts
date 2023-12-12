@@ -12,7 +12,7 @@ export interface AppleSearchAdsAccount extends ProviderAccountDocument {
   campaigns?: any[];
 }
 
-export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvider<
+export class AppleOAuthProvider extends ConnectorCredentialsOAuthProvider<
   AppleSearchAdsAccount,
   AppleSearchAdsAuthenticationConfig
 > {
@@ -67,7 +67,7 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
       kid: '571ead48-c1aa-460e-bbe4-43d3f563335e',
     };
 
-    const CSCreatedTime = 1693123200; // will change every 180 days
+    const CSCreatedTime = 1693123200; // 27 August 2023 - will change every 180 days
     const payload = {
       iss: teamId,
       sub: clientId,
@@ -108,12 +108,17 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
       method: 'POST',
     });
 
+    console.log('res123 ', res);
+
     const tokenDetails = await res.json();
+    console.log('tokenDetails ', tokenDetails);
 
     const token = {
       clientSecret,
       ...tokenDetails,
     };
+
+    console.log('token123 ', token);
 
     // add token parameters
     token.expires_at = new Date(Date.now() + token.expires_in * 1000);

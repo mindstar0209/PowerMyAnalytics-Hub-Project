@@ -18,11 +18,10 @@ describe('Shopify API', () => {
 
   beforeEach(() => {
     client = new ShopifyAPIClient(account);
-    const start = new Date();
     // The tests are running sequentially because we can't request new bulk operation before the previous is completed/canceled
     // Each time we have to cancelBulkOperation, which take a lot of time in case of big dateRange
     // the tests are async, that means they don't return any data, only the link to get the data
-    start.setDate(start.getDate() - 3);
+    const start = new Date(new Date().setDate(new Date().getDate() - 3));
     dateRange = {start: start, end: new Date()};
   });
 

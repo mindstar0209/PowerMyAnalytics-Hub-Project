@@ -16,8 +16,7 @@ export class HubspotCustomObjectsReport extends ConnectorReport<HubspotAccount, 
   }
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig): Promise<DataResponse> {
-    if (!account.customObjects) throw new Error('Custom objects required!');
-    if (config.fields) {
+    if (account.customObjects && config.type in account.customObjects && config.fields) {
       const client = HubSpotAuth.getClient(account);
 
       // Custom objects should behave as dateRangeExclusive tables

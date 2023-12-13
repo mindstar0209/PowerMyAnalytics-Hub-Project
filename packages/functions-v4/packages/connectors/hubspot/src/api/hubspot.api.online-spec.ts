@@ -12,8 +12,7 @@ describe('Hubspot API', () => {
   let client: HubspotAPIClient;
   let start: string, end: string;
 
-  const startDate = new Date();
-  startDate.setDate(startDate.getDate() - 7);
+  const startDate = new Date(new Date().setDate(new Date().getDate() - 7));
   const dateRange = {
     start: startDate,
     end: new Date(),
@@ -22,7 +21,7 @@ describe('Hubspot API', () => {
   beforeAll(async () => {
     servicesInitFirebase(firestore());
     HubspotAPIClient.rtdb = database();
-    const accountSnapshot = await accountsService.get<HubspotAccount>('hubspot-25437283');
+    const accountSnapshot = await accountsService.get<HubspotAccount>('hubspot-1708946');
     account = await auth.getAccount(accountSnapshot);
   }, 100000);
 
@@ -47,11 +46,11 @@ describe('Hubspot API', () => {
   it('should get account information', async () => {
     const res = await client.me(account.token.access_token);
 
-    expect(res.id).toEqual('1162114');
-    expect(res.name).toEqual('Miguel Schalkwijk - www.presult.nl');
-    expect(res.email).toEqual('miguel@presult.nl');
+    expect(res.id).toEqual('1708946');
+    expect(res.name).toEqual('Jonathan Mumby - www.ProfoundLogic.com');
+    expect(res.email).toEqual('jonathanmumby1@gmail.com');
     expect(res.photoURL).toBeNull();
-    expect(res.domain).toEqual('www.presult.nl');
+    expect(res.domain).toEqual('www.ProfoundLogic.com');
     expect(res.scopes).toEqual([
       'content',
       'social',
@@ -70,8 +69,8 @@ describe('Hubspot API', () => {
       'crm.schemas.deals.read',
       'crm.objects.owners.read',
     ]);
-    expect(res.timezone).toEqual('Europe/Amsterdam');
-    expect(res.currency).toEqual('EUR');
+    expect(res.timezone).toEqual('America/Los_Angeles');
+    expect(res.currency).toEqual('USD');
   });
 
   it('should get custom object by id', async () => {
@@ -251,18 +250,10 @@ describe('Hubspot API', () => {
       end: new Date(),
     };
 
-    const customOjb = await client.customObject(res[Object.keys(res)[0]].id, account, dateRange, {
-      fields: [
-        'deal_hs_object_id',
-        'createdate',
-        'dealstage',
-        'amount',
-        'custom_obj_ceremonies',
-        'hs_analytics_source',
-        'hs_closed_amount',
-      ],
-      type: Object.keys(res)[0],
-    });
+    const customOjb = await client.customObject(res[Object.keys(res)[0]].id, account, dateRange, [
+      'hubspot_owner_id',
+      'createdate',
+    ]);
     expect(customOjb).toBeDefined();
   });
 });

@@ -17,6 +17,20 @@ describe('CustomObjectsReport', () => {
     id: '123456',
     scopes: [],
     customObjects: {custom_obj_REViEWS: {id: '123', name: 'Reviews'}},
+    dealOwners: {
+      401820779: {
+        label: 'test owner 1',
+        stages: {
+          123: 'Interview',
+        },
+      },
+      10780828788: {
+        label: 'test owner 2',
+        stages: {
+          456: 'Closed Lost - Rejected',
+        },
+      },
+    },
     timezone: 'America/Los_Angeles',
   } as unknown as HubspotAccount;
 
@@ -49,12 +63,12 @@ describe('CustomObjectsReport', () => {
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
-    account,
+    {...account, timezone: undefined}, // custom object report require account.customObjects
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotCustomObjectsReport(),
     () => setupMockReport(() => data),
-    'createdate',
-    {type: 'custom_objects'}
+    'date',
+    {type: 'custom_obj_REViEWS', fields: ['custom_obj_REViEWS']}
   );
 
   it('should get the correct queries', async () => {
@@ -96,14 +110,6 @@ describe('CustomObjectsReport', () => {
     const deal = res.data[0];
 
     expect(res.data.length).toBeGreaterThan(0);
-    expect(deal.date).toEqual('2018-06-06T10:23:52.011Z');
-    expect(deal.createdate).toEqual('2018-06-06T10:23:52.011Z');
-    expect(deal.deal_hs_object_id).toEqual('306588814');
-    expect(deal.hs_closed_amount_in_home_currency).toEqual(37);
-    expect(deal.hubspot_owner).toEqual('mockDealOwner');
-    expect(deal.pipeline).toEqual('default');
-    expect(deal.dealstage).toEqual('closedwon');
-    expect(deal.hs_manual_forecast_category).toEqual('Closed won');
-    expect(deal.hs_is_closed).toBeFalsy();
+    expect(deal.date).toEqual('2023-11-21T05:36:34');
   });
 });

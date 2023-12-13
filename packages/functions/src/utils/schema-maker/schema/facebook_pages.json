@@ -166,5 +166,18 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "DURATION"
     }
+  },
+  {
+    "name": "avg_review_rating",
+    "tables": ["pages"],
+    "label": "Average rating (1-5 stars)",
+    "formula": "AVG(review_rating)",
+    "description": "Average rating (1-5 stars)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

@@ -396,8 +396,8 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
               (this.filterConnectorType === '' ||
                 connection.type === this.connectorsProvider[this.filterConnectorType]) &&
               (this.filterSearch === '' ||
-                [connection.provider, connection.data.displayName, connection.data.email || ''].some(
-                  s => s.toLowerCase().indexOf(filterSearchClean) > -1
+                [connection?.provider, connection?.data?.displayName, connection?.data?.email || ''].some(s =>
+                  s != undefined ? s.toLowerCase().indexOf(filterSearchClean) > -1 : false
                 ))
             ) {
               connectionsFiltered.push(connection);
@@ -553,12 +553,6 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     });
 
     return of(e);
-  }
-
-  canEditTimezone(account: any): boolean {
-    const isFacebook = account.provider === 'facebook';
-    const isPinterest = account.provider === 'pinterest' || account.provider === 'pinterestv5';
-    return !(isFacebook || isPinterest);
   }
 
   isTimezoneNote(account: OrganizationModelConnectionUsage): boolean {

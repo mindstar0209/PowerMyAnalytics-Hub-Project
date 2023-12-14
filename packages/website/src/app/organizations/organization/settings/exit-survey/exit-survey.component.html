@@ -1,4 +1,4 @@
-<ng-container *transloco="let t; read: 'organizations.organization.survey'" class="survey-container">
+<ng-container *transloco="let t; read: 'organizations.organization.exitSurvey'" class="survey-container">
   <mat-card class="survey-title flex-row-end">
     <span class="flex-row">
       <span class="space-between">
@@ -18,6 +18,7 @@
         <br />
         <mat-radio-group formControlName="reason">
           <mat-radio-button [value]="t('noInterest')">{{ t('noInterest') }}</mat-radio-button>
+          <mat-radio-button [value]="t('mistake')">{{ t('mistake') }}</mat-radio-button>
           <mat-radio-button [value]="t('developOwn')">{{ t('developOwn') }}</mat-radio-button>
           <mat-radio-button [value]="t('movingService')">{{ t('movingService') }}</mat-radio-button>
           <mat-radio-button [value]="t('userLeft')">{{ t('userLeft') }}</mat-radio-button>
@@ -28,7 +29,7 @@
         <mat-form-field
           appearance="fill"
           *ngIf="surveyForm.get('reason').value === t('other')"
-          class="half-width survey-form-field">
+          class="flex-row-align-center full-width survey-multiline-form-field">
           <mat-label>Please specify</mat-label>
           <input matInput formControlName="otherReason" />
         </mat-form-field>
@@ -45,7 +46,7 @@
           </mat-radio-group>
         </div>
         <mat-form-field
-          class="survey-form-field half-width"
+          class="flex-row-align-center full-width survey-multiline-form-field"
           appearance="fill"
           *ngIf="surveyForm.get('movingToCompetitor').value === 'otherCompetitor'">
           <mat-label>Please specify</mat-label>
@@ -95,15 +96,12 @@
         <div *ngIf="surveyForm.get('noDataSources').value">
           <br />
           <mat-panel-title
-            >Did you
-            <a class="link" href="https://support.powermyanalytics.com/portal/en/kb/articles/submit-a-ticket">
-              request a new data source?</a
-            ></mat-panel-title
-          >
-          <mat-radio-group formControlName="newDataSource">
-            <mat-radio-button value="true">Yes</mat-radio-button>
-            <mat-radio-button (change)="onCheckboxChange('No', 3)">No</mat-radio-button>
-          </mat-radio-group>
+            >What additional sources did you need?
+            <mat-form-field appearance="fill" class="flex-row-align-center full-width survey-multiline-form-field">
+              <mat-label>Please specify</mat-label>
+              <textarea matInput formControlName="requestMoreDataSources"></textarea>
+            </mat-form-field>
+          </mat-panel-title>
         </div>
         <div *ngIf="surveyForm.get('issuesOrErrors').value">
           <br />
@@ -115,7 +113,7 @@
           >
           <mat-radio-group formControlName="supportTicket">
             <mat-radio-button value="Yes">Yes</mat-radio-button>
-            <mat-radio-button (change)="onCheckboxChange('No', 1)">No</mat-radio-button>
+            <mat-radio-button value="No">No</mat-radio-button>
           </mat-radio-group>
         </div>
       </mat-card>

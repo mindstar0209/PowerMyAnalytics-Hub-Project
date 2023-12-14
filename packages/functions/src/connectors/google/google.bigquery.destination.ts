@@ -474,7 +474,13 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     ];
   }
 
-  chunkDataIntoTables(schema: any[], data: any[], report: any, tableNamePrefix: string): Dictionary<any> {
+  chunkDataIntoTables(
+    schema: any[],
+    data: any[],
+    report: any,
+    tableNamePrefix: string,
+    connector?: string
+  ): Dictionary<any> {
     // Define table(s) to contain the report data
     const tables: Dictionary<any> = {};
     const dateFields = ['date', 'DATE', 'date_actual', 'TimePeriod', 'Day', 'day'];
@@ -482,7 +488,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     // Ensure dates have a hyphenated format for BigQuery
     if (data.length > 0) {
       schema.forEach((field: any) => {
-        const dataType = this.getFieldTypeBigQuery(field, data, false);
+        const dataType = this.getFieldTypeBigQuery(field, data, false, connector);
 
         if (dataType === 'DATETIME') {
           if (data[0][field.name] && data[0][field.name].length === 8) {
@@ -545,7 +551,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     return nameBq.replace(/[_]+/g, '_');
   }
 
-  getFieldTypeBigQuery(field: any, data: any[], isCheckDecimal = true) {
+  getFieldTypeBigQuery(field: any, data: any[], isCheckDecimal = true, connector?: string) {
     // Get appropriate BigQuery data type:
     //
     // INT64       Numeric values without fractional components
@@ -564,7 +570,13 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
     if (field.dataType === 'BOOLEAN') {
       typeBq = 'BOOL';
-    } else if (field.semantics && field.semantics.semanticGroup === 'DATETIME') {
+    } else if (
+      field.semantics &&
+      field.semantics.semanticGroup === 'DATETIME' &&
+      (field.semantics.semanticType === 'YEAR_MONTH_DAY' ||
+        field.semantics.semanticType === 'YEAR_MONTH_DAY_HOUR' ||
+        field.semantics.semanticType === 'YEAR_MONTH_DAY_SECOND')
+    ) {
       typeBq = 'DATETIME';
     } else if (field.semantics && field.semantics.semanticGroup === 'CURRENCY') {
       typeBq = 'NUMERIC';
@@ -572,7 +584,18 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       // Decide if the field is integer or numeric
       typeBq = 'INT64';
 
-      if (field.semantics.semanticGroup === 'PERCENT') {
+      if (
+        connector &&
+        ((connector === 'google_ads' &&
+          (field.name === 'conversions' ||
+            field.name === 'video_quartile_p100_rate' ||
+            field.name === 'video_quartile_p25_rate' ||
+            field.name === 'video_quartile_p50_rate' ||
+            field.name === 'video_quartile_p75_rate')) ||
+          (connector === 'amazonmws' && (field.name === 'item_promotion_discount' || field.name === 'item_tax')))
+      ) {
+        typeBq = 'NUMERIC';
+      } else if (field.semantics.semanticGroup === 'PERCENT') {
         typeBq = 'NUMERIC';
       } else if (
         field.semantics.semanticGroup === 'NUMBER' &&
@@ -603,13 +626,13 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     return typeBq;
   }
 
-  buildTableSchema(reportSchema: any[], tableData: any[]): any {
+  buildTableSchema(reportSchema: any[], tableData: any[], connector?: string): any {
     const fieldsBigQuery: any[] = [];
 
     reportSchema.forEach((field: any) => {
       fieldsBigQuery.push({
         name: field.name,
-        type: this.getFieldTypeBigQuery(field, tableData, true),
+        type: this.getFieldTypeBigQuery(field, tableData, true, connector),
         description: field.description,
         mode: 'NULLABLE',
       });
@@ -833,11 +856,12 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
               json.schema,
               json.data,
               reportData.report,
-              exportData.destinationConfig.table
+              exportData.destinationConfig.table,
+              reportData.report.connector
             );
 
             // Define table schema for all export tables for the current report
-            const bqSchema = this.buildTableSchema(json.schema, json.data);
+            const bqSchema = this.buildTableSchema(json.schema, json.data, reportData.report.connector);
             // console.log('BQ table schema:', bqSchema);
 
             // Export data into tables, returning a single error for the set of tables

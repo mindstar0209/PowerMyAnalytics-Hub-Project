@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
@@ -81,7 +81,7 @@ const dateRangeSensitiveByCampaignType = {
   sd: 1,
 };
 
-export class AmazonAdsConnector extends DataConnector<
+export class AmazonAdsConnector extends MigratedDataConnector<
   AmazonAdsAccount,
   AmazonAdsOAuthProvider,
   AmazonAdsReportDataConfig
@@ -574,7 +574,7 @@ export class AmazonAdsConnector extends DataConnector<
               ];
               break;
             case 'performance_asins':
-              metrics = amazonAdsAsinsReportMetrics['sp'] as string[];
+              metrics = Array.from(amazonAdsAsinsReportMetrics['sp'] as string[]); // #4042
               groupBy = ['asin'];
               reportTypeId = 'spPurchasedProduct';
               filters = [

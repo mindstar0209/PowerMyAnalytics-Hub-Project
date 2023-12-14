@@ -1,0 +1,68 @@
+@import 'variables';
+
+::ng-deep .survey-dialog {
+  position: fixed;
+  min-width: 500px;
+  min-height: 250px;
+  padding: 42px;
+  margin: 16px !important;
+  overflow: hidden !important;
+}
+
+.survey-container {
+  position: fixed;
+  z-index: 1000;
+  padding: 8px;
+  overflow: hidden !important;
+}
+
+.survey-dialog-footer {
+  position: sticky;
+  z-index: 1000;
+  bottom: 0;
+}
+
+.survey-title.mat-mdc-card {
+  position: relative;
+  top: 0;
+  padding: 24px 16px 16px 32px;
+  border-radius: 0;
+  background-color: $color-iron-background;
+}
+
+.full-width {
+  width: 96%;
+}
+
+.half-width {
+  width: 50%;
+}
+
+.survey-card {
+  overflow: visible;
+  height: auto;
+  flex-grow: initial;
+  padding: 24px;
+  background-color: $color-iron-background;
+}
+
+.survey-form-field {
+  margin: 8px;
+}
+
+.survey-multiline-form-field textarea {
+  height: 75px;
+}
+
+.survey-button-container {
+  display: flex;
+  justify-content: space-between;
+  margin: auto;
+  padding: 16px 24px;
+}
+
+.survey-dialog-content {
+  display: grid;
+  padding: 20px 24px 0px 24px !important;
+  max-height: 63vh; //container height fixation for scroll
+}

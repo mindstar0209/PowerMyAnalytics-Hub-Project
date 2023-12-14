@@ -22,6 +22,8 @@ import * as campaignmonitorConnectorFunctions from '@pma-functions/connectors-ca
 import * as taboolaConnectorFunctions from '@pma-functions/connectors-taboola';
 import * as amazonmwsConnectorFunctions from '@pma-functions/connectors-amazonmws';
 import * as twitterAnalyticsConnectorFunctions from '@pma-functions/connectors-twitter';
+import * as amazonConnectorFunctions from '@pma-functions/connectors-amazon';
+import * as snapchatConnectorFunctions from '@pma-functions/connectors-snapchat';
 import * as hubspotConnectorFunctions from '@pma-functions/connectors-hubspot';
 
 servicesInitFirebase(firestore());
@@ -53,5 +55,7 @@ export const connectors = {
   ...taboolaConnectorFunctions,
   ...amazonmwsConnectorFunctions,
   ...twitterAnalyticsConnectorFunctions,
+  ...amazonConnectorFunctions,
+  ...snapchatConnectorFunctions,
   ...hubspotConnectorFunctions,
 };

@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -63,7 +63,7 @@ export interface AmazonMWSReportDataConfig extends ReportDataConfig {
   page?: string;
 }
 
-export class AmazonMWSConnector extends DataConnector<
+export class AmazonMWSConnector extends MigratedDataConnector<
   AmazonMWSAccount,
   AmazonMWSOAuthProvider,
   AmazonMWSReportDataConfig

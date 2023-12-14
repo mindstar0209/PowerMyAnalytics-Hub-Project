@@ -46,8 +46,8 @@ export class OutbrainAPIClient {
     const nextOffset = otherParams.offset + otherParams.limit;
 
     const campaignResultsPagination =
-      json.campaignResults && json.campaignResults.find((element: any) => element.totalResults);
-    if (campaignResultsPagination > nextOffset || json.totalResults > nextOffset || json.totalCount > nextOffset) {
+      json.campaignResults && json.campaignResults.find((element: any) => element.totalResults > nextOffset);
+    if (campaignResultsPagination || json.totalResults > nextOffset || json.totalCount > nextOffset) {
       console.info('in pagination');
       extras.push(new PaginationComplexResponse(nextOffset));
     }

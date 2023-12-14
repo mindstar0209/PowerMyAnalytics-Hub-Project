@@ -18,7 +18,7 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
     Object.entries(facebook_config_1.attributionFields).forEach(([key, fields]) => {
       fields.forEach(f => {
         const dbFieldName = key + '_' + f.key;
-        const name = dbFieldName.replace(/\./g, 'TODO');
+        const name = dbFieldName.replace(/\./g, '__');
         if (!formulaFields.has(name)) {
           extractFormulas.push(Object.assign(Object.assign({field: key, name}, f), {tables: attributionTables}));
         }

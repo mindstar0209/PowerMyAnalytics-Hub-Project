@@ -30,6 +30,7 @@
     "@pma-functions/connectors-taboola": "file:../connectors/taboola",
     "@pma-functions/connectors-amazonmws": "file:../connectors/amazonmws",
     "@pma-functions/connectors-twitter": "file:../connectors/twitter",
-    "@pma-functions/connectors-snapchat": "file:../connectors/snapchat"
+    "@pma-functions/connectors-snapchat": "file:../connectors/snapchat",
+    "@pma-functions/connectors-facebook": "file:../connectors/facebook"
   }
 }

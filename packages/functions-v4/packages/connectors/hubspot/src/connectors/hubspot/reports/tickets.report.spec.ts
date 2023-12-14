@@ -5,12 +5,12 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubspotConnector} from '../hubspot.connector';
 import {HubspotTicketsReport} from './tickets.report';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {HubSpotReportDataConfig} from '../constants';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 describe('HubspotTicketsReport', () => {
   const account = {
@@ -65,7 +65,7 @@ describe('HubspotTicketsReport', () => {
     ]);
   });
 
-  it('should get the correct reportQueries', async () => {
+  it('should get the correct report queries', async () => {
     const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([
@@ -78,6 +78,12 @@ describe('HubspotTicketsReport', () => {
     setupMockReport(() => new DataResponse({results: []}));
 
     const res = await report.report(account, dateRange, config);
+
+    expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should get an empty report without scopes', async () => {
+    const res = await report.report({...account, scopes: ['pages']}, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
   });
@@ -159,6 +165,28 @@ describe('HubspotTicketsReport', () => {
     expect(ticket.hubspot_owner).toEqual('Patrick Riemers');
     expect(ticket.hs_pipeline).toEqual('Support pipeline');
     expect(ticket.custom).toEqual('{"subject":"test"}');
+  });
+
+  it('should contain fallback for createdate', async () => {
+    setupMockReport(
+      () =>
+        new DataResponse({
+          results: data.results.map((row: any) => ({
+            ...row,
+            properties: {
+              ...row.properties,
+              createdate: '',
+              hs_createdate: '2019-01-18T13:54:45.106Z',
+            },
+          })),
+        })
+    );
+
+    const res = await report.report(account, dateRange, config);
+    const ticket = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(ticket.createdate).toEqual('2019-01-18T13:54:45.106Z');
   });
 
   it('should not contain deleted fields', async () => {

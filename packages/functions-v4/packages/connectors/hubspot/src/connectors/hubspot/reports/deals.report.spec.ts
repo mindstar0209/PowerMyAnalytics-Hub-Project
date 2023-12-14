@@ -30,7 +30,7 @@ describe('HubspotDealsReport', () => {
     report = new HubspotDealsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'deals'};
-    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/deals.json')));
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/deals.json'));
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -52,7 +52,7 @@ describe('HubspotDealsReport', () => {
     account,
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotDealsReport(),
-    () => setupMockReport(() => data),
+    () => setupMockReport(() => new DataResponse(data)),
     'createdate',
     {type: 'deals', page: 0}
   );
@@ -66,7 +66,7 @@ describe('HubspotDealsReport', () => {
     ]);
   });
 
-  it('should get the correct reportQueries', async () => {
+  it('should get the correct report queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([
@@ -133,8 +133,30 @@ describe('HubspotDealsReport', () => {
     expect(res).toEqual(new DataResponse([], extras));
   });
 
+  it('should contain fallback for createdate', async () => {
+    setupMockReport(
+      () =>
+        new DataResponse({
+          results: data.results.map((row: any) => ({
+            ...row,
+            properties: {
+              ...row.properties,
+              createdate: '',
+              hs_createdate: '2019-01-18T13:54:45.106Z',
+            },
+          })),
+        })
+    );
+
+    const res = await report.report(account, dateRange, config);
+    const deal = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(deal.createdate).toEqual('2019-01-18T13:54:45.106Z');
+  });
+
   it('should get expected data', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
     const deal = res.data[0];
@@ -152,7 +174,7 @@ describe('HubspotDealsReport', () => {
   });
 
   it('should not contain deleted fields', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
 

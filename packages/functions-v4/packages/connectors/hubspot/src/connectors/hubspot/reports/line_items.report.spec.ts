@@ -99,7 +99,7 @@ describe('HubspotLineItemsReport', () => {
     ]);
   });
 
-  it('should get the correct reportQueries', async () => {
+  it('should get the correct report queries', async () => {
     const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([

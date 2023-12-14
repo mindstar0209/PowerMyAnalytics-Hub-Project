@@ -77,16 +77,22 @@ describe('CustomObjectsReport', () => {
     expect(queries).toEqual([]);
   });
 
-  it('should get the correct reportQueries', async () => {
+  it('should get the correct report queries', async () => {
     const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([{custom_obj_REViEWS: [{account_id: '123456', filter: 'cretated'}]}]);
   });
 
-  it('should get an empty report', async () => {
+  it('should get an empty report queries', async () => {
+    const queries = report.reportQueries({...account, customObjects: undefined} as any);
+
+    expect(queries).toEqual([]);
+  });
+
+  it('should get an empty report for empty custom objects', async () => {
     setupMockReport(() => new DataResponse({results: []}));
 
-    const res = await report.report(account, dateRange, config);
+    const res = await report.report({...account, customObjects: undefined}, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
   });

@@ -74,7 +74,6 @@ export class HubspotAPIClient {
     console.info('requesting HubSpot');
     console.info(url);
     console.info(this.account.token.access_token);
-
     const res = await fetch(url, {...actualBody, headers, method});
 
     if (res.status === 414) {
@@ -92,9 +91,9 @@ export class HubspotAPIClient {
       console.log(text);
       throw new TryAgainSoonError('could not parse json, got html');
     }
+
     if ('status' in json && json.status === 'error') {
       console.error(json);
-
       if (
         json.message.indexOf('does not have proper permissions!') > -1 ||
         json.message.indexOf('Insufficient scopes') > -1
@@ -140,7 +139,6 @@ export class HubspotAPIClient {
           dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end))
         );
       }
-
       throw new Error('Investigate. Split by days or time is not enough...');
     }
   }

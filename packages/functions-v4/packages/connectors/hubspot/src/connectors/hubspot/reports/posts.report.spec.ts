@@ -60,6 +60,12 @@ describe('HubspotPostsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
+  it('should get an empty report without scopes', async () => {
+    const res = await report.report({...account, scopes: ['pages']}, dateRange, config);
+
+    expect(res).toEqual(new DataResponse([]));
+  });
+
   it('should get expected data', async () => {
     setupMockReport(() => data);
 

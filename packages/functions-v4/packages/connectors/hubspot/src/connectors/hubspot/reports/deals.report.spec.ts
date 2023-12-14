@@ -57,7 +57,7 @@ describe('HubspotDealsReport', () => {
     {type: 'deals', page: 0}
   );
 
-  it('should get the correct queries', async () => {
+  it('should get the correct queries', () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([
@@ -66,8 +66,8 @@ describe('HubspotDealsReport', () => {
     ]);
   });
 
-  it('should get the correct report queries', async () => {
-    const queries = report.queries(account as any);
+  it('should get the correct report queries', () => {
+    const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([
       {account_id: '123456', filter: 'created'},

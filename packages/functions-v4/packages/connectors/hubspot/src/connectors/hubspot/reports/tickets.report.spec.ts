@@ -56,7 +56,7 @@ describe('HubspotTicketsReport', () => {
     {type: 'tickets'}
   );
 
-  it('should get the correct queries', async () => {
+  it('should get the correct queries', () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([
@@ -65,7 +65,7 @@ describe('HubspotTicketsReport', () => {
     ]);
   });
 
-  it('should get the correct report queries', async () => {
+  it('should get the correct report queries', () => {
     const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([

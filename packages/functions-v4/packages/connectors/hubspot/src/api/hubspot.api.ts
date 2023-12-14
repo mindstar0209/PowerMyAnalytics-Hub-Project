@@ -327,11 +327,6 @@ export class HubspotAPIClient {
       res.extras.push(new PaginationComplexResponse({offset: json.offset}));
     }
 
-    // pagination CRM
-    if (json.paging) {
-      return new DataResponse(json, [...res.extras, new PaginationComplexResponse(json.paging.next.after)]);
-    }
-
     return res;
   }
 

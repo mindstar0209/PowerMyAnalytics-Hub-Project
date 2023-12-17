@@ -22,7 +22,7 @@ import {AmazonMWSExcessInventoryFBAReport} from './reports/excess_inventory_FBA.
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {amazonMWSReturnReason} from './constants';
 import {AmazonMWSSalesAndTraffic} from './reports/sales_and_traffic.report';
-import {AmazonMWSSalesAndTrafficByAsin} from './reports/sales_and_traffic_by_asin';
+import {AmazonMWSSalesAndTrafficByAsin} from './reports/sales_and_traffic_by_asin.report';
 
 export class AmazonMWSConnector extends Connector<AmazonMWSAccount> {
   type = 'amazonmws';

@@ -20,9 +20,7 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
   isBackfill = false;
   isJSON = false; // Indicates if the report is coming from the API as a CSV or as JSON
 
-  buildData(report: any, config: AmazonMWSReportConfig, account: AmazonMWSAccount): DataResponse {
-    return report;
-  }
+  abstract buildData(report: any, config: AmazonMWSReportConfig, account: AmazonMWSAccount, dateRange: DateRange): any;
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
@@ -47,9 +45,9 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
     if (res.length === 0) {
       return res;
     }
-    const data = this.buildData(res, config, account);
-    console.log(data);
-    return data;
+    const report = this.buildData(res, config, account, dateRange);
+
+    return report.data && report.data[this.type] ? new DataResponse(report.data[this.type]) : report;
   }
 
   queries(account: AmazonMWSAccount) {

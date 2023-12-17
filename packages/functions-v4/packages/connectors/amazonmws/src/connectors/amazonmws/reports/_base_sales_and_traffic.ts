@@ -4,9 +4,10 @@ import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {AmazonMWSByMarketplaceReportConfig, queriesByMarketplace} from './util';
 import {BaseReports} from './_baseReports';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
-export class BaseAmazonMWSSalesAndTraffic extends BaseReports {
-  type = 'sales_and_traffic';
+export class AmazonMWSSalesAndTrafficBase extends BaseReports {
+  type = 'sales_and_traffic_by_date_and_asin';
   reportType = 'GET_SALES_AND_TRAFFIC_REPORT';
   isJSON = true;
 
@@ -30,13 +31,20 @@ export class BaseAmazonMWSSalesAndTraffic extends BaseReports {
     return client.spByMarketplaceReport(this.reportType, config.marketplace_id, otherParams);
   }
 
-  buildData(res: DataResponse, config: AmazonMWSByMarketplaceReportConfig, account: AmazonMWSAccount): DataResponse {
+  buildData(
+    res: DataResponse,
+    config: AmazonMWSByMarketplaceReportConfig,
+    account: AmazonMWSAccount,
+    dateRange: DateRange
+  ): DataResponse {
     let data = res.data.salesAndTrafficByAsin ?? [];
-    const salesAndTrafficByAsin = data.map((item: any) => {
+    const date = toShortISO(dateRange.start);
+    const sales_and_traffic_by_asin = data.map((item: any) => {
       const {parentAsin, childAsin, salesByAsin, trafficByAsin} = item;
       const asin = childAsin;
       delete salesByAsin.orderedProductSales;
       return {
+        date,
         parentAsin,
         asin,
         salesByAsin,
@@ -44,7 +52,7 @@ export class BaseAmazonMWSSalesAndTraffic extends BaseReports {
       };
     });
     data = res.data.salesAndTrafficByDate ?? [];
-    const salesAndTrafficByDate = data.map((item: any) => {
+    const sales_and_traffic = data.map((item: any) => {
       const {date, salesByDate, trafficByDate} = item;
       return {
         date,
@@ -53,15 +61,13 @@ export class BaseAmazonMWSSalesAndTraffic extends BaseReports {
       };
     });
 
-    return new DataResponse([
-      {
-        salesAndTrafficByAsin: salesAndTrafficByAsin,
-        salesAndTraffic: salesAndTrafficByDate,
-      },
-    ]);
+    return new DataResponse({
+      sales_and_traffic_by_asin,
+      sales_and_traffic,
+    });
   }
 
   queries(account: AmazonMWSAccount) {
-    return queriesByMarketplace(account, 'sales_and_traffic');
+    return queriesByMarketplace(account, 'sales_and_traffic_by_date_and_asin');
   }
 }

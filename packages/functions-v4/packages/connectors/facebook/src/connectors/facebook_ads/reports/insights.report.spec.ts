@@ -1,62 +1,53 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {FacebookAdsAccount} from '../../../facebook.account';
-import {FacebookAdsConnector} from '../facebook_ads.connector';
-import {FacebookAdsInsightsReport, FacebookAdsInsightsReportConfig} from './insights.report';
+import {FacebookAdsInsightsReport} from './insights.report';
+import {insightsFields} from '../constants';
 
 describe('FacebookAdsInsightsReport', () => {
-  const account = {id: '123456'} as unknown as FacebookAdsAccount;
-
   let report: FacebookAdsInsightsReport;
-  let dateRange: DateRange;
-  let config: FacebookAdsInsightsReportConfig;
-  let data: any[];
 
   beforeEach(() => {
     report = new FacebookAdsInsightsReport();
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'insights'};
-    data = []; // TODO automate
+  });
+  it('should create', async () => {
+    expect(report).toBeTruthy();
   });
 
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
+  it('should return insights Level account', () => {
+    const level = report.insightsLevel([]);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(level).toEqual('account');
   });
 
-  function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
-  }
+  it('should return insights Level campaign for ad', () => {
+    const level = report.insightsLevel(['ad_id']);
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new FacebookAdsInsightsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
-  );
-
-  it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new DataResponse([]));
+    expect(level).toEqual('ad');
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should return insights Level campaign for adset', () => {
+    const level = report.insightsLevel(['adset_id', 'adset_name']);
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    expect(level).toEqual('adset');
+  });
+  it('should return insights Level campaign for campaign', () => {
+    const level = report.insightsLevel(['campaign_id', 'campaign_name']);
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    expect(level).toEqual('campaign');
+  });
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+  it('should return insights Level campaign', () => {
+    const level = report.insightsLevel(['objective_id', 'objective_name']);
 
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(level).toEqual('campaign');
+  });
+
+  it('should return insights Level account for irrelevant fields', () => {
+    const prefixesToRemove = ['ad_', 'adset_', 'campaign_', 'objective'];
+    const filteredInsightsFields = insightsFields.filter(field => {
+      return !prefixesToRemove.some(prefix => field.startsWith(prefix));
+    });
+
+    const level = report.insightsLevel(filteredInsightsFields);
+
+    expect(level).toEqual('account');
   });
 });

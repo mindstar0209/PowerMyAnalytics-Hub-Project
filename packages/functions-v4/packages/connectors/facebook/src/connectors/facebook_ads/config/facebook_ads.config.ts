@@ -1,18 +1,23 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
 import {FacebookAdsAccount} from '../../../facebook.account';
+import {FacebookAdsAuth} from '../../../auth/facebook.auth';
+import {accountsService} from '@pma-functions/core/src/services';
+import {ConfigItem} from '@pma/shared/types/connector';
 
 export class FacebookAdsConnectorConfig extends ConnectorConfig {
   mainKeys = ['account'];
 
-  async config(account: FacebookAdsAccount) {
-    // TODO: Add config
-    const adAccounts = await this.getAdAccounts(account.token);
+  async config(account: FacebookAdsAccount): Promise<ConfigItem[]> {
+    const client = FacebookAdsAuth.getClient(account);
+
+    const adAccounts = await client.accounts();
     // const windows = this.buildAttributionWindows();
-    await services_1.accountsService.update(this.provider.id(account), {accounts: adAccounts});
+    await accountsService.update(accountsService.id(account), {accounts: adAccounts});
+
     return [
       {
         type: 'SELECT_MULTIPLE',
-        name: this.configMainKey,
+        name: this.mainKeys[0],
         displayName: 'Ad Accounts',
         helpText: 'Select the account you want to report on',
         options: adAccounts.map(a => ({
@@ -49,13 +54,15 @@ export class FacebookAdsConnectorConfig extends ConnectorConfig {
   }
 
   getName(account: FacebookAdsAccount, config: any) {
-    // TODO
-
     const adAccounts = account.accounts || [];
-    const adAccount = adAccounts.find(a => a.id === config[this.configMainKey]);
+    const adAccount = adAccounts.find(a => a.id === config[this.mainKeys[0]]);
     if (!adAccount) {
       return super.getName(account, config);
     }
     return this.adAccountName(adAccount);
+  }
+
+  private adAccountName(adAccount: any) {
+    return (adAccount.business ? adAccount.business.name : adAccount.business_name || '') + ' - ' + adAccount.name;
   }
 }

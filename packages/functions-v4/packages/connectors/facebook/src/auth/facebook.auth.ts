@@ -2,6 +2,9 @@ import {UserGrantAuth} from '@pma-functions/connectors-base/src/auth/user-grant.
 import {Token} from '@pma-functions/connectors-base/src/account.document';
 import {FacebookAdsAccount} from '../facebook.account';
 import {FacebookAdsAPIClient} from '../api/facebook.api';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {facebookOauthScopes} from '../connectors/facebook_ads/constants';
 
 export class FacebookAdsAuth extends UserGrantAuth<FacebookAdsAccount> {
   /***
@@ -31,8 +34,6 @@ export class FacebookAdsAuth extends UserGrantAuth<FacebookAdsAccount> {
         'pages_read_user_content',
         'pages_show_list',
       ],
-      appAccessToken: '1459933777609153|ZqaLanxl5aZSk_6ZRBIOjVD_0pw',
-      apiUrl: 'https://graph.facebook.com/v16.0/',
     });
   }
 
@@ -44,17 +45,57 @@ export class FacebookAdsAuth extends UserGrantAuth<FacebookAdsAccount> {
     return new FacebookAdsAPIClient(account as FacebookAdsAccount);
   }
 
+  async getScopes(
+    accountSnapshot: FirebaseFirestore.DocumentSnapshot
+  ): Promise<Dictionary<{label: string; isAuthorized: boolean}>> {
+    const account = await this.getAccount(accountSnapshot as any);
+    const token = account.token;
+    const client = FacebookAdsAuth.getClient({token});
+
+    const tokenDebug: DataResponse = await client.debugToken();
+
+    return this.getAuthorizedScopes(tokenDebug.data.scopes || [], facebookOauthScopes);
+  }
+
   async account(token: Token) {
     const client = FacebookAdsAuth.getClient({token});
-    // TODO fix account method if needed
-    const account = (await this.request('me', token, ['id', 'name', 'email', 'picture'])).data;
+
+    const account = await client.me();
+
     console.info('Facebook account', account);
+
     return {
       id: account.id,
       name: account.name,
       email: account.email || null,
       timezone: 'America/Los_Angeles',
       photoURL: `https://graph.facebook.com/${account.id}/picture?type=small`,
-    };
+    } as FacebookAdsAccount;
+  }
+
+  private getAuthorizedScopes(
+    accountScopes: string[],
+    scopeLabels: Dictionary<string> = {}
+  ): Dictionary<{label: string; isAuthorized: boolean}> {
+    const scopesDictionary: Dictionary<any> = {};
+    const allScopes: string[] = this.getAllScopes();
+
+    allScopes.forEach((s: string) => {
+      const label = scopeLabels[s] ?? s;
+      const isAuthorized = accountScopes.includes(s);
+      scopesDictionary[s] = {label, isAuthorized};
+    });
+
+    return scopesDictionary;
+  }
+
+  private getAllScopes(): string[] {
+    if (Array.isArray(this.oAuthScope)) {
+      return this.oAuthScope;
+    }
+    if (typeof this.oAuthScope === 'string') {
+      return this.oAuthScope.split(' ');
+    }
+    return [];
   }
 }

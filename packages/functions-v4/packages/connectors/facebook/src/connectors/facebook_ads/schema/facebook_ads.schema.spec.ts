@@ -26,7 +26,11 @@ describe('FacebookAdsConnectorSchema', () => {
   });
 
   it('should get account currency', () => {
-    expect(schema.getCurrency(config, account)).toEqual(''); // TODO add expected result
+    expect(schema.getCurrency({...config, currency: 'USD'}, account)).toEqual('USD');
+  });
+
+  it('should get account currency as null', () => {
+    expect(schema.getCurrency(config, account)).toBeNull();
   });
 
   it('config should override account currency', () => {

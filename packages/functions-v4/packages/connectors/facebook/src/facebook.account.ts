@@ -1,7 +1,21 @@
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-/* TODO Add account fields
-export interface FacebookAdsAccount extends ProviderAccountDocument {
+export interface FacebookAdsSubAccount {
+  id: string;
+  name: string;
+
+  account_status: number;
+  customconversions?: {
+    data: {id: string; name: string}[];
+  };
+  custom: Dictionary<string>;
+  business?: {
+    name: string;
+  };
+  business_name?: string;
 }
-*/
-export type FacebookAdsAccount = ProviderAccountDocument;
+
+export interface FacebookAdsAccount extends ProviderAccountDocument {
+  accounts: FacebookAdsSubAccount[];
+}

@@ -1,36 +1,40 @@
-import {Schema} from '@pma/shared/types/connector';
+import {Schema, SchemaItem} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ConnectorSchema} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
-import {FacebookAdsAccount} from '../../../facebook.account';
+import {ConnectorSchema, DEFAULT_LANG} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
+import {FacebookAdsAccount, FacebookAdsSubAccount} from '../../../facebook.account';
+import {
+  accountReportTypes,
+  attributionFields,
+  attributionReportTypes,
+  liveBreakdownsFields,
+  liveBreakdownsFieldsSemanticType,
+  utmFields,
+  utmVariableMapping,
+} from '../constants';
+import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
+import * as httpErrors from 'http-errors';
 
 export class FacebookAdsConnectorSchema extends ConnectorSchema {
-  getCurrency(config?: Dictionary<string>, account?: FacebookAdsAccount): string | null {
-    // TODO: Add account / subaccount currency
-    return config?.currency ?? account?.currency ?? null;
-  }
-
   async customize(schema: Schema, config?: Dictionary<string>, account?: FacebookAdsAccount) {
-    // TODO fix schema if needed
-    const schema = await super.schema(req, forceAdmin);
-    const extractFormulas = [];
+    const extractFormulas: any[] = [];
     const attributionTables = ['insights', 'campaign_insights', 'account_insights'];
     const formulaFields = new Set(schema.filter(f => f.formula).map(f => f.name));
-    Object.entries(facebook_config_1.attributionFields).forEach(([key, fields]) => {
-      fields.forEach(f => {
+    Object.entries(attributionFields).forEach(([key, fields]: any) => {
+      fields.forEach((f: any) => {
         const dbFieldName = key + '_' + f.key;
         const name = dbFieldName.replace(/\./g, '__');
         if (!formulaFields.has(name)) {
-          extractFormulas.push(Object.assign(Object.assign({field: key, name}, f), {tables: attributionTables}));
+          extractFormulas.push({field: key, name, ...f, tables: attributionTables});
         }
       });
     });
     // add account status field #2820
     schema.push({
       name: 'account_status',
-      tables: this.reportTypes,
+      tables: attributionReportTypes.concat(accountReportTypes),
       label: 'Account Status',
       description: 'The account status.',
-      dependencies: [this.configMainKey],
+      dependencies: ['account'],
       dataType: 'STRING',
       semantics: {
         conceptType: 'DIMENSION',
@@ -38,21 +42,21 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
       },
     });
     // Add custom conversions
-    if (req && 'accountSnapshot' in req) {
-      const config = this.getReqConfig(req);
-      const relevantAccountIds = config[this.configMainKey];
-      const allFbAccounts = req.accountSnapshot.get('accounts') || [];
-      const fbAccounts = allFbAccounts.filter(({id}) => relevantAccountIds.has(id));
+    if (account && config) {
+      const relevantAccountIds = config['accout'] as unknown as Set<string>;
+
+      const allAccounts = account.accounts || [];
+      const fbAccounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
       if (fbAccounts.length < relevantAccountIds.size) {
-        throw new BadRequestError(
+        throw new httpErrors.BadRequest(
           'Can not access one or more of these facebook accounts. Please reconnect. | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/reconnect-a-source-in-data-studio'
         );
       }
-      const customTypes = {
+      const customTypes: Dictionary = {
         actions: '',
         action_values: ' Conversion Value',
       };
-      fbAccounts.forEach(fbAccount => {
+      fbAccounts.forEach((fbAccount: FacebookAdsSubAccount) => {
         if (fbAccount.custom) {
           Object.keys(fbAccount.custom).forEach(convId => {
             Object.keys(customTypes).forEach(type => {
@@ -62,7 +66,7 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
                 key: `offsite_conversion.custom.${convId}`,
                 label: fbAccount.custom[convId] + customTypes[type],
                 tables: attributionTables,
-              });
+              } as unknown as SchemaItem);
             });
           });
           // Sum of all custom metrics
@@ -89,7 +93,7 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
         label: 'Website Conversions',
         description: 'Sum of all custom metrics for all accounts.',
         dataType: 'NUMBER',
-        formula: fbAccounts.map(c => `SUM(actions_custom_total_${c.id})`).join(' + '),
+        formula: fbAccounts.map((c: any) => `SUM(actions_custom_total_${c.id})`).join(' + '),
         semantics: {
           conceptType: 'METRIC',
           semanticGroup: 'NUMERIC',
@@ -97,18 +101,18 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
       });
     }
     // add Live Breakdowns to schema
-    facebook_config_1.liveBreakdownsFields.forEach(breakdown => {
+    liveBreakdownsFields.forEach(breakdown => {
       schema.push({
         name: breakdown,
         requestColumn: breakdown,
         tables: attributionTables,
-        label: (0, readable_name_1.readableName)(breakdown),
-        description: `Breakdown by ${(0, readable_name_1.readableName)(breakdown)}.`,
+        label: readableName(breakdown),
+        description: `Breakdown by ${readableName(breakdown)}.`,
         dataType: 'STRING',
         live: true,
         semantics: {
           conceptType: 'DIMENSION',
-          semanticType: facebook_config_1.liveBreakdownsFieldsSemanticType[breakdown] || 'TEXT',
+          semanticType: liveBreakdownsFieldsSemanticType[breakdown] || 'TEXT',
         },
       });
     });
@@ -139,17 +143,17 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
       });
     }
     // Create a dictionary
-    const schemaDict = {};
+    const schemaDict: Dictionary = {};
     schema.forEach(item => (schemaDict[item.name] = item));
     // get the metadata and add the dummy data for the inner _raw fields
-    const [, metadataDict] = await this.schemaMaker.getMetadata(schema_maker_1.DEFAULT_LANG);
+    const metadataDict: Dictionary = (await this.getMetadata(DEFAULT_LANG))[1];
     // for each item in the schemaDict, add dummy data from metadataDict
     Object.entries(schemaDict).forEach(([name]) => {
       if (metadataDict[name] && 'dummy' in metadataDict[name]) {
         schemaDict[name].dummy = metadataDict[name].dummy;
       }
     });
-    const addCostPerItem = (name, item) => {
+    const addCostPerItem = (name: string, item: any) => {
       schemaDict[name] = {
         name: name,
         tables: item.tables,
@@ -175,7 +179,7 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
       });
     });
     // Other cost_per fields
-    Object.entries(schemaDict).forEach(([k, item]) => {
+    Object.entries(schemaDict).forEach(([k, item]: any) => {
       if (k.startsWith('cost_per_') && !item.formula) {
         let name = k.slice(9);
         if (name === 'outbound_click_outbound_click') {
@@ -205,9 +209,9 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
       }
     });
     // add UTM dependencies - for fixing UTM variables in formatReportData #2651
-    facebook_config_1.utmFields.forEach(f => {
+    utmFields.forEach(f => {
       if (schemaDict[f]) {
-        schemaDict[f].dependencies = Object.values(facebook_config_1.utmVariableMapping);
+        schemaDict[f].dependencies = Object.values(utmVariableMapping);
       }
     });
     // for creatives that not contain image_hash - use image url value in formatReportData #2786
@@ -215,7 +219,15 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
       schemaDict['image_url'].dependencies = ['image_url_old'];
     }
     const newSchema = Object.values(schemaDict);
-    this.fixSchemaCurrency(newSchema, req);
+
+    if (config && config.currency) {
+      newSchema.forEach(f => {
+        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
+          f.semantics.semanticType = `CURRENCY_${config.currency}` as any;
+        }
+      });
+    }
+
     return newSchema;
   }
 }

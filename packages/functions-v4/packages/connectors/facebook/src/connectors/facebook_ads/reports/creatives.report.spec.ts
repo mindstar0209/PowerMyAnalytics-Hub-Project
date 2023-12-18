@@ -4,31 +4,44 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {FacebookAdsAccount} from '../../../facebook.account';
 import {FacebookAdsConnector} from '../facebook_ads.connector';
-import {FacebookAdsCreativesReport, FacebookAdsCreativesReportConfig} from './creatives.report';
+import {FacebookAdsCreativesReport} from './creatives.report';
+import {FacebookAdsReportDataConfig} from '../constants';
+import {FacebookAdsAPIClient} from '../../../api/facebook.api';
+import {FacebookAdsAuth} from '../../../auth/facebook.auth';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
 
 describe('FacebookAdsCreativesReport', () => {
-  const account = {id: '123456'} as unknown as FacebookAdsAccount;
+  const account = {id: '123456', accounts: [{id: '456'}]} as unknown as FacebookAdsAccount;
 
   let report: FacebookAdsCreativesReport;
   let dateRange: DateRange;
-  let config: FacebookAdsCreativesReportConfig;
+  let config: FacebookAdsReportDataConfig;
   let data: any[];
 
   beforeEach(() => {
     report = new FacebookAdsCreativesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'creatives'};
-    data = []; // TODO automate
+    config = {type: 'creatives', account: account.id};
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/creatives.json'));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{account: '456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockFacebookAdsAPIClient {
+      async adCreatives(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockFacebookAdsAPIClient() as unknown as FacebookAdsAPIClient;
+    jest.spyOn(FacebookAdsAuth, 'getClient').mockImplementation(() => api);
+    return jest.spyOn(api, 'adCreatives');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -53,9 +66,40 @@ describe('FacebookAdsCreativesReport', () => {
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, {
+      ...config,
+      fields: [
+        'name',
+        'title',
+        'body',
+        'object_type',
+        'object_url',
+        'status',
+        'object_id',
+        'object_story_id',
+        'effective_object_story_id',
+        'url_tags',
+      ],
+      page: 1000,
+    });
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      '123456',
+      [
+        'name',
+        'title',
+        'body',
+        'object_type',
+        'object_url',
+        'status',
+        'object_id',
+        'object_story_id',
+        'effective_object_story_id',
+        'url_tags',
+      ],
+      {limit: 500},
+      undefined
+    );
 
     expect(res).toEqual(new DataResponse([], extras));
   });

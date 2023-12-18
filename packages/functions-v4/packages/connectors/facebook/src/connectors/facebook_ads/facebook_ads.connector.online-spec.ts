@@ -5,7 +5,7 @@ import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 describe('FacebookAds Connector', () => {
   const context: any = {
     connector: new FacebookAdsConnector(database(), firestore(), auth()),
-    accountId: 'facebook-', // TODO: Add testing account
+    accountId: 'facebook-831481303602318',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

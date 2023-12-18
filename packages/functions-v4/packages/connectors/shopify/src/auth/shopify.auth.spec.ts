@@ -58,7 +58,7 @@ describe('ShopifyAuth', () => {
     });
 
     it('should get the correct account object', async () => {
-      const account = await auth.account({});
+      const account = await auth.account({shop_id: 'powermyanalytics'});
 
       expect(getClientSpy).toHaveBeenCalled();
       expect(shopSpy).toHaveBeenCalled();

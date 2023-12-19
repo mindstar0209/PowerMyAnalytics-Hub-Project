@@ -23,7 +23,7 @@ describe('FacebookAdsAdsetsReport', () => {
     report = new FacebookAdsAdsetsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'adsets', account: account.id};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/adsets.json'));
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/ad_sets.json'));
   });
 
   it('should get the correct queries', async () => {

@@ -23,7 +23,7 @@ describe('FacebookAdsPixelsDataReport', () => {
     report = new FacebookAdsPixelsDataReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'pixels_data', account: account.id};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/pixel_data.json'));
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/pixels_data.json'));
   });
 
   it('should get the correct queries', async () => {

@@ -11,10 +11,6 @@ export class HubspotCustomObjectsReport extends ConnectorReport<HubspotAccount, 
   type = 'custom_objects';
   isCache = false;
 
-  queries(account: HubspotAccount): Dictionary[] {
-    return [];
-  }
-
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig): Promise<DataResponse> {
     if (account.customObjects && config.type in account.customObjects && config.fields) {
       const client = HubSpotAuth.getClient(account);
@@ -53,6 +49,10 @@ export class HubspotCustomObjectsReport extends ConnectorReport<HubspotAccount, 
     return new DataResponse([]);
   }
 
+  queries(account: HubspotAccount): Dictionary[] {
+    return [];
+  }
+
   reportQueries(account: HubspotAccount): Dictionary[] {
     if (account.customObjects) {
       return Object.keys(account.customObjects).map(key => {
@@ -61,6 +61,7 @@ export class HubspotCustomObjectsReport extends ConnectorReport<HubspotAccount, 
         };
       });
     }
+
     return [];
   }
 }

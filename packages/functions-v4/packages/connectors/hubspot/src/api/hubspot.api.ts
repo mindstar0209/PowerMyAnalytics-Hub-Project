@@ -69,7 +69,6 @@ export class HubspotAPIClient {
       'content-type': 'application/json',
     };
     const actualBody = body ? {body: JSON.stringify(body)} : {};
-
     // console.info('requesting HubSpot', url, token.access_token, type, otherParams, actualBody, method);
     console.info('requesting HubSpot');
     console.info(url);

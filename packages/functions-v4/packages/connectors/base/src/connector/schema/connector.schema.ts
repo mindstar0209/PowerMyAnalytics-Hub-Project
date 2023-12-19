@@ -1,5 +1,5 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {Schema, SchemaItem} from '@pma/shared/types/connector';
+import {DummyValue, FakerType, Schema, SchemaItem} from '@pma/shared/types/connector';
 import * as httpErrors from 'http-errors';
 import {isEqual} from 'lodash';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
@@ -25,6 +25,8 @@ interface SchemaMetadataItem {
   description: string;
   isHidden: boolean;
   isAdvanced: boolean;
+  faker?: FakerType;
+  dummy?: DummyValue;
 }
 
 type InitialPartialColumn = {name: string; label: string; semantics: SchemaItem['semantics']} & Partial<SchemaItem>;

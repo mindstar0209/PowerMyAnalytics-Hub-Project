@@ -18,16 +18,6 @@ export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
 
   joins = {
     images: {isUnique: true, keys: ['image_hash']},
-    ads: {
-      isUnique: true,
-      keys: ['creative_id'],
-      extra: {
-        adsets: {
-          isUnique: true,
-          keys: ['adset_id'],
-        },
-      },
-    },
   };
 
   async report(account: FacebookAdsAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {

@@ -146,7 +146,7 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
     const schemaDict: Dictionary = {};
     schema.forEach(item => (schemaDict[item.name] = item));
     // get the metadata and add the dummy data for the inner _raw fields
-    const metadataDict: Dictionary = (await this.getMetadata(DEFAULT_LANG))[1];
+    const [_u, metadataDict] = await this.getMetadata(DEFAULT_LANG);
     // for each item in the schemaDict, add dummy data from metadataDict
     Object.entries(schemaDict).forEach(([name]) => {
       if (metadataDict[name] && 'dummy' in metadataDict[name]) {

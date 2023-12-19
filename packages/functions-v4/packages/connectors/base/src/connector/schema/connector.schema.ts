@@ -8,6 +8,7 @@ import {FirebaseDatabase, Reference} from '@firebase/database-types';
 import {ProviderAccountDocument} from '../../account.document';
 import {currencies} from '@pma/shared/utils/currencies/currencies';
 import {cachedMethod} from '@pma/shared/utils/cached-method/cached-method';
+import {CompetitorInfo} from '@pma/website/src/app/core/store/connector/connector.state';
 
 export const DEFAULT_LANG = 'en';
 export const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);
@@ -25,6 +26,10 @@ interface SchemaMetadataItem {
   description: string;
   isHidden: boolean;
   isAdvanced: boolean;
+  isPII?: boolean; // Personally identifiable information
+  competitors?: {
+    [key: string]: CompetitorInfo;
+  };
   faker?: FakerType;
   dummy?: DummyValue;
 }

@@ -25,13 +25,13 @@ describe('AmazonMWSSalesAndTrafficByAsin', () => {
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
   });
 
-  it('should get the correct queries', async () => {
+  it('should get empty queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([]);
   });
 
-  it('should get the correct queries', async () => {
+  it('should get the correct reportQueries', async () => {
     const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([

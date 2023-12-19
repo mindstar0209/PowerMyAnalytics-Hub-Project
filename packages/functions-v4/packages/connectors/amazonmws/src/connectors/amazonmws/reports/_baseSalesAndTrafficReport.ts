@@ -6,8 +6,8 @@ import {BaseReports} from './_baseReports';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {toShortISO} from '@pma/shared/utils/date/date';
 
-export class AmazonMWSSalesAndTrafficBase extends BaseReports {
-  type = 'sales_and_traffic_by_date_and_asin';
+export class AmazonMWSBaseSalesAndTraffic extends BaseReports {
+  type = 'base sales and traffic';
   reportType = 'GET_SALES_AND_TRAFFIC_REPORT';
   isJSON = true;
 
@@ -37,37 +37,37 @@ export class AmazonMWSSalesAndTrafficBase extends BaseReports {
     account: AmazonMWSAccount,
     dateRange: DateRange
   ): DataResponse {
-    let data = res.data.salesAndTrafficByAsin ?? [];
-    const date = toShortISO(dateRange.start);
-    const sales_and_traffic_by_asin = data.map((item: any) => {
-      const {parentAsin, childAsin, salesByAsin, trafficByAsin} = item;
-      const asin = childAsin;
-      delete salesByAsin.orderedProductSales;
-      return {
-        date,
-        parentAsin,
-        asin,
-        salesByAsin,
-        trafficByAsin,
-      };
-    });
-    data = res.data.salesAndTrafficByDate ?? [];
-    const sales_and_traffic = data.map((item: any) => {
-      const {date, salesByDate, trafficByDate} = item;
-      return {
-        date,
-        sales: salesByDate,
-        traffic: trafficByDate,
-      };
-    });
-
-    return new DataResponse({
-      sales_and_traffic_by_asin,
-      sales_and_traffic,
-    });
+    if (this.type === 'sales_and_traffic_by_asin') {
+      const data = res.data.salesAndTrafficByAsin ?? [];
+      const date = toShortISO(dateRange.start);
+      const sales_and_traffic_by_asin = data.map((item: any) => {
+        const {parentAsin, childAsin, salesByAsin, trafficByAsin} = item;
+        const asin = childAsin;
+        delete salesByAsin.orderedProductSales;
+        return {
+          date,
+          parentAsin,
+          asin,
+          salesByAsin,
+          trafficByAsin,
+        };
+      });
+      return new DataResponse(sales_and_traffic_by_asin);
+    } else {
+      const data = res.data.salesAndTrafficByDate ?? [];
+      const sales_and_traffic = data.map((item: any) => {
+        const {date, salesByDate, trafficByDate} = item;
+        return {
+          date,
+          sales: salesByDate,
+          traffic: trafficByDate,
+        };
+      });
+      return new DataResponse(sales_and_traffic);
+    }
   }
 
   queries(account: AmazonMWSAccount) {
-    return queriesByMarketplace(account, 'sales_and_traffic_by_date_and_asin');
+    return queriesByMarketplace(account, '');
   }
 }

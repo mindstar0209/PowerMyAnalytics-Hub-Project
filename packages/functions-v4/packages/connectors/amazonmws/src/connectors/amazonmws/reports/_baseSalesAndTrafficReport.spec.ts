@@ -3,7 +3,7 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {setupMockReportDownload} from './_baseReports.spec';
 import {AmazonMWSByMarketplaceReportConfig} from './util';
-import {AmazonMWSSalesAndTrafficBase} from './_base_sales_and_traffic';
+import {AmazonMWSBaseSalesAndTraffic} from './_baseSalesAndTrafficReport';
 
 describe('AmazonMWSSalesAndTrafficBase', () => {
   const account = {
@@ -12,13 +12,13 @@ describe('AmazonMWSSalesAndTrafficBase', () => {
     marketplaces: ['A1AM78C64UM0Y8', 'A2EUQ1WTGCTBG2', 'ATVPDKIKX0DER'],
   } as unknown as AmazonMWSAccount;
 
-  let report: AmazonMWSSalesAndTrafficBase;
+  let report: AmazonMWSBaseSalesAndTraffic;
   let dateRange: DateRange;
   let config: AmazonMWSByMarketplaceReportConfig;
   const reportInfo = 'mock';
 
   beforeEach(() => {
-    report = new AmazonMWSSalesAndTrafficBase();
+    report = new AmazonMWSBaseSalesAndTraffic();
   });
 
   it('should get the correct queries', async () => {

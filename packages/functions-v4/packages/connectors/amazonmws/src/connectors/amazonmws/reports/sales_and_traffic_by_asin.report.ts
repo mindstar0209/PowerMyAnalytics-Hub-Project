@@ -1,14 +1,14 @@
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {AmazonMWSSalesAndTrafficBase} from './_base_sales_and_traffic';
 import {Dictionary} from 'firebase-admin/lib/utils/jwt';
+import {AmazonMWSBaseSalesAndTraffic} from './_baseSalesAndTrafficReport';
 
-export class AmazonMWSSalesAndTrafficByAsin extends AmazonMWSSalesAndTrafficBase {
+export class AmazonMWSSalesAndTrafficByAsin extends AmazonMWSBaseSalesAndTraffic {
   type = 'sales_and_traffic_by_asin';
 
   isLive = true;
-  parent = new AmazonMWSSalesAndTrafficBase();
+  parent = new AmazonMWSBaseSalesAndTraffic();
   joins = {
-    orders: {keys: ['asin']},
+    orders: {keys: ['asin', 'account_id']},
   };
 
   queries(account: AmazonMWSAccount) {

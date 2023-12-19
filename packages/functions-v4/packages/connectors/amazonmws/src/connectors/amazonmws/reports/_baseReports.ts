@@ -4,7 +4,6 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {asyncReportDataUtil, asyncReportStatusUtil} from './util';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export interface AmazonMWSReportConfig extends ReportDataConfig {
   status?: string | string[];
@@ -45,9 +44,7 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
     if (res.length === 0) {
       return res;
     }
-    const report = this.buildData(res, config, account, dateRange);
-
-    return report.data && report.data[this.type] ? new DataResponse(report.data[this.type]) : report;
+    return this.buildData(res, config, account, dateRange);
   }
 
   queries(account: AmazonMWSAccount) {

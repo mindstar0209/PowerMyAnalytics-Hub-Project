@@ -1,7 +1,7 @@
-import {AmazonMWSSalesAndTrafficBase} from './_base_sales_and_traffic';
+import {AmazonMWSBaseSalesAndTraffic} from './_baseSalesAndTrafficReport';
 
-export class AmazonMWSSalesAndTraffic extends AmazonMWSSalesAndTrafficBase {
+export class AmazonMWSSalesAndTraffic extends AmazonMWSBaseSalesAndTraffic {
   type = 'sales_and_traffic';
 
-  parent = new AmazonMWSSalesAndTrafficBase();
+  parent = new AmazonMWSBaseSalesAndTraffic();
 }

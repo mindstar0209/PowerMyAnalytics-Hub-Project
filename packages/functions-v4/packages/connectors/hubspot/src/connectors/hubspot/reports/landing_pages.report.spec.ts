@@ -76,6 +76,6 @@ describe('HubspotLandingPagesReport', () => {
     const res = await report.report(account, dateRange, config);
     const landingPage = res.data[0];
 
-    expect(landingPage).not.toContain('breakdown');
+    expect(landingPage).not.toHaveProperty('breakdown');
   });
 });

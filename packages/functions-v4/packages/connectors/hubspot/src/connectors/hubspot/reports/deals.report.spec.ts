@@ -150,7 +150,7 @@ describe('HubspotDealsReport', () => {
 
     const deal = res.data[0];
 
-    expect(deal).not.toContain('hs_createdate');
-    expect(deal).not.toContain('hs_object_id');
+    expect(deal).not.toHaveProperty('hs_createdate');
+    expect(deal).not.toHaveProperty('hs_object_id');
   });
 });

@@ -170,7 +170,7 @@ describe('HubspotTicketsReport', () => {
     const res = await report.report(account, dateRange, config);
     const page = res.data[0];
 
-    expect(page).not.toContain('hs_createdate');
-    expect(page).not.toContain('hs_object_id');
+    expect(page).not.toHaveProperty('hs_createdate');
+    expect(page).not.toHaveProperty('hs_object_id');
   });
 });

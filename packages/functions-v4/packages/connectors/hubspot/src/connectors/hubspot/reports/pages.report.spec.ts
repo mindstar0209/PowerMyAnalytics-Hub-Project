@@ -79,7 +79,7 @@ describe('HubspotPagesReport', () => {
     const res = await report.report(account, dateRange, config);
     const page = res.data[0];
 
-    expect(page).not.toContain('breakdown');
-    expect(page).not.toContain('meta');
+    expect(page).not.toHaveProperty('breakdown');
+    expect(page).not.toHaveProperty('meta');
   });
 });

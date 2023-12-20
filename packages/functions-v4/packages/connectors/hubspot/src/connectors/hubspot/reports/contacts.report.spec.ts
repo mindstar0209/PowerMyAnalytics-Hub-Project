@@ -109,7 +109,7 @@ describe('HubspotContactsReport', () => {
 
     const contact = res.data[0];
 
-    expect(contact).not.toContain('associatedcompanyid');
-    expect(contact).not.toContain('hubspot_owner_id');
+    expect(contact).not.toHaveProperty('associatedcompanyid');
+    expect(contact).not.toHaveProperty('hubspot_owner_id');
   });
 });

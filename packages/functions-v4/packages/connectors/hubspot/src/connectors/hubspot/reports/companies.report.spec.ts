@@ -96,7 +96,7 @@ describe('HubspotCompaniesReport', () => {
     const res = await report.report(account, dateRange, config);
     const company = res.data[0];
 
-    expect(company).not.toContain('hs_object_id');
-    expect(company).not.toContain('name');
+    expect(company).not.toHaveProperty('hs_object_id');
+    expect(company).not.toHaveProperty('name');
   });
 });

@@ -83,6 +83,6 @@ describe('HubspotBaseUtmContentReport', () => {
     const res = await report.report(account, dateRange, config);
     const utmData = res.data[0];
 
-    expect(utmData).not.toContain('breakdown');
+    expect(utmData).not.toHaveProperty('breakdown');
   });
 });

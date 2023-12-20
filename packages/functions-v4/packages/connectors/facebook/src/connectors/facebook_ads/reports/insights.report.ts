@@ -5,41 +5,8 @@ export class FacebookAdsInsightsReport extends FacebookAdsBaseInsightsReport {
 
   joins = {
     campaigns: {isUnique: true, keys: ['campaign_id']},
-    adsets: {
-      isUnique: true,
-      keys: ['adset_id'],
-      extra: {
-        campaigns: {
-          isUnique: true,
-          keys: ['campaign_id'],
-        },
-      },
-    },
-    ads: {
-      isUnique: true,
-      keys: ['ad_id'],
-      extra: {
-        creatives: {
-          isUnique: true,
-          keys: ['creative_id'],
-          extra: {
-            images: {
-              keys: ['image_hash'],
-            },
-          },
-        },
-        adsets: {
-          isUnique: true,
-          keys: ['adset_id'],
-          extra: {
-            campaigns: {
-              isUnique: true,
-              keys: ['campaign_id'],
-            },
-          },
-        },
-      },
-    },
+    adsets: {isUnique: true, keys: ['adset_id']},
+    ads: {isUnique: true, keys: ['ad_id']},
   };
 
   insightsLevel(fields: string[]): string {

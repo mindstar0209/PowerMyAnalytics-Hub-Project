@@ -55,7 +55,7 @@ describe('FacebookAdsImagesReport', () => {
     account,
     new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new FacebookAdsImagesReport(),
-    () => setupMockReport(() => new DataResponse(data)),
+    () => setupMockReport(() => data),
     undefined
   );
 

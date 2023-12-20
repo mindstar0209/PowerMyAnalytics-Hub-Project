@@ -16,9 +16,7 @@ export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
 > {
   type = 'creatives';
 
-  joins = {
-    images: {isUnique: true, keys: ['image_hash']},
-  };
+  joins = {images: {isUnique: true, keys: ['image_hash']}};
 
   async report(account: FacebookAdsAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
     const client = FacebookAdsAuth.getClient(account);

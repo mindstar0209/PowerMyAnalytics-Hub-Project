@@ -32,6 +32,12 @@ describe('FacebookAdsPixelsListReport', () => {
     expect(queries).toEqual([{account: '3456'}]);
   });
 
+  it('should get empty queries', async () => {
+    const queries = report.queries({...account, accounts: []} as any);
+
+    expect(queries).toEqual([]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockFacebookAdsAPIClient {
       async pixels(...args: any[]) {
@@ -49,7 +55,7 @@ describe('FacebookAdsPixelsListReport', () => {
     account,
     new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new FacebookAdsPixelsListReport(),
-    () => setupMockReport(() => new DataResponse(data)),
+    () => setupMockReport(() => data),
     undefined
   );
 
@@ -61,9 +67,24 @@ describe('FacebookAdsPixelsListReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get empty queries', async () => {
-    const queries = report.queries({...account, accounts: []} as any);
+  it('should get expected data', async () => {
+    setupMockReport(() => data);
 
-    expect(queries).toEqual([]);
+    const res = await report.report(account, dateRange, config);
+    const first = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(first.pixel_id).toEqual('189244819300334');
+    expect(first.date).toEqual('2021-03-10');
+    expect(Object.keys(first).length).toBeGreaterThan(2);
+  });
+
+  it('should not contain deleted fields', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+    const first = res.data[0];
+
+    expect(first).not.toHaveProperty('id');
   });
 });

@@ -40,16 +40,12 @@ export class FacebookAdsPixelsDataReport extends ConnectorReport<FacebookAdsAcco
         end_time,
       });
 
-      return res.data.map((datum: any) =>
-        Object.assign(
-          {
-            pixel_id: id,
-            name: name,
-            date: toShortISO(new Date(datum.start_time)),
-          },
-          ...this.buildPixelsData(datum, 'value', ['count'], 'count', standardEvents)[0]
-        )
-      );
+      return res.data.map((datum: any) => ({
+        pixel_id: id,
+        name: name,
+        date: toShortISO(new Date(datum.start_time)),
+        ...this.buildPixelsData(datum, 'value', ['count'], 'count', standardEvents)[0],
+      }));
     });
     const data = await Promise.all(pixelsData);
 

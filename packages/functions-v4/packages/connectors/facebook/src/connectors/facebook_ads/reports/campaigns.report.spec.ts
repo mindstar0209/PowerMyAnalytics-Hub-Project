@@ -55,7 +55,7 @@ describe('FacebookAdsCampaignsReport', () => {
     account,
     new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new FacebookAdsCampaignsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
+    () => setupMockReport(() => data),
     undefined
   );
 

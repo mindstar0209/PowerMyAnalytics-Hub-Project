@@ -10,6 +10,7 @@ import {FacebookAdsAPIClient} from '../../../api/facebook.api';
 import {FacebookAdsAuth} from '../../../auth/facebook.auth';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
+import {dayTime, weekTime} from '@pma/shared/utils/date/date';
 
 describe('FacebookAdsPixelsDataReport', () => {
   const account = {id: '123456', accounts: [{id: '456'}]} as unknown as FacebookAdsAccount;
@@ -21,7 +22,7 @@ describe('FacebookAdsPixelsDataReport', () => {
 
   beforeEach(() => {
     report = new FacebookAdsPixelsDataReport();
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
+    dateRange = {start: new Date(new Date().getTime() - weekTime - dayTime), end: new Date()};
     config = {type: 'pixels_data', account: account.id};
     data = dataFromFile(path.resolve(__dirname, 'test-assets/pixels_data.json'));
   });
@@ -76,5 +77,21 @@ describe('FacebookAdsPixelsDataReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should get expected data', async () => {
+    setupMockReport(
+      () => new DataResponse([{id: '123', name: 'test'}]),
+      () => data
+    );
+
+    const res = await report.report(account, dateRange, config);
+    const first = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(first.pixel_id).toEqual('123');
+    expect(first.name).toEqual('test');
+    expect(first.date).toEqual('2023-12-16');
+    expect(Object.keys(first).length).toBeGreaterThan(2);
   });
 });

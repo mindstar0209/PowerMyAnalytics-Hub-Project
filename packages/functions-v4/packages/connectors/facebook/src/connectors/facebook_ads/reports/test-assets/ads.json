@@ -2,9 +2,7 @@
   "data": [
     {
       "status": "ACTIVE",
-      "creative": {
-        "id": "6175357387847"
-      },
+      "creative_id": "6175357387847",
       "adset_id": "6175269763847",
       "preview_shareable_link": "https://fb.me/22fxSHe6pK4izNL",
       "created_time": "2020-04-08T22:05:32-0400",
@@ -25,9 +23,7 @@
     },
     {
       "status": "ACTIVE",
-      "creative": {
-        "id": "6044356691847"
-      },
+      "creative_id": "6044356691847",
       "adset_id": "6044356688447",
       "preview_shareable_link": "https://fb.me/1MgGMIj3GAWWnq0",
       "created_time": "2016-04-26T12:15:37-0400",
@@ -36,9 +32,7 @@
     },
     {
       "status": "PAUSED",
-      "creative": {
-        "id": "6013092182847"
-      },
+      "creative_id": "6013092182847",
       "adset_id": "6003016940047",
       "preview_shareable_link": "https://fb.me/1SIo4m98X9VZy49",
       "bid_amount": 55,

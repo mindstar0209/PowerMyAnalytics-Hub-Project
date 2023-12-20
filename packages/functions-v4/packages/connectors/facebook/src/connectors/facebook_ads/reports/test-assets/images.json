@@ -1,35 +1,27 @@
-[
-  {
-    "id": "101730079910781:f9ba67047b7af83554c1b9f2c39c0402"
-  },
-  {
-    "id": "101730079910781:149843c3a68f67531ce3632e01a455e1"
-  },
-  {
-    "id": "101730079910781:6300c738ad8c2c275bbc6a3bc7c8cd28"
-  },
-  {
-    "id": "101730079910781:e1d042f4f2042ab0bdadee2421551643"
-  },
-  {
-    "id": "101730079910781:fe21ffe5dcb08392e64425029199c790"
-  },
-  {
-    "id": "101730079910781:d032ce756240fafeb9804eeb405809e0"
-  },
-  {
-    "id": "101730079910781:fe718c850e0fe4b5f1026d286a5ad2f9"
-  },
-  {
-    "id": "101730079910781:b7ee4f8fa4e1a9adf6950c43d8db4e50"
-  },
-  {
-    "id": "101730079910781:883c0c683e5b596e989ef74cc691873a"
-  },
-  {
-    "id": "101730079910781:31b95444f89e99e7b293794d9079ccb9"
-  },
-  {
-    "id": "101730079910781:03cf6d753eab9b241322f5c55ac93430"
+{
+  "data": [
+    {
+      "hash": "74338cf49de566c25e52d3b0e0d8e249",
+      "permalink_url": "https://www.facebook.com/ads/image/?d=AQKinYhN-NLAceT0fokxyzVRy72kHLJUSVmNR7ue0ag_5ACV_ng7tFSddAlMD2II0V701fH__riUltWoZG0J9_42Rhg6DaIvXy42PYh_JN3hWNaPP9uDDONPwx2NKFopFjLww0wWIxJGRyLlHblGPXyn",
+      "id": "4170622736747:74338cf49de566c25e52d3b0e0d8e249"
+    },
+    {
+      "hash": "257427a87a863963cfd12effd820d18e",
+      "permalink_url": "https://www.facebook.com/ads/image/?d=AQJfEEGLPeNn946zcYB0Yvs_8PPIqGzJyju2MSr4EsvtpphX6wpu8uRyHDxLJMA8AY5BviO-eGtpU46dGMPVCMh_bzOJP7Vfe2vDWjnnjKB_ORmHr0AhVsefZySSKqyoGGnZDbHx73r0Ou4FiXsvmu4c",
+      "id": "4170622736747:257427a87a863963cfd12effd820d18e"
+    },
+    {
+      "hash": "cd74ecb5140521832d2d1f29d392b43f",
+      "permalink_url": "https://www.facebook.com/ads/image/?d=AQJNllDLCe8uALMJfstmbpPfwCuIAzPx8tJtDPOrfRT13E8slvvkXiB98miy8RgkBmFZZzkWUNVh5FjxYtrNaDsP1yg-eOmHNCdFc3diDo-pYTKFqHzY52wzK5djvvhcwiGud4M2wsCXodOsL_HRRO9j",
+      "id": "4170622736747:cd74ecb5140521832d2d1f29d392b43f"
+    }
+  ],
+  "paging": {
+    "cursors": {
+      "before": "NDE3MDYyMjczNjc0Nzo3NDMzOGNmNDlkZATU2NmMyNWU1MmQzYjBlMGQ4ZATI0OQZDZD",
+      "after": "NDE3MDYyMjczNjc0NzozYzBiZADQ5MmNkYmFmMjdlYzgxMWM0MzU0N2E5MDMwNgZDZD"
+    },
+    "next": "https://graph.facebook.com/v16.0/act_4170622736747/adimages?fields=hash,permalink_url&limit=30&after=NDE3MDYyMjczNjc0NzozYzBiZADQ5MmNkYmFmMjdlYzgxMWM0MzU0N2E5MDMwNgZDZD",
+    "previous": "https://graph.facebook.com/v16.0/act_4170622736747/adimages?fields=hash,permalink_url&limit=30&before=NDE3MDYyMjczNjc0Nzo3NDMzOGNmNDlkZATU2NmMyNWU1MmQzYjBlMGQ4ZATI0OQZDZD"
   }
-]
+}

@@ -7,6 +7,7 @@ import {toShortISO} from '@pma/shared/utils/date/date';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {reportTypeFilter} from './util';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class FacebookAdsPixelsListReport extends ConnectorReport<FacebookAdsAccount, FacebookAdsReportDataConfig> {
   type = 'pixels_list';
@@ -18,7 +19,7 @@ export class FacebookAdsPixelsListReport extends ConnectorReport<FacebookAdsAcco
 
     const pixels = await client.pixels(config.account, fields);
 
-    return pixels.map((p: any) => {
+    const report = pixels.data.map((p: any) => {
       const id = p.id;
       delete p.id;
 
@@ -28,6 +29,8 @@ export class FacebookAdsPixelsListReport extends ConnectorReport<FacebookAdsAcco
         ...p,
       };
     });
+
+    return new DataResponse(report);
   }
 
   queries(account: FacebookAdsAccount) {

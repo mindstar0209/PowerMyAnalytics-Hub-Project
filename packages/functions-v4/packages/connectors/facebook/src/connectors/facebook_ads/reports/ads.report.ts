@@ -18,22 +18,10 @@ export class FacebookAdsAdsReport extends DateInvariantConnectorReport<
     creatives: {
       isUnique: true,
       keys: ['creative_id'],
-      extra: {
-        images: {
-          isUnique: true,
-          keys: ['image_hash'],
-        },
-      },
     },
     adsets: {
       isUnique: true,
       keys: ['adset_id'],
-      extra: {
-        campaigns: {
-          isUnique: true,
-          keys: ['campaign_id'],
-        },
-      },
     },
   };
 

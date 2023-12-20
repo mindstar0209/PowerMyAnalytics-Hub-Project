@@ -90,22 +90,11 @@ describe('FacebookAdsAdsReport', () => {
   });
 
   it('should pass extras', async () => {
-    const extras = [
-      new PaginationComplexResponse({
-        limit: 500,
-        after:
-          'QVFIUkFDNC1IUThWMUVCZAUwwbVhrOUg2bkltMk9UczdiQS1qbFhDd1ZA1V2lJYmtPM01fTXpYaGZAJQW5mWE5qNjd6Vk5WaFBjeUFVM1JnbFczbl9fM0p1elNB',
-      }),
-    ];
+    const extras = [new PaginationComplexResponse({after: 'next-link-2'})];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {
-      ...config,
-      page: {
-        limit: 500,
-      },
-    });
+    const res = await report.report(account, dateRange, {...config, page: {after: 'next-link'}});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       '123456',
@@ -114,7 +103,7 @@ describe('FacebookAdsAdsReport', () => {
         effective_status: effectiveStatus,
         limit: 500,
       },
-      undefined
+      'next-link'
     );
 
     expect(res).toEqual(new DataResponse([], extras));

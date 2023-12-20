@@ -9,10 +9,7 @@ const app = express();
 // Automatically allow cross-origin requests
 app.use(cors({origin: true}));
 
-// build multiple CRUD interfaces:
-app.locals.lockList = 'test';
 app.post('/request-buffer', ShareASaleController.handleRequest);
-app.use(errorMiddleware); // Handle errors
+app.use(errorMiddleware);
 
-// Expose Express API as a single Cloud Function:
 export const shareASaleHttp = functions.https.onRequest(app);

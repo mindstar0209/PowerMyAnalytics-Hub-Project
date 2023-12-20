@@ -61,6 +61,12 @@ describe('FacebookAdsPixelsListReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
+  it('should get empty queries', async () => {
+    const queries = report.queries({...account, accounts: []} as any);
+
+    expect(queries).toEqual([]);
+  });
+
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 

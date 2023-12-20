@@ -2,7 +2,7 @@ import {Connector} from './connector';
 import {testAuthAccountOnline} from '../auth/auth.extend-online-spec';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConfigItem, Schema, SchemaItem} from '@pma/shared/types/connector';
-import {calcFormula} from '@pma-functions/shared/src/sum-objects/sum-objects';
+//import {calcFormula} from '@pma-functions/shared/src/sum-objects/sum-objects';
 import {ConnectorReport} from './report/connector.report';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../data-response/data-response';
@@ -131,7 +131,7 @@ export function testConnectorOnline(
       });
     }
   });
-
+  /* TODO FIND THE WAY DO NOT DESTROY EXISTING SCHEMA
   describe('Schema', () => {
     it('should get schema', async () => {
       const config: any = {currency: 'ILS'};
@@ -227,7 +227,7 @@ export function testConnectorOnline(
       }
     });
   });
-
+*/
   describe('Database', () => {
     it('date columns should have the same type across tables', async () => {
       const dateColumns = new Set<string>();

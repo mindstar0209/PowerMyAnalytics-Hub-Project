@@ -32,6 +32,12 @@ describe('FacebookAdsCampaignsReport', () => {
     expect(queries).toEqual([{account: '456'}]);
   });
 
+  it('should get empty queries', async () => {
+    const queries = report.queries({...account, accounts: []} as any);
+
+    expect(queries).toEqual([]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockFacebookAdsAPIClient {
       async campaigns(...args: any[]) {
@@ -59,6 +65,33 @@ describe('FacebookAdsCampaignsReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should get expected data', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+    const ad = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(ad.campaign_id).toEqual('6125256952812');
+    expect(ad.campaign_name).toEqual('Tourism North East - Feast High Country');
+    expect(ad.campaign_status).toEqual('ACTIVE');
+    expect(ad.budget_remaining).toEqual(300);
+    expect(ad.daily_budget).toEqual(400);
+    expect(ad.lifetime_budget).toEqual(500);
+  });
+
+  it('should not contain deleted fields', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+
+    res.data.forEach((row: DataResponse) => {
+      expect(row).not.toHaveProperty('id');
+      expect(row).not.toHaveProperty('name');
+      expect(row).not.toHaveProperty('status');
+    });
   });
 
   it('should pass extras', async () => {

@@ -32,6 +32,12 @@ describe('FacebookAdsAdsReport', () => {
     expect(queries).toEqual([{account: '456'}]);
   });
 
+  it('should get empty queries', async () => {
+    const queries = report.queries({...account, accounts: []} as any);
+
+    expect(queries).toEqual([]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockFacebookAdsAPIClient {
       async ads(...args: any[]) {
@@ -49,8 +55,8 @@ describe('FacebookAdsAdsReport', () => {
     account,
     new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new FacebookAdsAdsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => data),
+    undefined
   );
 
   it('should get an empty report', async () => {
@@ -61,15 +67,45 @@ describe('FacebookAdsAdsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
+  it('should get expected data', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+    const ad = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(ad.ad_id).toEqual('6175269763447');
+    expect(ad.ad_status).toEqual('ACTIVE');
+  });
+
+  it('should not contain deleted fields', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+
+    res.data.forEach((row: DataResponse) => {
+      expect(row).not.toHaveProperty('id');
+      expect(row).not.toHaveProperty('status');
+    });
+  });
+
   it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+    const extras = [
+      new PaginationComplexResponse({
+        limit: 500,
+        after:
+          'QVFIUkFDNC1IUThWMUVCZAUwwbVhrOUg2bkltMk9UczdiQS1qbFhDd1ZA1V2lJYmtPM01fTXpYaGZAJQW5mWE5qNjd6Vk5WaFBjeUFVM1JnbFczbl9fM0p1elNB',
+      }),
+    ];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {
       ...config,
       fields: ['status', 'creative', 'adset_id', 'preview_shareable_link', 'bid_amount', 'created_time', 'name'],
-      page: 1000,
+      page: {
+        limit: 500,
+      },
     });
 
     expect(reportSpyOn).toHaveBeenCalledWith(

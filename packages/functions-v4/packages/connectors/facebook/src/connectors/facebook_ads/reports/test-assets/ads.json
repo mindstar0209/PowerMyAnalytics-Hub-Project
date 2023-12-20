@@ -1,22 +1,67 @@
-[
-  {
-    "name": "Greek Easter 2020",
-    "id": "6175269763447"
-  },
-  {
-    "name": "www.greekinternetmarket.com/?utm_source=facebook&utm_medium=cpc&u... - Website Clicks - Ad - Image 2",
-    "id": "6013092186647"
-  },
-  {
-    "name": "www.greekinternetmarket.com/?utm_source=instagram&utm_medium=cpc&utm_campaign=GreekEaster2016&utm_content=GreekEaster2016",
-    "id": "6044356693647"
-  },
-  {
-    "name": "www.greekinternetmarket.com/?utm_source=facebook&utm_medium=cpc&u... - Website Clicks - Ad - Image 1",
-    "id": "6013092183847"
-  },
-  {
-    "name": "Happy Independence Day!",
-    "id": "6003016941047"
+{
+  "data": [
+    {
+      "status": "ACTIVE",
+      "creative": {
+        "id": "6175357387847"
+      },
+      "adset_id": "6175269763847",
+      "preview_shareable_link": "https://fb.me/22fxSHe6pK4izNL",
+      "created_time": "2020-04-08T22:05:32-0400",
+      "name": "Greek Easter 2020",
+      "id": "6175269763447"
+    },
+    {
+      "status": "PAUSED",
+      "creative": {
+        "id": "6013092186047"
+      },
+      "adset_id": "6003016940047",
+      "preview_shareable_link": "https://fb.me/1Rw2U0vNiyywPyU",
+      "bid_amount": 55,
+      "created_time": "2014-03-25T10:58:41-0400",
+      "name": "www.greekinternetmarket.com/?utm_source=facebook&utm_medium=cpc&u... - Website Clicks - Ad - Image 2",
+      "id": "6013092186647"
+    },
+    {
+      "status": "ACTIVE",
+      "creative": {
+        "id": "6044356691847"
+      },
+      "adset_id": "6044356688447",
+      "preview_shareable_link": "https://fb.me/1MgGMIj3GAWWnq0",
+      "created_time": "2016-04-26T12:15:37-0400",
+      "name": "www.greekinternetmarket.com/?utm_source=instagram&utm_medium=cpc&utm_campaign=GreekEaster2016&utm_content=GreekEaster2016",
+      "id": "6044356693647"
+    },
+    {
+      "status": "PAUSED",
+      "creative": {
+        "id": "6013092182847"
+      },
+      "adset_id": "6003016940047",
+      "preview_shareable_link": "https://fb.me/1SIo4m98X9VZy49",
+      "bid_amount": 55,
+      "created_time": "2014-03-25T10:58:40-0400",
+      "name": "www.greekinternetmarket.com/?utm_source=facebook&utm_medium=cpc&u... - Website Clicks - Ad - Image 1",
+      "id": "6013092183847"
+    },
+    {
+      "status": "PAUSED",
+      "creative": {
+        "id": "6003016940647"
+      },
+      "adset_id": "6003016940047",
+      "bid_amount": 151,
+      "created_time": "2011-03-25T00:57:09-0400",
+      "name": "Happy Independence Day!",
+      "id": "6003016941047"
+    }
+  ],
+  "paging": {
+    "cursors": {
+      "before": "QVFIUjNZATFJaRkd5dEdrNHlrYnZAzMWdvUUZAVYUFGUTlIbTNHR010aTV6cjFlY250V0M0ekRONVI1VlNIYWp5NUUyenJnR20wN1M3OHR1YmhqRGRkUS1ZAYTNB",
+      "after": "QVFIUkFDNC1IUThWMUVCZAUwwbVhrOUg2bkltMk9UczdiQS1qbFhDd1ZA1V2lJYmtPM01fTXpYaGZAJQW5mWE5qNjd6Vk5WaFBjeUFVM1JnbFczbl9fM0p1elNB"
+    }
   }
-]
+}

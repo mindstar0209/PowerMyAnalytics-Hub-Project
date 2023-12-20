@@ -32,6 +32,12 @@ describe('FacebookAdsImagesReport', () => {
     expect(queries).toEqual([{account: '456'}]);
   });
 
+  it('should get empty queries', async () => {
+    const queries = report.queries({...account, accounts: []} as any);
+
+    expect(queries).toEqual([]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockFacebookAdsAPIClient {
       async adImages(...args: any[]) {

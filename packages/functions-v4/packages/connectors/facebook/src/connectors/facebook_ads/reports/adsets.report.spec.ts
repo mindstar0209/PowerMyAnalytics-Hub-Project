@@ -32,6 +32,12 @@ describe('FacebookAdsAdsetsReport', () => {
     expect(queries).toEqual([{account: '456'}]);
   });
 
+  it('should get empty queries', async () => {
+    const queries = report.queries({...account, accounts: []} as any);
+
+    expect(queries).toEqual([]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockFacebookAdsAPIClient {
       async adSets(...args: any[]) {
@@ -49,8 +55,8 @@ describe('FacebookAdsAdsetsReport', () => {
     account,
     new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new FacebookAdsAdsetsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => data),
+    undefined
   );
 
   it('should get an empty report', async () => {
@@ -61,8 +67,48 @@ describe('FacebookAdsAdsetsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
+  it('should get expected data', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+    const ad = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(ad.adset_id).toEqual('6175269763847');
+    expect(ad.click_attribution).toEqual(7);
+    expect(ad.view_attribution).toEqual(1);
+    expect(ad.adset_name).toEqual('GreekEaster2020');
+    expect(ad.stop_time).toEqual('2020-04-13T00:00:00-0400');
+    expect(ad.adset_budget_remaining).toEqual(5);
+    expect(ad.adset_daily_budget).toEqual(4);
+    expect(ad.adset_lifetime_budget).toEqual(1);
+    expect(ad.adset_bid_amount).toEqual(0.5);
+  });
+
+  it('should not contain deleted fields', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+
+    res.data.forEach((row: DataResponse) => {
+      expect(row).not.toHaveProperty('id');
+      expect(row).not.toHaveProperty('attribution_spec');
+      expect(row).not.toHaveProperty('name');
+      expect(row).not.toHaveProperty('budget_remaining');
+      expect(row).not.toHaveProperty('daily_budget');
+      expect(row).not.toHaveProperty('budget_remaining');
+      expect(row).not.toHaveProperty('promoted_object.pixel_rule');
+    });
+  });
+
   it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+    const extras = [
+      new PaginationComplexResponse({
+        limit: 500,
+        after:
+          'QVFIUkFDNC1IUThWMUVCZAUwwbVhrOUg2bkltMk9UczdiQS1qbFhDd1ZA1V2lJYmtPM01fTXpYaGZAJQW5mWE5qNjd6Vk5WaFBjeUFVM1JnbFczbl9fM0p1elNB',
+      }),
+    ];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 

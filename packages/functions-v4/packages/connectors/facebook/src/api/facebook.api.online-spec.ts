@@ -55,7 +55,11 @@ describe('FacebookAds API', () => {
   }, 10000);
 
   it('should get ads', async () => {
-    const res = await client.ads(subAccount.id, ['name'], {});
+    const res = await client.ads(
+      subAccount.id,
+      ['status', 'creative', 'adset_id', 'preview_shareable_link', 'bid_amount', 'created_time', 'name'],
+      {}
+    );
 
     expect(res).toBeDefined();
   }, 10000);

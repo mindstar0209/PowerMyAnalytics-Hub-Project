@@ -32,6 +32,12 @@ describe('FacebookAdsCreativesReport', () => {
     expect(queries).toEqual([{account: '456'}]);
   });
 
+  it('should get empty queries', async () => {
+    const queries = report.queries({...account, accounts: []} as any);
+
+    expect(queries).toEqual([]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockFacebookAdsAPIClient {
       async adCreatives(...args: any[]) {
@@ -49,8 +55,8 @@ describe('FacebookAdsCreativesReport', () => {
     account,
     new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new FacebookAdsCreativesReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => data),
+    undefined
   );
 
   it('should get an empty report', async () => {
@@ -59,6 +65,33 @@ describe('FacebookAdsCreativesReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should get expected data', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+    const ad = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(ad.creative_id).toEqual('6520708309552');
+    expect(ad.title).toEqual('We Love 😍🔥');
+    expect(ad.body).toEqual(
+      'Step into the spotlight with our latest masterpiece - the diva exclusive metallic dress 🤩🔥 Shop now and shine!'
+    );
+    expect(ad.image_hash).toEqual('736b3ede8f4961e0fa7e6210fb17d0b4');
+    expect(ad.link_to_post).toEqual('https://www.facebook.com/172562649462106/posts/317372217771529/');
+    expect(ad.destination_url).toEqual('https://www.divaboutiqueonline.com/');
+  });
+
+  it('should not contain deleted fields', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+
+    res.data.forEach((row: DataResponse) => {
+      expect(row).not.toHaveProperty('id');
+    });
   });
 
   it('should pass extras', async () => {

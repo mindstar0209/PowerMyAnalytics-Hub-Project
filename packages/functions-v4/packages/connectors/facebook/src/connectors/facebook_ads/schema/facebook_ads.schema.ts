@@ -227,7 +227,7 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
         }
       });
     }
-
+    throw new Error('WTF!?');
     return newSchema;
   }
 }

@@ -1,11 +1,109 @@
-[
-  {
-    "id": "6175269763847"
-  },
-  {
-    "id": "6044356688447"
-  },
-  {
-    "id": "6003016940047"
+{
+  "data": [
+    {
+      "created_time": "2020-04-08T21:59:43-0400",
+      "campaign": {
+        "id": "6175269763647"
+      },
+      "account_id": "101730079910781",
+      "campaign_id": "6175269763647",
+      "configured_status": "ACTIVE",
+      "daily_min_spend_target": "500",
+      "daily_spend_cap": "1000",
+      "destination_type": "UNDEFINED",
+      "effective_status": "ACTIVE",
+      "end_time": "2020-04-13T00:00:00-0400",
+      "id": "6175269763847",
+      "is_dynamic_creative": true,
+      "lifetime_imps": 0,
+      "multi_optimization_goal_weight": "UNDEFINED",
+      "name": "GreekEaster2020",
+      "recurring_budget_semantics": false,
+      "source_adset": {
+        "id": "6044356688447"
+      },
+      "start_time": "2020-04-08T22:07:43-0400",
+      "status": "ACTIVE",
+      "updated_time": "2023-06-01T16:23:05-0400",
+      "use_new_app_click": false,
+      "attribution_spec": [
+        {
+          "event_type": "CLICK_THROUGH",
+          "window_days": 7
+        },
+        {
+          "event_type": "VIEW_THROUGH",
+          "window_days": 1
+        }
+      ],
+      "budget_remaining": "500",
+      "daily_budget": "400",
+      "lifetime_budget": "100",
+      "bid_amount": "50",
+      "promoted_object": {
+        "pixel_id": "227867334939203",
+        "pixel_rule": "very long string",
+        "custom_event_type": "PURCHASE"
+      }
+    },
+    {
+      "created_time": "2016-04-26T12:15:37-0400",
+      "campaign": {
+        "id": "6044356687447"
+      },
+      "account_id": "101730079910781",
+      "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+      "campaign_id": "6044356687447",
+      "configured_status": "PAUSED",
+      "destination_type": "UNDEFINED",
+      "effective_status": "PAUSED",
+      "end_time": "2016-04-28T00:00:00-0400",
+      "id": "6044356688447",
+      "is_dynamic_creative": false,
+      "lifetime_imps": 0,
+      "multi_optimization_goal_weight": "UNDEFINED",
+      "name": "GreekEaster2016",
+      "pacing_type": ["standard"],
+      "recurring_budget_semantics": false,
+      "start_time": "2016-04-26T12:15:38-0400",
+      "status": "PAUSED",
+      "updated_time": "2020-04-08T16:19:20-0400",
+      "use_new_app_click": false,
+      "budget_remaining": "500",
+      "daily_budget": "500",
+      "lifetime_budget": "0"
+    },
+    {
+      "created_time": "2011-03-25T00:57:09-0400",
+      "campaign": {
+        "id": "6009832774647"
+      },
+      "account_id": "101730079910781",
+      "campaign_id": "6009832774647",
+      "configured_status": "PAUSED",
+      "destination_type": "UNDEFINED",
+      "effective_status": "WITH_ISSUES",
+      "end_time": "2014-03-25T23:59:00-0400",
+      "id": "6003016940047",
+      "is_dynamic_creative": false,
+      "lifetime_imps": 0,
+      "multi_optimization_goal_weight": "UNDEFINED",
+      "name": "US - 18-65",
+      "pacing_type": ["standard"],
+      "recurring_budget_semantics": false,
+      "start_time": "2011-03-25T00:57:09-0400",
+      "status": "PAUSED",
+      "updated_time": "2019-11-20T12:06:29-0500",
+      "use_new_app_click": false,
+      "budget_remaining": "5000",
+      "daily_budget": "5000",
+      "lifetime_budget": "0"
+    }
+  ],
+  "paging": {
+    "cursors": {
+      "before": "QVFIUkFJUDNoa28yTzdDTUJNN3QzalRYVnBtcGdpT2RCVjEzTmY1bEs2d3VuZA0UtSlc5OUt6aUFrT0M2elVFdi1ibHhXTlFEY0dNYUd3ZA0RtTzhjX3RxWURn",
+      "after": "QVFIUnVJTWZA1WjJMZA3hBVTR3a0lxbTNReE9tOVo2c3JrQ2dwVVlrRnB5SW80NEVtdDJwQkJ2X0FnS255R1ZAUTGh4ZAWUwQ0xYY2FMbDQ1TlIxRnlkaXNlVVhB"
+    }
   }
-]
+}

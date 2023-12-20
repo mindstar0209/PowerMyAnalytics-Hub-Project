@@ -34,9 +34,7 @@ describe('Hubspot API', () => {
   });
 
   it('request should fail with invalid token', async () => {
-    const badClient = new HubspotAPIClient({token: {access_token: 'meowmeowmeow'}} as unknown as HubspotAccount);
-
-    await expect(badClient.me('fake token')).rejects.toThrow(
+    await expect(client.me('fake token')).rejects.toThrow(
       new httpErrors.Unauthorized('The access token must have the correct format')
     );
   });

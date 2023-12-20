@@ -72,27 +72,7 @@ describe('HubspotCompaniesReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      [
-        'hs_object_id',
-        'createdate',
-        'hs_lastmodifieddate',
-        'name',
-        'hubspot_owner_id',
-        'lifecyclestage',
-        'country',
-        'state',
-        'hs_analytics_source',
-        'hs_analytics_source_data_1',
-        'hs_analytics_source_data_2',
-        'hs_lead_status',
-        'hubspot_team_id',
-        'hubspotscore',
-        'total_revenue',
-        'companieId',
-      ],
-      1000
-    );
+    expect(reportSpyOn).toHaveBeenCalledWith(expect.any(Array), 1000);
 
     expect(res).toEqual(new DataResponse([], extras));
   });

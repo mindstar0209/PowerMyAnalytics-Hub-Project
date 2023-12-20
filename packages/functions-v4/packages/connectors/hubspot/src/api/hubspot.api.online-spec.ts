@@ -36,11 +36,9 @@ describe('Hubspot API', () => {
   it('request should fail with invalid token', async () => {
     const badClient = new HubspotAPIClient({token: {access_token: 'meowmeowmeow'}} as unknown as HubspotAccount);
 
-    await expect(
-      badClient.me(
-        'CKb45c6mMRIOggEAUAAAASIAAAB4AgEY5IP9AiC20ooEKP77DDIUuUSPsohu9Fbdb54sRkkTBlpTuNI6PwAxQEH_BwAAPACAAGDgeM4ohgAAYAAAABwAIDgAAADOw_83AQAAAIBn_B_mABDwAwAAAAAAAAAAAAACAAi4AkIU5P4fc36PhBZddaulhtMP_q5qb8hKA25hMVIAWgA'
-      )
-    ).rejects.toThrow(new httpErrors.Unauthorized('The access token is expired or invalid'));
+    await expect(badClient.me('fake token')).rejects.toThrow(
+      new httpErrors.Unauthorized('The access token must have the correct format')
+    );
   });
 
   it('should get account information', async () => {

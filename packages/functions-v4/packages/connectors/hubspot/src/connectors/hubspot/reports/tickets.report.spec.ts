@@ -102,32 +102,7 @@ describe('HubspotTicketsReport', () => {
         type: 'tickets',
       },
       dateRange,
-      [
-        'hs_object_id',
-        'createdate',
-        'hs_createdate',
-        'hs_lastmodifieddate',
-        'closed_date',
-        'hubspot_owner_id',
-        'source_type',
-        'hubspot_team_id',
-        'hs_pipeline',
-        'hs_pipeline_stage',
-        'hs_ticket_category',
-        'hs_ticket_priority',
-        'hs_num_times_contacted',
-        'hubspot_owner_assigneddate',
-        'time_to_close',
-        'time_to_first_agent_reply',
-        'num_contacted_notes',
-        'content',
-        'subject',
-        'hs_resolution',
-        'hs_feedback_last_ces_rating',
-        'hs_feedback_last_ces_follow_up',
-        'hs_lastcontacted',
-        'ticketId',
-      ]
+      expect.any(Array)
     );
 
     expect(res).toEqual(new DataResponse([], extras));

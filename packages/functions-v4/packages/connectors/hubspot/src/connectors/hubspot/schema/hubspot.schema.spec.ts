@@ -10,10 +10,12 @@ describe('HubspotConnectorSchema', () => {
   let schema: HubspotConnectorSchema;
   let account: HubspotAccount;
   const config: Dictionary<any> = {};
+  let items: Schema;
 
   beforeEach(() => {
     schema = new HubspotConnectorSchema('hubspot', testEnvironment.database, [], new Set());
     account = {} as unknown as HubspotAccount;
+    items = [];
   });
 
   it('should create', () => {
@@ -21,7 +23,6 @@ describe('HubspotConnectorSchema', () => {
   });
 
   it('should customize schema from custom properties', async () => {
-    const items: Schema = [];
     account.customproperties = {
       companies: [
         {
@@ -38,7 +39,6 @@ describe('HubspotConnectorSchema', () => {
   });
 
   it('should customize schema from custom objects', async () => {
-    const items: Schema = [];
     account.customObjects = {
       interim_sales_tracking: {
         id: 'test_id',
@@ -56,12 +56,13 @@ describe('HubspotConnectorSchema', () => {
     };
 
     const result = await schema.customize(items, config, account);
+
     expect(result.length).toBeGreaterThan(0);
   });
 
   it('should not customize schema', async () => {
-    const items: Schema = [];
     const result = await schema.customize(items, config, account);
+
     expect(result).toEqual([]);
   });
 
@@ -71,6 +72,7 @@ describe('HubspotConnectorSchema', () => {
 
   it('config should override account currency', () => {
     const config = {currency: 'USD'};
+
     expect(schema.getCurrency(config, account)).toEqual('USD');
   });
 });

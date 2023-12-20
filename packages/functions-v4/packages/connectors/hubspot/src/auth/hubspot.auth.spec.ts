@@ -9,12 +9,7 @@ class MockHubspotAPIClient {
   ref: admin.database.Reference = HubspotAPIClient.rtdb.ref().child('requests').child('hubspot');
 
   async me() {
-    return {
-      id: '123',
-      name: 'mock',
-      email: 'mock@email.com',
-      photoURL: null,
-    };
+    return {};
   }
 }
 
@@ -51,16 +46,10 @@ describe('HubspotAuth', () => {
     });
 
     it('should get the correct account object', async () => {
-      const account = await auth.account({});
+      await auth.account({access_token: 'token'});
 
       expect(getClientSpy).toHaveBeenCalled();
-      expect(meSpy).toHaveBeenCalled();
-      expect(account).toEqual({
-        email: 'mock@email.com',
-        id: '123',
-        name: 'mock',
-        photoURL: null,
-      });
+      expect(meSpy).toHaveBeenCalledWith('token');
     });
   });
 

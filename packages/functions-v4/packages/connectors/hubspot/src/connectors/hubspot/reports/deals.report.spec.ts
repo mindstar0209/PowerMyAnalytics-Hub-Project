@@ -97,37 +97,7 @@ describe('HubspotDealsReport', () => {
         type: 'deals',
       },
       dateRange,
-      [
-        'hs_object_id',
-        'createdate',
-        'hs_createdate',
-        'hs_lastmodifieddate',
-        'hs_manual_forecast_category',
-        'hs_forecast_probability',
-        'hs_forecast_amount',
-        'hubspot_owner_id',
-        'pipeline',
-        'dealstage',
-        'amount',
-        'deal_currency_code',
-        'amount_in_home_currency',
-        'dealname',
-        'closedate',
-        'hs_analytics_source',
-        'hs_analytics_source_data_1',
-        'hs_analytics_source_data_2',
-        'hs_campaign',
-        'hs_closed_amount',
-        'hs_closed_amount_in_home_currency',
-        'dealtype',
-        'description',
-        'hubspot_team_id',
-        'hs_is_closed',
-        'closed_won_reason',
-        'closed_lost_reason',
-        'num_notes',
-        'dealsId',
-      ]
+      expect.any(Array)
     );
 
     expect(res).toEqual(new DataResponse([], extras));

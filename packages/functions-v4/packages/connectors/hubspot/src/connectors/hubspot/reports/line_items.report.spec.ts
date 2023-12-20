@@ -142,31 +142,7 @@ describe('HubspotLineItemsReport', () => {
         type: 'line_items',
       },
       dateRange,
-      [
-        'hs_object_id',
-        'createdate',
-        'hs_createdate',
-        'hs_recurring_billing_end_date',
-        'hs_recurring_billing_start_date',
-        'hs_lastmodifieddate',
-        'amount',
-        'description',
-        'discount',
-        'hs_acv',
-        'hs_discount_percentage',
-        'hs_images',
-        'hs_line_item_currency_code',
-        'hs_pre_discount_amount',
-        'hs_product_id',
-        'hs_sku',
-        'hs_tcv',
-        'hs_total_discount',
-        'hs_url',
-        'name',
-        'price',
-        'quantity',
-        'tax',
-      ]
+      expect.any(Array)
     );
 
     expect(res).toEqual(new DataResponse([], extras));

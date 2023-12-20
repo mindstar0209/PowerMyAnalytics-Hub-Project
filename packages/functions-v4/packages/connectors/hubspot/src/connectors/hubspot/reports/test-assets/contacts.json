@@ -8,7 +8,8 @@
         "lastmodifieddate": "2022-04-10T23:36:31.868Z",
         "associatedcompanyid": "123",
         "hubspot_owner_id": "1234",
-        "hs_persona": "12345"
+        "hs_persona": "12345",
+        "annualrevenue": "444"
       },
 
       "createdAt": "2017-12-07T12:27:00.312Z",
@@ -23,7 +24,8 @@
         "lastmodifieddate": "2022-07-11T21:44:50.161Z",
         "associatedcompanyid": "123",
         "hubspot_owner_id": "5260509",
-        "hs_persona": "987"
+        "hs_persona": "987",
+        "annualrevenue": "555"
       },
       "createdAt": "2017-12-07T12:27:00.312Z",
       "updatedAt": "2022-07-11T21:44:50.161Z",
@@ -37,7 +39,8 @@
         "lastmodifieddate": "2022-07-02T21:26:56.928Z",
         "associatedcompanyid": "124",
         "hubspot_owner_id": "668",
-        "hs_persona": "5260509"
+        "hs_persona": "5260509",
+        "annualrevenue": "678"
       },
       "createdAt": "2017-12-07T12:27:00.312Z",
       "updatedAt": "2022-07-02T21:26:56.928Z",

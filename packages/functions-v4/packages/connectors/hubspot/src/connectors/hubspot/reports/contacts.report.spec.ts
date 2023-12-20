@@ -106,10 +106,8 @@ describe('HubspotContactsReport', () => {
     } as any as Dictionary;
 
     const res = await report.report(account, dateRange, config);
-
     const contact = res.data[0];
 
-    expect(contact).not.toHaveProperty('associatedcompanyid');
-    expect(contact).not.toHaveProperty('hubspot_owner_id');
+    expect(contact).not.toHaveProperty('annualrevenue');
   });
 });

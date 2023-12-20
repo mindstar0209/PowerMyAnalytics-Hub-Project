@@ -28,7 +28,7 @@ export class ShareASaleController {
             res.status(500).send('Internal server error');
           } else if (!committed) {
             console.log(`Too many requests for this subscriptionId: ${subscriptionId}}, logged.`);
-            res.status(429).send('Too many requests');
+            res.status(200).send('This request was ignored for being a duplicate.');
             rtdb.ref(path).child(`/logs/${subscriptionId}`).push({
               subscriptionId: subscriptionId,
               time: requestTimeStamp,

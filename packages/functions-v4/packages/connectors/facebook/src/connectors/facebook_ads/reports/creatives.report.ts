@@ -35,20 +35,8 @@ export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
       // For sponsored posts
       if (d.asset_feed_spec) {
         // #2182
-        d.title = d.title
-          ? d.title
-          : d.asset_feed_spec.titles
-          ? d.asset_feed_spec.titles[0]
-            ? d.asset_feed_spec.titles[0].text
-            : undefined
-          : undefined;
-        d.body = d.body
-          ? d.body
-          : d.asset_feed_spec.bodies
-          ? d.asset_feed_spec.bodies[0]
-            ? d.asset_feed_spec.bodies[0].text
-            : undefined
-          : undefined;
+        d.title = d.title || this.extractFirstText(d.asset_feed_spec.titles);
+        d.body = d.body || this.extractFirstText(d.asset_feed_spec.bodies);
       }
       // figure out creative image hash
       if (!d.image_hash) {
@@ -77,6 +65,7 @@ export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
         d.link_to_post = `https://www.facebook.com/${page}/posts/${post}/`;
       }
       this.creativeUTMParams(d);
+
       return d;
     });
 
@@ -149,15 +138,19 @@ export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
     return d.utm;
   }
 
+  extractFirstText(items: {text?: string}[]): string | undefined {
+    return items?.[0]?.text;
+  }
+
   urlParamsUTM(params: any[]) {
     const utm: Dictionary<string | null> = {};
+    const utmKeys = ['source', 'medium', 'campaign', 'content', 'term'];
     params.forEach(urlParams => {
-      utm.source = utm.source || urlParams.get('utm_source') || null;
-      utm.medium = utm.medium || urlParams.get('utm_medium') || null;
-      utm.campaign = utm.campaign || urlParams.get('utm_campaign') || null;
-      utm.content = utm.content || urlParams.get('utm_content') || null;
-      utm.term = utm.term || urlParams.get('utm_term') || null;
+      utmKeys.forEach(key => {
+        utm[key] = utm[key] || urlParams.get('utm_' + key);
+      });
     });
+
     return utm;
   }
 

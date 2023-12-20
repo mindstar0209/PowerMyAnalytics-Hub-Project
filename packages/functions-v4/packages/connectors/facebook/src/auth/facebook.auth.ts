@@ -48,8 +48,8 @@ export class FacebookAdsAuth extends UserGrantAuth<FacebookAdsAccount> {
   async getScopes(
     accountSnapshot: FirebaseFirestore.DocumentSnapshot
   ): Promise<Dictionary<{label: string; isAuthorized: boolean}>> {
-    const account = await this.getAccount(accountSnapshot as any);
-    const token = account.token;
+    const token: Token = accountSnapshot.get('token') || {};
+
     const client = FacebookAdsAuth.getClient({token});
 
     const tokenDebug: DataResponse = await client.debugToken();

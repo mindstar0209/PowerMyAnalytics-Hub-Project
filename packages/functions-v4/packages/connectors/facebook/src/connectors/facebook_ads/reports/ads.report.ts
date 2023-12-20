@@ -32,15 +32,7 @@ export class FacebookAdsAdsReport extends DateInvariantConnectorReport<
     const after = config.page ? config.page.after || undefined : undefined;
     const fields = subsetFields(adsFields, config.fields);
 
-    const ads = await client.ads(
-      config.account,
-      fields,
-      {
-        effective_status: effectiveStatus,
-        limit,
-      },
-      after
-    );
+    const ads = await client.ads(config.account, fields, {effective_status: effectiveStatus, limit}, after);
 
     const report = ads.data.map((d: any) => {
       if (d.id) {

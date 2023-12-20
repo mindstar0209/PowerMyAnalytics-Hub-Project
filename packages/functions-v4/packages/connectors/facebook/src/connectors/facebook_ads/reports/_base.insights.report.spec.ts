@@ -12,6 +12,9 @@ import {
 } from '@pma-functions/connectors-base/src/data-response/data-response';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {monthTime, toShortISO} from '@pma/shared/utils/date/date';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
 
 class MockFacebookAdsBaseInsightsReport extends FacebookAdsBaseInsightsReport {
   insightsLevel(fields: string[]): string {
@@ -31,7 +34,7 @@ describe('FacebookAdsBaseInsightsReport', () => {
     report = new MockFacebookAdsBaseInsightsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'base', account: account.id};
-    data = [];
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/insights.json'));
   });
 
   it('should get the correct queries', async () => {
@@ -69,6 +72,81 @@ describe('FacebookAdsBaseInsightsReport', () => {
     expect(res).toEqual(new AsyncDataResponse([]));
   });
 
+  it('should get an empty report data when to early start date', async () => {
+    function setupMockReport(func: CallableFunction) {
+      class MockFacebookAdsAPIClient {
+        async insights(...args: any[]) {
+          return func(...args);
+        }
+      }
+
+      const api = new MockFacebookAdsAPIClient() as unknown as FacebookAdsAPIClient;
+      jest.spyOn(FacebookAdsAuth, 'getClient').mockImplementation(() => api);
+      return jest.spyOn(api, 'insights');
+    }
+
+    setupMockReport(() => new DataResponse([]));
+
+    const res = await report.report(
+      account,
+      {
+        start: new Date(new Date().getTime() - 37 * monthTime - 2),
+        end: new Date(new Date().getTime() - 37 * monthTime - 1),
+      },
+      config
+    );
+
+    expect(res).toEqual(
+      new DataResponse([
+        {date: toShortISO(new Date(new Date().getTime() - 37 * monthTime))},
+        {date: toShortISO(new Date(new Date().getTime() - 37 * monthTime - 1))},
+      ])
+    );
+  });
+
+  it('should get an empty async report data', async () => {
+    function setupMockReport(func: CallableFunction) {
+      class MockFacebookAdsAPIClient {
+        async asyncReportData(...args: any[]) {
+          return func(...args);
+        }
+      }
+
+      const api = new MockFacebookAdsAPIClient() as unknown as FacebookAdsAPIClient;
+      jest.spyOn(FacebookAdsAuth, 'getClient').mockImplementation(() => api);
+      return jest.spyOn(api, 'asyncReportData');
+    }
+
+    setupMockReport(() => new DataResponse([]));
+
+    const res = await report.asyncReportData(account, dateRange, config, '123', 'READY');
+
+    expect(res).toEqual(new DataResponse([{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}]));
+  });
+
+  it('should get an expected async report data', async () => {
+    function setupMockReport(func: CallableFunction) {
+      class MockFacebookAdsAPIClient {
+        async asyncReportData(...args: any[]) {
+          return func(...args);
+        }
+      }
+
+      const api = new MockFacebookAdsAPIClient() as unknown as FacebookAdsAPIClient;
+      jest.spyOn(FacebookAdsAuth, 'getClient').mockImplementation(() => api);
+      return jest.spyOn(api, 'asyncReportData');
+    }
+
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.asyncReportData(account, dateRange, config, '123', 'READY');
+    const first = res.data[0];
+
+    expect(first.date).toEqual('2023-12-16T00:00:00.000Z');
+    expect(first.month).toEqual('202312');
+    expect(Object.keys(first).length).toBeGreaterThan(2);
+  });
+
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse({after: 'next-link-2'})];
 
@@ -84,7 +162,7 @@ describe('FacebookAdsBaseInsightsReport', () => {
       breakdowns: '',
       level: 'base',
       time_increment: '1',
-      time_range: {since: '2021-04-27', until: '2022-04-27'},
+      time_range: {since: toShortISO(dateRange.start), until: toShortISO(dateRange.end)},
       use_unified_attribution_setting: 'true',
     });
 

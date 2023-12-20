@@ -84,6 +84,62 @@ describe('FacebookAdsCreativesReport', () => {
     expect(ad.destination_url).toEqual('https://www.divaboutiqueonline.com/');
   });
 
+  it('should get image_hash from object story video data', async () => {
+    const modifiedData = (data as any).data[0];
+    delete modifiedData.image_hash;
+    delete modifiedData.asset_feed_spec;
+    modifiedData['object_story_spec'] = {video_data: {image_hash: '42'}};
+    setupMockReport(() => ({data: [modifiedData]}));
+
+    const res = await report.report(account, dateRange, config);
+    const ad = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(ad.image_hash).toEqual('42');
+  });
+
+  it('should get image_hash from object story link data', async () => {
+    const modifiedData = (data as any).data[0];
+    delete modifiedData.image_hash;
+    delete modifiedData.asset_feed_spec;
+    modifiedData['object_story_spec'] = {link_data: {child_attachments: [{image_hash: '42'}]}};
+    setupMockReport(() => ({data: [modifiedData]}));
+
+    const res = await report.report(account, dateRange, config);
+    const ad = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(ad.image_hash).toEqual('42');
+  });
+
+  it('should get image_hash from asset feed images data', async () => {
+    const modifiedData = (data as any).data[0];
+    delete modifiedData.image_hash;
+    delete modifiedData.object_story_spec;
+    modifiedData['asset_feed_spec'] = {images: [{hash: '42'}]};
+    setupMockReport(() => ({data: [modifiedData]}));
+
+    const res = await report.report(account, dateRange, config);
+    const ad = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(ad.image_hash).toEqual('42');
+  });
+
+  it('should get image_hash from asset feed videos data', async () => {
+    const modifiedData = (data as any).data[0];
+    delete modifiedData.image_hash;
+    delete modifiedData.object_story_spec;
+    modifiedData['asset_feed_spec'] = {videos: [{thumbnail_url: '42'}]};
+    setupMockReport(() => ({data: [modifiedData]}));
+
+    const res = await report.report(account, dateRange, config);
+    const ad = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(ad.image_url_old).toEqual('42');
+  });
+
   it('should not contain deleted fields', async () => {
     setupMockReport(() => data);
 

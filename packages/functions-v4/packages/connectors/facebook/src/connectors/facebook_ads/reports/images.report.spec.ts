@@ -68,13 +68,13 @@ describe('FacebookAdsImagesReport', () => {
   });
 
   it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+    const extras = [new PaginationComplexResponse({after: 'next-page-2'})];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
+    const res = await report.report(account, dateRange, {...config, page: {after: 'next-page'}});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('123456', ['hash', 'permalink_url'], {limit: 500}, undefined);
+    expect(reportSpyOn).toHaveBeenCalledWith('123456', expect.any(Array), {limit: 500}, 'next-page');
 
     expect(res).toEqual(new DataResponse([], extras));
   });

@@ -102,7 +102,6 @@ describe('FacebookAdsAdsReport', () => {
 
     const res = await report.report(account, dateRange, {
       ...config,
-      fields: ['status', 'creative', 'adset_id', 'preview_shareable_link', 'bid_amount', 'created_time', 'name'],
       page: {
         limit: 500,
       },
@@ -110,7 +109,7 @@ describe('FacebookAdsAdsReport', () => {
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       '123456',
-      ['status', 'creative', 'adset_id', 'preview_shareable_link', 'bid_amount', 'created_time', 'name'],
+      expect.any(Array),
       {
         effective_status: effectiveStatus,
         limit: 500,

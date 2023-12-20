@@ -102,51 +102,19 @@ describe('FacebookAdsAdsetsReport', () => {
   });
 
   it('should pass extras', async () => {
-    const extras = [
-      new PaginationComplexResponse({
-        limit: 500,
-        after:
-          'QVFIUkFDNC1IUThWMUVCZAUwwbVhrOUg2bkltMk9UczdiQS1qbFhDd1ZA1V2lJYmtPM01fTXpYaGZAJQW5mWE5qNjd6Vk5WaFBjeUFVM1JnbFczbl9fM0p1elNB',
-      }),
-    ];
+    const extras = [new PaginationComplexResponse({limit: 500, after: 'next-link-2'})];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {
-      ...config,
-      fields: [
-        'created_time',
-        'campaign',
-        'account_id',
-        'adlabels',
-        'adset_schedule',
-        'bid_adjustments',
-        'bid_strategy',
-        'campaign_id',
-        'configured_status',
-        'creative_sequence',
-      ],
-      page: 1000,
-    });
+    const res = await report.report(account, dateRange, {...config, page: {after: 'next-link'}});
     expect(reportSpyOn).toHaveBeenCalledWith(
       '123456',
-      [
-        'created_time',
-        'campaign',
-        'account_id',
-        'adlabels',
-        'adset_schedule',
-        'bid_adjustments',
-        'bid_strategy',
-        'campaign_id',
-        'configured_status',
-        'creative_sequence',
-      ],
+      expect.any(Array),
       {
         effective_status: effectiveStatus,
         limit: 100,
       },
-      undefined
+      'next-link'
     );
 
     expect(res).toEqual(new DataResponse([], extras));

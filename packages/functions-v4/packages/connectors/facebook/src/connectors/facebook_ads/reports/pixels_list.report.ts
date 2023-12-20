@@ -21,7 +21,12 @@ export class FacebookAdsPixelsListReport extends ConnectorReport<FacebookAdsAcco
     return pixels.map((p: any) => {
       const id = p.id;
       delete p.id;
-      return Object.assign({pixel_id: id, date: toShortISO(new Date(p.creation_time))}, p);
+
+      return {
+        pixel_id: id,
+        date: toShortISO(new Date(p.creation_time)),
+        ...p,
+      };
     });
   }
 

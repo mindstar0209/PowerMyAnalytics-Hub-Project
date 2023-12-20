@@ -23,10 +23,12 @@ export class FacebookAdsBaseInsightsReport extends ConnectorReport<FacebookAdsAc
 
   async report(account: FacebookAdsAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
     const client = FacebookAdsAuth.getClient(account);
+
     let start = dateRange.start;
     const end = dateRange.end;
     let fields, earliest;
     earliest = new Date(new Date().getTime() - 37 * monthTime);
+
     if (start < earliest) {
       start = earliest;
     }
@@ -73,6 +75,7 @@ export class FacebookAdsBaseInsightsReport extends ConnectorReport<FacebookAdsAc
     } else {
       reqParams.use_unified_attribution_setting = 'true'; // Get the data the way the user sees it in the UI
     }
+
     return await client.insights(config.account, fields, reqParams);
   }
 

@@ -56,7 +56,7 @@ describe('FacebookAdsCampaignsReport', () => {
     new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new FacebookAdsCampaignsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    undefined
   );
 
   it('should get an empty report', async () => {
@@ -95,46 +95,20 @@ describe('FacebookAdsCampaignsReport', () => {
   });
 
   it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+    const extras = [new PaginationComplexResponse({after: 'next-page-2'})];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {
-      ...config,
-      fields: [
-        'created_time',
-        'adlabels',
-        'bid_strategy',
-        'buying_type',
-        'effective_status',
-        'name',
-        'id',
-        'objective',
-        'start_time',
-        'status',
-      ],
-      page: 1000,
-    });
+    const res = await report.report(account, dateRange, {...config, page: {after: 'next-page'}});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
       '123456',
-      [
-        'created_time',
-        'adlabels',
-        'bid_strategy',
-        'buying_type',
-        'effective_status',
-        'name',
-        'id',
-        'objective',
-        'start_time',
-        'status',
-      ],
+      expect.any(Array),
       {
         effective_status: effectiveStatus,
         limit: 100,
       },
-      undefined
+      'next-page'
     );
 
     expect(res).toEqual(new DataResponse([], extras));

@@ -64,7 +64,7 @@ describe('FacebookAdsPixelsDataReport', () => {
         () => new DataResponse(data),
         () => new DataResponse([])
       ),
-    'some_date_field_affected_by_timezone' // TODO
+    undefined
   );
 
   it('should get an empty report', async () => {

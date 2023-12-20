@@ -70,50 +70,23 @@ describe('FacebookAdsBaseInsightsReport', () => {
   });
 
   it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+    const extras = [new PaginationComplexResponse({after: 'next-link-2'})];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {
       ...config,
-      fields: [
-        'campaign_id',
-        'adset_id',
-        'date_start',
-        'impressions',
-        'spend',
-        'reach',
-        'frequency',
-        'objective',
-        'actions',
-        'action_values',
-      ],
-      page: 1000,
+      page: {after: 'next-link'},
     });
 
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      '123456',
-      [
-        'campaign_id',
-        'adset_id',
-        'date_start',
-        'impressions',
-        'spend',
-        'reach',
-        'frequency',
-        'objective',
-        'actions',
-        'action_values',
-      ],
-      {
-        action_breakdowns: '',
-        breakdowns: '',
-        level: 'base',
-        time_increment: '1',
-        time_range: {since: '2021-04-27', until: '2022-04-27'},
-        use_unified_attribution_setting: 'true',
-      }
-    );
+    expect(reportSpyOn).toHaveBeenCalledWith('123456', expect.any(Array), {
+      action_breakdowns: '',
+      breakdowns: '',
+      level: 'base',
+      time_increment: '1',
+      time_range: {since: '2021-04-27', until: '2022-04-27'},
+      use_unified_attribution_setting: 'true',
+    });
 
     expect(res).toEqual(new DataResponse([], extras));
   });

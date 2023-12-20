@@ -13,44 +13,53 @@
             *ngIf="template.platform == 'dataStudio' || template.platform === 'sheetsDataStudio'"
             class="title-icon"
             [src]="'assets/icons/google-looker-studio.svg'" />
-
           <span class="title-label">{{ template.title }}</span>
         </div>
-
-        <!-- Screenshot -->
-        <div class="template-section">
-          <div *ngIf="template.images.length == 0" class="image-placeholder">
-            <mat-spinner *ngIf="false" class="image-placeholder-spinner"></mat-spinner>
-          </div>
-          <div *ngIf="template.images.length > 0">
-            <app-picture
-              [src]="template.images[0].url"
-              [alt]="template.images[0].title"
-              [external]="true"
-              [showSpinner]="false"
-              [isBorder]="true"></app-picture>
-          </div>
+        <div class="template-action">
+          <button mat-icon-button color="primary" class="action-button" (click)="editTemplate(template)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="deleteTemplate()">
+            <mat-icon>delete</mat-icon>
+          </button>
         </div>
 
-        <!-- Connectors -->
-        <div *ngIf="connectors$ | async as connectors" class="connector-logos">
-          <ng-container *ngFor="let connector of template.connectors; index as i">
-            <div class="connector-wrapper">
-              <app-picture
-                class="connector-logo"
-                [formats]="['svg', 'png']"
-                [alt]="connectors.entities[connector]?.title"
-                [matTooltip]="connectors.entities[connector]?.title"
-                [matTooltipClass]="'explanation-tooltip'"
-                [srcset]="connectors.entities[connector]?.logoPath"
-                [encapsulate]="'height'"></app-picture>
+        <div class="template-body" (click)="openTemplate(template)">
+          <!-- Screenshot -->
+          <div class="template-section">
+            <div *ngIf="template.images.length == 0" class="image-placeholder">
+              <mat-spinner *ngIf="false" class="image-placeholder-spinner"></mat-spinner>
             </div>
-          </ng-container>
-        </div>
+            <div *ngIf="template.images.length > 0">
+              <app-picture
+                [src]="template.images[0].url"
+                [alt]="template.images[0].title"
+                [external]="true"
+                [showSpinner]="false"
+                [isBorder]="true"></app-picture>
+            </div>
+          </div>
 
-        <!-- Description -->
-        <div class="template-section">
-          <span class="template-description">{{ template.description }}</span>
+          <!-- Connectors -->
+          <div *ngIf="connectors$ | async as connectors" class="connector-logos">
+            <ng-container *ngFor="let connector of template.connectors; index as i">
+              <div class="connector-wrapper">
+                <app-picture
+                  class="connector-logo"
+                  [formats]="['svg', 'png']"
+                  [alt]="connectors.entities[connector]?.title"
+                  [matTooltip]="connectors.entities[connector]?.title"
+                  [matTooltipClass]="'explanation-tooltip'"
+                  [srcset]="connectors.entities[connector]?.logoPath"
+                  [encapsulate]="'height'"></app-picture>
+              </div>
+            </ng-container>
+          </div>
+
+          <!-- Description -->
+          <div class="template-section">
+            <span class="template-description">{{ template.description }}</span>
+          </div>
         </div>
       </div>
 

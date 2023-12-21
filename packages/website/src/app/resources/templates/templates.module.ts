@@ -20,9 +20,14 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatMenuModule} from '@angular/material/menu';
 import {MatCardModule} from '@angular/material/card';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {TemplateAddDialogComponent} from './components/template-add-dialog/template-add-dialog.component';
+import {MatToolbarModule} from '@angular/material/toolbar';
+
+import {MatBadgeModule} from '@angular/material/badge';
 
 @NgModule({
-  declarations: [TemplatesComponent, TemplateCardComponent, TemplateDialogComponent],
+  declarations: [TemplatesComponent, TemplateCardComponent, TemplateDialogComponent, TemplateAddDialogComponent],
   imports: [
     CommonModule,
     TemplatesRoutingModule,
@@ -41,6 +46,10 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
     MatMenuModule,
     MatCardModule,
     MatProgressSpinnerModule,
+    MatCheckboxModule,
+    MatProgressBarModule,
+    MatToolbarModule,
+    MatBadgeModule,
   ],
 })
 export class TemplatesModule {}

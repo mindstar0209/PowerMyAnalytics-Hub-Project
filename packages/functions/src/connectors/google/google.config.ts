@@ -1196,6 +1196,14 @@ export const GA4Datetime: Dictionary = {
   month: 'month_only',
 };
 
+export const GA4customPrefixes = [
+  'customEvent:',
+  'customUser:',
+  'sessionCustomChannelGroup:',
+  'firstUserCustomChannelGroup:',
+  'customChannelGroup:',
+];
+
 // Google Search Console
 export const GoogleSearchConsoleAggregationTypes: Dictionary<string> = {
   'Url Impression': 'BY_PAGE',

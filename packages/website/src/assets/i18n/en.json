@@ -1153,6 +1153,8 @@
   "resources.schema.filter.table": "Table",
   "resources.schema.filter.search": "Field search",
   "resources.schema.filter.competitor": "3rd Party Fields",
+  "resources.schema.print.csv": "Export To CSV",
+  "resources.schema.print.pdf": "Export To PDF",
   "resources.schema.clearFields": "Clear selected fields",
   "resources.schema.clearFilters": "Clear filters",
   "resources.schema.searchCompetitors": "Search for 3rd party fields",
@@ -1247,5 +1249,8 @@
   "resources.emails.columns.buttonText": "Button Text",
   "resources.emails.columns.buttonUrl": "Button URL",
   "resources.emails.columns.isHubNotification": "Hub Notify",
-  "resources.emails.columns.hubNotification": "Hub Message"
+  "resources.emails.columns.hubNotification": "Hub Message",
+  "resources.schema.export.buttonTitle": "Export",
+  "resources.schema.export.csv": "CSV",
+  "resources.schema.export.pdf": "PDF"
 }

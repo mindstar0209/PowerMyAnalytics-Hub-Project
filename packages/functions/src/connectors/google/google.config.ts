@@ -925,6 +925,7 @@ export const GA4Fields: Dictionary = {
     'contentGroup',
     'contentId',
     'contentType',
+    'currencyCode',
     'country',
     'countryId',
     'date',
@@ -1127,7 +1128,7 @@ export const GA4CachedFields: Dictionary = {
     datesDimensions: ['date'],
   },
   geo_insights: {
-    dimensions: ['date', 'country', 'countryID', 'region'],
+    dimensions: ['date', 'country', 'countryId', 'region'],
     metrics: ['engagedSessions', 'eventCount', 'conversions', 'totalRevenue', 'userEngagementDuration', 'sessions'],
     datesDimensions: ['date'],
   },

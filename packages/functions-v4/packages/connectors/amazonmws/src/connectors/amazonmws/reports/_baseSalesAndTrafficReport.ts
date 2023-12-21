@@ -41,13 +41,15 @@ export class AmazonMWSBaseSalesAndTraffic extends BaseReports {
       const data = res.data.salesAndTrafficByAsin ?? [];
       const date = toShortISO(dateRange.start);
       const sales_and_traffic_by_asin = data.map((item: any) => {
-        const {parentAsin, childAsin, salesByAsin, trafficByAsin} = item;
-        const asin = childAsin;
+        const {sku, salesByAsin, trafficByAsin} = item;
+        const parent_asin = item.parentAsin;
+        const asin = item.childAsin;
         delete salesByAsin.orderedProductSales;
         return {
           date,
-          parentAsin,
+          parent_asin,
           asin,
+          sku,
           salesByAsin,
           trafficByAsin,
         };

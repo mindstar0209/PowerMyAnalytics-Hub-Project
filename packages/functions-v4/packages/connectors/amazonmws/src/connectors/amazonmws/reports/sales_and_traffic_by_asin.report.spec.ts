@@ -62,7 +62,10 @@ describe('AmazonMWSSalesAndTrafficByAsin', () => {
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
+    expect(res.data[0]).toHaveProperty('parent_asin');
     expect(res.data[0]).toHaveProperty('asin');
+    expect(res.data[0]).not.toHaveProperty('parentAsin');
+    expect(res.data[0]).not.toHaveProperty('childAsin');
     expect(res.data[0].salesByAsin).not.toHaveProperty('orderedProductSales');
   });
 });

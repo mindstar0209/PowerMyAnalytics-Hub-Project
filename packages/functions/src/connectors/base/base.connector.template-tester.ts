@@ -5,7 +5,7 @@ import {admin, defaultBucket, environment, Environment} from '../../firebase';
 import * as functions from 'firebase-functions';
 import {RuntimeOptions} from 'firebase-functions';
 import {LogsService} from '../../services/logs/logs.service';
-import {File} from '@google-cloud/storage/build/src/file';
+import {File} from '@google-cloud/storage';
 import {notificationsService} from '../../services';
 import {TemplateModel} from '../../../../shared/types/template';
 
@@ -282,7 +282,7 @@ export class DataConnectorTemplateTester {
     console.log('Template pages:', templateTitle, pagesNames.length, JSON.stringify(pagesNames));
 
     // Delete existing screenshots that are no longer relevant
-    const [files]: File[][] = await defaultBucket.getFiles({prefix: screenshotFolder});
+    const [files] = (await defaultBucket.getFiles({prefix: screenshotFolder})) as File[][];
     await Promise.all(
       files.map(async file => {
         const split = (file.name.split('/').pop() as string).split('.');

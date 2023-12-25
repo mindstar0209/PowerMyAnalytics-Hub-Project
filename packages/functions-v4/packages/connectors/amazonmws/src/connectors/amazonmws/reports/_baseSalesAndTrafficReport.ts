@@ -34,7 +34,7 @@ export class AmazonMWSBaseSalesAndTraffic extends BaseReports {
 
   async getOrdersRows(account: AmazonMWSAccount, asin: string, dateRange: DateRange) {
     return await sql.query(
-      `SELECT * FROM amazonmws_orders WHERE account_id="${
+      `SELECT item_price,product_name FROM amazonmws_orders WHERE account_id="${
         account.id
       }" AND asin="${asin}" AND date BETWEEN "${toShortISO(dateRange.start)}" AND "${toShortISO(
         dateRange.end
@@ -59,10 +59,11 @@ export class AmazonMWSBaseSalesAndTraffic extends BaseReports {
 
           delete salesByAsin.orderedProductSales;
 
-          const price = await this.getOrdersRows(account, asin, dateRange);
-          const orderedProductSales = price.reduce((accumulator: any, currentPrice: any) => {
+          const orders = await this.getOrdersRows(account, asin, dateRange);
+          const orderedProductSales = orders.reduce((accumulator: any, currentPrice: any) => {
             return accumulator + currentPrice.item_price;
           }, 0);
+          const title = orders[0]?.product_name;
 
           return {
             date,
@@ -72,6 +73,7 @@ export class AmazonMWSBaseSalesAndTraffic extends BaseReports {
             salesByAsin,
             trafficByAsin,
             orderedProductSales,
+            title,
           };
         })
       );

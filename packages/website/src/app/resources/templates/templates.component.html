@@ -4,7 +4,7 @@
 
   <div class="container-vertical">
     <!-- Filters -->
-    <div class="flex-row-between flex-row-align-center list-header">
+    <div *ngIf="isLoadedAll" class="flex-row-between flex-row-align-center list-header">
       <div class="flex-row-start flex-row-align-center">
         <span class="list-title">{{ t('templatesList') }}</span>
       </div>
@@ -87,13 +87,21 @@
       </div>
     </div>
 
+    <!-- Add Template Data Modal -->
+    <div class="template-add" *ngIf="isLoadedAll">
+      <button mat-raised-button (click)="addTemplate()" matIconPrefix>
+        <mat-icon fontIcon="add"></mat-icon>
+        {{ t('addTemplate') }}
+      </button>
+    </div>
+
     <!-- Loading -->
     <mat-progress-bar *ngIf="!isLoadedAll" mode="indeterminate" color="accent"></mat-progress-bar>
 
     <!-- Templates -->
     <div *ngIf="isLoadedAll" id="templates-grid">
       <div *ngFor="let template of templatesFiltered" class="template-grid-item">
-        <app-template-card [template]="template" (click)="openTemplate(template)"></app-template-card>
+        <app-template-card [template]="template" [parent]="this"></app-template-card>
       </div>
     </div>
 

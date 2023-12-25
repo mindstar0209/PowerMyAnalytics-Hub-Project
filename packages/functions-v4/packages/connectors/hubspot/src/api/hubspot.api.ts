@@ -175,14 +175,15 @@ export class HubspotAPIClient {
       return this.paginationCRM(req.data);
     }
 
-    return req;
+    return new DataResponse(req.data.results);
   }
 
   private paginationData(json: any): DataResponse {
     return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
   }
+
   private paginationCRM(json: any): DataResponse {
-    return new DataResponse(json.request, [new PaginationComplexResponse(json.paging.next.after)]);
+    return new DataResponse(json.results, [new PaginationComplexResponse(json.paging.next.after)]);
   }
 
   async associations(body: any) {
@@ -468,7 +469,7 @@ export class HubspotAPIClient {
     };
   }
 
-  private async APILockRetryTime(accessToken: string): Promise<number> {
+  async APILockRetryTime(accessToken: string): Promise<number> {
     return new Promise<number>(async (resolve, reject) => {
       await this.ref.child(accessToken).transaction(lock => {
         const currentSec = Math.floor(Date.now() / 1000);

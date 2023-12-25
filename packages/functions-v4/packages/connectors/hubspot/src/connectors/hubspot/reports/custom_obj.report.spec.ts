@@ -6,17 +6,23 @@ import {HubspotAccount} from '../../../hubspot.account';
 import {HubspotConnector} from '../hubspot.connector';
 import {HubspotAPIClient} from '../../../api/hubspot.api';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {HubSpotReportDataConfig} from '../constants';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
 import {HubspotCustomObjectsReport} from './custom_obj.report';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 describe('CustomObjectsReport', () => {
   const account = {
     id: '123456',
     scopes: [],
-    customObjects: {custom_obj_REViEWS: {id: '123', name: 'Reviews'}},
+    customObjects: {
+      custom_obj_mecum_ticket: {
+        id: '123',
+        name: 'Reviews',
+        properties: [{description: 'test', label: 'test', name: 'customer_id', type: 'number'}],
+      },
+    },
     dealOwners: {
       401820779: {
         label: 'test owner 1',
@@ -43,8 +49,8 @@ describe('CustomObjectsReport', () => {
   beforeEach(() => {
     report = new HubspotCustomObjectsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'custom_obj_REViEWS', fields: ['custom_obj_REViEWS']};
-    data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/custom_objects.json')));
+    config = {type: 'custom_obj_mecum_ticket', fields: ['custom_obj_mecum_ticket@auction_id']};
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/custom_objects.json'));
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -66,9 +72,9 @@ describe('CustomObjectsReport', () => {
     {...account, timezone: undefined}, // custom object report require account.customObjects
     new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new HubspotCustomObjectsReport(),
-    () => setupMockReport(() => data),
+    () => setupMockReport(() => new DataResponse(data.results)),
     'date',
-    {type: 'custom_obj_REViEWS', fields: ['custom_obj_REViEWS']}
+    {type: 'custom_obj_mecum_ticket', fields: ['custom_obj_mecum_ticket@auction_id']}
   );
 
   it('should get the correct queries', () => {
@@ -80,7 +86,7 @@ describe('CustomObjectsReport', () => {
   it('should get the correct report queries', () => {
     const queries = report.reportQueries(account as any);
 
-    expect(queries).toEqual([{custom_obj_REViEWS: [{account_id: '123456', filter: 'cretated'}]}]);
+    expect(queries).toEqual([{custom_obj_mecum_ticket: [{account_id: '123456', filter: 'cretated'}]}]);
   });
 
   it('should get an empty report queries', () => {
@@ -100,17 +106,26 @@ describe('CustomObjectsReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse({results: []}, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('123', {...config, page: 1000}, dateRange, []);
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      '123',
+      {
+        ...config,
+        page: 1000,
+        filter: 'created',
+      },
+      dateRange,
+      ['auction_id']
+    );
 
     expect(res).toEqual(new DataResponse([], extras));
   });
 
   it('should get expected data', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data.results));
 
     const res = await report.report(account, dateRange, config);
     const deal = res.data[0];

@@ -62,20 +62,39 @@ describe('ShopifyOrdersReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get report', async () => {
+  it('should get report with VAT inconsiderate', async () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
 
     expect(res.data[0].order_discount_amount).toEqual(-0);
-    expect(res.data[1].order_discount_amount).toEqual(-0);
+    expect(res.data[0].order_discount_amount).toEqual(-0);
     expect(res.data[0].order_total_discount_amount).toEqual(-0);
-    expect(res.data[1].order_total_discount_amount).toEqual(-5.12);
-    expect(res.data[1].order_shipping_amount).toEqual(5.95);
-    expect(res.data[1].subtotalLineItemsQuantity).toEqual(1);
-    expect(res.data[1].order_gross_amount).toEqual(31.119999999999994);
-    expect(res.data[1].order_net_amount).toEqual(25.999999999999993);
-    expect(res.data[1].order_refunded_amount).toEqual(0);
-    expect(res.data[1].order_tax_amount).toEqual(1.34);
+    expect(res.data[0].order_shipping_amount).toEqual(7.5);
+    expect(res.data[0].subtotalLineItemsQuantity).toEqual(4);
+    expect(res.data[0].order_gross_amount).toEqual(52.5);
+    expect(res.data[0].order_net_amount).toEqual(52.5);
+    expect(res.data[0].order_refunded_amount).toEqual(0);
+    expect(res.data[0].order_tax_amount).toEqual(3.98);
+  });
+
+  it('should get report with VAT considerate', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data[1].order_total_discount_amount).toEqual(-4.91362763915547);
+    expect(res.data[1].order_shipping_amount).toEqual(5.7);
+    expect(res.data[1].order_gross_amount).toEqual(31.163627639155468);
+    expect(res.data[1].order_net_amount).toEqual(26.25);
+  });
+
+  it('should not build data if it is gift card', async () => {
+    setupMockReport(() => data);
+    data[0].line_items[0].gift_card = true;
+    data[1].line_items[0].gift_card = true;
+
+    const res = await report.report(account, dateRange, config);
+    expect(res).toEqual(new DataResponse([]));
   });
 });

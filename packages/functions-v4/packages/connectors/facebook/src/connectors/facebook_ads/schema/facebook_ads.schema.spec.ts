@@ -9,10 +9,13 @@ describe('FacebookAdsConnectorSchema', () => {
 
   let schema: FacebookAdsConnectorSchema;
   let account: FacebookAdsAccount;
-  const config: Dictionary<any> = {};
+  let config: Dictionary<any> = {};
   beforeEach(() => {
     schema = new FacebookAdsConnectorSchema('facebook_ads', testEnvironment.database, [], new Set());
     account = {} as unknown as FacebookAdsAccount;
+    config = {
+      account: ['123'],
+    };
   });
 
   it('should create', () => {
@@ -20,9 +23,21 @@ describe('FacebookAdsConnectorSchema', () => {
   });
 
   it('should customize schema', async () => {
-    const items: Schema = []; // TODO: Add items
-    const result = await schema.customize(items, config, account);
-    expect(result).toEqual([]); // TODO: Add expected result
+    const items: Schema = [];
+    const result = await schema.customize(items, config, {
+      ...account,
+      accounts: [{id: '123', account_status: 3, name: 'test', custom: {1234: 'test'}}],
+    });
+    const names = result.map(i => i.name);
+    [
+      'actions_1234',
+      'action_values_1234',
+      'cost_per_action_type_1234',
+      'actions_custom_total_123',
+      'cost_per_action_type_custom_total_123',
+    ].forEach(name => {
+      expect(names).toContain(name);
+    });
   });
 
   it('should get account currency', () => {

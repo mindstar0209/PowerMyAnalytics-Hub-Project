@@ -1,6 +1,11 @@
 import {Schema, SchemaItem} from '@pma/shared/types/connector';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ConnectorSchema, DEFAULT_LANG} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
+import {
+  ConnectorSchema,
+  DEFAULT_LANG,
+  InitialPartialColumn,
+  SchemaMetadataItem,
+} from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
 import {FacebookAdsAccount, FacebookAdsSubAccount} from '../../../facebook.account';
 import {
   accountReportTypes,
@@ -15,6 +20,15 @@ import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import * as httpErrors from 'http-errors';
 
 export class FacebookAdsConnectorSchema extends ConnectorSchema {
+  async applyMetadata(
+    items: InitialPartialColumn[],
+    metadata: Dictionary<SchemaMetadataItem>
+  ): Promise<[InitialPartialColumn[], Dictionary<SchemaMetadataItem>]> {
+    const [newItems, newMetadata] = await super.applyMetadata(items, metadata);
+    //Facebook schema contains account and config related metadata, which we should keep
+    return [newItems, {...metadata, ...newMetadata}];
+  }
+
   async customize(schema: Schema, config?: Dictionary<string>, account?: FacebookAdsAccount) {
     const extractFormulas: any[] = [];
     const attributionTables = ['insights', 'campaign_insights', 'account_insights'];
@@ -43,7 +57,7 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
     });
     // Add custom conversions
     if (account && config) {
-      const relevantAccountIds = config['accout'] as unknown as Set<string>;
+      const relevantAccountIds = new Set([...config.account]);
 
       const allAccounts = account.accounts || [];
       const fbAccounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
@@ -227,7 +241,7 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
         }
       });
     }
-    throw new Error('WTF!?');
+
     return newSchema;
   }
 }

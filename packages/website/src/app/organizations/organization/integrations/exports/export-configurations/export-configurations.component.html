@@ -10,6 +10,10 @@
       [iconImage]="'bigquery.svg'"></app-page-title>
     <app-page-header [page]="'exportsBigQuery'"></app-page-header>
   </ng-container>
+  <ng-container *ngIf="destinationType == 'mysql'">
+    <app-page-title [title]="t('titleMySql')" [info]="t('description')" [iconImage]="'mysql.png'"></app-page-title>
+    <app-page-header [page]="'exportsMySql'"></app-page-header>
+  </ng-container>
 
   <div class="container-vertical">
     <div *ngIf="exportsData$ | async as exportsData">
@@ -88,7 +92,12 @@
                     height="30"
                     [matTooltip]="'FTP'"
                     [matTooltipClass]="'explanation-tooltip'" />
-
+                  <img
+                    *ngIf="export.destination == 'mysql'"
+                    src="assets/images/providers/mysql/mysql.png"
+                    height="30"
+                    [matTooltip]="'MySql'"
+                    [matTooltipClass]="'explanation-tooltip'" />
                   <div
                     class="margin-left"
                     [matTooltip]="export.destinationAccountEmail"

@@ -16,8 +16,19 @@ export class MySqlDestination extends DataImporter<SQLAccount, SQLOAuthProvider>
   title = 'MySql';
 
   constructor() {
-    super('sql', new SQLOAuthProvider());
+    super('mysql', new SQLOAuthProvider());
     SQLDatabaseService.init(new OrganizationsService(), new NotificationsService());
+  }
+
+  async accountConfig(account: SQLAccount): Promise<ConfigItem[]> {
+    return [
+      {
+        type: 'TEXTINPUT',
+        name: 'database',
+        displayName: 'Database name',
+        helpText: 'Provide the name of the database',
+      },
+    ];
   }
 
   async exportReports(

@@ -5,7 +5,7 @@
       "dateGranularity": "DAY",
       "asinGranularity": "PARENT"
     },
-     "dataStartTime": "2023-08-01",
+    "dataStartTime": "2023-08-01",
     "dataEndTime": "2023-08-06",
     "marketplaceIds": ["ATVPDKIKX0DER"]
   },

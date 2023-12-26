@@ -9,6 +9,7 @@ import {NotificationsService} from '../../services/notifications/notifications.s
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {DateTime} from 'luxon';
 import {decrypt} from '../../utils/encryption/encryption';
+import {ConfigItem} from '@pma/shared/types/connector';
 
 const DATE_FORMAT = 'yyyyMMddHHmmss';
 

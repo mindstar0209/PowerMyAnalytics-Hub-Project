@@ -77,24 +77,6 @@ describe('CustomObjectsReport', () => {
     {type: 'custom_obj_mecum_ticket', fields: ['custom_obj_mecum_ticket@auction_id']}
   );
 
-  it('should get the correct queries', () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([]);
-  });
-
-  it('should get the correct report queries', () => {
-    const queries = report.reportQueries(account as any);
-
-    expect(queries).toEqual([{custom_obj_mecum_ticket: [{account_id: '123456', filter: 'cretated'}]}]);
-  });
-
-  it('should get an empty report queries', () => {
-    const queries = report.reportQueries({...account, customObjects: undefined} as any);
-
-    expect(queries).toEqual([]);
-  });
-
   it('should get an empty report for empty custom objects', async () => {
     setupMockReport(() => new DataResponse({results: []}));
 

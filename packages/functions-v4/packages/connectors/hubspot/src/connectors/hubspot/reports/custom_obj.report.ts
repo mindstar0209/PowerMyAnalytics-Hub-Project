@@ -1,17 +1,27 @@
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubSpotReportDataConfig} from '../constants';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
+import * as httpErrors from 'http-errors';
 
 export class HubspotCustomObjectsReport extends ConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'custom_objects';
   isCache = false;
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig): Promise<DataResponse> {
-    if (config.fields) config.type = config.fields[0].split('@')[0];
+    if (this.type === config.type && config.fields) {
+      const customObjects = new Set(config.fields.map(field => field.split('@')[0]));
+
+      if (customObjects.size > 1) {
+        throw new httpErrors.BadRequest(
+          "Can't mix and match fields from different tables | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
+        );
+      }
+
+      config.type = [...customObjects][0];
+    }
 
     if (account.customObjects && config.type in account.customObjects && config.fields) {
       const client = HubSpotAuth.getClient(account);
@@ -49,21 +59,5 @@ export class HubspotCustomObjectsReport extends ConnectorReport<HubspotAccount, 
     }
 
     return new DataResponse([]);
-  }
-
-  queries(account: HubspotAccount): Dictionary[] {
-    return [];
-  }
-
-  reportQueries(account: HubspotAccount): Dictionary[] {
-    if (account.customObjects) {
-      return Object.keys(account.customObjects).map(key => {
-        return {
-          [key]: [{account_id: account.id, filter: 'cretated'}],
-        };
-      });
-    }
-
-    return [];
   }
 }

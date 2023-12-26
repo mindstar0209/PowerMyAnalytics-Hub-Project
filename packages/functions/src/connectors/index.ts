@@ -105,6 +105,7 @@ import {PinterestV5OAuthProvider} from './pinterestv5/pinterestv5.oauth';
 import {PinterestV5AnalyticsConnector} from './pinterestv5/pinterestv5_analytics.connector';
 import {TwitterAdsConnector} from './twitterads/twitterads.connector';
 import {TwitterAdsOAuthProvider} from './twitterads/twitterads.oauth';
+import {MySqlDestination} from './mysql/mysql.destination';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -208,7 +209,11 @@ export const ConnectorsList: DataConnector[] = [
   new GoogleSearchAds360Connector(),
 ];
 
-export const DestinationsList: DataImporter[] = [new FtpDestination(), new GoogleBigQueryDestination()];
+export const DestinationsList: DataImporter[] = [
+  new FtpDestination(),
+  new GoogleBigQueryDestination(),
+  new MySqlDestination(),
+];
 
 const staticVPCConnector: functions.RuntimeOptions = {
   vpcConnector: 'pma-static-connector',

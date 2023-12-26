@@ -3,662 +3,550 @@
     "reportType": "GET_SALES_AND_TRAFFIC_REPORT",
     "reportOptions": {
       "dateGranularity": "DAY",
-      "asinGranularity": "SKU"
+      "asinGranularity": "PARENT"
     },
-    "dataStartTime": "2023-12-10",
-    "dataEndTime": "2023-12-11",
-    "marketplaceIds": ["ATVPDKIKX0DE"]
+     "dataStartTime": "2023-08-01",
+    "dataEndTime": "2023-08-06",
+    "marketplaceIds": ["ATVPDKIKX0DER"]
   },
   "salesAndTrafficByDate": [
     {
-      "date": "2023-12-10",
+      "date": "2023-08-01",
       "salesByDate": {
         "orderedProductSales": {
-          "amount": 321.45,
+          "amount": 6202.92,
           "currencyCode": "USD"
         },
-        "unitsOrdered": 11,
-        "totalOrderItems": 10,
+        "unitsOrdered": 108,
+        "totalOrderItems": 105,
         "averageSalesPerOrderItem": {
-          "amount": 32.14,
+          "amount": 59.08,
           "currencyCode": "USD"
         },
-        "averageUnitsPerOrderItem": 1.1,
+        "averageUnitsPerOrderItem": 1.03,
         "averageSellingPrice": {
-          "amount": 29.22,
+          "amount": 57.43,
           "currencyCode": "USD"
         },
-        "unitsRefunded": 0,
-        "refundRate": 0,
+        "unitsRefunded": 20,
+        "refundRate": 18.52,
         "claimsGranted": 0,
         "claimsAmount": {
-          "amount": 0,
+          "amount": 0.0,
           "currencyCode": "USD"
         },
         "shippedProductSales": {
-          "amount": 34.95,
+          "amount": 6582.94,
           "currencyCode": "USD"
         },
-        "unitsShipped": 1,
-        "ordersShipped": 1
+        "unitsShipped": 106,
+        "ordersShipped": 105
       },
       "trafficByDate": {
-        "browserPageViews": 115,
-        "mobileAppPageViews": 113,
-        "pageViews": 228,
-        "browserSessions": 86,
-        "mobileAppSessions": 75,
-        "sessions": 161,
-        "buyBoxPercentage": 89.58,
-        "orderItemSessionPercentage": 6.21,
-        "unitSessionPercentage": 6.83,
-        "averageOfferCount": 183,
-        "averageParentItems": 105,
+        "browserPageViews": 1916,
+        "mobileAppPageViews": 2461,
+        "pageViews": 4377,
+        "browserSessions": 1469,
+        "mobileAppSessions": 1702,
+        "sessions": 3171,
+        "buyBoxPercentage": 99.88,
+        "orderItemSessionPercentage": 3.31,
+        "unitSessionPercentage": 3.41,
+        "averageOfferCount": 21,
+        "averageParentItems": 9,
         "feedbackReceived": 0,
         "negativeFeedbackReceived": 0,
-        "receivedNegativeFeedbackRate": 0
+        "receivedNegativeFeedbackRate": 0.0
       }
     },
     {
-      "date": "2023-12-11",
+      "date": "2023-08-02",
       "salesByDate": {
         "orderedProductSales": {
-          "amount": 399.35,
+          "amount": 7102.84,
           "currencyCode": "USD"
         },
-        "unitsOrdered": 13,
-        "totalOrderItems": 12,
+        "unitsOrdered": 123,
+        "totalOrderItems": 121,
         "averageSalesPerOrderItem": {
-          "amount": 33.28,
+          "amount": 58.7,
           "currencyCode": "USD"
         },
-        "averageUnitsPerOrderItem": 1.08,
+        "averageUnitsPerOrderItem": 1.02,
         "averageSellingPrice": {
-          "amount": 30.72,
+          "amount": 57.75,
           "currencyCode": "USD"
         },
-        "unitsRefunded": 1,
-        "refundRate": 7.69,
+        "unitsRefunded": 12,
+        "refundRate": 9.76,
         "claimsGranted": 0,
         "claimsAmount": {
-          "amount": 0,
+          "amount": 0.0,
           "currencyCode": "USD"
         },
         "shippedProductSales": {
-          "amount": 575.95,
+          "amount": 6208.89,
           "currencyCode": "USD"
         },
-        "unitsShipped": 21,
-        "ordersShipped": 17
+        "unitsShipped": 111,
+        "ordersShipped": 105
       },
       "trafficByDate": {
-        "browserPageViews": 139,
-        "mobileAppPageViews": 130,
-        "pageViews": 269,
-        "browserSessions": 113,
-        "mobileAppSessions": 79,
-        "sessions": 192,
-        "buyBoxPercentage": 86.96,
-        "orderItemSessionPercentage": 6.25,
-        "unitSessionPercentage": 6.77,
-        "averageOfferCount": 181,
-        "averageParentItems": 105,
+        "browserPageViews": 1854,
+        "mobileAppPageViews": 2297,
+        "pageViews": 4151,
+        "browserSessions": 1407,
+        "mobileAppSessions": 1545,
+        "sessions": 2952,
+        "buyBoxPercentage": 99.92,
+        "orderItemSessionPercentage": 4.1,
+        "unitSessionPercentage": 4.17,
+        "averageOfferCount": 21,
+        "averageParentItems": 9,
+        "feedbackReceived": 1,
+        "negativeFeedbackReceived": 0,
+        "receivedNegativeFeedbackRate": 0.0
+      }
+    },
+    {
+      "date": "2023-08-03",
+      "salesByDate": {
+        "orderedProductSales": {
+          "amount": 5753.08,
+          "currencyCode": "USD"
+        },
+        "unitsOrdered": 97,
+        "totalOrderItems": 93,
+        "averageSalesPerOrderItem": {
+          "amount": 61.86,
+          "currencyCode": "USD"
+        },
+        "averageUnitsPerOrderItem": 1.04,
+        "averageSellingPrice": {
+          "amount": 59.31,
+          "currencyCode": "USD"
+        },
+        "unitsRefunded": 19,
+        "refundRate": 19.59,
+        "claimsGranted": 0,
+        "claimsAmount": {
+          "amount": 0.0,
+          "currencyCode": "USD"
+        },
+        "shippedProductSales": {
+          "amount": 7215.29,
+          "currencyCode": "USD"
+        },
+        "unitsShipped": 126,
+        "ordersShipped": 123
+      },
+      "trafficByDate": {
+        "browserPageViews": 1448,
+        "mobileAppPageViews": 1899,
+        "pageViews": 3347,
+        "browserSessions": 1106,
+        "mobileAppSessions": 1270,
+        "sessions": 2376,
+        "buyBoxPercentage": 99.68,
+        "orderItemSessionPercentage": 3.91,
+        "unitSessionPercentage": 4.08,
+        "averageOfferCount": 20,
+        "averageParentItems": 8,
         "feedbackReceived": 0,
         "negativeFeedbackReceived": 0,
-        "receivedNegativeFeedbackRate": 0
+        "receivedNegativeFeedbackRate": 0.0
+      }
+    },
+    {
+      "date": "2023-08-04",
+      "salesByDate": {
+        "orderedProductSales": {
+          "amount": 5929.02,
+          "currencyCode": "USD"
+        },
+        "unitsOrdered": 99,
+        "totalOrderItems": 96,
+        "averageSalesPerOrderItem": {
+          "amount": 61.76,
+          "currencyCode": "USD"
+        },
+        "averageUnitsPerOrderItem": 1.03,
+        "averageSellingPrice": {
+          "amount": 59.89,
+          "currencyCode": "USD"
+        },
+        "unitsRefunded": 16,
+        "refundRate": 16.16,
+        "claimsGranted": 0,
+        "claimsAmount": {
+          "amount": 0.0,
+          "currencyCode": "USD"
+        },
+        "shippedProductSales": {
+          "amount": 8246.07,
+          "currencyCode": "USD"
+        },
+        "unitsShipped": 145,
+        "ordersShipped": 139
+      },
+      "trafficByDate": {
+        "browserPageViews": 1268,
+        "mobileAppPageViews": 1712,
+        "pageViews": 2980,
+        "browserSessions": 979,
+        "mobileAppSessions": 1207,
+        "sessions": 2186,
+        "buyBoxPercentage": 94.92,
+        "orderItemSessionPercentage": 4.39,
+        "unitSessionPercentage": 4.53,
+        "averageOfferCount": 18,
+        "averageParentItems": 7,
+        "feedbackReceived": 2,
+        "negativeFeedbackReceived": 0,
+        "receivedNegativeFeedbackRate": 0.0
+      }
+    },
+    {
+      "date": "2023-08-05",
+      "salesByDate": {
+        "orderedProductSales": {
+          "amount": 5334.05,
+          "currencyCode": "USD"
+        },
+        "unitsOrdered": 95,
+        "totalOrderItems": 92,
+        "averageSalesPerOrderItem": {
+          "amount": 57.98,
+          "currencyCode": "USD"
+        },
+        "averageUnitsPerOrderItem": 1.03,
+        "averageSellingPrice": {
+          "amount": 56.15,
+          "currencyCode": "USD"
+        },
+        "unitsRefunded": 15,
+        "refundRate": 15.79,
+        "claimsGranted": 0,
+        "claimsAmount": {
+          "amount": 0.0,
+          "currencyCode": "USD"
+        },
+        "shippedProductSales": {
+          "amount": 7920.09,
+          "currencyCode": "USD"
+        },
+        "unitsShipped": 144,
+        "ordersShipped": 138
+      },
+      "trafficByDate": {
+        "browserPageViews": 1551,
+        "mobileAppPageViews": 1814,
+        "pageViews": 3365,
+        "browserSessions": 1145,
+        "mobileAppSessions": 1283,
+        "sessions": 2428,
+        "buyBoxPercentage": 98.72,
+        "orderItemSessionPercentage": 3.79,
+        "unitSessionPercentage": 3.91,
+        "averageOfferCount": 19,
+        "averageParentItems": 8,
+        "feedbackReceived": 0,
+        "negativeFeedbackReceived": 0,
+        "receivedNegativeFeedbackRate": 0.0
+      }
+    },
+    {
+      "date": "2023-08-06",
+      "salesByDate": {
+        "orderedProductSales": {
+          "amount": 5048.1,
+          "currencyCode": "USD"
+        },
+        "unitsOrdered": 91,
+        "totalOrderItems": 89,
+        "averageSalesPerOrderItem": {
+          "amount": 56.72,
+          "currencyCode": "USD"
+        },
+        "averageUnitsPerOrderItem": 1.02,
+        "averageSellingPrice": {
+          "amount": 55.47,
+          "currencyCode": "USD"
+        },
+        "unitsRefunded": 8,
+        "refundRate": 8.79,
+        "claimsGranted": 0,
+        "claimsAmount": {
+          "amount": 0.0,
+          "currencyCode": "USD"
+        },
+        "shippedProductSales": {
+          "amount": 6648.86,
+          "currencyCode": "USD"
+        },
+        "unitsShipped": 116,
+        "ordersShipped": 115
+      },
+      "trafficByDate": {
+        "browserPageViews": 1491,
+        "mobileAppPageViews": 2060,
+        "pageViews": 3551,
+        "browserSessions": 1147,
+        "mobileAppSessions": 1411,
+        "sessions": 2558,
+        "buyBoxPercentage": 88.04,
+        "orderItemSessionPercentage": 3.48,
+        "unitSessionPercentage": 3.56,
+        "averageOfferCount": 23,
+        "averageParentItems": 8,
+        "feedbackReceived": 0,
+        "negativeFeedbackReceived": 0,
+        "receivedNegativeFeedbackRate": 0.0
       }
     }
   ],
   "salesAndTrafficByAsin": [
     {
-      "parentAsin": "B005UQKGZS",
-      "childAsin": "B005UQKGZS",
-      "sku": "0550-01001",
+      "parentAsin": "B084BRGWL6",
       "salesByAsin": {
-        "unitsOrdered": 2,
+        "unitsOrdered": 57,
         "orderedProductSales": {
-          "amount": 31.9,
+          "amount": 2564.43,
           "currencyCode": "USD"
         },
-        "totalOrderItems": 1
+        "totalOrderItems": 56
       },
       "trafficByAsin": {
-        "browserSessions": 1,
-        "mobileAppSessions": 0,
-        "sessions": 1,
-        "browserSessionPercentage": 1.37,
-        "mobileAppSessionPercentage": 0,
-        "sessionPercentage": 0.83,
-        "browserPageViews": 2,
-        "mobileAppPageViews": 0,
-        "pageViews": 2,
-        "browserPageViewsPercentage": 1.92,
-        "mobileAppPageViewsPercentage": 0,
-        "pageViewsPercentage": 1.08,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 200
+        "browserSessions": 705,
+        "mobileAppSessions": 739,
+        "sessions": 1444,
+        "browserSessionPercentage": 9.72,
+        "mobileAppSessionPercentage": 8.78,
+        "sessionPercentage": 9.21,
+        "browserPageViews": 934,
+        "mobileAppPageViews": 997,
+        "pageViews": 1931,
+        "browserPageViewsPercentage": 9.8,
+        "mobileAppPageViewsPercentage": 8.14,
+        "pageViewsPercentage": 8.87,
+        "buyBoxPercentage": 96.61,
+        "unitSessionPercentage": 3.95
       }
     },
     {
-      "parentAsin": "B005UQLLP2",
-      "childAsin": "B005UQLLP2",
-      "sku": "1167-15002",
+      "parentAsin": "B0855CQVKQ",
       "salesByAsin": {
-        "unitsOrdered": 2,
+        "unitsOrdered": 123,
         "orderedProductSales": {
-          "amount": 29.9,
+          "amount": 5533.77,
           "currencyCode": "USD"
         },
-        "totalOrderItems": 1
+        "totalOrderItems": 121
       },
       "trafficByAsin": {
-        "browserSessions": 1,
-        "mobileAppSessions": 0,
-        "sessions": 1,
-        "browserSessionPercentage": 1.37,
-        "mobileAppSessionPercentage": 0,
-        "sessionPercentage": 0.83,
-        "browserPageViews": 1,
-        "mobileAppPageViews": 0,
-        "pageViews": 1,
-        "browserPageViewsPercentage": 0.96,
-        "mobileAppPageViewsPercentage": 0,
-        "pageViewsPercentage": 0.54,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 200
+        "browserSessions": 1818,
+        "mobileAppSessions": 1542,
+        "sessions": 3360,
+        "browserSessionPercentage": 25.07,
+        "mobileAppSessionPercentage": 18.32,
+        "sessionPercentage": 21.44,
+        "browserPageViews": 2448,
+        "mobileAppPageViews": 2235,
+        "pageViews": 4683,
+        "browserPageViewsPercentage": 25.69,
+        "mobileAppPageViewsPercentage": 18.26,
+        "pageViewsPercentage": 21.51,
+        "buyBoxPercentage": 97.08,
+        "unitSessionPercentage": 3.66
       }
     },
     {
-      "parentAsin": "B00FEO6TE8",
-      "childAsin": "B00CZFUVH0",
-      "sku": "2346-05010_57",
+      "parentAsin": "B09LF7FHB5",
       "salesByAsin": {
-        "unitsOrdered": 1,
+        "unitsOrdered": 126,
         "orderedProductSales": {
-          "amount": 34.95,
+          "amount": 6298.74,
           "currencyCode": "USD"
         },
-        "totalOrderItems": 1
+        "totalOrderItems": 122
       },
       "trafficByAsin": {
-        "browserSessions": 4,
-        "mobileAppSessions": 0,
-        "sessions": 4,
-        "browserSessionPercentage": 5.48,
-        "mobileAppSessionPercentage": 0,
-        "sessionPercentage": 3.31,
-        "browserPageViews": 4,
-        "mobileAppPageViews": 0,
-        "pageViews": 4,
+        "browserSessions": 643,
+        "mobileAppSessions": 1097,
+        "sessions": 1740,
+        "browserSessionPercentage": 8.87,
+        "mobileAppSessionPercentage": 13.03,
+        "sessionPercentage": 11.1,
+        "browserPageViews": 827,
+        "mobileAppPageViews": 1735,
+        "pageViews": 2562,
+        "browserPageViewsPercentage": 8.68,
+        "mobileAppPageViewsPercentage": 14.17,
+        "pageViewsPercentage": 11.77,
+        "buyBoxPercentage": 97.78,
+        "unitSessionPercentage": 7.24
+      }
+    },
+    {
+      "parentAsin": "B09VQ57TXY",
+      "salesByAsin": {
+        "unitsOrdered": 159,
+        "orderedProductSales": {
+          "amount": 14218.42,
+          "currencyCode": "USD"
+        },
+        "totalOrderItems": 158
+      },
+      "trafficByAsin": {
+        "browserSessions": 2721,
+        "mobileAppSessions": 2968,
+        "sessions": 5689,
+        "browserSessionPercentage": 37.52,
+        "mobileAppSessionPercentage": 35.26,
+        "sessionPercentage": 36.3,
+        "browserPageViews": 3603,
+        "mobileAppPageViews": 4297,
+        "pageViews": 7900,
+        "browserPageViewsPercentage": 37.81,
+        "mobileAppPageViewsPercentage": 35.1,
+        "pageViewsPercentage": 36.29,
+        "buyBoxPercentage": 97.13,
+        "unitSessionPercentage": 2.79
+      }
+    },
+    {
+      "parentAsin": "B0B7KK2LFY",
+      "salesByAsin": {
+        "unitsOrdered": 6,
+        "orderedProductSales": {
+          "amount": 774.94,
+          "currencyCode": "USD"
+        },
+        "totalOrderItems": 6
+      },
+      "trafficByAsin": {
+        "browserSessions": 312,
+        "mobileAppSessions": 280,
+        "sessions": 592,
+        "browserSessionPercentage": 4.3,
+        "mobileAppSessionPercentage": 3.33,
+        "sessionPercentage": 3.78,
+        "browserPageViews": 367,
+        "mobileAppPageViews": 385,
+        "pageViews": 752,
         "browserPageViewsPercentage": 3.85,
-        "mobileAppPageViewsPercentage": 0,
-        "pageViewsPercentage": 2.15,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 25
+        "mobileAppPageViewsPercentage": 3.14,
+        "pageViewsPercentage": 3.45,
+        "buyBoxPercentage": 92.34,
+        "unitSessionPercentage": 1.01
       }
     },
     {
-      "parentAsin": "B00FEO6TE8",
-      "childAsin": "B00CZFUZH6",
-      "sku": "2346-05010_58",
+      "parentAsin": "B0BXBRZFC4",
       "salesByAsin": {
-        "unitsOrdered": 1,
+        "unitsOrdered": 52,
         "orderedProductSales": {
-          "amount": 34.95,
+          "amount": 2399.52,
           "currencyCode": "USD"
         },
-        "totalOrderItems": 1
+        "totalOrderItems": 49
       },
       "trafficByAsin": {
-        "browserSessions": 2,
-        "mobileAppSessions": 1,
-        "sessions": 3,
-        "browserSessionPercentage": 2.74,
-        "mobileAppSessionPercentage": 2.08,
-        "sessionPercentage": 2.48,
-        "browserPageViews": 2,
-        "mobileAppPageViews": 2,
-        "pageViews": 4,
-        "browserPageViewsPercentage": 1.92,
-        "mobileAppPageViewsPercentage": 2.44,
-        "pageViewsPercentage": 2.15,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 33.33
+        "browserSessions": 478,
+        "mobileAppSessions": 863,
+        "sessions": 1341,
+        "browserSessionPercentage": 6.59,
+        "mobileAppSessionPercentage": 10.25,
+        "sessionPercentage": 8.56,
+        "browserPageViews": 596,
+        "mobileAppPageViews": 1276,
+        "pageViews": 1872,
+        "browserPageViewsPercentage": 6.26,
+        "mobileAppPageViewsPercentage": 10.42,
+        "pageViewsPercentage": 8.6,
+        "buyBoxPercentage": 98.4,
+        "unitSessionPercentage": 3.88
       }
     },
     {
-      "parentAsin": "B00FEO6TE8",
-      "childAsin": "B00CZFV2XC",
-      "sku": "2346-05010_59",
+      "parentAsin": "B0BXFHYC2K",
       "salesByAsin": {
-        "unitsOrdered": 1,
+        "unitsOrdered": 5,
         "orderedProductSales": {
-          "amount": 34.95,
+          "amount": 680.98,
           "currencyCode": "USD"
         },
-        "totalOrderItems": 1
+        "totalOrderItems": 5
       },
       "trafficByAsin": {
-        "browserSessions": 2,
-        "mobileAppSessions": 3,
-        "sessions": 5,
-        "browserSessionPercentage": 2.74,
-        "mobileAppSessionPercentage": 6.25,
-        "sessionPercentage": 4.13,
-        "browserPageViews": 3,
-        "mobileAppPageViews": 10,
-        "pageViews": 13,
-        "browserPageViewsPercentage": 2.88,
-        "mobileAppPageViewsPercentage": 12.2,
-        "pageViewsPercentage": 6.99,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 20
+        "browserSessions": 190,
+        "mobileAppSessions": 287,
+        "sessions": 477,
+        "browserSessionPercentage": 2.62,
+        "mobileAppSessionPercentage": 3.41,
+        "sessionPercentage": 3.04,
+        "browserPageViews": 240,
+        "mobileAppPageViews": 402,
+        "pageViews": 642,
+        "browserPageViewsPercentage": 2.52,
+        "mobileAppPageViewsPercentage": 3.28,
+        "pageViewsPercentage": 2.95,
+        "buyBoxPercentage": 96.26,
+        "unitSessionPercentage": 1.05
       }
     },
     {
-      "parentAsin": "B00FEO6TE8",
-      "childAsin": "B00CZFV6WO",
-      "sku": "2346-05010_60",
+      "parentAsin": "B0BZQZ7NBJ",
       "salesByAsin": {
-        "unitsOrdered": 1,
+        "unitsOrdered": 15,
         "orderedProductSales": {
-          "amount": 34.95,
+          "amount": 269.91,
           "currencyCode": "USD"
         },
-        "totalOrderItems": 1
+        "totalOrderItems": 14
       },
       "trafficByAsin": {
-        "browserSessions": 3,
-        "mobileAppSessions": 3,
-        "sessions": 6,
-        "browserSessionPercentage": 4.11,
-        "mobileAppSessionPercentage": 6.25,
-        "sessionPercentage": 4.96,
-        "browserPageViews": 3,
-        "mobileAppPageViews": 4,
-        "pageViews": 7,
-        "browserPageViewsPercentage": 2.88,
-        "mobileAppPageViewsPercentage": 4.88,
-        "pageViewsPercentage": 3.76,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 16.67
+        "browserSessions": 60,
+        "mobileAppSessions": 41,
+        "sessions": 101,
+        "browserSessionPercentage": 0.83,
+        "mobileAppSessionPercentage": 0.49,
+        "sessionPercentage": 0.64,
+        "browserPageViews": 74,
+        "mobileAppPageViews": 58,
+        "pageViews": 132,
+        "browserPageViewsPercentage": 0.78,
+        "mobileAppPageViewsPercentage": 0.47,
+        "pageViewsPercentage": 0.61,
+        "buyBoxPercentage": 97.73,
+        "unitSessionPercentage": 14.85
       }
     },
     {
-      "parentAsin": "B00FEO6TE8",
-      "childAsin": "B00CZFVAF2",
-      "sku": "2346-05010_61",
+      "parentAsin": "B0BZR366ZP",
       "salesByAsin": {
-        "unitsOrdered": 2,
+        "unitsOrdered": 70,
         "orderedProductSales": {
-          "amount": 69.9,
+          "amount": 2629.3,
           "currencyCode": "USD"
         },
-        "totalOrderItems": 2
+        "totalOrderItems": 65
       },
       "trafficByAsin": {
-        "browserSessions": 3,
-        "mobileAppSessions": 2,
-        "sessions": 5,
-        "browserSessionPercentage": 4.11,
-        "mobileAppSessionPercentage": 4.17,
-        "sessionPercentage": 4.13,
-        "browserPageViews": 3,
-        "mobileAppPageViews": 7,
-        "pageViews": 10,
-        "browserPageViewsPercentage": 2.88,
-        "mobileAppPageViewsPercentage": 8.54,
-        "pageViewsPercentage": 5.38,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 40
-      }
-    },
-    {
-      "parentAsin": "B00FEO6TE8",
-      "childAsin": "B00CZFVJI0",
-      "sku": "2346-05010_64",
-      "salesByAsin": {
-        "unitsOrdered": 1,
-        "orderedProductSales": {
-          "amount": 39.95,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 1
-      },
-      "trafficByAsin": {
-        "browserSessions": 1,
-        "mobileAppSessions": 1,
-        "sessions": 2,
-        "browserSessionPercentage": 1.37,
-        "mobileAppSessionPercentage": 2.08,
-        "sessionPercentage": 1.65,
-        "browserPageViews": 2,
-        "mobileAppPageViews": 1,
-        "pageViews": 3,
-        "browserPageViewsPercentage": 1.92,
-        "mobileAppPageViewsPercentage": 1.22,
-        "pageViewsPercentage": 1.61,
-        "buyBoxPercentage": 0,
-        "unitSessionPercentage": 50
-      }
-    },
-    {
-      "parentAsin": "B079QPL2H8",
-      "childAsin": "B079QPL2H8",
-      "sku": "2853-02025",
-      "salesByAsin": {
-        "unitsOrdered": 1,
-        "orderedProductSales": {
-          "amount": 19.95,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 1
-      },
-      "trafficByAsin": {
-        "browserSessions": 3,
-        "mobileAppSessions": 3,
-        "sessions": 6,
-        "browserSessionPercentage": 4.11,
-        "mobileAppSessionPercentage": 6.25,
-        "sessionPercentage": 4.96,
-        "browserPageViews": 4,
-        "mobileAppPageViews": 4,
-        "pageViews": 8,
-        "browserPageViewsPercentage": 3.85,
-        "mobileAppPageViewsPercentage": 4.88,
-        "pageViewsPercentage": 4.3,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 16.67
-      }
-    },
-    {
-      "parentAsin": "B07C8QKG37",
-      "childAsin": "B07C8QKG37",
-      "sku": "2450-03020FBA",
-      "salesByAsin": {
-        "unitsOrdered": 1,
-        "orderedProductSales": {
-          "amount": 14.95,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 1
-      },
-      "trafficByAsin": {
-        "browserSessions": 0,
-        "mobileAppSessions": 0,
-        "sessions": 0,
-        "browserSessionPercentage": 0,
-        "mobileAppSessionPercentage": 0,
-        "sessionPercentage": 0,
-        "browserPageViews": 0,
-        "mobileAppPageViews": 0,
-        "pageViews": 0,
-        "browserPageViewsPercentage": 0,
-        "mobileAppPageViewsPercentage": 0,
-        "pageViewsPercentage": 0,
-        "buyBoxPercentage": 0,
-        "unitSessionPercentage": 0
-      }
-    },
-    {
-      "parentAsin": "B07Z8GL8VH",
-      "childAsin": "B07Z8GL8VH",
-      "sku": "2853-24038",
-      "salesByAsin": {
-        "unitsOrdered": 1,
-        "orderedProductSales": {
-          "amount": 19.95,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 1
-      },
-      "trafficByAsin": {
-        "browserSessions": 3,
-        "mobileAppSessions": 3,
-        "sessions": 6,
-        "browserSessionPercentage": 4.11,
-        "mobileAppSessionPercentage": 6.25,
-        "sessionPercentage": 4.96,
-        "browserPageViews": 3,
-        "mobileAppPageViews": 4,
-        "pageViews": 7,
-        "browserPageViewsPercentage": 2.88,
-        "mobileAppPageViewsPercentage": 4.88,
-        "pageViewsPercentage": 3.76,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 16.67
-      }
-    },
-    {
-      "parentAsin": "B08M49HWQZ",
-      "childAsin": "B08M49HWQZ",
-      "sku": "2361-05001_58FBA",
-      "salesByAsin": {
-        "unitsOrdered": 2,
-        "orderedProductSales": {
-          "amount": 69.9,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 2
-      },
-      "trafficByAsin": {
-        "browserSessions": 16,
-        "mobileAppSessions": 14,
-        "sessions": 30,
-        "browserSessionPercentage": 21.92,
-        "mobileAppSessionPercentage": 29.17,
-        "sessionPercentage": 24.79,
-        "browserPageViews": 27,
-        "mobileAppPageViews": 18,
-        "pageViews": 45,
-        "browserPageViewsPercentage": 25.96,
-        "mobileAppPageViewsPercentage": 21.95,
-        "pageViewsPercentage": 24.19,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 6.67
-      }
-    },
-    {
-      "parentAsin": "B09D8HLQFS",
-      "childAsin": "B09D8HLQFS",
-      "sku": "2361-05001_59FBA",
-      "salesByAsin": {
-        "unitsOrdered": 2,
-        "orderedProductSales": {
-          "amount": 69.9,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 2
-      },
-      "trafficByAsin": {
-        "browserSessions": 11,
-        "mobileAppSessions": 8,
-        "sessions": 19,
-        "browserSessionPercentage": 15.07,
-        "mobileAppSessionPercentage": 16.67,
-        "sessionPercentage": 15.7,
-        "browserPageViews": 19,
-        "mobileAppPageViews": 13,
-        "pageViews": 32,
-        "browserPageViewsPercentage": 18.27,
-        "mobileAppPageViewsPercentage": 15.85,
-        "pageViewsPercentage": 17.2,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 10.53
-      }
-    },
-    {
-      "parentAsin": "B09D8HS95H",
-      "childAsin": "B09D8HS95H",
-      "sku": "2361-05001_62FBA",
-      "salesByAsin": {
-        "unitsOrdered": 1,
-        "orderedProductSales": {
-          "amount": 34.95,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 1
-      },
-      "trafficByAsin": {
-        "browserSessions": 9,
-        "mobileAppSessions": 5,
-        "sessions": 14,
-        "browserSessionPercentage": 12.33,
-        "mobileAppSessionPercentage": 10.42,
-        "sessionPercentage": 11.57,
-        "browserPageViews": 13,
-        "mobileAppPageViews": 10,
-        "pageViews": 23,
-        "browserPageViewsPercentage": 12.5,
-        "mobileAppPageViewsPercentage": 12.2,
-        "pageViewsPercentage": 12.37,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 7.14
-      }
-    },
-    {
-      "parentAsin": "B09D8KWCGX",
-      "childAsin": "B09D8KWCGX",
-      "sku": "2361-05001_55FBA",
-      "salesByAsin": {
-        "unitsOrdered": 1,
-        "orderedProductSales": {
-          "amount": 34.95,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 1
-      },
-      "trafficByAsin": {
-        "browserSessions": 4,
-        "mobileAppSessions": 4,
-        "sessions": 8,
-        "browserSessionPercentage": 5.48,
-        "mobileAppSessionPercentage": 8.33,
-        "sessionPercentage": 6.61,
-        "browserPageViews": 4,
-        "mobileAppPageViews": 8,
-        "pageViews": 12,
-        "browserPageViewsPercentage": 3.85,
-        "mobileAppPageViewsPercentage": 9.76,
-        "pageViewsPercentage": 6.45,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 12.5
-      }
-    },
-    {
-      "parentAsin": "B09D8LZ634",
-      "childAsin": "B09D8LZ634",
-      "sku": "2361-05001_60FBA",
-      "salesByAsin": {
-        "unitsOrdered": 1,
-        "orderedProductSales": {
-          "amount": 34.95,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 1
-      },
-      "trafficByAsin": {
-        "browserSessions": 7,
-        "mobileAppSessions": 0,
-        "sessions": 7,
-        "browserSessionPercentage": 9.59,
-        "mobileAppSessionPercentage": 0,
-        "sessionPercentage": 5.79,
-        "browserPageViews": 8,
-        "mobileAppPageViews": 0,
-        "pageViews": 8,
-        "browserPageViewsPercentage": 7.69,
-        "mobileAppPageViewsPercentage": 0,
-        "pageViewsPercentage": 4.3,
-        "buyBoxPercentage": 87.5,
-        "unitSessionPercentage": 14.29
-      }
-    },
-    {
-      "parentAsin": "B09HQD6H5C",
-      "childAsin": "B00BKIFZU6",
-      "sku": "2346-05070_63",
-      "salesByAsin": {
-        "unitsOrdered": 1,
-        "orderedProductSales": {
-          "amount": 39.95,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 1
-      },
-      "trafficByAsin": {
-        "browserSessions": 2,
-        "mobileAppSessions": 0,
-        "sessions": 2,
-        "browserSessionPercentage": 2.74,
-        "mobileAppSessionPercentage": 0,
-        "sessionPercentage": 1.65,
-        "browserPageViews": 5,
-        "mobileAppPageViews": 0,
-        "pageViews": 5,
-        "browserPageViewsPercentage": 4.81,
-        "mobileAppPageViewsPercentage": 0,
-        "pageViewsPercentage": 2.69,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 50
-      }
-    },
-    {
-      "parentAsin": "B09P786QMS",
-      "childAsin": "B09CJT6NWH",
-      "sku": "2346-05015_56FBA",
-      "salesByAsin": {
-        "unitsOrdered": 1,
-        "orderedProductSales": {
-          "amount": 34.95,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 1
-      },
-      "trafficByAsin": {
-        "browserSessions": 0,
-        "mobileAppSessions": 1,
-        "sessions": 1,
-        "browserSessionPercentage": 0,
-        "mobileAppSessionPercentage": 2.08,
-        "sessionPercentage": 0.83,
-        "browserPageViews": 0,
-        "mobileAppPageViews": 1,
-        "pageViews": 1,
-        "browserPageViewsPercentage": 0,
-        "mobileAppPageViewsPercentage": 1.22,
-        "pageViewsPercentage": 0.54,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 100
-      }
-    },
-    {
-      "parentAsin": "B09P786QMS",
-      "childAsin": "B09CLN43B5",
-      "sku": "2346-05030_56FBA",
-      "salesByAsin": {
-        "unitsOrdered": 1,
-        "orderedProductSales": {
-          "amount": 34.95,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 1
-      },
-      "trafficByAsin": {
-        "browserSessions": 1,
-        "mobileAppSessions": 0,
-        "sessions": 1,
-        "browserSessionPercentage": 1.37,
-        "mobileAppSessionPercentage": 0,
-        "sessionPercentage": 0.83,
-        "browserPageViews": 1,
-        "mobileAppPageViews": 0,
-        "pageViews": 1,
-        "browserPageViewsPercentage": 0.96,
-        "mobileAppPageViewsPercentage": 0,
-        "pageViewsPercentage": 0.54,
-        "buyBoxPercentage": 100,
-        "unitSessionPercentage": 100
+        "browserSessions": 326,
+        "mobileAppSessions": 601,
+        "sessions": 927,
+        "browserSessionPercentage": 4.49,
+        "mobileAppSessionPercentage": 7.14,
+        "sessionPercentage": 5.92,
+        "browserPageViews": 439,
+        "mobileAppPageViews": 858,
+        "pageViews": 1297,
+        "browserPageViewsPercentage": 4.61,
+        "mobileAppPageViewsPercentage": 7.01,
+        "pageViewsPercentage": 5.96,
+        "buyBoxPercentage": 96.61,
+        "unitSessionPercentage": 7.55
       }
     }
   ]

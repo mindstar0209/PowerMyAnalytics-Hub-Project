@@ -419,6 +419,12 @@ export const googleAdsDemographicsFormat: Dictionary = {
   },
 };
 
+export const googleAdsInsightsReportType: Dictionary<string> = {
+  insights: 'ad_group_ad',
+  ad_groups_insights: 'ad_group',
+  campaigns_insights: 'campaign',
+};
+
 // Google Analytics
 export const GoogleAnalyticsFields: Dictionary = {
   dimensions: [

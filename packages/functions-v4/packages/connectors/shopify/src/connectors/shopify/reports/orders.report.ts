@@ -1,24 +1,13 @@
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ShopifyAccount} from '../../../shopify.account';
-import {ShopifyBaseReportConfig} from './_base.report';
-import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {ShopifyAuth} from '../../../auth/shopify.auth';
+import {BaseShopifyOrdersAndLineItemsReport} from './_baseOrdersAndLineItemsReport';
 
-export class ShopifyOrdersReport extends ConnectorReport {
+export class ShopifyOrdersReport extends BaseShopifyOrdersAndLineItemsReport {
   type = 'orders';
-  isOverrideDb = false;
-  isDateRangeExclusive = true;
-  maxReportDays = Infinity;
-  isLive = false; // no live reports because of the bulk operations limit (only 1 at time)
 
   joins = {orders_dimensions: {isUnique: true, keys: ['order_id']}};
+  parent = new BaseShopifyOrdersAndLineItemsReport();
 
-  async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyBaseReportConfig): Promise<DataResponse> {
-    const client = ShopifyAuth.getClient(account);
-
-    const orders = await client.ordersRequest(dateRange);
-
+  buildData(orders: any) {
     const report: any = [];
     orders.map((datum: any) => {
       const discountAmount = datum.discount_codes.length ? Number(datum.discount_codes[0].amount) : 0; // only order level discounts
@@ -96,10 +85,11 @@ export class ShopifyOrdersReport extends ConnectorReport {
         });
       }
     });
-    return new DataResponse(report, []);
+
+    return report;
   }
 
-  queries(account: ShopifyAccount) {
-    return [{shop_id: account.id}];
+  reportQueries(account: ShopifyAccount) {
+    return super.queries(account);
   }
 }

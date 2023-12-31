@@ -59,8 +59,8 @@ describe('Shopify API', () => {
     expect(shop.plan_name).toBeDefined();
   });
 
-  it('should get orders', async () => {
-    const orders = await client.ordersRequest(dateRange);
+  it('should get orders and line items report', async () => {
+    const orders = await client.ordersAndLineItemsRequest(dateRange);
 
     expect(orders).toBeDefined();
   }, 100000);
@@ -77,25 +77,6 @@ describe('Shopify API', () => {
 
     expect(bulkId).toBeDefined();
   }, 120000); // must set long timeout because canceling the job is taking a lot of time
-
-  it('should create line items bulk operation', async () => {
-    const spy = jest.spyOn(client, 'createOrdersBulkOperation');
-
-    const bulk = await client.createLineItemsBulkOperation(dateRange);
-
-    const innerQuery = spy.mock.calls[0][1];
-    expect(innerQuery.includes('product')).toBeTruthy();
-    expect(innerQuery.includes('sku')).toBeTruthy();
-
-    expect(bulk.extras).toBeDefined();
-    expect(bulk.extras.length).toBeGreaterThan(0);
-    expect(bulk.extras[0]).toBeInstanceOf(AsyncComplexResponse);
-
-    const bulkId = (bulk.extras[0] as AsyncComplexResponse).data;
-    await client.cancelBulkOperation(bulkId);
-
-    expect(bulkId).toBeDefined();
-  }, 120000);
 
   it('should create inventory bulk operation', async () => {
     const bulk = await client.createInventoryBulkOperation();

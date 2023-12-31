@@ -330,6 +330,22 @@
             },
             "rate": 0.06625,
             "title": "NJ STATE TAX"
+          },
+          {
+            "channel_liable": false,
+            "price": "3.98",
+            "price_set": {
+              "shop_money": {
+                "amount": "3.98",
+                "currency_code": "USD"
+              },
+              "presentment_money": {
+                "amount": "3.98",
+                "currency_code": "USD"
+              }
+            },
+            "rate": 0.06625,
+            "title": "NJ STATE TAX"
           }
         ],
         "duties": [],

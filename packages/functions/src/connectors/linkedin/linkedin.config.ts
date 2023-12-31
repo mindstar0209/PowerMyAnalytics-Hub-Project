@@ -17,6 +17,7 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
     'r_basicprofile',
     'r_emailaddress',
     'rw_organization_admin',
+    'r_organization_social',
     'r_organization_social_feed',
     'r_ads',
     'r_ads_reporting',

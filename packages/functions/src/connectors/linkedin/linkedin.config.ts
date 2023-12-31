@@ -5,7 +5,7 @@ import {LinkedInAdsType} from './linkedin.ads.connector';
 export interface LinkedInAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
 }
-// TODO: revisit authScope: LinkedIn issue 42342
+
 // https://www.linkedin.com/developers/apps/42048444/auth
 export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
   clientId: '78v2htnlvni36f',
@@ -17,13 +17,9 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
     'r_basicprofile',
     'r_emailaddress',
     'rw_organization_admin',
-    'r_emailaddress',
-    'r_basicprofile',
     'r_organization_social_feed',
-    'r_organization_followers',
     'r_ads',
     'r_ads_reporting',
-    'r_liteprofile',
   ],
   apiUrl: 'https://api.linkedin.com',
 };

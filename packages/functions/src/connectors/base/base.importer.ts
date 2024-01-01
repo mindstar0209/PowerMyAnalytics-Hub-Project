@@ -30,7 +30,6 @@ import {wait} from '../../../../shared/utils/wait/wait';
 import {ReportResponse} from './report/base.report';
 import DocumentReference = firestore.DocumentReference;
 import {DUMMY_ACCOUNT_ID, getEndpointSuffix} from '../../../../shared/utils/url/url';
-import {ConnectorsList} from '../index';
 
 export type DataImporterTypes = 'imports';
 
@@ -319,14 +318,14 @@ export abstract class DataImporter<
             console.log('Report date range updated:', r.id, report.dateRange.dateRangeName, report.dateRange);
           }
 
-          // Enforce date field for mysql export
-          if (task.type === 'mysql') {
-            const dateColumn = ConnectorsList.filter(c => report.connector === c.wwwConnectorId)[0].dateColumn;
-            if (!report.fields.includes(dateColumn)) {
-              console.log(`Adding dateColumn ${dateColumn} to report ${report.name}`);
-              report.fields.push(dateColumn);
-            }
-          }
+          // // Enforce date field for mysql export
+          // if (task.type === 'mysql') {
+          //   const dateColumn = ConnectorsList.filter(c => report.connector === c.wwwConnectorId)[0].dateColumn;
+          //   if (!report.fields.includes(dateColumn)) {
+          //     console.log(`Adding dateColumn ${dateColumn} to report ${report.name}`);
+          //     report.fields.push(dateColumn);
+          //   }
+          // }
 
           // Add report/request
           return this.getReport(report, accessToken)

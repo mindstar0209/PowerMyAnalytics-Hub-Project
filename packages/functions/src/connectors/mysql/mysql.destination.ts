@@ -66,7 +66,8 @@ export class MySqlDestination extends DataImporter<SQLAccount, SQLOAuthProvider>
       .map(c => c.COLUMN_NAME);
     if (removeColumns.length) {
       console.log('Remove table columns that were deleted from report', removeColumns);
-      await account.query(`ALTER TABLE \`${tableName}\` ${removeColumns.map(c => `DROP \`${c}\``).join(', ')}`);
+      const dropColumns = removeColumns.map(c => `DROP \`${c}\``).join(', ');
+      await account.query(`ALTER TABLE \`${tableName}\` ${dropColumns}`);
     }
   }
 

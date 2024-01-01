@@ -4,17 +4,15 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 import {AppleSearchAdsConnector} from '../applesearchads.connector';
-import {
-  AppleSearchAdsCampaignsDimensionsReport,
-  AppleSearchAdsCampaignsDimensionsReportConfig,
-} from './campaigns_dimensions.report';
+import {AppleSearchAdsCampaignsDimensionsReport} from './campaigns_dimensions.report';
+import {AppleSearchAdsReportDataConfig} from './base_dimensions.report';
 
 describe('AppleSearchAdsCampaignsDimensionsReport', () => {
   const account = {id: '123456'} as unknown as AppleSearchAdsAccount;
 
   let report: AppleSearchAdsCampaignsDimensionsReport;
   let dateRange: DateRange;
-  let config: AppleSearchAdsCampaignsDimensionsReportConfig;
+  let config: AppleSearchAdsReportDataConfig;
   let data: any[];
 
   beforeEach(() => {

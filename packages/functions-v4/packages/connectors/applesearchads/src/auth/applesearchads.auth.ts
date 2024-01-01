@@ -88,10 +88,6 @@ export class AppleSearchAdsAuth extends ClientCredentialsAuth<AppleSearchAdsAcco
       exp: issuedAt + 86400 * 180, // Maximum refresh time is 180 days
     };
 
-    console.log('Payload', payload);
-    console.log(header);
-    console.log(this.privateKey);
-
     return jwt.sign(payload, this.privateKey, {header});
   }
 
@@ -120,14 +116,7 @@ export class AppleSearchAdsAuth extends ClientCredentialsAuth<AppleSearchAdsAcco
       method: 'POST',
     });
 
-    console.log('url', url);
-    console.log('headers', headers);
-
-    console.log('res123 ', res);
-
     const tokenDetails = await res.json();
-    console.log('tokenDetails ', tokenDetails);
-
     if (!res.ok) {
       if (tokenDetails.error === 'invalid_client') {
         throw new Error('Invalid client credentials');
@@ -139,8 +128,6 @@ export class AppleSearchAdsAuth extends ClientCredentialsAuth<AppleSearchAdsAcco
       clientSecret,
       ...tokenDetails,
     };
-
-    console.log('token123 ', token);
 
     // add token parameters
     token.expires_at = new Date(Date.now() + token.expires_in * 1000);

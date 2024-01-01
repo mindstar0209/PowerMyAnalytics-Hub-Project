@@ -12,13 +12,13 @@ export const applesearchadsAuthenticationConfig: AppleSearchAdsAuthenticationCon
   apiUrl: 'https://api.searchads.apple.com/api/v4/',
   privateKey:
     '-----BEGIN EC PRIVATE KEY-----\n' +
-    'MHcCAQEEIDGWy/BLqo4Bjh8Jp7FD9hkTKpU/G+3+jgPqC87f2egooAoGCCqGSM49\n' +
-    'AwEHoUQDQgAEUxEFjU9ME1KHk7Wvp+oJ0tvnu0fmju44OeFnqouMkaPHR/kUkh7n\n' +
-    'C9Y5MAKU9Z4MGdWp57qAMSiNIdJPGE5/xg==\n' +
-    '-----END EC PRIVATE KEY-----',
+    'MHcCAQEEIN80rZdB78XlauW2IMI0S4uo/gCgeAIgEBobr9294MuhoAoGCCqGSM49\n' +
+    'AwEHoUQDQgAE39v235VwJ7k60ztvrJvVF21zDOReeowUWrWaf1wCpltnPIcCSXL0\n' +
+    'Tc4X+UBRkM6aUdCd84CIz7OAaS6I7CwDCw==\n' +
+    '-----END EC PRIVATE KEY-----\n',
   publicKey:
     '-----BEGIN PUBLIC KEY-----\n' +
-    'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEUxEFjU9ME1KHk7Wvp+oJ0tvnu0fm\n' +
-    'ju44OeFnqouMkaPHR/kUkh7nC9Y5MAKU9Z4MGdWp57qAMSiNIdJPGE5/xg==\n' +
-    '-----END PUBLIC KEY-----',
+    'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE39v235VwJ7k60ztvrJvVF21zDORe\n' +
+    'eowUWrWaf1wCpltnPIcCSXL0Tc4X+UBRkM6aUdCd84CIz7OAaS6I7CwDCw==\n' +
+    '-----END PUBLIC KEY-----\n',
 };

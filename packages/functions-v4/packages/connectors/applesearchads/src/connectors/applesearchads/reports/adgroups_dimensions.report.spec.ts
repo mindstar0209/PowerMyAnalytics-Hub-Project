@@ -4,21 +4,19 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 import {AppleSearchAdsConnector} from '../applesearchads.connector';
-import {
-  AppleSearchAdsAdgroupsDimensionsReport,
-  AppleSearchAdsAdgroupsDimensionsReportConfig,
-} from './adgroups_dimensions.report';
+import {AppleSearchAdsReportDataConfig} from './base_dimensions.report';
+import {AppleSearchAdsAdGroupsDimensionsReport} from './adgroups_dimensions.report';
 
-describe('AppleSearchAdsAdgroupsDimensionsReport', () => {
+describe('AppleSearchAdsAdGroupsDimensionsReport', () => {
   const account = {id: '123456'} as unknown as AppleSearchAdsAccount;
 
-  let report: AppleSearchAdsAdgroupsDimensionsReport;
+  let report: AppleSearchAdsAdGroupsDimensionsReport;
   let dateRange: DateRange;
-  let config: AppleSearchAdsAdgroupsDimensionsReportConfig;
+  let config: AppleSearchAdsReportDataConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new AppleSearchAdsAdgroupsDimensionsReport();
+    report = new AppleSearchAdsAdGroupsDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'adgroups_dimensions'};
     data = []; // TODO automate
@@ -38,7 +36,7 @@ describe('AppleSearchAdsAdgroupsDimensionsReport', () => {
   testConnectorReport(
     account,
     new AppleSearchAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AppleSearchAdsAdgroupsDimensionsReport(),
+    new AppleSearchAdsAdGroupsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'some_date_field_affected_by_timezone' // TODO
   );

@@ -4,18 +4,19 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 import {AppleSearchAdsConnector} from '../applesearchads.connector';
-import {AppleSearchAdsAdgroupsReport, AppleSearchAdsAdgroupsReportConfig} from './adgroups.report';
+import {AppleSearchAdsAdGroupsReport} from './adgroups.report';
+import {AppleSearchAdsReportDataConfig} from './base_insights.report';
 
-describe('AppleSearchAdsAdgroupsReport', () => {
+describe('AppleSearchAdsAdGroupsReport', () => {
   const account = {id: '123456'} as unknown as AppleSearchAdsAccount;
 
-  let report: AppleSearchAdsAdgroupsReport;
+  let report: AppleSearchAdsAdGroupsReport;
   let dateRange: DateRange;
-  let config: AppleSearchAdsAdgroupsReportConfig;
+  let config: AppleSearchAdsReportDataConfig;
   let data: any[];
 
   beforeEach(() => {
-    report = new AppleSearchAdsAdgroupsReport();
+    report = new AppleSearchAdsAdGroupsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'adgroups'};
     data = []; // TODO automate
@@ -35,7 +36,7 @@ describe('AppleSearchAdsAdgroupsReport', () => {
   testConnectorReport(
     account,
     new AppleSearchAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new AppleSearchAdsAdgroupsReport(),
+    new AppleSearchAdsAdGroupsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'some_date_field_affected_by_timezone' // TODO
   );

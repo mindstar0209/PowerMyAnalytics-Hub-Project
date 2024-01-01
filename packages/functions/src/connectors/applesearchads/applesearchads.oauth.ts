@@ -60,20 +60,20 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
     super('applesearchads', applesearchadsAuthenticationConfig);
   }
 
-  private getClientSecret(teamId: string, clientId: string) {
+  private getClientSecret(teamId: string, clientId: string, keyId: string) {
     const header: JwtHeader = {
       alg: 'ES256',
-      typ: 'JWT',
-      kid: '571ead48-c1aa-460e-bbe4-43d3f563335e',
+      kid: keyId,
     };
 
-    const CSCreatedTime = 1693123200; // 27 August 2023 - will change every 180 days
+    // issued at 2 hours ago, to avoid daylight savings time issues
+    const issuedAt = Math.floor(Date.now() / 1000) - 7200;
     const payload = {
       iss: teamId,
       sub: clientId,
-      aud: 'https://appleid.apple.com',
-      iat: CSCreatedTime,
-      exp: CSCreatedTime + 86400 * 180,
+      aud: 'https://appleid.apple.com', // Must be exact string, do not change to this.config.tokenHost
+      iat: issuedAt,
+      exp: issuedAt + 86400 * 180, // Maximum refresh time is 180 days
     };
 
     const jwt = require('jsonwebtoken');
@@ -89,7 +89,7 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
     console.info('teamId', code.teamId);
     console.info('keyId', code.keyId);
 
-    const clientSecret = this.getClientSecret(code.teamId, code.clientId);
+    const clientSecret = this.getClientSecret(code.teamId, code.clientId, code.keyId);
 
     const headers = {
       Host: 'appleid.apple.com',
@@ -108,8 +108,6 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
       method: 'POST',
     });
 
-    console.log('res123 ', res);
-
     const tokenDetails = await res.json();
     console.log('tokenDetails ', tokenDetails);
 
@@ -117,8 +115,6 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
       clientSecret,
       ...tokenDetails,
     };
-
-    console.log('token123 ', token);
 
     // add token parameters
     token.expires_at = new Date(Date.now() + token.expires_in * 1000);
@@ -137,10 +133,8 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
   ): Promise<DataResponse> {
     console.info('requesting Apple Search Ads', path, token, method, otherParams, body);
 
-    const headers = {
-      authorization: 'Bearer ' + token.access_token,
-      'X-AP-Context': 'orgId=' + orgId,
-    };
+    let headers: any = {authorization: 'Bearer ' + token.access_token};
+    headers = orgId ? {...headers, 'X-AP-Context': 'orgId=' + orgId} : headers;
 
     let res;
     let url = this.config.apiUrl + path;

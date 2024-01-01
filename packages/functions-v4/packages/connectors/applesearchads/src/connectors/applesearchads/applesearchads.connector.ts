@@ -8,10 +8,10 @@ import {AppleSearchAdsConnectorConfig} from './config/applesearchads.config';
 
 import {AppleSearchAdsAccount} from '../../applesearchads.account';
 import {AppleSearchAdsCampaignsDimensionsReport} from './reports/campaigns_dimensions.report';
-import {AppleSearchAdsAdgroupsDimensionsReport} from './reports/adgroups_dimensions.report';
+import {AppleSearchAdsAdGroupsDimensionsReport} from './reports/adgroups_dimensions.report';
 import {AppleSearchAdsAdsDimensionsReport} from './reports/ads_dimensions.report';
 import {AppleSearchAdsCampaignsReport} from './reports/campaigns.report';
-import {AppleSearchAdsAdgroupsReport} from './reports/adgroups.report';
+import {AppleSearchAdsAdGroupsReport} from './reports/adgroups.report';
 import {AppleSearchAdsAdsReport} from './reports/ads.report';
 
 export class AppleSearchAdsConnector extends Connector<AppleSearchAdsAccount> {
@@ -26,16 +26,16 @@ export class AppleSearchAdsConnector extends Connector<AppleSearchAdsAccount> {
 
   reports = [
     new AppleSearchAdsCampaignsDimensionsReport(),
-    new AppleSearchAdsAdgroupsDimensionsReport(),
+    new AppleSearchAdsAdGroupsDimensionsReport(),
     new AppleSearchAdsAdsDimensionsReport(),
     new AppleSearchAdsCampaignsReport(),
-    new AppleSearchAdsAdgroupsReport(),
+    new AppleSearchAdsAdGroupsReport(),
     new AppleSearchAdsAdsReport(),
   ];
 
   dataStudioConfig = {
-    appsScriptId: '',
-    deploymentId: '',
+    appsScriptId: '', // TODO
+    deploymentId: '', // TODO
     templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559',
   };
 

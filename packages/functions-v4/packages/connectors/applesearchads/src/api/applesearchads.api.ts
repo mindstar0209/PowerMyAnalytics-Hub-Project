@@ -2,6 +2,9 @@ import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import {AppleSearchAdsAccount} from '../applesearchads.account';
+import {AppleSearchAdsDimensionParams} from '../connectors/applesearchads/reports/base_dimensions.report';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {AppleSearchAdsInsightParams} from '../connectors/applesearchads/reports/base_insights.report';
 
 export class AppleSearchAdsAPIClient {
   private apiUrl = 'https://api.searchads.apple.com/api/v4/';
@@ -23,10 +26,10 @@ export class AppleSearchAdsAPIClient {
 
   async request(path: string, otherParams: any = {}, orgId = '', method = 'GET', body = null) {
     console.info('requesting Apple Search Ads', path, this.account.token.access_token, method, otherParams, body);
-    const headers = {
-      authorization: 'Bearer ' + this.account.token.access_token,
-      'X-AP-Context': 'orgId=' + orgId,
-    };
+
+    let headers: any = {authorization: 'Bearer ' + this.account.token.access_token};
+    headers = orgId ? {...headers, 'X-AP-Context': 'orgId=' + orgId} : headers;
+
     let res;
     let url = this.apiUrl + path;
     switch (method) {
@@ -51,6 +54,7 @@ export class AppleSearchAdsAPIClient {
       // TODO: handle specific error codes error.messageCode
       throw new httpErrors.HttpError(error.message);
     }
+
     // pagination
     const extras = [];
     if (json.pagination) {
@@ -66,7 +70,30 @@ export class AppleSearchAdsAPIClient {
 
   async getUser() {
     // https://developer.apple.com/documentation/apple_search_ads/get_user_acl
-    const response = await this.request('acls');
-    return response.data[0];
+    const res = await this.request('acls');
+    return res.data[0];
+  }
+
+  async getCampaigns() {
+    // https://developer.apple.com/documentation/apple_search_ads/get_all_campaigns
+    const res = await this.request('campaigns');
+    const campaigns: Dictionary<string> = {};
+    res.forEach((c: any) => {
+      campaigns[c.id] = c.name;
+    });
+
+    return campaigns;
+  }
+
+  async dimensionsReport(path: string, params: AppleSearchAdsDimensionParams) {
+    // https://developer.apple.com/documentation/apple_search_ads/get_all_campaigns
+    const res = await this.request(path, params);
+    return new DataResponse(res.data, res.extras);
+  }
+
+  async insightsReport(path: string, params: AppleSearchAdsInsightParams) {
+    // https://developer.apple.com/documentation/apple_search_ads/get_campaign-level_reports
+    const res = await this.request(path, params);
+    return new DataResponse(res.data, res.extras);
   }
 }

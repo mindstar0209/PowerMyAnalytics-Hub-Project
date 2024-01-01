@@ -4,20 +4,21 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 import {AppleSearchAdsConnector} from '../applesearchads.connector';
-import {AppleSearchAdsAdsReport, AppleSearchAdsAdsReportConfig} from './ads.report';
+import {AppleSearchAdsAdsReport} from './ads.report';
+import {AppleSearchAdsReportDataConfig} from './base_insights.report';
 
 describe('AppleSearchAdsAdsReport', () => {
   const account = {id: '123456'} as unknown as AppleSearchAdsAccount;
 
   let report: AppleSearchAdsAdsReport;
   let dateRange: DateRange;
-  let config: AppleSearchAdsAdsReportConfig;
+  let config: AppleSearchAdsReportDataConfig;
   let data: any[];
 
   beforeEach(() => {
     report = new AppleSearchAdsAdsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'ads'};
+    config = {type: 'ads', campaign_id: ''};
     data = []; // TODO automate
   });
 

@@ -158,8 +158,8 @@ export class AppleSearchAdsConnector extends MigratedDataConnector<AppleSearchAd
       adgroups_dimensions: [{[this.mainKey]: account.id}],
       ads_dimensions: [{[this.mainKey]: account.id}],
       campaigns: [{[this.mainKey]: account.id}],
-      adgroups: campaigns.map(c => ({campaign_id: c.id})),
-      ads: campaigns.map(c => ({campaign_id: c.id})),
+      adgroups: campaigns.map(c => ({campaignId: c.id})),
+      ads: campaigns.map(c => ({campaignId: c.id})),
     };
 
     return queries;

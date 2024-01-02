@@ -30,51 +30,50 @@ export class MySqlDestination extends DataImporter<SQLAccount, SQLOAuthProvider>
     ];
   }
 
-  async getTables(account: SQLDatabaseService) {
-    return account.query('SHOW TABLES;');
+  async getTables(sqlService: SQLDatabaseService) {
+    return sqlService.query('SHOW TABLES;');
   }
 
-  async tableCreate(account: SQLDatabaseService, tableName: string, tableData: Dictionary[]): Promise<any> {
+  async tableCreate(sqlService: SQLDatabaseService, tableName: string, tableData: Dictionary[]): Promise<any> {
     console.log('Creating table:', tableName);
-    await account.formatDataByTable(tableName, tableData);
+    await sqlService.formatDataByTable(tableName, tableData);
   }
 
-  async tableInsertData(account: SQLDatabaseService, tableName: string, tableData: Dictionary): Promise<any> {
+  async tableInsertData(sqlService: SQLDatabaseService, tableName: string, tableData: Dictionary): Promise<any> {
     console.log('Inserting data to table:', tableName);
-    await account.insert(tableName, tableData);
+    await sqlService.insert(tableName, tableData);
   }
 
   async tableRemoveData(
-    account: SQLDatabaseService,
+    sqlService: SQLDatabaseService,
     tableName: string,
     obj: Dictionary,
     additionalWhere?: string
   ): Promise<any> {
     console.log('Removing report data from table:', tableName);
-    await account.remove(tableName, obj, additionalWhere);
+    await sqlService.remove(tableName, obj, additionalWhere);
   }
 
-  async tableRemoveColumns(account: SQLDatabaseService, tableName: string, existingTables: any, reportFields: any) {
+  async tableRemoveColumns(sqlService: SQLDatabaseService, tableName: string, existingTables: any, reportFields: any) {
     if (!existingTables.includes(tableName)) {
       console.log('Table does not exist:', tableName);
       return;
     }
 
-    const tableColumns = await account.getTableColumns(tableName);
+    const tableColumns = await sqlService.getTableColumns(tableName);
     const removeColumns = tableColumns
       .filter(c => c.COLUMN_NAME !== 'id' && !reportFields.includes(c.COLUMN_NAME))
       .map(c => c.COLUMN_NAME);
     if (removeColumns.length) {
       console.log('Remove table columns that were deleted from report', removeColumns);
       const dropColumns = removeColumns.map(c => `DROP \`${c}\``).join(', ');
-      await account.query(`ALTER TABLE \`${tableName}\` ${dropColumns}`);
+      await sqlService.query(`ALTER TABLE \`${tableName}\` ${dropColumns}`);
     }
   }
 
   getTableDates(data: any[], report: any): Dictionary<any> {
     const tableDates: Dictionary = {};
 
-    // If report includes a date field then chunk data into multiple tables by date. Otherwise, export data in 1 table.
     const reportDateFields = report.fields.filter((field: string) => this.dateFields.includes(field));
     const reportDateFieldFirst = reportDateFields.length ? reportDateFields[0] : null;
     const reportTime = new Date(report.dateRange.dateEnd).getTime() - new Date(report.dateRange.dateStart).getTime();
@@ -109,11 +108,11 @@ export class MySqlDestination extends DataImporter<SQLAccount, SQLOAuthProvider>
       database: exportData.destinationConfig.database,
     };
 
-    let sqlConnection: SQLDatabaseService;
+    let sqlService: SQLDatabaseService;
     let existingTables: any;
     try {
-      sqlConnection = new SQLDatabaseService(databaseConfig, undefined, true);
-      existingTables = await this.getTables(sqlConnection);
+      sqlService = new SQLDatabaseService(databaseConfig, undefined, true);
+      existingTables = await this.getTables(sqlService);
     } catch (e) {
       console.error(e.message);
       throw new ExportError([e.message]);
@@ -139,11 +138,11 @@ export class MySqlDestination extends DataImporter<SQLAccount, SQLOAuthProvider>
             const tableName = `${reportData.report.name.replace(/ /g, '_').substring(0, 64)}`;
             try {
               // Clean up unwanted tables for the report
-              await this.tableCreate(sqlConnection, tableName, json.data);
-              await this.tableRemoveColumns(sqlConnection, tableName, existingTables, reportData.report.fields);
-              await this.tableRemoveData(sqlConnection, tableName, tableDates);
+              await this.tableCreate(sqlService, tableName, json.data);
+              await this.tableRemoveColumns(sqlService, tableName, existingTables, reportData.report.fields);
+              await this.tableRemoveData(sqlService, tableName, tableDates);
               console.log('Table insert data begin:', tableName);
-              await this.tableInsertData(sqlConnection, tableName, json.data);
+              await this.tableInsertData(sqlService, tableName, json.data);
             } catch (e) {
               console.error('Could not update the database');
               throw e;
@@ -158,7 +157,7 @@ export class MySqlDestination extends DataImporter<SQLAccount, SQLOAuthProvider>
     }
 
     const results = await Promise.all(promises); // Wait for all to finish
-    await sqlConnection.destroy();
+    await sqlService.destroy();
 
     // Throw export exception if there are errors
     const errors = results.filter(e => e !== '').map(e => e as string);

@@ -105,9 +105,9 @@ export abstract class DataImporter<
     return this.pollReportDataBucket(asyncId, Infinity);
   }
 
-  async getConnectorDateColumn(connector: string, accessToken: string) {
+  async getConnectorMetadata(connector: string, accessToken: string) {
     const connectorList = await this.getConnectorList(accessToken);
-    return connectorList.filter((c: any) => c.type === connector)[0].dateColumn;
+    return connectorList.filter((c: any) => c.type === connector)[0];
   }
 
   async getConnectorList(accessToken: string) {
@@ -345,7 +345,7 @@ export abstract class DataImporter<
           // Enforce date field for mysql export
           if (task.type === 'mysql') {
             try {
-              const dateColumn = await this.getConnectorDateColumn(report.connector, accessToken);
+              const dateColumn = (await this.getConnectorMetadata(report.connector, accessToken)).dateColumn;
               if (!report.fields.includes(dateColumn)) {
                 console.log(`Adding dateColumn ${dateColumn} to report ${report.name}`);
                 report.fields.push(dateColumn);

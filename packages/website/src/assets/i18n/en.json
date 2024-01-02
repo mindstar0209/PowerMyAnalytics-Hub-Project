@@ -16,6 +16,9 @@
   "config.fields.account": "Account",
   "config.fields.ftpType": "FTP Type",
 
+  "config.fields.helpText.database": "database",
+  "config.fields.database": "database",
+
   "api.errors.notFound.user": "We could not find an account in our system with that email. Please have this email create an account with us first, then add them to your organization.",
   "api.errors.notFound.organization": "We couldn't find the desired organization.",
   "api.errors.user_already_exists": "The member already exists.",
@@ -646,9 +649,8 @@
     "title": "Exports",
     "titleFtp": "Exports to FTP",
     "titleBigQuery": "Exports to BigQuery",
-    "description": "Export report data to BigQuery, FTP, and other destinations.",
-    "titleMySql": "Exports to MySql",
     "description": "Export report data to BigQuery, FTP, MySql and other destinations.",
+    "titleMySql": "Exports to MySql",
     "headerList": "Exports",
     "filterSearch": "Search",
     "filterType": "Type",

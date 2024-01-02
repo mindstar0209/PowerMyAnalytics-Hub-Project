@@ -483,7 +483,7 @@ export class SubscriptionsController {
     }
 
     const filePath = `invoices/${req.params.invoiceId}.pdf`;
-    const file = defaultBucket.file(filePath);
+    const file = defaultBucket.file(filePath) as unknown as File;
 
     // const [exists] = await file.exists(); // TODO perhaps make this more reliable by listening to when an invoice changes
     const exists = false;
@@ -514,7 +514,7 @@ export class SubscriptionsController {
     }
 
     const filePath = `invoices/${req.params.transactionId}.pdf`;
-    const file = defaultBucket.file(filePath);
+    const file = defaultBucket.file(filePath) as unknown as File;
 
     // const [exists] = await file.exists(); // TODO perhaps make this more reliable by listening to when an invoice changes
     const exists = false;

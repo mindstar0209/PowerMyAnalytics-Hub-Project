@@ -244,7 +244,7 @@ export class TaskerSQLDatabase implements TaskManager {
 
     while (true) {
       try {
-        const queriedFiles = (await tasksBucket.getFiles(query))[0];
+        const queriedFiles = (await tasksBucket.getFiles(query))[0] as unknown as File[];
         files.push(queriedFiles);
         if (queriedFiles.length === maxResults) {
           query.startOffset = queriedFiles[queriedFiles.length - 1].metadata.name + 'z';

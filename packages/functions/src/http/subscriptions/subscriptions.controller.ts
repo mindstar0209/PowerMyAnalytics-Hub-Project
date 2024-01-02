@@ -18,6 +18,7 @@ import {emailsService, organizationsService, subscriptionService, notificationsS
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {Analytics} from '../../utils/ga/ga';
+import {File} from '@google-cloud/storage';
 
 export class SubscriptionsController {
   async webhook(req: express.Request, res: express.Response) {

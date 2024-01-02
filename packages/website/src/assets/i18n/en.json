@@ -1153,6 +1153,8 @@
   "resources.schema.filter.table": "Table",
   "resources.schema.filter.search": "Field search",
   "resources.schema.filter.competitor": "3rd Party Fields",
+  "resources.schema.print.csv": "Export To CSV",
+  "resources.schema.print.pdf": "Export To PDF",
   "resources.schema.clearFields": "Clear selected fields",
   "resources.schema.clearFilters": "Clear filters",
   "resources.schema.searchCompetitors": "Search for 3rd party fields",
@@ -1190,6 +1192,8 @@
   "resources.schema.columns.competitor.competitorCancel": "Cancel",
   "resources.schema.columns.competitor.competitorSave": "Save",
   "resources.templates.title": "Report Templates",
+  "resources.templates.addTemplate": "Add Template",
+
   "resources.templates.description": "Quickly create dashboards in Looker Studio and Sheets using our pre-built report templates",
   "resources.templates.templatesList": "Templates",
   "resources.templates.filterPlatform": "Filter by Platform",
@@ -1202,6 +1206,21 @@
   "resources.templates.dialog.title": "Template",
   "resources.templates.dialog.close": "Close",
   "resources.templates.dialog.useTemplate": "Use This Template",
+  "resources.templates.templateDeleteDone": "Template Deleted",
+  "resources.templates.templateDeleteConfirm": "Are you sure you want to delete template \"{{name}}\"?",
+
+  "resources.templates.add.dialog.addTitle": "Add Template",
+  "resources.templates.add.dialog.editTitle": "Edit Template",
+  "resources.templates.add.dialog.close": "Cancel",
+  "resources.templates.add.dialog.addTemplate": "Save",
+  "resources.templates.add.dialog.templatePlatform": "Template Platform",
+  "resources.templates.add.dialog.templateCategory": "Template Category",
+  "resources.templates.add.dialog.templateConnector": "Template Connectors",
+  "resources.templates.add.dialog.templateName": "Template Name",
+  "resources.templates.add.dialog.templateDescription": "Template Description",
+  "resources.templates.add.dialog.templateUrl": "Template URL",
+  "resources.templates.add.dialog.templateAdded": "Template Added",
+  "resources.templates.add.dialog.templateUpdated": "Template Updated",
 
   "resources.downtime-status.title": "Downtime Monitor",
   "resources.downtime-status.description": "Downtime Monitor is designed to monitor the uptime of Looker Studio templates. Each template is checked hourly for errors, which we show for the last 7 days, including the last known status. If you are experiencing any problem not mentioned here, please contact our support staff.",
@@ -1230,5 +1249,8 @@
   "resources.emails.columns.buttonText": "Button Text",
   "resources.emails.columns.buttonUrl": "Button URL",
   "resources.emails.columns.isHubNotification": "Hub Notify",
-  "resources.emails.columns.hubNotification": "Hub Message"
+  "resources.emails.columns.hubNotification": "Hub Message",
+  "resources.schema.export.buttonTitle": "Export",
+  "resources.schema.export.csv": "CSV",
+  "resources.schema.export.pdf": "PDF"
 }

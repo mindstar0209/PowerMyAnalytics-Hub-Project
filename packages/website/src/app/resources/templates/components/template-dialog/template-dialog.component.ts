@@ -1,6 +1,5 @@
 import {Component, Inject} from '@angular/core';
-import {TranslocoService} from '@ngneat/transloco';
-import {Select, Store} from '@ngxs/store';
+import {Select} from '@ngxs/store';
 import {Observable} from 'rxjs';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {TemplateModel} from '@pma/shared/types/template';
@@ -27,15 +26,12 @@ export class TemplateDialogComponent extends BaseComponent {
   linkGoogleSheets = 'https://docs.google.com/spreadsheets/d/';
 
   constructor(
-    private store: Store,
-    private transloco: TranslocoService,
     private dialogRef: MatDialogRef<TemplateDialogComponent>,
     @Inject(MAT_DIALOG_DATA) private data: TemplateDialogData
   ) {
     super();
 
     this.template = data.template;
-    console.log('Template dialog:', this.template);
   }
 
   close() {

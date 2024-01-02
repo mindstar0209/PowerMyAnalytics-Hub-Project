@@ -27,7 +27,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     campaigns: {
       campaigns_dimensions: {
         isUnique: true,
-        keys: ['campaign_id'],
+        keys: ['campaign_id', 'account_id'],
       },
     },
   };

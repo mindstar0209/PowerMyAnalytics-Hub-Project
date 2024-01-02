@@ -104,3 +104,36 @@
   top: 60px;
   right: 171px;
 }
+
+.template-header {
+  display: flex;
+  flex-flow: row;
+  justify-content: space-between;
+}
+
+.template-body {
+  cursor: pointer;
+}
+
+.template-action {
+  position: absolute;
+  display: none;
+  cursor: pointer;
+  right: 0px;
+  top: 0px;
+}
+
+.template-container:hover {
+  .template-action {
+    display: block;
+  }
+}
+
+.action-button {
+  size: 12px;
+}
+
+.panel-loading {
+  border: 0px !important;
+  background-color: transparent !important;
+}

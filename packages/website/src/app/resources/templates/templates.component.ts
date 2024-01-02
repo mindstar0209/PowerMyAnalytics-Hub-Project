@@ -2,7 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import {TranslocoService} from '@ngneat/transloco';
 import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
-import {filter, map, takeUntil, tap} from 'rxjs/operators';
+import {filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {TemplatesStateModel} from '@core/store/templates/templates.state';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
@@ -15,6 +15,10 @@ import {AngularFireStorage} from '@angular/fire/compat/storage';
 import {cloneDeep} from 'lodash';
 import {TemplateDialogComponent} from './components/template-dialog/template-dialog.component';
 import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
+import {TemplateAddDialogComponent} from './components/template-add-dialog/template-add-dialog.component';
+import {AddTemplate} from '@core/store/templates/templates.actions';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {TemplateFileUploadService} from '@core/services/template-file-upload/templatefileupload.service';
 
 @Component({
   selector: 'app-templates',
@@ -42,6 +46,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   filterConnectorType = '';
   connectorsFiltered: ConnectorModel[] = [];
   connectorTypes: string[] = [];
+  updateImages: boolean = true;
 
   // Filter on platform
   filterPlatform = 'all';
@@ -71,7 +76,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   // Template images
   pathImages = 'screenshots';
   templateImages: TemplateImage[] = [];
-
+  templateId: string = '';
   // Template links
   linkLookerStudio = 'https://lookerstudio.google.com/u/0/reporting/';
   linkGoogleSheets = 'https://docs.google.com/spreadsheets/u/0';
@@ -80,12 +85,17 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     private dialog: MatDialog,
     private transloco: TranslocoService,
     private store: Store,
-    private storage: AngularFireStorage
+    private storage: AngularFireStorage,
+    private templateFileUploadService: TemplateFileUploadService,
+    private snackBar: MatSnackBar
   ) {
     super();
   }
 
   ngOnInit(): void {
+    // Get template images from storage
+    this.getTemplateImages();
+
     // Get connectors
     this.connectors$
       .pipe(
@@ -97,9 +107,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
             .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
             .sort((a, b) => (a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1));
 
-          // Get template images from storage
           this.connectorTypes = connectors.map(c => c.type);
-          this.getTemplateImages();
         }),
         takeUntil(this.ngUnsubscribe)
       )
@@ -110,14 +118,17 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
       .pipe(
         filter(state => state && state.isInitialized),
         tap((state: TemplatesStateModel) => {
-          // console.log('Templates state:', state);
           this.templates = cloneDeep(state.templates.filter(t => !t.version || t.version >= 2)); // Need to modify these objects
           this.updateTemplatesList();
-          this.isLoadedTemplates = true;
 
+          this.isLoadedTemplates = true;
           // Assign images if the images are already loaded
           if (this.isLoadedImages) {
             this.assignTemplateImages();
+          }
+
+          if (state.currentTemplateId != this.templateId) {
+            this.templateId = state.currentTemplateId;
           }
         }),
         takeUntil(this.ngUnsubscribe)
@@ -143,7 +154,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     );
   }
 
-  async getTemplateImages() {
+  public async getTemplateImages() {
     await this.downloadTemplateImages();
   }
 
@@ -157,13 +168,11 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
       prefixesFiltered.map(async prefix => {
         // Get items in the folder
         const prefixItems = await prefix.listAll();
-        // console.log('Template images prefix:', prefix.name);
 
         // Get image URL for each item
         await Promise.all(
           prefixItems.items.map(async item => {
             const urlImage = await item.getDownloadURL();
-            // console.log('Template image:', prefix.name, item.name, url);
 
             this.templateImages.push({
               templateId: prefix.name,
@@ -222,5 +231,55 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
       panelClass: ['template-dialog'],
       maxWidth: '100vw', // This must be applied directly, not via class template-dialog
     });
+  }
+
+  addTemplate() {
+    const dialogRef = this.dialog.open(TemplateAddDialogComponent, {
+      data: {title: 'addTitle'},
+      minWidth: '450px',
+      width: '50%',
+      disableClose: true,
+    });
+    dialogRef.componentInstance.action
+      .pipe(
+        filter(Boolean),
+        tap(() => ((dialogRef.componentInstance.isLoading = true), (this.updateImages = false))),
+        switchMap(() => this.store.dispatch(new AddTemplate(dialogRef.componentInstance.newTemplate))),
+        switchMap(() =>
+          this.templateFileUploadService.uploadFiles(dialogRef.componentInstance.currentFile, this.templateId)
+        ),
+        tap(results => {
+          results.forEach(({file, url}) => {
+            this.templateImages.push({
+              templateId: this.templateId,
+              ref: url,
+              url: url,
+              number: Number(file.name.split('.')[0]),
+              title: file.name.replace('.png', ''),
+            });
+          });
+
+          if (results.length > 0) this.assignTemplateImages();
+        }),
+        tap(() => {
+          dialogRef.close();
+          const messsageNotify = this.transloco.translate('resources.templates.add.dialog.templateAdded');
+          this.snackBar.open(messsageNotify, null, {duration: 3000});
+        }),
+        tap(() => dialogRef.close())
+      )
+      .subscribe();
+  }
+
+  addImages(data: TemplateImage[]) {
+    data.forEach(item => this.templateImages.push(item));
+    this.assignTemplateImages();
+  }
+
+  deleteImages(urls: string[], id: string) {
+    urls.forEach(item => {
+      this.templateImages = this.templateImages.filter(url => !(url.templateId === id && url.url === item));
+    });
+    this.assignTemplateImages();
   }
 }

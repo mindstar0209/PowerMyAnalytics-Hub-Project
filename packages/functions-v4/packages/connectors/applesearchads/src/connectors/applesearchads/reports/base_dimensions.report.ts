@@ -4,6 +4,8 @@ import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/c
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 import {AppleSearchAdsAuth} from '../../../auth/applesearchads.auth';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export type AppleSearchAdsReportDataConfig = ReportDataConfig;
 
@@ -16,6 +18,7 @@ export abstract class AppleSearchAdsBaseDimensionsReport extends DateInvariantCo
   AppleSearchAdsReportDataConfig
 > {
   abstract path: string;
+  abstract buildData(res: DataResponse): any;
 
   async report(account: AppleSearchAdsAccount, dateRange: DateRange, config: AppleSearchAdsReportDataConfig) {
     const client = AppleSearchAdsAuth.getClient(account);
@@ -27,6 +30,11 @@ export abstract class AppleSearchAdsBaseDimensionsReport extends DateInvariantCo
       },
     };
 
-    return (await client.dimensionsReport(this.path, params)).data;
+    const res = await client.dimensionsReport(this.path, params);
+    return this.buildData(res);
+  }
+
+  queries(account: AppleSearchAdsAccount): Dictionary[] {
+    return [{account_id: account.id}];
   }
 }

@@ -8,6 +8,10 @@ import {AppleSearchAdsAuth} from '../../../auth/applesearchads.auth';
 class MockAppleSearchAdsDimensionsBaseReport extends AppleSearchAdsBaseDimensionsReport {
   type = 'mock';
   path = 'mock';
+
+  buildData(res: DataResponse): any {
+    return res;
+  }
 }
 
 describe('Base dimension Report', () => {

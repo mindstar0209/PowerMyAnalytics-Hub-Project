@@ -2,7 +2,6 @@ import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import {AppleSearchAdsAccount} from '../applesearchads.account';
-import {AppleSearchAdsDimensionParams} from '../connectors/applesearchads/reports/base_dimensions.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AppleSearchAdsInsightParams} from '../connectors/applesearchads/reports/base_insights.report';
 
@@ -24,11 +23,16 @@ export class AppleSearchAdsAPIClient {
   //   return data;
   // }
 
+  private constructHeaders(orgId: string) {
+    let headers: Record<string, string> = {authorization: 'Bearer ' + this.account.token.access_token};
+    headers = orgId ? {...headers, 'X-AP-Context': 'orgId=' + orgId} : headers;
+    return headers;
+  }
+
   async request(path: string, otherParams: any = {}, orgId = '', method = 'GET', body = null) {
     console.info('requesting Apple Search Ads', path, this.account.token.access_token, method, otherParams, body);
 
-    let headers: any = {authorization: 'Bearer ' + this.account.token.access_token};
-    headers = orgId ? {...headers, 'X-AP-Context': 'orgId=' + orgId} : headers;
+    const headers = this.constructHeaders(orgId);
 
     let res;
     let url = this.apiUrl + path;
@@ -39,7 +43,10 @@ export class AppleSearchAdsAPIClient {
         break;
       case 'POST':
         res = await fetch(url, {
-          headers: Object.assign(Object.assign({}, headers), {'content-type': 'application/json'}),
+          headers: {
+            ...headers,
+            'content-type': 'application/json',
+          },
           body: JSON.stringify(body),
           method,
         });
@@ -85,15 +92,17 @@ export class AppleSearchAdsAPIClient {
     return campaigns;
   }
 
-  async dimensionsReport(path: string, params: AppleSearchAdsDimensionParams) {
+  async dimensionsReport(path: string, params: AppleSearchAdsInsightParams) {
+    const orgId = this.account.id;
+
     // https://developer.apple.com/documentation/apple_search_ads/get_all_campaigns
-    const res = await this.request(path, params);
+    const res = await this.request(path, params, orgId, 'POST');
     return new DataResponse(res.data, res.extras);
   }
 
-  async insightsReport(path: string, params: AppleSearchAdsInsightParams) {
+  async insightsReport(path: string, body: any) {
     // https://developer.apple.com/documentation/apple_search_ads/get_campaign-level_reports
-    const res = await this.request(path, params);
-    return new DataResponse(res.data, res.extras);
+    const res = await this.request(path, {}, this.account.id, 'POST', body);
+    return new DataResponse(res.data.reportingDataResponse.row, res.extras);
   }
 }

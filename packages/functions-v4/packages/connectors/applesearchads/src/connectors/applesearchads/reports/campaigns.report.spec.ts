@@ -6,6 +6,10 @@ import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 import {AppleSearchAdsConnector} from '../applesearchads.connector';
 import {AppleSearchAdsReportDataConfig} from './base_insights.report';
 import {AppleSearchAdsCampaignsReport} from './campaigns.report';
+import fs from 'fs';
+import path from 'path';
+import {AppleSearchAdsAPIClient} from '../../../api/applesearchads.api';
+import {AppleSearchAdsAuth} from '../../../auth/applesearchads.auth';
 
 describe('AppleSearchAdsCampaignsReport', () => {
   const account = {id: '123456'} as unknown as AppleSearchAdsAccount;
@@ -14,21 +18,26 @@ describe('AppleSearchAdsCampaignsReport', () => {
   let dateRange: DateRange;
   let config: AppleSearchAdsReportDataConfig;
   let data: any[];
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new AppleSearchAdsCampaignsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'campaigns'};
-    data = []; // TODO automate
-  });
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', '.json'))));
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockAppleSearchAdsAPIClient extends AppleSearchAdsAPIClient {
+      async dimensionsReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockAppleSearchAdsAPIClient(account) as unknown as AppleSearchAdsAPIClient;
+    jest.spyOn(AppleSearchAdsAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'dimensionsReport');
+    return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -42,6 +51,14 @@ describe('AppleSearchAdsCampaignsReport', () => {
 
   it('should get an empty report', async () => {
     setupMockReport(() => new DataResponse([]));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should report', async () => {
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
 

@@ -6,6 +6,7 @@ import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 import {AppleSearchAdsAuth} from '../../../auth/applesearchads.auth';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export interface AppleSearchAdsReportDataConfig extends ReportDataConfig {
   campaignId?: string;
@@ -17,6 +18,7 @@ export interface AppleSearchAdsInsightParams {
 
 export abstract class AppleSearchAdsBaseInsightsReport extends ConnectorReport<AppleSearchAdsAccount> {
   maxReportDays = 90;
+  abstract buildData(res: DataResponse): any;
 
   async report(account: AppleSearchAdsAccount, dateRange: DateRange, config: AppleSearchAdsReportDataConfig) {
     const client = AppleSearchAdsAuth.getClient(account);
@@ -43,12 +45,17 @@ export abstract class AppleSearchAdsBaseInsightsReport extends ConnectorReport<A
 
     console.log('path', path);
 
-    return (await client.insightsReport(path, body)).data.data.reportingDataResponse.row;
+    const res = await client.insightsReport(path, body);
+    return this.buildData(res);
   }
 
   queries(account: AppleSearchAdsAccount): Dictionary[] {
     const campaigns = account.campaigns ?? [];
 
     return campaigns.map(c => ({campaignId: c.id}));
+  }
+
+  reportQueries(account: AppleSearchAdsAccount): Dictionary[] {
+    return this.queries(account);
   }
 }

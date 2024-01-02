@@ -23,6 +23,7 @@ export class ConnectorsController {
           googleSheets: true,
         },
         isV4Migrated: c.isV4Migrated,
+        dateColumn: c.dateColumn,
       }))
     );
   }

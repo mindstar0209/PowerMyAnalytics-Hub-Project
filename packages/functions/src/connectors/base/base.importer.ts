@@ -105,6 +105,30 @@ export abstract class DataImporter<
     return this.pollReportDataBucket(asyncId, Infinity);
   }
 
+  async getConnectorDateColumn(connector: string, accessToken: string) {
+    const connectorList = await this.getConnectorList(accessToken);
+    return connectorList.filter((c: any) => c.type === connector)[0].dateColumn;
+  }
+
+  async getConnectorList(accessToken: string) {
+    const url = functionsURL + 'http-connectors';
+    console.log('Fetching connectors list', url, accessToken);
+
+    const res = await fetch(`${url}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        authorization: 'Bearer ' + accessToken,
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(await res.text());
+    }
+
+    return await res.json();
+  }
+
   async getReportData(
     url: string,
     urlParams: URLSearchParams,
@@ -318,14 +342,18 @@ export abstract class DataImporter<
             console.log('Report date range updated:', r.id, report.dateRange.dateRangeName, report.dateRange);
           }
 
-          // // Enforce date field for mysql export
-          // if (task.type === 'mysql') {
-          //   const dateColumn = ConnectorsList.filter(c => report.connector === c.wwwConnectorId)[0].dateColumn;
-          //   if (!report.fields.includes(dateColumn)) {
-          //     console.log(`Adding dateColumn ${dateColumn} to report ${report.name}`);
-          //     report.fields.push(dateColumn);
-          //   }
-          // }
+          // Enforce date field for mysql export
+          if (task.type === 'mysql') {
+            try {
+              const dateColumn = await this.getConnectorDateColumn(report.connector, accessToken);
+              if (!report.fields.includes(dateColumn)) {
+                console.log(`Adding dateColumn ${dateColumn} to report ${report.name}`);
+                report.fields.push(dateColumn);
+              }
+            } catch (e) {
+              throw new ExportError([`Unable to get connectors list ${e.message}`]);
+            }
+          }
 
           // Add report/request
           return this.getReport(report, accessToken)

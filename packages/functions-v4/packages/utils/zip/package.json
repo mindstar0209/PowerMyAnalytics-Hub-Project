@@ -11,7 +11,7 @@
     "util.promisify": "^1.0.1",
     "yauzl": "^2.10.0",
     "node-fetch": "^2.6.7",
-    "uuid": "^9.0.0"
+    "uuid": "^9.0.1"
   },
   "devDependencies": {
     "typescript": "4.8.4",

@@ -43,8 +43,6 @@ export abstract class AppleSearchAdsBaseInsightsReport extends ConnectorReport<A
       granularity: 'DAILY',
     };
 
-    console.log('path', path);
-
     const res = await client.insightsReport(path, body);
     return this.buildData(res);
   }

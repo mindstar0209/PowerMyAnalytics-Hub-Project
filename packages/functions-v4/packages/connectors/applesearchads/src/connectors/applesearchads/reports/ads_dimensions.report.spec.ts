@@ -6,6 +6,10 @@ import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 import {AppleSearchAdsConnector} from '../applesearchads.connector';
 import {AppleSearchAdsAdsDimensionsReport} from './ads_dimensions.report';
 import {AppleSearchAdsReportDataConfig} from './base_dimensions.report';
+import fs from 'fs';
+import path from 'path';
+import {AppleSearchAdsAPIClient} from '../../../api/applesearchads.api';
+import {AppleSearchAdsAuth} from '../../../auth/applesearchads.auth';
 
 describe('AppleSearchAdsAdsDimensionsReport', () => {
   const account = {id: '123456'} as unknown as AppleSearchAdsAccount;
@@ -14,12 +18,13 @@ describe('AppleSearchAdsAdsDimensionsReport', () => {
   let dateRange: DateRange;
   let config: AppleSearchAdsReportDataConfig;
   let data: any[];
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new AppleSearchAdsAdsDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'ads_dimensions'};
-    data = []; // TODO automate
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', 'ads_dimension_report.json'))));
   });
 
   it('should get the correct queries', async () => {
@@ -29,7 +34,16 @@ describe('AppleSearchAdsAdsDimensionsReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockAppleSearchAdsAPIClient extends AppleSearchAdsAPIClient {
+      async dimensionsReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockAppleSearchAdsAPIClient(account) as unknown as AppleSearchAdsAPIClient;
+    jest.spyOn(AppleSearchAdsAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'dimensionsReport');
+    return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -37,8 +51,7 @@ describe('AppleSearchAdsAdsDimensionsReport', () => {
     account,
     new AppleSearchAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new AppleSearchAdsAdsDimensionsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {

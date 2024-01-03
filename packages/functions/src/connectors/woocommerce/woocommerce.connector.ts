@@ -5,7 +5,7 @@ import {WooCommerceAccount, WooCommerceOAuthProvider} from './woocommerce.oauth'
 import {pick} from 'lodash';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {ReportFilter} from '../../../../shared/types/filter/filter';
-import {wooCommerceOrderStatuses} from './woocommerce.config';
+import {wooCommerceLineItemsMetrics, wooCommerceOrderMetrics, wooCommerceOrderStatuses} from './woocommerce.config';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 
 type WooCommerceType = 'orders_line_items' | 'orders' | 'orders_dimensions' | 'line_items' | 'customers' | 'inventory';
@@ -137,19 +137,9 @@ export class WooCommerceConnector extends MigratedDataConnector<WooCommerceAccou
 
         report = {};
         report.orders = res.map((datum: any) => {
-          const orderData: any = pick(datum, [
-            'date_created',
-            'discount_total',
-            'discount_tax',
-            'shipping_total',
-            'shipping_tax',
-            'cart_tax',
-            'total',
-            'total_tax',
-            'prices_include_tax',
-          ]);
-
+          const orderData: any = {};
           orderData.date = datum.date_created;
+          orderData.date_created = datum.date_created;
           orderData.order_id = datum.id;
 
           orderData.total_refunds = datum.refunds
@@ -160,6 +150,10 @@ export class WooCommerceConnector extends MigratedDataConnector<WooCommerceAccou
             .map((item: any) => item.quantity)
             .reduce((a: string, b: string) => Number(a) + Number(b), 0);
 
+          // the API retrieve the metrics as a string
+          wooCommerceOrderMetrics.forEach(m => {
+            orderData[m] = Number(datum[m]);
+          });
           return orderData;
         });
 
@@ -232,15 +226,7 @@ export class WooCommerceConnector extends MigratedDataConnector<WooCommerceAccou
             const date = order.date_created;
             const order_id = order.id;
             return order.line_items.map((line_item: any) => {
-              const itemData: any = pick(line_item, [
-                'product_id',
-                'variation_id',
-                'quantity',
-                'subtotal_tax',
-                'sku',
-                'price',
-                'subtotal',
-              ]);
+              const itemData: any = pick(line_item, ['product_id', 'variation_id', 'sku']);
 
               itemData.date = date;
               itemData.order_id = order_id;
@@ -248,8 +234,12 @@ export class WooCommerceConnector extends MigratedDataConnector<WooCommerceAccou
               itemData.line_item_id = line_item.id;
               itemData.line_item_name = line_item.name;
 
-              itemData.line_item_total = line_item.total;
-              itemData.line_item_total_tax = line_item.total_tax;
+              wooCommerceLineItemsMetrics.forEach(m => {
+                itemData[m] = Number(line_item[m]);
+              });
+
+              itemData.line_item_total = Number(line_item.total);
+              itemData.line_item_total_tax = Number(line_item.total_tax);
 
               return itemData;
             });

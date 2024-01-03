@@ -42,6 +42,14 @@ export class AppleSearchAdsAPIClient {
         res = await fetch(url, {headers});
         break;
       case 'POST':
+        console.log(1111111, url, {
+          headers: {
+            ...headers,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify(body),
+          method,
+        });
         res = await fetch(url, {
           headers: {
             ...headers,
@@ -101,8 +109,10 @@ export class AppleSearchAdsAPIClient {
   }
 
   async insightsReport(path: string, body: any) {
+    const orgId = this.account.id;
+
     // https://developer.apple.com/documentation/apple_search_ads/get_campaign-level_reports
-    const res = await this.request(path, {}, this.account.id, 'POST', body);
+    const res = await this.request(path, {}, orgId, 'POST', body);
     return new DataResponse(res.data.reportingDataResponse.row, res.extras);
   }
 }

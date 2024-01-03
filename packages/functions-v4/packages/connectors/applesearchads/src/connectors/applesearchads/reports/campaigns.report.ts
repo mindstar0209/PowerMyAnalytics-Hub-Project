@@ -11,6 +11,10 @@ export class AppleSearchAdsCampaignsReport extends AppleSearchAdsBaseInsightsRep
   }
 
   buildData(res: DataResponse): any {
-    return res;
+    res.map(datum => {
+      const title = datum.data.total;
+
+      return title;
+    });
   }
 }

@@ -1,0 +1,78 @@
+[
+  {
+    "other": false,
+    "granularity": [{"date": "2023-10-18"}, {"date": "2023-10-19"}, {"date": "2023-10-20"}],
+    "total": {
+      "impressions": 0,
+      "taps": 0,
+      "installs": 0,
+      "newDownloads": 0,
+      "redownloads": 0,
+      "latOnInstalls": 0,
+      "latOffInstalls": 0,
+      "ttr": 0,
+      "avgCPA": {"amount": "0", "currency": "EUR"},
+      "avgCPT": {"amount": "0", "currency": "EUR"},
+      "avgCPM": {"amount": "0", "currency": "EUR"},
+      "localSpend": {"amount": "0", "currency": "EUR"},
+      "conversionRate": 0
+    },
+    "metadata": {
+      "campaignId": 1075906650,
+      "campaignName": "as_de_de_ios_demo",
+      "deleted": false,
+      "campaignStatus": "PAUSED",
+      "app": {"appName": "elo - board games for two", "adamId": 1482129913},
+      "servingStatus": "NOT_RUNNING",
+      "servingStateReasons": ["PAUSED_BY_USER", "APP_NOT_LINKED_TO_CAMPAIGN_GROUP"],
+      "countriesOrRegions": ["DE"],
+      "modificationTime": "2023-09-25T17:48:31.149",
+      "totalBudget": null,
+      "dailyBudget": {"amount": "300", "currency": "EUR"},
+      "displayStatus": "PAUSED",
+      "supplySources": ["APPSTORE_SEARCH_RESULTS"],
+      "adChannelType": "SEARCH",
+      "orgId": 2982550,
+      "countryOrRegionServingStateReasons": {},
+      "billingEvent": "TAPS"
+    }
+  },
+  {
+    "other": false,
+    "granularity": [{"date": "2023-10-18"}, {"date": "2023-10-19"}, {"date": "2023-10-20"}],
+    "total": {
+      "impressions": 0,
+      "taps": 0,
+      "installs": 0,
+      "newDownloads": 0,
+      "redownloads": 0,
+      "latOnInstalls": 0,
+      "latOffInstalls": 0,
+      "ttr": 0,
+      "avgCPA": {"amount": "0", "currency": "EUR"},
+      "avgCPT": {"amount": "0", "currency": "EUR"},
+      "avgCPM": {"amount": "0", "currency": "EUR"},
+      "localSpend": {"amount": "0", "currency": "EUR"},
+      "conversionRate": 0
+    },
+    "metadata": {
+      "campaignId": 1018987081,
+      "campaignName": "as_de_de_ios_ipad",
+      "deleted": false,
+      "campaignStatus": "PAUSED",
+      "app": {"appName": "elo - board games for two", "adamId": 1482129913},
+      "servingStatus": "NOT_RUNNING",
+      "servingStateReasons": ["PAUSED_BY_USER", "APP_NOT_LINKED_TO_CAMPAIGN_GROUP"],
+      "countriesOrRegions": ["DE"],
+      "modificationTime": "2023-09-25T17:48:31.060",
+      "totalBudget": {"amount": "4000", "currency": "EUR"},
+      "dailyBudget": {"amount": "100", "currency": "EUR"},
+      "displayStatus": "PAUSED",
+      "supplySources": ["APPSTORE_SEARCH_RESULTS"],
+      "adChannelType": "SEARCH",
+      "orgId": 2982550,
+      "countryOrRegionServingStateReasons": {},
+      "billingEvent": "TAPS"
+    }
+  }
+]

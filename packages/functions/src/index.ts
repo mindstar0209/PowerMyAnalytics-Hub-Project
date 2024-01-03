@@ -23,7 +23,6 @@ import {destinationsHttp} from './http/destinations';
 import {exportsHttp} from './http/exports';
 import {cronCleanupYouTubeData} from './background/scheduled/cleanup-youtube-data';
 import {samlHttp} from './http/saml/app';
-import {assafHttp} from './http/assaf';
 
 module.exports = {
   auth: {
@@ -45,7 +44,6 @@ module.exports = {
     accounts: accountsHttp,
     connectors: connectorsHttp,
     destinations: destinationsHttp,
-    assaf: assafHttp,
     providers: providersHttp,
     thirdParty: thirdPartyHTTP,
     feedback: feedbackHttp,

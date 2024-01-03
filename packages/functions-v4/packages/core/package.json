@@ -21,7 +21,7 @@
     "uuid": "^9.0.1"
   },
   "devDependencies": {
-    "@firebase/database-types": "^0.10.3",
+    "@firebase/database-types": "^0.10.4",
     "@firebase/rules-unit-testing": "^2.0.7",
     "@firebase/storage-types": "^0.8.0",
     "@types/jest": "^29.5.11",

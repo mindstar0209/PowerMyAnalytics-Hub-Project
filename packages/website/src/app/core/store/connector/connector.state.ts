@@ -12,14 +12,7 @@ import {
   RemoveSchemaField,
 } from './connector.actions';
 import {catchError} from 'rxjs/operators';
-
-export interface CompetitorInfo {
-  name: string;
-  label: string; // Not stored in database
-  description: string; // Not stored in database
-  notesPublic: string;
-  notesPrivate: string;
-}
+import {CompetitorInfo} from '@pma/shared/interfaces/competitor-info';
 
 export interface SchemaInfo {
   [key: string]: {

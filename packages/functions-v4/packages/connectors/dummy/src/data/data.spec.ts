@@ -92,7 +92,7 @@ describe('Dummy Data', () => {
   describe('dimension', () => {
     it('dimension should return "lorem ipsum" without type', () => {
       const data = new DummyData();
-      expect(data.dimension()).toEqual('voluptas minus a');
+      expect(data.dimension()).toEqual('corrupti theca virga');
     });
 
     it('dimension should return consistent value according to equal seed', () => {

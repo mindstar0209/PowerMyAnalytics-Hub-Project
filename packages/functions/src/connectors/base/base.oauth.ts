@@ -21,7 +21,6 @@ import {ProviderAccount} from '../../../../shared/types/account';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
 import {accountsService, notificationsService, organizationsService} from '../../services';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-const {AuthorizationCode} = require('simple-oauth2');
 
 const md5 = require('js-md5');
 
@@ -83,7 +82,7 @@ export abstract class ConnectorOAuthProvider<
       authorizationPath: '/', // Can't be empty
     };
 
-    const createdConfig = {
+    return oauth2.create({
       client: {
         id: newConfig.clientId,
         secret: newConfig.clientSecret,
@@ -94,8 +93,7 @@ export abstract class ConnectorOAuthProvider<
         authorizeHost: newConfig.authorizationHost,
         authorizePath: newConfig.authorizationPath,
       },
-    };
-    return new AuthorizationCode(createdConfig);
+    });
   }
 
   createOAuth2Client(config: oAuth2Config): OAuth2 {

@@ -90,7 +90,7 @@
     "saml": "github:mcguinness/node-saml",
     "samlp": "^7.0.2",
     "sanitize-html": "^2.10.0",
-    "simple-oauth2": "^5.0.0",
+    "simple-oauth2": "^3.4.0",
     "soap": "^0.45.0",
     "ssh2-sftp-client": "^9.1.0",
     "stripe": "^8.118.0",

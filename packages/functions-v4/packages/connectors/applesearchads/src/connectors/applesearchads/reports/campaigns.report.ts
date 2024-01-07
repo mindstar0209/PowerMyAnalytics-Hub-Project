@@ -19,12 +19,15 @@ export class AppleSearchAdsCampaignsReport extends AppleSearchAdsBaseInsightsRep
         if (Object.keys(campaign.granularity[0]).length > 1) {
           return campaign.granularity.map((datum: any) => {
             datum.campaignId = campaignId;
+            delete datum.avgCPM;
+            delete datum.avgCPT;
+            delete datum.avgCPA;
+            delete datum.conversionRate;
 
             return datum;
           });
         } else {
           // padding only on first page with start and end date
-
           return [
             {date: toShortISO(dateRange.start), campaignId},
             {date: toShortISO(dateRange.end), campaignId},

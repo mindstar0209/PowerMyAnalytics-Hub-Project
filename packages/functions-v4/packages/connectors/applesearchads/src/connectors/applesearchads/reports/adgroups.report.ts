@@ -11,14 +11,18 @@ export class AppleSearchAdsAdGroupsReport extends AppleSearchAdsBaseInsightsRepo
       return new DataResponse([]);
     }
     return res
-      .map((campaign: any) => {
-        const campaignId = campaign.metadata.campaignId;
-        const adGroupId = campaign.metadata.adGroupId;
+      .map((adGroup: any) => {
+        const campaignId = adGroup.metadata.campaignId;
+        const adGroupId = adGroup.metadata.adGroupId;
         // When no data provided by the API only the date field return
-        if (Object.keys(campaign.granularity[0]).length > 1) {
-          return campaign.granularity.map((datum: any) => {
+        if (Object.keys(adGroup.granularity[0]).length > 1) {
+          return adGroup.granularity.map((datum: any) => {
             datum.campaignId = campaignId;
             datum.adGroupId = adGroupId;
+            delete datum.avgCPM;
+            delete datum.avgCPT;
+            delete datum.avgCPA;
+            delete datum.conversionRate;
 
             return datum;
           });

@@ -64,6 +64,10 @@ describe('AppleSearchAdsAdGroupsReport', () => {
     const objectLength = Object.keys(res.data[0]).length;
 
     expect(objectLength).toBeGreaterThan(2);
+    expect(res.data[0]).not.toHaveProperty('avgCPM');
+    expect(res.data[0]).not.toHaveProperty('avgCPT');
+    expect(res.data[0]).not.toHaveProperty('avgCPA');
+    expect(res.data[0]).not.toHaveProperty('conversionRate');
   });
 
   it('should padding when no data', async () => {

@@ -5,11 +5,12 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 import {AppleSearchAdsConnector} from '../applesearchads.connector';
 import {AppleSearchAdsCampaignsDimensionsReport} from './campaigns_dimensions.report';
-import {AppleSearchAdsReportDataConfig} from './base_dimensions.report';
+import {} from './base_dimensions.report';
 import fs from 'fs';
 import path from 'path';
 import {AppleSearchAdsAPIClient} from '../../../api/applesearchads.api';
 import {AppleSearchAdsAuth} from '../../../auth/applesearchads.auth';
+import {AppleSearchAdsReportDataConfig} from './base_insights.report';
 
 describe('AppleSearchAdsCampaignsDimensionsReport', () => {
   const account = {id: '123456'} as unknown as AppleSearchAdsAccount;

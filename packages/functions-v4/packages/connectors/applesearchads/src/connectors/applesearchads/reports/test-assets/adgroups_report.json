@@ -95,7 +95,7 @@
   },
   {
     "other": false,
-    "granularity": [{"date": "2023-10-18"}, {"date": "2023-10-19"}, {"date": "2023-10-20"}],
+    "granularity": [{"date": "2021-04-27"}, {"date": "2023-10-19"}, {"date": "2022-04-27"}],
     "total": {
       "impressions": 0,
       "taps": 0,

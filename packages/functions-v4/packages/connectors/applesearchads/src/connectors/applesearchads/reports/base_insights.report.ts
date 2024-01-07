@@ -12,13 +12,9 @@ export interface AppleSearchAdsReportDataConfig extends ReportDataConfig {
   campaignId?: string;
 }
 
-export interface AppleSearchAdsInsightParams {
-  pagination: any;
-}
-
 export abstract class AppleSearchAdsBaseInsightsReport extends ConnectorReport<AppleSearchAdsAccount> {
   maxReportDays = 90;
-  abstract buildData(res: DataResponse): any;
+  abstract buildData(res: DataResponse, dateRange: DateRange): any;
 
   async report(account: AppleSearchAdsAccount, dateRange: DateRange, config: AppleSearchAdsReportDataConfig) {
     const client = AppleSearchAdsAuth.getClient(account);
@@ -44,9 +40,10 @@ export abstract class AppleSearchAdsBaseInsightsReport extends ConnectorReport<A
     };
 
     const res = await client.insightsReport(path, body);
-    return this.buildData(res);
+    return this.buildData(res, dateRange);
   }
 
+  // only the ads and adGroups reports run this queries
   queries(account: AppleSearchAdsAccount): Dictionary[] {
     const campaigns = account.campaigns ?? [];
 

@@ -4,7 +4,7 @@ import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 import {AppleSearchAdsConnector} from '../applesearchads.connector';
-import {AppleSearchAdsReportDataConfig} from './base_dimensions.report';
+import {AppleSearchAdsDimensionsReportDataConfig} from './base_dimensions.report';
 import {AppleSearchAdsAdGroupsDimensionsReport} from './adgroups_dimensions.report';
 import fs from 'fs';
 import path from 'path';
@@ -16,7 +16,7 @@ describe('AppleSearchAdsAdGroupsDimensionsReport', () => {
 
   let report: AppleSearchAdsAdGroupsDimensionsReport;
   let dateRange: DateRange;
-  let config: AppleSearchAdsReportDataConfig;
+  let config: AppleSearchAdsDimensionsReportDataConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 
@@ -51,8 +51,7 @@ describe('AppleSearchAdsAdGroupsDimensionsReport', () => {
     account,
     new AppleSearchAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new AppleSearchAdsAdGroupsDimensionsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {

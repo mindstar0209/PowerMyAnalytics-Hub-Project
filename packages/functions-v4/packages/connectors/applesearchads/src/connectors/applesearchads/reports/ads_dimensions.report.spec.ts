@@ -5,7 +5,7 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 import {AppleSearchAdsConnector} from '../applesearchads.connector';
 import {AppleSearchAdsAdsDimensionsReport} from './ads_dimensions.report';
-import {AppleSearchAdsReportDataConfig} from './base_dimensions.report';
+import {AppleSearchAdsDimensionsReportDataConfig} from './base_dimensions.report';
 import fs from 'fs';
 import path from 'path';
 import {AppleSearchAdsAPIClient} from '../../../api/applesearchads.api';
@@ -16,7 +16,7 @@ describe('AppleSearchAdsAdsDimensionsReport', () => {
 
   let report: AppleSearchAdsAdsDimensionsReport;
   let dateRange: DateRange;
-  let config: AppleSearchAdsReportDataConfig;
+  let config: AppleSearchAdsDimensionsReportDataConfig;
   let data: any[];
   let reportSpy: jest.SpyInstance;
 

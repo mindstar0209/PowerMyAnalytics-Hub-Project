@@ -2,31 +2,33 @@ import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 import {AppleSearchAdsBaseInsightsReport} from './base_insights.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 
 export class AppleSearchAdsCampaignsReport extends AppleSearchAdsBaseInsightsReport {
   type = 'campaigns';
 
-  buildData(res: DataResponse): DataResponse {
+  buildData(res: DataResponse, dateRange: DateRange): DataResponse {
     if (res.length === 0) {
       return new DataResponse([]);
     }
     return res
-      .map((datum: any) => {
-        const campaignId = datum.metadata.campaignId;
-        const padding = datum.granularity[0];
-        const objectLength = Object.keys(padding).length;
-        if (objectLength > 1) {
-          return datum.granularity.map((granu: any) => {
-            granu.campaignId = campaignId;
-            delete granu.installs;
+      .map((campaign: any) => {
+        const campaignId = campaign.metadata.campaignId;
+        // When no data provided by the API only the date field return
+        if (Object.keys(campaign.granularity[0]).length > 1) {
+          return campaign.granularity.map((datum: any) => {
+            datum.campaignId = campaignId;
 
-            return granu;
+            return datum;
           });
         } else {
           // padding only on first page with start and end date
-          datum.granularity[0].campaignId = campaignId;
-          datum.granularity.at(-1).campaignId = campaignId;
-          return [datum.granularity[0], datum.granularity.at(-1)];
+
+          return [
+            {date: toShortISO(dateRange.start), campaignId},
+            {date: toShortISO(dateRange.end), campaignId},
+          ];
         }
       })
       .flatten(1);

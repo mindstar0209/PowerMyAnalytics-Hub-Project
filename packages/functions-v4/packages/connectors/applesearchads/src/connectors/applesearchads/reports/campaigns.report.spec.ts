@@ -12,7 +12,7 @@ import {AppleSearchAdsAPIClient} from '../../../api/applesearchads.api';
 import {AppleSearchAdsAuth} from '../../../auth/applesearchads.auth';
 
 describe('AppleSearchAdsCampaignsReport', () => {
-  const account = {id: '123456'} as unknown as AppleSearchAdsAccount;
+  const account = {id: '123'} as unknown as AppleSearchAdsAccount;
 
   let report: AppleSearchAdsCampaignsReport;
   let dateRange: DateRange;
@@ -25,6 +25,12 @@ describe('AppleSearchAdsCampaignsReport', () => {
     dateRange = {start: new Date('2023-10-18'), end: new Date('2023-10-20')};
     config = {type: 'campaigns'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'campaign_report.json'))));
+  });
+
+  it('should get the correct queries', async () => {
+    const res = report.queries(account);
+
+    expect(res).toEqual([{account_id: '123'}]);
   });
 
   function setupMockReport(func: CallableFunction) {

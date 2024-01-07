@@ -6,8 +6,9 @@ import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 import {AppleSearchAdsAuth} from '../../../auth/applesearchads.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {AppleSearchAdsReportDataConfig} from './base_insights.report';
 
-export type AppleSearchAdsReportDataConfig = ReportDataConfig;
+export type AppleSearchAdsDimensionsReportDataConfig = ReportDataConfig;
 
 export interface AppleSearchAdsDimensionParams {
   pagination: any;
@@ -20,7 +21,7 @@ export abstract class AppleSearchAdsBaseDimensionsReport extends DateInvariantCo
   abstract path: string;
   abstract buildData(res: DataResponse): any;
 
-  async report(account: AppleSearchAdsAccount, dateRange: DateRange, config: AppleSearchAdsReportDataConfig) {
+  async report(account: AppleSearchAdsAccount, dateRange: DateRange, config: AppleSearchAdsDimensionsReportDataConfig) {
     const client = AppleSearchAdsAuth.getClient(account);
 
     const res = await client.dimensionsReport(this.path);

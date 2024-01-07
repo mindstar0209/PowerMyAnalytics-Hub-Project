@@ -1,9 +1,9 @@
 [
   {
-    "name": "installs",
+    "name": "conversionRate",
     "tables": ["ads", "adgroups", "campaigns"],
     "label": "",
-    "formula": "taps * conversionRate",
+    "formula": "installs / taps",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -12,10 +12,34 @@
     }
   },
   {
-    "name": "Spend",
+    "name": "avgCPM",
+    "tables": ["adgroups", "campaigns"],
+    "label": "",
+    "formula": "(localSpend_amount / impressions) * 1000",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "avgCPT",
     "tables": ["ads", "adgroups", "campaigns"],
     "label": "",
-    "formula": "taps * avgCPT_amount",
+    "formula": "localSpend_amount / taps",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "avgCPA",
+    "tables": ["ads", "adgroups", "campaigns"],
+    "label": "",
+    "formula": "localSpend_amount / installs",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

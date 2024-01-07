@@ -76,7 +76,7 @@ describe('AppleSearchAdsAdGroupsReport', () => {
     expect(res.data[1].date).toEqual('2021-09-18');
     expect(res.data[2]).toHaveProperty('campaignId');
     expect(res.data[2]).toHaveProperty('adGroupId');
-    expect(res.data[2].date).toEqual('2023-10-18');
+    expect(res.data[2].date).toEqual('2021-04-27');
   });
 
   it('should pass extras', async () => {

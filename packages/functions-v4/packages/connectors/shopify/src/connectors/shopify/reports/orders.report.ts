@@ -21,7 +21,22 @@ export class ShopifyOrdersReport extends ConnectorReport {
 
     const report: any = [];
     orders.map((datum: any) => {
-      if (!datum.line_items[0].gift_card) {
+      if (datum.line_items[0].gift_card) {
+        report.push({
+          date: datum.processed_at.substring(0, 19),
+          order_id: datum.id,
+          entity_id: datum.id,
+          order_discount_amount: 0,
+          order_total_discount_amount: 0,
+          order_shipping_amount: 0,
+          order_total_amount: 0,
+          order_tax_amount: 0,
+          order_refunded_amount: 0,
+          order_gross_amount: 0,
+          order_net_amount: 0,
+          orders: 0,
+        });
+      } else {
         let vat: boolean,
           vatRate = 0;
         if (datum.tax_lines.length && ['VAT', 'MwSt', 'Moms'].includes(datum.tax_lines[0].title)) {

@@ -20,7 +20,7 @@ describe('Base insights Report', () => {
     report = new MockAppleSearchAdsInsightsBaseReport();
   });
 
-  it('should build data', async () => {
+  it('should get the correct queries', async () => {
     const res = report.queries(account);
 
     expect(res).toEqual([{campaignId: 123}, {campaignId: 456}, {campaignId: 789}]);

@@ -22,21 +22,21 @@ describe('AppleSearchAdsCampaignsReport', () => {
 
   beforeEach(() => {
     report = new AppleSearchAdsCampaignsReport();
-    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
+    dateRange = {start: new Date('2023-10-18'), end: new Date('2023-10-20')};
     config = {type: 'campaigns'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'tests-assets', '.json'))));
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'campaign_report.json'))));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockAppleSearchAdsAPIClient extends AppleSearchAdsAPIClient {
-      async dimensionsReport(...args: any[]) {
+      async insightsReport(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockAppleSearchAdsAPIClient(account) as unknown as AppleSearchAdsAPIClient;
     jest.spyOn(AppleSearchAdsAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'dimensionsReport');
+    reportSpy = jest.spyOn(api, 'insightsReport');
     return reportSpy;
   }
 
@@ -45,8 +45,7 @@ describe('AppleSearchAdsCampaignsReport', () => {
     account,
     new AppleSearchAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
     new AppleSearchAdsCampaignsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -57,12 +56,24 @@ describe('AppleSearchAdsCampaignsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should report', async () => {
+  it('should get report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new DataResponse([]));
+    const objectLength = Object.keys(res.data[2]).length;
+
+    expect(objectLength).toBeGreaterThan(2);
+  });
+
+  it('should padding when no data', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+    expect(res.data[0]).toHaveProperty('campaignId');
+    expect(res.data[0].date).toEqual('2023-10-18');
+    expect(res.data[1]).toHaveProperty('campaignId');
+    expect(res.data[1].date).toEqual('2023-10-20');
   });
 
   it('should pass extras', async () => {
@@ -72,8 +83,17 @@ describe('AppleSearchAdsCampaignsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(reportSpyOn).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        selector: expect.objectContaining({
+          pagination: expect.objectContaining({
+            limit: 1000,
+            offset: 1000,
+          }),
+        }),
+      })
+    );
+    expect(res).toEqual(new DataResponse([]));
   });
 });

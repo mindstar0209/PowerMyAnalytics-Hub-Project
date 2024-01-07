@@ -23,14 +23,7 @@ export abstract class AppleSearchAdsBaseDimensionsReport extends DateInvariantCo
   async report(account: AppleSearchAdsAccount, dateRange: DateRange, config: AppleSearchAdsReportDataConfig) {
     const client = AppleSearchAdsAuth.getClient(account);
 
-    const params: AppleSearchAdsDimensionParams = {
-      pagination: {
-        limit: 1000,
-        offset: config.page || 0,
-      },
-    };
-
-    const res = await client.dimensionsReport(this.path, params);
+    const res = await client.dimensionsReport(this.path);
     return this.buildData(res);
   }
 

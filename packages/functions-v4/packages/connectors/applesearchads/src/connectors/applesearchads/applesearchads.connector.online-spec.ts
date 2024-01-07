@@ -5,7 +5,7 @@ import {auth, database, firestore} from '@pma-functions/core/src/firebase';
 describe('AppleSearchAds Connector', () => {
   const context: any = {
     connector: new AppleSearchAdsConnector(database(), firestore(), auth()),
-    accountId: 'applesearchads-', // TODO: Add testing account
+    accountId: 'applesearchads-2982550',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

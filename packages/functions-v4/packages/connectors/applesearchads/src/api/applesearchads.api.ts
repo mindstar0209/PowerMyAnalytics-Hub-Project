@@ -3,25 +3,27 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import * as httpErrors from 'http-errors';
 import {AppleSearchAdsAccount} from '../applesearchads.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {AppleSearchAdsInsightParams} from '../connectors/applesearchads/reports/base_insights.report';
 
 export class AppleSearchAdsAPIClient {
   private apiUrl = 'https://api.searchads.apple.com/api/v4/';
 
   constructor(private account: AppleSearchAdsAccount) {}
 
-  // TODO edit request methods, they are usually ugly. they should return an instance of DataResponse
+  private async requestSync(path: string, method = 'GET'): Promise<any[]> {
+    const orgId = this.account.id;
 
-  // async requestSync(path, orgId) {
-  //   let pagination = new PaginationComplexResponse(0);
-  //   let data = [];
-  //   while (pagination) {
-  //     const response = await this.provider.request(path, token, {limit: 1000, offset: pagination.page}, orgId);
-  //     data = data.concat(response.data);
-  //     pagination = response.extras.length > 0 ? response.extras[0] : null;
-  //   }
-  //   return data;
-  // }
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
+    let data: any[] = [];
+    const otherParams = {limit: 1000, offset: pagination.page || 0};
+    while (pagination) {
+      const response: DataResponse = await this.request(path, otherParams, orgId, method);
+      data = data.concat(response.data);
+
+      pagination = response.extras.length > 0 ? (response.extras[0] as PaginationComplexResponse) : null;
+    }
+
+    return data;
+  }
 
   private constructHeaders(orgId: string) {
     let headers: Record<string, string> = {authorization: 'Bearer ' + this.account.token.access_token};
@@ -39,17 +41,10 @@ export class AppleSearchAdsAPIClient {
     switch (method) {
       case 'GET':
         url = url + '?' + new URLSearchParams(otherParams);
+        console.log(url, {headers});
         res = await fetch(url, {headers});
         break;
       case 'POST':
-        console.log(1111111, url, {
-          headers: {
-            ...headers,
-            'content-type': 'application/json',
-          },
-          body: JSON.stringify(body),
-          method,
-        });
         res = await fetch(url, {
           headers: {
             ...headers,
@@ -91,7 +86,7 @@ export class AppleSearchAdsAPIClient {
 
   async getCampaigns() {
     // https://developer.apple.com/documentation/apple_search_ads/get_all_campaigns
-    const res = await this.request('campaigns');
+    const res = await this.requestSync('campaigns');
     const campaigns: Dictionary<string> = {};
     res.forEach((c: any) => {
       campaigns[c.id] = c.name;
@@ -100,12 +95,10 @@ export class AppleSearchAdsAPIClient {
     return campaigns;
   }
 
-  async dimensionsReport(path: string, params: AppleSearchAdsInsightParams) {
-    const orgId = this.account.id;
-
+  async dimensionsReport(path: string) {
     // https://developer.apple.com/documentation/apple_search_ads/get_all_campaigns
-    const res = await this.request(path, params, orgId, 'POST');
-    return new DataResponse(res.data, res.extras);
+    const res = await this.requestSync(path, 'POST');
+    return new DataResponse(res);
   }
 
   async insightsReport(path: string, body: any) {

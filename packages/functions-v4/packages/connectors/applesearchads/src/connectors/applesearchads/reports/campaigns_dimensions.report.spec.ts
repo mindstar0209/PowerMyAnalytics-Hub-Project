@@ -1,4 +1,4 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -56,7 +56,7 @@ describe('AppleSearchAdsCampaignsDimensionsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should report', async () => {
+  it('should get report', async () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
@@ -65,17 +65,7 @@ describe('AppleSearchAdsCampaignsDimensionsReport', () => {
     expect(res.data[0].servingStateReasons).toEqual('PAUSED_BY_USER,APP_NOT_LINKED_TO_CAMPAIGN_GROUP');
     expect(res.data[0].countriesOrRegions).toEqual('DE');
     expect(res.data[0].supplySources).toEqual('APPSTORE_SEARCH_RESULTS');
-  });
-
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
-
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith('campaigns/find', {pagination: {limit: 1000, offset: 1000}});
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(res.data[0]).toHaveProperty('campaignId');
+    expect(res.data[0]).not.toHaveProperty('id');
   });
 });

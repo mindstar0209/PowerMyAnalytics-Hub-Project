@@ -6,15 +6,31 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 export class AppleSearchAdsCampaignsReport extends AppleSearchAdsBaseInsightsReport {
   type = 'campaigns';
 
-  queries(account: AppleSearchAdsAccount): Dictionary[] {
-    return [{account_id: account.id}];
+  buildData(res: DataResponse): DataResponse {
+    if (res.length === 0) {
+      return new DataResponse([]);
+    }
+    return res
+      .map((datum: any) => {
+        const campaignId = datum.metadata.campaignId;
+        const padding = datum.granularity[0];
+        const objectLength = Object.keys(padding).length;
+        if (objectLength > 1) {
+          return datum.granularity.map((granu: any) => {
+            granu.campaignId = campaignId;
+            return granu;
+          });
+        } else {
+          // padding only on first page with start and end date
+          datum.granularity[0].campaignId = campaignId;
+          datum.granularity.at(-1).campaignId = campaignId;
+          return [datum.granularity[0], datum.granularity.at(-1)];
+        }
+      })
+      .flatten(1);
   }
 
-  buildData(res: DataResponse): any {
-    res.map(datum => {
-      const title = datum.data.total;
-
-      return title;
-    });
+  queries(account: AppleSearchAdsAccount): Dictionary[] {
+    return [{account_id: account.id}];
   }
 }

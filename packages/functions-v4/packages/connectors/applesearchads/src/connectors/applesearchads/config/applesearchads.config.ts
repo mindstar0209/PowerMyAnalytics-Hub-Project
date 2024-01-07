@@ -7,11 +7,11 @@ export class AppleSearchAdsConnectorConfig extends ConnectorConfig {
   async config(account: AppleSearchAdsAccount, live = false) {
     const client = new AppleSearchAdsAPIClient(account);
 
-    const config = super.config(account);
+    const campaigns = super.config(account);
     if (live) {
       const campaigns = await client.getCampaigns();
       await accountsService.update(accountsService.id(account), {campaigns});
     }
-    return config;
+    return campaigns;
   }
 }

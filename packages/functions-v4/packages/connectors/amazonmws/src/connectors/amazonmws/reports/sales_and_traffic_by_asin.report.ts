@@ -7,9 +7,6 @@ export class AmazonMWSSalesAndTrafficByAsin extends AmazonMWSBaseSalesAndTraffic
 
   isLive = true;
   parent = new AmazonMWSBaseSalesAndTraffic();
-  joins = {
-    orders: {keys: ['asin', 'account_id']},
-  };
 
   queries(account: AmazonMWSAccount) {
     return [];

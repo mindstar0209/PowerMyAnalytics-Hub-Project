@@ -691,21 +691,24 @@ export class LinkedInCompaniesConnector extends DataConnector<
         ugcResults.forEach((s: any) => (ugcResultsMap[s.ugcPost] = s.totalShareStatistics));
 
         const statisticsMap: Dictionary = {...sharesResultsMap, ...ugcResultsMap};
+        let socialActionsMap: Dictionary = {};
 
         // get socialActions metrics
-        const ids = res.map((post: any) => post.id);
-        // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/network-update-social-actions?view=li-lms-2022-09&tabs=http#retrieve-social-actions
-        const socialActionsReq = await this.request(
-          '/rest/socialActions',
-          account.token,
-          'share_socialActions',
-          {
-            ids,
-          },
-          LinkedInApiVersionHeaders
-        );
-        const socialActionsMap: Dictionary = socialActionsReq.data.results;
-
+        // this endpoint requires new scope old scope r_organization_social was deprecated issue #4222
+        if (account.token.scope && account.token.scope.includes('r_organization_social_feed')) {
+          const ids = res.map((post: any) => post.id);
+          // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/network-update-social-actions?view=li-lms-2022-09&tabs=http#retrieve-social-actions
+          const socialActionsReq = await this.request(
+            '/rest/socialActions',
+            account.token,
+            'share_socialActions',
+            {
+              ids,
+            },
+            LinkedInApiVersionHeaders
+          );
+          socialActionsMap = socialActionsReq.data.results;
+        }
         const imagesUrns: Set<string> = new Set();
         const videosUrns: Set<string> = new Set();
         report = res.map((datum: any) => {
@@ -745,7 +748,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
             shareCommentary: datum.commentary,
             shareMediaCategory: contentType,
             media_urn: mediaUrn,
-            metrics: socialActionsMap[datum.id],
+            metrics: socialActionsMap[datum.id] || {},
             ...statisticsMap[datum.id],
           };
         });

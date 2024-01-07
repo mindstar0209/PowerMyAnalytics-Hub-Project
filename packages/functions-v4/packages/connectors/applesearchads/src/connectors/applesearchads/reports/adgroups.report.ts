@@ -18,6 +18,8 @@ export class AppleSearchAdsAdGroupsReport extends AppleSearchAdsBaseInsightsRepo
           return datum.granularity.map((granu: any) => {
             granu.campaignId = campaignId;
             granu.adGroupId = adGroupId;
+            delete granu.installs;
+
             return granu;
           });
         } else {

@@ -18,6 +18,8 @@ export class AppleSearchAdsCampaignsReport extends AppleSearchAdsBaseInsightsRep
         if (objectLength > 1) {
           return datum.granularity.map((granu: any) => {
             granu.campaignId = campaignId;
+            delete granu.installs;
+
             return granu;
           });
         } else {

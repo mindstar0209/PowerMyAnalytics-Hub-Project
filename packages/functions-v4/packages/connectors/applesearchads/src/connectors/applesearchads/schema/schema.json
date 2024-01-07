@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "name": "installs",
+    "tables": ["ads", "adgroups", "campaigns"],
+    "label": "",
+    "formula": "taps * conversionRate",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "Spend",
+    "tables": ["ads", "adgroups", "campaigns"],
+    "label": "",
+    "formula": "taps * avgCPT_amount",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  }
+]

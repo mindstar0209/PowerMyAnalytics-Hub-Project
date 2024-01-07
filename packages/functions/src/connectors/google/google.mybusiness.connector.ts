@@ -18,6 +18,7 @@ import {accountsService} from '../../services';
 import * as express from 'express';
 import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {Task} from '../../background/tasker/tasker';
 
 const moment = require('moment-timezone');
 
@@ -120,6 +121,18 @@ export class GoogleMybusinessConnector extends DataConnector<
   constructor() {
     super('google_mybusiness', new GoogleOAuthProvider());
     this.init();
+  }
+
+  canRun(task: Task, management: any): boolean {
+    const counter = management.all || 0;
+    return counter < 3000 / 60; // 3000 requests per minute = 50 per second)
+  }
+
+  localPreRun(task: Task, management: any, exists = false): void {
+    if (!management.all) {
+      management.all = 0;
+    }
+    management.all++;
   }
 
   getReqConfig(req: express.Request) {

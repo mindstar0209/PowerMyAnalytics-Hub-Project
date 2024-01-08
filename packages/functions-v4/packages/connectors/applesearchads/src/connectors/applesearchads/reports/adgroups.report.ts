@@ -6,6 +6,11 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 export class AppleSearchAdsAdGroupsReport extends AppleSearchAdsBaseInsightsReport {
   type = 'adgroups';
 
+  joins = {
+    campaigns_dimensions: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'account_id']},
+    ad_groups_dimensions: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'account_id']},
+  };
+
   buildData(res: DataResponse, dateRange: DateRange): DataResponse {
     if (res.length === 0) {
       return new DataResponse([]);

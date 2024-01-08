@@ -105,6 +105,8 @@ import {PinterestV5OAuthProvider} from './pinterestv5/pinterestv5.oauth';
 import {PinterestV5AnalyticsConnector} from './pinterestv5/pinterestv5_analytics.connector';
 import {TwitterAdsConnector} from './twitterads/twitterads.connector';
 import {TwitterAdsOAuthProvider} from './twitterads/twitterads.oauth';
+import {AppleSearchAdsOAuthProvider} from './applesearchads/applesearchads.oauth';
+import {AppleSearchAdsConnector} from './applesearchads/applesearchads.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -143,6 +145,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new AmazonAdsOAuthProvider(),
   new BigCommerceOAuthProvider(),
   new ShipStationOAuthProvider(),
+  new AppleSearchAdsOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -191,6 +194,7 @@ export const ConnectorsList: DataConnector[] = [
   new BigCommerceConnector(),
   new ShipStationConnector(),
   new PinterestV5AnalyticsConnector(),
+  new AppleSearchAdsConnector(),
 
   // free google connectors
   new GoogleBigQueryConnector(),

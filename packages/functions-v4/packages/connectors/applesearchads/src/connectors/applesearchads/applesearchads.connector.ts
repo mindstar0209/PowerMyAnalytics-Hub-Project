@@ -35,7 +35,7 @@ export class AppleSearchAdsConnector extends Connector<AppleSearchAdsAccount> {
 
   dataStudioConfig = {
     appsScriptId: '1SKsTaxM6p3wNekavNYBN7In9j88Alu4eGSTITEkZ-ft9Eg_eo7sJDwRG',
-    deploymentId: '', // TODO
+    deploymentId: 'AKfycbyPzcfgNCNqEEAPR5_e2cyZt5eKcPrG_O8EzJtl8B7Nm4PsE6kLrs5cUXdh-y6I7_Bd',
     templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559',
   };
 

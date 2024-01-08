@@ -122,8 +122,6 @@
       "geo_insights",
       "landing_pages_insights",
       "traffics_insights",
-      "events_insights",
-      "pages_insights",
       "insights"
     ],
     "label": "Bounce Rate",

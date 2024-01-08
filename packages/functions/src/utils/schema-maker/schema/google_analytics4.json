@@ -111,5 +111,29 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "bounceRate",
+    "tables": [
+      "campaigns_insights",
+      "daily_insights",
+      "event_by_device_insights",
+      "event_by_hostname_insights",
+      "geo_insights",
+      "landing_pages_insights",
+      "traffics_insights",
+      "events_insights",
+      "pages_insights",
+      "insights"
+    ],
+    "label": "Bounce Rate",
+    "description": "The percentage of sessions that were not engaged - Sessions Minus Engaged sessions result divided by Sessions.",
+    "formula": "(SUM(sessions)-SUM(engagedSessions))/SUM(sessions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

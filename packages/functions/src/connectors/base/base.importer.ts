@@ -57,6 +57,8 @@ export abstract class DataImporter<
   tasksIncludeQuery = false;
   minTaskDays = 7;
 
+  addDateToReport = false;
+
   async reportData(account: T, dateRange: DateRange, config: DataImporterDataConfig): Promise<AsyncDataResponse> {
     return new DataResponse([]);
   }
@@ -106,15 +108,10 @@ export abstract class DataImporter<
   }
 
   async getConnectorMetadata(connector: string, accessToken: string) {
-    const connectorList = await this.getConnectorList(accessToken);
-    return connectorList.filter((c: any) => c.type === connector)[0];
-  }
+    const url = functionsURL + 'http-connectors/connector-metadata';
+    console.log('Fetching connector metadata', url, accessToken);
 
-  async getConnectorList(accessToken: string) {
-    const url = functionsURL + 'http-connectors';
-    console.log('Fetching connectors list', url, accessToken);
-
-    const res = await fetch(`${url}`, {
+    const res = await fetch(`${url}?connector=${connector}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -342,8 +339,8 @@ export abstract class DataImporter<
             console.log('Report date range updated:', r.id, report.dateRange.dateRangeName, report.dateRange);
           }
 
-          // Enforce date field for mysql export
-          if (task.type === 'mysql') {
+          // Enforce date field export
+          if (this.addDateToReport) {
             try {
               const dateColumn = (await this.getConnectorMetadata(report.connector, accessToken)).dateColumn;
               if (!report.fields.includes(dateColumn)) {

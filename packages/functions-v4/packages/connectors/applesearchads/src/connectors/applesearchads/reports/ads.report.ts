@@ -8,7 +8,7 @@ export class AppleSearchAdsAdsReport extends AppleSearchAdsBaseInsightsReport {
 
   joins = {
     campaigns_dimensions: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'account_id']},
-    ad_groups_dimensions: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'account_id']},
+    adgroups_dimensions: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'account_id']},
     ads_dimensions: {canUseQuery: true, isUnique: true, keys: ['adId', 'account_id']},
   };
 

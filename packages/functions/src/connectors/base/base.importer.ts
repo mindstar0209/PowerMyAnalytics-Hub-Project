@@ -57,7 +57,7 @@ export abstract class DataImporter<
   tasksIncludeQuery = false;
   minTaskDays = 7;
 
-  addDateToReport = false;
+  addDateToReport = true;
 
   async reportData(account: T, dateRange: DateRange, config: DataImporterDataConfig): Promise<AsyncDataResponse> {
     return new DataResponse([]);

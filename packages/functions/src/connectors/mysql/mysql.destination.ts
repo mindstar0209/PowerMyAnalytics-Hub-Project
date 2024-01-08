@@ -14,8 +14,6 @@ import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 export class MySqlDestination extends DataImporter<SQLAccount, SQLOAuthProvider> {
   title = 'MySql';
 
-  addDateToReport = true;
-
   constructor() {
     super('mysql', new SQLOAuthProvider());
     SQLDatabaseService.init(new OrganizationsService(), new NotificationsService());

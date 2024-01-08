@@ -1,17 +1,19 @@
 import {GoogleAPIClient} from './google.helper';
-import {GA4CachedFields, GA4Datetime, GA4Fields, googleAuthenticationConfig} from './google.config';
+import {GA4CachedFields, GA4customPrefixes, GA4Datetime, GA4Fields, googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '@pma/shared/types/connector';
+import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
+import {Request} from 'express';
+import {fixKey} from '../../../../shared/utils/fix-keys-name/fix-keys-name';
 
 export type GA4Type =
   | 'insights'
@@ -48,6 +50,7 @@ export interface GA4ReportDataConfig extends ReportDataConfig {
 export interface GA4Property {
   id: string;
   name: string;
+  customDimensions: Dictionary;
 }
 
 export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GA4ReportDataConfig> {
@@ -95,11 +98,63 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
     this.init();
   }
 
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
+
+    if (req && 'accountSnapshot' in req) {
+      const config = this.getReqConfig(req);
+      const relevantPropertyIds = config[this.configMainKey] as Set<string>;
+
+      const allProperties = (req as any).accountSnapshot.get('GA4Accounts') || [];
+      const properties = allProperties.filter(({id}: any) => relevantPropertyIds.has(id));
+      if (properties.length < relevantPropertyIds.size) {
+        throw new BadRequestError('Can not access one or more of these GA4 properties. Please reconnect. | ');
+      }
+
+      let customDimensions: Dictionary = {};
+      properties.forEach((p: GA4Property) => {
+        // accumulate properties' custom dimensions
+        if (p.customDimensions) {
+          customDimensions = {...customDimensions, ...p.customDimensions};
+        }
+      });
+
+      for (const [key, label] of Object.entries(customDimensions)) {
+        const name = fixKey(key);
+        schema.push({
+          name,
+          tables: ['insights'],
+          label,
+          description: '',
+          requestColumn: name,
+          dataType: 'STRING',
+          live: true,
+          semantics: {
+            conceptType: 'DIMENSION',
+            semanticType: 'TEXT',
+          },
+        });
+      }
+    }
+
+    return schema;
+  }
+
+  async getCustomDimensions(token: Token, propertyId: string) {
+    const client = new GoogleAPIClient(googleAuthenticationConfig.api.GA4.report);
+
+    const dimensions = (await client.request(`${propertyId}/metadata`, token)).dimensions;
+
+    const filterCondition = (f: any) => GA4customPrefixes.some(prefix => f.apiName.includes(prefix));
+
+    return dimensions.filter(filterCondition);
+  }
+
   async accounts(token: Token): Promise<GA4Property[]> {
     const client = new GoogleAPIClient(googleAuthenticationConfig.api.GA4.main);
     const accounts = await client.request('accountSummaries?pageSize=200', token);
 
-    return flatArrayList(
+    const properties = flatArrayList(
       (accounts.accountSummaries || []).map((account: any) => {
         return (account.propertySummaries || []).map((property: any) => {
           const propertyId = property.property.split('/')[1];
@@ -111,6 +166,23 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
       }),
       2
     );
+
+    // collect custom dimensions only with tasker
+    await Promise.allSettled(
+      properties.map(async (p: GA4Property) => {
+        p.customDimensions = {};
+        try {
+          const customDimensions = await this.getCustomDimensions(token, p.id);
+          customDimensions.forEach((cd: any) => {
+            p.customDimensions[cd.apiName] = cd.uiName;
+          });
+        } catch (error) {
+          console.error(`Error fetching custom dimensions for property ${p.id}:`, error);
+        }
+      })
+    );
+
+    return properties;
   }
 
   getConfigName(account: GoogleAccount, config: any) {
@@ -131,9 +203,9 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
     this.provider.verifyScopes(account, this.type, this.wwwConnectorId, this.title);
 
-    const accounts = await this.accounts(account.token);
-
-    if (accounts.length > 0) {
+    let accounts = account.GA4Accounts;
+    if (isTasker || !accounts) {
+      accounts = await this.accounts(account.token);
       await accountsService.update(this.provider.id(account), {GA4Accounts: accounts});
     }
 
@@ -174,15 +246,21 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
       case 'event_by_hostname_insights':
       case 'campaigns_insights':
         let requestDimensions: string[] = [];
+        let requestedCustom: string[] = [];
         let requestMetrics: string[] = [];
         let datesDimensions: string[] = [];
+
         if (config.type !== 'insights') {
-          // insights is the only report that can obtain live data
           requestDimensions = GA4CachedFields[config.type]['dimensions'];
           requestMetrics = GA4CachedFields[config.type]['metrics'];
           datesDimensions = GA4CachedFields[config.type]['datesDimensions'];
         } else {
-          requestDimensions = subsetFields(GA4Fields['dimensions'], config.fields);
+          if (config.fields && GA4Property.customDimensions) {
+            const fieldsSet = new Set(config.fields);
+            requestedCustom = Object.keys(GA4Property.customDimensions).filter(key => fieldsSet.has(fixKey(key)));
+          }
+
+          requestDimensions = subsetFields(GA4Fields['dimensions'], config.fields).concat(requestedCustom);
           requestMetrics = subsetFields(GA4Fields['metrics'], config.fields, ['sessions']);
           datesDimensions = subsetFields(GA4Fields['datesDimensions'], config.fields);
         }
@@ -202,7 +280,23 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
         const report = (res.rows || []).map((datum: any) => {
           const fixed: Dictionary = {};
+          // build dimensions data
           responseDimensions.forEach((d: any, i: any) => (fixed[d] = datum.dimensionValues[i].value));
+
+          if (requestedCustom.length) {
+            const custom: Dictionary = {};
+            for (const [key, value] of Object.entries(fixed)) {
+              if (GA4customPrefixes.some(prefix => key.includes(prefix))) {
+                const fixedKey = fixKey(key);
+                custom[fixedKey] = value;
+                delete fixed[key];
+              }
+            }
+
+            fixed.custom = JSON.stringify(custom);
+          }
+
+          // build metrics data
           responseMetrics.forEach((m: any, i: any) => (fixed[m] = datum.metricValues[i].value));
 
           const regex = new RegExp(/^\d{8}$/);
@@ -225,6 +319,19 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
       default:
         throw new Error('Must supply type');
     }
+  }
+
+  async formatReportData(data: Dictionary[]) {
+    // Expand custom dimensions fields
+    return data.map(datum => {
+      if (datum.custom) {
+        const expanded: any = JSON.parse(datum.custom);
+
+        return {...datum, ...expanded};
+      }
+
+      return datum;
+    });
   }
 
   queries(account: GoogleAccount) {

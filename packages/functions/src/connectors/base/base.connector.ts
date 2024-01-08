@@ -136,7 +136,8 @@ export abstract class DataConnector<
   readonly dontFetch: Set<S['type']> = new Set(); // Is there anything we don't want to cache?
   readonly forcedCache: Set<S['type']> = new Set(); // Never perform live requests for this types
   readonly childTables: TypedDictionary<S['type'], S['type'][]> = {};
-  readonly dateRangeSensitive: TypedDictionary<S['type'], number> = {}; // Maximum gap in a single task
+  readonly dateRangeSensitiveSecondaryKey?: string; // What is the secondary key for dateRangeSensitive, should match one of the queries keys
+  readonly dateRangeSensitive: TypedDictionary<S['type'], number | TypedDictionary<string, number>> = {}; // Maximum gap in a single task
   readonly dateRangeInvariant: Set<S['type']> = new Set(); // Doesn't matter what date range is given
   readonly dateRangeExclusive: Set<S['type']> = new Set(); // Reports that use exclusive date range (doesn't include last day)
   readonly manualBackfillIgnoreTypes: Set<S['type']> = new Set(); // What report types should not trigger on manual user backfill
@@ -523,13 +524,18 @@ export abstract class DataConnector<
     organizationId: string
   ): InitialTask {
     report.params.dateRange.exclusive = false;
+
+    // Base report throws 408: "Timeout: The request has timed out" based on the source. For the task we should not care about it
+    const query = req.query;
+    delete query.source;
+
     return {
       refId: accountId,
       collection: this.tasksCollection,
       type: this.type,
       priority: true,
       subType: 'report',
-      query: {organizationId, query: JSON.stringify(req.query), body: JSON.stringify(req.body)},
+      query: {organizationId, query: JSON.stringify(query), body: JSON.stringify(req.body)},
       dates: report.params.dateRange,
       tracker: this.type + '/report/' + uuid(),
     };
@@ -1098,7 +1104,9 @@ export abstract class DataConnector<
     // Split tasks by their maximum date sensitivity
     const splitTasks: InitialTask[] = [];
     flatTasks.forEach(task => {
-      splitDateRange(task.dates, this.dateRangeSensitive, task.subType).forEach(dates =>
+      const secondaryKey = this.dateRangeSensitiveSecondaryKey;
+      const secondaryValue = secondaryKey ? task.query[secondaryKey] : undefined;
+      splitDateRange(task.dates, this.dateRangeSensitive, task.subType, secondaryValue).forEach(dates =>
         splitTasks.push({...task, dates})
       );
     });
@@ -1280,7 +1288,8 @@ export abstract class MigratedDataConnector<
   handleRequest(req: express.Request, res: express.Response, type: string) {
     console.warn('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
 
-    const baseUrl = `${functionsURL}connectors-${this.type}-http/`;
+    const connectorType = this.type.replace(/_/g, '-');
+    const baseUrl = `${functionsURL}connectors-${connectorType}-http/`;
     const redirectUrl = `${baseUrl}${type}?${new URLSearchParams(req.query as any)}`;
     console.log('redirecting to', redirectUrl);
 

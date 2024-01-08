@@ -167,12 +167,12 @@ export class ReportQuery {
       .map(c => c.replace('`' + this.reportTable() + '`', '`a`'))
       .join(', ');
 
-    if (this.reporter.report instanceof LifetimeConnectorReport) {
-      console.info('Lifetime Reporting', this.reporter.report);
+    if (this.reporter.lifetimeReporting) {
+      console.info('Lifetime Reporting', this.reporter.lifetimeReporting);
 
       const isOnlyLastDay = false; // TODO change facebook pages to augment the request dates.
 
-      const groupKeys = this.reporter.report.groupKeys.join(', ');
+      const groupKeys = (this.reporter.report as LifetimeConnectorReport).groupKeys.join(', ');
       const dateWhere = isOnlyLastDay
         ? `a.date >= "${toShortISO((this.coverage as DateRange).end)}"`
         : this.dateWhere(this.reporter.dateColumn);
@@ -226,7 +226,14 @@ export class ReportQuery {
         if (exclusive) {
           taskEnd.setDate(taskEnd.getDate() + 1); // date range is exclusive
         }
-        return splitDateRange({...dates, exclusive}, this.reporter.report.maxReportDays, this.reporter.report.type);
+        const secondaryKey = this.reporter.report.dateRangeSensitiveSecondaryKey;
+        const secondaryValue = secondaryKey ? this.query[secondaryKey] : undefined;
+        return splitDateRange(
+          {...dates, exclusive},
+          this.reporter.report.maxReportDays,
+          this.reporter.report.type,
+          secondaryValue
+        );
       })
       .reduce((a, b) => a.concat(b), []);
 
@@ -253,7 +260,7 @@ export class ReportQuery {
       }
       return data;
     } catch (e) {
-      if (e.code && e.code > 0) {
+      if ((e.code && e.code > 0) || (e.status && e.status > 0)) {
         console.error('Live data error!', e);
         throw e;
       } else {
@@ -354,9 +361,20 @@ export class ReportQuery {
 
     console.log('subRequests', Object.keys(subRequests));
 
+    // Check if group by is needed by the relation type of the table (many-to-many or many-to-one)
+    const isUniqueJoin = Object.keys(subRequests)
+      .map(t => this.tablesJoin[t].isUnique)
+      .reduce((a, b) => a && b, true);
+
     const skip = new Set(Object.keys(subRequests));
     Object.keys(subRequests).forEach(t => {
-      const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], skip, false, true);
+      const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(
+        t,
+        subRequests[t],
+        skip,
+        false,
+        !isUniqueJoin
+      );
       mainQuery.select += ', ' + uniqueSubSchemaNames;
 
       const joinContent = this.tablesJoin[t];
@@ -371,10 +389,6 @@ export class ReportQuery {
       mainQuery.join += ` LEFT JOIN ${joinTableName} ON ${keys} ${extraOn} ` + extraJoins;
     });
 
-    // Check if group by is needed by the relation type of the table (many-to-many or many-to-one)
-    const isUniqueJoin = Object.keys(subRequests)
-      .map(t => this.tablesJoin[t].isUnique)
-      .reduce((a, b) => a && b, true);
     if (!isUniqueJoin) {
       mainQuery.group = 'a.id'; // Only need to group by ID to ensure uniqueness
     }

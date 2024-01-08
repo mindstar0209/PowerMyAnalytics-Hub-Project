@@ -21,8 +21,7 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
   isLive = false; // no live reports because of the bulk operations limit (only 1 at time)
   isDateRangeExclusive = false;
 
-  // tasksManagementParallelCounter = 1; TODO should implement in v4 connector.report
-  // asyncPrefix = '0000'; // Start of list TODO should implement in v4 connector.report
+  // firstCronDays = 90; TODO should implement in v4 connector.report
 
   async asyncReportStatus(
     account: ShopifyAccount,
@@ -33,7 +32,6 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
     const client = ShopifyAuth.getClient(account);
 
     const reportStatus = await client.bulkOperationStatus(reportInfo);
-    console.log('reportStatus', reportStatus);
 
     const status = reportStatus.status;
     switch (status) {

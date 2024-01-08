@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
@@ -32,7 +32,7 @@ export interface AdRollSubAccount {
   currency: string;
 }
 
-export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthProvider, AdRollReportDataConfig> {
+export class AdRollConnector extends MigratedDataConnector<AdRollAccount, AdRollOAuthProvider, AdRollReportDataConfig> {
   title = 'AdRoll';
 
   configMainKey = 'eid';
@@ -66,7 +66,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
   dataStudioConfig = {
     appsScriptId: '1y1lZcM1Dg6WNYj4GpNRY-InT3X6gyqx8vCTAWxbDxrvWp2tYh4TrzsNn',
     deploymentId: 'AKfycbytWKWQzdmjgGipCu5iIiVAmsww5sNqdbKDT8km2HjduAzDL8RbhR8',
-    templateId: '59d86a1a-4bc2-45fa-bd98-2ce31f1150b2',
+    templateId: '651bb952-0fdc-4f0d-8ad7-8887beaff015',
   };
 
   reportTypes: AdRollType[] = ['advertisables', 'campaigns', 'ads', 'domain'];

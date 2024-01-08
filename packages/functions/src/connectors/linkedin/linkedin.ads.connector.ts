@@ -367,7 +367,7 @@ export class LinkedInAdsConnector extends DataConnector<
   dataStudioConfig = {
     appsScriptId: '1FaLQVxKGHGR_PJPbH6CRGezOfSnbbBr0pkPmvbfpZrgcZk3Iskkub0jL',
     deploymentId: 'AKfycbxi_wYFELWtVU0TyHS8CC7QIuaH1dcUSWgvueG5gctkvd7QcjhKttI',
-    templateId: '6372ab56-36ca-4628-aa32-abe77b408e74',
+    templateId: '5c8a41ee-25f0-4a21-9f04-0a83e5b89e68',
   };
 
   reportTypes: LinkedInAdsType[] = linkedInAdsTypes
@@ -549,9 +549,12 @@ export class LinkedInAdsConnector extends DataConnector<
     return this.adAccountName(adAccount, extended);
   }
 
-  async accountConfig(account: LinkedInAccount): Promise<ConfigItem[]> {
-    const accounts = await this.accounts(account.token);
-    await accountsService.update(this.provider.id(account), {accounts});
+  async accountConfig(account: LinkedInAccount, isTasker = false): Promise<ConfigItem[]> {
+    let accounts = account.accounts;
+    if (isTasker || !accounts) {
+      accounts = await this.accounts(account.token);
+      await accountsService.update(this.provider.id(account), {accounts});
+    }
 
     return [
       {
@@ -608,10 +611,10 @@ export class LinkedInAdsConnector extends DataConnector<
     });
     const json = await res.json();
 
+    //https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/ads-reporting?view=li-lms-2023-01&tabs=http#restrictions
     if (
-      json.status === 400 &&
-      json.message ===
-        'The request returns too much data. Try reducing the amount of data returned by requesting fewer metrics, or by batching with a smaller date range or number of search entities.'
+      (json.status === 400 && json.message.includes('The request returns too much data.')) ||
+      (json.elements && json.elements.length === 15000)
     ) {
       const dateRange: DateRange = {
         start: new Date(
@@ -1279,6 +1282,7 @@ export class LinkedInAdsConnector extends DataConnector<
                       datum.media_urn =
                         entity?.textAd?.media?.id ||
                         entity.content?.article?.thumbnail ||
+                        entity.content?.media?.id ||
                         entity.content?.carousel?.cards[0].media.id;
 
                       destinationUrl = entity.content?.contentLandingPage || entity.contentLandingPage;

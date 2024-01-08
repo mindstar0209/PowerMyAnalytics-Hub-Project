@@ -10,4 +10,5 @@ export interface MailchimpAccount extends ProviderAccountDocument {
   lists?: any[];
   campaigns?: any[];
   automations?: any[];
+  customerJourneys?: any[];
 }

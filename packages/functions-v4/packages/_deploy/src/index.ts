@@ -17,6 +17,13 @@ import * as outbrainConnectorFunctions from '@pma-functions/connectors-outbrain'
 import * as woocommerceConnectorFunctions from '@pma-functions/connectors-woocommerce';
 import * as tiktokConnectorFunctions from '@pma-functions/connectors-tiktok';
 import * as quoraConnectorFunctions from '@pma-functions/connectors-quora';
+import * as googleSearchConsoleConnectorFunctions from '@pma-functions/connectors-google';
+import * as campaignmonitorConnectorFunctions from '@pma-functions/connectors-campaignmonitor';
+import * as taboolaConnectorFunctions from '@pma-functions/connectors-taboola';
+import * as amazonmwsConnectorFunctions from '@pma-functions/connectors-amazonmws';
+import * as twitterAnalyticsConnectorFunctions from '@pma-functions/connectors-twitter';
+import * as amazonConnectorFunctions from '@pma-functions/connectors-amazon';
+import * as snapchatConnectorFunctions from '@pma-functions/connectors-snapchat';
 import * as applesearchadsConnectorFunctions from '@pma-functions/connectors-applesearchads';
 
 servicesInitFirebase(firestore());
@@ -43,5 +50,12 @@ export const connectors = {
   ...woocommerceConnectorFunctions,
   ...tiktokConnectorFunctions,
   ...quoraConnectorFunctions,
+  ...googleSearchConsoleConnectorFunctions,
+  ...campaignmonitorConnectorFunctions,
+  ...taboolaConnectorFunctions,
+  ...amazonmwsConnectorFunctions,
+  ...twitterAnalyticsConnectorFunctions,
+  ...amazonConnectorFunctions,
+  ...snapchatConnectorFunctions,
   ...applesearchadsConnectorFunctions,
 };

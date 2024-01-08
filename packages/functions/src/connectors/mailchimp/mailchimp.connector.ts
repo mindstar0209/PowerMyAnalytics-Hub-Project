@@ -21,13 +21,15 @@ type MailChimpType =
   | 'unsubscribes'
   | 'automations'
   | 'automation_emails'
-  | 'landing_pages';
+  | 'landing_pages'
+  | 'customer_journeys';
 
 export interface MailChimpReportDataConfig extends ReportDataConfig {
   type: MailChimpType;
   list_id?: string;
   campaign_id?: string;
   automation_id?: string;
+  customer_journey_id?: string;
 }
 
 export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChimpOAuthProvider> {
@@ -47,6 +49,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     'automations',
     'automation_emails',
     'landing_pages',
+    'customer_journeys',
   ];
   tablesPriority = ['campaigns', 'lists', 'automations'];
   noQueriesCustomErrors = {
@@ -66,6 +69,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     'list_growth',
     'automations',
     'automation_emails',
+    'customer_journeys',
   ]);
 
   tablesJoin = {
@@ -82,7 +86,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
   dataStudioConfig = {
     appsScriptId: '1J-pSSV5KDmKBqdUPRTMTdT-iVBNyhsBh4mOnvld59C7RTYwwCQyZzLEk',
     deploymentId: 'AKfycbzNdjcte_TDZkyB0nD-GvdGHRQprtPLVQlS294a6XgTFGYNbL8ZySurNqojE5IPWHI',
-    templateId: 'b3903003-304b-4d24-aa3e-8aaa22c17920',
+    templateId: 'a13b9d87-266a-4260-97e4-576a4ca01c34',
   };
 
   constructor() {
@@ -115,6 +119,15 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     );
     return res.map((c: any) => ({id: c.id, name: c.settings.title}));
   }
+  async getCustomerJourneys(client: any): Promise<MailchimpEntity[]> {
+    const res = await this.requestSync(
+      client,
+      '/customer-journeys/journeys?fields=journeys.id,journeys.journey_name',
+      1000,
+      'journeys'
+    );
+    return res.map((c: any) => ({id: c.id, name: c.journey_name}));
+  }
 
   async accountConfig(account: MailChimpAccount, isTasker = false): Promise<ConfigItem[]> {
     const config = super.accountConfig(account);
@@ -122,13 +135,14 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     if (isTasker) {
       const client = MailChimpOAuthProvider.getClient(account);
 
-      const [lists, campaigns, automations] = await Promise.all([
+      const [lists, campaigns, automations, customerJourneys] = await Promise.all([
         this.getLists(client),
         this.getCampaigns(client),
         this.getAutomations(client),
+        this.getCustomerJourneys(client),
       ]);
 
-      await accountsService.update(this.provider.id(account), {lists, campaigns, automations});
+      await accountsService.update(this.provider.id(account), {lists, campaigns, automations, customerJourneys});
     }
 
     return config;
@@ -323,6 +337,37 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
         });
         return new DataResponse(eReportData, eReport.extras, timezone);
 
+      case 'customer_journeys':
+        const cjReport = await this.provider.request(
+          client,
+          'customer-journeys/journeys/' +
+            config.customer_journey_id +
+            '/steps?exclude_fields=steps.action_details.email._links,steps.action_settings',
+          1000,
+          'steps',
+          config.page || 0
+        );
+        const cjReportData = cjReport.data
+          .filter((step: any) => step.step_type === 'action-send_email')
+          .map((c: any) => c.action_details.email)
+          .map((c: any) => {
+            const email_id = c.id;
+            delete c.id;
+            delete c.type; // alias for step.step_type
+            const automation_emails_sent = c.emails_sent;
+            delete c.emails_sent;
+
+            return {
+              customer_journey_id: config.customer_journey_id,
+              email_id,
+              day,
+              ...c,
+              automation_emails_sent,
+              send_time: c.send_time !== '' ? new Date(c.send_time) : null,
+            };
+          });
+        return new DataResponse(cjReportData, cjReport.extras, timezone);
+
       case 'landing_pages':
         const reporting = await this.provider.request(
           client,
@@ -357,6 +402,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     const lists = account.lists ? account.lists : [];
     const campaigns = account.campaigns ? account.campaigns : [];
     const automations = account.automations ? account.automations : [];
+    const customerJourneys = account.customerJourneys ? account.customerJourneys : [];
 
     const queries: Dictionary = {
       lists: [{[this.mainKey]: account.id}],
@@ -367,6 +413,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
       unsubscribes: campaigns.map(c => ({campaign_id: c.id})),
       automation_emails: automations.map(a => ({automation_id: a.id})),
       landing_pages: [{[this.mainKey]: account.id}],
+      customer_journeys: customerJourneys.map(c => ({customer_journey_id: c.id})),
     };
 
     if (['admin', 'owner'].indexOf(account.metadata.role) === -1) {

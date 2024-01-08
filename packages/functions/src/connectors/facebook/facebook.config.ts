@@ -12,8 +12,8 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
   clientId: '1459933777609153',
   clientSecret: 'a6be4a19730bdf78285f0bebc0a8298a',
   tokenHost: 'https://graph.facebook.com/',
-  tokenPath: 'v17.0/oauth/access_token',
-  authorizationHost: 'https://www.facebook.com/v17.0/',
+  tokenPath: 'v16.0/oauth/access_token',
+  authorizationHost: 'https://www.facebook.com/v16.0/',
   authorizationPath: 'dialog/oauth',
   authScope: [
     'email',
@@ -29,7 +29,7 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
     'pages_show_list',
   ],
   appAccessToken: '1459933777609153|ZqaLanxl5aZSk_6ZRBIOjVD_0pw',
-  apiUrl: 'https://graph.facebook.com/v17.0/',
+  apiUrl: 'https://graph.facebook.com/v16.0/',
 };
 
 // For facebook ads
@@ -920,6 +920,15 @@ export const videoFields = [
   'source',
   'created_time',
   'description',
+];
+export const recommendationsFields = [
+  'created_time',
+  'has_rating',
+  'has_review',
+  'rating',
+  'recommendation_type',
+  'review_text',
+  'reviewer',
 ];
 
 export const postReactions = ['like', 'love', 'wow', 'haha', 'sad', 'angry']; // THANKFUL, PRIDE, CARE

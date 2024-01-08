@@ -64,5 +64,15 @@
       "conceptType": "DIMENSION",
       "semanticType": "IMAGE"
     }
+  },
+  {
+    "name": "executionId",
+    "label": "Function Execution ID",
+    "description": "Firebase functions execution id",
+    "dataType": "STRING",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
   }
 ]

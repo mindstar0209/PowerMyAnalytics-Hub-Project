@@ -27,7 +27,10 @@ async function getAccountNonCoverage(connector: DataConnector, accounts: Provide
   const query = `
   SELECT refId, subType, query, GROUP_CONCAT(CONCAT(start, "/", end)) as dates
   FROM \`pma-meta\`.jobs
-  WHERE refId IN (${ids}) AND type = '${connector.type}' AND finishDate IS NOT NULL AND subType NOT IN ('report', 'config', 'coverage')
+  WHERE refId IN (${ids}) AND (type = '${connector.type}' OR type = 'connectors-${connector.type.replace(
+    /_/g,
+    '-'
+  )}-scheduler') AND finishDate IS NOT NULL AND subType NOT IN ('report', 'config', 'coverage')
   GROUP BY refId, subType, query`;
 
   const rows = await sql.query(query);

@@ -6,6 +6,7 @@ import {WooCommerceAccount} from '../../../woocommerce.account';
 import {WooCommerceAuth} from '../../../auth/woocommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {wooCommerceOrderMetrics, wooCommerceLineItemsMetrics} from '../constants';
 
 export type WooCommerceOrdersLineItemsReportConfig = ReportDataConfig;
 
@@ -42,19 +43,9 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
       const date = datum.date_created;
       const orderId = datum.id;
 
-      const orderData: any = pick(datum, [
-        'date_created',
-        'discount_total',
-        'discount_tax',
-        'shipping_total',
-        'shipping_tax',
-        'cart_tax',
-        'total',
-        'total_tax',
-        'prices_include_tax',
-      ]);
-
+      const orderData: any = {};
       orderData.date = date;
+      orderData.date_created = date;
       orderData.order_id = orderId;
 
       orderData.total_refunds = datum.refunds
@@ -64,6 +55,11 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
       orderData.quantity = datum.line_items
         .map((item: any) => item.quantity)
         .reduce((a: string, b: string) => Number(a) + Number(b), 0);
+
+      // the API retrieve the metrics as a string
+      wooCommerceOrderMetrics.forEach((m: string) => {
+        orderData[m] = Number(datum[m]);
+      });
 
       orders.push(orderData);
 
@@ -129,23 +125,19 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
       orders_dimensions.push(orderDimensionsData);
 
       for (const line_item of datum.line_items) {
-        const itemData: any = pick(line_item, [
-          'product_id',
-          'variation_id',
-          'quantity',
-          'subtotal_tax',
-          'sku',
-          'price',
-          'subtotal',
-        ]);
+        const itemData: any = pick(line_item, ['product_id', 'variation_id', 'sku']);
         itemData.date = date;
         itemData.order_id = orderId;
 
         itemData.line_item_id = line_item.id;
         itemData.line_item_name = line_item.name;
 
-        itemData.line_item_total = line_item.total;
-        itemData.line_item_total_tax = line_item.total_tax;
+        wooCommerceLineItemsMetrics.forEach((m: string) => {
+          itemData[m] = Number(line_item[m]);
+        });
+
+        itemData.line_item_total = Number(line_item.total);
+        itemData.line_item_total_tax = Number(line_item.total_tax);
 
         line_items.push(itemData);
       }

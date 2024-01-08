@@ -451,9 +451,9 @@ class ConnectorGenerator {
 }
 
 async function main(
-  connectorType = 'applesearchads',
-  connectorName = 'AppleSearchAds',
-  providerName = 'AppleSearchAds'
+  connectorType = 'campaignmonitor',
+  connectorName = 'CampaignMonitor',
+  providerName = 'CampaignMonitor'
 ) {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 

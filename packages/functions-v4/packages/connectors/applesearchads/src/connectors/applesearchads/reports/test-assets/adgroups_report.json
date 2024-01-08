@@ -1,0 +1,132 @@
+[
+  {
+    "other": false,
+    "granularity": [
+      {
+        "impressions": 114,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {"amount": "0", "currency": "EUR"},
+        "avgCPT": {"amount": "0", "currency": "EUR"},
+        "avgCPM": {"amount": "3.4474", "currency": "EUR"},
+        "localSpend": {"amount": "0.393", "currency": "EUR"},
+
+        "conversionRate": 0,
+        "date": "2021-09-17",
+        "campaignId": 888862618,
+        "adGroupId": 889157763
+      },
+      {
+        "impressions": 4,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {"amount": "0", "currency": "EUR"},
+        "avgCPT": {"amount": "0", "currency": "EUR"},
+        "avgCPM": {"amount": "3.475", "currency": "EUR"},
+        "localSpend": {"amount": "0.0139", "currency": "EUR"},
+        "conversionRate": 0,
+        "date": "2021-09-18"
+      }
+    ],
+    "metadata": {
+      "adGroupId": 889157763,
+      "adGroupName": "as_en_ca_ios_searchtab_women_30_59",
+      "startTime": "2021-09-14T00:00:00.000",
+      "endTime": null,
+      "cpaGoal": null,
+      "deleted": false,
+      "adGroupStatus": "ENABLED",
+      "adGroupServingStatus": "RUNNING",
+      "adGroupServingStateReasons": null,
+      "modificationTime": "2021-11-14T15:46:04.059",
+      "adGroupDisplayStatus": "CAMPAIGN_ON_HOLD",
+      "campaignId": 888862618,
+      "orgId": 2982550,
+      "pricingModel": "CPM",
+      "defaultBidAmount": {"amount": "4", "currency": "EUR"}
+    }
+  },
+
+  {
+    "other": false,
+    "granularity": [{"date": "2023-10-18"}, {"date": "2023-10-19"}, {"date": "2023-10-20"}],
+    "total": {
+      "impressions": 0,
+      "taps": 0,
+      "installs": 0,
+      "newDownloads": 0,
+      "redownloads": 0,
+      "latOnInstalls": 0,
+      "latOffInstalls": 0,
+      "ttr": 0,
+      "avgCPA": {"amount": "0", "currency": "EUR"},
+      "avgCPT": {"amount": "0", "currency": "EUR"},
+      "localSpend": {"amount": "0", "currency": "EUR"},
+      "conversionRate": 0
+    },
+    "metadata": {
+      "adGroupId": 1008770526,
+      "adGroupName": "as_de_de_ios_muehle_copy",
+      "startTime": "2022-02-10T00:00:00.000",
+      "endTime": null,
+      "cpaGoal": null,
+      "deleted": false,
+      "adGroupStatus": "PAUSED",
+      "adGroupServingStatus": "NOT_RUNNING",
+      "adGroupServingStateReasons": ["AD_GROUP_PAUSED_BY_USER"],
+      "modificationTime": "2022-02-10T15:55:46.776",
+      "automatedKeywordsOptIn": false,
+      "adGroupDisplayStatus": "PAUSED",
+      "campaignId": 879161579,
+      "orgId": 2982550,
+      "pricingModel": "CPC",
+      "defaultBidAmount": {"amount": "1.5", "currency": "EUR"}
+    }
+  },
+  {
+    "other": false,
+    "granularity": [{"date": "2021-04-27"}, {"date": "2023-10-19"}, {"date": "2022-04-27"}],
+    "total": {
+      "impressions": 0,
+      "taps": 0,
+      "installs": 0,
+      "newDownloads": 0,
+      "redownloads": 0,
+      "latOnInstalls": 0,
+      "latOffInstalls": 0,
+      "ttr": 0,
+      "avgCPA": {"amount": "0", "currency": "EUR"},
+      "avgCPT": {"amount": "0", "currency": "EUR"},
+      "localSpend": {"amount": "0", "currency": "EUR"},
+      "conversionRate": 0
+    },
+    "metadata": {
+      "adGroupId": 1008762065,
+      "adGroupName": "as_de_de_ios_wordle",
+      "startTime": "2022-02-10T00:00:00.000",
+      "endTime": null,
+      "cpaGoal": null,
+      "deleted": false,
+      "adGroupStatus": "PAUSED",
+      "adGroupServingStatus": "NOT_RUNNING",
+      "adGroupServingStateReasons": ["AD_GROUP_PAUSED_BY_USER"],
+      "modificationTime": "2023-11-13T22:13:28.798",
+      "automatedKeywordsOptIn": false,
+      "adGroupDisplayStatus": "PAUSED",
+      "campaignId": 879161579,
+      "orgId": 2982550,
+      "pricingModel": "CPC",
+      "defaultBidAmount": {"amount": "4", "currency": "EUR"}
+    }
+  }
+]

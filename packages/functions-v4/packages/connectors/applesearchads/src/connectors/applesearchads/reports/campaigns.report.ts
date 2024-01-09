@@ -44,4 +44,8 @@ export class AppleSearchAdsCampaignsReport extends AppleSearchAdsBaseInsightsRep
   queries(account: AppleSearchAdsAccount): Dictionary[] {
     return [{account_id: account.id}];
   }
+
+  reportQueries(account: AppleSearchAdsAccount): Dictionary[] {
+    return this.queries(account);
+  }
 }

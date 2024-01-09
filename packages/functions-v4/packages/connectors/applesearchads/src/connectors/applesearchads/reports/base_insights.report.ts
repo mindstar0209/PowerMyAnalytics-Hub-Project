@@ -51,6 +51,6 @@ export abstract class AppleSearchAdsBaseInsightsReport extends ConnectorReport<A
   }
 
   reportQueries(account: AppleSearchAdsAccount): Dictionary[] {
-    return this.queries(account);
+    return [];
   }
 }

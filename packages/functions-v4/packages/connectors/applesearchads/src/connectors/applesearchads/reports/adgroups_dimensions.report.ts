@@ -7,7 +7,7 @@ export class AppleSearchAdsAdGroupsDimensionsReport extends AppleSearchAdsBaseDi
 
   buildData(res: DataResponse): any {
     return res.map(datum => {
-      datum.adId = datum.id;
+      datum.adGroupId = datum.id;
       datum.age = datum.targetingDimensions.age?.included.join(',');
       datum.gender = datum.targetingDimensions.gender?.included.join(',');
       datum.country = datum.targetingDimensions.country?.included.join(',');

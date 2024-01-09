@@ -96,6 +96,7 @@ export function testConnectorOnline(
 
   describe('Account Config', () => {
     it('should get config', async () => {
+      console.log('authContext', authContext);
       expect(authContext.account).toBeDefined();
       context.config = await context.connector.config.get(authContext.account);
     });

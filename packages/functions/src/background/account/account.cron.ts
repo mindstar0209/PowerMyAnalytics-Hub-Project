@@ -18,6 +18,10 @@ export async function accountUsageCron() {
   const accountOrganizations: Dictionary<Array<FirebaseFirestore.DocumentReference>> = {}; // account -> organizations ref array
 
   organizations.forEach(orgSnap => {
+    if (orgSnap.id === '8oSVQFHbqjYU4rLALDAz') {
+      // Skip this PMA dev organization's accounts
+      return;
+    }
     const org = orgSnap.data() as OrganizationDocument;
     if (org.connections) {
       Object.entries(org.connections).forEach(([accountId, account]) => {

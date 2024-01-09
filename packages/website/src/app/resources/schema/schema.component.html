@@ -194,6 +194,18 @@
           </div>
         </li>
       </ul>
+
+      <!-- Export CSV / PDF -->
+      <div class="flex-row-end flex-row-align-center">
+        <button mat-flat-button class="button-standard button-download" [matMenuTriggerFor]="menuExport">
+          <mat-icon class="button-icon">file_download</mat-icon>
+          {{ t('export.buttonTitle') }}
+        </button>
+        <mat-menu #menuExport="matMenu">
+          <button mat-menu-item (click)="exportToCsv()">{{ t('export.csv') }}</button>
+          <button mat-menu-item (click)="exportToPdf()">{{ t('export.pdf') }}</button>
+        </mat-menu>
+      </div>
     </ng-container>
 
     <!-- Loading -->

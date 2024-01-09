@@ -170,7 +170,7 @@
     },
     "total_shipping_price_set": {
       "shop_money": {
-        "amount": "0.00",
+        "amount": "7.5",
         "currency_code": "USD"
       },
       "presentment_money": {
@@ -259,6 +259,82 @@
     "discount_applications": [],
     "fulfillments": [],
     "line_items": [
+      {
+        "id": 12611666935971,
+        "admin_graphql_api_id": "gid://shopify/LineItem/12611666935971",
+        "attributed_staffs": [],
+        "fulfillable_quantity": 2,
+        "fulfillment_service": "manual",
+        "fulfillment_status": null,
+        "gift_card": false,
+        "grams": 0,
+        "name": "Fragrance-Free Baby Laundry Detergent",
+        "pre_tax_price": "60.00",
+        "pre_tax_price_set": {
+          "shop_money": {
+            "amount": "60.00",
+            "currency_code": "USD"
+          },
+          "presentment_money": {
+            "amount": "60.00",
+            "currency_code": "USD"
+          }
+        },
+        "price": "30.00",
+        "price_set": {
+          "shop_money": {
+            "amount": "30.00",
+            "currency_code": "USD"
+          },
+          "presentment_money": {
+            "amount": "30.00",
+            "currency_code": "USD"
+          }
+        },
+        "product_exists": true,
+        "product_id": 8092863299747,
+        "properties": [],
+        "quantity": 2,
+        "requires_shipping": true,
+        "sku": "DT00032001",
+        "taxable": true,
+        "title": "Fragrance-Free Baby Laundry Detergent",
+        "total_discount": "0.00",
+        "total_discount_set": {
+          "shop_money": {
+            "amount": "0.00",
+            "currency_code": "USD"
+          },
+          "presentment_money": {
+            "amount": "0.00",
+            "currency_code": "USD"
+          }
+        },
+        "variant_id": 43624327348387,
+        "variant_inventory_management": "shopify",
+        "variant_title": "",
+        "vendor": "The Laundress",
+        "tax_lines": [
+          {
+            "channel_liable": false,
+            "price": "3.98",
+            "price_set": {
+              "shop_money": {
+                "amount": "3.98",
+                "currency_code": "USD"
+              },
+              "presentment_money": {
+                "amount": "3.98",
+                "currency_code": "USD"
+              }
+            },
+            "rate": 0.06625,
+            "title": "NJ STATE TAX"
+          }
+        ],
+        "duties": [],
+        "discount_allocations": []
+      },
       {
         "id": 12611666935971,
         "admin_graphql_api_id": "gid://shopify/LineItem/12611666935971",
@@ -526,7 +602,7 @@
       {
         "price": "1.34",
         "rate": 0.042,
-        "title": "SD STATE TAX",
+        "title": "VAT",
         "price_set": {
           "shop_money": {
             "amount": "1.34",

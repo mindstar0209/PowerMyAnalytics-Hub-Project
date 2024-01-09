@@ -1,0 +1,142 @@
+[
+  {
+    "other": false,
+    "granularity": [
+      {
+        "impressions": 691,
+        "taps": 18,
+        "installs": 7,
+        "newDownloads": 7,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0.026,
+        "avgCPA": {"amount": "4.907", "currency": "EUR"},
+        "avgCPT": {"amount": "1.9083", "currency": "EUR"},
+        "localSpend": {"amount": "34.3488", "currency": "EUR"},
+        "conversionRate": 0.3889,
+        "date": "2021-08-30"
+      },
+      {
+        "impressions": 397,
+        "taps": 16,
+        "installs": 4,
+        "newDownloads": 3,
+        "redownloads": 1,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0.0403,
+        "avgCPA": {"amount": "8.38", "currency": "EUR"},
+        "avgCPT": {"amount": "2.095", "currency": "EUR"},
+        "localSpend": {"amount": "33.5201", "currency": "EUR"},
+        "conversionRate": 0.25,
+        "date": "2021-08-31"
+      },
+      {
+        "impressions": 199,
+        "taps": 15,
+        "installs": 6,
+        "newDownloads": 5,
+        "redownloads": 1,
+        "latOnInstalls": 1,
+        "latOffInstalls": 0,
+        "ttr": 0.0754,
+        "avgCPA": {"amount": "5.3566", "currency": "EUR"},
+        "avgCPT": {"amount": "2.1426", "currency": "EUR"},
+        "localSpend": {"amount": "32.1395", "currency": "EUR"},
+        "conversionRate": 0.4,
+        "date": "2021-09-01"
+      }
+    ],
+    "metadata": {
+      "adId": -1,
+      "adName": "Default Ad",
+      "adDisplayStatus": "ACTIVE",
+      "language": null,
+      "deleted": false,
+      "status": "VALID",
+      "adStatus": "ENABLED",
+      "creativeType": "DEFAULT_PRODUCT_PAGE",
+      "creativeId": -1,
+      "adServingStateReasons": null,
+      "orgId": 2982550,
+      "campaignId": 879161579,
+      "adGroupId": 879614218,
+      "productPageId": null,
+      "creationTime": null,
+      "modificationTime": null
+    }
+  },
+  {
+    "other": false,
+    "granularity": [{"date": "2023-10-18"}, {"date": "2023-10-19"}, {"date": "2023-10-20"}],
+    "total": {
+      "impressions": 0,
+      "taps": 0,
+      "installs": 0,
+      "newDownloads": 0,
+      "redownloads": 0,
+      "latOnInstalls": 0,
+      "latOffInstalls": 0,
+      "ttr": 0,
+      "avgCPA": {"amount": "0", "currency": "EUR"},
+      "avgCPT": {"amount": "0", "currency": "EUR"},
+      "localSpend": {"amount": "0", "currency": "EUR"},
+      "conversionRate": 0
+    },
+    "metadata": {
+      "adId": 1008574008,
+      "adName": "product_wordle",
+      "adDisplayStatus": "ACTIVE",
+      "language": null,
+      "deleted": false,
+      "status": "VALID",
+      "adStatus": "ENABLED",
+      "creativeType": "CUSTOM_PRODUCT_PAGE",
+      "creativeId": 2119997,
+      "adServingStateReasons": null,
+      "orgId": 2982550,
+      "campaignId": 879161579,
+      "adGroupId": 1008762065,
+      "productPageId": "12ad6ea0-ba45-4fc1-aef5-1319182b7806",
+      "creationTime": "2022-02-10T16:26:38.098",
+      "modificationTime": "2022-02-10T16:26:38.098"
+    }
+  },
+  {
+    "other": false,
+    "granularity": [{"date": "2023-10-18"}, {"date": "2023-10-19"}, {"date": "2023-10-20"}],
+    "total": {
+      "impressions": 0,
+      "taps": 0,
+      "installs": 0,
+      "newDownloads": 0,
+      "redownloads": 0,
+      "latOnInstalls": 0,
+      "latOffInstalls": 0,
+      "ttr": 0,
+      "avgCPA": {"amount": "0", "currency": "EUR"},
+      "avgCPT": {"amount": "0", "currency": "EUR"},
+      "localSpend": {"amount": "0", "currency": "EUR"},
+      "conversionRate": 0
+    },
+    "metadata": {
+      "adId": 1008060817,
+      "adName": "product_9bugs",
+      "adDisplayStatus": "ACTIVE",
+      "language": null,
+      "deleted": false,
+      "status": "VALID",
+      "adStatus": "ENABLED",
+      "creativeType": "CUSTOM_PRODUCT_PAGE",
+      "creativeId": 2119980,
+      "adServingStateReasons": null,
+      "orgId": 2982550,
+      "campaignId": 879161579,
+      "adGroupId": 989452983,
+      "productPageId": "8e3c9433-c7ba-4a6c-9aee-b0326e8066dc",
+      "creationTime": "2022-02-10T16:19:35.759",
+      "modificationTime": "2022-02-10T16:19:35.759"
+    }
+  }
+]

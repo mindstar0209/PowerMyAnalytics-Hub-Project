@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1008574008,
+    "orgId": 2982550,
+    "campaignId": 879161579,
+    "adGroupId": 1008762065,
+    "creativeId": 2119997,
+    "name": "product_wordle",
+    "creativeType": "CUSTOM_PRODUCT_PAGE",
+    "status": "ENABLED",
+    "servingStatus": "RUNNING",
+    "servingStateReasons": [],
+    "deleted": false,
+    "creationTime": "2022-02-10T15:26:38.098",
+    "modificationTime": "2022-02-10T15:26:38.098"
+  },
+  {
+    "id": 1008060817,
+    "orgId": 2982550,
+    "campaignId": 879161579,
+    "adGroupId": 989452983,
+    "creativeId": 2119980,
+    "name": "product_9bugs",
+    "creativeType": "CUSTOM_PRODUCT_PAGE",
+    "status": "ENABLED",
+    "servingStatus": "RUNNING",
+    "servingStateReasons": [],
+    "deleted": false,
+    "creationTime": "2022-02-10T15:19:35.759",
+    "modificationTime": "2022-02-10T15:19:35.759"
+  }
+]

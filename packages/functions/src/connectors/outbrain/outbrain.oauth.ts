@@ -31,7 +31,7 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<
         {label: 'For using Outbrain API register for the beta plan.', value: ''},
         {
           label: 'Registration link',
-          value: 'http://developer.outbrain.com/amplify-api/register-for-private-beta-plan/',
+          value: 'https://lp.outbrain.com/partner-api-form/',
         },
         {
           label:

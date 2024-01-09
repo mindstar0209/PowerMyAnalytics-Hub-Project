@@ -8,7 +8,7 @@ import {FirebaseDatabase, Reference} from '@firebase/database-types';
 import {ProviderAccountDocument} from '../../account.document';
 import {currencies} from '@pma/shared/utils/currencies/currencies';
 import {cachedMethod} from '@pma/shared/utils/cached-method/cached-method';
-import {CompetitorInfo} from '@pma/shared/interfaces/connector-interface';
+import {CompetitorInfo} from '@pma/shared/interfaces/competitor-info';
 
 export const DEFAULT_LANG = 'en';
 export const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);

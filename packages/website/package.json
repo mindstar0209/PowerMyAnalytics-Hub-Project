@@ -6,7 +6,7 @@
     "build:deps": "ng build sheets",
     "start": "ng serve",
     "build": "ng build",
-    "build:prod": "ng build --configuration=production",
+    "build:prod": "node --max-old-space-size=4096 ../../node_modules/@angular/cli/bin/ng build --configuration=production",
     "deploy": "npm run build:prod && firebase deploy --only=hosting",
     "test": "ng test",
     "lint": "ng lint",

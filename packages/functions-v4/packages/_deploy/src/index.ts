@@ -24,6 +24,7 @@ import * as amazonmwsConnectorFunctions from '@pma-functions/connectors-amazonmw
 import * as twitterAnalyticsConnectorFunctions from '@pma-functions/connectors-twitter';
 import * as amazonConnectorFunctions from '@pma-functions/connectors-amazon';
 import * as snapchatConnectorFunctions from '@pma-functions/connectors-snapchat';
+import * as applesearchadsConnectorFunctions from '@pma-functions/connectors-applesearchads';
 
 servicesInitFirebase(firestore());
 
@@ -56,4 +57,5 @@ export const connectors = {
   ...twitterAnalyticsConnectorFunctions,
   ...amazonConnectorFunctions,
   ...snapchatConnectorFunctions,
+  ...applesearchadsConnectorFunctions,
 };

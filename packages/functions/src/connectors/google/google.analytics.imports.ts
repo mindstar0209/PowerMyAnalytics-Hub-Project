@@ -85,6 +85,8 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
   client = new GoogleAPIClient(googleAuthenticationConfig.api.analytics.main);
 
+  addDateToReport = false;
+
   private connectorsByType: Dictionary<DataConnector> = {};
 
   constructor(private connectors: DataConnector[]) {

@@ -7,8 +7,7 @@ import {Schema, SchemaItem} from '@pma/shared/types/connector';
 import {detailedDiff} from 'deep-object-diff';
 import {WebClient} from '@slack/web-api';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {File} from '@google-cloud/storage/build/src/file';
-import {Bucket} from '@google-cloud/storage';
+import {Bucket, File} from '@google-cloud/storage';
 
 type Change = {title: string; value: any};
 

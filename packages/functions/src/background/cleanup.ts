@@ -8,11 +8,11 @@ export class CleanupCron {
     const delDate = new Date(Date.now() - 7 * dayTime);
     let startOffset = '';
     while (true) {
-      const [files]: any[][] = await tasksBucket.getFiles({
+      const [files] = (await tasksBucket.getFiles({
         startOffset: startOffset,
         maxResults: 1000,
         autoPaginate: true,
-      });
+      })) as any[][];
       if (files.length <= 1) {
         break;
       }
@@ -156,9 +156,9 @@ export class CleanupCron {
   }
 
   async killSleepingDatabaseConnections() {
-    const connections = await sql.streamQuery('SHOW FULL PROCESSLIST');
+    const connections = await sql.query('SHOW FULL PROCESSLIST');
     const commands = [];
-    for await (const connection of connections) {
+    for (const connection of connections) {
       const isAsleepLong = connection.Command === 'Sleep' && Number(connection.Time) > 60;
       const isFirebaseLongQuery =
         connection.Command !== 'Sleep' &&

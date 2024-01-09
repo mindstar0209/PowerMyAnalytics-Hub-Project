@@ -8,7 +8,7 @@ import {
   RemoveSchemaField,
 } from '@store/connector/connector.actions';
 import {BehaviorSubject, combineLatest, Observable} from 'rxjs';
-import {CompetitorInfo, ConnectorStateModel, SchemaInfo} from '@store/connector/connector.state';
+import {ConnectorStateModel, SchemaInfo} from '@store/connector/connector.state';
 import {MatTableDataSource} from '@angular/material/table';
 import {DummyValue, SchemaItem} from '@pma/shared/types/connector';
 import {MatSort} from '@angular/material/sort';
@@ -27,6 +27,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as ExcelJS from 'exceljs';
 import {DisplayError} from '@core/store/app/app.actions';
+import {CompetitorInfo} from '@pma/shared/interfaces/competitor-info';
 
 interface ExtendedSchemaItem extends SchemaItem {
   dependents: Set<string>;

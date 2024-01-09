@@ -40,6 +40,8 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
   useRestAPI = true; // Use REST API or Node client library
   client = new GoogleAPIClient(googleAuthenticationConfig.api.bigQuery.main);
 
+  addDateToReport = false;
+
   constructor() {
     super('google_bigquery', new GoogleOAuthProvider());
   }

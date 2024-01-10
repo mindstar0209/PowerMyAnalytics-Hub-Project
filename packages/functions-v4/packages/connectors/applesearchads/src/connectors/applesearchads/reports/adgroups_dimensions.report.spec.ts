@@ -73,6 +73,7 @@ describe('AppleSearchAdsAdGroupsDimensionsReport', () => {
     expect(res.data[0]).toHaveProperty('appDownloaders_included');
     expect(res.data[0]).toHaveProperty('appDownloaders_excluded');
     expect(res.data[0]).not.toHaveProperty('id');
+    expect(res.data[0]).not.toHaveProperty('name');
     expect(res.data[0].servingStateReasons).toEqual('AD_GROUP_PAUSED_BY_USER');
   });
 });

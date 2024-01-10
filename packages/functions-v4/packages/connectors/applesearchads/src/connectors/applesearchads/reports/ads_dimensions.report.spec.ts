@@ -68,5 +68,6 @@ describe('AppleSearchAdsAdsDimensionsReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res.data[0]).not.toHaveProperty('id');
+    expect(res.data[0]).not.toHaveProperty('name');
   });
 });

@@ -14,7 +14,6 @@ export class AppleSearchAdsAdGroupsDimensionsReport extends AppleSearchAdsBaseDi
       }
       datum.adGroupId = datum.id;
       datum.adGroupName = datum.name;
-      datum.age = datum.targetingDimensions.age?.included.join(',');
       datum.gender = datum.targetingDimensions.gender?.included.join(',');
       datum.country = datum.targetingDimensions.country?.included.join(',');
       datum.deviceClass = datum.targetingDimensions.deviceClass?.included.join(',');

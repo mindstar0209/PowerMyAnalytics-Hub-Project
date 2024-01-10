@@ -13,6 +13,7 @@ export abstract class BaseDataInvariantReports extends DateInvariantConnectorRep
   abstract type: string;
   abstract reportType: string;
 
+  isBackfill = false;
   asyncPollingWait = 2000;
   isLive = false;
 

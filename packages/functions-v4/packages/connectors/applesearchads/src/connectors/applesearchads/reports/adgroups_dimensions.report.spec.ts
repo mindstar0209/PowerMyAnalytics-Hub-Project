@@ -66,7 +66,7 @@ describe('AppleSearchAdsAdGroupsDimensionsReport', () => {
     setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
-    expect(res.data[0]).toHaveProperty('age');
+    expect(res.data[0].age).toEqual('45-54');
     expect(res.data[0]).toHaveProperty('gender');
     expect(res.data[0]).toHaveProperty('country');
     expect(res.data[0]).toHaveProperty('deviceClass');

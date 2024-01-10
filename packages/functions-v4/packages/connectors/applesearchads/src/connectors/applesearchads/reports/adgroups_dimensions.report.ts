@@ -7,8 +7,12 @@ export class AppleSearchAdsAdGroupsDimensionsReport extends AppleSearchAdsBaseDi
 
   buildData(res: DataResponse): any {
     return res.map(datum => {
+      if (datum.targetingDimensions.age) {
+        const minAge = datum.targetingDimensions.age.included[0].minAge;
+        const maxAge = datum.targetingDimensions.age.included[0].maxAge;
+        datum.age = `${minAge}-${maxAge}`;
+      }
       datum.adGroupId = datum.id;
-      datum.age = datum.targetingDimensions.age?.included.join(',');
       datum.gender = datum.targetingDimensions.gender?.included.join(',');
       datum.country = datum.targetingDimensions.country?.included.join(',');
       datum.deviceClass = datum.targetingDimensions.deviceClass?.included.join(',');

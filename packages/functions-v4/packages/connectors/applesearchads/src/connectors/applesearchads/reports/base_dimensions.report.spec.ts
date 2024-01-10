@@ -23,6 +23,6 @@ describe('Base dimension Report', () => {
   it('should get the correct queries', async () => {
     const res = report.queries(account);
 
-    expect(res).toEqual([{account_id: '123456'}]);
+    expect(res).toEqual([{orgId: '123456'}]);
   });
 });

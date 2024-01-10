@@ -19,7 +19,7 @@ export class TikTokAPIClient {
 
   static rtdb: FirebaseDatabase;
 
-  ref: admin.database.Reference = TikTokAPIClient.rtdb.ref().child('requests').child('tiktok');
+  ref: admin.database.Reference = TikTokAPIClient.rtdb.ref().child('requests').child('tiktok') as any;
 
   constructor(private account: TikTokAccount, private fetch: any = nodeFetch) {} // override fetch for the API offline tests
 

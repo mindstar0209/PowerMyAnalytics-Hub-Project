@@ -1,7 +1,7 @@
 // This postinstall script removes the word "default" from the office js helpers.
 
 const fs = require('fs');
-const glob = require('glob');
+const {glob} = require('glob');
 
 console.log('Post install ...');
 

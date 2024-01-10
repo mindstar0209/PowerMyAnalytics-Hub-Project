@@ -68,5 +68,6 @@ describe('AppleSearchAdsCampaignsDimensionsReport', () => {
     expect(res.data[0].supplySources).toEqual('APPSTORE_SEARCH_RESULTS');
     expect(res.data[0]).toHaveProperty('campaignId');
     expect(res.data[0]).not.toHaveProperty('id');
+    expect(res.data[0]).not.toHaveProperty('name');
   });
 });

@@ -8,6 +8,7 @@ export class AppleSearchAdsAdGroupsDimensionsReport extends AppleSearchAdsBaseDi
   buildData(res: DataResponse): any {
     return res.map(datum => {
       datum.adGroupId = datum.id;
+      datum.adGroupName = datum.name;
       datum.age = datum.targetingDimensions.age?.included.join(',');
       datum.gender = datum.targetingDimensions.gender?.included.join(',');
       datum.country = datum.targetingDimensions.country?.included.join(',');
@@ -16,6 +17,7 @@ export class AppleSearchAdsAdGroupsDimensionsReport extends AppleSearchAdsBaseDi
       datum.appDownloaders_excluded = datum.targetingDimensions.appDownloaders?.excluded.join(',');
       datum.servingStateReasons = datum.servingStateReasons?.join(',');
       delete datum.id;
+      delete datum.name;
       delete datum.targetingDimensions.age;
       delete datum.targetingDimensions.gender;
       delete datum.targetingDimensions.country;

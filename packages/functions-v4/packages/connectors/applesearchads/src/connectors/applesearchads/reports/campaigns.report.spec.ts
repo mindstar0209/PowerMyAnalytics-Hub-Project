@@ -30,7 +30,7 @@ describe('AppleSearchAdsCampaignsReport', () => {
   it('should get the correct queries', async () => {
     const res = report.queries(account);
 
-    expect(res).toEqual([{account_id: '123'}]);
+    expect(res).toEqual([{orgId: '123'}]);
   });
 
   function setupMockReport(func: CallableFunction) {

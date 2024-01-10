@@ -30,7 +30,7 @@ describe('AppleSearchAdsAdGroupsDimensionsReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account_id: '123456'}]);
+    expect(queries).toEqual([{orgId: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -73,6 +73,7 @@ describe('AppleSearchAdsAdGroupsDimensionsReport', () => {
     expect(res.data[0]).toHaveProperty('appDownloaders_included');
     expect(res.data[0]).toHaveProperty('appDownloaders_excluded');
     expect(res.data[0]).not.toHaveProperty('id');
+    expect(res.data[0]).not.toHaveProperty('name');
     expect(res.data[0].servingStateReasons).toEqual('AD_GROUP_PAUSED_BY_USER');
   });
 });

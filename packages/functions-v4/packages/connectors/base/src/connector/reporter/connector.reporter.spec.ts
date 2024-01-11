@@ -17,6 +17,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {Provider} from '../../base.provider';
 import {ClientCredentialsAuth} from '../../auth/client-credentials.auth';
+import {SchemaItem} from '@pma/shared/types/connector';
 
 function reportMaker(
   type: string,
@@ -349,5 +350,28 @@ describe('ConnectorReporter V3 Compatability', () => {
     const accountSnapshotAfter = await accountsService.get('mock-test');
     account = await connector.provider.auth.getAccount(accountSnapshotAfter);
     expect(account.usage).toBeDefined();
+  });
+
+  it('Generator should return that same response', async () => {
+    const data = [
+      {date: '2024-01-11', clicks: 102, impressions: 200},
+      {date: '2024-01-10', clicks: 20, impressions: 54},
+    ];
+
+    const schema = [{name: 'date'}, {name: 'clicks'}, {name: 'impressions'}] as SchemaItem[];
+
+    const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
+
+    let responseString = '';
+
+    // Build the response string by iterating over report chunks
+    const reportResponseChunks = [...report.buildStringResponse(data, schema, null)];
+    for (const jsonChunk of reportResponseChunks) {
+      responseString += jsonChunk;
+    }
+
+    // Parse the response string into a JSON object
+    const reportResponse = JSON.parse(responseString);
+    expect(reportResponse).toEqual({schema, executionId: null, data});
   });
 });

@@ -460,7 +460,7 @@ export class ConnectorReporter {
     return this.collection.extract(data);
   }
 
-  private *buildStringResponse(data: any[], schema: Schema, executionId: string | null) {
+  *buildStringResponse(data: any[], schema: Schema, executionId: string | null) {
     const startChunk = JSON.stringify({schema, executionId, data: []}).slice(0, -2);
     yield startChunk;
 

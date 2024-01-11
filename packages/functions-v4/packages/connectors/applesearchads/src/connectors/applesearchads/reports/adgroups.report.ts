@@ -45,6 +45,6 @@ export class AppleSearchAdsAdGroupsReport extends AppleSearchAdsBaseInsightsRepo
   }
 
   reportQueries(account: AppleSearchAdsAccount): Dictionary[] {
-    return [{orgId: account.id}];
+    return super.queries(account);
   }
 }

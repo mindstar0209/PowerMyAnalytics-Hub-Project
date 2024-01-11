@@ -48,6 +48,6 @@ export class AppleSearchAdsAdsReport extends AppleSearchAdsBaseInsightsReport {
   }
 
   reportQueries(account: AppleSearchAdsAccount): Dictionary[] {
-    return [{orgId: account.id}];
+    return super.queries(account);
   }
 }

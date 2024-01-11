@@ -42,10 +42,10 @@ describe('DataStudioTemplateTester', () => {
     const tasks = await templateTester.test(template, task);
     expect(tasks).toEqual([]);
 
-    expect(uploadSpy).toHaveBeenCalledTimes(1);
+    expect(uploadSpy).toHaveBeenCalledTimes(2); // Page and "main.png"
     const [path, buffer]: [string, Buffer] = uploadSpy.mock.calls[0];
     expect(path).toEqual('screenshots/test-refId/1. Working.png');
-    (expect(buffer) as any).toMatchImageSnapshot({failureThreshold: 1, failureThresholdType: 'percent'});
+    (expect(buffer) as any).toMatchImageSnapshot({failureThreshold: 0.01, failureThresholdType: 'percent'});
 
     await expectNoPages();
   }, 60000);

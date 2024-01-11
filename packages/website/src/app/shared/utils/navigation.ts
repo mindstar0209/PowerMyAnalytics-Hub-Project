@@ -121,6 +121,14 @@ export const menuGroups: NavItemGroup[] = [
         isEnterprise: true,
       },
       {
+        titleKey: 'exports.mysql',
+        route: 'exports',
+        iconImage: 'mysql.png',
+        image: 'header-mysql.svg',
+        textKey: 'mysql',
+        isEnterprise: true,
+      },
+      {
         titleKey: 'exports.api',
         route: 'api',
         icon: 'api',

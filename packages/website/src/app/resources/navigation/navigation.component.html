@@ -10,7 +10,13 @@
       <ng-container *ngFor="let groupItem of navGroup.groupItems">
         <mat-card
           appearance="outlined"
-          *ngIf="groupItem.route !== 'plans' && groupItem.route !== 'emails'"
+          *ngIf="
+            groupItem.route !== 'plans' &&
+            groupItem.route !== 'emails' &&
+            (groupItem.textKey !== 'mysql' ||
+              (groupItem.textKey === 'mysql' &&
+                (this.organizationId === 'LythOlpWZHzQFv6XPeRV' || this.organizationId === 'NOAXisoSU0PFRauI0ffm')))
+          "
           class="navigation-grid-item hover-background"
           [routerLink]="getRoute(navGroup, groupItem)">
           <mat-card-content>
@@ -24,7 +30,7 @@
               <span class="font-primary">{{ t(groupItem.titleKey) }}</span>
             </div>
 
-            <!-- Text 
+            <!-- Text
             <div class="nav-title">{{ 'app.page.header.' + groupItem.textKey + '.title' | transloco}}</div>-->
             <div class="nav-description text-secondary">
               {{ 'app.page.header.' + groupItem.textKey + '.description' | transloco }}

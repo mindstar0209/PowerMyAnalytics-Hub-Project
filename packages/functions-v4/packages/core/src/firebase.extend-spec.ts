@@ -49,7 +49,7 @@ export function setupFirebaseTestEnvironment() {
     });
     const context = testEnvironmentContext.env.unauthenticatedContext();
     testEnvironmentContext.auth = null as any;
-    testEnvironmentContext.database = context.database();
+    testEnvironmentContext.database = context.database() as FirebaseDatabase;
     testEnvironmentContext.firestore = context.firestore();
     const storage = context.storage(); // Need to mock firebase storage object
     testEnvironmentContext.bucket = {

@@ -82,6 +82,14 @@ export class ExportsService extends BaseService {
         logoName: 'ftp/ftp',
         logoPath: 'assets/images/providers/ftp/ftp',
       } as any as ConnectorProviderModel,
+      {
+        type: 'mysql',
+        provider: 'mysql',
+        title: 'MySql',
+        color: {base: '#4285F4', contrast: 'white', iconColors: ['#4285F4', '#DB4437', '#F4B400', '#0F9D58']},
+        logoName: 'mysql/mysql',
+        logoPath: 'assets/images/providers/mysql/mysql',
+      } as any as ConnectorProviderModel,
     ];
 
     return of(destinations);
@@ -129,6 +137,15 @@ export class ExportsService extends BaseService {
           displayName: 'Table Name',
           helpText: 'Provide the name of the destination table',
           optional: false,
+        },
+      ];
+    } else if (type === 'mysql') {
+      return [
+        {
+          type: 'TEXTINPUT',
+          name: 'database',
+          displayName: 'Database Name (mock)',
+          helpText: 'Provide the name of the database',
         },
       ];
     }

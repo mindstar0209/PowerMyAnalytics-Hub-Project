@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
@@ -81,7 +81,7 @@ const dateRangeSensitiveByCampaignType = {
   sd: 1,
 };
 
-export class AmazonAdsConnector extends DataConnector<
+export class AmazonAdsConnector extends MigratedDataConnector<
   AmazonAdsAccount,
   AmazonAdsOAuthProvider,
   AmazonAdsReportDataConfig
@@ -162,7 +162,7 @@ export class AmazonAdsConnector extends DataConnector<
     sourceNames: ['AMAZON_ADS'],
     appsScriptId: '1oB9eaXnPwmOu8ekAyyZpxv5Tqwc5F7KqhQbVVDzp-B6Svtal5HeU2AWn',
     deploymentId: 'AKfycbx2nYZLvTT2Qg1Kg6h-HMPRbk2ss5n8-rouvMDFxNN7_GLnVbhN8gI',
-    templateId: 'ce06c8cd-d0db-4ebe-bb21-5943885aab3b', // owner: dev1@powermyanalytics.com
+    templateId: '62586551-e906-409a-aa81-e2e7f96a9f7c',
   };
 
   reportTypes: AmazonAdsType[] = AmazonAdsDimensionsCommonTypes.concat(
@@ -574,7 +574,7 @@ export class AmazonAdsConnector extends DataConnector<
               ];
               break;
             case 'performance_asins':
-              metrics = amazonAdsAsinsReportMetrics['sp'] as string[];
+              metrics = Array.from(amazonAdsAsinsReportMetrics['sp'] as string[]); // #4042
               groupBy = ['asin'];
               reportTypeId = 'spPurchasedProduct';
               filters = [

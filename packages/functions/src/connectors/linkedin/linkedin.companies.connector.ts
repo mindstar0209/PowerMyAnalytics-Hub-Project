@@ -88,7 +88,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
     sourceNames: ['LINKEDIN_ANALYTICS'],
     appsScriptId: '1IhSoKPGEUrpjCrKQqF_qN0mn5Gdpnz7sSd9D5Cn1yqupHE9FSGXVAQUm',
     deploymentId: 'AKfycbzGZATqdVe5SYkiG4xuzujdfTXiuRHVxnF-p8TouWGM5ZH9x-aVR32u9m0DKTykBUww',
-    templateId: '1a8167ab-da57-4e63-8db4-6dd4b7a842b1',
+    templateId: '713e76c7-4542-4004-9786-84b08dc3d254',
   };
 
   reportTypes: LinkedInCompaniesType[] = [
@@ -329,8 +329,9 @@ export class LinkedInCompaniesConnector extends DataConnector<
       if (
         type === 'posts_share' &&
         json.status === 404 &&
-        json.message ===
+        json.message.indexOf(
           'Unable to get activityIds from any of the given shares. Either the shares/ugcPosts do not have corresponding activities or the organizational entity did not post them.'
+        ) !== -1
       ) {
         return new DataResponse([]);
       }
@@ -690,21 +691,24 @@ export class LinkedInCompaniesConnector extends DataConnector<
         ugcResults.forEach((s: any) => (ugcResultsMap[s.ugcPost] = s.totalShareStatistics));
 
         const statisticsMap: Dictionary = {...sharesResultsMap, ...ugcResultsMap};
+        let socialActionsMap: Dictionary = {};
 
         // get socialActions metrics
-        const ids = res.map((post: any) => post.id);
-        // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/network-update-social-actions?view=li-lms-2022-09&tabs=http#retrieve-social-actions
-        const socialActionsReq = await this.request(
-          '/rest/socialActions',
-          account.token,
-          'share_socialActions',
-          {
-            ids,
-          },
-          LinkedInApiVersionHeaders
-        );
-        const socialActionsMap: Dictionary = socialActionsReq.data.results;
-
+        // this endpoint requires new scope old scope r_organization_social was deprecated issue #4222
+        if (account.token.scope && account.token.scope.includes('r_organization_social_feed')) {
+          const ids = res.map((post: any) => post.id);
+          // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/network-update-social-actions?view=li-lms-2022-09&tabs=http#retrieve-social-actions
+          const socialActionsReq = await this.request(
+            '/rest/socialActions',
+            account.token,
+            'share_socialActions',
+            {
+              ids,
+            },
+            LinkedInApiVersionHeaders
+          );
+          socialActionsMap = socialActionsReq.data.results;
+        }
         const imagesUrns: Set<string> = new Set();
         const videosUrns: Set<string> = new Set();
         report = res.map((datum: any) => {
@@ -744,7 +748,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
             shareCommentary: datum.commentary,
             shareMediaCategory: contentType,
             media_urn: mediaUrn,
-            metrics: socialActionsMap[datum.id],
+            metrics: socialActionsMap[datum.id] || {},
             ...statisticsMap[datum.id],
           };
         });

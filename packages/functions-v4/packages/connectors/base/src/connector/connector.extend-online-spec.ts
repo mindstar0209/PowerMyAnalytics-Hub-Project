@@ -229,7 +229,7 @@ export function testConnectorOnline(
   });
 
   describe('Database', () => {
-    fit('date columns should have the same type across tables', async () => {
+    it('date columns should have the same type across tables', async () => {
       const dateColumns = new Set<string>();
       for (const report of context.connector.reports) {
         for (const dateColumn of report.dateColumns) {
@@ -356,6 +356,7 @@ export function testConnectorOnline(
       it('report should work', async () => {
         if (queries.length) {
           const config = queries[0];
+          config.type = report.type;
           const data = await report.report(authContext.account, dateRange, config as any);
 
           expect(data).toBeInstanceOf(DataResponse);

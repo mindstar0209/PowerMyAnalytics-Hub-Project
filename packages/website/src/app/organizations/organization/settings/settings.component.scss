@@ -47,6 +47,15 @@ button {
   margin-left: 10px;
 }
 
+.button-align {
+  margin-left: 10px;
+  margin-top: 11px !important;
+}
+
+.scale-80 {
+  transform: scale(0.8);
+}
+
 /* Hub defaults */
 
 .default-title {
@@ -116,4 +125,9 @@ button {
 
 .slide-toggle {
   margin-right: 16px;
+}
+
+.hub-name-and-button {
+  display: flex;
+  align-self: center;
 }

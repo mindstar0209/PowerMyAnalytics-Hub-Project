@@ -54,7 +54,7 @@ import {accountsService, organizationsService, sql} from '../../services';
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
-import {GetFilesOptions} from '@google-cloud/storage/build/src/bucket';
+import {GetFilesOptions} from '@google-cloud/storage';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -524,13 +524,18 @@ export abstract class DataConnector<
     organizationId: string
   ): InitialTask {
     report.params.dateRange.exclusive = false;
+
+    // Base report throws 408: "Timeout: The request has timed out" based on the source. For the task we should not care about it
+    const query = req.query;
+    delete query.source;
+
     return {
       refId: accountId,
       collection: this.tasksCollection,
       type: this.type,
       priority: true,
       subType: 'report',
-      query: {organizationId, query: JSON.stringify(req.query), body: JSON.stringify(req.body)},
+      query: {organizationId, query: JSON.stringify(query), body: JSON.stringify(req.body)},
       dates: report.params.dateRange,
       tracker: this.type + '/report/' + uuid(),
     };

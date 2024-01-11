@@ -85,5 +85,31 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
+  },
+  {
+    "name": "advertiserAdCostPerClick",
+    "tables": ["insights"],
+    "label": "Ads cost per click",
+    "description": "Ads cost per click is ad cost divided by ad clicks and is often abbreviated CPC.",
+    "formula": "SUM(advertiserAdCost)/SUM(advertiserAdClicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "advertiserAdCostPerConversion",
+    "tables": ["insights"],
+    "label": "Cost per conversion",
+    "description": "Cost per conversion is ad cost divided by conversions.",
+    "formula": "SUM(advertiserAdCost)/SUM(conversions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

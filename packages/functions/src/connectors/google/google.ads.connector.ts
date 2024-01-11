@@ -1,13 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
-import {
-  AuthorizationError,
-  BadRequestError,
-  CodedError,
-  TooManyRequestsError,
-  UnrecoverableError,
-} from '../../utils/errors/errors';
+import {BadRequestError, CodedError, TooManyRequestsError, UnrecoverableError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -47,7 +41,8 @@ export type GoogleAdsType =
   | 'geotargets_postal_code'
   | 'age'
   | 'gender'
-  | 'shopping';
+  | 'shopping'
+  | 'local_service_leads';
 
 export interface GoogleAdsReportDataConfig extends ReportDataConfig {
   type: GoogleAdsType;
@@ -212,7 +207,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     sourceNames: ['GOOGLE_ADWORDS'],
     appsScriptId: '1r3ycZxBQ3wo1GB6rPWemVF8LTn1O6k9x3luCbLd2dFAOdZhEuLfmq_UA',
     deploymentId: 'AKfycbywotkjttFfGY5_pWS9gaEbSjdwTa_T9TGX5qyyqvC6GWvsjgMznnM_2xl67PejFvM',
-    templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6',
+    templateId: '654e5d12-ab63-4bde-813f-1063257756a0',
   };
 
   reportTypes: GoogleAdsType[] = [
@@ -232,6 +227,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     'age',
     'gender',
     'shopping',
+    'local_service_leads',
   ];
 
   constructor() {
@@ -376,9 +372,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           "An account administrator changed this account's authentication settings. To access this Google Ads account, enable 2-Step Verification in your Google account at https://www.google.com/landing/2step"
         ) !== -1
       ) {
-        throw new AuthorizationError(
-          'To access this Google Ads account, enable 2-Step Verification in your Google account at https://www.google.com/landing/2step'
-        );
+        return [];
       } else {
         throw new Error(error);
       }
@@ -1169,6 +1163,29 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           };
 
           return {...fixed, ...this.camelToSnakeCase(datum.metrics), ...this.camelToSnakeCase(datum.segments)};
+        });
+        return new DataResponse(report, req.extras);
+
+      case 'local_service_leads':
+        req = await reportQuery(googleAdsSqlQueries[config.type] + ` BETWEEN '${start}' AND '${end}'`);
+        res = req.data.results || [];
+
+        report = res.map((datum: any) => {
+          const lsl = datum.localServicesLead;
+          const date = lsl.creationDateTime;
+          const fixed: any = {
+            lead_id: datum.localServicesLead.id,
+            date,
+            month: toShortISO(date, 'month').replace('-', ''),
+            business_category: lsl.categoryId?.split('xcat:service_area_')[1],
+            service_type: lsl.serviceId,
+            phone_number: lsl.contactDetails.phoneNumber,
+            consumer_name: lsl.contactDetails.consumerName,
+            lead_type: lsl.leadType,
+            lead_status: lsl.leadStatus,
+            lead_charged_status: lsl.leadCharged ? 'Charged' : 'Not Charged',
+          };
+          return fixed;
         });
         return new DataResponse(report, req.extras);
 

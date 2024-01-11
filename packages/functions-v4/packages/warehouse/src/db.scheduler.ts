@@ -40,11 +40,13 @@ export class DbScheduler extends Scheduler {
     return sql;
   }
 
-  async getFilesMetadata(files: File[]): Promise<FileMetadata[]> {
+  async getFilesMetadata(files: File[]) {
     return (await Promise.all(files.map(f => f.getMetadata()))).map(m => ({
       ...m[0].metadata,
       size: m[0].size,
-    }));
+      start: '',
+      end: '',
+    })) as unknown as Promise<FileMetadata[]>;
   }
 
   async deleteExistingData(
@@ -79,8 +81,8 @@ export class DbScheduler extends Scheduler {
     }
   }
 
-  async replaceData(db: DatabaseService, table: string, data: Dictionary[]) {
-    await db.formatDataByTable(table, data); // Format data in place
+  async replaceData(db: DatabaseService, table: string, data: Dictionary[], refId: string | undefined) {
+    await db.formatDataByTable(table, data, refId); // Format data in place
 
     try {
       await db.insert(table, data);
@@ -153,7 +155,7 @@ export class DbScheduler extends Scheduler {
       const filesText = await this.downloadFiles(chunk);
       const data: any[] = Array.from(await this.getFilesData(filesText));
       console.log('Got all files data', data.length);
-      await this.replaceData(db, params.table, data);
+      await this.replaceData(db, params.table, data, task.refId);
     }
 
     if (task.refId) {

@@ -15,6 +15,7 @@ export interface ReportParams {
     ignoreUsage?: boolean;
     live?: boolean;
     aggregate?: boolean;
+    compress?: boolean;
     orderBy?: string;
     descending?: boolean;
     limit?: number;

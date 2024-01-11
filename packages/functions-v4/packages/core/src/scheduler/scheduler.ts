@@ -44,6 +44,7 @@ export interface Job {
 export interface Task extends Job {
   jobId: string;
   time: number;
+  scheduleDelaySeconds?: number;
 
   async?: any;
   page?: any;
@@ -128,11 +129,15 @@ export abstract class Scheduler {
     console.log('Running', task);
 
     // Pre run checks
-    const canRun = await this.canRun(task, this.manageRef);
+    const canRun = await this.canRun(task, this.manageRef as any);
     if (!canRun) {
       console.log('Cannot run', task);
-      throw new TryAgainSoonError();
+      console.log('before scheduler task.jobId', task.jobId);
+      task.scheduleDelaySeconds = task.scheduleDelaySeconds || 60;
+      await this.createTasks([task], false, false); // Create future tasks
+      return;
     }
+    task.scheduleDelaySeconds = 0;
     await this.preRun(task);
 
     // Log task info
@@ -165,14 +170,12 @@ export abstract class Scheduler {
       updatePayload.extraTasks = tasks.length;
       await this.createTasks(tasks); // Create future tasks
 
-      const postRunTasks = await this.successPostRun(task, this.manageRef); // Post run, check additional tasks
+      const postRunTasks = await this.successPostRun(task, this.manageRef as any); // Post run, check additional tasks
       await this.createTasks(postRunTasks); // Create post run tasks
     } catch (e) {
       console.error(e);
 
       updatePayload.error = e.message;
-      const errorCount = (task.failed || 0) + 1;
-      updatePayload.errorCount = errorCount;
 
       if (e instanceof TryAgainSoonError) {
         // only TryAgainSoonError is using the queue retry mechanism, others are handled by the scheduler
@@ -192,6 +195,9 @@ export abstract class Scheduler {
           }
         } else {
           // Other errors
+          const errorCount = (task.failed || 0) + 1;
+          updatePayload.errorCount = errorCount;
+
           if (errorCount < Scheduler.FAILED_TOLERANCE) {
             // Update the job before re-queueing
             task.failed = errorCount;
@@ -218,7 +224,7 @@ export abstract class Scheduler {
         }
       }
 
-      await this.failurePostRun(task, this.manageRef); // Post run
+      await this.failurePostRun(task, this.manageRef as any); // Post run
     }
 
     // Warning: Do not add code that throw errors after this point, as it will not be caught by the try/catch block (for example, with pagination task, next page task already created, then with the error, the task will re-try and create the next page task again)
@@ -364,7 +370,7 @@ export abstract class Scheduler {
       await this.trackTasks(tasks, isNewTasks);
     }
 
-    console.log('Enqueueing tasks');
+    console.log('Enqueueing tasks', tasks);
     const queue = (name: string) => getFunctions().taskQueue(`${name}-tasks`);
 
     let succeeded = 0;
@@ -373,7 +379,7 @@ export abstract class Scheduler {
       const promises = chunk.map(t => {
         const queuePath = t.queue ?? this.path;
 
-        const enqueue = () => queue(queuePath).enqueue(t);
+        const enqueue = () => queue(queuePath).enqueue(t, {scheduleDelaySeconds: t.scheduleDelaySeconds || 0});
         return enqueue().catch(enqueue).catch(enqueue); // try to enqueue 3 times
       });
 
@@ -437,7 +443,7 @@ export abstract class Scheduler {
         query: 'query' in t ? JSON.stringify(t.query) : null,
         tracker: t.tracker,
       }));
-      const log = await SystemLogsService.log('jobs', jobs);
+      const log = await SystemLogsService.log('jobs', jobs, 60000);
       let insertId = log.insertId as number;
       // First add jobId to noTrackers tasks
       for (const task of noTrackers) {

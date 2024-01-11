@@ -241,7 +241,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     const exclusive = this.dateRangeExclusive.has(config.type);
     const afterDate = config.type === 'media' || config.type === 'media_insights' ? 'timestamp' : undefined;
     const after = (config.page && config.page.after) || undefined;
-    let demographics: string[] = [];
+    const demographics: string[] = [];
     if (metrics.length > 0) {
       metrics.forEach((item: string) => {
         if (item in instagramMetrics.account_lifetime) {

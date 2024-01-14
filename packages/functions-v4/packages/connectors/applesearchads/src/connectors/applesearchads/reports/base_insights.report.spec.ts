@@ -23,6 +23,9 @@ describe('Base insights Report', () => {
   it('should get the correct queries', async () => {
     const res = report.queries(account);
 
-    expect(res).toEqual([{campaignId: '123'}, {campaignId: '456'}]);
+    expect(res).toEqual([
+      {orgId: '123456', campaignId: '123'},
+      {orgId: '123456', campaignId: '456'},
+    ]);
   });
 });

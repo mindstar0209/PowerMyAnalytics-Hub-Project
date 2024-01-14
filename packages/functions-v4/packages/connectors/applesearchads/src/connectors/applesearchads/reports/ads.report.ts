@@ -9,9 +9,9 @@ export class AppleSearchAdsAdsReport extends AppleSearchAdsBaseInsightsReport {
   type = 'ads';
 
   joins = {
-    campaigns_dimensions: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'account_id']},
-    adgroups_dimensions: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'account_id']},
-    ads_dimensions: {canUseQuery: true, isUnique: true, keys: ['adId', 'account_id']},
+    campaigns_dimensions: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'orgId']},
+    adgroups_dimensions: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'orgId']},
+    ads_dimensions: {canUseQuery: true, isUnique: true, keys: ['adId', 'orgId']},
   };
 
   buildData(res: DataResponse, dateRange: DateRange): DataResponse {
@@ -48,6 +48,6 @@ export class AppleSearchAdsAdsReport extends AppleSearchAdsBaseInsightsReport {
   }
 
   reportQueries(account: AppleSearchAdsAccount): Dictionary[] {
-    return [{account_id: account.id}];
+    return [{orgId: account.id}];
   }
 }

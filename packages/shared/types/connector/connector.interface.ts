@@ -121,5 +121,5 @@ export interface SchemaItem {
   isPII?: boolean;
   faker?: FakerType;
   dummy?: DummyValue;
-  customField?: string;
+  customField?: string; // account related live fields
 }

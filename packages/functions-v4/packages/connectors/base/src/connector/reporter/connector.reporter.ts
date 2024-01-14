@@ -229,17 +229,28 @@ export class ConnectorReporter {
     }
 
     let table: string;
-    try {
-      const reqSchemaTables = this.schema.requestSchema.map(f => f.tables);
-      table = this.sharedTables(reqSchemaTables);
-    } catch (e) {
-      const reqSchemaJoins = this.schema.requestSchema.map(f => f.join ?? []);
-      table = this.sharedTables(reqSchemaJoins, true);
+    const customField = new Set(this.schema.requestSchema.map(f => f.customField ?? ''));
+    if (customField.size == 1 && [...customField][0] !== '') {
+      table = 'custom_objects';
+    } else {
+      try {
+        const reqSchemaTables = this.schema.requestSchema.map(f => f.tables);
+        table = this.sharedTables(reqSchemaTables);
+      } catch (e) {
+        const reqSchemaJoins = this.schema.requestSchema.map(f => f.join ?? []);
+        table = this.sharedTables(reqSchemaJoins, true);
+      }
     }
     const report = this.connector.reports.find(r => r.type === table);
+
     if (!report) {
       throw new Error(`Reporter doesn't exist for table '${table}'`);
     }
+
+    if (customField.size === 1 && [...customField][0] !== '') {
+      report.subType = [...customField][0];
+    }
+
     return report;
   }
 

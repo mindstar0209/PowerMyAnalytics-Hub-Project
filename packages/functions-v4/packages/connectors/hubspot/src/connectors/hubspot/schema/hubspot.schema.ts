@@ -49,13 +49,14 @@ export class HubspotConnectorSchema extends ConnectorSchema {
 
           schema.push({
             name: colName,
-            tables: ['custom_objects'],
+            tables: [t, 'custom_objects'],
             label: `${property.label} (${table})`,
             description: property.description,
-            requestColumn: `${t}@${property.name}`,
+            requestColumn: colName,
             dataType: semantics.dataType,
             semantics: semantics.semantics as any,
             live: true,
+            customField: t,
           });
         });
       });

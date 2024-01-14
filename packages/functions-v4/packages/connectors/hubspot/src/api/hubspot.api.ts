@@ -154,7 +154,7 @@ export class HubspotAPIClient {
   }
 
   async customObject(customObjectId: string, config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
-    const body: any = createBody(config, dateRange, properties);
+    const body: any = createBody(config, dateRange, properties, 'hs_createdate');
     // lock, 4 requests per second per authentication token.
     let timeToWait;
     do {

@@ -24,12 +24,15 @@ export function collectCustomProperties(datum: any, customProperties: Set<string
   return JSON.stringify(custom);
 }
 
-export function createBody(config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
+export function createBody(
+  config: HubSpotReportDataConfig,
+  dateRange: DateRange,
+  properties: any,
+  createdDate: string = 'createdate'
+) {
   let filter = {};
   switch (config.filter) {
     case 'created':
-      const createdDate = config.type.startsWith('custom_obj_') ? 'hs_createdate' : 'createdate';
-
       filter = {
         filters: [
           {

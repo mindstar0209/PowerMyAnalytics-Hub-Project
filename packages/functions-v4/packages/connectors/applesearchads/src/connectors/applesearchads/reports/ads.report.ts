@@ -2,6 +2,8 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {AppleSearchAdsBaseInsightsReport} from './base_insights.report';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {DateRange} from '@pma/shared/interfaces/date-range';
+import {AppleSearchAdsAccount} from '../../../applesearchads.account';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class AppleSearchAdsAdsReport extends AppleSearchAdsBaseInsightsReport {
   type = 'ads';
@@ -43,5 +45,9 @@ export class AppleSearchAdsAdsReport extends AppleSearchAdsBaseInsightsReport {
         }
       })
       .flatten(1);
+  }
+
+  reportQueries(account: AppleSearchAdsAccount): Dictionary[] {
+    return [{account_id: account.id}];
   }
 }

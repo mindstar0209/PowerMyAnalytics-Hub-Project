@@ -95,6 +95,37 @@ describe('ShopifyOrdersReport', () => {
     data[1].line_items[0].gift_card = true;
 
     const res = await report.report(account, dateRange, config);
-    expect(res).toEqual(new DataResponse([]));
+    expect(res).toEqual(
+      new DataResponse([
+        {
+          date: '2023-11-14T18:59:13',
+          entity_id: 5198501609635,
+          order_discount_amount: 0,
+          order_gross_amount: 0,
+          order_id: 5198501609635,
+          order_net_amount: 0,
+          order_refunded_amount: 0,
+          order_shipping_amount: 0,
+          order_tax_amount: 0,
+          order_total_amount: 0,
+          order_total_discount_amount: 0,
+          orders: 0,
+        },
+        {
+          date: '2023-11-14T12:09:58',
+          entity_id: 5198078476451,
+          order_discount_amount: 0,
+          order_gross_amount: 0,
+          order_id: 5198078476451,
+          order_net_amount: 0,
+          order_refunded_amount: 0,
+          order_shipping_amount: 0,
+          order_tax_amount: 0,
+          order_total_amount: 0,
+          order_total_discount_amount: 0,
+          orders: 0,
+        },
+      ])
+    );
   });
 });

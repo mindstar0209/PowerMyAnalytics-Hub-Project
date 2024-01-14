@@ -8,10 +8,10 @@ export class AppleSearchAdsCampaignsDimensionsReport extends AppleSearchAdsBaseD
   buildData(res: DataResponse): any {
     return res.map(datum => {
       datum.campaignId = datum.id;
-      datum.budgetOrders = datum.budgetOrders.join(',');
-      datum.servingStateReasons = datum.servingStateReasons.join(',');
-      datum.countriesOrRegions = datum.countriesOrRegions.join(',');
-      datum.supplySources = datum.supplySources.join(',');
+      datum.budgetOrders = datum.budgetOrders?.join(',');
+      datum.servingStateReasons = datum.servingStateReasons?.join(',');
+      datum.countriesOrRegions = datum.countriesOrRegions?.join(',');
+      datum.supplySources = datum.supplySources?.join(',');
       delete datum.id;
       return {...datum};
     });

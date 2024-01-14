@@ -129,7 +129,7 @@ export abstract class Scheduler {
     console.log('Running', task);
 
     // Pre run checks
-    const canRun = await this.canRun(task, this.manageRef);
+    const canRun = await this.canRun(task, this.manageRef as any);
     if (!canRun) {
       console.log('Cannot run', task);
       console.log('before scheduler task.jobId', task.jobId);
@@ -170,7 +170,7 @@ export abstract class Scheduler {
       updatePayload.extraTasks = tasks.length;
       await this.createTasks(tasks); // Create future tasks
 
-      const postRunTasks = await this.successPostRun(task, this.manageRef); // Post run, check additional tasks
+      const postRunTasks = await this.successPostRun(task, this.manageRef as any); // Post run, check additional tasks
       await this.createTasks(postRunTasks); // Create post run tasks
     } catch (e) {
       console.error(e);
@@ -224,7 +224,7 @@ export abstract class Scheduler {
         }
       }
 
-      await this.failurePostRun(task, this.manageRef); // Post run
+      await this.failurePostRun(task, this.manageRef as any); // Post run
     }
 
     // Warning: Do not add code that throw errors after this point, as it will not be caught by the try/catch block (for example, with pagination task, next page task already created, then with the error, the task will re-try and create the next page task again)

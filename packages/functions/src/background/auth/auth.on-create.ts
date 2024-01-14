@@ -1,9 +1,9 @@
 import * as functions from 'firebase-functions';
-import {UserRecord} from 'firebase-functions/lib/common/providers/identity';
+import {UserRecord} from 'firebase-admin/lib/auth/user-record';
 import {admin} from '../../firebase';
 import {UsersService} from '../../services/users.service';
 import fetch from 'node-fetch';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {events} from '../../services/events/events';
 import {InvitationsService} from '../../services/invitations.service';
 import {organizationsService} from '../../services';

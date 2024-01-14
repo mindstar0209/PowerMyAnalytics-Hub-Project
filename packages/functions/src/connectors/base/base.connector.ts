@@ -54,7 +54,7 @@ import {accountsService, organizationsService, sql} from '../../services';
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
-import {GetFilesOptions} from '@google-cloud/storage/build/src/bucket';
+import {GetFilesOptions} from '@google-cloud/storage';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');

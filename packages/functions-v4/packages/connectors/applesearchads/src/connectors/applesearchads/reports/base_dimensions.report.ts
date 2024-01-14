@@ -29,6 +29,6 @@ export abstract class AppleSearchAdsBaseDimensionsReport extends DateInvariantCo
   }
 
   queries(account: AppleSearchAdsAccount): Dictionary[] {
-    return [{account_id: account.id}];
+    return [{orgId: account.id}];
   }
 }

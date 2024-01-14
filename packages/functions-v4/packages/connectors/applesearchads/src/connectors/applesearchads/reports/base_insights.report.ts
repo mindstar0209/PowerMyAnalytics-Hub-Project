@@ -45,12 +45,12 @@ export abstract class AppleSearchAdsBaseInsightsReport extends ConnectorReport<A
 
   // only the ads and adGroups reports run this queries
   queries(account: AppleSearchAdsAccount): Dictionary[] {
-    const campaigns = account.campaigns ?? [];
+    const campaigns = account.campaigns ?? {};
 
-    return campaigns.map(c => ({campaignId: c.id}));
+    return Object.keys(campaigns).map(id => ({orgId: account.id, campaignId: id}));
   }
 
   reportQueries(account: AppleSearchAdsAccount): Dictionary[] {
-    return this.queries(account);
+    return [];
   }
 }

@@ -7,19 +7,26 @@ export class AppleSearchAdsAdGroupsDimensionsReport extends AppleSearchAdsBaseDi
 
   buildData(res: DataResponse): any {
     return res.map(datum => {
-      datum.age = datum.targetingDimensions.age.included.join(',');
-      datum.gender = datum.targetingDimensions.gender.included.join(',');
-      datum.country = datum.targetingDimensions.country.included.join(',');
-      datum.deviceClass = datum.targetingDimensions.deviceClass.included.join(',');
-      datum.appDownloaders_included = datum.targetingDimensions.appDownloaders.included.join(',');
-      datum.appDownloaders_excluded = datum.targetingDimensions.appDownloaders.excluded.join(',');
-      datum.servingStateReasons = datum.servingStateReasons.join(',');
+      if (datum.targetingDimensions.age) {
+        const minAge = datum.targetingDimensions.age.included[0].minAge;
+        const maxAge = datum.targetingDimensions.age.included[0].maxAge;
+        datum.age = `${minAge}-${maxAge}`;
+      }
+      datum.adGroupId = datum.id;
+      datum.adGroupName = datum.name;
+      datum.gender = datum.targetingDimensions.gender?.included.join(',');
+      datum.country = datum.targetingDimensions.country?.included.join(',');
+      datum.deviceClass = datum.targetingDimensions.deviceClass?.included.join(',');
+      datum.appDownloaders_included = datum.targetingDimensions.appDownloaders?.included.join(',');
+      datum.appDownloaders_excluded = datum.targetingDimensions.appDownloaders?.excluded.join(',');
+      datum.servingStateReasons = datum.servingStateReasons?.join(',');
+      delete datum.id;
+      delete datum.name;
       delete datum.targetingDimensions.age;
       delete datum.targetingDimensions.gender;
       delete datum.targetingDimensions.country;
       delete datum.targetingDimensions.deviceClass;
       delete datum.targetingDimensions.appDownloaders;
-      delete datum.id;
       return {...datum};
     });
   }

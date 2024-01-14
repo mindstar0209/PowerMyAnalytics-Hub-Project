@@ -7,8 +7,10 @@ export class AppleSearchAdsAdsDimensionsReport extends AppleSearchAdsBaseDimensi
 
   buildData(res: DataResponse): any {
     return res.map(datum => {
-      datum.campaignId = datum.id;
+      datum.adId = datum.id;
+      datum.adName = datum.name;
       delete datum.id;
+      delete datum.name;
 
       return {...datum};
     });

@@ -2,14 +2,16 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {AppleSearchAdsBaseInsightsReport} from './base_insights.report';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {DateRange} from '@pma/shared/interfaces/date-range';
+import {AppleSearchAdsAccount} from '../../../applesearchads.account';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export class AppleSearchAdsAdsReport extends AppleSearchAdsBaseInsightsReport {
   type = 'ads';
 
   joins = {
-    campaigns_dimensions: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'account_id']},
-    adgroups_dimensions: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'account_id']},
-    ads_dimensions: {canUseQuery: true, isUnique: true, keys: ['adId', 'account_id']},
+    campaigns_dimensions: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'orgId']},
+    adgroups_dimensions: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'orgId']},
+    ads_dimensions: {canUseQuery: true, isUnique: true, keys: ['adId', 'orgId']},
   };
 
   buildData(res: DataResponse, dateRange: DateRange): DataResponse {
@@ -43,5 +45,9 @@ export class AppleSearchAdsAdsReport extends AppleSearchAdsBaseInsightsReport {
         }
       })
       .flatten(1);
+  }
+
+  reportQueries(account: AppleSearchAdsAccount): Dictionary[] {
+    return [{orgId: account.id}];
   }
 }

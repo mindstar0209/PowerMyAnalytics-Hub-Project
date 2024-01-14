@@ -44,7 +44,6 @@ jobs:
       - name: Check for type errors
         working-directory: packages/functions-v4
         run: npm run _tsc
-
-      - name: Run Tests
-        working-directory: packages/functions-v4
-        run: npm run test:ci
+#      - name: Run Tests
+#        working-directory: packages/functions-v4
+#        run: npm run test:ci

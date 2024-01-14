@@ -26,7 +26,7 @@
     "@angular/platform-browser": "~15.2.9",
     "@angular/platform-browser-dynamic": "~15.2.9",
     "@angular/router": "~15.2.9",
-    "@angular/service-worker": "~15.2.9",
+    "@angular/service-worker": "^15.2.10",
     "@faker-js/faker": "~8.0.2",
     "@ngneat/transloco": "4.3.0",
     "@ngneat/transloco-messageformat": "~4.1.0",

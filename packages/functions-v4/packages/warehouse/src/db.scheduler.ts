@@ -44,7 +44,7 @@ export class DbScheduler extends Scheduler {
     return (await Promise.all(files.map(f => f.getMetadata()))).map(m => ({
       ...m[0].metadata,
       size: m[0].size,
-    }));
+    })) as FileMetadata[];
   }
 
   async deleteExistingData(

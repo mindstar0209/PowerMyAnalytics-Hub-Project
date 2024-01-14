@@ -6,7 +6,7 @@ export class AmazonCampaignsReport extends AmazonBaseDimensionsReport {
   type = 'campaigns';
 
   buildData(res: DataResponse, campaignType: string, vendor: string) {
-    if (campaignType === 'sp') {
+    if (campaignType === 'sp' || campaignType === 'sb') {
       res = new DataResponse(res.data.campaigns, res.extras);
     }
 
@@ -14,17 +14,24 @@ export class AmazonCampaignsReport extends AmazonBaseDimensionsReport {
       datum.campaignName = datum.name;
       delete datum.name;
 
-      datum.campaignTargetingType = datum.targetingType; // #3527
-      delete datum.targetingType;
-
       delete datum.bidding;
       delete datum.creative;
       delete datum.dynamicBidding;
+      delete datum.smartDefault;
 
       if (campaignType === 'sp') {
+        datum.campaignTargetingType = datum.targetingType; // #3527
         datum.dailyBudget = datum.budget.budget;
         delete datum.budget;
-      } else {
+        delete datum.targetingType;
+      }
+
+      if (campaignType === 'sb') {
+        datum.newCampaignId = datum.campaignId;
+        datum.campaignId = parseInt(datum.campaignId);
+      }
+
+      if (campaignType === 'sd') {
         // build date fields from YYYYMMDD
         ['startDate', 'endDate'].forEach(d => {
           if (datum[d]) {

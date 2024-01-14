@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "power-my-analytics"
+    "default": "power-my-analytics",
+    "staging": "pma-staging-384213"
   }
 }

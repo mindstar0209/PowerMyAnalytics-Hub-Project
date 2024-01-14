@@ -33,7 +33,11 @@
         <!-- Group children -->
         <ng-container *ngFor="let groupItem of menuGroup.groupItems">
           <div
-            *ngIf="!groupItem.isAdmin || (groupItem.isAdmin && isAdmin)"
+            *ngIf="
+              ((!groupItem.isAdmin || (groupItem.isAdmin && isAdmin)) && groupItem.textKey !== 'mysql') ||
+              (groupItem.textKey === 'mysql' &&
+                (this.organizationId === 'LythOlpWZHzQFv6XPeRV' || this.organizationId === 'NOAXisoSU0PFRauI0ffm'))
+            "
             class="nav-item-routed"
             [ngClass]="{
               'nav-overview': menuGroup.groupTitleKey === 'overview',

@@ -1,8 +1,8 @@
-import * as functions from 'firebase-functions';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {OrganizationDocument} from '../../../../shared/types/organization';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {accountsService, organizationsService} from '../../services';
+import functions = require('firebase-functions');
 
 /** Update the account usage only from live orgs.
  * Without this function, for example, let say that account is connected with two organizations,
@@ -18,6 +18,10 @@ export async function accountUsageCron() {
   const accountOrganizations: Dictionary<Array<FirebaseFirestore.DocumentReference>> = {}; // account -> organizations ref array
 
   organizations.forEach(orgSnap => {
+    if (orgSnap.id === '8oSVQFHbqjYU4rLALDAz') {
+      // Skip this PMA dev organization's accounts
+      return;
+    }
     const org = orgSnap.data() as OrganizationDocument;
     if (org.connections) {
       Object.entries(org.connections).forEach(([accountId, account]) => {

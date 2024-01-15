@@ -114,7 +114,25 @@
         </ng-container>
       </mat-card-content>
     </mat-card>
-    <h3 *ngIf="isConnectionEditing">{{ t('subtitle') }}</h3>
+
+    <h3 *ngIf="isConnectionEditing">
+      {{ t('subtitle') }}{{ t('ip1')
+      }}<button
+        mat-icon-button
+        style="scale: 0.9"
+        class="borderless"
+        (click)="copyToClipboard(t('ip1'))"
+        [matTooltip]="'Click to Copy'">
+        <mat-icon class="material-symbols-outlined">content_copy</mat-icon></button
+      >, &nbsp;{{ t('ip2') }}.<button
+        mat-icon-button
+        class="borderless"
+        style="scale: 0.9"
+        (click)="copyToClipboard(t('ip1'))"
+        [matTooltip]="'Click to Copy'">
+        <mat-icon class="material-symbols-outlined">content_copy</mat-icon>
+      </button>
+    </h3>
 
     <!--- TODO: add ssl settings -->
 

@@ -8,11 +8,11 @@ export class CleanupCron {
     const delDate = new Date(Date.now() - 7 * dayTime);
     let startOffset = '';
     while (true) {
-      const [files] = (await tasksBucket.getFiles({
+      const [files]: any[][] = await tasksBucket.getFiles({
         startOffset: startOffset,
         maxResults: 1000,
         autoPaginate: true,
-      })) as any[][];
+      });
       if (files.length <= 1) {
         break;
       }
@@ -118,7 +118,18 @@ export class CleanupCron {
       await doc.ref.delete();
     }
   }
-
+  async deleteOldOrganizationExports(orgId: string) {
+    const exportsCollection = await admin.firestore().collection('exports').get();
+    try {
+      for (const exportSnapshot of exportsCollection.docs) {
+        if (exportSnapshot.data().organization.id === orgId) {
+          await exportSnapshot.ref.delete();
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
   async deleteOldOrganizations() {
     const trashCollection = admin.firestore().collection('trash');
     const organizations = await admin.firestore().collection('organizations').get();
@@ -143,6 +154,7 @@ export class CleanupCron {
         if (graceDate < now) {
           console.log('Deleting', organizationSnapshot.id);
           await this.deleteInvitations('organizationId', organizationSnapshot.id);
+          await this.deleteOldOrganizationExports(organizationSnapshot.id);
           organization.trashedAt = new Date();
           await trashCollection.doc(organizationSnapshot.id).set(organization); // save a copy in the trash
           await organizationSnapshot.ref.delete();

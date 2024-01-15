@@ -1161,7 +1161,6 @@ export class LinkedInAdsConnector extends DataConnector<
 
         return new DataResponse(campaigns);
       case 'creatives_dimensions':
-        // const adAccountCampaigns = adAccount.campaigns ? Object.keys(adAccount.campaigns) : [];
         let creativesByCampaign = (
           await Promise.all(
             adAccountCampaigns.map(async campaign => {

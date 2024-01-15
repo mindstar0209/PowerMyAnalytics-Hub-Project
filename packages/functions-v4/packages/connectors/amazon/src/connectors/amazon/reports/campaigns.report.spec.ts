@@ -81,6 +81,7 @@ describe('AmazonCampaignsReport', () => {
     expect(res.data[0]).not.toHaveProperty('creative');
     if (account.profiles) {
       expect(res.data[0].profileType).toEqual(account.profiles[0].type);
+      expect(res.data[0].isMultiAdGroupsEnabled).not.toBeNaN();
     }
   });
 

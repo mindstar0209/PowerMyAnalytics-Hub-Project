@@ -29,6 +29,11 @@ export const LinkedInApiVersionHeaders = {
   'Linkedin-Version': '202311',
 };
 
+// used for reports: campaign, company  added to fix#4266 IMPORTANT: newer api versions does not support projection from version 202305 and above
+export const LinkedInApiVersionHeadersProjection = {
+  'Linkedin-Version': '202304',
+};
+
 export const LinkedInApiProtocolVersionHeaders = {
   'X-Restli-Protocol-Version': '2.0.0',
 };

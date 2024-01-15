@@ -26,7 +26,7 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
 };
 
 export const LinkedInApiVersionHeaders = {
-  'Linkedin-Version': '202301',
+  'Linkedin-Version': '202311',
 };
 
 export const LinkedInApiProtocolVersionHeaders = {

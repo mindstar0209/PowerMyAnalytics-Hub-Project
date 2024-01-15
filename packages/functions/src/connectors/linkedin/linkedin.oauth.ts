@@ -99,12 +99,9 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
       // must not encode uri
       body = decodeURIComponent(body);
     }
-    if (type === 'campaigns') {
-      url += otherParams;
-    }
 
     let res;
-    if (type !== 'campaigns') {
+    if (type !== 'campaigns' && type !== 'campaigngroups') {
       res = await fetch(url, {
         headers: {
           authorization: 'Bearer ' + token.access_token,
@@ -116,6 +113,9 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
         body,
       });
     } else {
+      url = url + '?' + this.queryString(otherParams);
+      url = url + '&search=(status:(values:List(ACTIVE)))';
+
       res = await fetch(url, {
         headers: {
           authorization: 'Bearer ' + token.access_token,

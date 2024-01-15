@@ -457,9 +457,6 @@ export class LinkedInAdsConnector extends DataConnector<
   }
 
   async campaigngroups(token: Token, account_id: number): Promise<any[]> {
-    const searchParams: any = {};
-    searchParams['search.account.values[0]'] = this.buildURN('account', account_id);
-
     // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaign-groups?view=li-lms-2022-09&tabs=http#search-for-campaign-groups
     return this.provider.requestSync(
       `/rest/adAccounts/${account_id}/adCampaignGroups`,
@@ -468,19 +465,33 @@ export class LinkedInAdsConnector extends DataConnector<
       {
         q: 'search',
         count: 1000,
-        ...searchParams,
       },
-      LinkedInApiVersionHeaders
+      {
+        ...LinkedInApiVersionHeaders,
+        ...LinkedInApiProtocolVersionHeaders,
+      }
     );
   }
 
   async campaigns(token: Token, account_id: number, activeOnly = false): Promise<any[]> {
-    const searchParams = '?q=search&search=(status:(values:List(ACTIVE)))';
     // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaigns?view=li-lms-2022-09&tabs=http#search-for-campaigns
     return this.provider.requestSync(`/rest/adAccounts/${account_id}/adCampaigns`, token, 'campaigns', searchParams, {
       ...LinkedInApiVersionHeaders,
       ...LinkedInApiProtocolVersionHeaders,
     });
+    return this.provider.requestSync(
+      `/rest/adAccounts/${account_id}/adCampaigns`,
+      token,
+      'campaigns',
+      {
+        q: 'search',
+        count: 1000,
+      },
+      {
+        ...LinkedInApiVersionHeaders,
+        ...LinkedInApiProtocolVersionHeaders,
+      }
+    );
   }
 
   //returns array of accounts URN's and names that have ACTIVE status

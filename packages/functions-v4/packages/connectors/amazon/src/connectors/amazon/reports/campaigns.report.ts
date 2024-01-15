@@ -27,6 +27,7 @@ export class AmazonCampaignsReport extends AmazonBaseDimensionsReport {
       }
 
       if (campaignType === 'sb') {
+        datum.isMultiAdGroupsEnabled = datum.isMultiAdGroupsEnabled ? 1 : 0;
         datum.newCampaignId = datum.campaignId;
         datum.campaignId = parseInt(datum.campaignId);
       }

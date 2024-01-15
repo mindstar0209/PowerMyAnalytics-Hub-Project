@@ -429,7 +429,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
               account.token,
               'lifetime_follower',
               {
-                edgeType: 'CompanyFollowedByMember',
+                edgeType: 'COMPANY_FOLLOWED_BY_MEMBER',
               },
               LinkedInApiVersionHeaders
             );

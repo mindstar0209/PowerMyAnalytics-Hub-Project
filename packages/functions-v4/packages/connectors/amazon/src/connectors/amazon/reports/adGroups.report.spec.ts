@@ -17,7 +17,7 @@ describe('AmazonAdGroupsReport', () => {
   let report: AmazonAdGroupsReport;
   let dateRange: DateRange;
   let config: AmazonAdsReportDataConfig;
-  let data: any[];
+  let data: any;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
@@ -56,7 +56,7 @@ describe('AmazonAdGroupsReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data[0].adGroupName).toEqual(data[0].adGroupName);
+    expect(res.data[0].adGroupName).toEqual(data.adGroups[0].adGroupName);
     expect(res.data[0]).not.toHaveProperty('name');
   });
 
@@ -73,7 +73,7 @@ describe('AmazonAdGroupsReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse({adGroups: []}, extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 

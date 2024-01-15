@@ -40,13 +40,11 @@ export class DbScheduler extends Scheduler {
     return sql;
   }
 
-  async getFilesMetadata(files: File[]) {
+  async getFilesMetadata(files: File[]): Promise<FileMetadata[]> {
     return (await Promise.all(files.map(f => f.getMetadata()))).map(m => ({
       ...m[0].metadata,
       size: m[0].size,
-      start: '',
-      end: '',
-    })) as unknown as Promise<FileMetadata[]>;
+    })) as FileMetadata[];
   }
 
   async deleteExistingData(

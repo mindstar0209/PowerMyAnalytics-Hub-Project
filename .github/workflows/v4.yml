@@ -45,6 +45,10 @@ jobs:
         working-directory: packages/functions-v4
         run: npm run _tsc
 
+      - name: Download Chrome for puppeteer
+        working-directory: packages/functions-v4
+        run: npx puppeteer browsers install chrome
+        
       - name: Run Tests
         working-directory: packages/functions-v4
         run: npm run test:ci

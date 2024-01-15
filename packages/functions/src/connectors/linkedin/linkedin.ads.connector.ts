@@ -475,10 +475,6 @@ export class LinkedInAdsConnector extends DataConnector<
 
   async campaigns(token: Token, account_id: number, activeOnly = false): Promise<any[]> {
     // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaigns?view=li-lms-2022-09&tabs=http#search-for-campaigns
-    return this.provider.requestSync(`/rest/adAccounts/${account_id}/adCampaigns`, token, 'campaigns', searchParams, {
-      ...LinkedInApiVersionHeaders,
-      ...LinkedInApiProtocolVersionHeaders,
-    });
     return this.provider.requestSync(
       `/rest/adAccounts/${account_id}/adCampaigns`,
       token,

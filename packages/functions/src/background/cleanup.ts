@@ -8,7 +8,7 @@ export class CleanupCron {
     const delDate = new Date(Date.now() - 7 * dayTime);
     let startOffset = '';
     while (true) {
-      const [files] = await tasksBucket.getFiles({
+      const [files]: any[][] = await tasksBucket.getFiles({
         startOffset: startOffset,
         maxResults: 1000,
         autoPaginate: true,

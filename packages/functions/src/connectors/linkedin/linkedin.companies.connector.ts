@@ -316,7 +316,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
       body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams),
     });
     const json = await res.json();
-
+    console.log('logging response from request:', json);
     if (!res.ok) {
       console.error(res.headers);
       console.error(json);
@@ -429,7 +429,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
               account.token,
               'lifetime_follower',
               {
-                edgeType: 'COMPANY_FOLLOWED_BY_MEMBER',
+                edgeType: 'COMPANY_FOLLOWED_BY_MEMBER', // used alternative #4270
               },
               LinkedInApiVersionHeaders
             );

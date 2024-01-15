@@ -29,6 +29,10 @@ export const LinkedInApiVersionHeaders = {
   'Linkedin-Version': '202311',
 };
 
+export const LinkedInApiVersionHeadersProjection = {
+  'Linkedin-Version': '202304',
+};
+
 export const LinkedInApiProtocolVersionHeaders = {
   'X-Restli-Protocol-Version': '2.0.0',
 };

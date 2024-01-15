@@ -20,6 +20,7 @@ import {AccountDialogComponent} from './components/account-dialog/account-dialog
 import {ConnectorUsage} from '@pma/shared/types/organization';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {getAllAccountUsage, getAllAccountUsageOld} from '@pma/shared/utils/usage/usage';
+import {Clipboard} from '@angular/cdk/clipboard';
 
 export function hostValidator(): ValidatorFn {
   return (control: AbstractControl): {[key: string]: any} | null => {
@@ -69,7 +70,8 @@ export class SqlComponent extends BaseComponent implements OnInit {
     private snackBar: MatSnackBar,
     private transloco: TranslocoService,
     private store: Store,
-    private router: Router
+    private router: Router,
+    private clipboard: Clipboard
   ) {
     super();
   }
@@ -217,5 +219,11 @@ export class SqlComponent extends BaseComponent implements OnInit {
         takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
       )
       .subscribe();
+  }
+  copyToClipboard(ip: string) {
+    this.clipboard.copy(ip);
+    this.snackBar.open('Copied to clipboard', 'close', {
+      duration: 3000,
+    });
   }
 }

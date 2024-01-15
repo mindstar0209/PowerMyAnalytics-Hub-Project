@@ -473,7 +473,7 @@ export class LinkedInAdsConnector extends DataConnector<
     );
   }
 
-  async campaigns(token: Token, account_id: number, activeOnly = false): Promise<any[]> {
+  async campaigns(token: Token, account_id: number): Promise<any[]> {
     // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaigns?view=li-lms-2022-09&tabs=http#search-for-campaigns
     return this.provider.requestSync(
       `/rest/adAccounts/${account_id}/adCampaigns`,
@@ -518,7 +518,7 @@ export class LinkedInAdsConnector extends DataConnector<
     return Promise.all(
       reducedAccounts.map(async account => {
         // report 'linkedInAdsByCampaignTypes': accounts campaigns that have ACTIVE status
-        const campaignsReq = await this.campaigns(token, account.id, true);
+        const campaignsReq = await this.campaigns(token, account.id);
         const campaigns: Dictionary = {};
         campaignsReq.forEach(c => {
           // is campaign active or completed (filter in queries)
@@ -1096,8 +1096,6 @@ export class LinkedInAdsConnector extends DataConnector<
       throw new UnrecoverableError('Ad account not found');
     }
 
-    const adAccountId = config.account_urn.split(':')[3];
-    const adAccountCampaigns = adAccount.campaigns ? Object.keys(adAccount.campaigns) : [];
     // dimensions tables
     switch (config.type) {
       case 'functions':
@@ -1135,7 +1133,7 @@ export class LinkedInAdsConnector extends DataConnector<
 
         return new DataResponse(campaigngroups);
       case 'campaigns_dimensions':
-        const campaignsReq = await this.campaigns(account.token, adAccount.id, false);
+        const campaignsReq = await this.campaigns(account.token, adAccount.id);
         const campaigns = campaignsReq.map(c => ({
           campaigngroup_urn: c.campaignGroup,
           objective: c.objectiveType, // keep name as old version
@@ -1161,10 +1159,11 @@ export class LinkedInAdsConnector extends DataConnector<
 
         return new DataResponse(campaigns);
       case 'creatives_dimensions':
+        const adAccountCampaignIds = adAccount.campaigns ? Object.keys(adAccount.campaigns) : [];
         let creativesByCampaign = (
           await Promise.all(
-            adAccountCampaigns.map(async campaign => {
-              const creatives = await this.creatives(account.token, campaign, adAccountId);
+            adAccountCampaignIds.map(async campaignId => {
+              const creatives = await this.creatives(account.token, campaignId, account.id);
 
               // set legacy type
               creatives.forEach((c: any) => {

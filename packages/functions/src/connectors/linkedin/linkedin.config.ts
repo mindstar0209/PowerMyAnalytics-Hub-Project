@@ -19,7 +19,6 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
     'rw_organization_admin',
     'r_organization_social',
     'r_organization_social_feed',
-    'rw_conversions',
     'r_ads',
     'r_ads_reporting',
   ],
@@ -27,7 +26,7 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
 };
 
 export const LinkedInApiVersionHeaders = {
-  'Linkedin-Version': '202305',
+  'Linkedin-Version': '202311',
 };
 
 export const LinkedInApiProtocolVersionHeaders = {

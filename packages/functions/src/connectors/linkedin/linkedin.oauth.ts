@@ -90,7 +90,7 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     otherParams: any = {},
     headers: any = {}
   ): Promise<DataResponse> {
-    const url = this.config.apiUrl + path;
+    let url = this.config.apiUrl + path;
 
     console.info('requesting LinkedIn', url, token, type, otherParams, headers);
 
@@ -99,17 +99,30 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
       // must not encode uri
       body = decodeURIComponent(body);
     }
+    if (type === 'campaigns') {
+      url += otherParams;
+    }
 
-    const res = await fetch(url, {
-      headers: {
-        authorization: 'Bearer ' + token.access_token,
-        'content-type': 'application/x-www-form-urlencoded',
-        'x-http-method-override': 'GET',
-        ...headers,
-      },
-      method: 'POST',
-      body,
-    });
+    let res;
+    if (type !== 'campaigns') {
+      res = await fetch(url, {
+        headers: {
+          authorization: 'Bearer ' + token.access_token,
+          'content-type': 'application/x-www-form-urlencoded',
+          'x-http-method-override': 'GET',
+          ...headers,
+        },
+        method: 'POST',
+        body,
+      });
+    } else {
+      res = await fetch(url, {
+        headers: {
+          authorization: 'Bearer ' + token.access_token,
+          ...headers,
+        },
+      });
+    }
     const json = await res.json();
 
     if ('serviceErrorCode' in json) {

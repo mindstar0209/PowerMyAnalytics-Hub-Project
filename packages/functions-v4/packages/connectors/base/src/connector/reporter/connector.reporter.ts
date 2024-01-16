@@ -481,7 +481,9 @@ export class ConnectorReporter {
     }
 
     // Separate between main table schema and join tables
-    const mainTableSchema = this.schema.requestSchema.filter(f => f.tables.includes(this.report.type));
+    const mainTableSchema = this.schema.requestSchema.filter(
+      f => f.tables.includes(this.report.type) || f.customField === this.report.customReport
+    );
     const mainColumnNames = mainTableSchema.map(c => String(c.requestColumn));
 
     const tablesJoin = this.report.joins;

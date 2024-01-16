@@ -89,7 +89,7 @@ describe('CustomObjectsReport', () => {
     const extras = [new PaginationComplexResponse(2000)];
 
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
-
+    report.customReport = 'custom_obj_mecum_ticket';
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
@@ -108,6 +108,7 @@ describe('CustomObjectsReport', () => {
 
   it('should get expected data', async () => {
     setupMockReport(() => new DataResponse(data.results));
+    report.customReport = 'custom_obj_mecum_ticket';
 
     const res = await report.report(account, dateRange, config);
     const deal = res.data[0];

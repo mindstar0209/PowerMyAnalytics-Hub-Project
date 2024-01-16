@@ -153,7 +153,7 @@ export class DbScheduler extends Scheduler {
       const filesText = await this.downloadFiles(chunk);
       const data: any[] = Array.from(await this.getFilesData(filesText));
       console.log('Got all files data', data.length);
-      await this.replaceData(db, params.table, data, task.refId);
+      await this.replaceData(db, params.table, data, task.refId ?? task.query?.refId);
     }
 
     if (task.refId) {

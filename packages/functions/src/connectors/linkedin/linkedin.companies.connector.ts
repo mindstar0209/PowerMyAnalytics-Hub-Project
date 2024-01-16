@@ -10,6 +10,7 @@ import {
   LinkedInAdsCompanySizeMap,
   LinkedInApiProtocolVersionHeaders,
   LinkedInApiVersionHeaders,
+  LinkedInApiVersionHeadersProjection,
   LinkedInCompaniesFollower,
   LinkedInCompaniesFollowerLegacyKeys,
   LinkedInCompaniesPage,
@@ -121,7 +122,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
         state: 'APPROVED',
         projection: '(elements*(organization~(localizedName)))',
       },
-      LinkedInApiVersionHeaders
+      LinkedInApiVersionHeadersProjection
     );
 
     return companies.map(o => {

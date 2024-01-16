@@ -229,8 +229,10 @@ export class ConnectorReporter {
     }
 
     let table: string;
-    const customField = new Set(this.schema.requestSchema.map(f => f.customField ?? ''));
-    if (customField.size == 1 && [...customField][0] !== '') {
+    const customField = new Set(
+      this.schema.requestSchema.flatMap(f => (f.customField !== undefined ? [f.customField] : []))
+    );
+    if (customField.size == 1) {
       table = 'custom_objects';
     } else {
       try {
@@ -247,8 +249,8 @@ export class ConnectorReporter {
       throw new Error(`Reporter doesn't exist for table '${table}'`);
     }
 
-    if (customField.size === 1 && [...customField][0] !== '') {
-      report.subType = [...customField][0];
+    if (customField.size === 1) {
+      report.customReport = [...customField][0];
     }
 
     return report;

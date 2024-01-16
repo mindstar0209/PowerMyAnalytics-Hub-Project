@@ -10,7 +10,7 @@ import {
   LinkedInAdsCompanySizeMap,
   LinkedInApiProtocolVersionHeaders,
   LinkedInApiVersionHeaders,
-  LinkedInApiVersionHeadersProjection,
+  LinkedInApiVersionHeadersLatestSupported,
   LinkedInCompaniesFollower,
   LinkedInCompaniesFollowerLegacyKeys,
   LinkedInCompaniesPage,
@@ -122,7 +122,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
         state: 'APPROVED',
         projection: '(elements*(organization~(localizedName)))',
       },
-      LinkedInApiVersionHeadersProjection
+      LinkedInApiVersionHeadersLatestSupported
     );
 
     return companies.map(o => {
@@ -569,7 +569,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
                 'timeIntervals.timeRange.start': dateRange.start.getTime(),
                 'timeIntervals.timeRange.end': dateRange.end.getTime(),
               },
-              LinkedInApiVersionHeaders
+              LinkedInApiVersionHeadersLatestSupported
             );
             res = req.data.elements[0];
 

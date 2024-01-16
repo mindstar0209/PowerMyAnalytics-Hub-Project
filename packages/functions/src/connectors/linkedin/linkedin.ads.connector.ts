@@ -21,7 +21,7 @@ import {
   LinkedInAdsURNPrefix,
   LinkedInApiProtocolVersionHeaders,
   LinkedInApiVersionHeaders,
-  LinkedInApiVersionHeadersProjection,
+  LinkedInApiVersionHeadersLatestSupported,
 } from './linkedin.config';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {Request} from 'express';
@@ -825,7 +825,7 @@ export class LinkedInAdsConnector extends DataConnector<
             ...otherParams,
             projection: '(*,elements(*(*,pivotValues*~(name))))',
           },
-          LinkedInApiVersionHeadersProjection
+          LinkedInApiVersionHeadersLatestSupported
         );
         res = req.elements;
 
@@ -974,7 +974,7 @@ export class LinkedInAdsConnector extends DataConnector<
             ...otherParams,
             projection: '(*,elements(*(*,pivotValues*~(campaignGroup))))',
           },
-          LinkedInApiVersionHeadersProjection
+          LinkedInApiVersionHeadersLatestSupported
         );
         res = req.elements;
 

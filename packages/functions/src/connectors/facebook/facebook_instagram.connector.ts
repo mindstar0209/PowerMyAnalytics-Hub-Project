@@ -242,7 +242,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     const afterDate = config.type === 'media' || config.type === 'media_insights' ? 'timestamp' : undefined;
     const after = (config.page && config.page.after) || undefined;
     const demographics: string[] = [];
-    if (metrics.length > 0) {
+    if (config.type === 'account_lifetime' && metrics.length > 0) {
       metrics.forEach((item: string) => {
         if (item in instagramMetrics.account_lifetime) {
           const breakdownValues: string[] = instagramMetrics.account_lifetime[item].split(',');
@@ -254,20 +254,23 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         }
       });
     }
-    const follower_demographics = await Promise.all(
-      demographics.map(async r => {
-        return await this.provider.request(
-          businessAccountId + '/' + endPoint,
-          account.token,
-          [r],
-          otherParams,
-          exclusive,
-          after,
-          afterDate
-        );
-      })
-    );
-    const demographicData = follower_demographics.map(f => (f.data as any).insights.data[0].total_value.breakdowns[0]);
+    let demographicData = [];
+    if (config.type === 'account_lifetime') {
+      const follower_demographics = await Promise.all(
+        demographics.map(async r => {
+          return await this.provider.request(
+            businessAccountId + '/' + endPoint,
+            account.token,
+            [r],
+            otherParams,
+            exclusive,
+            after,
+            afterDate
+          );
+        })
+      );
+      demographicData = follower_demographics.map(f => (f.data as any).insights.data[0].total_value.breakdowns[0]);
+    }
     const insights = await this.provider.request(
       businessAccountId + '/' + endPoint,
       account.token,

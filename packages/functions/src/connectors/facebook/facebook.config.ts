@@ -938,12 +938,7 @@ export const postInsightsReactions: Dictionary = {
 };
 
 // For facebook instagram
-const account_lifetime: Dictionary<string> = {
-  audience_city: 'city',
-  audience_country: 'country',
-  audience_gender_age: 'age,gender',
-};
-export const instagramMetrics = {
+export const instagramMetrics: Dictionary = {
   media: [],
   media_insights: ['impressions', 'reach', 'saved', 'comments', 'likes', 'shares', 'total_interactions', 'plays'],
   stories: ['exits', 'impressions', 'reach', 'replies', 'taps_forward', 'taps_back'],
@@ -958,7 +953,11 @@ export const instagramMetrics = {
     'text_message_clicks',
   ],
   account_followers_daily: ['follower_count'],
-  account_lifetime: account_lifetime,
+  account_lifetime: {
+    audience_city: 'city',
+    audience_country: 'country',
+    audience_gender_age: 'age,gender',
+  },
 };
 export const instagramFields = {
   media: [

@@ -363,10 +363,7 @@ describe('ConnectorReporter V3 Compatability', () => {
     const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
 
     let responseString = '';
-
-    // Build the response string by iterating over report chunks
-    const reportResponseChunks = [...report.buildStringResponse(data, schema, null)];
-    for (const jsonChunk of reportResponseChunks) {
+    for await (const jsonChunk of report.buildStringResponse(data, schema, null)) {
       responseString += jsonChunk;
     }
 

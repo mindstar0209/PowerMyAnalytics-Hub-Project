@@ -21,6 +21,7 @@ import {
   LinkedInAdsURNPrefix,
   LinkedInApiProtocolVersionHeaders,
   LinkedInApiVersionHeaders,
+  LinkedInApiVersionHeadersLatestSupported,
 } from './linkedin.config';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {Request} from 'express';
@@ -436,7 +437,7 @@ export class LinkedInAdsConnector extends DataConnector<
     return conversions.map(conversion => ({urn: this.buildURN('conversion', conversion.id), ...conversion}));
   }
 
-  async creatives(token: Token, campaign_id: string, adAccountId: string): Promise<any[]> {
+  async creatives(token: Token, campaign_id: string, adAccountId: number): Promise<any[]> {
     const searchParams: any = {};
     searchParams['campaigns'] = `List(${this.buildURN('campaign', campaign_id)})`;
 
@@ -824,7 +825,7 @@ export class LinkedInAdsConnector extends DataConnector<
             ...otherParams,
             projection: '(*,elements(*(*,pivotValues*~(name))))',
           },
-          LinkedInApiVersionHeaders
+          LinkedInApiVersionHeadersLatestSupported
         );
         res = req.elements;
 
@@ -973,7 +974,7 @@ export class LinkedInAdsConnector extends DataConnector<
             ...otherParams,
             projection: '(*,elements(*(*,pivotValues*~(campaignGroup))))',
           },
-          LinkedInApiVersionHeaders
+          LinkedInApiVersionHeadersLatestSupported
         );
         res = req.elements;
 
@@ -1163,7 +1164,7 @@ export class LinkedInAdsConnector extends DataConnector<
         let creativesByCampaign = (
           await Promise.all(
             adAccountCampaignIds.map(async campaignId => {
-              const creatives = await this.creatives(account.token, campaignId, account.id);
+              const creatives = await this.creatives(account.token, campaignId, adAccount.id);
 
               // set legacy type
               creatives.forEach((c: any) => {

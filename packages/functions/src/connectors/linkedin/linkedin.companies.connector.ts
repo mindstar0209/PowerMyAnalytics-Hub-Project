@@ -10,6 +10,7 @@ import {
   LinkedInAdsCompanySizeMap,
   LinkedInApiProtocolVersionHeaders,
   LinkedInApiVersionHeaders,
+  LinkedInApiVersionHeadersLatestSupported,
   LinkedInCompaniesFollower,
   LinkedInCompaniesFollowerLegacyKeys,
   LinkedInCompaniesPage,
@@ -121,7 +122,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
         state: 'APPROVED',
         projection: '(elements*(organization~(localizedName)))',
       },
-      LinkedInApiVersionHeaders
+      LinkedInApiVersionHeadersLatestSupported
     );
 
     return companies.map(o => {
@@ -316,7 +317,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
       body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams),
     });
     const json = await res.json();
-
+    console.log('logging response from request:', json);
     if (!res.ok) {
       console.error(res.headers);
       console.error(json);
@@ -429,7 +430,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
               account.token,
               'lifetime_follower',
               {
-                edgeType: 'CompanyFollowedByMember',
+                edgeType: 'COMPANY_FOLLOWED_BY_MEMBER', // used alternative #4270
               },
               LinkedInApiVersionHeaders
             );
@@ -568,7 +569,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
                 'timeIntervals.timeRange.start': dateRange.start.getTime(),
                 'timeIntervals.timeRange.end': dateRange.end.getTime(),
               },
-              LinkedInApiVersionHeaders
+              LinkedInApiVersionHeadersLatestSupported
             );
             res = req.data.elements[0];
 

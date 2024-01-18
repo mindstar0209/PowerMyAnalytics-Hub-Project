@@ -19,6 +19,7 @@ const EDIT_TITLE = 'editTitle';
 export interface DialogData {
   name: string;
   description: string;
+  url?: string;
   devices: Devices[];
   modes: Modes[];
   platformList: string[];
@@ -114,6 +115,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
       categoryCtrl: new FormControl('', Validators.required),
       connectorCtrl: new FormControl('', Validators.required),
       nameCtrl: new FormControl('', Validators.required),
+      urlCtrl: new FormControl('', Validators.required),
       descriptionCtrl: new FormControl('', Validators.required),
     });
   }
@@ -135,7 +137,25 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
 
     if (this.dialogTitle === EDIT_TITLE) {
       const template = this.input.template;
+
+      let url;
+      if (template.url) {
+        url = template.url;
+      } else {
+        switch (template.platform) {
+          case 'dataStudio':
+            url = 'https://lookerstudio.google.com/u/0/reporting/' + template.id;
+            break;
+          case 'sheetsDataStudio':
+            url = 'https://lookerstudio.google.com/u/0/reporting/' + template.id;
+            break;
+          case 'sheets':
+            url = 'https://docs.google.com/spreadsheets/d/' + template.id;
+            break;
+        }
+      }
       this.data = {
+        url: url,
         name: template.title,
         description: template.description,
         devices: [],
@@ -148,6 +168,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
       this.formGroup.get('platformCtrl').patchValue(template.platform);
       this.formGroup.get('categoryCtrl').patchValue(template.categories);
       this.formGroup.get('connectorCtrl').patchValue(template.connectors);
+      this.formGroup.get('urlCtrl').patchValue(url);
       this.formGroup.get('nameCtrl').patchValue(template.title);
       this.formGroup.get('descriptionCtrl').patchValue(template.description);
 
@@ -204,13 +225,13 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
   // platform static data
   platforms = new FormControl('');
   platformList: any[] = [
-    {name: 'Data Studio', value: 'dataStudio'},
+    {name: 'Looker Studio', value: 'lookerStudio'},
     {name: 'Google Sheets', value: 'sheets'},
-    {name: 'Google Sheets + Data Studio', value: 'sheetsDataStudio'},
+    {name: 'Google Sheets + Looker Studio', value: 'sheetsLookerStudio'},
     {name: 'Microsoft Excel', value: 'excel'},
   ];
 
-  fileName = 'Add Files';
+  fileName = 'Add Screenshots';
 
   // category static data
   categories = new FormControl('');
@@ -360,6 +381,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
         categories: this.formGroup.get('categoryCtrl').value,
         connectors: this.formGroup.get('connectorCtrl').value,
         description: this.formGroup.get('descriptionCtrl').value,
+        url: this.formGroup.get('urlCtrl').value,
         devices: data.devices.map(state => state.name.toLowerCase()),
         modes: data.modes.map(state => state.name.toLowerCase()),
         status: this.platforms.value === 'sheets' ? 'hidden' : 'active',

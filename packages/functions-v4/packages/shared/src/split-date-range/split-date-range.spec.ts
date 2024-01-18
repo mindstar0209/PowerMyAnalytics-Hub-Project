@@ -1,5 +1,6 @@
 import expect from 'expect';
 import {equallySplitDateRange, splitDateRange} from './split-date-range';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 describe('Date Array', () => {
   it('dateSensitive = 1 should return date ranges array where start date is the end date', () => {
@@ -26,6 +27,22 @@ describe('Date Array', () => {
     expect(arr[1].end).toEqual(new Date('2019-04-10'));
     expect(arr[0].start).toEqual(new Date('2019-04-11'));
     expect(arr[0].end).toEqual(new Date('2019-04-15'));
+  });
+
+  it('should return date ranges with gap depended on dateSensitive', () => {
+    const start = new Date('2019-04-04');
+    const end = new Date('2019-05-15');
+
+    const dateSensitive: Dictionary = {gap1: 30, gap2: 1};
+    let secondaryValue = 'gap1';
+    let arr = splitDateRange({start, end}, dateSensitive, 'mock', secondaryValue);
+
+    expect(arr.length).toEqual(2);
+
+    secondaryValue = 'gap2';
+    arr = splitDateRange({start, end}, dateSensitive, 'mock', secondaryValue);
+
+    expect(arr.length).toEqual(42);
   });
 
   it('Falsy dateSensitive should return date ranges array with 60 days gap', () => {

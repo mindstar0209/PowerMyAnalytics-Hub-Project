@@ -3,7 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {StripeAccount, StripeOAuthProvider} from './stripe.oauth';
 
-type StripeType = 'balance' | 'transactions' | 'charges' | 'customers';
+type StripeType = 'balance' | 'transactions' | 'charges' | 'customers' | 'subscriptions';
 
 export interface StripeReportDataConfig extends ReportDataConfig {
   type: StripeType;
@@ -30,6 +30,12 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         keys: ['customer_id'],
       },
     },
+    subscriptions: {
+      customers: {
+        isUnique: true,
+        keys: ['customer_id'],
+      },
+    },
   };
 
   dataStudioConfig = {
@@ -38,12 +44,17 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
     templateId: '5187ff4a-8358-49d1-8181-dac5c15a7147',
   };
 
-  reportTypes: StripeType[] = ['balance', 'transactions', 'charges', 'customers'];
+  reportTypes: StripeType[] = ['balance', 'transactions', 'charges', 'customers', 'subscriptions'];
   tablesPriority = ['customers'];
 
   constructor() {
     super('stripe', new StripeOAuthProvider());
     this.init();
+  }
+
+  validateDate(date: any) {
+    // Unix epoch fix && Date might be null
+    return date ? new Date(date * 1000) : null;
   }
 
   async reportData(
@@ -188,6 +199,51 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
               invoice_prefix: datum.invoice_prefix,
               description: datum.description,
             },
+          })
+        );
+
+        return new DataResponse(report, req.extras, account.timezone);
+      case 'subscriptions':
+        // https://stripe.com/docs/api/subscriptions/list
+        req = await this.provider.requestReport(account.token, 'subscriptions', 'list', {
+          limit: 100,
+          created: {
+            gte: Math.floor(start.getTime() / 1000),
+            lte: Math.floor(end.getTime() / 1000),
+          },
+          ...config.page,
+        });
+        res = req.data;
+
+        report = [];
+        res.data.forEach((datum: any) =>
+          report.push({
+            date: new Date(datum.created * 1000), // Unix epoch
+            subscription: {
+              id: datum.id,
+              description: datum.description,
+              plan: datum.plan.id,
+              product_id: datum.plan.product, // TODO find a way to display product name currently it is id
+              quantity: datum.quantity,
+              interval: datum.plan.interval,
+              amount: datum.plan.amount,
+              status: datum.status,
+              created: this.validateDate(datum.created),
+              start_date: this.validateDate(datum.start_date),
+              current_period_start: this.validateDate(datum.current_period_start),
+              current_period_end: this.validateDate(datum.current_period_end),
+              trial_start: this.validateDate(datum.trial_start),
+              trial_end: this.validateDate(datum.trial_end),
+              application_fee_percent: datum.application_fee_percent,
+              canceled_at: this.validateDate(datum.canceled_at),
+              cancel_at_period_end: datum.cancel_at_period_end,
+              ended_at: this.validateDate(datum.ended_at),
+              invoice_id: datum.metadata.invoice_id,
+              invoice_name: datum.metadata.invoice_name,
+              created_by: datum.metadata.created_by,
+              receipt_id: datum.metadata.receipt_id,
+            },
+            customer_id: datum.customer, // for join
           })
         );
 

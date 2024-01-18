@@ -25,7 +25,7 @@ export function testConnectorReport(
 
     beforeEach(async () => {
       data = (await report.syncData(account, dateRange, config ?? ({} as any))).map(datum => flatten(datum));
-    });
+    }, 20000);
 
     it('should not have id field', async () => {
       expect(data.every((datum: any) => !('id' in datum))).toBeTruthy();

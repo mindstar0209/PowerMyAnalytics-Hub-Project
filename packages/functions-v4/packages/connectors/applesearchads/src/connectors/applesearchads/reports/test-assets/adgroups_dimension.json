@@ -1,0 +1,60 @@
+[
+  {
+    "id": 1076202623,
+    "campaignId": 1075906650,
+    "name": "as_de_de_ios_demo_h4554",
+    "cpaGoal": null,
+    "startTime": "2022-06-22T22:00:00.000",
+    "endTime": null,
+    "automatedKeywordsOptIn": false,
+    "targetingDimensions": {
+      "age": {"included": [{"minAge": 45, "maxAge": 54}]},
+      "gender": {"included": ["M"]},
+      "country": {"included": ["DE"]},
+      "adminArea": null,
+      "locality": null,
+      "deviceClass": {"included": ["IPAD", "IPHONE"]},
+      "daypart": null,
+      "appDownloaders": {"included": [], "excluded": []}
+    },
+    "orgId": 2982550,
+    "creationTime": "2022-06-23T11:34:32.399",
+    "pricingModel": "CPC",
+    "modificationTime": "2022-07-11T09:20:40.827",
+    "status": "PAUSED",
+    "servingStatus": "NOT_RUNNING",
+    "servingStateReasons": ["AD_GROUP_PAUSED_BY_USER"],
+    "displayStatus": "PAUSED",
+    "deleted": false,
+    "defaultBidAmount": {"amount": "7", "currency": "EUR"}
+  },
+  {
+    "id": 1076202622,
+    "campaignId": 1075906650,
+    "name": "as_de_de_ios_demo_h3544",
+    "cpaGoal": null,
+    "startTime": "2022-06-22T22:00:00.000",
+    "endTime": null,
+    "automatedKeywordsOptIn": false,
+    "targetingDimensions": {
+      "age": {"included": [{"minAge": 35, "maxAge": 44}]},
+      "gender": {"included": ["M"]},
+      "country": {"included": ["DE"]},
+      "adminArea": null,
+      "locality": null,
+      "deviceClass": {"included": ["IPAD", "IPHONE"]},
+      "daypart": null,
+      "appDownloaders": {"included": [], "excluded": []}
+    },
+    "orgId": 2982550,
+    "creationTime": "2022-06-23T11:34:32.254",
+    "pricingModel": "CPC",
+    "modificationTime": "2022-07-08T08:15:10.421",
+    "status": "PAUSED",
+    "servingStatus": "NOT_RUNNING",
+    "servingStateReasons": ["AD_GROUP_PAUSED_BY_USER"],
+    "displayStatus": "PAUSED",
+    "deleted": false,
+    "defaultBidAmount": {"amount": "7", "currency": "EUR"}
+  }
+]

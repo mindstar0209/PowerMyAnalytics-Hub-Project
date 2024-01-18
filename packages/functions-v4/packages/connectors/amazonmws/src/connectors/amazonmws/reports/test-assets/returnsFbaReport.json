@@ -1,0 +1,62 @@
+[
+  {
+    "return-date": "2023-06-28T17:39:38+05:30",
+    "order-id": "304-1846836-7187546",
+    "sku": "191793348957",
+    "asin": "B00L2H3B1U",
+    "fnsku": "X001AD0S4R",
+    "product-name": "REVANT Ersatzgläser Kompatibel mit Oakley Holbrook, Nichtpolarisiert, Dunkelbraun",
+    "quantity": "1",
+    "fulfillment-center-id": "KTW1",
+    "detailed-disposition": "SELLABLE",
+    "reason": "DAMAGED_BY_CARRIER",
+    "status": "Unit returned to inventory",
+    "license-plate-number": "LPNHK148952199",
+    "customer-comments": "Brauche doch das Glas für die XL Holbrook"
+  },
+  {
+    "return-date": "2023-06-28T17:17:49+05:30",
+    "order-id": "302-1698962-2626763",
+    "sku": "191793291338",
+    "asin": "B01GUL14PM",
+    "fnsku": "X00195IDQV",
+    "product-name": "REVANT Ersatzgläser Kompatibel mit Oakley Straight Jacket (2007), Polarisiert, Elite Schwarz",
+    "quantity": "1",
+    "fulfillment-center-id": "BTS2",
+    "detailed-disposition": "CUSTOMER_DAMAGED",
+    "reason": "DAMAGED_BY_CARRIER",
+    "status": "Unit returned to inventory",
+    "license-plate-number": "LPNHE738478458",
+    "customer-comments": ""
+  },
+  {
+    "return-date": "2023-06-28T15:47:36+05:30",
+    "order-id": "206-2797579-5094722",
+    "sku": "191793305646-UK",
+    "asin": "B009AWFM3E",
+    "fnsku": "X001C3I725",
+    "product-name": "Revant Replacement Lenses Compatible With Oakley Half Jacket 2.0 XL, Polarized, Stealth Black",
+    "quantity": "1",
+    "fulfillment-center-id": "CWL1",
+    "detailed-disposition": "DEFECTIVE",
+    "reason": "APPAREL_TOO_LARGE",
+    "status": "Unit returned to inventory",
+    "license-plate-number": "LPNWE174720208",
+    "customer-comments": "Did not fit my Oakley HJ 2.0 Xl"
+  },
+  {
+    "return-date": "2023-06-28T10:59:20+05:30",
+    "order-id": "303-8437146-1955559",
+    "sku": "191793320328",
+    "asin": "B00SW751ZC",
+    "fnsku": "X0017XLT75",
+    "product-name": "REVANT Ersatzgläser Kompatibel mit Oakley Half Jacket 2.0, Polarisiert, Schwarz Chrome MirrorShield",
+    "quantity": "1",
+    "fulfillment-center-id": "BTS2",
+    "detailed-disposition": "CUSTOMER_DAMAGED",
+    "reason": "MISORDERED",
+    "status": "Unit returned to inventory",
+    "license-plate-number": "LPNHK130469199",
+    "customer-comments": ""
+  }
+]

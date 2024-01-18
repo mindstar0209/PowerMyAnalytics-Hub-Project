@@ -118,7 +118,18 @@ export class CleanupCron {
       await doc.ref.delete();
     }
   }
-
+  async deleteOldOrganizationExports(orgId: string) {
+    const exportsCollection = await admin.firestore().collection('exports').get();
+    try {
+      for (const exportSnapshot of exportsCollection.docs) {
+        if (exportSnapshot.data().organization.id === orgId) {
+          await exportSnapshot.ref.delete();
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
   async deleteOldOrganizations() {
     const trashCollection = admin.firestore().collection('trash');
     const organizations = await admin.firestore().collection('organizations').get();
@@ -143,6 +154,7 @@ export class CleanupCron {
         if (graceDate < now) {
           console.log('Deleting', organizationSnapshot.id);
           await this.deleteInvitations('organizationId', organizationSnapshot.id);
+          await this.deleteOldOrganizationExports(organizationSnapshot.id);
           organization.trashedAt = new Date();
           await trashCollection.doc(organizationSnapshot.id).set(organization); // save a copy in the trash
           await organizationSnapshot.ref.delete();
@@ -156,9 +168,9 @@ export class CleanupCron {
   }
 
   async killSleepingDatabaseConnections() {
-    const connections = await sql.streamQuery('SHOW FULL PROCESSLIST');
+    const connections = await sql.query('SHOW FULL PROCESSLIST');
     const commands = [];
-    for await (const connection of connections) {
+    for (const connection of connections) {
       const isAsleepLong = connection.Command === 'Sleep' && Number(connection.Time) > 60;
       const isFirebaseLongQuery =
         connection.Command !== 'Sleep' &&

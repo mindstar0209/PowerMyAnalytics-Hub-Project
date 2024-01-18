@@ -51,7 +51,7 @@ require('esbuild')
     watch: args.has('--watch'),
     logLevel: 'error',
     // minify: true,
-    target: 'node16',
+    target: 'node18',
     format: 'cjs',
     external: [
       // Builtin node modules

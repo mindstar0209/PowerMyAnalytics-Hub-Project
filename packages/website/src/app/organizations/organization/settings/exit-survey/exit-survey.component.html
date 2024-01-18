@@ -1,0 +1,139 @@
+<ng-container *transloco="let t; read: 'organizations.organization.exitSurvey'" class="survey-container">
+  <mat-card class="survey-title flex-row-end">
+    <span class="flex-row">
+      <span class="space-between">
+        <mat-panel-title style="font-size: 20px">{{ t('title') }}</mat-panel-title>
+        <button mat-icon-button (click)="dialogRef.close()" type="button">
+          <mat-icon fontIcon="close" class="close-icon-button"></mat-icon>
+        </button>
+      </span>
+      <mat-card-subtitle>{{ t('subtitle') }}</mat-card-subtitle>
+    </span>
+  </mat-card>
+  <ng-container mat-dialog-content class="survey-dialog-content">
+    <form [formGroup]="surveyForm" mat-dialog-content class="survey-dialog-content">
+      <mat-card class="survey-card">
+        <mat-panel-title>We are sorry to see you leave, </mat-panel-title>
+        <mat-panel-title>Which best describes you? *</mat-panel-title>
+        <br />
+        <mat-radio-group formControlName="reason">
+          <mat-radio-button [value]="t('noInterest')">{{ t('noInterest') }}</mat-radio-button>
+          <mat-radio-button [value]="t('mistake')">{{ t('mistake') }}</mat-radio-button>
+          <mat-radio-button [value]="t('developOwn')">{{ t('developOwn') }}</mat-radio-button>
+          <mat-radio-button [value]="t('movingService')">{{ t('movingService') }}</mat-radio-button>
+          <mat-radio-button [value]="t('userLeft')">{{ t('userLeft') }}</mat-radio-button>
+          <br />
+          <mat-radio-button [value]="t('other')">{{ t('other') }}</mat-radio-button>
+        </mat-radio-group>
+        <br />
+        <mat-form-field
+          appearance="fill"
+          *ngIf="surveyForm.get('reason').value === t('other')"
+          class="flex-row-align-center full-width survey-multiline-form-field">
+          <mat-label>Please specify</mat-label>
+          <input matInput formControlName="otherReason" />
+        </mat-form-field>
+
+        <div appearance="fill" *ngIf="surveyForm.get('reason').value === t('movingService')">
+          <br />
+          <mat-panel-title>Which Power My Analtyics competitor did you end up going with?</mat-panel-title>
+          <br />
+          <mat-radio-group formControlName="movingToCompetitor">
+            <mat-radio-button value="Adverity">Adverity</mat-radio-button>
+            <mat-radio-button value="Funnel">Funnel</mat-radio-button>
+            <mat-radio-button value="Supermetrics">Supermetrics</mat-radio-button>
+            <mat-radio-button value="otherCompetitor">Other</mat-radio-button>
+          </mat-radio-group>
+        </div>
+        <mat-form-field
+          class="flex-row-align-center full-width survey-multiline-form-field"
+          appearance="fill"
+          *ngIf="surveyForm.get('movingToCompetitor').value === 'otherCompetitor'">
+          <mat-label>Please specify</mat-label>
+          <input matInput formControlName="otherCompetitor" />
+        </mat-form-field>
+      </mat-card>
+      <br />
+      <mat-card class="survey-card">
+        <mat-panel-title
+          >Power My Analytics
+          <span style="border-bottom: 1px solid"
+            >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          </span>
+          . (Check all the boxes that apply to you.)</mat-panel-title
+        >
+        <br />
+        <mat-checkbox formControlName="noDataSources" (change)="onCheckboxChange(t('noDataSource'))"
+          >{{ t('noDataSource') }}
+        </mat-checkbox>
+        <mat-checkbox formControlName="noDataDestinations" (change)="onCheckboxChange(t('noDataDestination'))"
+          >{{ t('noDataDestination') }}
+        </mat-checkbox>
+        <mat-checkbox formControlName="noFeatures" (change)="onCheckboxChange(t('noFeatures'))"
+          >{{ t('noFeatures') }}
+        </mat-checkbox>
+        <mat-checkbox formControlName="issuesOrErrors" (change)="onCheckboxChange(t('issuesOrErrors'))"
+          >{{ t('issuesOrErrors') }}
+        </mat-checkbox>
+        <mat-checkbox formControlName="pricey" (change)="onCheckboxChange(t('pricey'))"
+          >{{ t('pricey') }}
+        </mat-checkbox>
+        <mat-checkbox formControlName="difficult" (change)="onCheckboxChange(t('difficult'))"
+          >{{ t('difficult') }}
+        </mat-checkbox>
+        <br />
+        <div *ngIf="surveyForm.get('pricey').value">
+          <br />
+          <mat-panel-title>What is your budget? Did you find a cheaper solution?</mat-panel-title>
+          <br />
+          <br />
+          <mat-form-field appearance="fill" class="flex-row-align-center full-width survey-multiline-form-field">
+            <mat-label>Please Specify</mat-label>
+            <textarea matInput formControlName="priceyReason"></textarea>
+          </mat-form-field>
+        </div>
+        <div *ngIf="surveyForm.get('noDataSources').value">
+          <br />
+          <mat-panel-title
+            >What additional sources did you need?
+            <mat-form-field appearance="fill" class="flex-row-align-center full-width survey-multiline-form-field">
+              <mat-label>Please specify</mat-label>
+              <textarea matInput formControlName="requestMoreDataSources"></textarea>
+            </mat-form-field>
+          </mat-panel-title>
+        </div>
+        <div *ngIf="surveyForm.get('issuesOrErrors').value">
+          <br />
+          <mat-panel-title
+            >Did you
+            <a class="link" href="https://support.powermyanalytics.com/portal/en/kb/articles/submit-a-ticket"
+              >submit a support ticket</a
+            >?</mat-panel-title
+          >
+          <mat-radio-group formControlName="supportTicket">
+            <mat-radio-button value="Yes">Yes</mat-radio-button>
+            <mat-radio-button value="No">No</mat-radio-button>
+          </mat-radio-group>
+        </div>
+      </mat-card>
+      <br />
+      <span class="survey-button-container full-width space-between">
+        <button mat-flat-button class="button-warn" *ngIf="isAdmin" (click)="adminCancel()">
+          <mat-icon fontIcon="logout"></mat-icon>
+          Admin Cancel
+        </button>
+        <button
+          mat-flat-button
+          class="button-warn"
+          [disabled]="surveyReported || !isFormStateChanged"
+          type="submit"
+          (click)="onSubmit()">
+          <mat-icon class="button-icon">logout</mat-icon>
+          {{ t('cancelSubscription') }}
+        </button>
+      </span>
+    </form>
+  </ng-container>
+  <mat-progress-bar class="progress-bar" color="accent" *ngIf="surveyReported" mode="indeterminate"></mat-progress-bar>
+</ng-container>

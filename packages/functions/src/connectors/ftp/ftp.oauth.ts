@@ -35,13 +35,8 @@ class SFTPClient {
   // This method will create the folder in the remote directory if it doesn't exist, will do nothing if exists.
   // ensure that this behaviour is acceptable for your use case;
   async ensureDir(remoteDir: string) {
-    try {
-      this.wd = remoteDir;
-      return this.client.mkdir(remoteDir, true);
-    } catch (e) {
-      console.error(e);
-      throw e;
-    }
+    this.wd = remoteDir;
+    return await this.client.mkdir(remoteDir, true);
   }
 
   async clearWorkingDir() {
@@ -49,21 +44,19 @@ class SFTPClient {
   }
 
   async uploadFrom(data: string, dest: string) {
-    try {
-      return new Promise((resolve, reject) => {
-        console.log('uploading', `${this.wd}/${dest}`);
-        const stream = this.client.createWriteStream(`${this.wd}/${dest}`);
-        stream.on('close', () => {
-          console.log('upload complete');
-          resolve(true);
-        });
-        stream.write(data);
-        stream.end();
+    return new Promise((resolve, reject) => {
+      console.log('uploading', `${this.wd}/${dest}`);
+      const stream = this.client.createWriteStream(`${this.wd}/${dest}`);
+      stream.on('close', () => {
+        console.log('upload complete');
+        resolve(null);
       });
-    } catch (e) {
-      console.error(e);
-      throw e;
-    }
+      stream.on('error', (e: any) => {
+        reject(e);
+      });
+      stream.write(data);
+      stream.end();
+    });
   }
 }
 export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccount> {
@@ -144,13 +137,13 @@ export class FTPOAuthProvider extends ConnectorCredentialsOAuthProvider<FTPAccou
     const [host, port] = token.host.split(':');
     const password = decrypt(token.password);
     try {
-      const connection = await client.connect({
+      await client.connect({
         host: host,
         port: port ?? '22',
         username: token.user,
         password,
       });
-      return new SFTPClient(connection);
+      return new SFTPClient(client);
     } catch (e) {
       console.log('SFTP connect error:', e);
       throw e;

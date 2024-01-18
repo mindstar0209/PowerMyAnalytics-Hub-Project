@@ -25,6 +25,7 @@ export interface DbTaskParams {
   table: string;
   override: 'all' | 'dates' | 'none';
   dateColumn: string;
+  childTables?: string[];
 }
 
 export interface Job {
@@ -43,26 +44,28 @@ export interface Job {
 export interface Task extends Job {
   jobId: string;
   time: number;
+  scheduleDelaySeconds?: number;
 
   async?: any;
   page?: any;
 
-  failed?: number; // TODO: get this from Google Cloud Tasks
+  resets?: number;
+  failed?: number;
   errors?: string[]; // TODO: get this from Google Cloud Tasks
 }
 
 export type TaskLike = Job | Task;
 
 export abstract class Scheduler {
-  static FAILED_TOLERANCE = 50; // Should perhaps get this parameter from the queue object.
+  static FAILED_TOLERANCE = 3;
+  static RESET_TOLERANCE = 3;
+  static RETRY_TOLERANCE = 50;
 
   schedule: string | null = '0 * * * *'; // Run every hour
 
   // Prefer as little memory as possible!
   memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB';
   gen2Memory: MemoryOption = '2GiB';
-
-  retries = 3; // Retry 3 times, override with 50 for connectors that throw TryAgainSoonError
 
   // Scheduler rate limits
   maxConcurrentDispatches = 1000; // Defaults to 1000
@@ -74,7 +77,7 @@ export abstract class Scheduler {
   readonly instanceRef: Reference = this.ref.child(this.path);
   readonly manageRef: Reference = this.instanceRef.child('management');
 
-  readonly bucket!: Bucket;
+  bucket!: Bucket;
 
   protected constructor(
     public path: string,
@@ -129,8 +132,12 @@ export abstract class Scheduler {
     const canRun = await this.canRun(task, this.manageRef);
     if (!canRun) {
       console.log('Cannot run', task);
-      throw new TryAgainSoonError();
+      console.log('before scheduler task.jobId', task.jobId);
+      task.scheduleDelaySeconds = task.scheduleDelaySeconds || 60;
+      await this.createTasks([task], false, false); // Create future tasks
+      return;
     }
+    task.scheduleDelaySeconds = 0;
     await this.preRun(task);
 
     // Log task info
@@ -169,30 +176,52 @@ export abstract class Scheduler {
       console.error(e);
 
       updatePayload.error = e.message;
-      const errorCount = taskExecutionCount + 1;
-      updatePayload.errorCount = errorCount;
 
-      // Async job reset by creating a new task
-      if (e instanceof TryAgainSoonResetAuxiliaryError) {
-        delete task.async;
-        delete task.page;
-        await this.createTasks([task]);
-      }
-
-      if (e.status === 400 || e.status === 401 || e.status === 403) {
-        // httpErrors permanent errors
-        e.permanent = true;
-      }
-
-      // Update the job with the error, if it is the last execution
-      if ((errorCount >= Scheduler.FAILED_TOLERANCE && !e.temporary) || e.permanent) {
-        await this.updateTaskJob(task, {
-          finishDate: mysqlDate(new Date()),
-          status: 'failed',
-          error: e.message || 'Unknown',
-        });
-      } else {
+      if (e instanceof TryAgainSoonError) {
+        // only TryAgainSoonError is using the queue retry mechanism, others are handled by the scheduler
         rethrow = e;
+      } else {
+        let isLastExecution = false;
+
+        if (e instanceof TryAgainSoonResetAuxiliaryError) {
+          // Update the job before re-queueing
+          task.resets = (task.resets || 0) + 1;
+          if (task.resets < Scheduler.RESET_TOLERANCE) {
+            delete task.async;
+            delete task.page;
+            delete task.failed;
+          } else {
+            isLastExecution = true;
+          }
+        } else {
+          // Other errors
+          const errorCount = (task.failed || 0) + 1;
+          updatePayload.errorCount = errorCount;
+
+          if (errorCount < Scheduler.FAILED_TOLERANCE) {
+            // Update the job before re-queueing
+            task.failed = errorCount;
+          } else {
+            isLastExecution = true;
+          }
+        }
+
+        if (e.permanent || e.status === 400 || e.status === 401 || e.status === 403) {
+          // httpErrors permanent errors
+          isLastExecution = true;
+        }
+
+        // Update the job with the error, if it is the last execution
+        if (isLastExecution) {
+          await this.updateTaskJob(task, {
+            finishDate: mysqlDate(new Date()),
+            status: 'failed',
+            error: e.message || 'Unknown',
+          });
+        } else {
+          // Re-queue the task
+          await this.createTasks([task]);
+        }
       }
 
       await this.failurePostRun(task, this.manageRef); // Post run
@@ -341,18 +370,25 @@ export abstract class Scheduler {
       await this.trackTasks(tasks, isNewTasks);
     }
 
-    console.log('Enqueueing tasks');
+    console.log('Enqueueing tasks', tasks);
     const queue = (name: string) => getFunctions().taskQueue(`${name}-tasks`);
 
     let succeeded = 0;
     const tasksChunks = chunkArray(tasks, 1000); // connect EMFILE error, limit open sockets
     for (const chunk of tasksChunks) {
-      await Promise.allSettled(chunk.map(t => queue(t.queue ?? this.path).enqueue(t))).then(results => {
+      const promises = chunk.map(t => {
+        const queuePath = t.queue ?? this.path;
+
+        const enqueue = () => queue(queuePath).enqueue(t, {scheduleDelaySeconds: t.scheduleDelaySeconds || 0});
+        return enqueue().catch(enqueue).catch(enqueue); // try to enqueue 3 times
+      });
+
+      await Promise.allSettled(promises).then(results => {
         for (const result of results) {
           if (result.status === 'fulfilled') {
             succeeded++;
           } else {
-            console.error('Task enqueue error', result.reason); // TODO consider re-run failed enqueues
+            console.error('Task enqueue error', result.reason);
           }
         }
       });
@@ -407,7 +443,7 @@ export abstract class Scheduler {
         query: 'query' in t ? JSON.stringify(t.query) : null,
         tracker: t.tracker,
       }));
-      const log = await SystemLogsService.log('jobs', jobs);
+      const log = await SystemLogsService.log('jobs', jobs, 60000);
       let insertId = log.insertId as number;
       // First add jobId to noTrackers tasks
       for (const task of noTrackers) {
@@ -453,7 +489,7 @@ export abstract class Scheduler {
         })
         .tasks.taskQueue({
           retryConfig: {
-            maxAttempts: this.retries,
+            maxAttempts: Scheduler.RETRY_TOLERANCE,
             minBackoffSeconds: 60,
           },
           rateLimits: {

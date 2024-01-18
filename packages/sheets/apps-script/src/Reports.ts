@@ -786,11 +786,16 @@ class Reports {
     tokenOverride: string,
     isScheduledRefresh: boolean = false,
     isScheduledHourly: boolean = false,
-    isScheduledHourlyUpdateAll: boolean = false
+    isScheduledHourlyUpdateAll: boolean = false,
+    reportsList?: Report[]
   ) {
     // Refresh all reports, or the single report with the given ID
-
-    let reports: Report[] = this.getReports(spreadsheetId, true);
+    let reports: Report[];
+    if (!reportsList || reportsList.length === 0) {
+      reports = this.getReports(spreadsheetId, true);
+    } else {
+      reports = reportsList;
+    }
     let isReportsFiltered = false;
 
     if (reportId !== '') {

@@ -22,6 +22,8 @@ import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {Router} from '@angular/router';
 import {SettingsService} from '@core/services/settings/settings.service';
 import {BillingService} from '@core/services/billing/billing.service';
+import {ExitSurveyComponent} from './exit-survey/exit-survey.component';
+import {PauseSurveyComponent} from './pause-survey/pause-survey.component';
 
 interface SettingItem {
   itemKey: string;
@@ -57,7 +59,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   urlSupport = 'https://support.powermyanalytics.com/portal/en/newticket';
   urlSupportCancel = 'https://support.powermyanalytics.com/portal/en/kb/articles/cancelling-your-account';
 
-  // Currrent organiztion and user
+  // Current organization and user
   organizationId: string;
   organization: OrganizationModel;
   user: UserModel;
@@ -68,6 +70,9 @@ export class SettingsComponent extends BaseComponent implements OnInit {
 
   // Hub settings
   form: FormGroup;
+  organizationName = '';
+  originalName = '';
+  showSaveButton = false;
 
   // Other settings
   settingGroups: SettingGroup[] = [
@@ -173,7 +178,8 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     private router: Router,
     private dialog: MatDialog,
     private settingsService: SettingsService,
-    public billingService: BillingService
+    public billingService: BillingService,
+    public survey: MatDialog
   ) {
     super();
   }
@@ -228,7 +234,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       )
       .subscribe();
 
-    // Set first organization as the default if the user does not have a default organization
+    // Set the first organization as the default if the user does not have a default organization
     this.organizationsState$
       .pipe(
         filter(state => state && state.isInitialized),
@@ -240,43 +246,113 @@ export class SettingsComponent extends BaseComponent implements OnInit {
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+    this.form
+      .get('organizationName')
+      .valueChanges.pipe(
+        distinctUntilChanged(),
+        tap(value => {
+          this.showSaveButton = value !== this.organization.name;
+        })
+      )
+      .subscribe();
   }
-
-  setDefaultOrganization(organizationId: string) {
-    this.defaultOrganizationId = organizationId;
-    this.settingsService.updateSettingUser(this.user.uid, 'defaultOrganization', this.defaultOrganizationId);
-
-    const messageNotify = this.transloco.translate(this.translationPathRoot + 'defaultOrganizationUpdated');
-    this.snackBar.open(messageNotify, null, {
-      duration: 3000,
+  resetOrganizationName() {
+    this.form.patchValue({organizationName: this.organization.name});
+  }
+  async openExitSurvey(id, confirm, content) {
+    const dialogRef = this.survey.open(ExitSurveyComponent, {
+      width: '80%',
+      minWidth: '588px',
+      minHeight: '366px',
+      maxWidth: '765px',
+      autoFocus: false,
+      panelClass: ['survey-dialog'],
+      data: {
+        admin: this.user.isAdmin,
+        subId: this.organization.billing.subscriptionId,
+      },
     });
-  }
 
-  changeMode() {
-    this.settingsService.updateSettingUser(this.user.uid, 'defaultModeDark', this.defaultModeDark);
-
-    const messageNotify = this.transloco.translate(this.translationPathRoot + 'defaultModeUpdated');
-    this.snackBar.open(messageNotify, null, {
-      duration: 3000,
-    });
-  }
-
-  hyphenateId(id: string): string {
-    let hyphenated = '';
-
-    for (let i = 0; i <= id.length; i++) {
-      hyphenated += id.charAt(i);
-      if (i % 5 === 0) {
-        hyphenated += '-';
+    dialogRef.afterClosed().subscribe(async result => {
+      try {
+        if (result === 'adminCancel') {
+          await this.cancelSubscription(id, confirm, content);
+        }
+        if (result === true) {
+          this.snackBar.open('Thank you for your feedback!' + '\n', null, {
+            duration: 5000,
+            verticalPosition: 'bottom',
+          });
+          await this.cancelSubscription(id, confirm, content);
+        }
+      } catch (e) {
+        throw e.message;
       }
-    }
+    });
+  }
+  async openPauseSurvey(status, confirm) {
+    const dialogRef = this.survey.open(PauseSurveyComponent, {
+      width: '80%',
+      minWidth: '588px',
+      minHeight: '366px',
+      maxWidth: '765px',
+      autoFocus: false,
+      panelClass: ['survey-dialog'],
+      data: {
+        admin: this.user.isAdmin,
+        subId: this.organization.billing.subscriptionId,
+      },
+    });
 
-    return hyphenated;
+    dialogRef.afterClosed().subscribe(async result => {
+      try {
+        if (result === 'adminCancel') {
+          await this.pauseTogglePlan(status, confirm);
+        }
+        if (result === true) {
+          this.snackBar.open('Thank you for your feedback!' + '\n', null, {
+            duration: 5000,
+            verticalPosition: 'bottom',
+          });
+          await this.pauseTogglePlan(status, confirm);
+        }
+      } catch (e) {
+        throw e.message;
+      }
+    });
+  }
+
+  async setDefaultOrganization(organizationId: string) {
+    let messageNotify = this.transloco.translate(this.translationPathRoot + 'defaultOrganizationUpdated');
+    this.defaultOrganizationId = organizationId;
+    try {
+      await this.settingsService.updateSettingUser(this.user.uid, 'defaultOrganization', this.defaultOrganizationId);
+    } catch (e) {
+      messageNotify = 'Setting default organization failed.';
+      console.error(e.message);
+    }
+    this.snackBar.open(messageNotify, null, {
+      duration: 3000,
+    });
+  }
+
+  async changeMode() {
+    let messageNotify = this.transloco.translate(this.translationPathRoot + 'defaultModeUpdated');
+    try {
+      await this.settingsService.updateSettingUser(this.user.uid, 'defaultModeDark', this.defaultModeDark);
+    } catch (e) {
+      messageNotify = 'Settings default mode failed.';
+      console.error(e.message);
+    }
+    this.snackBar.open(messageNotify, null, {
+      duration: 3000,
+    });
   }
 
   setOrganizationName() {
     const name = this.form.get('organizationName').value;
     this.store.dispatch(new SetOrganizationName(name));
+    this.showSaveButton = false;
   }
 
   cancelSubscription(organizationId: string, title: string, message: string = '') {
@@ -303,7 +379,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       .subscribe();
   }
 
-  reactivateSubscription(organizationId: string, title: string, message: string = '') {
+  async reactivateSubscription(organizationId: string, title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
     dialogRef.componentInstance.action
@@ -313,9 +389,9 @@ export class SettingsComponent extends BaseComponent implements OnInit {
         switchMap(() => this.store.dispatch(new ReactivateSubscription(organizationId))),
         tap(() => {
           // Notify user of reactivation and instruct user to update payment method if the subscription was "cancelled_from_dunning"
-          let translationKey = 'subscriptionReativated';
+          let translationKey = 'subscriptionReactivated';
           if (this.organization.billing.status === 'cancelled_from_dunning') {
-            translationKey = 'subscriptionReativatedDunning';
+            translationKey = 'subscriptionReactivatedDunning';
           }
 
           const messageNotify = this.transloco.translate(this.translationPathRoot + translationKey);
@@ -324,12 +400,12 @@ export class SettingsComponent extends BaseComponent implements OnInit {
           });
         }),
         catchError(this.handleError.bind(this)),
-        tap(() => {
+        tap(async () => {
           dialogRef.close();
 
           // Navigate to billing page so user can update payment
           if (this.organization.billing.status === 'cancelled_from_dunning') {
-            this.router.navigate(['organizations', this.organizationId, 'billing']);
+            await this.router.navigate(['organizations', this.organizationId, 'billing']);
           }
         }),
         takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
@@ -422,11 +498,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   }
 
   isSettingDisabled(settingGroupKey: string) {
-    if (settingGroupKey === 'sql' && !this.isPlanEnterprise) {
-      return true;
-    }
-
-    return false;
+    return settingGroupKey === 'sql' && !this.isPlanEnterprise;
   }
 
   isSettingItemRepeated(settingGroupKey: string, index: number) {
@@ -490,7 +562,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     }
   }
 
-  settingSave(settingGroupKey: string) {
+  async settingSave(settingGroupKey: string) {
     if (settingGroupKey === 'sql') {
       // Setting (SQL warehouse) is handled explicitly
 
@@ -500,7 +572,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
         window.open(this.urlSupport, '_blank');
       } else {
         // Configure SQL warehouse
-        this.router.navigate(['organizations', this.organizationId, 'integrations', 'sql']);
+        await this.router.navigate(['organizations', this.organizationId, 'integrations', 'sql']);
       }
     } else {
       // Settings (generic) are saved in 'users' or 'organizations' Firestore collection

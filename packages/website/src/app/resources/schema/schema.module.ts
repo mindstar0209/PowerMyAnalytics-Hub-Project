@@ -20,6 +20,7 @@ import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {SchemaComponent} from './schema.component';
 import {ConnectorsState} from '@store/connectors/connectors.state';
 import {ConnectorState} from '@store/connector/connector.state';
+import {MatMenuModule} from '@angular/material/menu';
 
 @NgModule({
   declarations: [SchemaComponent],
@@ -42,6 +43,7 @@ import {ConnectorState} from '@store/connector/connector.state';
     MatInputModule,
     MatCardModule,
     MatSlideToggleModule,
+    MatMenuModule,
   ],
 })
 export class SchemaModule {}

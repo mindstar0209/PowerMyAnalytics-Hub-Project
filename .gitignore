@@ -14,3 +14,4 @@ node_modules
 /packages/sheets/apps-script/dist/
 **/local scripts
 .vscode/
+./remove_node_modules.zsh

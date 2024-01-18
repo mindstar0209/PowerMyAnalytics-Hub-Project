@@ -184,6 +184,9 @@ export const tiktokAdsMetrics: string[] = [
   'total_product_details_page_browse_value',
   'on_web_order',
   'total_on_web_order_value',
+  'total_onsite_on_web_cart_value',
+  'onsite_on_web_cart',
+  'onsite_shopping',
 ];
 
 export const tiktokStatus: Dictionary = {

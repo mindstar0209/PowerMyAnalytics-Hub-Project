@@ -1,5 +1,5 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {Schema, SchemaItem} from '@pma/shared/types/connector';
+import {DummyValue, FakerType, Schema, SchemaItem} from '@pma/shared/types/connector';
 import * as httpErrors from 'http-errors';
 import {isEqual} from 'lodash';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
@@ -8,6 +8,7 @@ import {FirebaseDatabase, Reference} from '@firebase/database-types';
 import {ProviderAccountDocument} from '../../account.document';
 import {currencies} from '@pma/shared/utils/currencies/currencies';
 import {cachedMethod} from '@pma/shared/utils/cached-method/cached-method';
+import {CompetitorInfo} from '@pma/shared/interfaces/competitor-info';
 
 export const DEFAULT_LANG = 'en';
 export const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);
@@ -25,9 +26,18 @@ interface SchemaMetadataItem {
   description: string;
   isHidden: boolean;
   isAdvanced: boolean;
+  isPII?: boolean; // Personally identifiable information
+  competitors?: {
+    [key: string]: CompetitorInfo;
+  };
+  faker?: FakerType;
+  dummy?: DummyValue;
 }
 
 type InitialPartialColumn = {name: string; label: string; semantics: SchemaItem['semantics']} & Partial<SchemaItem>;
+
+const isColumnTypeNumber = (column: InitialPartialColumn) =>
+  column.semantics && column.semantics.semanticType === 'NUMBER';
 
 const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   live: column => (column.live = true),
@@ -36,7 +46,6 @@ const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   boolean: column => (column.dataType = 'BOOLEAN'),
   dimension: column => {
     column.semantics.conceptType = 'DIMENSION';
-    column.semantics.semanticType = 'TEXT';
   },
   month: column => {
     column.semantics.semanticType = 'YEAR_MONTH';
@@ -50,11 +59,21 @@ const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   city: column => (column.semantics.semanticType = 'CITY'),
   region: column => (column.semantics.semanticType = 'REGION'),
   region_code: column => (column.semantics.semanticType = 'REGION_CODE'),
-  percent: column => (column.semantics.semanticType = 'PERCENT'),
-  duration: column => (column.semantics.semanticType = 'DURATION'),
+  percent: column => {
+    if (isColumnTypeNumber(column)) {
+      column.semantics.semanticType = 'PERCENT';
+    }
+  },
+  duration: column => {
+    if (isColumnTypeNumber(column)) {
+      column.semantics.semanticType = 'DURATION';
+    }
+  },
   currency: column => {
-    column.semantics.semanticGroup = 'CURRENCY';
-    column.semantics.semanticType = 'CURRENCY_USD';
+    if (isColumnTypeNumber(column)) {
+      column.semantics.semanticGroup = 'CURRENCY';
+      column.semantics.semanticType = 'CURRENCY_USD';
+    }
   },
   metro_code: () => {
     // Has a special inline handler
@@ -165,6 +184,10 @@ export class ConnectorSchema {
           semantics = {conceptType: 'METRIC', semanticGroup: 'NUMERIC', semanticType: 'NUMBER'};
         } else {
           semantics = {conceptType: 'DIMENSION', semanticType: 'TEXT'};
+        }
+
+        if (id.toLowerCase().endsWith('_id')) {
+          semantics.conceptType = 'DIMENSION';
         }
 
         const column: InitialPartialColumn = {
@@ -333,6 +356,7 @@ export class ConnectorSchema {
     for (const item of items) {
       const data: any = metadata[item.name as string] || {};
       item.label = data.label || item.label;
+
       item.description = data.description || item.description || '';
 
       if (data.isPII) {
@@ -404,6 +428,13 @@ export class ConnectorSchema {
     // Update metadata in the database
     if (!isEqual(metadata, newMetadata)) {
       await metadataRef.set(newMetadata);
+    }
+
+    // Must be done after metadataRef is updated
+    for (const item of newItems) {
+      if (item.collection) {
+        item.label += ' [collection]';
+      }
     }
 
     if (hideFields) {

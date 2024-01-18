@@ -153,7 +153,7 @@ export class PinterestAdsConnector extends DataConnector<
   dataStudioConfig = {
     appsScriptId: '1aKJ39L9SobAI-TTURbnfX7mj5_eSBUC3HJMRCaeJTUMw65rQ-rfoSdsi',
     deploymentId: 'AKfycbyXwkZCuW8YOjNrOJaPs1kQ6Xx8j3Baur08VbumE7pcHxt92AkaZZGvAu56z04K2uSi',
-    templateId: 'ca1907b3-79af-4a81-8e19-ce1ef43a82b6',
+    templateId: '852acfed-1252-4e10-9b0a-8f7007be71fe',
   };
 
   reportTypes: PinterestAdsType[] = pinterestAdsAccountReportTypes.concat(pinterestAdsAttributionReportTypes);

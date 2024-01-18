@@ -62,6 +62,8 @@ export class NavSideComponent implements OnInit {
           return ['organizations', this.organizationId, menuGroup.groupRoute, groupItem.route, 'google_bigquery'];
         } else if (groupItem.textKey === 'ftp') {
           return ['organizations', this.organizationId, menuGroup.groupRoute, groupItem.route, 'ftp'];
+        } else if (groupItem.textKey === 'mysql') {
+          return ['organizations', this.organizationId, menuGroup.groupRoute, groupItem.route, 'mysql'];
         }
       } else {
         return ['organizations', this.organizationId, menuGroup.groupRoute, groupItem.route];

@@ -1,0 +1,29 @@
+[
+  {
+    "date": "2021-06-29 00:00:00.0",
+    "campaign_name": "The UVM Health Network - Coronavirus - Acquisition - Web Engagement",
+    "campaign": "7172377",
+    "clicks": 465,
+    "impressions": 419760,
+    "visible_impressions": 157129,
+    "spent": 216.61,
+    "conversions_value": 1,
+    "roas": 2,
+    "ctr": 0.1107775871926815,
+    "vctr": 0.2959351870119456,
+    "cpm": 0.52,
+    "vcpm": 1.38,
+    "cpc": 0.466,
+    "campaigns_num": 1,
+    "cpa": 42,
+    "cpa_clicks": 43,
+    "cpa_views": 44,
+    "cpa_actions_num": 45,
+    "cpa_actions_num_from_clicks": 46,
+    "cpa_actions_num_from_views": 47,
+    "cpa_conversion_rate": 48,
+    "cpa_conversion_rate_clicks": 49,
+    "cpa_conversion_rate_views": 50,
+    "currency": "USD"
+  }
+]

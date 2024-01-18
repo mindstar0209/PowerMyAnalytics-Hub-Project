@@ -88,6 +88,7 @@ export class AdRollAPIClient {
   }
 
   async getOrganization() {
+    // https://apidocs.nextroll.com/graphql-reporting-api/examples.html#id2
     const res = await this.request('organization/get');
     return res.data;
   }
@@ -97,7 +98,6 @@ export class AdRollAPIClient {
     return res.data.map((a: any) => ({name: a.name, eid: a.eid, currency: a.currency}));
   }
 
-  // TODO regenerate test-assets/advertisablesReport.json
   async advertisablesReport(eid: string, dateRange: DateRange, currency: string, fields?: string[]) {
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
@@ -116,7 +116,6 @@ export class AdRollAPIClient {
     return this.requestReport(query);
   }
 
-  // TODO regenerate test-assets/campaignsReport.json
   async campaignsReport(eid: string, dateRange: DateRange, currency: string, fields?: string[]) {
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
@@ -165,7 +164,6 @@ export class AdRollAPIClient {
     return this.requestReport(query);
   }
 
-  // TODO regenerate test-assets/domainReport.json
   async domainReport(eid: string, dateRange: DateRange, currency: string, fields?: string[]) {
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);

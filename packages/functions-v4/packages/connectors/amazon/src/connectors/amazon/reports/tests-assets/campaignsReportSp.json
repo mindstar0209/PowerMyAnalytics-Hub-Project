@@ -1,0 +1,39 @@
+{
+  "campaigns": [
+    {
+      "budget": [{"budget": 5, "budgetType": "DAILY"}],
+      "campaignId": "256138329581371",
+      "dynamicBidding": [{"placementBidding": [], "strategy": "AUTO_FOR_SALES"}],
+      "endDate": "2023-12-31",
+      "name": "Fisherman's Caps",
+      "startDate": "2017-02-09",
+      "state": "ENABLED",
+      "targetingType": "AUTO"
+    },
+    {
+      "budget": [{"budget": 2, "budgetType": "DAILY"}],
+      "campaignId": "71337208137835",
+      "dynamicBidding": [
+        {"placementBidding": [{"percentage": 50, "placement": "PLACEMENT_TOP"}], "strategy": "LEGACY_FOR_SALES"}
+      ],
+      "endDate": "2023-12-31",
+      "name": "Olive Oil Soap",
+      "startDate": "2017-02-19",
+      "state": "PAUSED",
+      "targetingType": "MANUAL"
+    },
+    {
+      "budget": [{"budget": 20, "budgetType": "DAILY"}],
+      "campaignId": "86838977871481",
+      "dynamicBidding": [
+        {"placementBidding": [{"percentage": 50, "placement": "PLACEMENT_TOP"}], "strategy": "AUTO_FOR_SALES"}
+      ],
+      "endDate": "2023-12-31",
+      "name": "General Items",
+      "startDate": "2017-02-20",
+      "state": "ENABLED",
+      "targetingType": "MANUAL"
+    }
+  ],
+  "totalResults": 3
+}

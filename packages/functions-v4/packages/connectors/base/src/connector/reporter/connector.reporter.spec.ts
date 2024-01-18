@@ -142,7 +142,7 @@ describe('ConnectorReporter V3 Compatability', () => {
     params.fields = new Set(['Subscription', 'Trial']);
     const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
     await report.init();
-    const response = await report.getWrapped();
+    const response = await report.get();
 
     expect(response.schema.map(f => f.name)).toEqual(['Subscription', 'Trial']);
     expect(response.executionId).toEqual('test-executionId');
@@ -218,7 +218,7 @@ describe('ConnectorReporter V3 Compatability', () => {
     const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
     await report.init();
     // Used to throw: "TypeError: Reduce of empty array with no initial value"
-    await expect(report.getWrapped()).resolves.toBeTruthy();
+    await expect(report.get()).resolves.toBeTruthy();
   });
 
   it('should not join when it is not necessary', async () => {
@@ -254,7 +254,7 @@ describe('ConnectorReporter V3 Compatability', () => {
         },
       ])
     );
-    const response = await report.getWrapped();
+    const response = await report.get();
     expect(sqlSpy).not.toHaveBeenCalled();
     expect(response.data).toEqual([
       {
@@ -299,7 +299,7 @@ describe('ConnectorReporter V3 Compatability', () => {
     const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
     await report.init();
 
-    const response = await report.getWrapped();
+    const response = await report.get();
 
     expect(response.data).toEqual([]);
   });

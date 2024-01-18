@@ -460,12 +460,12 @@ export class ConnectorReporter {
     return this.collection.extract(data);
   }
 
-  *buildStringResponse(data: any[], schema: Schema, executionId: string | null) {
+  async *buildStringResponse(data: any[], schema: Schema, executionId: string | null) {
     const startChunk = JSON.stringify({schema, executionId, data: []}).slice(0, -2);
     yield startChunk;
 
     let isPrev = false;
-    for (const row of data) {
+    for await (const row of data) {
       const chunk = (isPrev ? ',' : '') + JSON.stringify(row);
       yield chunk;
       isPrev = true;
@@ -478,10 +478,10 @@ export class ConnectorReporter {
     // This method wraps `getWrapped`, and logs the report request to the database
 
     try {
-      const report = await this.getWrapped();
+      const report = await this.get();
 
       let responseBytes = 0;
-      for (const chunk of this.buildStringResponse(report.data, report.schema, report.executionId)) {
+      for await (const chunk of this.buildStringResponse(report.data, report.schema, report.executionId)) {
         responseBytes += chunk.length;
         yield chunk;
       }
@@ -542,7 +542,7 @@ export class ConnectorReporter {
     return data;
   }
 
-  async getWrapped(): Promise<ReportResponse> {
+  async get(): Promise<ReportResponse> {
     let data = await this.getData();
 
     // Understand what fields are to be sent, and what fields are auxiliary

@@ -253,7 +253,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
       // When using res.write it doesn't get the content-type by default
       // and the compression doesn't work as expected
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Content-Type', 'application/json');
 
       for await (const chunk of report.getAsString()) {
         const didWrite = res.write(chunk);

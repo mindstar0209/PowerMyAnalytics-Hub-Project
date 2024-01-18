@@ -21,6 +21,7 @@ export class AppleSearchAdsAdGroupsDimensionsReport extends AppleSearchAdsBaseDi
       datum.appDownloaders_included = datum.targetingDimensions.appDownloaders?.included.join(',');
       datum.appDownloaders_excluded = datum.targetingDimensions.appDownloaders?.excluded.join(',');
       datum.servingStateReasons = datum.servingStateReasons?.join(',');
+      datum.automatedKeywordsOptIn = datum.automatedKeywordsOptIn ? 1 : 0;
       delete datum.id;
       delete datum.name;
       delete datum.targetingDimensions.age;

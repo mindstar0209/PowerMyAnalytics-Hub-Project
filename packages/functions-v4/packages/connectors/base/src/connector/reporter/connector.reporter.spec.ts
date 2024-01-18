@@ -362,6 +362,9 @@ describe('ConnectorReporter V3 Compatability', () => {
 
     const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
 
+    // should use Array.fromAsync when we move to ES2022
+    // const response = report.buildStringResponse(data, schema, null)
+    // const responseString = (await Array.fromAsync(response)).join()
     let responseString = '';
     for await (const jsonChunk of report.buildStringResponse(data, schema, null)) {
       responseString += jsonChunk;

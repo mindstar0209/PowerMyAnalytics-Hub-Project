@@ -79,7 +79,6 @@
           <input [(ngModel)]="filterSearch" matInput (keyup)="updateTable()" />
 
           <button
-            mat-button
             *ngIf="filterSearch"
             matSuffix
             mat-icon-button
@@ -88,7 +87,7 @@
             <mat-icon fontSet="material-icons-outlined">close</mat-icon>
           </button>
           <button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
-            <mat-icon fontSet="material-icons-outlined">search</mat-icon>
+            <mat-icon>search</mat-icon>
           </button>
         </mat-form-field>
 
@@ -129,7 +128,6 @@
 
         <!-- Clear all filters -->
         <button
-          mat-button
           matSuffix
           mat-icon-button
           aria-label="Clear"
@@ -196,6 +194,18 @@
           </div>
         </li>
       </ul>
+
+      <!-- Export CSV / PDF -->
+      <div class="flex-row-end flex-row-align-center">
+        <button mat-flat-button class="button-standard button-download" [matMenuTriggerFor]="menuExport">
+          <mat-icon class="button-icon">file_download</mat-icon>
+          {{ t('export.buttonTitle') }}
+        </button>
+        <mat-menu #menuExport="matMenu">
+          <button mat-menu-item (click)="exportToCsv()">{{ t('export.csv') }}</button>
+          <button mat-menu-item (click)="exportToPdf()">{{ t('export.pdf') }}</button>
+        </mat-menu>
+      </div>
     </ng-container>
 
     <!-- Loading -->

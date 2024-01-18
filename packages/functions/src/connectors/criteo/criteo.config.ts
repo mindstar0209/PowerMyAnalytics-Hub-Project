@@ -165,8 +165,8 @@ export const criteoFieldsLegacyToAPI: Dictionary<string> = {
   Clicks: 'Clicks',
   Impressions: 'Displays',
   Cost: 'AdvertiserCost',
-  Sales: 'SalesAllClientAttribution',
-  Same_Device_Sales: 'SalesClientAttribution', // not sure
+  Sales: 'SalesClientAttribution',
+  //Same_Device_Sales: 'not sure', // not sure
   Sales_ND: 'SalesAllPc30d',
   // Sales_PV: 'SalesPv', // zeros for all lines in db
   Sales_PV_ND: 'SalesAllPv24h',

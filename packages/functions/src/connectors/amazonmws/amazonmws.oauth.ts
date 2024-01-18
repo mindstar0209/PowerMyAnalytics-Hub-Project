@@ -141,7 +141,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
       // Amazon SCPN authorization workflow ("Renew" #2867) https://developer-docs.amazon.com/sp-api/docs/amazon-seller-central-partner-network-authorization-workflow
       // if account and organization exists, add state and redirect (then amazon will send a standard token request)
       const accountId = req.query.selling_partner_id;
-      const accountOrgs = await accountsService.listAccountOrganization(`amazonmws-${accountId as string}`);
+      const accountOrgs = await accountsService.listAccountOrganizations(`amazonmws-${accountId as string}`);
 
       const redirectUri =
         decodeURIComponent(req.query.amazon_callback_uri as string) +
@@ -188,6 +188,9 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
       },
       options: {
         auto_request_throttled: false,
+      },
+      endpoints_versions: {
+        reports: '2021-06-30',
       },
     });
   }

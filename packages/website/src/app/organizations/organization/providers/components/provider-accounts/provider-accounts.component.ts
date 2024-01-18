@@ -5,7 +5,7 @@ import {ConnectorProvider} from '@pma/shared/types/connector-provider';
 import {OrganizationModelConnection} from '@pma/shared/types/organization';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {catchError, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
-import {OpenConnectorInDataStudio, RemoveProviderAccount} from '@store/providers/providers.actions';
+import {OpenConnectorInLookerStudio, RemoveProviderAccount} from '@store/providers/providers.actions';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
@@ -37,9 +37,6 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
   @Output() addAccount: EventEmitter<any> = new EventEmitter();
 
   constructor(
-    private dialog: MatDialog,
-    private snackBar: MatSnackBar,
-    private transloco: TranslocoService,
     private router: Router,
     private dialogRef: MatDialogRef<ProviderAccountsComponent>,
     private store: Store
@@ -94,35 +91,8 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
     this.addAccount.emit();
   }
 
-  async removeAccount(account: OrganizationModelConnection) {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent);
-
-    const sub = dialogRef.componentInstance.action
-      .pipe(
-        filter(Boolean),
-        tap(() => (dialogRef.componentInstance.isLoading = true)),
-        switchMap(() =>
-          this.store.dispatch(new RemoveProviderAccount(account.id, account.type, account.data.displayName))
-        ),
-        tap(() => this.notifyAccountRemoved(account)),
-        tap(() => dialogRef.close()),
-        catchError(this.handleAccountRemovalError.bind(this)),
-        tap(() => dialogRef.close()),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
-
-    dialogRef
-      .afterClosed()
-      .pipe(
-        tap(() => sub.unsubscribe()),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
-  }
-
-  openDataStudio(connector: ConnectorModel) {
-    this.store.dispatch(new OpenConnectorInDataStudio(connector));
+  openLookerStudio(connector: ConnectorModel) {
+    this.store.dispatch(new OpenConnectorInLookerStudio(connector));
   }
 
   navigateToNewGAImport(account: OrganizationModelConnection) {
@@ -151,25 +121,5 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
       default:
         return connection[sortHeaderId];
     }
-  }
-
-  /**
-   * TODO docs
-   */
-  private notifyAccountRemoved(account: OrganizationModelConnection) {
-    const translationPath = 'organizations.organization.providers.dialogs.provider.snackbars.accountRemoved';
-    const translationParams = {name: account.data.displayName};
-    const translation = this.transloco.translate(translationPath, translationParams);
-
-    return this.snackBar.open(translation, null, {duration: 3000});
-  }
-
-  private handleAccountRemovalError(e: Error) {
-    this.snackBar.open(e.message, null, {
-      panelClass: 'color-background-warn',
-      duration: 5000,
-    });
-
-    return of(e);
   }
 }

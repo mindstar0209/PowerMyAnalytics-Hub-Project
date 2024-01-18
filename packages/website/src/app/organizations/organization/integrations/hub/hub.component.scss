@@ -190,3 +190,12 @@ td.mat-column-actions {
 .button-download {
   width: 120px;
 }
+
+.fix-height {
+  flex-direction: initial !important;
+  width: 12rem;
+}
+
+.icon-size-within-input-field {
+  font-size: 22px;
+}

@@ -263,4 +263,17 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   unselectBackfillReportTypes() {
     this.backfillReportTypesSelected = [];
   }
+  copyToClipboardOrganizationAccountAndSubAccountIDs(connectorUsage: ConnectorUsage) {
+    const accountAndSubAccountIDs = `Organization ID: ${this.organizationId},
+    Account ID: ${connectorUsage.accountId},
+    Sub-Account ID: ${connectorUsage.usageKey}.`;
+    navigator.clipboard
+      .writeText(accountAndSubAccountIDs)
+      .then(r => {
+        this.snackBar.open('Copied to clipboard', null, {duration: 3000});
+      })
+      .catch(e => {
+        this.snackBar.open('Failed to copy to clipboard', null, {duration: 3000});
+      });
+  }
 }

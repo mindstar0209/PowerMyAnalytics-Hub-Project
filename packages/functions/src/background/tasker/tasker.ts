@@ -22,12 +22,24 @@ import {SystemLogEntry, SystemLogsService} from '../../services/system-logs/syst
 import {cloneDeep} from 'lodash';
 import {organizationsService, sql} from '../../services';
 import {wait} from '../../../../shared/utils/wait/wait';
+import {flatArrayList} from '../../utils/flat-array/flat-array';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
 
+// Tasker is using different Realtime Database instance in order to relax the default Realtime Database usage
+const PROJECT_ID = 'power-my-analytics';
+const RTDBInstance = 'power-my-analytics-tasker';
+export const taskerApp = admin.initializeApp(
+  {
+    projectId: PROJECT_ID,
+    databaseURL: `https://${RTDBInstance}.firebaseio.com`,
+  },
+  RTDBInstance
+);
+
 export class TaskerLock {
-  ref: admin.database.Reference = admin.database().ref().child('tasks').child('lock');
+  ref: admin.database.Reference = admin.database(taskerApp).ref().child('tasks').child('lock');
 
   memoryLockTime = 0;
 
@@ -121,7 +133,7 @@ export interface TaskManager {
 
 export class Tasker {
   lock: TaskerLock = new TaskerLock();
-  readonly tasksRef: admin.database.Reference = admin.database().ref().child('tasks');
+  readonly tasksRef: admin.database.Reference = admin.database(taskerApp).ref().child('tasks');
   readonly counterRef: admin.database.Reference = this.tasksRef.child('counter');
   readonly trackerRef: admin.database.Reference = this.tasksRef.child('tracker');
   readonly manageRef: admin.database.Reference = this.tasksRef.child('management');
@@ -530,11 +542,15 @@ export class Tasker {
         if (e.permanent) {
           console.log('Error, send to unrecoverable');
           updatePayload.errorType = 'unrecoverable';
-          await this.unrecoverableRef.child(context.params.taskId).set(task);
+          // await this.unrecoverableRef.child(context.params.taskId).set(task); // no need for this dead letter queue, we have logs in pma-meta
         } else {
           console.log('Error, send to failed');
           updatePayload.errorType = 'failed';
-          await this.failedRef.child(context.params.taskId).set(task);
+
+          if (task.failed < 3) {
+            // move to failed only tasks that we want to retry, we do not want to save failed tasks forever, its affect the rtdb load
+            await this.failedRef.child(context.params.taskId).set(task);
+          }
         }
       }
     }
@@ -842,7 +858,7 @@ export class Tasker {
       console.log(runner.type, (Date.now() - now) / 1000, runnerTasks.length, currentTotalMemory());
     }
 
-    const allTasks = groupedTasks.reduce((a, b) => a.concat(b), []);
+    const allTasks = flatArrayList(groupedTasks);
     let tasks = allTasks.filter(task => !subType || task.subType === subType);
     if (allTasks.length > 0 && tasks.length === 0) {
       throw new ServerError('No tasks with this subType exists');
@@ -899,8 +915,20 @@ export class Tasker {
   exports() {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
-      memory: '2GB',
+      memory: '4GB',
       maxInstances: 150,
+    };
+
+    const onRunOpts: functions.RuntimeOptions = {
+      timeoutSeconds: 540,
+      memory: '4GB',
+      maxInstances: 350,
+    };
+
+    const cronOpts: functions.RuntimeOptions = {
+      timeoutSeconds: 540,
+      memory: '4GB',
+      maxInstances: 1,
     };
 
     const runFromQueueOpts: functions.RuntimeOptions = {
@@ -923,25 +951,34 @@ export class Tasker {
         .timeZone('Europe/London')
         .onRun(this.removeTimedoutRuns.bind(this)),
 
-      onQueueCreate: functions.database.ref('tasks/queue').onCreate(runTasks),
+      onQueueCreate: functions.database.instance(RTDBInstance).ref('tasks/queue').onCreate(runTasks),
       cronRunFromQueue: functions
         .runWith(runFromQueueOpts)
         .pubsub.schedule('* * * * *')
         .timeZone('Europe/London')
         .onRun(() => this.addRunsForever()),
-      onRunsFinish: functions.database.ref('tasks/run').onDelete(runTasks),
+      onRunsFinish: functions
+        .runWith(onRunFinishOpts)
+        .database.instance(RTDBInstance)
+        .ref('tasks/run')
+        .onDelete(runTasks),
 
       cron: functions
-        .runWith(opts)
+        .runWith(cronOpts)
         .pubsub.schedule('*/10 * * * *')
         .timeZone('Europe/London')
         .onRun(() => this.cronCreateTasks()),
       manualCreate: functions.runWith(opts).https.onRequest(this.exportManualCreateApp()),
 
-      onRun: functions.runWith(opts).database.ref('tasks/run/{taskId}').onCreate(this.onRun.bind(this)),
+      onRun: functions
+        .runWith(onRunOpts)
+        .database.instance(RTDBInstance)
+        .ref('tasks/run/{taskId}')
+        .onCreate(this.onRun.bind(this)),
       onRunFinish: functions
         .runWith(onRunFinishOpts)
-        .database.ref('tasks/run/{taskId}')
+        .database.instance(RTDBInstance)
+        .ref('tasks/run/{taskId}')
         .onDelete(this.onRunFinished.bind(this)),
     };
   }

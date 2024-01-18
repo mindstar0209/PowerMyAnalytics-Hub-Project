@@ -42,11 +42,11 @@ export const menuGroups: NavItemGroup[] = [
     groupRouteIsOrganization: true,
     groupItems: [
       {
-        titleKey: 'reports.dataStudio',
-        route: 'google-data-studio',
-        iconImage: 'google-data-studio.png',
+        titleKey: 'reports.lookerStudio',
+        route: 'google-looker-studio',
+        iconImage: 'google-looker-studio.svg',
         image: 'header-data-studio.svg',
-        textKey: 'reportsDataStudio',
+        textKey: 'reportsLookerStudio',
       },
       {
         titleKey: 'reports.googleSheets',
@@ -118,6 +118,14 @@ export const menuGroups: NavItemGroup[] = [
         iconImage: 'ftp.png',
         image: 'header-ftp.svg',
         textKey: 'ftp',
+        isEnterprise: true,
+      },
+      {
+        titleKey: 'exports.mysql',
+        route: 'exports',
+        symbol: 'database',
+        image: 'header-mysql.svg',
+        textKey: 'mysql',
         isEnterprise: true,
       },
       {

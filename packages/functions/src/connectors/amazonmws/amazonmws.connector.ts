@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -63,7 +63,7 @@ export interface AmazonMWSReportDataConfig extends ReportDataConfig {
   page?: string;
 }
 
-export class AmazonMWSConnector extends DataConnector<
+export class AmazonMWSConnector extends MigratedDataConnector<
   AmazonMWSAccount,
   AmazonMWSOAuthProvider,
   AmazonMWSReportDataConfig
@@ -160,7 +160,7 @@ export class AmazonMWSConnector extends DataConnector<
     sourceNames: ['AMAZON'],
     appsScriptId: '1wa87ViTLkCgrJ-GPkvRCAYdCYqb-sB5NP9C5AulzyGhMgMJ-DKhEzoFA',
     deploymentId: 'AKfycbxR5HcCy7_IVCg3_lK2CczPRIeg0OFLcUBorchFdfd8ut-sTHRPjYUX',
-    templateId: '0036e6c6-fbc5-4bad-8719-400ee59bce5c',
+    templateId: 'f08bf4dc-1e80-4b99-b822-8f1ab952fdd6',
   };
 
   reportTypes: AmazonMWSType[] = amazonMWSTypes.concat(amazonMWSListingsTypes);
@@ -183,6 +183,12 @@ export class AmazonMWSConnector extends DataConnector<
       semantics: {
         conceptType: 'DIMENSION',
         semanticGroup: 'TEXT',
+      },
+      faker: {
+        class: 'CUSTOM',
+        customCsv:
+          'apparel too large, apparel too small, did not like color, accidental order, better price available, changed mind, damaged during shipping, defective or does not work, incompatible or not useful, incorrect item recieved, missing parts or accessories, no longer needed or wanted, not as described, performance or quality not adequate, unauthorized purchase',
+        subclass: 'word',
       },
     });
 
@@ -741,6 +747,10 @@ export class AmazonMWSConnector extends DataConnector<
         throw new Error('Listings report must have marketplace_id');
       }
     } else {
+      if (config.type === 'inventory_events_FBA') {
+        return new DataResponse([]); // TODO report is deprecated #3800
+      }
+
       req = await this.provider.request(account, 'reports', 'submit', {
         operation: 'reports.createReport',
         body: {

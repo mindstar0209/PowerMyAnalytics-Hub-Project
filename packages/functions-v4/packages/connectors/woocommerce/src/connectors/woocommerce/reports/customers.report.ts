@@ -1,0 +1,55 @@
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {WooCommerceAccount} from '../../../woocommerce.account';
+import {WooCommerceAuth} from '../../../auth/woocommerce.auth';
+import {pick} from 'lodash';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+
+export type WooCommerceCustomersReportConfig = ReportDataConfig;
+
+export class WooCommerceCustomersReport extends LifetimeConnectorReport<
+  WooCommerceAccount,
+  WooCommerceCustomersReportConfig
+> {
+  type = 'customers';
+
+  dateColumns = ['date_created'];
+  groupKeys = ['customer_id'];
+
+  async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceCustomersReportConfig) {
+    const client = WooCommerceAuth.getClient(account);
+
+    const params: any = {
+      per_page: 100,
+      page: config.page || 1,
+    };
+
+    const report = await client.customersReport(params);
+
+    return report
+      .map((datum: any) => {
+        const customerData: any = pick(datum, [
+          'date_created',
+          'date_modified',
+          'email',
+          'first_name',
+          'last_name',
+          'username',
+          'is_paying_customer',
+          'role',
+        ]);
+        customerData.date = customerData.date_created;
+        customerData.customer_id = datum.id;
+
+        customerData.customer_full_name = `${datum.first_name} ${datum.last_name}`;
+
+        return customerData;
+      })
+      .tz(account.timezone);
+  }
+
+  queries(account: WooCommerceAccount): Dictionary[] {
+    return [{siteId: account.id}];
+  }
+}

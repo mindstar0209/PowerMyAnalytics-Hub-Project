@@ -1,0 +1,19 @@
+[
+  {
+    "sub_request_status": "SUCCESS",
+    "ad": {
+      "id": "906dbbe9-4812-417a-a09e-96d84fd93007",
+      "updated_at": "2020-04-01T19:03:06.103Z",
+      "created_at": "2019-12-22T17:25:33.940Z",
+      "name": "Awareness",
+      "ad_squad_id": "d4517339-7574-464c-9e09-2583bc07a77f",
+      "creative_id": "6065acbf-e96b-4158-8703-97bb03abd86f",
+      "status": "ACTIVE",
+      "type": "COLLECTION",
+      "render_type": "STATIC",
+      "review_status": "APPROVED",
+      "delivery_status": ["INVALID_EFFECTIVE_INVALID"],
+      "review_status_reasons": ["some reason", "other reason"]
+    }
+  }
+]

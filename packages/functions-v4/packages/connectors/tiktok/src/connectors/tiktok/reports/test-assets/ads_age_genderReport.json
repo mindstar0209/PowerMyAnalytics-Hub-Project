@@ -1,0 +1,146 @@
+[
+  {
+    "metrics": {
+      "impressions": "559720",
+      "conversion": "0",
+      "result": "0",
+      "real_time_result": "0",
+      "clicks": "7237",
+      "real_time_conversion": "0",
+      "spend": "242.580"
+    },
+    "dimensions": {
+      "advertiser_id": "7104045168843653122",
+      "gender": "None",
+      "age": "AGE_35_44"
+    }
+  },
+  {
+    "metrics": {
+      "impressions": "274477",
+      "conversion": "0",
+      "result": "0",
+      "real_time_result": "0",
+      "clicks": "1988",
+      "real_time_conversion": "0",
+      "spend": "120.520"
+    },
+    "dimensions": {
+      "advertiser_id": "7104045168843653122",
+      "gender": "MALE",
+      "age": "AGE_45_54"
+    }
+  },
+  {
+    "metrics": {
+      "impressions": "0",
+      "conversion": "0",
+      "result": "0",
+      "real_time_result": "0",
+      "clicks": "0",
+      "real_time_conversion": "0",
+      "spend": "0.000"
+    },
+    "dimensions": {
+      "advertiser_id": "7104045168843653122",
+      "gender": "NONE",
+      "age": "NONE"
+    }
+  },
+  {
+    "metrics": {
+      "impressions": "397255",
+      "conversion": "0",
+      "result": "0",
+      "real_time_result": "0",
+      "clicks": "6181",
+      "real_time_conversion": "0",
+      "spend": "199.430"
+    },
+    "dimensions": {
+      "advertiser_id": "7104045168843653122",
+      "gender": "MALE",
+      "age": "AGE_35_44"
+    }
+  },
+  {
+    "metrics": {
+      "impressions": "1084657",
+      "conversion": "0",
+      "result": "0",
+      "real_time_result": "0",
+      "clicks": "23892",
+      "real_time_conversion": "0",
+      "spend": "549.260"
+    },
+    "dimensions": {
+      "advertiser_id": "7104045168843653122",
+      "gender": "FEMALE",
+      "age": "AGE_25_34"
+    }
+  },
+  {
+    "metrics": {
+      "impressions": "3409830",
+      "conversion": "0",
+      "result": "272156",
+      "real_time_result": "272156",
+      "clicks": "54979",
+      "real_time_conversion": "0",
+      "spend": "1466.210"
+    },
+    "dimensions": {
+      "advertiser_id": "7104045168843653122",
+      "gender": "FEMALE",
+      "age": "AGE_18_24"
+    }
+  },
+  {
+    "metrics": {
+      "impressions": "2355277",
+      "conversion": "0",
+      "result": "0",
+      "real_time_result": "0",
+      "clicks": "32367",
+      "real_time_conversion": "0",
+      "spend": "964.350"
+    },
+    "dimensions": {
+      "advertiser_id": "7104045168843653122",
+      "gender": "MALE",
+      "age": "AGE_18_24"
+    }
+  },
+  {
+    "metrics": {
+      "impressions": "737026",
+      "conversion": "0",
+      "result": "0",
+      "real_time_result": "0",
+      "clicks": "15570",
+      "real_time_conversion": "0",
+      "spend": "398.570"
+    },
+    "dimensions": {
+      "advertiser_id": "7104045168843653122",
+      "gender": "MALE",
+      "age": "AGE_25_34"
+    }
+  },
+  {
+    "metrics": {
+      "impressions": "379607",
+      "conversion": "0",
+      "result": "0",
+      "real_time_result": "0",
+      "clicks": "2098",
+      "real_time_conversion": "0",
+      "spend": "137.940"
+    },
+    "dimensions": {
+      "advertiser_id": "7104045168843653122",
+      "gender": "FEMALE",
+      "age": "AGE_45_54"
+    }
+  }
+]

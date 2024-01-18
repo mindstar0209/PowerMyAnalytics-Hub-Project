@@ -1,5 +1,5 @@
 import {TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '@pma-functions/shared/src/errors';
-import {currentTotalMemory} from '@pma/shared/utils/inspect/memory';
+import {memoryLog} from '@pma/shared/utils/inspect/memory';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
 import * as functions from 'firebase-functions';
@@ -17,6 +17,17 @@ import {wait} from '@pma/shared/utils/wait/wait';
 import {getFunctions} from 'firebase-admin/functions';
 import {admin} from '../firebase';
 
+// firebase gen2 functions
+import {MemoryOption} from 'firebase-functions/v2/options';
+const {onSchedule} = require('firebase-functions/v2/scheduler');
+
+export interface DbTaskParams {
+  table: string;
+  override: 'all' | 'dates' | 'none';
+  dateColumn: string;
+  childTables?: string[];
+}
+
 export interface Job {
   collection?: string;
   refId?: string;
@@ -26,33 +37,47 @@ export interface Job {
 
   query?: Dictionary;
   dates?: DateRange<string>;
+
+  params?: DbTaskParams;
 }
 
 export interface Task extends Job {
   jobId: string;
   time: number;
+  scheduleDelaySeconds?: number;
 
   async?: any;
   page?: any;
 
-  failed?: number; // TODO: get this from Google Cloud Tasks
+  resets?: number;
+  failed?: number;
   errors?: string[]; // TODO: get this from Google Cloud Tasks
 }
 
 export type TaskLike = Job | Task;
 
 export abstract class Scheduler {
-  static FAILED_TOLERANCE = 50; // Should perhaps get this parameter from the queue object.
+  static FAILED_TOLERANCE = 3;
+  static RESET_TOLERANCE = 3;
+  static RETRY_TOLERANCE = 50;
 
   schedule: string | null = '0 * * * *'; // Run every hour
-  memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB'; // Prefer as little memory as possible!
+
+  // Prefer as little memory as possible!
+  memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB';
+  gen2Memory: MemoryOption = '2GiB';
+
+  // Scheduler rate limits
+  maxConcurrentDispatches = 1000; // Defaults to 1000
+  maxDispatchesPerSecond = 500; // Defaults to 500
+
   protected secrets: string[] = [];
 
   readonly ref: Reference = this.rtdb.ref().child('scheduler');
   readonly instanceRef: Reference = this.ref.child(this.path);
   readonly manageRef: Reference = this.instanceRef.child('management');
 
-  readonly bucket!: Bucket;
+  bucket!: Bucket;
 
   protected constructor(
     public path: string,
@@ -88,10 +113,6 @@ export abstract class Scheduler {
     return [];
   }
 
-  protected memoryLog(name: string) {
-    console.log('[Memory]', name, currentTotalMemory());
-  }
-
   async getTaskEntity(task: Task): Promise<DocumentSnapshot | undefined> {
     if (!task.collection || !task.refId) {
       return undefined;
@@ -111,8 +132,12 @@ export abstract class Scheduler {
     const canRun = await this.canRun(task, this.manageRef);
     if (!canRun) {
       console.log('Cannot run', task);
-      throw new TryAgainSoonError();
+      console.log('before scheduler task.jobId', task.jobId);
+      task.scheduleDelaySeconds = task.scheduleDelaySeconds || 60;
+      await this.createTasks([task], false, false); // Create future tasks
+      return;
     }
+    task.scheduleDelaySeconds = 0;
     await this.preRun(task);
 
     // Log task info
@@ -139,37 +164,70 @@ export abstract class Scheduler {
     const updatePayload: Dictionary = {};
     let rethrow = null;
 
-    this.memoryLog('Before "run"');
+    memoryLog('Before "run"');
     try {
       const tasks = await this.run(task, snapshot);
       updatePayload.extraTasks = tasks.length;
       await this.createTasks(tasks); // Create future tasks
+
+      const postRunTasks = await this.successPostRun(task, this.manageRef); // Post run, check additional tasks
+      await this.createTasks(postRunTasks); // Create post run tasks
     } catch (e) {
       console.error(e);
 
       updatePayload.error = e.message;
-      const errorCount = taskExecutionCount + 1;
-      updatePayload.errorCount = errorCount;
 
-      // Async job reset by creating a new task
-      if (e instanceof TryAgainSoonResetAuxiliaryError) {
-        delete task.async;
-        delete task.page;
-        await this.createTasks([task]);
-      }
-
-      // Update the job with the error, if it is the last execution
-      if ((errorCount >= Scheduler.FAILED_TOLERANCE && !e.temporary) || e.permanent) {
-        await this.updateTaskJob(task, {
-          finishDate: mysqlDate(new Date()),
-          error: e.message || 'Unknown',
-        });
-      } else {
+      if (e instanceof TryAgainSoonError) {
+        // only TryAgainSoonError is using the queue retry mechanism, others are handled by the scheduler
         rethrow = e;
+      } else {
+        let isLastExecution = false;
+
+        if (e instanceof TryAgainSoonResetAuxiliaryError) {
+          // Update the job before re-queueing
+          task.resets = (task.resets || 0) + 1;
+          if (task.resets < Scheduler.RESET_TOLERANCE) {
+            delete task.async;
+            delete task.page;
+            delete task.failed;
+          } else {
+            isLastExecution = true;
+          }
+        } else {
+          // Other errors
+          const errorCount = (task.failed || 0) + 1;
+          updatePayload.errorCount = errorCount;
+
+          if (errorCount < Scheduler.FAILED_TOLERANCE) {
+            // Update the job before re-queueing
+            task.failed = errorCount;
+          } else {
+            isLastExecution = true;
+          }
+        }
+
+        if (e.permanent || e.status === 400 || e.status === 401 || e.status === 403) {
+          // httpErrors permanent errors
+          isLastExecution = true;
+        }
+
+        // Update the job with the error, if it is the last execution
+        if (isLastExecution) {
+          await this.updateTaskJob(task, {
+            finishDate: mysqlDate(new Date()),
+            status: 'failed',
+            error: e.message || 'Unknown',
+          });
+        } else {
+          // Re-queue the task
+          await this.createTasks([task]);
+        }
       }
-    } finally {
-      await this.wrapPostRun(task, this.manageRef); // Post run, check additional tasks
+
+      await this.failurePostRun(task, this.manageRef); // Post run
     }
+
+    // Warning: Do not add code that throw errors after this point, as it will not be caught by the try/catch block (for example, with pagination task, next page task already created, then with the error, the task will re-try and create the next page task again)
 
     updatePayload.executionTime = (Date.now() - startTime) / 1000;
     await log.update(updatePayload);
@@ -214,7 +272,7 @@ export abstract class Scheduler {
     return jobLogEntry.update(update);
   }
 
-  async wrapPostRun(task: Task, manageRef?: admin.database.Reference) {
+  async successPostRun(task: Task, manageRef: admin.database.Reference) {
     console.log('Done', task);
 
     let tracker;
@@ -233,10 +291,24 @@ export abstract class Scheduler {
 
     // If tracker is empty, and no more tasks are needed, the job is complete
     if (!tracker && tasks.length === 0) {
-      await this.updateTaskJob(task, {finishDate: mysqlDate(new Date())});
+      await this.updateTaskJob(task, {
+        finishDate: mysqlDate(new Date()),
+        status: 'succeeded',
+      });
     }
 
-    return this.createTasks(tasks);
+    return tasks;
+  }
+
+  async failurePostRun(task: Task, manageRef: admin.database.Reference) {
+    let tracker;
+    if (task.tracker) {
+      // should get tracker but not update it
+      const snapshot = await this.ref.child(task.tracker).get();
+      tracker = snapshot.val();
+    }
+
+    await this.postRun(task, tracker, manageRef);
   }
 
   /** Base implementation **/
@@ -257,7 +329,7 @@ export abstract class Scheduler {
       });
 
       const chunks = chunkArray(Object.keys(trackers), 5000);
-      console.log(chunks.length, 'chunks');
+      console.log('Updating', chunks.length, 'trackers');
       await Promise.all(
         chunks.map(chunk => {
           const chunkTrackers: Dictionary<number> = {};
@@ -298,10 +370,33 @@ export abstract class Scheduler {
       await this.trackTasks(tasks, isNewTasks);
     }
 
+    console.log('Enqueueing tasks', tasks);
     const queue = (name: string) => getFunctions().taskQueue(`${name}-tasks`);
-    await Promise.all(tasks.map(t => queue(t.queue ?? this.path).enqueue(t)));
 
-    return tasks.length;
+    let succeeded = 0;
+    const tasksChunks = chunkArray(tasks, 1000); // connect EMFILE error, limit open sockets
+    for (const chunk of tasksChunks) {
+      const promises = chunk.map(t => {
+        const queuePath = t.queue ?? this.path;
+
+        const enqueue = () => queue(queuePath).enqueue(t, {scheduleDelaySeconds: t.scheduleDelaySeconds || 0});
+        return enqueue().catch(enqueue).catch(enqueue); // try to enqueue 3 times
+      });
+
+      await Promise.allSettled(promises).then(results => {
+        for (const result of results) {
+          if (result.status === 'fulfilled') {
+            succeeded++;
+          } else {
+            console.error('Task enqueue error', result.reason);
+          }
+        }
+      });
+    }
+
+    console.log('Enqueued', succeeded, 'tasks ot of', tasks.length);
+
+    return succeeded;
   }
 
   async logNewJobs(jobs: Job[]) {
@@ -348,7 +443,7 @@ export abstract class Scheduler {
         query: 'query' in t ? JSON.stringify(t.query) : null,
         tracker: t.tracker,
       }));
-      const log = await SystemLogsService.log('jobs', jobs);
+      const log = await SystemLogsService.log('jobs', jobs, 60000);
       let insertId = log.insertId as number;
       // First add jobId to noTrackers tasks
       for (const task of noTrackers) {
@@ -394,26 +489,29 @@ export abstract class Scheduler {
         })
         .tasks.taskQueue({
           retryConfig: {
-            maxAttempts: 50,
+            maxAttempts: Scheduler.RETRY_TOLERANCE,
             minBackoffSeconds: 60,
           },
           rateLimits: {
-            maxConcurrentDispatches: 1000, // Defaults to 1000
-            maxDispatchesPerSecond: 500, // Defaults to 500
+            maxConcurrentDispatches: this.maxConcurrentDispatches,
+            maxDispatchesPerSecond: this.maxDispatchesPerSecond,
           },
         })
         .onDispatch(task => this.wrapRunCloudTasks(task)),
     };
 
     if (this.schedule !== null) {
-      exportedFunctions.periodicJobs = functions
-        .runWith({
-          timeoutSeconds: MAX_TIMEOUT_SECONDS,
-          memory: this.memory,
+      // v2 function name(s) can only contain lower case letters, numbers, hyphens, and not exceed 62 characters in length
+      exportedFunctions.schedule = onSchedule(
+        {
+          timeoutSeconds: 3600, // 1 hour
+          memory: this.gen2Memory,
           maxInstances: 1,
-        })
-        .pubsub.schedule(this.schedule)
-        .onRun(this.addPeriodicJobs.bind(this));
+          schedule: this.schedule,
+          timeZone: 'UTC',
+        },
+        this.addPeriodicJobs.bind(this)
+      );
     }
 
     return exportedFunctions;

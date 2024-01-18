@@ -1037,7 +1037,7 @@ function triggerCreateOnEdit() {
   /*
     if ( !triggerExists) {
         var ss = SpreadsheetApp.openById(sheetID);
-        
+
         ScriptApp.newTrigger('onEditInstallabe')
             .forSpreadsheet(ss)
             .onEdit()
@@ -1076,7 +1076,7 @@ function triggerCreateOnChange() {
   /*
   if ( !triggerExists) {
       var ss = SpreadsheetApp.openById(sheetID);
-      
+
       ScriptApp.newTrigger('onChangeInstallabe')
           .forSpreadsheet(ss)
           .onChange()
@@ -1471,7 +1471,8 @@ async function triggerClockHandler(triggerId: string) {
         apiKey,
         isScheduledRefresh,
         isScheduledHourly,
-        isScheduledHourlyUpdateAll
+        isScheduledHourlyUpdateAll,
+        reportList
       );
 
       // Set date of last refresh (in timezone of spreadsheet)
@@ -1768,7 +1769,7 @@ function emailReports(spreadsheetId: string, emailConfig: any) {
       '&ir=false' +  //seems to be always false
       '&ic=false' +  //same as ic
       '&r1=0' +      //Start Row number - 1, so row 1 would be 0 , row 15 wold be 14
-      '&c1=0' +      //Start Column number - 1, so column 1 would be 0, column 8 would be 7   
+      '&c1=0' +      //Start Column number - 1, so column 1 would be 0, column 8 would be 7
       '&r2=40' +     //End Row number
       '&c2=5';       //End Column number
       */

@@ -1,4 +1,4 @@
-@import 'src/theme/variables';
+@import 'variables';
 
 table[mat-table] {
   width: 100%;
@@ -8,6 +8,7 @@ table[mat-table] {
 .table-wrapper {
   border-radius: 8px;
   overflow: hidden;
+  flex-direction: initial !important;
 }
 
 #table-columns {

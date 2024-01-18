@@ -24,7 +24,8 @@ firebase-debug.log
 firestore-debug.log
 ui-debug.log
 .npm-debug.log
-
+.env.local
 packages/_deploy/src/playground.ts
 
 packages/database/.vscode/
+/.cache/

@@ -53,7 +53,7 @@ export class PerfectAudienceConnector extends DataConnector<
     date: [this.dateColumn],
     source: ['utm_source'],
     medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_campaign_name'],
+    campaign: ['utm_campaign', 'campaign_name'],
     adContent: ['utm_content'],
     keyword: ['utm_term'],
     adDestinationUrl: ['click_url'],
@@ -66,7 +66,7 @@ export class PerfectAudienceConnector extends DataConnector<
     sourceNames: ['SHARP_SPRING'],
     appsScriptId: '1GmrfAh_MDjbzqIiOS1Cttww1MNjiJ87md7yfgCVYPwroKpZz5NAhLPSP',
     deploymentId: 'AKfycbyTbmUgMCEiMbj1LQ66tP6k8xcLjgefxLowATuQzMoSjWhv2f5gLmhEujyxbPU9AyPm',
-    templateId: '46cd74c1-ed4a-4faf-b26e-9806f9544679',
+    templateId: '5bd9573f-bcb9-4541-a713-fc8b86f0d03c',
   };
 
   reportTypes: PerfectAudienceType[] = ['campaigns', 'ads', 'ad_data'];

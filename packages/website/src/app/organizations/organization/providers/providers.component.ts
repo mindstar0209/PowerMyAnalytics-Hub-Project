@@ -139,7 +139,7 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
               console.log('Provider is unavailable:', provider);
             } else {
               if (params.redirect_uri && params.state && params.scope) {
-                // Add account initiated from Data Studio
+                // Add account initiated from Looker Studio
                 // E.G. providers?provider=linkedin&client_id=PMA-GDS-YW1pdA&response_type=code&redirect_uri=xxxk&state=xxx&scope=pma&approval_prompt=force
                 this.openProviderDialog(provider);
               } else {

@@ -118,7 +118,18 @@ export class CleanupCron {
       await doc.ref.delete();
     }
   }
-
+  async deleteOldOrganizationExports(orgId: string) {
+    const exportsCollection = await admin.firestore().collection('exports').get();
+    try {
+      for (const exportSnapshot of exportsCollection.docs) {
+        if (exportSnapshot.data().organization.id === orgId) {
+          await exportSnapshot.ref.delete();
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
   async deleteOldOrganizations() {
     const trashCollection = admin.firestore().collection('trash');
     const organizations = await admin.firestore().collection('organizations').get();
@@ -143,6 +154,7 @@ export class CleanupCron {
         if (graceDate < now) {
           console.log('Deleting', organizationSnapshot.id);
           await this.deleteInvitations('organizationId', organizationSnapshot.id);
+          await this.deleteOldOrganizationExports(organizationSnapshot.id);
           organization.trashedAt = new Date();
           await trashCollection.doc(organizationSnapshot.id).set(organization); // save a copy in the trash
           await organizationSnapshot.ref.delete();
@@ -163,14 +175,14 @@ export class CleanupCron {
       const isFirebaseLongQuery =
         connection.Command !== 'Sleep' &&
         connection.State !== 'Waiting for table metadata lock' &&
-        !connection.Info.startsWith('ALTER TABLE') &&
+        !connection.Info?.startsWith('ALTER TABLE') &&
         connection.User == 'firebase' &&
         Number(connection.Time) > 600;
 
       const isMetaTableLock =
         connection.State === 'Waiting for table metadata lock' &&
-        !connection.Info.startsWith('ALTER TABLE') &&
-        connection.Info.includes('pma-meta') &&
+        !connection.Info?.startsWith('ALTER TABLE') &&
+        connection.Info?.includes('pma-meta') &&
         Number(connection.Time) > 5;
 
       if (isFirebaseLongQuery) {
@@ -183,16 +195,19 @@ export class CleanupCron {
         try {
           await sql.query(`KILL ${connection.Id}`);
         } catch (e) {
-          console.log('Failed to kill');
+          console.error('Failed to kill', e.message);
         }
       }
 
-      if (isAsleepLong || isMetaTableLock) {
+      if ((isAsleepLong || isMetaTableLock) && connection.User == 'firebase') {
+        // can kill only firebase connections "You are not owner of thread 43838"
         commands.push(`KILL ${connection.Id}`);
       }
     }
 
-    await sql.query(commands.join('; '));
+    if (commands.length) {
+      await sql.query(commands.join('; '));
+    }
   }
 
   exports() {
@@ -200,6 +215,11 @@ export class CleanupCron {
       timeoutSeconds: 540,
       memory: '2GB',
       maxInstances: 150,
+    };
+
+    const killSleepingDatabaseConnectionsOpts: functions.RuntimeOptions = {
+      ...opts,
+      memory: '4GB',
     };
 
     return {
@@ -224,7 +244,7 @@ export class CleanupCron {
         .timeZone('Europe/London')
         .onRun(() => this.deleteUnattachedAccounts()),
       killSleepingDatabaseConnections: functions
-        .runWith(opts)
+        .runWith(killSleepingDatabaseConnectionsOpts)
         .pubsub.schedule('* * * * *')
         .timeZone('Europe/London')
         .onRun(() => this.killSleepingDatabaseConnections()),

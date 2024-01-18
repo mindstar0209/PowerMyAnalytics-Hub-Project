@@ -118,24 +118,15 @@ causes <mat-sidenav-content> to act as our scrolling element for desktop layouts
 
 /* Checkbox */
 
-/* TODO(mdc-migration): The following rule targets internal classes of checkbox that may no longer apply for the MDC version. */
-::ng-deep .mat-checkbox-checked.mat-accent .mat-checkbox-background {
-  background-color: $color-accent !important;
-}
-
-::ng-deep .mat-pseudo-checkbox-checked {
-  background-color: $color-accent !important;
-}
-
 /* Chips */
 
 /* TODO(mdc-migration): The following rule targets internal classes of chips that may no longer apply for the MDC version. */
-::ng-deep .field-chips-metrics .mat-chip-list-wrapper {
+::ng-deep .field-chips-metrics .mdc-evolution-chip-set__chips {
   border: 1px solid $color-primary-light !important;
 }
 
 /* TODO(mdc-migration): The following rule targets internal classes of chips that may no longer apply for the MDC version. */
-::ng-deep .field-chips-dimensions .mat-chip-list-wrapper {
+::ng-deep .field-chips-dimensions .mdc-evolution-chip-set__chips {
   border: 1px solid $color-accent !important;
 }
 

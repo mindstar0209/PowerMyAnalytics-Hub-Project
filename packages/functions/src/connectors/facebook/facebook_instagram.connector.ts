@@ -6,7 +6,7 @@ import {BadRequestError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {instagramFields, instagramMetrics, instagramRequiredFields} from './facebook.config';
 import {dayTime, toShortISO, yearTime} from '../../../../shared/utils/date/date';
-import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
 import {DataResponse} from '../base/data-response/data-response';
 import {cacheImage, Environment, environment} from '../../firebase';
@@ -73,7 +73,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     sourceNames: ['INSTAGRAM'],
     appsScriptId: '13U-PGM6CuGsl5ib6h-Fo7YwB1eW--wS-xWp9pjt56VN7JvTll-13-T67',
     deploymentId: 'AKfycby-ydSIUIGX0O5gbU7Y0qbdG43B7F7XgRju8YVYz9_uNPHOjcmiSQ7uDH_76l3rY4gy',
-    templateId: 'b4e42d8e-83d4-40c1-b3d4-5c742e35c2a9',
+    templateId: '01c347d9-ff96-4124-bd8b-1ce778635a1a',
   };
 
   reportTypes: FacebookInstagramType[] = [
@@ -193,10 +193,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
       case 'account_lifetime':
         fields = subsetFields(instagramFields.account, config.fields);
-        metrics = subsetFields(instagramMetrics.account_lifetime, config.fields);
-        if (metrics.length > 0) {
-          fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
-        }
+        metrics = subsetFields(Object.keys(instagramMetrics.account_lifetime), config.fields);
         break;
 
       case 'account_daily':
@@ -244,6 +241,36 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     const exclusive = this.dateRangeExclusive.has(config.type);
     const afterDate = config.type === 'media' || config.type === 'media_insights' ? 'timestamp' : undefined;
     const after = (config.page && config.page.after) || undefined;
+    const demographics: string[] = [];
+    if (config.type === 'account_lifetime' && metrics.length > 0) {
+      metrics.forEach((item: string) => {
+        if (item in instagramMetrics.account_lifetime) {
+          const breakdownValues: string[] = instagramMetrics.account_lifetime[item].split(',');
+          demographics.push(
+            `insights.metric(follower_demographics).metric_type(total_value).breakdown(${breakdownValues.join(
+              ','
+            )}).period(lifetime)`
+          );
+        }
+      });
+    }
+    let demographicData = [];
+    if (config.type === 'account_lifetime') {
+      const follower_demographics = await Promise.all(
+        demographics.map(async r => {
+          return await this.provider.request(
+            businessAccountId + '/' + endPoint,
+            account.token,
+            [r],
+            otherParams,
+            exclusive,
+            after,
+            afterDate
+          );
+        })
+      );
+      demographicData = follower_demographics.map(f => (f.data as any).insights.data[0].total_value.breakdowns[0]);
+    }
     const insights = await this.provider.request(
       businessAccountId + '/' + endPoint,
       account.token,
@@ -312,9 +339,8 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
         delete accountData.id;
         let insightMetrics = {};
-        if (accountData.insights) {
-          insightMetrics = this.buildLifetimeInsights(accountData.insights.data);
-          delete accountData.insights;
+        if (demographicData.length > 0) {
+          insightMetrics = this.buildLDemographicData(demographicData);
         }
         return new DataResponse([
           {
@@ -331,15 +357,28 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         return new DataResponse(dailyData, insights.extras);
     }
   }
+  buildLDemographicData(insights?: any[]): Dictionary<any> {
+    if (!insights) {
+      return {};
+    }
+    const out: Dictionary = {};
+    for (const insight of insights) {
+      const mapped: Dictionary = {};
 
-  async reportQueries(
-    account: FacebookAccount,
-    dateRange?: DateRange<Date>
-  ): Promise<TypedDictionary<ReportDataConfig['type'], Omit<ReportDataConfig, keyof ReportDataConfig>[]>> {
-    const tasks: any = await super.reportQueries(account, dateRange);
-    delete tasks.page;
+      for (const datum of insight.results) {
+        const key =
+          datum.dimension_values.length > 1
+            ? `${datum.dimension_values[1]}.${datum.dimension_values[0]}`
+            : datum.dimension_values[0];
 
-    return tasks;
+        mapped[key] = datum.value;
+      }
+
+      const dimensionKey = insight.dimension_keys.join('_');
+      out[`audience_${dimensionKey}_lifetime`] = JSON.stringify(mapped);
+    }
+
+    return out;
   }
 
   queries(account: FacebookAccount): Dictionary<any[]> {

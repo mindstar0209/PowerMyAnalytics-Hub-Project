@@ -29,7 +29,7 @@ export class PageHeaderComponent extends BaseComponent implements OnInit {
 
   pageImages = {
     // Reports
-    reportsDataStudio: 'header-data-studio.svg',
+    reportsLookerStudio: 'header-data-studio.svg',
     reportsGoogleSheets: 'header-google-sheets.svg',
     reportsExcel: 'header-excel.svg',
     // Sources
@@ -41,6 +41,7 @@ export class PageHeaderComponent extends BaseComponent implements OnInit {
     sql: 'header-sql-warehouse.svg',
     exportsFtp: 'header-ftp.svg',
     exportsBigQuery: 'header-big-query.svg',
+    exportsMySql: 'header-mysql.svg',
     // Tools
     dataExplorer: 'header-data-explorer.svg',
     schema: 'header-schema-explorer.svg',

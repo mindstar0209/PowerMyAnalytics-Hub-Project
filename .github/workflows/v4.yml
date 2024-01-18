@@ -39,12 +39,16 @@ jobs:
 
       - name: Build code
         working-directory: packages/functions-v4
-        run: npm run build
+        run: npm run build:v4
 
       - name: Check for type errors
         working-directory: packages/functions-v4
         run: npm run _tsc
 
+      - name: Download Chrome for puppeteer
+        working-directory: packages/functions-v4
+        run: npx puppeteer browsers install chrome
+        
       - name: Run Tests
         working-directory: packages/functions-v4
         run: npm run test:ci

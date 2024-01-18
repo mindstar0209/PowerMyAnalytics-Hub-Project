@@ -15,6 +15,7 @@ class ConnectorGenerator {
   connectorColor = this.connector.color;
 
   path = '../functions-v4/packages/connectors/';
+  providerAllFilesPath = `${this.path}${this.providerType}`;
   providerPath = `${this.path}${this.providerType}/src/`;
   connectorPath = `${this.providerPath}connectors/${this.connector.type}/`;
 
@@ -67,17 +68,57 @@ class ConnectorGenerator {
   }
 
   generatePackageIndex() {
+    const isMultipleConnectors = this.connectorType.includes('_');
+
     const indexFile = `${this.providerPath}index.ts`;
     let indexTs = fs.existsSync(indexFile)
       ? String(fs.readFileSync(indexFile))
-      : "import {auth, database, firestore, storage} from '@pma-functions/core/src/firebase';";
+      : `import {auth, database, firestore, storage} from '@pma-functions/core/src/firebase';
+      import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+      import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
+      import {${this.providerName}Auth} from './auth/${this.providerType}.auth';
+      
+      const providerAuth = new ${this.providerName}Auth();
+
+      ${
+        isMultipleConnectors
+          ? `export const ${this.providerType}: Dictionary = {
+              auth: providerAuth.exports(),
+             };`
+          : ``
+      }
+      `;
 
     const snakeToLowerCamelCase = this.connectorType.replace(/_./g, match => match[1].toUpperCase());
-    const exportLine = `export const ${snakeToLowerCamelCase} = `;
+    const exportLines = `http: ${snakeToLowerCamelCase}Connector.exports(),
+              scheduler: ${snakeToLowerCamelCase}ConnectorScheduler.exports(),`;
 
-    if (!indexTs.includes(exportLine)) {
-      indexTs += `\nimport {${this.connectorName}Connector} from './connectors/${this.connectorType}/${this.connectorType}.connector';`;
-      indexTs += `\n\n${exportLine}new ${this.connectorName}Connector(database(), firestore(), auth()).exports();`;
+    if (!indexTs.includes(exportLines)) {
+      indexTs += `
+      import {${this.connectorName}Connector} from './connectors/${this.connectorType}/${
+        this.connectorType
+      }.connector'; // TODO move up to imports
+      const ${snakeToLowerCamelCase}Connector = new ${this.connectorName}Connector(database(), firestore(), auth());
+      const ${snakeToLowerCamelCase}ConnectorScheduler = new ConnectorScheduler(
+        ${snakeToLowerCamelCase}Connector,
+        database(),
+        firestore(),
+        storage()
+      );
+      
+      ${
+        isMultipleConnectors
+          ? `${this.connectorType.replace(/_/g, '.')} = {
+             ${exportLines}
+           };`
+          : `export const ${this.providerType}: Dictionary = {
+              auth: providerAuth.exports(),
+              
+              ${exportLines}
+           };`
+      }
+      `;
+
       fs.writeFileSync(indexFile, indexTs);
     }
 
@@ -383,7 +424,7 @@ class ConnectorGenerator {
   }
 
   addSecretsToEnvironment() {
-    const envPath = '../functions-v4/.env';
+    const envPath = '../functions-v4/.env.local';
     let env = String(fs.readFileSync(envPath, 'utf8'));
     for (const [key, val] of Object.entries(this.secrets)) {
       env = env.replace(new RegExp(`^${key}=.+$`, 'm'), '').trim();
@@ -405,11 +446,15 @@ class ConnectorGenerator {
     // child_process.execSync('pwd', {cwd: '../functions-v4', stdio: 'inherit'});
     // child_process.execSync('npm i', {cwd: '../functions-v4', stdio: 'inherit'});
     console.log('Tracking generated files...');
-    child_process.execSync(`git add ${this.providerPath}`);
+    child_process.execSync(`git add ${this.providerAllFilesPath}`);
   }
 }
 
-async function main(connectorType = 'bigcommerce', connectorName = 'BigCommerce', providerName = 'BigCommerce') {
+async function main(
+  connectorType = 'campaignmonitor',
+  connectorName = 'CampaignMonitor',
+  providerName = 'CampaignMonitor'
+) {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 
   const generator = new ConnectorGenerator(connector, connectorName, providerName);

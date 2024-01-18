@@ -34,7 +34,7 @@ jobs:
 
       - name: Build code
         working-directory: packages/functions
-        run: npm run build
+        run: npm run build:v3
 
       - name: Archive lib
         uses: actions/upload-artifact@v2

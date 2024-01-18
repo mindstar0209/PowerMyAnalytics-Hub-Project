@@ -18,6 +18,7 @@ import {emailsService, organizationsService, subscriptionService, notificationsS
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {Analytics} from '../../utils/ga/ga';
+import {File} from '@google-cloud/storage';
 
 export class SubscriptionsController {
   async webhook(req: express.Request, res: express.Response) {
@@ -85,6 +86,8 @@ export class SubscriptionsController {
                 hubNotification
               );
             }
+          } else if (event.event_type === 'payment_thankyou') {
+            await organizationsService.updateLastPaymentDate(organizationId, new Date());
           }
         }
       }
@@ -480,7 +483,7 @@ export class SubscriptionsController {
     }
 
     const filePath = `invoices/${req.params.invoiceId}.pdf`;
-    const file = defaultBucket.file(filePath);
+    const file = defaultBucket.file(filePath) as unknown as File;
 
     // const [exists] = await file.exists(); // TODO perhaps make this more reliable by listening to when an invoice changes
     const exists = false;
@@ -511,7 +514,7 @@ export class SubscriptionsController {
     }
 
     const filePath = `invoices/${req.params.transactionId}.pdf`;
-    const file = defaultBucket.file(filePath);
+    const file = defaultBucket.file(filePath) as unknown as File;
 
     // const [exists] = await file.exists(); // TODO perhaps make this more reliable by listening to when an invoice changes
     const exists = false;

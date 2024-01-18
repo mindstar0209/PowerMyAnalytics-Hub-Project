@@ -5,6 +5,9 @@
   border-radius: 6px;
   width: 80vw;
   /* max-width: 100vw; This must be applied directly when opening the MatDialog for mobile */
+  ::ng-deep .mat-mdc-dialog-surface {
+    overflow: hidden;
+  }
 }
 
 /* Switch dialog to full-screen vertical layout for mobile */
@@ -19,7 +22,7 @@
 .diaglog-header {
   height: 48px;
   padding: 0px 16px;
-  background-color: gray;
+  background-color: #dee1e2;
 }
 
 .dailog-title {
@@ -53,8 +56,8 @@
   margin-bottom: 16px;
 }
 
-/* Background color for each platform 
-.dataStudio {
+/* Background color for each platform
+.lookerStudio {
   background-color: #e0f1f9;
 }
 
@@ -81,6 +84,7 @@
 .title-label {
   font-size: 18px;
   font-weight: 500;
+  color: #131318;
 }
 
 /* Description */
@@ -88,6 +92,17 @@
 .description {
   font-size: 16px;
   white-space: pre-line;
+  max-width: 75%;
+  max-height: 125px;
+  overflow: auto;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+::ng-deep .dark-mode .description {
+  color: #dee1e2;
 }
 
 /* Connector logos */
@@ -129,7 +144,10 @@
 .screenshot-container-scroll {
   display: flex;
   flex-direction: row;
+  justify-content: space-between;
+  gap: 16px;
   overflow-x: scroll;
+  overflow-y: hidden;
   width: 100%;
 }
 
@@ -139,7 +157,6 @@
   min-width: 60vw;
   max-height: 65vh; /* Handle tall dashboard images */
   background-color: gray;
-  margin-right: 16px;
 }
 
 /* Switch to vertical scrolling for mobile */
@@ -155,4 +172,12 @@
     margin-right: 0px;
     margin-bottom: 16px;
   }
+}
+
+.dialog-wrapper {
+  overflow: hidden;
+}
+
+.padding-16 {
+  padding: 0 16px;
 }

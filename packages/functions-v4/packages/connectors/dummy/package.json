@@ -7,15 +7,15 @@
   },
   "main": "src/index.ts",
   "dependencies": {
+    "@faker-js/faker": "^8.0.2",
     "@pma-functions/connectors-base": "file:../base",
     "@pma-functions/shared": "file:../../shared",
     "@pma/shared": "file:../../../../shared",
-    "faker": "5.5.3",
     "node-fetch": "2.6.7"
   },
   "devDependencies": {
     "@types/jest": "^29.4.0",
     "@types/node-fetch": "^2.6.2",
-    "typescript": "4.8.4"
+    "typescript": "4.9.5"
   }
 }

@@ -3,7 +3,6 @@ import {MatTableDataSource} from '@angular/material/table';
 import {EntityLogModel} from '@pma/shared/types/logs';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
-
 @Component({
   selector: 'app-logs-table',
   templateUrl: './logs-table.component.html',
@@ -41,6 +40,9 @@ export class LogsTableComponent implements OnInit, AfterViewInit {
         } else if (l.params.error.indexOf(removeHtml) > -1) {
           // Replace HTML completely
           log.params.error = 'Error: HTML document';
+        } else if (l.params?.error?.includes('403')) {
+          console.log(l.params.error);
+          log.params.error = 'Error: Data Connector Provider responded with 403 Forbidden';
         }
       }
 

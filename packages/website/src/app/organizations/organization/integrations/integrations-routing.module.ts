@@ -9,13 +9,13 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'google-data-studio',
+        redirectTo: 'google-looker-studio',
         pathMatch: 'full',
       },
       {
-        path: 'google-data-studio',
+        path: 'google-looker-studio',
         loadChildren: () =>
-          import('./google-data-studio/google-data-studio.module').then(mod => mod.GoogleDataStudioModule),
+          import('./google-looker-studio/google-looker-studio.module').then(mod => mod.GoogleLookerStudioModule),
       },
       {
         path: 'google-analytics',
@@ -47,6 +47,10 @@ const routes: Routes = [
       },
       {
         path: 'exports/google_bigquery',
+        loadChildren: () => import('./exports/exports.module').then(mod => mod.ExportsModule),
+      },
+      {
+        path: 'exports/mysql',
         loadChildren: () => import('./exports/exports.module').then(mod => mod.ExportsModule),
       },
     ],

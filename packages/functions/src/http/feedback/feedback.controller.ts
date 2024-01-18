@@ -1,5 +1,6 @@
 import {Request, Response} from 'express';
 import {zohoDeskConfig} from '../../config/zoho';
+import fetch from 'node-fetch';
 
 export class FeedbackController {
   private static accessToken = '';
@@ -95,5 +96,37 @@ export class FeedbackController {
     console.log('Zoho access token expiry:', this.accessTokenExpiry);
 
     return this.accessToken;
+  }
+
+  static async createSurveyResponse(req: Request, res: Response) {
+    console.log('Zoho exit survey received');
+    const urlExitSurvey =
+      'https://forms.zohopublic.com/powermyanalytics/form/CustomerExitSurvey1/formperma/rG5vC98sC83SMwtGnCosP9gN597smkorDeGiQYPJRig/records';
+    const urlPauseSurvey =
+      'https://forms.zohopublic.com/powermyanalytics/form/CustomerPauseSurvey/formperma/op2F6tHT3aRA0mItH0Tjc2rHycVsqdKQmtltV31xoWE/records';
+    const url =
+      req.body.surveyType === 'exitSurvey'
+        ? urlExitSurvey
+        : req.body.surveyType === 'pauseSurvey'
+        ? urlPauseSurvey
+        : '';
+    if (!url) {
+      res.set('message', 'Invalid survey type');
+      res.status(205).json('Invalid survey type');
+      return;
+    }
+    const message = req.body.data;
+    req.body.data['REFERRER_NAME'] = `PMA's Hub`;
+    console.log('Zoho exit survey sending message', message);
+    await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(message),
+    })
+      .then(response => response.json())
+      .catch(error => console.error('Error:', error));
+    res.status(201).json('Survey reported with success');
   }
 }

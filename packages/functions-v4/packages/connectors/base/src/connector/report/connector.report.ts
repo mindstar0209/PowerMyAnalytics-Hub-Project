@@ -1,5 +1,5 @@
 import {ConfigItem} from '@pma/shared/types/connector';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ProviderAccount} from '@pma/shared/types/account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {
@@ -9,10 +9,7 @@ import {
   PaginationComplexResponse,
 } from '../../data-response/data-response';
 import {ProviderAccountDocument} from '../../account.document';
-import {
-  ReportDataConfig,
-  ReportFilters,
-} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {
   NotImplementedError,
   TryAgainSoonError,
@@ -23,8 +20,7 @@ import {ReportParams} from '../reporter/connector.reporter.schema';
 import * as httpErrors from 'http-errors';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {escapeDBString} from '@pma-functions/shared/src/escape-db-string/escape-db-string';
-
-const md5 = require('js-md5');
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 
 type ConnectorReportType = 'daily' | 'lifetime' | 'invariant';
 
@@ -34,6 +30,8 @@ export interface ConnectorReportJoin {
   isUnique?: boolean; // 1 row per key in joined table
   onlyLastRow?: boolean;
   filters?: string[][];
+  extra?: Dictionary<ConnectorReportJoin>; // built on-the-fly with fullTablesJoin function
+  depth?: number; // built on-the-fly with fullTablesJoin function
 }
 
 export abstract class ConnectorReport<
@@ -60,7 +58,8 @@ export abstract class ConnectorReport<
   readonly isQueriesOptional: boolean = false; // Should not error without queries matching requested config?
   readonly queriesGroupKeys!: string[]; // Group multiple queries by a shared key
 
-  readonly maxReportDays: number = 60; // Date range longer than this number of days will cause a split
+  readonly dateRangeSensitiveSecondaryKey?: string; // What is the secondary key for dateRangeSensitive, should match one of the queries keys
+  readonly maxReportDays: TypedDictionary<string, number> | number = 60; // Maximum gap in a single task
   readonly defaultBackfillDays: number = 7; // To override the system wide task days default
   readonly taskTimes = new Set<number>([0]);
 
@@ -141,9 +140,7 @@ export abstract class ConnectorReport<
     }
 
     // Data may be a generator
-    console.log('report', report.data);
     const data: any[] = Array.from(report.data);
-    console.log('report', data);
 
     if (report.extras.length === 0) {
       return data;
@@ -235,19 +232,13 @@ export abstract class ConnectorReport<
     return this.queries(account);
   }
 
-  /** Chunk functions for scheduler **/
-
-  chunkId(chunk: Dictionary[]): string {
-    return md5(JSON.stringify(chunk));
-  }
-
   /** For data requests **/
 
   requestSetup(params: ReportParams) {
     return;
   }
 
-  filters(config: S): ReportFilters | undefined {
+  filters(config: S): ReportFilter | undefined {
     return undefined;
   }
 
@@ -303,11 +294,6 @@ export abstract class LifetimeConnectorReport<
 
   dataAvailabilityDescription = 'Lifetime report - data is a snapshot of the current state';
   dataAvailabilityDays = {start: 0, end: 0};
-
-  chunkId(chunk: Dictionary[]): string {
-    const keysValue = this.groupKeys.map(k => chunk.map(c => c[k]));
-    return md5(JSON.stringify(keysValue));
-  }
 }
 
 export function dateInvariantDecorator<T extends abstract new (...args: any[]) => object>(constructor: T) {

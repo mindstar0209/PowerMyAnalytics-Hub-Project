@@ -1,6 +1,5 @@
 import {Component, Inject} from '@angular/core';
-import {TranslocoService} from '@ngneat/transloco';
-import {Select, Store} from '@ngxs/store';
+import {Select} from '@ngxs/store';
 import {Observable} from 'rxjs';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {TemplateModel} from '@pma/shared/types/template';
@@ -23,19 +22,16 @@ export class TemplateDialogComponent extends BaseComponent {
   template: TemplateModel;
 
   // Template links
-  linkDataStudio = 'https://datastudio.google.com/u/0/reporting/';
+  linkLookerStudio = 'https://lookerstudio.google.com/u/0/reporting/';
   linkGoogleSheets = 'https://docs.google.com/spreadsheets/d/';
 
   constructor(
-    private store: Store,
-    private transloco: TranslocoService,
     private dialogRef: MatDialogRef<TemplateDialogComponent>,
     @Inject(MAT_DIALOG_DATA) private data: TemplateDialogData
   ) {
     super();
 
     this.template = data.template;
-    console.log('Template dialog:', this.template);
   }
 
   close() {
@@ -45,18 +41,21 @@ export class TemplateDialogComponent extends BaseComponent {
   useTemplate() {
     let url;
 
-    switch (this.template.platform) {
-      case 'dataStudio':
-        url = this.linkDataStudio + this.template.templateId;
-        break;
-      case 'sheetsDataStudio':
-        url = this.linkDataStudio + this.template.templateId;
-        break;
-      case 'sheets':
-        url = this.linkGoogleSheets + this.template.spreadsheetId;
-        break; // It is not possible to link to a Sheets template
+    if (this.template.url) {
+      url = this.template.url;
+    } else {
+      switch (this.template.platform) {
+        case 'dataStudio':
+          url = this.linkLookerStudio + this.template.templateId;
+          break;
+        case 'sheetsDataStudio':
+          url = this.linkLookerStudio + this.template.templateId;
+          break;
+        case 'sheets':
+          url = this.linkGoogleSheets + this.template.spreadsheetId;
+          break; // It is not possible to link to a Sheets template
+      }
     }
-
     if (url) {
       window.open(url, '_blank');
     }

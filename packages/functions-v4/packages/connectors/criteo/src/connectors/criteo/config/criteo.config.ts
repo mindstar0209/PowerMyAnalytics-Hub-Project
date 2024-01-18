@@ -31,7 +31,7 @@ export class CriteoConnectorConfig extends ConnectorConfig {
     const [cmk] = this.mainKeys;
 
     const accounts = account.advertisers || [];
-    const adAccount = accounts.find(a => a.id === Number(config[cmk]));
+    const adAccount = accounts.find(a => a.id === config[cmk]);
     if (!adAccount) {
       return super.getName(account, config);
     }

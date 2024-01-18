@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
@@ -63,7 +63,7 @@ export interface SnapchatSubAccount {
   updated_at: Date;
 }
 
-export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOAuthProvider> {
+export class SnapchatConnector extends MigratedDataConnector<SnapchatAccount, SnapchatOAuthProvider> {
   configMainKey = 'ad_account';
 
   dontFetch = new Set<SnapchatType>(['stats_country', 'stats_region', 'stats_gender_age_bucket']);
@@ -168,7 +168,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     sourceNames: ['SNAP_ADS'],
     appsScriptId: '1ot7Vz9_u-udvcEKbmUMdhpxS-5jHqiZlaT9RTf_B9ZoKaLxLwwWTUAMJ',
     deploymentId: 'AKfycby4GYbWLHFffVCJemsBODSnz2aCHycxK2Vgx66K7nCuXbSArUFanWAGzWui0ZAxHqLA',
-    templateId: 'f7a06eb0-b2b2-45a0-9783-bc8bba97dee1',
+    templateId: 'a56ec082-f627-4937-b751-3726f4d50e10',
   };
 
   reportTypes: SnapchatType[] = snapchatAccountReportTypes.concat(snapchatAttributionReportTypes);
@@ -197,6 +197,20 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         accounts.map(a => a.currency)
       );
     }
+
+    // Add currency field
+    schema.push({
+      name: 'currency',
+      tables: this.reportTypes,
+      label: 'Currency',
+      description: 'The currency of the account',
+      dataType: 'STRING',
+      dependencies: [this.configMainKey],
+      semantics: {
+        conceptType: 'DIMENSION',
+        semanticType: 'TEXT',
+      },
+    });
 
     return schema;
   }
@@ -583,6 +597,19 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     snapchatAttributionReportTypes.forEach(t => (tasks[t] = attributionsConfigs));
 
     return tasks;
+  }
+
+  async formatReportData(data: Dictionary[], account?: SnapchatAccount, config?: any) {
+    if (account && config && config.fields.includes('currency')) {
+      const allAccounts: SnapchatSubAccount[] = account.adAccounts || [];
+
+      const currencies: Dictionary = {};
+      allAccounts.map(a => (currencies[a.id] = a.currency));
+
+      data.forEach(datum => (datum['currency'] = currencies[datum[this.configMainKey]]));
+    }
+
+    return data;
   }
 
   private adAccountName(adAccount: SnapchatSubAccount) {

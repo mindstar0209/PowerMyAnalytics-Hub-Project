@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, ElementRef, OnInit, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {
   GetConnectorSchema,
@@ -8,7 +8,7 @@ import {
   RemoveSchemaField,
 } from '@store/connector/connector.actions';
 import {BehaviorSubject, combineLatest, Observable} from 'rxjs';
-import {CompetitorInfo, ConnectorStateModel, SchemaInfo} from '@store/connector/connector.state';
+import {ConnectorStateModel, SchemaInfo} from '@store/connector/connector.state';
 import {MatTableDataSource} from '@angular/material/table';
 import {DummyValue, SchemaItem} from '@pma/shared/types/connector';
 import {MatSort} from '@angular/material/sort';
@@ -22,6 +22,12 @@ import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
+import {faker} from '@faker-js/faker';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import * as ExcelJS from 'exceljs';
+import {DisplayError} from '@core/store/app/app.actions';
+import {CompetitorInfo} from '@pma/shared/interfaces/competitor-info';
 
 interface ExtendedSchemaItem extends SchemaItem {
   dependents: Set<string>;
@@ -58,8 +64,6 @@ function union(setA: Set<string>, setB: Set<string>) {
   }
   return unionSet;
 }
-
-const faker = require('faker/locale/en');
 
 @Component({
   selector: 'app-schema',
@@ -143,11 +147,25 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   CUSTOM_VALUE = 'CUSTOM';
 
   // Faker for dummy data
-  fakerClassesExclude = ['locales', 'locale', 'localeFallback', 'definitions', 'fake', 'unique'];
+  fakerClassesExclude = ['definitions', '_defaultRefDate', '_mersenne', 'rawDefinitions'];
   fakerClasses: string[] = [];
   fakerClass: string;
   // Exclude deprecated faker subclasses
-  fakerSubclassesExclude = {random: ['number', 'float', 'uuid', 'boolean', 'hexaDecimal']};
+  fakerSubclassesExclude = {
+    random: [
+      'number',
+      'float',
+      'uuid',
+      'boolean',
+      'hexaDecimal',
+      'arrayElement',
+      'arrayElements',
+      'objectElement',
+      'image',
+    ],
+    datatype: ['hexaDecimal', 'number'],
+  };
+  fakerDefualtSubclassesExclude = ['faker', 'fake'];
   fakerSubclasses: string[] = [];
   fakerSubclass: string;
   fakerCustomCsv: string;
@@ -891,7 +909,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   fakerGetSubclasses() {
     if (this.fakerClass !== this.CUSTOM_VALUE && this.fakerClass !== this.DEFAULT_VALUE) {
       this.fakerSubclasses = Object.keys(faker[this.fakerClass]).filter(
-        c => !(this.fakerSubclassesExclude[this.fakerClass] ?? []).includes(c)
+        c =>
+          ![...(this.fakerSubclassesExclude[this.fakerClass] ?? []), ...this.fakerDefualtSubclassesExclude].includes(c)
       );
     }
     return this.fakerSubclasses;
@@ -985,9 +1004,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     console.log('Faker functions:', Object.keys(faker));
     console.log('Faker functions animal:', Object.keys(faker.animal));
 
-    const randomName = faker.name.findName(); // Rowan Nikolaus
+    const randomName = faker.person.fullName(); // Rowan Nikolaus
     const randomEmail = faker.internet.email(); // Kassandra.Haley@erich.biz
-    const randomCard = faker.helpers.createCard(); // random contact card containing many properties
+    const randomCard = faker.finance.creditCardNumber(); // random card number
     console.log('Faker test:', randomName, randomEmail, randomCard);
   }
 
@@ -1088,5 +1107,115 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   competitorFieldIsAvailable(name: string): boolean {
     return this.competitorFieldsAvailable.findIndex(f => f.name === name) !== -1;
+  }
+
+  chunkArrayBuffer(arrayBuffer, chunkSize) {
+    const chunks = [];
+
+    // Calculate the number of chunks
+    let numOfChunks = Math.ceil(arrayBuffer.byteLength / chunkSize);
+
+    for (let i = 0; i < numOfChunks; i++) {
+      let start = i * chunkSize;
+      let end = Math.min(start + chunkSize, arrayBuffer.byteLength);
+
+      // Slice the buffer
+      let chunk = arrayBuffer.slice(start, end);
+
+      // Add to the chunks array
+      chunks.push(chunk);
+    }
+
+    return chunks;
+  }
+
+  exportToCsv(): void {
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Schema Data');
+
+    // headers
+    const headers = ['Label', 'Description', 'FieldType', 'DataType', 'TablesList', 'JoinsList'];
+    worksheet.addRow(headers);
+
+    worksheet.columns = [
+      {header: 'Label', key: 'label', width: 20},
+      {header: 'Description', key: 'description', width: 50},
+      {header: 'FieldType', key: 'fieldType', width: 15},
+      {header: 'DataType', key: 'typeFomatted', width: 15},
+      {header: 'TablesList', key: 'tablesList', width: 30},
+      {header: 'JoinsList', key: 'joinsList', width: 30},
+    ];
+    worksheet.addRows(this.dataSource.filteredData);
+
+    // Customize cell styles
+    worksheet.getRow(1).font = {bold: true};
+    worksheet.getColumn('A').font = {bold: true};
+    worksheet.getColumn('A').alignment = {vertical: 'middle'};
+    worksheet.getColumn('B').alignment = {vertical: 'top'};
+    worksheet.getColumn('C').alignment = {vertical: 'middle'};
+    worksheet.getColumn('D').alignment = {vertical: 'middle'};
+    worksheet.getColumn('E').alignment = {vertical: 'middle'};
+    worksheet.getColumn('F').alignment = {vertical: 'middle'};
+    worksheet.getColumn('A').alignment = {wrapText: true};
+    worksheet.getColumn('B').alignment = {wrapText: true};
+    worksheet.getRow(1).fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: {argb: '00cc99'}, // Background color
+    };
+
+    // Save the workbook
+    workbook.csv
+      .writeBuffer()
+      .then((data: ArrayBuffer) => {
+        const blob = new Blob(this.chunkArrayBuffer(data, 5120), {
+          type: 'text/csv',
+        });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'schema_data.csv';
+        a.click();
+        window.URL.revokeObjectURL(url);
+      })
+      .catch(error => {
+        this.store.dispatch(new DisplayError(error));
+      });
+  }
+
+  exportToPdf(): void {
+    const doc = new jsPDF();
+    const data = this.dataSource.filteredData.map(item => [
+      item.label,
+      item.description,
+      item.fieldType,
+      item.dataType,
+      item.tablesList,
+      item.joinsList,
+    ]);
+
+    autoTable(doc, {
+      head: [['Label', 'Description', 'FieldType', 'DataType', 'TablesList', 'JoinsList']],
+      body: data,
+      startY: 20, // Y position from the top of the page
+      theme: 'grid', // 'striped', 'grid', 'plain', 'css', 'grid' or 'striped'
+      styles: {
+        cellPadding: 1,
+        fontSize: 10,
+        fontStyle: 'normal',
+        overflow: 'linebreak',
+      },
+      columnStyles: {
+        0: {fontStyle: 'bold', cellWidth: 30},
+        2: {halign: 'center'},
+        3: {halign: 'center'},
+      },
+      margin: {top: 20}, // Margin top
+    });
+    try {
+      doc.save('schema_data.pdf');
+    } catch (error) {
+      this.store.dispatch(new DisplayError(error));
+    }
   }
 }

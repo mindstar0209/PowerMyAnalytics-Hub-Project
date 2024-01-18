@@ -54,7 +54,7 @@ import {accountsService, organizationsService, sql} from '../../services';
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
-import {GetFilesOptions} from '@google-cloud/storage/build/src/bucket';
+import {GetFilesOptions} from '@google-cloud/storage';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -136,7 +136,8 @@ export abstract class DataConnector<
   readonly dontFetch: Set<S['type']> = new Set(); // Is there anything we don't want to cache?
   readonly forcedCache: Set<S['type']> = new Set(); // Never perform live requests for this types
   readonly childTables: TypedDictionary<S['type'], S['type'][]> = {};
-  readonly dateRangeSensitive: TypedDictionary<S['type'], number> = {}; // Maximum gap in a single task
+  readonly dateRangeSensitiveSecondaryKey?: string; // What is the secondary key for dateRangeSensitive, should match one of the queries keys
+  readonly dateRangeSensitive: TypedDictionary<S['type'], number | TypedDictionary<string, number>> = {}; // Maximum gap in a single task
   readonly dateRangeInvariant: Set<S['type']> = new Set(); // Doesn't matter what date range is given
   readonly dateRangeExclusive: Set<S['type']> = new Set(); // Reports that use exclusive date range (doesn't include last day)
   readonly manualBackfillIgnoreTypes: Set<S['type']> = new Set(); // What report types should not trigger on manual user backfill
@@ -510,6 +511,8 @@ export abstract class DataConnector<
       options: {
         ...options,
         aggregate: 'aggregate' in req.query,
+        internal: 'internal' in req,
+        ignoreUsage: 'ignoreUsage' in req,
       },
     };
   }
@@ -521,13 +524,18 @@ export abstract class DataConnector<
     organizationId: string
   ): InitialTask {
     report.params.dateRange.exclusive = false;
+
+    // Base report throws 408: "Timeout: The request has timed out" based on the source. For the task we should not care about it
+    const query = req.query;
+    delete query.source;
+
     return {
       refId: accountId,
       collection: this.tasksCollection,
       type: this.type,
       priority: true,
       subType: 'report',
-      query: {organizationId, query: JSON.stringify(req.query), body: JSON.stringify(req.body)},
+      query: {organizationId, query: JSON.stringify(query), body: JSON.stringify(req.body)},
       dates: report.params.dateRange,
       tracker: this.type + '/report/' + uuid(),
     };
@@ -1080,22 +1088,25 @@ export abstract class DataConnector<
       };
     }
 
-    const tasks: InitialTask[] = Object.entries(queries)
+    const tasks: InitialTask[][] = Object.entries(queries)
       .map(([key, values]): [S['type'], Omit<S, keyof ReportDataConfig>[]] => [
         key,
         (values as any[]).filter(isQueryUsed),
       ])
-      .map(([key, values]) => values.map(value => this.getSingleTask(account, dateRange, key, value)))
-      .reduce((a, b) => a.concat(b), []);
+      .map(([key, values]) => values.map(value => this.getSingleTask(account, dateRange, key, value)));
+
+    const flatTasks = flatArrayList(tasks);
 
     if (!this.dateRangeSensitive) {
-      return tasks;
+      return flatTasks;
     }
 
     // Split tasks by their maximum date sensitivity
     const splitTasks: InitialTask[] = [];
-    tasks.forEach(task => {
-      splitDateRange(task.dates, this.dateRangeSensitive, task.subType).forEach(dates =>
+    flatTasks.forEach(task => {
+      const secondaryKey = this.dateRangeSensitiveSecondaryKey;
+      const secondaryValue = secondaryKey ? task.query[secondaryKey] : undefined;
+      splitDateRange(task.dates, this.dateRangeSensitive, task.subType, secondaryValue).forEach(dates =>
         splitTasks.push({...task, dates})
       );
     });
@@ -1164,23 +1175,33 @@ export abstract class DataConnector<
     }
     console.log('filtered accounts', {config: configAccounts.length, report: reportAccounts.length});
 
-    const configTasks = configAccounts.map(account => this.getConfigTask(account));
+    let configTasks: InitialTask[] = [];
+    if (!this.isV4Migrated) {
+      // disable config tasks for v4 migrated connectors
+      configTasks = configAccounts.map(account => this.getConfigTask(account));
+    }
+
     const coverageTasks = coverageAccounts.map(account => this.getCoverageTask(account));
 
     // Filter out accounts that have no usage, for no config tasks
     reportAccounts = reportAccounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);
 
     const defaultDateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
-
-    const allTasks: InitialTask[][] = reportAccounts.map(account => {
+    const allTasks: InitialTask[][] = reportAccounts.map((account, index) => {
       const dateRange = account.timezone
         ? Tasker.taskDateRange(days, from, this.minTaskDays, account.timezone)
         : defaultDateRange;
 
       const queries = this.migratedQueries(account);
+
+      if (index % 500 === 0) {
+        console.log('getAccountTasks', currentTotalMemory());
+      }
+
       return this.getAccountTasks(account, dateRange, queries, isUsage);
     });
-    const reportTasks = allTasks.reduce((a, b) => a.concat(b), []);
+
+    const reportTasks = flatArrayList(allTasks);
     if (timeOffset !== null && timeOffset in this.taskTimes) {
       const taskTypes = this.taskTimes[timeOffset];
       if (taskTypes !== null) {
@@ -1241,6 +1262,7 @@ export abstract class DataConnector<
       ...runTimeOpts,
       timeoutSeconds: 540,
       memory: '4GB',
+      secrets: ['INTERNAL_ROUTING_KEY'],
     };
 
     return functions.runWith(opts).https.onRequest(this.exportReportApp());
@@ -1266,7 +1288,8 @@ export abstract class MigratedDataConnector<
   handleRequest(req: express.Request, res: express.Response, type: string) {
     console.warn('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
 
-    const baseUrl = `${functionsURL}connectors-${this.type}-http/`;
+    const connectorType = this.type.replace(/_/g, '-');
+    const baseUrl = `${functionsURL}connectors-${connectorType}-http/`;
     const redirectUrl = `${baseUrl}${type}?${new URLSearchParams(req.query as any)}`;
     console.log('redirecting to', redirectUrl);
 

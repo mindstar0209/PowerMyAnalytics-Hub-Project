@@ -102,6 +102,7 @@ class API extends OAuth {
           'matthew.kretman@powermyanalytics.com',
           'chris.araldi@powermyanalytics.com',
           'support@powermyanalytics.com',
+          'nofar.hammer@powermyanalytics.com',
         ].indexOf(email) > -1
       );
     } catch (e) {
@@ -294,6 +295,9 @@ class API extends OAuth {
     reportId: string,
     isDebug: boolean
   ) {
+    if (isDebug) {
+      console.log('Sheets: ' + 'setting table');
+    }
     // Build column names (optionally using explicit column names for multi-connector templates)
     let columns;
     if (fieldNames && fieldNames.length > 0 && fieldNames[0] == 'template') {
@@ -314,10 +318,18 @@ class API extends OAuth {
       table.push(columns);
     }
 
+    if (isDebug) {
+      console.log('Sheets: ' + 'building table data');
+    }
+
     // Build table data, optionally showing 'No data' when there is no data
     data.forEach(d => table.push(schema.map(f => d[f.name])));
     if (data.length == 0 && options.showNoData) {
       table.push(schema.map(f => 'No data'));
+    }
+
+    if (isDebug) {
+      console.log('Sheets: ' + 'building table data done');
     }
 
     // Set table range (excluding date-range header)
@@ -328,6 +340,15 @@ class API extends OAuth {
     const range = sheet.getRange(row + rowOffsetHeaderDateRange, column, table.length, columns.length);
     //console.log('Sheets: ' + 'setTable', fieldNames, columns, schema, limit, table.length, columns.length);
 
+    if (isDebug) {
+      console.log(
+        'Sheets: ' + 'setTable rangeFormatting',
+        row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns,
+        column,
+        1,
+        columns.length
+      );
+    }
     // Retain column formatting by getting formatting from first data row (if data already exists)
     const rangeFormatting = sheet.getRange(
       row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns,
@@ -339,17 +360,20 @@ class API extends OAuth {
     let formattingTextStyles: any[] = [];
     let formattingHorizontal: any[] = [];
     let formattingVertical: any[] = [];
-    let formattingWrap: any[] = [];
     let formattingNumber: any[] = [];
+    // let formattingWrap: any[] = [];
 
     const rangeFormattingCheck = rangeFormatting.getValues()[0];
-    if (rangeFormattingCheck[0] !== '') {
+    if (rangeFormattingCheck.some(v => v !== '')) {
+      if (isDebug) {
+        console.log('Sheets: ' + 'sample format');
+      }
       isExistingFormatting = true;
       formattingTextStyles = rangeFormatting.getTextStyles();
       formattingHorizontal = rangeFormatting.getHorizontalAlignments();
       formattingVertical = rangeFormatting.getVerticalAlignments();
-      formattingWrap = rangeFormatting.getWraps(); // getWraps() incorrectly returns true by default even though text is not wrapped
       formattingNumber = rangeFormatting.getNumberFormats();
+      // formattingWrap = rangeFormatting.getWraps(); // getWraps() incorrectly returns true by default even though text is not wrapped
       console.log(
         'Sheets: ' + 'Formatting sampled from row, column:',
         row + rowOffsetHeaderDateRange + rowOffsetHeaderColumns,
@@ -448,6 +472,9 @@ class API extends OAuth {
     }
     range.setValues(table);
 
+    if (isDebug) {
+      console.log('Sheets: ' + 'Decimal column indecies');
+    }
     // Set column formatting. https://developers.google.com/sheets/api/guides/formats
     // NOTE: Formula fields may not have the semanticType property
 
@@ -505,28 +532,14 @@ class API extends OAuth {
           // console.log('Sheets: ' + 'Formatting set for column BEGIN:', f.name, i, new Date().toISOString());
           try {
             if (formattingTextStyles.length > 0 && formattingTextStyles[0].length > i) {
-              const formatColumnStyles = [];
-              const formatColumnHorizontal = [];
-              const formatColumnVertical = [];
-              const formatColumnWrap = [];
-              const formatColumnNumber = [];
-
-              for (let r = 0; r < table.length; r++) {
-                formatColumnStyles.push([formattingTextStyles[0][i].copy().build()]);
-                formatColumnHorizontal.push([formattingHorizontal[0][i]]);
-                formatColumnVertical.push([formattingVertical[0][i]]);
-                formatColumnWrap.push([formattingWrap[0][i]]);
-                formatColumnNumber.push([formattingNumber[0][i]]);
-              }
-
-              colRange.setTextStyles(formatColumnStyles);
-              colRange.setHorizontalAlignments(formatColumnHorizontal);
-              colRange.setVerticalAlignments(formatColumnVertical);
-              //colRange.setWraps(formatColumnWrap); // Buggy
+              colRange.setTextStyle(formattingTextStyles[0][i]);
+              colRange.setHorizontalAlignment(formattingHorizontal[0][i]);
+              colRange.setVerticalAlignment(formattingVertical[0][i]);
+              //colRange.setWraps(formattingWrap[0][i]); // Buggy
 
               // Don't apply number formatting to date columns
               if (f.semantics.semanticGroup !== 'DATETIME') {
-                colRange.setNumberFormats(formatColumnNumber);
+                colRange.setNumberFormat(formattingNumber[0][i]);
               }
             }
           } catch (e) {
@@ -536,22 +549,6 @@ class API extends OAuth {
         }
       }
     });
-
-    // For templates, add datasource in additional column. TODO: remove when V1 templates are obsolete
-    if (false && fieldNames && fieldNames.length > 0) {
-      let sheetName = sheet.getSheetName();
-      let tableAdditional = [];
-
-      tableAdditional.push(['Source']);
-      for (let i = 0; i < table.length - 1; i++) {
-        // Table includes header
-        tableAdditional.push([sheetName]);
-      }
-
-      const columnDataSource = range.getLastColumn() + 1;
-      const rangeDataSource = sheet.getRange(row + rowOffsetHeaderDateRange, columnDataSource, table.length, 1);
-      rangeDataSource.setValues(tableAdditional);
-    }
   }
 
   spreadsheetGetCurrencyUnicode(countryCode: string): string {
@@ -662,7 +659,7 @@ class API extends OAuth {
     let filtersSimple = this.getFiltersSimplified(filters);
     console.log('Filters simple:', filtersSimple);
 
-    let url = getConnectorUrlSuffix('report', connectorApiType, accountId);
+    let url = getEndpointSuffix('report', connectorApiType, accountId);
     url += '?organizationId=' + organizationId;
     url += '&accountId=' + encodeURIComponent(accountId);
     url += '&options=' + encodeURIComponent(JSON.stringify(optionsBasic));
@@ -987,6 +984,15 @@ class API extends OAuth {
           }
         }
       });
+
+      if (isDebug) {
+        console.log(
+          'Sheets: ' + 'Report handle null values in numeric fields:',
+          spreadsheetId,
+          reportId,
+          new Date().toISOString()
+        );
+      }
 
       // Handle null values in numeric fields
       schema.forEach((f: any) => {
@@ -1461,7 +1467,7 @@ function getConfig(
   accountId: string,
   tokenOverride: string
 ) {
-  let url = getConnectorUrlSuffix('config', connectorApiType, accountId);
+  let url = getEndpointSuffix('config', connectorApiType, accountId);
   url += '?organizationId=' + organizationId;
   url += '&accountId=' + encodeURIComponent(accountId);
 
@@ -1477,7 +1483,7 @@ function getSchema(
   config: any,
   tokenOverride: string
 ) {
-  let url = getConnectorUrlSuffix('schema', connectorApiType, accountId);
+  let url = getEndpointSuffix('schema', connectorApiType, accountId);
   url += '?organizationId=' + organizationId;
   url += '&accountId=' + encodeURIComponent(accountId);
   url += '&lang=' + SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetLocale();
@@ -1590,5 +1596,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-  return '188'; // PRODUCTION: Change to the next deployed version of apps script
+  return '200'; // PRODUCTION: Change to the next deployed version of apps script
 }

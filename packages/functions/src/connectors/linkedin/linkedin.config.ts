@@ -18,6 +18,7 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
     'r_emailaddress',
     'rw_organization_admin',
     'r_organization_social',
+    'r_organization_social_feed',
     'r_ads',
     'r_ads_reporting',
   ],
@@ -25,7 +26,13 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
 };
 
 export const LinkedInApiVersionHeaders = {
-  'Linkedin-Version': '202301',
+  'Linkedin-Version': '202311',
+};
+
+// Ads: used for reports: campaign, company  added to fix#4266 IMPORTANT: newer api versions does not support projection from version 202305 and above
+// Companies: period page report - The 202311 version does not provide all of the breakdowns data (industry).
+export const LinkedInApiVersionHeadersLatestSupported = {
+  'Linkedin-Version': '202304',
 };
 
 export const LinkedInApiProtocolVersionHeaders = {

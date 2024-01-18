@@ -9,7 +9,7 @@ export function calculateBilling(
   pricing: PricingInterface,
   useOldUsage: boolean = false
 ) {
-  // Return data for backend process or for billing webpage
+  // Return data for a backend process or for billing webpage
   // Set plan info
   const planCode = organization.billing.planCode;
 

@@ -76,13 +76,16 @@ export class DataStudioTemplateTester extends TemplateTester {
     const path = `screenshots/${task.refId}/${pageIndex}. ${pageName}.png`;
     const bbox = await this.getReportBBOX(page, pageIndex, template);
     await this.uploadScreenshot(page, path, bbox);
+    if (pageIndex === 1) {
+      await this.uploadScreenshot(page, `screenshots/${task.refId}/main.png`, bbox);
+    }
     await page.close();
 
     return [];
   }
 
   async getReportBBOX(page: Page, pageIndex: number, template: Template) {
-    const mainEl = (await page.$('report-wrapper')) as ElementHandle;
+    const mainEl = (await page.$('ng2-report')) as ElementHandle;
     const bbox = (await mainEl.boundingBox()) as BoundingBox;
     const viewport = page.viewport() as Viewport;
 

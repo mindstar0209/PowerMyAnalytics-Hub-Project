@@ -1,5 +1,5 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {Schema, SchemaItem} from '@pma/shared/types/connector';
+import {DummyValue, FakerType, Schema, SchemaItem} from '@pma/shared/types/connector';
 import * as httpErrors from 'http-errors';
 import {isEqual} from 'lodash';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
@@ -8,6 +8,7 @@ import {FirebaseDatabase, Reference} from '@firebase/database-types';
 import {ProviderAccountDocument} from '../../account.document';
 import {currencies} from '@pma/shared/utils/currencies/currencies';
 import {cachedMethod} from '@pma/shared/utils/cached-method/cached-method';
+import {CompetitorInfo} from '@pma/shared/interfaces/competitor-info';
 
 export const DEFAULT_LANG = 'en';
 export const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);
@@ -25,9 +26,18 @@ interface SchemaMetadataItem {
   description: string;
   isHidden: boolean;
   isAdvanced: boolean;
+  isPII?: boolean; // Personally identifiable information
+  competitors?: {
+    [key: string]: CompetitorInfo;
+  };
+  faker?: FakerType;
+  dummy?: DummyValue;
 }
 
 type InitialPartialColumn = {name: string; label: string; semantics: SchemaItem['semantics']} & Partial<SchemaItem>;
+
+const isColumnTypeNumber = (column: InitialPartialColumn) =>
+  column.semantics && column.semantics.semanticType === 'NUMBER';
 
 const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   live: column => (column.live = true),
@@ -36,7 +46,6 @@ const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   boolean: column => (column.dataType = 'BOOLEAN'),
   dimension: column => {
     column.semantics.conceptType = 'DIMENSION';
-    column.semantics.semanticType = 'TEXT';
   },
   month: column => {
     column.semantics.semanticType = 'YEAR_MONTH';
@@ -50,11 +59,21 @@ const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   city: column => (column.semantics.semanticType = 'CITY'),
   region: column => (column.semantics.semanticType = 'REGION'),
   region_code: column => (column.semantics.semanticType = 'REGION_CODE'),
-  percent: column => (column.semantics.semanticType = 'PERCENT'),
-  duration: column => (column.semantics.semanticType = 'DURATION'),
+  percent: column => {
+    if (isColumnTypeNumber(column)) {
+      column.semantics.semanticType = 'PERCENT';
+    }
+  },
+  duration: column => {
+    if (isColumnTypeNumber(column)) {
+      column.semantics.semanticType = 'DURATION';
+    }
+  },
   currency: column => {
-    column.semantics.semanticGroup = 'CURRENCY';
-    column.semantics.semanticType = 'CURRENCY_USD';
+    if (isColumnTypeNumber(column)) {
+      column.semantics.semanticGroup = 'CURRENCY';
+      column.semantics.semanticType = 'CURRENCY_USD';
+    }
   },
   metro_code: () => {
     // Has a special inline handler
@@ -167,6 +186,10 @@ export class ConnectorSchema {
           semantics = {conceptType: 'DIMENSION', semanticType: 'TEXT'};
         }
 
+        if (id.toLowerCase().endsWith('_id')) {
+          semantics.conceptType = 'DIMENSION';
+        }
+
         const column: InitialPartialColumn = {
           name: id,
           requestColumn: name,
@@ -273,7 +296,7 @@ export class ConnectorSchema {
 
     // add date-hour columns
     if (date.semantics && date.semantics.semanticType === 'YEAR_MONTH_DAY_HOUR') {
-      date.label = `Date And Time (${originalDateLabel})`;
+      date.label = dateColumn === this.legacyDateColumn ? `Date And Time` : date.label; // preserve legacy date and other date fields label #3747
 
       dateSettings.date_actual = {
         label: 'Date',
@@ -296,7 +319,7 @@ export class ConnectorSchema {
         .map(([name, {label, formula, semanticType}]) => {
           return {
             name: `${prefix}${name}`,
-            label: `${label} (${originalDateLabel})`,
+            label: dateColumn === this.legacyDateColumn ? label : `${label} (${originalDateLabel})`, // preserve legacy date formulas label #3747
             description: 'The dimension that determines how date-based data in a chart is handled.',
             formula,
             dataType: 'STRING',
@@ -333,6 +356,7 @@ export class ConnectorSchema {
     for (const item of items) {
       const data: any = metadata[item.name as string] || {};
       item.label = data.label || item.label;
+
       item.description = data.description || item.description || '';
 
       if (data.isPII) {
@@ -404,6 +428,13 @@ export class ConnectorSchema {
     // Update metadata in the database
     if (!isEqual(metadata, newMetadata)) {
       await metadataRef.set(newMetadata);
+    }
+
+    // Must be done after metadataRef is updated
+    for (const item of newItems) {
+      if (item.collection) {
+        item.label += ' [collection]';
+      }
     }
 
     if (hideFields) {
@@ -488,10 +519,10 @@ export class ConnectorSchema {
     const fakerMapping: Dictionary = {
       'undefined URL': {class: 'internet', subclass: 'url'},
       'undefined TEXT': {class: 'lorem', subclass: 'word'},
-      'undefined COUNTRY_CODE': {class: 'address', subclass: 'countryCode'},
-      'undefined CITY': {class: 'address', subclass: 'city'},
-      'undefined COUNTRY': {class: 'address', subclass: 'country'},
-      'undefined IMAGE': {class: 'image', subclass: 'imageUrl'},
+      'undefined COUNTRY_CODE': {class: 'location', subclass: 'countryCode'},
+      'undefined CITY': {class: 'location', subclass: 'city'},
+      'undefined COUNTRY': {class: 'location', subclass: 'country'},
+      'undefined IMAGE': {class: 'image', subclass: 'url'},
       'DATETIME MONTH': {class: 'date', subclass: 'month'},
     };
 

@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -40,7 +40,7 @@ export interface QuoraAccountsCampaign {
   name: string;
 }
 
-export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvider> {
+export class QuoraConnector extends MigratedDataConnector<QuoraAccount, QuoraOAuthProvider> {
   configMainKey = 'account_id';
 
   dontFetch = new Set(['non_daily']);

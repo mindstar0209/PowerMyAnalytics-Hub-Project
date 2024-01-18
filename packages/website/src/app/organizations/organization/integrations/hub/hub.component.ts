@@ -307,6 +307,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   // Templates
   templates: TemplateDataExplorer[] = [];
   templatesForConnector: TemplateDataExplorer[] = [];
+  reportNameError = false;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -1034,13 +1035,18 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     }
     return false;
   }
-
+  countExistingReportName(name: string) {
+    return this.reports.filter(r => r.name === name).length;
+  }
   reportCreate() {
     // Begin report creation by resetting the report/api states
+    this.reportName = 'Unnamed';
     this.store.dispatch([new ClearReportAction(), new ClearSubTitlesAction(), new ClearDataAction()]);
     this.store.dispatch(new SetActiveTab('connectors'));
-
-    this.reportName = 'Unnamed';
+    this.reportName =
+      this.countExistingReportName(this.reportName) == 0
+        ? this.reportName
+        : `${this.reportName}_${this.countExistingReportName(this.reportName) + 1}`;
     this.pageState = 'reportEdit';
     this.reportEditState = 'create';
   }
@@ -1074,6 +1080,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.isReportLoadingEdit = true;
     this.reportEditState = 'edit';
     this.reportEditId = report.id;
+    this.validateReportName();
     this.loaderDialog = this.dialog.open(ProgressComponent, {disableClose: true});
 
     this.store
@@ -1289,7 +1296,17 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.snackBar.open(message, null, {duration: 3000});
     this.reportListBack();
   }
-
+  validateReportName() {
+    this.reportNameError = false;
+    const reportName = this.reportName.replace(/\s/g, '').toLowerCase();
+    this.reports.find(r => {
+      if (r.id != this.reportEditId) {
+        if (r.name.replace(/\s/g, '').toLowerCase() === reportName) {
+          this.reportNameError = true;
+        }
+      }
+    });
+  }
   reportDuplicate(report: ReportDefinitionModel) {
     const reportCopy = omit(Object.assign({}, report), [
       'organizationId',
@@ -1375,17 +1392,13 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         filter(Boolean),
         tap(() => (dialogRef.componentInstance.isLoading = true)),
         switchMap(() => {
-          // Delete existing reports in the selected group
-          this.reports
-            .filter(r => r.groupId === this.templateGroupIdSelected)
-            .map(r => this.store.dispatch(new RemoveReport(r.id)));
-
           // Create template reports in the selected report group
           // console.log('Create template reports in group:', group.id, template);
           template.templateReports.forEach((templateReport: TemplateDataExplorerReport) => {
             reportCopy.groupId = group.id;
             reportCopy.name = templateReport.name;
             reportCopy.fields = templateReport.fields.split(',');
+            reportCopy.templateName = template.templateName;
 
             // console.log('Template report:', reportCopy);
             this.store.dispatch(new AddReport(this.organizationId, reportCopy));

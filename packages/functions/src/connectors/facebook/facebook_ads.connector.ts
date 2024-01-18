@@ -31,7 +31,7 @@ import {
 import {monthTime, toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
-import {AsyncDataResponse, DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
 import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
@@ -219,7 +219,7 @@ export class FacebookAdsConnector extends DataConnector<
   dataStudioConfig = {
     appsScriptId: '1H9nNd4uOXd_nRm42vDjx_v6dwrNRyBTqcZzew0UqMeW8wenviNRT6Wwf',
     deploymentId: 'AKfycbxGg02Gvr4mgqIEGf1sa2eyflhgVSZ_yBvfTqJ0udF7C_oKsrrxBUc',
-    templateId: '1_1WFpUTztv2htNs2li_h0WeWbELL90HK',
+    templateId: '4d67bdcf-f9e9-4eea-a2a7-365296c21945',
   };
 
   reportTypes: FacebookAdsType[] = attributionReportTypes.concat(accountReportTypes);
@@ -440,7 +440,7 @@ export class FacebookAdsConnector extends DataConnector<
             description: 'Sum of all custom metrics.',
             dataType: 'NUMBER',
             formula: Object.keys(fbAccount.custom)
-              .map(c => 'actions_' + c)
+              .map(c => `SUM(actions_${c})`)
               .join(' + '),
             semantics: {
               conceptType: 'METRIC',
@@ -457,7 +457,7 @@ export class FacebookAdsConnector extends DataConnector<
         label: 'Website Conversions',
         description: 'Sum of all custom metrics for all accounts.',
         dataType: 'NUMBER',
-        formula: fbAccounts.map((c: FacebookAdAccount) => 'actions_custom_total_' + c.id).join(' + '),
+        formula: fbAccounts.map((c: FacebookAdAccount) => `SUM(actions_custom_total_${c.id})`).join(' + '),
         semantics: {
           conceptType: 'METRIC',
           semanticGroup: 'NUMERIC',
@@ -576,7 +576,7 @@ export class FacebookAdsConnector extends DataConnector<
         } else if (nameS in schemaDict) {
           otherItem = schemaDict[nameS];
         } else {
-          console.error("Couldn't find a match for", k, name);
+          console.info("Couldn't find a match for", k, name);
         }
 
         if (otherItem) {
@@ -918,33 +918,33 @@ export class FacebookAdsConnector extends DataConnector<
           );
         } catch (e) {
           // Ads can fail if requesting preview link.
-          if (fields.includes('preview_shareable_link')) {
+          if (e.message === 'Unsupported request - method type: get' && fields.includes('preview_shareable_link')) {
             // https://github.com/Power-My-Analytics/issues/issues/2401
-            if (limit === 1) {
-              fields = fields.filter(f => f !== 'preview_shareable_link');
-              ads = await this.provider.request(
-                config.account + '/ads',
-                account.token,
-                fields,
-                {
-                  effective_status: effectiveStatus,
-                  limit,
-                },
-                false,
-                after
-              );
-            } else {
-              // split until got into a single ad that errored with preview_shareable_link
-              return new DataResponse(
-                [],
-                [
-                  new PaginationComplexResponse({
-                    ...config.page,
-                    limit: Math.floor(limit / 2),
-                  }),
-                ]
-              );
-            }
+            // if (limit === 1) { This solution is in comment because it split to a lot of tasks of 1 ad and it never ends
+            fields = fields.filter(f => f !== 'preview_shareable_link');
+            ads = await this.provider.request(
+              config.account + '/ads',
+              account.token,
+              fields,
+              {
+                effective_status: effectiveStatus,
+                limit,
+              },
+              false,
+              after
+            );
+            // } else {
+            //   // split until got into a single ad that errored with preview_shareable_link
+            //   return new DataResponse(
+            //     [],
+            //     [
+            //       new PaginationComplexResponse({
+            //         ...config.page,
+            //         limit: Math.floor(limit / 2),
+            //       }),
+            //     ]
+            //   );
+            // }
           } else {
             throw e;
           }

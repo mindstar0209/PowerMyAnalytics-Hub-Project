@@ -4,10 +4,8 @@ import {BigCommerceAccount} from '../../../bigcommerce.account';
 import {BigCommerceAuth} from '../../../auth/bigcommerce.auth';
 import {pick} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {
-  ReportDataConfig,
-  ReportFilters,
-} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 
 export interface BigCommerceOrdersReportConfig extends ReportDataConfig {
   page?: number;
@@ -91,7 +89,7 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
     return this.orderStatusReportFilter(config.status);
   }
 
-  private orderStatusReportFilter(orderStatus: string | string[] | undefined): ReportFilters | undefined {
+  private orderStatusReportFilter(orderStatus: string | string[] | undefined): ReportFilter | undefined {
     // config could be an array (Sheets) or a string (DS)
     const status = Array.isArray(orderStatus) ? orderStatus.join(',') : orderStatus;
     if (!status) {
@@ -100,13 +98,16 @@ export class BigCommerceOrdersReport extends ConnectorReport<BigCommerceAccount,
 
     const statuses = new Set(status.split(','));
     return {
-      behaviorIncludeExclude: 'include',
-      behaviorAndOr: 'and',
-      conditions: [
+      conditionGroups: [
         {
-          field: 'status',
-          operator: 'in',
-          value: [...statuses],
+          includeExclude: 'include',
+          conditions: [
+            {
+              field: 'status',
+              operator: 'in',
+              value: [...statuses],
+            },
+          ],
         },
       ],
     };

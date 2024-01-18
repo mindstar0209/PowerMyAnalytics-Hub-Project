@@ -467,7 +467,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
         rowTotals.addonAccountPrice = estimate.addonAccountPrice;
         rowTotals.addonDataSourcesPrice = estimate.addonDataSourcesPrice;
         rowTotals.addonLocationPrice = estimate.addonLocationPrice;
-        rowTotals.rowLabel = this.transloco.translate(this.translationPathRoot + 'planCode.' + estimate.planCode);
+        rowTotals.rowLabel = this.transloco.translate(this.translationPathRoot + 'plans.' + estimate.planCode);
         rowTotals.total = estimate.totals.totalGrand;
         rowTotals.isLeastCost = false;
         estimateRows.push(rowTotals);
@@ -484,5 +484,15 @@ export class PlansComponent extends BaseComponent implements OnInit {
       // console.log('Estimates adapted:', estimateRows);
       this.estimateDataSource = new MatTableDataSource(estimateRows);
     }
+  }
+  setClasses(plan) {
+    return {
+      title: `plan-title-${plan}`,
+      active: `plan-active-${plan}`,
+      selected: `plan-selected-${plan}`,
+      selectedTop: `plan-selected-top-${plan}`,
+      selectedBottom: `plan-selected-bottom-${plan}`,
+      primaryColor: `primary-color-${plan}`,
+    };
   }
 }

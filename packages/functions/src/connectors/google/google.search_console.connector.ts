@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {BadRequestError, CodedError} from '../../utils/errors/errors';
@@ -32,7 +32,7 @@ export interface GoogleSearchConsoleReportDataConfig extends ReportDataConfig {
   page?: number;
 }
 
-export class GoogleSearchConsoleConnector extends DataConnector<
+export class GoogleSearchConsoleConnector extends MigratedDataConnector<
   GoogleAccount,
   GoogleOAuthProvider,
   GoogleSearchConsoleReportDataConfig
@@ -251,7 +251,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<
           datum.date = new Date();
 
           datum.submitted = 0;
-          datum.contents.forEach((c: any) => {
+          (datum.contents ?? []).forEach((c: any) => {
             // build metrics for each content type
             datum[`submitted_${c.type}`] = Number(c.submitted);
             datum.submitted += Number(c.submitted);

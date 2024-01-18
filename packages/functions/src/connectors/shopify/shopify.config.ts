@@ -20,7 +20,7 @@ export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
 };
 
 export const innerQuery: TypedDictionary<ShopifyType> = {
-  orders: `
+  orders_dimensions: `
             tags
             physicalLocation {
               name
@@ -65,20 +65,6 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
               country
               company
             }
-            cartDiscountAmountSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            totalDiscountsSet 
-            {
-              shopMoney 
-              {
-                amount
-              }
-            }
             publication 
             {
             name
@@ -91,7 +77,6 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
               email
               tags
             }
-            tags
             currencyCode
             confirmed
             closedAt
@@ -150,44 +135,10 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
             presentmentCurrencyCode
             unpaid
             updatedAt
-            subtotalLineItemsQuantity
-            totalReceivedSet {
-              shopMoney {
-                amount
-              }
-            }
-            totalPriceSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            totalShippingPriceSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            totalTaxSet 
-            {
-              shopMoney 
-              {
-               amount
-              }
-            }
             refunds
             {
               id
               createdAt
-              totalRefundedSet
-              {
-                shopMoney
-                {
-                  amount
-                }
-              }
             }
             `,
   line_items: `
@@ -255,9 +206,11 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                       amount
                     }
                   }
-                  totalDiscountSet {
-                    shopMoney {
-                      amount
+                  discountAllocations {
+                    allocatedAmountSet {
+                      shopMoney {
+                        amount
+                      }
                     }
                   }
                   taxLines
@@ -314,7 +267,6 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
               }
             }`,
 };
-innerQuery.orders_and_dimensions = innerQuery.orders_dimensions = innerQuery.orders;
 
 export const ShopifyDateFields: TypedDictionary<ShopifyType, string[]> = {
   orders: ['createdAt', 'closedAt', 'updatedAt', 'cancelledAt'],

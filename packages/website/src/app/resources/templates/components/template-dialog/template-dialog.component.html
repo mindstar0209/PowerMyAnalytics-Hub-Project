@@ -1,20 +1,25 @@
 <ng-container *transloco="let t; read: 'resources.templates.dialog'">
   <!-- Title -->
-  <div class="diaglog-header flex-row-between flex-row-align-center">
-    <div class="dailog-title template-title">
-      <img *ngIf="template.platform == 'dataStudio'" class="title-icon" [src]="'assets/icons/google-data-studio.png'" />
-      <img *ngIf="template.platform == 'sheets'" class="title-icon" [src]="'assets/icons/google-sheets.png'" />
-      <span class="title-label">{{ template.title }}</span>
+  <div class="dialog-wrapper">
+    <div class="diaglog-header flex-row-between flex-row-align-center">
+      <div class="dailog-title template-title">
+        <img
+          *ngIf="template.platform == 'dataStudio'"
+          class="title-icon"
+          [src]="'assets/icons/google-looker-studio.svg'" />
+        <img *ngIf="template.platform == 'sheets'" class="title-icon" [src]="'assets/icons/google-sheets.png'" />
+        <span class="title-label">{{ template.title }}</span>
+      </div>
+
+      <mat-icon fontSet="material-icons-outlined" class="button-dialog-close" (click)="close()">close</mat-icon>
     </div>
 
-    <mat-icon fontSet="material-icons-outlined" class="button-dialog-close" (click)="close()">close</mat-icon>
-  </div>
-
-  <!-- Body -->
-  <div class="dialog-body">
-    <!-- Loading -->
-    <div [hidden]="!isLoading">
-      <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
+    <!-- Body -->
+    <div class="dialog-body">
+      <!-- Loading -->
+      <div [hidden]="!isLoading">
+        <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
+      </div>
     </div>
 
     <!-- Connectors -->
@@ -35,8 +40,15 @@
       </div>
     </div>
 
+    <!-- Screenshots -->
+    <div class="template-section screenshot-container-scroll">
+      <div *ngIf="template.images.length == 0" class="image-placeholder"></div>
+      <div *ngFor="let image of template.images; index as i" class="screenshot-container">
+        <app-picture [src]="image.url" [alt]="image.title" [external]="true" [showSpinner]="false"></app-picture>
+      </div>
+    </div>
     <!-- Theme -->
-    <div class="template-section template-flex-between">
+    <div class="template-section template-flex-between padding-16">
       <div class="flex-row-start flex-row-align-center">
         <mat-icon
           fontSet="material-icons-outlined"
@@ -68,16 +80,8 @@
       </div>
     </div>
 
-    <!-- Screenshots -->
-    <div class="template-section screenshot-container-scroll">
-      <div *ngIf="template.images.length == 0" class="image-placeholder"></div>
-      <div *ngFor="let image of template.images; index as i" class="screenshot-container">
-        <app-picture [src]="image.url" [alt]="image.title" [external]="true" [showSpinner]="false"></app-picture>
-      </div>
-    </div>
-
     <!-- Description and actions -->
-    <div class="template-section template-flex-between">
+    <div class="template-section template-flex-between padding-16">
       <div class="description">{{ template.description }}</div>
 
       <div class="template-flex-end">

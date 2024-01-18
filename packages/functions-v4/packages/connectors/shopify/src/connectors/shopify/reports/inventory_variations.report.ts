@@ -8,7 +8,6 @@ export class ShopifyInventoryVariationsReport extends ShopifyDateInvariantBaseRe
   type = 'inventory_variations';
 
   dataAvailabilityDescription = 'We only store the last known inventory value, without any historical changes';
-  dataAvailabilityDays = {start: 0, end: 0};
 
   joins = {inventory: {isUnique: true, keys: ['product_id']}};
 

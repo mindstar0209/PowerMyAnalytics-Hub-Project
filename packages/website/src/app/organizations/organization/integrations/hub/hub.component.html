@@ -53,7 +53,7 @@
             </button>
 
             <!-- Report group filter -->
-            <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element">
+            <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element fix-height">
               <mat-label>{{ t('filterGroup') }}</mat-label>
               <mat-select [(ngModel)]="filterGroupId" (selectionChange)="changeGroup()">
                 <mat-option [value]="''" *ngIf="pageState == 'reportList'">-- ALL --</mat-option>
@@ -66,7 +66,7 @@
             <!-- Report group management -->
             <ng-container *ngIf="pageState == 'reportGroups'">
               <!-- Edit group name -->
-              <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element">
+              <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element fix-height">
                 <mat-label>{{ t('groupEdit') }}</mat-label>
                 <input #inputGroupName [(ngModel)]="editGroupName" matInput />
               </mat-form-field>
@@ -105,7 +105,7 @@
               <!-- Filter on connector type -->
               <mat-form-field
                 appearance="outline"
-                class="filter-input filter-input-sm list-header-element hidden"
+                class="filter-input filter-input-sm list-header-element hidden fix-height"
                 *ngIf="connectors$ | async as connectors">
                 <mat-label>{{ t('filterConnector') }}</mat-label>
                 <mat-select
@@ -119,7 +119,7 @@
               </mat-form-field>
 
               <!-- Filter on user -->
-              <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element">
+              <mat-form-field appearance="outline" class="filter-input filter-input-sm list-header-element fix-height">
                 <mat-label>{{ t('filterUser') }}</mat-label>
                 <mat-select [(ngModel)]="filterUser" (selectionChange)="filterUser = $event.value; filterReports()">
                   <mat-option *ngFor="let filter of filterUserOptions" [value]="filter.value">
@@ -129,7 +129,7 @@
               </mat-form-field>
 
               <!-- Filter on search string -->
-              <mat-form-field appearance="outline" class="filter-input filter-input-sm list-header-element">
+              <mat-form-field appearance="outline" class="filter-input filter-input-sm list-header-element fix-height">
                 <mat-label>{{ t('filterSearch') }}</mat-label>
                 <input [(ngModel)]="filterSearch" matInput (keyup)="filterReports()" />
 
@@ -157,9 +157,16 @@
 
           <!-- Report editing controls -->
           <div *ngIf="pageState == 'reportEdit'" class="flex-row-end flex-row-align-center">
-            <mat-form-field appearance="outline" class="filter-input list-header-element">
+            <mat-form-field appearance="outline" class="filter-input list-header-element fix-height">
               <mat-label>{{ t('reportName') }}</mat-label>
-              <input matInput [(ngModel)]="reportName" />
+              <input matInput [(ngModel)]="reportName" (input)="validateReportName()" />
+              <mat-icon
+                matSuffix
+                *ngIf="this.reportNameError"
+                class="icon-size-within-input-field"
+                [matTooltip]="t('reportNameError')"
+                >info</mat-icon
+              >
             </mat-form-field>
 
             <button
@@ -199,13 +206,15 @@
         <div *ngIf="pageState == 'reportList' && reportsFiltered.length == 0" class="list-empty">
           {{ t('noReportsFound') }}
         </div>
-        <div class="table-wrapper">
+        <div class="table-wrapper" style="flex-direction: initial">
           <table id="report-table" [dataSource]="dataSource" mat-table matSort [class.hidden]="reportListIsHidden()">
             <!-- Report group -->
             <ng-container matColumnDef="group">
               <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.group') }}</th>
               <td *matCellDef="let report" mat-cell>
-                <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element">
+                <mat-form-field
+                  appearance="outline"
+                  class="filter-input filter-input-xs list-header-element fix-height">
                   <mat-select [(ngModel)]="report.groupId" (selectionChange)="assignReportGroup(report, $event.value)">
                     <mat-option *ngFor="let group of groups" [value]="group.id">
                       {{ group.groupName }}
@@ -344,7 +353,10 @@
 
                   <!-- Select template -->
                   <ng-container *ngIf="templateReportId == report.id">
-                    <mat-form-field appearance="outline" class="filter-input filter-input-xs template-select">
+                    <mat-form-field
+                      appearance="outline"
+                      class="filter-input filter-input-xs template-select fix-height"
+                      style="width: 50% !important">
                       <mat-label>{{ t('templateSelect') }}</mat-label>
                       <mat-select [(ngModel)]="templateIdSelected" (selectionChange)="templateSelect()">
                         <mat-option *ngFor="let template of templatesForConnector" [value]="template.id">
@@ -354,7 +366,9 @@
                     </mat-form-field>
 
                     <!-- Select report group in which to create template reports -->
-                    <mat-form-field appearance="outline" class="filter-input filter-input-xs template-select">
+                    <mat-form-field
+                      appearance="outline"
+                      class="filter-input filter-input-xs template-select fix-height">
                       <mat-label>{{ t('templateGroupSelect') }}</mat-label>
                       <mat-select [(ngModel)]="templateGroupIdSelected" (selectionChange)="templateSelect()">
                         <mat-option *ngFor="let group of templateGroups" [value]="group.id">

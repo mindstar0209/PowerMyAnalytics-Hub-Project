@@ -1,31 +1,28 @@
-import {Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
+import {DbTaskParams, Job, Scheduler, Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {Connector} from '../connector/connector';
 import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/errors';
 import {accountsService} from '@pma-functions/core/src/services';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {flatArrayList, isIterable} from '@pma-functions/shared/src/flat-array/flat-array';
+import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ProviderAccountDocument} from '../account.document';
 import {ConnectorReport, LifetimeConnectorReport} from '../connector/report/connector.report';
 import {DataResponse} from '../data-response/data-response';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {DocumentReference, DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {Storage} from '@google-cloud/storage';
 import * as httpErrors from 'http-errors';
-import {dayTime, timezoneDate, toShortISO} from '@pma/shared/utils/date/date';
+import {timezoneDate, toShortISO} from '@pma/shared/utils/date/date';
 import {v4 as uuid} from 'uuid';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import moment from 'moment-timezone';
-import {DbTaskParams} from '@pma-functions/warehouse/src/db.scheduler';
+import {dbTask, saveToFile} from '@pma-functions/warehouse/src/db.scheduler';
 import {admin} from '@pma-functions/core/src/firebase';
+import {memoryLog} from '@pma/shared/utils/inspect/memory';
+import {cloneDeep} from 'lodash';
 
-export interface ConnectorReportJob extends Job {
-  params: DbTaskParams;
-}
-
-export interface ConnectorReportTask extends Task, ConnectorReportJob {
+export interface ConnectorReportTask extends Task {
   collection: string;
   refId: string;
   dates: DateRange<string>;
@@ -77,31 +74,16 @@ export class ConnectorScheduler extends Scheduler {
     }
   }
 
-  getReporter(task: ConnectorReportTask) {
-    const reporter = this.connector.reports.find(r => r.type === task.type);
+  getReporter(type: string) {
+    const reporter = this.connector.reports.find(r => r.type === type);
     if (!reporter) {
-      throw new UnrecoverableError(`Unknown report type "${task.type}"`);
+      throw new UnrecoverableError(`Unknown report type "${type}"`);
     }
     return reporter;
   }
 
   private getChildren(report: ConnectorReport) {
     return this.connector.reports.filter(r => r.parent && r.parent.type === report.type);
-  }
-
-  private chunkDateRange(chunk: Dictionary[], params: DbTaskParams): DateRange {
-    if (params.override === 'all') {
-      return {
-        start: new Date(0),
-        end: new Date(Date.now() + dayTime),
-      };
-    }
-
-    const dates = chunk.map(d => new Date(d[params.dateColumn]).getTime());
-    return {
-      start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
-      end: new Date(dates.reduce((a, b) => Math.max(a, b), -Infinity)), // Max date - Math.max causes call stack exceeded
-    };
   }
 
   async run(task: ConnectorReportTask, snapshot: DocumentSnapshot<ProviderAccountDocument>): Promise<Task[]> {
@@ -111,43 +93,13 @@ export class ConnectorScheduler extends Scheduler {
       return this.runConfigTask(task, account);
     }
 
-    // TODO support coverage tasks
-
-    const reporter = this.getReporter(task);
+    const reporter = this.getReporter(task.type);
 
     const report: DataResponse = await this.runDataTask(reporter, task, account);
-    this.memoryLog('After getting report data');
+    memoryLog('After getting report data');
 
-    // Is the report a complex one, creating multiple tables?
-    const reportData: Dictionary<any[]> = isIterable(report.data) ? {'': report.data} : report.data;
-
-    for (const [type, data] of Object.entries(reportData)) {
-      const chunkBasePath = type === '' ? task.tracker : task.tracker + '/' + type;
-      const now = new Date();
-
-      this.memoryLog('Saving data to file');
-      const chunks = chunkArrayIterator(data, 10000);
-      for (const chunk of chunks) {
-        // Get chunk date range for metadata
-        const chunkDateRange: DateRange = this.chunkDateRange(chunk, task.params);
-        const metadata: Dictionary<string> = {
-          start: chunkDateRange.start.toISOString(),
-          end: chunkDateRange.end.toISOString(),
-        };
-
-        if (chunk.length > 0) {
-          // Save data to file
-          this.memoryLog('Saving chunk');
-          const chunkId = reporter.chunkId(chunk);
-
-          // Add query parameters and dataFreshness date
-          chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
-
-          const file = this.bucket.file(`${chunkBasePath}/${chunkId}.json`);
-          await file.save(JSON.stringify(chunk), {gzip: true, metadata: {metadata}});
-        }
-      }
-    }
+    const groupKeys = reporter instanceof LifetimeConnectorReport ? reporter.groupKeys : undefined; // for lifetime report chunkId calculation
+    await saveToFile(report, task, this.bucket, groupKeys);
 
     return report.extras.map(e => e.mutate(task));
   }
@@ -232,33 +184,20 @@ export class ConnectorScheduler extends Scheduler {
       dbs.push('');
     }
 
-    const dbTask = (t: ConnectorReportTask, orgId: string) => {
-      const dbT: Partial<ConnectorReportTask> = {
-        type: 'db',
-        queue: 'db',
-        dates: t.dates,
-        jobId: t.jobId, // Continue parent's job
-        query: t,
-        tracker: `${t.tracker}/db`,
-      };
-
-      if (orgId) {
-        // Organization warehouse
-        dbT.refId = orgId;
-        dbT.collection = 'organizations';
-      }
-      return dbT as Task;
-    };
-
     // If child tables, make DB task per table
-    const reporter = this.getReporter(task);
-    const children = this.getChildren(reporter);
-    if (children.length) {
+    const childTables = task.params!.childTables ?? [];
+    if (childTables.length) {
       return flatArrayList(
         dbs.map(db =>
-          children.map(c => {
+          childTables.map(c => {
+            const childReport = this.getReporter(c);
+
             // create db task for the child table using the relevant tracker
-            const fakeTask = {...task, type: c.type, tracker: `${task.tracker}/${c.type}`};
+            const fakeTask = cloneDeep(task);
+            fakeTask.type = childReport.type;
+            fakeTask.params = this.buildJobParams(childReport);
+            fakeTask.tracker = `${task.tracker}/${childReport.type}`;
+
             return dbTask(fakeTask, db);
           })
         )
@@ -268,12 +207,20 @@ export class ConnectorScheduler extends Scheduler {
     return dbs.map(db => dbTask(task, db));
   }
 
-  private accountReportJobs(
+  private buildJobParams(report: ConnectorReport): DbTaskParams {
+    return {
+      table: `${this.connector.type}_${report.type}`,
+      dateColumn: report instanceof LifetimeConnectorReport ? report.snapshotDateColumn : report.dateColumns[0],
+      override: !report.isOverrideDb ? 'none' : report.kind === 'invariant' ? 'all' : 'dates',
+    };
+  }
+
+  accountReportJobs(
     account: ProviderAccountDocument,
     report: ConnectorReport,
     dateRange: DateRange<string>,
     query: Dictionary
-  ): ConnectorReportJob[] {
+  ): Job[] {
     // dateRange should be immutable
     const dates: DateRange = {
       start: new Date(dateRange.start),
@@ -292,17 +239,23 @@ export class ConnectorScheduler extends Scheduler {
       dates.end = dates.start = new Date();
     }
 
-    return splitDateRange(dates, report.maxReportDays).map((datesSplit: any) => ({
+    const params = this.buildJobParams(report);
+
+    // Find child reports
+    const children = this.getChildren(report);
+    if (children.length) {
+      params.childTables = children.map(c => c.type);
+    }
+    const secondaryKey = report.dateRangeSensitiveSecondaryKey;
+    const secondaryValue = secondaryKey ? query[secondaryKey] : undefined;
+
+    return splitDateRange(dates, report.maxReportDays, report.type, secondaryValue).map((datesSplit: any) => ({
       type: report.type,
       refId: accountsService.id(account),
       collection: 'accounts',
       query,
       dates: datesSplit,
-      params: {
-        table: `${this.connector.type}_${report.type}`,
-        dateColumn: report instanceof LifetimeConnectorReport ? report.snapshotDateColumn : report.dateColumns[0],
-        override: !report.isOverrideDb ? 'none' : report.kind === 'invariant' ? 'all' : 'dates',
-      },
+      params,
       tracker: `${this.path}/tracker/${report.type}/${uuid()}`,
     }));
   }
@@ -336,8 +289,7 @@ export class ConnectorScheduler extends Scheduler {
   }
 
   async periodicJobs() {
-    let accounts = await accountsService.listBy('type', this.connector.provider.type);
-    accounts = accounts.filter(account => !account.token.invalid);
+    const accounts = await accountsService.listActiveAccounts(this.connector.provider.type);
 
     const jobs: Job[] = [];
     for (const account of accounts) {

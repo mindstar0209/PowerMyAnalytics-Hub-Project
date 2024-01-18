@@ -18,7 +18,7 @@ import {DatabaseService} from '@pma-functions/database/src/database.service';
 import {SystemLogEntry, SystemLogsService} from '@pma-functions/core/src/services/system-logs/system-logs.service';
 import {intersect} from '@pma-functions/shared/src/intersect/intersect';
 import {dmaName2Code} from '@pma-functions/shared/src/dma/dma';
-import {applyFilters} from '@pma-functions/shared/src/filter/filter';
+import {applyFilters, doFiltersExist} from '@pma-functions/shared/src/filter/filter';
 import {aggregateMetricsFormulas, calcDimensionsFormulas} from '@pma-functions/shared/src/sum-objects/sum-objects';
 import {accountsService, organizationsService, sql} from '@pma-functions/core/src/services';
 import {OrganizationDocument, OrganizationDocumentBilling} from '@pma/shared/types/organization';
@@ -27,6 +27,7 @@ import {ConnectorReporterCollection} from './connector.reporter.collection';
 import {Connector} from '../connector';
 import * as httpErrors from 'http-errors';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
+import {SubscriptionsService} from '@pma-functions/core/src/services/subscriptions/zoho.service';
 
 export interface ReportDataConfig {
   type: string;
@@ -117,14 +118,16 @@ export class ConnectorReporter {
       return;
     }
 
-    const earliest = new Date(Date.now() - this.report.dataAvailabilityDays.end * dayTime);
-    if (this.params.dateRange.start < earliest) {
-      this.params.dateRange.start = earliest;
-    }
+    if (this.report.kind === 'daily') {
+      const earliest = new Date(Date.now() - this.report.dataAvailabilityDays.end * dayTime);
+      if (this.params.dateRange.start < earliest) {
+        this.params.dateRange.start = earliest;
+      }
 
-    const latest = new Date(Date.now() - this.report.dataAvailabilityDays.start * dayTime);
-    if (this.params.dateRange.end > latest) {
-      this.params.dateRange.end = latest;
+      const latest = new Date(Date.now() - this.report.dataAvailabilityDays.start * dayTime);
+      if (this.params.dateRange.end > latest) {
+        this.params.dateRange.end = latest;
+      }
     }
   }
 
@@ -146,6 +149,10 @@ export class ConnectorReporter {
   }
 
   async updateUserUsage() {
+    if (this.params.options.ignoreUsage) {
+      return;
+    }
+
     const accountId = accountsService.id(this.account);
     const connections = this.organization.get('connections');
 
@@ -223,9 +230,11 @@ export class ConnectorReporter {
 
     let table: string;
     try {
-      table = this.sharedTables(this.schema.requestSchema.map(f => f.tables));
+      const reqSchemaTables = this.schema.requestSchema.map(f => f.tables);
+      table = this.sharedTables(reqSchemaTables);
     } catch (e) {
-      table = this.sharedTables(this.schema.requestSchema.map(f => f.tables.concat(f.join || [])));
+      const reqSchemaJoins = this.schema.requestSchema.map(f => f.join ?? []);
+      table = this.sharedTables(reqSchemaJoins, true);
     }
     const report = this.connector.reports.find(r => r.type === table);
     if (!report) {
@@ -234,10 +243,11 @@ export class ConnectorReporter {
     return report;
   }
 
-  sharedTables(tables: string[][]) {
+  sharedTables(tables: string[][], isJoin = false) {
     const paths = this.connector.joinPaths();
     for (const [reportType, path] of Object.entries(paths)) {
-      const isPossible = tables.every(ts => intersect(path, ts).length > 0);
+      const pathTables = isJoin ? path : [path[0]];
+      const isPossible = tables.every(ts => intersect(pathTables, ts).length > 0);
       if (isPossible) {
         return reportType;
       }
@@ -425,15 +435,15 @@ export class ConnectorReporter {
   }
 
   extraReportParameters(): Dictionary<string | number> {
-    const extra: Dictionary<string | number> = {};
+    const extra: Dictionary = {};
 
     const billing = this.organization.get('billing') as OrganizationDocumentBilling;
     extra.Subscription = billing.subscriptionId.slice(-8);
-    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.connector.metadata.logo}.svg`;
+    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.connector.metadata.logo}.png`;
+    extra.executionId = this.reqParams.executionId; // for debugging successful report executions
 
-    // TODO SubscriptionsService
-    // extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
-    // extra.Payment = SubscriptionsService.paymentURL(this.organization);
+    extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
+    extra.Payment = SubscriptionsService.paymentURL(this.organization);
 
     // Filter out extra fields that weren't requested
     Object.keys(extra)
@@ -501,12 +511,13 @@ export class ConnectorReporter {
     const resFields = new Set(reportFields.filter(f => this.params.fields.has(f)));
 
     if (data.length > 0) {
-      data = await this.connector.formatReportData(data, this.account, this.params.config); // Format data by connector rules
+      const reportType = this.report ? this.report.type : undefined;
+      const formatConfig = {...this.params.config, fields: [...this.params.fields], type: reportType};
+      data = await this.connector.formatReportData(data, this.account, formatConfig); // Format data by connector rules
       data = this.formatData(data); // Fix data types and remove redundant fields
 
       // Filter on dimensions before aggregation
-      const filtersExist =
-        this.params.filters && this.params.filters.conditions && this.params.filters.conditions.length > 0;
+      const filtersExist = doFiltersExist(this.params.filters);
       const typeFilters = this.report ? this.report.filters(this.params.config) : null;
 
       if (this.params.options.aggregate) {
@@ -593,6 +604,11 @@ export class ConnectorReporter {
       console.error('Schema does not contain the exact requested fields!');
     }
 
+    // Send data as array of values
+    if (this.params.options.compress) {
+      data = data.map(d => schema.map(({name}) => d[name]));
+    }
+
     return {
       data,
       schema,
@@ -656,7 +672,7 @@ export class ConnectorReporter {
     return 'filters' in req.query ? JSON.parse(req.query.filters as string) : {};
   }
 
-  static reportRequestParams(req: express.Request, config: Dictionary): ReportParams {
+  static reportRequestParams(req: express.Request, res: express.Response, config: Dictionary): ReportParams {
     if ('currency' in config) {
       delete config.currency;
     }
@@ -681,34 +697,12 @@ export class ConnectorReporter {
       options: {
         ...options,
         aggregate: 'aggregate' in req.query,
+        compress: 'compress' in req.query,
+        internal: 'internal' in res.locals,
+        ignoreUsage: 'ignoreUsage' in res.locals,
       },
     };
   }
-}
-
-export interface ReportFilterCondition {
-  field: string;
-  operator:
-    | 'equal'
-    | 'startsWith'
-    | 'contains'
-    | 'isWhiteSpace'
-    | 'regexMatch'
-    | 'regexMatchSensitive'
-    | 'in'
-    | 'exclude'
-    | '='
-    | '>'
-    | '>='
-    | '<'
-    | '<=';
-  value: any;
-}
-
-export interface ReportFilters {
-  behaviorIncludeExclude: 'none' | 'include' | 'exclude';
-  behaviorAndOr: 'and' | 'or';
-  conditions: ReportFilterCondition[];
 }
 
 export interface ReportResponse {

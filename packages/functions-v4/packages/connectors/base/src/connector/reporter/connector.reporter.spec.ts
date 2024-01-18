@@ -2,19 +2,21 @@ import {ConnectorReporter, ReportDataConfig, RequestParams} from './connector.re
 import {Connector} from '../connector';
 import {ReportParams} from './connector.reporter.schema';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {organizationsService, sql} from '@pma-functions/core/src/services';
+import {accountsService, organizationsService, sql} from '@pma-functions/core/src/services';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {Metadata} from '../../metadata/metadata';
 import {ConnectorReport, LifetimeConnectorReport} from '../report/connector.report';
 import {ConnectorConfig} from '../config/connector.config';
-import {ProviderAccountDocument} from '../../account.document';
+import {ProviderAccountDocument, Token} from '../../account.document';
 import {OrganizationDocument} from '@pma/shared/types/organization';
 import {ConnectorSchema} from '../schema/connector.schema';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
+import {Provider} from '../../base.provider';
+import {ClientCredentialsAuth} from '../../auth/client-credentials.auth';
 
 function reportMaker(
   type: string,
@@ -35,9 +37,38 @@ function reportMaker(
 
 class DummyConnectorConfig extends ConnectorConfig {}
 
+class DummyAuth extends ClientCredentialsAuth {
+  constructor() {
+    super('mock', {
+      tokenHost: '-',
+      tokenPath: '-',
+    });
+  }
+
+  async account(token: Token) {
+    return {
+      id: 'test',
+      name: 'test',
+      email: null,
+      photoURL: null,
+    };
+  }
+
+  async getTokenByData(account: ProviderAccountDocument) {
+    return {};
+  }
+}
+
+class DummyProvider extends Provider {
+  type = 'mock';
+
+  metadata = new Metadata('mock', 'Mock', {base: '', contrast: ''});
+  auth = new DummyAuth();
+}
+
 class DummyConnector extends Connector {
   type = 'mock';
-  provider = {metadata: new Metadata('mock', 'Mock', {base: '', contrast: ''})} as any;
+  provider = new DummyProvider();
   config = new DummyConnectorConfig();
   dataStudioConfig = {} as any;
   reports = [new (reportMaker('mock'))()];
@@ -89,12 +120,19 @@ describe('ConnectorReporter V3 Compatability', () => {
         status: 'trial',
       },
     });
-    account = {type: 'mock', id: 'test'} as any;
+
+    const accountSnapshotBefore = await accountSnapshot({type: 'mock', id: 'test'});
+    account = await connector.provider.auth.getAccount(accountSnapshotBefore);
   });
 
   async function organizationSnapshot(doc: any = {}) {
     await organizationsService.create('testOrg', {integrations: {}, ...doc});
     return organizationsService.get('testOrg');
+  }
+
+  async function accountSnapshot(doc: any = {}) {
+    await accountsService.create('mock-test', {...doc});
+    return accountsService.get('mock-test');
   }
 
   it('should get subscription id and trial status from account', async () => {
@@ -110,7 +148,7 @@ describe('ConnectorReporter V3 Compatability', () => {
     expect(response.data).toEqual([
       {
         Subscription: '34567890',
-        Trial: '', // TODO 'trial'
+        Trial: 'Active',
       },
     ]);
   });
@@ -182,6 +220,19 @@ describe('ConnectorReporter V3 Compatability', () => {
     await expect(report.get()).resolves.toBeTruthy();
   });
 
+  it('should not join when it is not necessary', async () => {
+    mailchimpSetup(['archive_url']);
+    params.options.live = true;
+
+    const schema = await connector.getSchema({}, false);
+
+    const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
+    await report.init();
+
+    // Used to choose "campaigns" as main table because of the join and tables priority
+    await expect(report.report.type).toEqual('campaigns_dimensions');
+  });
+
   it('should perform join when needed', async () => {
     mailchimpSetup(['archive_url', 'bounces_hard_bounces']);
     const schema = await connector.getSchema({}, false);
@@ -213,7 +264,7 @@ describe('ConnectorReporter V3 Compatability', () => {
   });
 
   it('should not search for coverage when date column is requested', async () => {
-    mailchimpSetup(['archive_url', 'send_time']);
+    mailchimpSetup(['send_time']);
     const schema = await connector.getSchema({}, false, false);
     const campaignsReport = connector.reports[0];
 
@@ -282,5 +333,21 @@ describe('ConnectorReporter V3 Compatability', () => {
 
     expect(toShortISO(report.params.dateRange.start)).toEqual(toShortISO(start));
     expect(toShortISO(report.params.dateRange.end)).toEqual(toShortISO(end));
+  });
+
+  it('should update account usage', async () => {
+    mailchimpSetup(['archive_url', 'bounces_hard_bounces']);
+    params.options.live = true;
+
+    const schema = await connector.getSchema({}, false);
+
+    expect(account.usage).not.toBeDefined();
+
+    const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
+    await report.init();
+
+    const accountSnapshotAfter = await accountsService.get('mock-test');
+    account = await connector.provider.auth.getAccount(accountSnapshotAfter);
+    expect(account.usage).toBeDefined();
   });
 });

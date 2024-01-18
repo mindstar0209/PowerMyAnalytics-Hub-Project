@@ -218,7 +218,15 @@ export class ReportQuery {
         if (exclusive) {
           taskEnd.setDate(taskEnd.getDate() + 1); // date range is exclusive
         }
-        return splitDateRange({...dates, exclusive}, this.report.connector.dateRangeSensitive, this.report.type);
+
+        const secondaryKey = this.report.connector.dateRangeSensitiveSecondaryKey;
+        const secondaryValue = secondaryKey ? this.query[secondaryKey] : undefined;
+        return splitDateRange(
+          {...dates, exclusive},
+          this.report.connector.dateRangeSensitive,
+          this.report.type,
+          secondaryValue
+        );
       })
       .reduce((a, b) => a.concat(b), []);
 
@@ -278,7 +286,7 @@ export class ReportQuery {
     }
 
     extra.dataSource = this.report.connector.title;
-    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.report.connector.logoName}.svg`;
+    extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.report.connector.logoName}.png`;
 
     // Filter out extra fields that weren't requested
     const reportFields = new Set(this.report.schema.map(s => s.name));

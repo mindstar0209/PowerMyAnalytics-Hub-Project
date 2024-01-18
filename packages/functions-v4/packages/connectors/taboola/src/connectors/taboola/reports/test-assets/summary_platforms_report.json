@@ -1,0 +1,29 @@
+[
+  {
+    "platform": "PHON",
+    "platform_name": "Smartphone",
+    "clicks": 20136,
+    "impressions": 18824555,
+    "visible_impressions": 5631281,
+    "spent": 8405.52,
+    "conversions_value": 100,
+    "campaign_id": "332",
+    "roas": 3,
+    "ctr": 0.1069666719877309,
+    "vctr": 0.3575740581938639,
+    "cpm": 0.45,
+    "vcpm": 1.49,
+    "cpc": 0.417,
+    "campaigns_num": 2,
+    "cpa": 560.368,
+    "cpa_clicks": 600.394,
+    "cpa_views": 8405.516,
+    "cpa_actions_num": 15,
+    "cpa_actions_num_from_clicks": 14,
+    "cpa_actions_num_from_views": 1,
+    "cpa_conversion_rate": 0.0744934445768772,
+    "cpa_conversion_rate_clicks": 0.0695272149384188,
+    "cpa_conversion_rate_views": 0.0049662296384585,
+    "currency": "USD"
+  }
+]

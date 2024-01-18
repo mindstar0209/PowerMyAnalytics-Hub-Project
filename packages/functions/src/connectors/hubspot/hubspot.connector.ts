@@ -163,7 +163,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   dataStudioConfig = {
     appsScriptId: '1cjLWwVnL0VrEB8ZgNdaAH4nK1Oa1Jz5i-NN4_j_Ns_MXiybG4z5fbnYE',
     deploymentId: 'AKfycbxChM73nXmLYWEIk5QcfLY-tKlmYtBo0xOGTHumDhx6c7wANjiwxoVF1cXn3wxV_V64',
-    templateId: 'f714814e-74d4-4c01-a722-44a0dd66a7ce',
+    templateId: '31cec506-7bfa-4ec8-9dbb-7c81927304b9',
   };
 
   reportTypes: HubSpotType[] = [
@@ -854,7 +854,14 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         customProperties = account.customproperties
           ? account.customproperties[config.type].map((p: any) => p.name)
           : [];
-        properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
+        properties = HubSpotDefaultProperties[config.type] as string[];
+
+        // getting "Request-URI Too Large" error, do not ask for custom properties for accounts that have a lot of them #3727
+        const propertiesLength = properties.join(',').length;
+        const customPropertiesLength = customProperties.join(',').length;
+        if (customPropertiesLength + propertiesLength <= 15012) {
+          properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
+        }
 
         req = await this.provider.request('crm/v3/objects/contacts', account.token, 'contacts', {
           properties: properties.join(','),

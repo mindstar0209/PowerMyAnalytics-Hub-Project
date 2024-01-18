@@ -150,7 +150,7 @@ export class NotificationPipe extends DocumentPipe<NotificationDocument, Notific
         return 'error';
       case 'sqlConnectionInvalid':
         return 'error';
-      case 'dataStudioTemplateError':
+      case 'lookerStudioTemplateError':
         return 'error';
       case 'generic':
         if (notification.message && notification.message.indexOf('declined') > -1) {

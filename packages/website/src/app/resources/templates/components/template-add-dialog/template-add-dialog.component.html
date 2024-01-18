@@ -1,0 +1,195 @@
+<div *transloco="let t; read: 'resources.templates.add.dialog'" [hidden]="isLoading">
+  <!-- <div class="dialog-container"> -->
+  <div>
+    <h1 mat-dialog-title>{{ t(dialogTitle) }}</h1>
+  </div>
+  <div class="dialog-body" mat-dialog-content>
+    <div [formGroup]="formGroup">
+      <!-- Template Platform -->
+      <mat-form-field>
+        <mat-label>{{ t('templatePlatform') }}</mat-label>
+        <mat-select formControlName="platformCtrl">
+          <mat-option *ngFor="let platform of platformList" [value]="platform.value">
+            {{ platform.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Template Category -->
+      <mat-form-field>
+        <mat-label>{{ t('templateCategory') }}</mat-label>
+        <mat-select formControlName="categoryCtrl" multiple>
+          <mat-select-trigger>
+            {{formGroup.get('categoryCtrl').value?.[0] || ''}}
+            <span *ngIf="(formGroup.get('categoryCtrl').value?.length || 0) > 1">
+              (+{{ (formGroup.get('categoryCtrl').value?.length || 0) - 1 }}
+              {{ formGroup.get('categoryCtrl').value?.length === 2 ? 'other' : 'others' }})
+            </span>
+          </mat-select-trigger>
+          <mat-option *ngFor="let category of categoryList; let i = index" [value]="category.value">
+            {{ category.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Template Data connectors -->
+      <mat-form-field>
+        <mat-label>{{ t('templateConnector') }}</mat-label>
+        <mat-select formControlName="connectorCtrl" multiple>
+          <mat-select-trigger>
+            {{formGroup.get('connectorCtrl').value?.[0] || ''}}
+            <span *ngIf="(formGroup.get('connectorCtrl').value?.length || 0) > 1">
+              (+{{ (formGroup.get('connectorCtrl').value?.length || 0) - 1 }}
+              {{ formGroup.get('connectorCtrl').value?.length === 2 ? 'other' : 'others' }})
+            </span>
+          </mat-select-trigger>
+          <mat-option *ngFor="let connector of connectorList; let i = index" [value]="connector.value">
+            <div class="connector-logos">
+              <div class="connector-wrapper">
+                <app-picture
+                  class="connector-logo"
+                  [formats]="['svg', 'png']"
+                  [alt]="'image_alt'"
+                  [matTooltip]="'connectors'"
+                  [matTooltipClass]="'explanation-tooltip'"
+                  [srcset]="connector.logoPath"
+                  [encapsulate]="'height'"></app-picture>
+              </div>
+              {{ connector.title }}
+            </div>
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Template Name -->
+      <mat-form-field>
+        <mat-label>{{ t('templateName') }}</mat-label>
+        <input matInput formControlName="nameCtrl" />
+      </mat-form-field>
+
+      <!-- Template Url -->
+      <mat-form-field>
+        <mat-label>{{ t('templateUrl') }}</mat-label>
+        <input matInput formControlName="urlCtrl" placeholder="https://example.com" />
+      </mat-form-field>
+
+      <!-- Template Description -->
+      <mat-form-field>
+        <mat-label>{{ t('templateDescription') }}</mat-label>
+        <textarea matInput formControlName="descriptionCtrl" [rows]="rows"></textarea>
+      </mat-form-field>
+    </div>
+    <div>
+      <!-- Task Template -->
+      <div class="template-task-wrapper">
+        <div class="devices-wrapper">
+          <span>
+            <mat-checkbox
+              [checked]="allDevicesComplete"
+              [indeterminate]="someDevicesComplete()"
+              (change)="setAllDevices($event.checked)">
+              {{ devices.name }}
+            </mat-checkbox>
+          </span>
+          <span>
+            <ul>
+              <li *ngFor="let variation of devices.variations">
+                <mat-checkbox
+                  class="template-select"
+                  [(ngModel)]="variation.checked"
+                  (ngModelChange)="updateAllDevicesComplete()">
+                  <div class="template-checkbox" *ngIf="variation.name === 'Desktop'">
+                    <mat-icon>desktop_mac</mat-icon> &nbsp;
+                    <span>{{ variation.name }}</span>
+                  </div>
+                  <div class="template-checkbox" *ngIf="variation.name === 'Mobile'">
+                    <mat-icon>mobile_friendly</mat-icon> &nbsp;
+                    <span>{{ variation.name }}</span>
+                  </div>
+                </mat-checkbox>
+              </li>
+            </ul>
+          </span>
+        </div>
+        <div class="modes-wrapper">
+          <span>
+            <mat-checkbox
+              [checked]="allModesComplete"
+              [indeterminate]="someModesComplete()"
+              (change)="setAllModes($event.checked)">
+              {{ modes.name }}
+            </mat-checkbox>
+          </span>
+          <span>
+            <ul>
+              <li *ngFor="let variation of modes.variations">
+                <mat-checkbox
+                  class="template-select"
+                  [(ngModel)]="variation.checked"
+                  (ngModelChange)="updateAllModesComplete()">
+                  <div class="template-checkbox" *ngIf="variation.name === 'Light'">
+                    <mat-icon>wb_sunny</mat-icon> &nbsp;
+                    <span>{{ variation.name }}</span>
+                  </div>
+                  <div class="template-checkbox" *ngIf="variation.name === 'Dark'">
+                    <mat-icon>lens</mat-icon> &nbsp;
+                    <span>{{ variation.name }}</span>
+                  </div>
+                </mat-checkbox>
+              </li>
+            </ul>
+          </span>
+        </div>
+      </div>
+
+      <!-- Upload Screenshots -->
+      <div>
+        <mat-form-field>
+          <input type="file" id="fileInput" (change)="selectFile($event)" name="fileInput" multiple />
+          <input matInput [value]="fileName" />
+        </mat-form-field>
+      </div>
+
+      <div class="preview-container">
+        <ng-container *ngFor="let previewSrc of existedImages; index as i">
+          <div class="preview">
+            <button mat-mini-fab class="mat-button-close" matIconPrefix color="warn" (click)="deleteExistedImages(i)">
+              <mat-icon fontIcon="closeSmall"></mat-icon>
+            </button>
+            <img [src]="previewSrc" alt="preview" class="preview-img" />
+          </div>
+        </ng-container>
+
+        <ng-container *ngFor="let previewSrc of previewImages; index as i">
+          <div class="preview">
+            <button mat-mini-fab class="mat-button-close" matIconPrefix color="warn" (click)="deletePreview(i)">
+              <mat-icon fontIcon="closeSmall"></mat-icon>
+            </button>
+            <img [src]="previewSrc" alt="preview" class="preview-img" />
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <div mat-dialog-actions class="dialog-bottom">
+    <ng-container *ngFor="let action of actions">
+      <button
+        mat-flat-button
+        color="accent"
+        type="submit"
+        (click)="dispatch(action, data)"
+        *ngIf="action.primary"
+        [disabled]="!templateCanSave()">
+        {{ t('addTemplate') }}
+      </button>
+      <button mat-flat-button color="warn" (click)="action.callback ? action.callback() : null" *ngIf="!action.primary">
+        {{ t('close') }}
+      </button>
+    </ng-container>
+  </div>
+</div>
+
+<div [hidden]="!isLoading">
+  <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
+</div>

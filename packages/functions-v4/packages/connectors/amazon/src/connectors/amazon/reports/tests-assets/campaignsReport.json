@@ -1,0 +1,42 @@
+{
+  "campaigns": [
+    {
+      "bidding": {
+        "bidOptimization": true,
+        "bidOptimizationStrategy": "MAXIMIZE_IMMEDIATE_SALES"
+      },
+      "brandEntityId": "ENTITYIIA0RKVVXXAD",
+      "budget": 10,
+      "budgetType": "DAILY",
+      "campaignId": "144191225963368406",
+      "costType": "CPC",
+      "endDate": "2018-05-19",
+      "goal": "PAGE_VISIT",
+      "isMultiAdGroupsEnabled": false,
+      "name": "Greek Imports & Gifts",
+      "smartDefault": ["MANUAL"],
+      "startDate": "2018-05-15",
+      "state": "ARCHIVED"
+    },
+    {
+      "bidding": {
+        "bidAdjustmentsByPlacement": [{"percentage": 0, "placement": "OTHER"}],
+        "bidOptimization": true,
+        "bidOptimizationStrategy": "MAXIMIZE_IMMEDIATE_SALES"
+      },
+      "brandEntityId": "ENTITYYZB38LLYHOSJ",
+      "budget": 10,
+      "budgetType": "DAILY",
+      "campaignId": "144245496671795261",
+      "costType": "CPC",
+      "endDate": "2018-11-30",
+      "goal": "PAGE_VISIT",
+      "isMultiAdGroupsEnabled": false,
+      "name": "Fisherman Caps",
+      "smartDefault": ["MANUAL"],
+      "startDate": "2018-11-12",
+      "state": "ENABLED"
+    }
+  ],
+  "totalCount": 2
+}

@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "experimentalDecorators": true,
+    "outDir": "lib",
+    "composite": true
+  },
+  "include": ["src/**/*", "src/**/*.json"],
+  "exclude": ["template/**/*"]
+}

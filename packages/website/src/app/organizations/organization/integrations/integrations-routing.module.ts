@@ -49,6 +49,10 @@ const routes: Routes = [
         path: 'exports/google_bigquery',
         loadChildren: () => import('./exports/exports.module').then(mod => mod.ExportsModule),
       },
+      {
+        path: 'exports/mysql',
+        loadChildren: () => import('./exports/exports.module').then(mod => mod.ExportsModule),
+      },
     ],
   },
 ];

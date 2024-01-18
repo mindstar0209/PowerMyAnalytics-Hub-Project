@@ -80,7 +80,7 @@ describe('WooCommerceLineItemsReport', () => {
     expect(lineItems[0].line_item_name).toEqual(lineItem.name);
     expect(lineItems[0].product_id).toBe(lineItem.product_id);
     expect(lineItems[0].quantity).toBe(lineItem.quantity);
-    expect(lineItems[0].line_item_total).toEqual(lineItem.total);
-    expect(lineItems[0].line_item_total_tax).toEqual(lineItem.total_tax);
+    expect(lineItems[0].line_item_total).toEqual(Number(lineItem.total));
+    expect(lineItems[0].line_item_total_tax).toEqual(Number(lineItem.total_tax));
   });
 });

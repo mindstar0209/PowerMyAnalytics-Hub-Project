@@ -163,7 +163,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   dataStudioConfig = {
     appsScriptId: '1cjLWwVnL0VrEB8ZgNdaAH4nK1Oa1Jz5i-NN4_j_Ns_MXiybG4z5fbnYE',
     deploymentId: 'AKfycbxChM73nXmLYWEIk5QcfLY-tKlmYtBo0xOGTHumDhx6c7wANjiwxoVF1cXn3wxV_V64',
-    templateId: 'f714814e-74d4-4c01-a722-44a0dd66a7ce',
+    templateId: '31cec506-7bfa-4ec8-9dbb-7c81927304b9',
   };
 
   reportTypes: HubSpotType[] = [

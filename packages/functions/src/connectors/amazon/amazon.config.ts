@@ -66,6 +66,7 @@ export const amazonAdsSBVideoMetrics: string[] = [
 // https://advertising.amazon.com/API/docs/en-us/concepts/reporting/report-types#available-metrics
 export const amazonAdsMetrics: TypedDictionary<AmazonAdsCampaignType, string[]> = {
   sp: [
+    'date',
     'campaignId',
     'clicks',
     'cost',
@@ -162,6 +163,7 @@ export const amazonAdsReportAdditionalMetrics: TypedDictionary<AmazonAdsType, st
 
 export const amazonAdsAsinsReportMetrics: TypedDictionary<AmazonAdsCampaignType, string[]> = {
   sp: [
+    'date',
     'campaignId',
     'adGroupId',
     'asin',

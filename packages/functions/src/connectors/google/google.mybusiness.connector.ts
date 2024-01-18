@@ -18,6 +18,7 @@ import {accountsService} from '../../services';
 import * as express from 'express';
 import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {Task} from '../../background/tasker/tasker';
 
 const moment = require('moment-timezone');
 
@@ -93,13 +94,19 @@ export class GoogleMybusinessConnector extends DataConnector<
         keys: ['account_id', 'location_id'],
       },
     },
+    search_insights: {
+      locations: {
+        isUnique: true,
+        keys: ['account_id', 'location_id'],
+      },
+    },
   };
 
   dataStudioConfig = {
     sourceNames: ['GOOGLE_MY_BUSINESS'],
     appsScriptId: '1Piin8Q1P-nS5hzIf3hlt_BxkaS15WGerM73H8tK_LZmeOd8pYqeuYZ-g',
     deploymentId: 'AKfycbzIHINVV9n225Eep9or9gUuZqtC978IL8e4ugckK56hcMyVR8YRjqqcpbkPgKyEW_UM',
-    templateId: 'c7a937f4-bc0c-4d1a-b716-6c1eae6ce19d',
+    templateId: 'c5d21e89-2bec-4d76-81a8-1dea8f9e5f8c',
   };
 
   reportTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews', 'search_insights'];
@@ -114,6 +121,18 @@ export class GoogleMybusinessConnector extends DataConnector<
   constructor() {
     super('google_mybusiness', new GoogleOAuthProvider());
     this.init();
+  }
+
+  canRun(task: Task, management: any): boolean {
+    const counter = management.all || 0;
+    return counter < 3000 / 60; // 3000 requests per minute = 50 per second)
+  }
+
+  localPreRun(task: Task, management: any, exists = false): void {
+    if (!management.all) {
+      management.all = 0;
+    }
+    management.all++;
   }
 
   getReqConfig(req: express.Request) {

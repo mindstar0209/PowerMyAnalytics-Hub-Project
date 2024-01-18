@@ -58,6 +58,17 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
 
   providerDetails = new OAuthDetailsProvider(this, [
     {
+      type: 'INFO_LIST',
+      name: 'shopifyInstructions',
+      displayName: 'Obtain your store address',
+      options: [
+        {
+          label: 'Follow the instructions in this article to connect.',
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-shopify',
+        },
+      ],
+    },
+    {
       type: 'TEXTINPUT',
       name: 'shop',
       displayName: 'Store address',
@@ -196,6 +207,35 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
+  async restRequest(path: string, token: oauth2.Token, otherParams: any = {}): Promise<any> {
+    const url = path.startsWith('https') ? path : `https://${path}?${new URLSearchParams(otherParams)}`;
+    console.info('requesting Shopify REST', url, token, otherParams);
+
+    const res = await fetch(url, {
+      headers: {
+        // new users use our public app with access_token, old users use their private app with admin_api_password
+        'x-shopify-access-token': token.access_token || token.admin_api_password,
+      },
+    });
+    const json = await res.json();
+
+    // Pagination
+    const nextLink = res.headers.get('Link');
+    if (nextLink) {
+      const pattern = /<([^>]+)>;\s*rel="next"/;
+      const match = nextLink.match(pattern);
+
+      if (match) {
+        const nextPage = match[1];
+        console.log('In pagination');
+        const next = await this.restRequest(nextPage, token);
+        json['orders'] = json['orders'].concat(next['orders']);
+      }
+    }
+
+    return json;
+  }
+
   async request(path: string, token: oauth2.Token, otherParams: any = {}) {
     const url = 'https://' + token.shop_id + path + '?' + new URLSearchParams(otherParams);
 
@@ -251,7 +291,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
 
     return {
       id: res.id,
-      name: res.name,
+      name: token.shop_id, // #3638
       email: res.email,
       photoURL: null,
       currency: res.currency,

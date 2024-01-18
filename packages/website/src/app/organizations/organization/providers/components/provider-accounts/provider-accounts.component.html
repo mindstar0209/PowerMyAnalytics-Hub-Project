@@ -92,13 +92,10 @@
         </button>
 
         <!-- Disconnect Button -->
-        <button
-          mat-icon-button
-          (click)="removeAccount(account)"
-          [matTooltip]="t('actions.disconnect')"
-          [matTooltipClass]="'explanation-tooltip'">
-          <mat-icon fontSet="material-icons-outlined" class="color-warn">logout</mat-icon>
-        </button>
+        <app-remove-account-button
+          [id]="account.id"
+          [type]="account.type"
+          [displayName]="account.data.displayName"></app-remove-account-button>
 
         <!-- Refresh access token -->
         <button

@@ -80,10 +80,16 @@
               <td></td>
               <td
                 *ngFor="let plan of plansFiltered"
-                [class.color-primary]="planCurrent.codeMonthly == plan.monthlyCode"
-                [class.plant-title]="planCurrent.codeMonthly == plan.monthlyCode"
-                [class.plan-selected-top]="planCurrent.codeMonthly == plan.monthlyCode"
-                [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                [ngClass]="
+                  planCurrent.codeMonthly == plan.monthlyCode
+                    ? [
+                        setClasses(planCurrent.codeMonthly).selected,
+                        setClasses(planCurrent.codeMonthly).title,
+                        setClasses(planCurrent.codeMonthly).selectedTop,
+                        setClasses(planCurrent.codeMonthly).primaryColor
+                      ]
+                    : ''
+                "
                 class="td-align-center">
                 <strong>{{ t('plans.' + plan.id) }}</strong>
               </td>
@@ -98,7 +104,9 @@
               <td></td>
               <td
                 *ngFor="let plan of plansFiltered"
-                [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                [ngClass]="
+                  planCurrent.codeMonthly == plan.monthlyCode ? setClasses(planCurrent.codeMonthly).selected : ''
+                "
                 class="td-align-center">
                 <span *ngIf="plan.id != 'custom'">${{ getPeriodPrice(plan) }}</span>
                 <span *ngIf="plan.id == 'custom'">{{ t('custom') }}</span>
@@ -113,7 +121,9 @@
               <td></td>
               <td
                 *ngFor="let plan of plansFiltered"
-                [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                [ngClass]="
+                  planCurrent.codeMonthly == plan.monthlyCode ? setClasses(planCurrent.codeMonthly).selected : ''
+                "
                 class="td-align-center">
                 {{ t('unlimited') }}
               </td>
@@ -136,7 +146,9 @@
               </td>
               <td
                 *ngFor="let plan of plansFiltered"
-                [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                [ngClass]="
+                  planCurrent.codeMonthly == plan.monthlyCode ? setClasses(planCurrent.codeMonthly).selected : ''
+                "
                 class="td-align-center">
                 {{ t('unlimited') }}
               </td>
@@ -151,7 +163,9 @@
               <td></td>
               <td
                 *ngFor="let plan of plansFiltered"
-                [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                [ngClass]="
+                  planCurrent.codeMonthly == plan.monthlyCode ? setClasses(planCurrent.codeMonthly).selected : ''
+                "
                 class="td-align-center">
                 <div class="line-height-increase">Google Analytics&trade;</div>
                 <div class="line-height-increase">Google Looker Studio&trade;</div>
@@ -187,7 +201,9 @@
               </td>
               <td
                 *ngFor="let plan of plansFiltered"
-                [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                [ngClass]="
+                  planCurrent.codeMonthly == plan.monthlyCode ? setClasses(planCurrent.codeMonthly).selected : ''
+                "
                 class="td-align-center">
                 {{ plan.dataSources >= 0 ? plan.dataSources || 1 : t('unlimited') }}
               </td>
@@ -211,7 +227,9 @@
               </td>
               <td
                 *ngFor="let plan of plansFiltered"
-                [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                [ngClass]="
+                  planCurrent.codeMonthly == plan.monthlyCode ? setClasses(planCurrent.codeMonthly).selected : ''
+                "
                 class="td-align-center">
                 <span class="text-secondary">{{ plan.accounts >= 0 ? plan.accounts || 1 : t('unlimited') }}</span>
               </td>
@@ -239,7 +257,9 @@
               </td>
               <td
                 *ngFor="let plan of plansFiltered"
-                [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                [ngClass]="
+                  planCurrent.codeMonthly == plan.monthlyCode ? setClasses(planCurrent.codeMonthly).selected : ''
+                "
                 class="td-align-center">
                 <span class="text-secondary">{{
                   plan.businessLocations >= 0 ? plan.businessLocations || 1 : t('unlimited')
@@ -270,7 +290,9 @@
               </td>
               <td
                 *ngFor="let plan of plansFiltered"
-                [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                [ngClass]="
+                  planCurrent.codeMonthly == plan.monthlyCode ? setClasses(planCurrent.codeMonthly).selected : ''
+                "
                 class="td-align-center">
                 <span class="text-secondary">{{ plan.members >= 0 ? plan.members || 1 : t('unlimited') }}</span>
               </td>
@@ -299,7 +321,9 @@
               </td>
               <td
                 *ngFor="let plan of plansFiltered"
-                [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                [ngClass]="
+                  planCurrent.codeMonthly == plan.monthlyCode ? setClasses(planCurrent.codeMonthly).selected : ''
+                "
                 class="td-align-center">
                 {{ t('included') }}
               </td>
@@ -322,7 +346,9 @@
               </td>
               <td
                 *ngFor="let plan of plansFiltered"
-                [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                [ngClass]="
+                  planCurrent.codeMonthly == plan.monthlyCode ? setClasses(planCurrent.codeMonthly).selected : ''
+                "
                 class="td-align-center">
                 {{ t('included') }}
               </td>
@@ -345,7 +371,11 @@
               </td>
               <td
                 *ngFor="let plan of plansFiltered"
-                [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                [ngClass]="
+                  planCurrent.codeMonthly == plan.monthlyCode
+                    ? setClasses(planCurrent.codeMonthly).selected
+                    : 'put here default plan (restore from git)'
+                "
                 class="td-align-center">
                 {{ t('included') }}
               </td>
@@ -359,8 +389,11 @@
               <td></td>
               <td
                 *ngFor="let plan of plansFiltered"
-                [class.plan-selected-bottom]="planCurrent.codeMonthly == plan.monthlyCode"
-                [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                [ngClass]="
+                  planCurrent.codeMonthly == plan.monthlyCode
+                    ? [setClasses(planCurrent.codeMonthly).selected, setClasses(planCurrent.codeMonthly).selectedBottom]
+                    : ''
+                "
                 class="td-align-center">
                 <div>{{ t('standard') }}</div>
                 <div *ngIf="plan.id !== 'custom'" class="text-secondary">({{ t('rows.supportEmailPhone') }})</div>
@@ -409,7 +442,7 @@
                     class="button-standard"
                     [disabled]="!billingService.canChangeBilling(organization, user)"
                     (click)="changePlan(plan, t('changePlanConfirm'))"
-                    *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level">
+                    *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level <= plan.level">
                     {{ t('upgrade') }}
                   </button>
 

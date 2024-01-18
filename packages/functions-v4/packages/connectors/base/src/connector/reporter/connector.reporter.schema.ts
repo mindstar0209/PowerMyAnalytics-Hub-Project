@@ -2,19 +2,20 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Schema, SchemaItem} from '@pma/shared/types/connector';
 import {ConnectorReport} from '../report/connector.report';
 import * as httpErrors from 'http-errors';
-import {ReportFilters} from './connector.reporter';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
 
 export interface ReportParams {
   dateRange: DateRange;
   fields: Set<string>;
   config: any;
-  filters?: ReportFilters;
+  filters?: ReportFilter;
   options: {
     internal?: boolean;
     ignoreUsage?: boolean;
     live?: boolean;
     aggregate?: boolean;
+    compress?: boolean;
     orderBy?: string;
     descending?: boolean;
     limit?: number;
@@ -33,10 +34,16 @@ export class ConnectorReporterSchema {
     }
   }
 
-  *filtersFields(filters?: ReportFilters, reportFilters?: ReportFilters) {
+  *filtersFields(filters?: any, reportFilters?: any) {
     for (const f of [filters, reportFilters]) {
-      if (f?.conditions) {
-        yield* f.conditions.map(c => c.field);
+      if (f?.conditionGroups) {
+        // ReportFilter
+        for (const cg of f.conditionGroups) {
+          yield* cg.conditions.map((c: any) => c.field);
+        }
+      } else if (f?.conditions) {
+        // ReportFilterLegacy
+        yield* f.conditions.map((c: any) => c.field);
       }
     }
   }

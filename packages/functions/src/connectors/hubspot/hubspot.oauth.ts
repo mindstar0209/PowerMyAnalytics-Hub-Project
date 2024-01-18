@@ -10,7 +10,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {
   canSplitDateRange,
-  validateDateRange,
+  canSplitTime,
   equallySplitDateRange,
   equallySplitTime,
 } from '../../utils/split-date-range/split-date-range';
@@ -147,7 +147,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
           dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end))
         );
       } else {
-        if (validateDateRange(dateRange)) {
+        if (canSplitTime(dateRange)) {
           const dateRanges = equallySplitTime(dateRange);
 
           console.info('Data limit reached. Splitting request by time', dateRanges);

@@ -140,3 +140,19 @@ describe('Date Array', () => {
     expect(arr[0].end).toEqual(end);
   });
 });
+
+describe('Date Validation', () => {
+  it(`should throw an error when the start date doesn't precede the end date chronologically`, () => {
+    const start = new Date('2024-01-02');
+    const end = new Date('2024-01-01');
+
+    expect(() => splitDateRange({start, end}, 1)).toThrow('splitDateRange: Start date must be before end date');
+  });
+
+  it(`shouldn't throw an error when the start date precede the end date chronologically`, () => {
+    const start = new Date('2024-01-01');
+    const end = new Date('2024-01-01');
+
+    expect(() => splitDateRange({start, end}, 1)).not.toThrow('splitDateRange: Start date must be before end date');
+  });
+});

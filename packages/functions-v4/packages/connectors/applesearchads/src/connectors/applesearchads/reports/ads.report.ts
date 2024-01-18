@@ -8,6 +8,8 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 export class AppleSearchAdsAdsReport extends AppleSearchAdsBaseInsightsReport {
   type = 'ads';
 
+  isLive = false;
+
   joins = {
     campaigns_dimensions: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'orgId']},
     adgroups_dimensions: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'orgId']},
@@ -48,6 +50,8 @@ export class AppleSearchAdsAdsReport extends AppleSearchAdsBaseInsightsReport {
   }
 
   reportQueries(account: AppleSearchAdsAccount): Dictionary[] {
-    return super.queries(account);
+    const campaigns = account.campaigns ?? {};
+
+    return Object.keys(campaigns).map(id => ({orgId: account.id, campaignId: id}));
   }
 }

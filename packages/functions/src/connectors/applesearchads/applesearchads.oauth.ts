@@ -17,7 +17,7 @@ export class AppleSearchAdsOAuthProvider extends ConnectorCredentialsOAuthProvid
   AppleSearchAdsAuthenticationConfig
 > {
   title = 'Apple Search Ads';
-  color = {base: '#111111', contrast: 'white'};
+  color = {base: '#111111', contrast: 'white', beta: true};
 
   providerDetails = new OAuthDetailsProvider(this, [
     {

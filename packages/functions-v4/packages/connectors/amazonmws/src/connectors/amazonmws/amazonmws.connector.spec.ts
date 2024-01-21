@@ -11,7 +11,8 @@ describe('AmazonMWS Connector', () => {
     testEnvironment.connector = new AmazonMWSConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

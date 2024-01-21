@@ -473,7 +473,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
               'lifetime_share',
               {
                 q: 'organizationalEntity',
-                organizationalEntity: config.company_urn.substring(14),
+                organizationalEntity: config.company_urn.substring(14), // remove 'urn:li:organization:' from company_urn #3939
               },
               LinkedInApiVersionHeaders
             );

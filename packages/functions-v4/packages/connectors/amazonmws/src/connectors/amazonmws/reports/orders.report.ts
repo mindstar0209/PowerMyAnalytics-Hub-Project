@@ -18,7 +18,7 @@ export class AmazonMWSOrdersReport extends BaseReports {
   joins = {
     returns: {keys: ['amazon_order_id']},
     returns_FBA: {keys: ['amazon_order_id', 'sku']},
-    fees: {keys: ['amazon_order_id', 'sku'], filters: [['category', '=', 'ItemFees']]},
+    fees: {isUnique: true, keys: ['amazon_order_id', 'sku'], filters: [['category', '=', 'ItemFees']]},
   };
 
   async buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {

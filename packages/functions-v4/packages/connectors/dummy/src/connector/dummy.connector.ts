@@ -11,6 +11,7 @@ import {SchemaItem} from '@pma/shared/types/connector';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
+import {Storage} from '@google-cloud/storage';
 
 export class DummyConnector extends Connector {
   type = 'dummy';
@@ -23,8 +24,8 @@ export class DummyConnector extends Connector {
   reports = [];
   dataStudioConfig = {appsScriptId: '', deploymentId: ''};
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
   }
 
   // Dummy account has nothing on it

@@ -49,7 +49,12 @@ describe('ShopifyOrdersReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new ShopifyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new ShopifyConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new ShopifyOrdersReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

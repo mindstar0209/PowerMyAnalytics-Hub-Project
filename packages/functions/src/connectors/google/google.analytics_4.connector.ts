@@ -297,7 +297,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           }
 
           // build metrics data
-          responseMetrics.forEach((m: any, i: any) => (fixed[m] = parseFloat(datum.metricValues[i].value).toFixed(2)));
+          responseMetrics.forEach((m: any, i: any) => (fixed[m] = parseFloat(datum.metricValues[i].value).toFixed(4)));
 
           const regex = new RegExp(/^\d{8}$/);
           datesDimensions.map(d => {

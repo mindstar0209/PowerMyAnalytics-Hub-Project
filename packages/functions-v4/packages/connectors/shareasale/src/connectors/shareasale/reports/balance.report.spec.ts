@@ -39,7 +39,12 @@ describe('ShareASaleBalanceReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new ShareASaleConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new ShareASaleConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new ShareASaleBalanceReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

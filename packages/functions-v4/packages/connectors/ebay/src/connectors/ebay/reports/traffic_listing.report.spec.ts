@@ -34,7 +34,12 @@ describe('EbayTrafficListingReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new EbayConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new EbayConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new EbayTrafficListingReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

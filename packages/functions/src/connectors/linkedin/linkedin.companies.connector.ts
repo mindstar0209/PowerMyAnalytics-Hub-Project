@@ -307,6 +307,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
     let res;
     console.info('requesting LinkedIn Companies', url, token.access_token, type, otherParams, headers);
 
+    // #3939 - LinkedIn Ads API - 500 error on request to /rest/organizationPageStatistics
     if (type !== 'lifetime_share') {
       res = await fetch(url, {
         headers: {
@@ -473,7 +474,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
               'lifetime_share',
               {
                 q: 'organizationalEntity',
-                organizationalEntity: config.company_urn.substring(14), // remove 'urn:li:organization:' from company_urn #3939
+                organizationalEntity: config.company_urn,
               },
               LinkedInApiVersionHeaders
             );

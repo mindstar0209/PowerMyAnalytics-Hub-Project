@@ -68,7 +68,12 @@ describe('OutbrainPerformanceGeoReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new OutbrainConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new OutbrainPerformanceGeoReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

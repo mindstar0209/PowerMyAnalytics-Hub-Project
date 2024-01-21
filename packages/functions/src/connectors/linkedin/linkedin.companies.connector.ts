@@ -302,22 +302,34 @@ export class LinkedInCompaniesConnector extends DataConnector<
     otherParams: any = {},
     headers: any = {}
   ): Promise<DataResponse> {
-    const url = this.provider.config.apiUrl + path;
+    let url = this.provider.config.apiUrl + path;
 
+    let res;
     console.info('requesting LinkedIn Companies', url, token.access_token, type, otherParams, headers);
 
-    const res = await fetch(url, {
-      headers: {
-        ...headers,
-        authorization: 'Bearer ' + token.access_token,
-        'content-type': 'application/x-www-form-urlencoded',
-        'x-http-method-override': 'GET',
-      },
-      method: 'POST',
-      body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams),
-    });
+    if (type !== 'lifetime_share') {
+      res = await fetch(url, {
+        headers: {
+          ...headers,
+          authorization: 'Bearer ' + token.access_token,
+          'content-type': 'application/x-www-form-urlencoded',
+          'x-http-method-override': 'GET',
+        },
+        method: 'POST',
+        body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams),
+      });
+    } else {
+      url = url + '?' + this.provider.queryString(otherParams);
+
+      res = await fetch(url, {
+        headers: {
+          authorization: 'Bearer ' + token.access_token,
+          ...headers,
+        },
+      });
+    }
     const json = await res.json();
-    console.log('logging response from request:', json);
+
     if (!res.ok) {
       console.error(res.headers);
       console.error(json);
@@ -461,7 +473,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
               'lifetime_share',
               {
                 q: 'organizationalEntity',
-                organizationalEntity: config.company_urn,
+                organizationalEntity: config.company_urn.substring(14),
               },
               LinkedInApiVersionHeaders
             );

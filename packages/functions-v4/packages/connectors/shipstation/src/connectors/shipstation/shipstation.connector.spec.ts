@@ -11,7 +11,8 @@ describe('ShipStation Connector', () => {
     testEnvironment.connector = new ShipStationConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

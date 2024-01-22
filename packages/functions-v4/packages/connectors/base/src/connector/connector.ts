@@ -24,6 +24,7 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {MAX_TIMEOUT_SECONDS} from 'firebase-functions';
+import {Writable} from 'node:stream';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -219,6 +220,16 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     app.post('/schema', middleware, this.schemaRequest.bind(this));
   }
 
+  private async sendAsyncGenerator(writable: Writable, generator: AsyncGenerator) {
+    for await (const chunk of generator) {
+      const didWrite = writable.write(chunk);
+      if (!didWrite) {
+        await new Promise(resolve => writable.once('drain', resolve));
+      }
+    }
+    writable.end();
+  }
+
   /** Report **/
   async reportRequest(req: express.Request, res: express.Response) {
     if (res.locals.uid && !req.query.source) {
@@ -254,14 +265,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
       // When using res.write it doesn't get the content-type by default
       // and the compression doesn't work as expected
       res.setHeader('Content-Type', 'application/json');
-
-      for await (const chunk of report.getAsString()) {
-        const didWrite = res.write(chunk);
-        if (!didWrite) {
-          await new Promise(resolve => res.once('drain', resolve));
-        }
-      }
-      res.send();
+      await this.sendAsyncGenerator(res, report.getAsString());
     } catch (e) {
       await report.updateLog({status: e.code, error: e.message});
       throw e;

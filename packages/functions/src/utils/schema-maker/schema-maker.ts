@@ -108,7 +108,7 @@ export interface DBColumn {
 }
 
 export class ConnectorSchema {
-  metadataRef = admin.database().ref().child('test_schema').child(this.connector.type);
+  metadataRef = admin.database().ref().child('schema').child(this.connector.type);
   customSchema = this.loadCustomSchema();
   customSchemaNames: Set<string> = new Set(this.customSchema.map((c: SchemaItem) => c.name));
 

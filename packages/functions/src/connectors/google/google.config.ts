@@ -320,6 +320,7 @@ export const googleAdsGeo: Dictionary = {
   geo_fields: [
     'segments.date',
     'campaign.id',
+    'ad_group.id',
     'metrics.all_conversions',
     'metrics.all_conversions_value',
     'metrics.clicks',

@@ -12,7 +12,7 @@ describe('AmazonMWSConnectorScheduler', () => {
   let refId: string;
   let ref: admin.database.Reference;
   beforeEach(async () => {
-    connector = new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth);
+    connector = new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth, testEnvironment.storage);
     scheduler = new AmazonMWSConnectorScheduler(
       connector,
       testEnvironment.database,

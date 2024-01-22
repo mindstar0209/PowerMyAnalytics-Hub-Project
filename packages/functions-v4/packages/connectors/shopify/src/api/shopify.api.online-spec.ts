@@ -59,7 +59,7 @@ describe('Shopify API', () => {
     expect(shop.plan_name).toBeDefined();
   });
 
-  it('should get orders and line items report', async () => {
+  it('should get orders and line items reports', async () => {
     const orders = await client.ordersAndLineItemsRequest(dateRange);
 
     expect(orders).toBeDefined();

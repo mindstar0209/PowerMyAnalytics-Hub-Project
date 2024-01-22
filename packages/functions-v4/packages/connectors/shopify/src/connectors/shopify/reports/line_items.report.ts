@@ -15,39 +15,28 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
     const report: any = [];
     lineItems.map((datum: any) => {
       let line_item_net_amount: number,
-        line_item_total_amount: number,
         price: number,
         discount: number,
-        quantity: number,
         line_item_taxes,
+        line_item_total_amount,
         fulfillmentStatus,
-        taxable,
-        sku,
         line_item_id,
-        requiresShipping,
-        id,
-        title,
-        vendor;
+        requiresShipping;
 
       datum.line_items.map((line: any) => {
+        fulfillmentStatus = line.fulfillment_status;
+        line_item_id = line.id;
+        requiresShipping = line.requires_shipping;
+
         price = Number(line.price) * line.quantity;
         line_item_taxes = line.tax_lines.reduce((sum: number, tax: any) => sum + Number(tax.price), 0);
         discount = Number(line.discount_allocations[0]?.amount) || 0;
-
         line_item_net_amount = price - discount;
         line_item_total_amount = line_item_net_amount + line_item_taxes;
 
-        fulfillmentStatus = line.fulfillment_status;
-        taxable = line.taxable;
-        quantity = line.quantity;
-        sku = line.sku;
-        line_item_id = line.id;
-        requiresShipping = line.requires_shipping;
-        id = line.product_id;
-        title = line.title;
-        vendor = line.vendor;
+        const {taxable, quantity, sku, title, vendor} = line;
+        const id = line.product_id;
 
-        // need to check 5764707582234  5768163426586   4608173605146
         if (
           datum.refunds &&
           datum.refunds.length > 0 &&
@@ -69,7 +58,7 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
           report.push(refundUnit);
         } else {
           report.push({
-            line_item_amount: price / quantity,
+            line_item_amount: Number(line.price),
             line_item_gross_amount: price,
             line_item_net_amount,
             line_item_total_amount,

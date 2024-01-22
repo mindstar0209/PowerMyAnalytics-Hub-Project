@@ -6,11 +6,12 @@ import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/repo
 import {ShopifyAuth} from '../../../auth/shopify.auth';
 
 export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
-  type = 'base orders and line items';
+  type = 'base_orders_and_line_items';
 
   isOverrideDb = false;
   isDateRangeExclusive = true;
   maxReportDays = Infinity;
+  isCache = false;
 
   buildData(data: any): any {
     return new DataResponse([]);

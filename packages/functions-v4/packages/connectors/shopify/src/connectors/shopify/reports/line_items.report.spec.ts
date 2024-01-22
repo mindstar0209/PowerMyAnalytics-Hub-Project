@@ -7,6 +7,9 @@ import {ShopifyLineItemsReport} from './line_items.report';
 import {ShopifyBaseReportConfig} from './_base.report';
 import fs from 'fs';
 import path from 'path';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {ShopifyConnector} from '../shopify.connector';
 
 describe('ShopifyLineItemsReport', () => {
   const account = {id: '123456'} as unknown as ShopifyAccount;
@@ -42,6 +45,14 @@ describe('ShopifyLineItemsReport', () => {
     reportSpy = jest.spyOn(api, 'ordersAndLineItemsRequest');
     return reportSpy;
   }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new ShopifyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new ShopifyLineItemsReport(),
+    () => setupMockReport(() => new DataResponse(data))
+  );
 
   it('should get an empty report', async () => {
     setupMockReport(() => []);

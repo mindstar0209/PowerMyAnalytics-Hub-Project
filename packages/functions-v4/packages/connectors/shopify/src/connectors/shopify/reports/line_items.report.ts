@@ -1,121 +1,115 @@
-import {filterGenerator, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ShopifyBaseReport, ShopifyBaseReportConfig} from './_base.report';
+import {BaseShopifyOrdersAndLineItemsReport} from './_baseOrdersAndLineItemsReport';
 import {ShopifyAccount} from '../../../shopify.account';
-import {DateRange} from '@pma/shared/interfaces/date-range';
-import {ShopifyAuth} from '../../../auth/shopify.auth';
 
-export class ShopifyLineItemsReport extends ShopifyBaseReport {
+export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport {
   type = 'line_items';
-
-  isOverrideDb = false;
-  isDateRangeExclusive = true;
-  maxReportDays = Infinity;
 
   joins = {
     orders_dimensions: {isUnique: true, keys: ['order_id']},
     inventory: {isUnique: true, keys: ['product_id']},
     inventory_variations: {isUnique: true, keys: ['product_id', 'sku']},
   };
+  parent = new BaseShopifyOrdersAndLineItemsReport();
 
-  async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyBaseReportConfig) {
-    const client = ShopifyAuth.getClient(account);
+  buildData(lineItems: any) {
+    const report: any = [];
+    lineItems.map((datum: any) => {
+      let line_item_net_amount: number,
+        price: number,
+        discount: number,
+        line_item_taxes,
+        line_item_total_amount,
+        fulfillmentStatus,
+        line_item_id,
+        requiresShipping;
 
-    return client.createLineItemsBulkOperation(dateRange);
-  }
+      datum.line_items.map((line: any) => {
+        fulfillmentStatus = line.fulfillment_status;
+        line_item_id = line.id;
+        requiresShipping = line.requires_shipping;
 
-  private buildLineItem(datum: any) {
-    if (datum.product) {
-      datum.product.id = this.extractId(datum.product.id);
-      if (datum.product.tags) {
-        datum.product.tags = datum.product.tags.join(',');
-      }
-    } else {
-      // fallback for deleted products - get only title and vendor #1426
-      datum.product = {title: datum.title, vendor: datum.vendor};
-    }
-    delete datum.title;
-    delete datum.vendor;
+        price = Number(line.price) * line.quantity;
+        line_item_taxes = line.tax_lines.reduce((sum: number, tax: any) => sum + Number(tax.price), 0);
+        discount = Number(line.discount_allocations[0]?.amount) || 0;
+        line_item_net_amount = price - discount;
+        line_item_total_amount = line_item_net_amount + line_item_taxes;
 
-    datum.line_item_amount = Number(datum.originalUnitPriceSet?.shopMoney.amount);
-    datum.line_item_gross_amount = Number(datum.originalTotalSet?.shopMoney.amount);
-    delete datum.originalUnitPriceSet;
-    delete datum.originalTotalSet;
+        const {taxable, quantity, sku, title, vendor} = line;
+        const id = line.product_id;
 
-    // those fields are calculate in json file
-    datum.line_item_net_amount = datum.line_item_gross_amount + datum.line_item_discount;
-    datum.line_item_total_amount = datum.line_item_net_amount + datum.line_item_taxes;
-  }
+        if (
+          datum.refunds &&
+          datum.refunds.length > 0 &&
+          datum.refunds[0].refund_line_items &&
+          datum.refunds[0].refund_line_items.length > 0 &&
+          Number(datum.refunds[0].refund_line_items[0].line_item_id) === Number(line.id)
+        ) {
+          const returns = -Number(datum.refunds[0].refund_line_items[0].subtotal);
 
-  private buildShippingItem(datum: any) {
-    datum.line_item_shipping = Number(datum.originalPriceSet?.shopMoney.amount) + datum.line_item_discount;
-    delete datum.originalPriceSet;
-
-    datum.line_item_gross_amount = 0;
-    datum.line_item_net_amount = 0;
-
-    if (datum.line_item_shipping === 0) {
-      // free shipping
-      datum.line_item_total_amount = 0;
-      datum.line_item_discount = 0;
-    } else {
-      datum.line_item_total_amount = datum.line_item_shipping + datum.line_item_taxes;
-    }
-  }
-
-  private buildItemByType(type: 'shipping' | 'items', datum: any) {
-    switch (type) {
-      case 'shipping':
-        this.buildShippingItem(datum);
-        break;
-      case 'items':
-        this.buildLineItem(datum);
-        break;
-    }
-  }
-
-  buildData(res: Generator) {
-    // JSONL contains lines of Orders and separate lines for the LineItems (line item contains __parentId)
-    const orders: Dictionary = {}; // map of order and is processedAt date & isOrder flag
-    const data = Array.from(res);
-
-    data
-      .filter((line: any) => !line.__parentId)
-      .forEach((o: any) => {
-        orders[this.extractId(o.id)] = {date: o.processedAt, isOrder: 1};
+          const refundUnit = {
+            line_item_amount: datum.refunds[0].refund_line_items[0].line_item.price,
+            line_item_id: line.id,
+            line_item_return: returns,
+            order_id: datum.refunds[0].order_id,
+            date: datum.refunds[0].processed_at,
+            line_item_net_amount: returns,
+            line_item_total_amount: returns - Number(datum.refunds[0].refund_line_items[0].total_tax),
+          };
+          report.push(refundUnit);
+        } else {
+          report.push({
+            line_item_amount: Number(line.price),
+            line_item_gross_amount: price,
+            line_item_net_amount,
+            line_item_total_amount,
+            fulfillmentStatus,
+            line_item_taxes,
+            line_item_discount: -discount,
+            taxable,
+            quantity,
+            order_id: datum.id,
+            date: datum.processed_at,
+            sku,
+            line_item_id,
+            requiresShipping,
+            product: {
+              id,
+              title,
+              vendor,
+            },
+          });
+        }
       });
 
-    // filter only LineItems from JSONL
-    return mapGenerator(
-      filterGenerator(data, (line: any) => line.__parentId),
-      (datum: any) => {
-        datum.line_item_id = this.extractId(datum.id);
-        delete datum.id;
-        datum.order_id = this.extractId(datum.__parentId);
-        delete datum.__parentId;
-        datum.date = orders[datum.order_id].date;
+      if (datum.shipping_lines.length) {
+        const line_item_shipping = Number(datum.shipping_lines[0]?.price_set.shop_money.amount);
+        line_item_taxes = datum.shipping_lines[0].tax_lines[0].price;
 
-        datum.orders = orders[datum.order_id].isOrder;
-        delete orders[datum.order_id].isOrder; // for proper order counting, only one item from the order should be counted as one.
+        if (line_item_shipping === 0) {
+          // free shipping
+          line_item_total_amount = 0;
+        } else {
+          line_item_total_amount = Number(line_item_shipping) + Number(line_item_taxes);
+        }
 
-        datum.line_item_taxes = (datum.taxLines ?? [])
-          .map((t: any) => Number(t.priceSet.shopMoney.amount))
-          .reduce((a: number, b: number) => a + b, 0);
-        delete datum.taxLines;
-
-        const discounts =
-          datum.discountAllocations && datum.discountAllocations[0]
-            ? Number(datum.discountAllocations[0].allocatedAmountSet.shopMoney.amount)
-            : 0;
-        datum.line_item_discount = -discounts; // in the UI the discounts data displayed with a negative sign
-        delete datum.discountAllocations;
-
-        const lineType = 'deliveryCategory' in datum ? 'shipping' : 'items';
-        delete datum.deliveryCategory;
-        this.buildItemByType(lineType, datum);
-
-        return datum;
+        const shipping_unit = {
+          line_item_id: datum.shipping_lines[0].id,
+          order_id: datum.id,
+          line_item_total_amount,
+          line_item_gross_amount: 0,
+          line_item_net_amount: 0,
+          date: datum.processed_at,
+          orders: 1,
+          line_item_shipping,
+        };
+        report.push(shipping_unit);
       }
-    );
+    });
+
+    return report;
+  }
+
+  reportQueries(account: ShopifyAccount) {
+    return super.queries(account);
   }
 }

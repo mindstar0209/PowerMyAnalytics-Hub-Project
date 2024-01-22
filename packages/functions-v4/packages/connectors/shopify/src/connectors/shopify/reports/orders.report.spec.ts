@@ -24,7 +24,7 @@ describe('ShopifyOrdersReport', () => {
     report = new ShopifyOrdersReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'orders'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ordersReport.json'))));
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ordersAndLineItemsReport.json'))));
   });
 
   it('should get the correct report queries', async () => {
@@ -35,14 +35,14 @@ describe('ShopifyOrdersReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockShopifyAPIClientAPIClient extends ShopifyAPIClient {
-      async ordersRequest(...args: any[]) {
+      async ordersAndLineItemsRequest(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockShopifyAPIClientAPIClient(account) as unknown as ShopifyAPIClient;
     jest.spyOn(ShopifyAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'ordersRequest');
+    reportSpy = jest.spyOn(api, 'ordersAndLineItemsRequest');
     return reportSpy;
   }
 

@@ -1,25 +1,29 @@
-import {AsyncDataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {ShopifyAccount} from '../../../shopify.account';
 import {ShopifyAPIClient} from '../../../api/shopify.api';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {ShopifyLineItemsReport} from './line_items.report';
-import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ShopifyBaseReportConfig} from './_base.report';
-import {testShopifyBaseReport} from './_base.report.extend-spec';
+import fs from 'fs';
+import path from 'path';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {ShopifyConnector} from '../shopify.connector';
 
 describe('ShopifyLineItemsReport', () => {
+  const account = {id: '123456'} as unknown as ShopifyAccount;
+
   let report: ShopifyLineItemsReport;
-  let account: ShopifyAccount;
   let dateRange: DateRange;
   let config: ShopifyBaseReportConfig;
   let reportSpy: jest.SpyInstance;
+  let data: any[];
 
   beforeEach(() => {
     report = new ShopifyLineItemsReport();
-    account = {id: '123456'} as unknown as ShopifyAccount;
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'orders_and_dimensions'};
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ordersAndLineItemsReport.json'))));
   });
 
   it('should get the correct queries', async () => {
@@ -30,7 +34,7 @@ describe('ShopifyLineItemsReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockShopifyAPIClient {
-      async createLineItemsBulkOperation(...args: any[]) {
+      async ordersAndLineItemsRequest(...args: any[]) {
         return func(...args);
       }
     }
@@ -38,173 +42,46 @@ describe('ShopifyLineItemsReport', () => {
     const api = new MockShopifyAPIClient() as unknown as ShopifyAPIClient;
     jest.spyOn(ShopifyAuth, 'getClient').mockImplementation(() => api);
 
-    reportSpy = jest.spyOn(api, 'createLineItemsBulkOperation');
+    reportSpy = jest.spyOn(api, 'ordersAndLineItemsRequest');
     return reportSpy;
   }
 
-  it('report should get async report reference', async () => {
-    setupMockReport(() => new AsyncDataResponse('some-token'));
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new ShopifyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new ShopifyLineItemsReport(),
+    () => setupMockReport(() => new DataResponse(data))
+  );
+
+  it('should get an empty report', async () => {
+    setupMockReport(() => []);
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res).toEqual(new AsyncDataResponse('some-token'));
+    expect(res).toEqual(new DataResponse([]));
   });
 
-  describe('build data', () => {
-    it('should have line item id', async () => {
-      const generator = mapGenerator(
-        [
-          {
-            id: 'gid://shopify/Order/10079785100',
-            processedAt: '2022-04-27T22:05:07',
-          },
-          {
-            id: 'gid://shopify/LineItem/10079785105',
-            __parentId: 'gid://shopify/Order/10079785100',
-          },
-        ],
-        (row: any) => row
-      );
-      const req = await report.buildData(generator);
-      const res: any[] = Array.from(req);
+  it('should have line report', async () => {
+    setupMockReport(() => data);
 
-      expect(res[0].line_item_id).toEqual('10079785105');
-      expect(res[0].order_id).toEqual('10079785100');
-      expect(res[0].__parentId).not.toBeDefined();
-    });
+    const res = await report.report(account, dateRange, config);
 
-    it('should have line item date', async () => {
-      const date = '2022-04-27T22:05:07';
-      const generator = mapGenerator(
-        [
-          {
-            id: 'gid://shopify/Order/10079785100',
-            processedAt: date,
-          },
-          {
-            id: 'gid://shopify/LineItem/10079785105',
-            __parentId: 'gid://shopify/Order/10079785100',
-          },
-        ],
-        (row: any) => row
-      );
-      const req = await report.buildData(generator);
-      const res: any[] = Array.from(req);
-
-      expect(res[0].date).toEqual(date);
-    });
-
-    it('should mark only the first line item as order', async () => {
-      const generator = mapGenerator(
-        [
-          {
-            id: 'gid://shopify/Order/10079785100',
-            processedAt: '2022-04-27T22:05:07',
-          },
-          {
-            id: 'gid://shopify/LineItem/10079785105',
-            __parentId: 'gid://shopify/Order/10079785100',
-          },
-          {
-            id: 'gid://shopify/LineItem/10079785106',
-            __parentId: 'gid://shopify/Order/10079785100',
-          },
-        ],
-        (row: any) => row
-      );
-      const req = await report.buildData(generator);
-      const res: any[] = Array.from(req);
-
-      expect(res[0].orders).toEqual(1);
-      expect(res[1].orders).toEqual(undefined);
-    });
-
-    it("should build line item's product", async () => {
-      const generator = mapGenerator(
-        [
-          {
-            id: 'gid://shopify/Order/10079785100',
-            processedAt: '2022-04-27T22:05:07',
-          },
-          {
-            id: 'gid://shopify/LineItem/10079785105',
-            __parentId: 'gid://shopify/Order/10079785100',
-            product: {
-              id: 'gid://shopify/Product/108828309',
-              tags: ['Tag1', 'Tag2', 'Tag3'],
-            },
-          },
-        ],
-        (row: any) => row
-      );
-      const req = await report.buildData(generator);
-      const res: any[] = Array.from(req);
-
-      expect(res[0].product).toBeDefined();
-
-      expect(res[0].product.id).toEqual('108828309');
-      expect(res[0].product.tags).toEqual('Tag1,Tag2,Tag3');
-    });
-
-    it('should build shipping item', async () => {
-      const generator = mapGenerator(
-        [
-          {
-            id: 'gid://shopify/Order/10079785100',
-            processedAt: '2022-04-27T22:05:07',
-          },
-          {
-            id: 'gid://shopify/LineItem/10079785105',
-            __parentId: 'gid://shopify/Order/10079785100',
-            deliveryCategory: '',
-            originalPriceSet: {
-              shopMoney: {
-                amount: 5,
-              },
-            },
-          },
-        ],
-        (row: any) => row
-      );
-      const req = await report.buildData(generator);
-      const res: any[] = Array.from(req);
-
-      expect(res[0].line_item_shipping).toEqual(5);
-      expect(res[0].line_item_total_amount).toEqual(5);
-    });
-
-    it('should build free shipping item', async () => {
-      const generator = mapGenerator(
-        [
-          {
-            id: 'gid://shopify/Order/10079785100',
-            processedAt: '2022-04-27T22:05:07',
-          },
-          {
-            id: 'gid://shopify/LineItem/10079785105',
-            __parentId: 'gid://shopify/Order/10079785100',
-            deliveryCategory: '',
-            originalPriceSet: {
-              shopMoney: {
-                amount: 0,
-              },
-            },
-          },
-        ],
-        (row: any) => row
-      );
-      const req = await report.buildData(generator);
-      const res: any[] = Array.from(req);
-
-      expect(res[0].line_item_shipping).toEqual(0);
-      expect(res[0].line_item_total_amount).toEqual(0);
-    });
+    expect(res.data[0].line_item_id).toEqual(12611666935971);
+    expect(res.data[0].order_id).toEqual(5198501609635);
+    expect(res.data[0].line_item_amount).toEqual(30);
+    expect(res.data[0].line_item_gross_amount).toEqual(60);
+    expect(res.data[0].line_item_taxes).toEqual(7.96);
+    expect(res.data[0].line_item_discount).toEqual(-0);
+    expect(res.data[0]).not.toHaveProperty('orders');
   });
 
-  describe('asyncReportData', () => {
-    testShopifyBaseReport(
-      new ShopifyLineItemsReport(),
-      '{"id": "gid://shopify/Order/456", "processedAt": "2022-04-27T22:05:07"}\n{"id": "gid://shopify/LineItem/123", "__parentId": "gid://shopify/Order/456", "product": {"id": "gid://shopify/Product/789"}, "sku": "some-sku"}'
-    );
+  it('should build return line', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+    expect(res.data[1].orders).toEqual(1);
+    expect(res.data[1].line_item_total_amount).toEqual(0);
+    expect(res.data[3].line_item_total_amount).toEqual(6.2);
   });
 });

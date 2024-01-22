@@ -527,7 +527,7 @@ export class ShopifyAPIClient {
     return requestStatus;
   }
 
-  async ordersRequest(dateRange: DateRange) {
+  async ordersAndLineItemsRequest(dateRange: DateRange) {
     const path = this.account.token.shop_id + '.myshopify.com/admin/api/2023-10/orders.json';
 
     const start = this.formatDate(dateRange.start);

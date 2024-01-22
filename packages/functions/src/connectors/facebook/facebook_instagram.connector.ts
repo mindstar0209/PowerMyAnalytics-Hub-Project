@@ -180,12 +180,22 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
             : requiredFields;
         fields = subsetFields(instagramFields[config.type], config.fields, requiredFields);
 
+        // https://developers.facebook.com/docs/instagram-api/reference/ig-media/insights
+        // exits,taps_forward,taps_back Deprecated for v18.0+
+        // Alternative metric: navigation
+        if (config.type === 'stories' && subsetFields(instagramMetrics['stories_breakdown'], config.fields).length > 0)
+          metrics.push('navigation');
+
         if (fields.indexOf('thumbnail_url') > -1 && fields.indexOf('media_url') === -1) {
           fields.push('media_url');
         }
 
         if (metrics.length > 0) {
-          fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
+          fields.push(
+            `insights.metric(${metrics.join(',')}).period(lifetime)${
+              metrics.includes('navigation') ? '.breakdown(story_navigation_action_type)' : ''
+            }`
+          );
         }
 
         endPoint = config.type === 'media_insights' ? 'media' : config.type;

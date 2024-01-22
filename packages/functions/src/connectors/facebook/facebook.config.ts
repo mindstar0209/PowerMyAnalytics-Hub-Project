@@ -941,7 +941,8 @@ export const postInsightsReactions: Dictionary = {
 export const instagramMetrics: Dictionary = {
   media: [],
   media_insights: ['impressions', 'reach', 'saved', 'comments', 'likes', 'shares', 'total_interactions', 'plays'],
-  stories: ['exits', 'impressions', 'reach', 'replies', 'taps_forward', 'taps_back'],
+  stories: ['impressions', 'reach', 'replies'],
+  stories_breakdown: ['exits', 'taps_forward', 'taps_back'],
   account_daily: [
     'impressions',
     'reach',

@@ -3,4 +3,5 @@ export interface ConnectorColor {
   contrast: string;
   text?: string;
   iconColors?: string[];
+  beta?: boolean;
 }

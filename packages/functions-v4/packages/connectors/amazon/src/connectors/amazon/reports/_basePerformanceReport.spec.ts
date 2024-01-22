@@ -236,7 +236,12 @@ export function testAmazonBaseReport(account: AmazonAdsAccount, report: any, dat
   // Setup mock report
   testConnectorReport(
     account,
-    new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth, testEnvironment.storage),
+    new AmazonMWSConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     report,
     () => setupMockStatusReport(() => new DataResponse(data))
   );

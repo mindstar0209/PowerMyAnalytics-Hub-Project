@@ -15,7 +15,6 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
     const report: any = [];
     lineItems.map((datum: any) => {
       let line_item_net_amount: number,
-        price: number,
         discount: number,
         line_item_taxes,
         line_item_total_amount,
@@ -28,15 +27,16 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
         line_item_id = line.id;
         requiresShipping = line.requires_shipping;
 
-        price = Number(line.price) * line.quantity;
+        const line_item_gross_amount = Number(line.price) * line.quantity;
         line_item_taxes = line.tax_lines.reduce((sum: number, tax: any) => sum + Number(tax.price), 0);
         discount = Number(line.discount_allocations[0]?.amount) || 0;
-        line_item_net_amount = price - discount;
+        line_item_net_amount = line_item_gross_amount - discount;
         line_item_total_amount = line_item_net_amount + line_item_taxes;
 
         const {taxable, quantity, sku, title, vendor} = line;
-        const id = line.product_id;
+        const product_id = line.product_id;
 
+        // refund Unit
         if (
           datum.refunds &&
           datum.refunds.length > 0 &&
@@ -46,7 +46,7 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
         ) {
           const returns = -Number(datum.refunds[0].refund_line_items[0].subtotal);
 
-          const refundUnit = {
+          report.push({
             line_item_amount: datum.refunds[0].refund_line_items[0].line_item.price,
             line_item_id: line.id,
             line_item_return: returns,
@@ -54,12 +54,13 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
             date: datum.refunds[0].processed_at,
             line_item_net_amount: returns,
             line_item_total_amount: returns - Number(datum.refunds[0].refund_line_items[0].total_tax),
-          };
-          report.push(refundUnit);
+            product_id,
+            sku,
+          });
         } else {
           report.push({
             line_item_amount: Number(line.price),
-            line_item_gross_amount: price,
+            line_item_gross_amount,
             line_item_net_amount,
             line_item_total_amount,
             fulfillmentStatus,
@@ -72,8 +73,8 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
             sku,
             line_item_id,
             requiresShipping,
+            product_id,
             product: {
-              id,
               title,
               vendor,
             },
@@ -81,6 +82,7 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
         }
       });
 
+      // shipping unit
       if (datum.shipping_lines.length) {
         const line_item_shipping = Number(datum.shipping_lines[0]?.price_set.shop_money.amount);
         line_item_taxes = datum.shipping_lines[0].tax_lines[0].price;
@@ -92,7 +94,7 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
           line_item_total_amount = Number(line_item_shipping) + Number(line_item_taxes);
         }
 
-        const shipping_unit = {
+        report.push({
           line_item_id: datum.shipping_lines[0].id,
           order_id: datum.id,
           line_item_total_amount,
@@ -101,8 +103,9 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
           date: datum.processed_at,
           orders: 1,
           line_item_shipping,
-        };
-        report.push(shipping_unit);
+          product_id: 1, // ask snir
+          sku: 1, // ask snir
+        });
       }
     });
 

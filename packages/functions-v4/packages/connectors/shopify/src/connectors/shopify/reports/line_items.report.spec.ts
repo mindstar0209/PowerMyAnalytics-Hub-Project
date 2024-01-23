@@ -26,8 +26,8 @@ describe('ShopifyLineItemsReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ordersAndLineItemsReport.json'))));
   });
 
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
+  it('should get the correct report queries', async () => {
+    const queries = report.reportQueries(account as any);
 
     expect(queries).toEqual([{shop_id: '123456'}]);
   });
@@ -62,7 +62,7 @@ describe('ShopifyLineItemsReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should have line report', async () => {
+  it('should get the correct values for the line item', async () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
@@ -80,8 +80,17 @@ describe('ShopifyLineItemsReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    expect(res.data[1].orders).toEqual(1);
-    expect(res.data[1].line_item_total_amount).toEqual(0);
-    expect(res.data[3].line_item_total_amount).toEqual(6.2);
+    expect(res.data[3].line_item_amount).toEqual('26.00');
+    expect(res.data[3].line_item_return).toEqual(-26);
+    expect(res.data[3].line_item_total_amount).toEqual(-27.09);
+  });
+
+  it('should build shipping unit', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+    expect(res.data[5].orders).toEqual(1);
+    expect(res.data[5].line_item_id).toEqual(4331582783651);
+    expect(res.data[5].line_item_total_amount).toEqual(6.2);
   });
 });

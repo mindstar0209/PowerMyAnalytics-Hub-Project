@@ -352,7 +352,7 @@
         "discount_allocations": []
       },
       {
-        "id": 12611666935971,
+        "id": 12611666935972,
         "admin_graphql_api_id": "gid://shopify/LineItem/12611666935971",
         "attributed_staffs": [],
         "fulfillable_quantity": 2,
@@ -762,6 +762,82 @@
     "line_items": [
       {
         "id": 12610823454883,
+        "admin_graphql_api_id": "gid://shopify/LineItem/12610823454883",
+        "attributed_staffs": [],
+        "fulfillable_quantity": 0,
+        "fulfillment_service": "manual",
+        "fulfillment_status": null,
+        "gift_card": false,
+        "grams": 0,
+        "name": "Fabric Conditioner Classic",
+        "pre_tax_price": "26.00",
+        "pre_tax_price_set": {
+          "shop_money": {
+            "amount": "26.00",
+            "currency_code": "USD"
+          },
+          "presentment_money": {
+            "amount": "26.00",
+            "currency_code": "USD"
+          }
+        },
+        "price": "26.00",
+        "price_set": {
+          "shop_money": {
+            "amount": "26.00",
+            "currency_code": "USD"
+          },
+          "presentment_money": {
+            "amount": "26.00",
+            "currency_code": "USD"
+          }
+        },
+        "product_exists": true,
+        "product_id": 7404548915363,
+        "properties": [],
+        "quantity": 1,
+        "requires_shipping": true,
+        "sku": "CNCLS32001",
+        "taxable": true,
+        "title": "Fabric Conditioner Classic",
+        "total_discount": "0.00",
+        "total_discount_set": {
+          "shop_money": {
+            "amount": "0.00",
+            "currency_code": "USD"
+          },
+          "presentment_money": {
+            "amount": "0.00",
+            "currency_code": "USD"
+          }
+        },
+        "variant_id": 41940280377507,
+        "variant_inventory_management": "shopify",
+        "variant_title": "",
+        "vendor": "The Laundress",
+        "tax_lines": [
+          {
+            "channel_liable": false,
+            "price": "1.09",
+            "price_set": {
+              "shop_money": {
+                "amount": "1.09",
+                "currency_code": "USD"
+              },
+              "presentment_money": {
+                "amount": "1.09",
+                "currency_code": "USD"
+              }
+            },
+            "rate": 0.042,
+            "title": "SD STATE TAX"
+          }
+        ],
+        "duties": [],
+        "discount_allocations": []
+      },
+      {
+        "id": 12610823454884,
         "admin_graphql_api_id": "gid://shopify/LineItem/12610823454883",
         "attributed_staffs": [],
         "fulfillable_quantity": 0,

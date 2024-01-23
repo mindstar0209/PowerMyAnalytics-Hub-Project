@@ -18,7 +18,7 @@ describe('SQLDatabase', () => {
     }
   });
 
-  it('streamQuery', async () => {
+  it('test for streamQuery function', async () => {
     const data = db.db.query('SELECT id, name, email FROM users').stream();
     let index = 0;
     for await (const row of data) {
@@ -27,7 +27,7 @@ describe('SQLDatabase', () => {
     }
   });
 
-  it('query', async () => {
+  it('test for query function', async () => {
     const data = await db.query('SELECT id, name, email FROM users');
     let index = 0;
     data.map((row: any) => {
@@ -36,14 +36,13 @@ describe('SQLDatabase', () => {
     });
   });
 
-  it('create table, insert, remove, drop', async () => {
+  it('test for create table, insert, remove, drop functions', async () => {
     const data = [{id: 1, name: 'test'}];
     await db.createTable('test', data);
     await db.insert('test', data);
     expect(await db.query('SELECT * FROM test')).toEqual(data);
     await db.remove('test', {id: 1});
-    const result = await db.query('SELECT * FROM test');
-    expect(result).toStrictEqual([]);
+    expect(await db.query('SELECT * FROM test')).toStrictEqual([]);
     await db.query('DROP TABLE IF EXISTS test');
   });
 });

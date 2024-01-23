@@ -7,10 +7,11 @@
   },
   "main": "src/index.ts",
   "dependencies": {
+    "@databases/mysql": "^6.0.0",
     "@pma-functions/encryption": "file:../encryption",
     "@pma-functions/logs": "file:../logs",
     "@pma/shared": "file:../../../shared",
-    "mysql2": "^3.7.0"
+    "mysql2": "^3.7.1"
   },
   "devDependencies": {
     "@databases/mysql-test": "^4.0.2",

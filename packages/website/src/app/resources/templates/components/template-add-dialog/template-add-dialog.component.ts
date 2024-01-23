@@ -321,24 +321,8 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
     this.dialogRef.close();
   }
 
-  drop(event: DragEvent) {
-    event.preventDefault();
-    const files: FileList = event.dataTransfer.files;
-    for (let i = 0; i < files.length; i++) {
-      this.currentFile.push(files.item(i));
-      const reader = new FileReader();
-
-      reader.onload = e => {
-        this.previewImages.push(reader.result as string);
-      };
-
-      reader.readAsDataURL(files.item(i));
-    }
-  }
-
-  dragOver(event: DragEvent) {
-    event.stopPropagation();
-    event.preventDefault();
+  drop(event: CdkDragDrop<string[]>) {
+    moveItemInArray(this.previewImages, event.previousIndex, event.currentIndex);
   }
 
   selectFile(event: Event): void {

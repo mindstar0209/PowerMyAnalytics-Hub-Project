@@ -13,6 +13,7 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {DisplayError} from '@core/store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {Store} from '@ngxs/store';
+import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 
 const EDIT_TITLE = 'editTitle';
 
@@ -318,6 +319,26 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
   // Close Dialog for add template
   onNoClick(): void {
     this.dialogRef.close();
+  }
+
+  drop(event: DragEvent) {
+    event.preventDefault();
+    const files: FileList = event.dataTransfer.files;
+    for (let i = 0; i < files.length; i++) {
+      this.currentFile.push(files.item(i));
+      const reader = new FileReader();
+
+      reader.onload = e => {
+        this.previewImages.push(reader.result as string);
+      };
+
+      reader.readAsDataURL(files.item(i));
+    }
+  }
+
+  dragOver(event: DragEvent) {
+    event.stopPropagation();
+    event.preventDefault();
   }
 
   selectFile(event: Event): void {

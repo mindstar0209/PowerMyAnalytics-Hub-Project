@@ -23,7 +23,7 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {TemplateAddDialogComponent} from './components/template-add-dialog/template-add-dialog.component';
 import {MatToolbarModule} from '@angular/material/toolbar';
-
+import {DragDropModule} from '@angular/cdk/drag-drop';
 import {MatBadgeModule} from '@angular/material/badge';
 
 @NgModule({
@@ -50,6 +50,7 @@ import {MatBadgeModule} from '@angular/material/badge';
     MatProgressBarModule,
     MatToolbarModule,
     MatBadgeModule,
+    DragDropModule,
   ],
 })
 export class TemplatesModule {}

@@ -117,3 +117,13 @@ ul {
   height: auto;
   border-radius: 4px;
 }
+
+.dropzone {
+  height: 80px;
+  border: 2px dashed #ccc;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 20px 45px;
+}

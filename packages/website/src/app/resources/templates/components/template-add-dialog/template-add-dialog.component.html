@@ -143,11 +143,15 @@
       </div>
 
       <!-- Upload Screenshots -->
-      <div>
+      <!-- <div>
         <mat-form-field>
           <input type="file" id="fileInput" (change)="selectFile($event)" name="fileInput" multiple />
           <input matInput [value]="fileName" />
         </mat-form-field>
+      </div> -->
+      <div class="dropzone" (drop)="drop($event)" (dragover)="dragOver($event)">
+        <input type="file" id="fileInput" (change)="selectFile($event)" name="fileInput" multiple hidden />
+        <p>Drag & Drop your files here</p>
       </div>
 
       <div class="preview-container">

@@ -23,6 +23,18 @@
             </mat-icon>
           </div>
 
+          <div *ngIf="provider.color.beta" class="beta-badge">
+            <mat-icon
+              fontSet="material-icons-outlined"
+              class="badge-error-icon"
+              [matTooltip]="t('beta')"
+              [matTooltipPosition]="'right'"
+              [matTooltipClass]="'explanation-tooltip'"
+              [svgIcon]="'beta-badge-icon'"
+              >beta
+            </mat-icon>
+          </div>
+
           <div *ngIf="provider.isUnavailable" class="badge badge-error">
             <mat-icon
               fontSet="material-icons-outlined"
@@ -37,7 +49,7 @@
           <app-picture [encapsulate]="'height'" [srcset]="provider.logoPath"></app-picture>
         </div>
 
-        <!-- Provider title, prevent black text 
+        <!-- Provider title, prevent black text
         <strong *ngIf="provider.color.base !== '#111111'" class="provider-name" [style.color]="provider.color.text || provider.color.base">{{ provider.title }}</strong>
         <strong *ngIf="provider.color.base == '#111111'" class="provider-name" [style.color]="'#696969'">{{ provider.title }}</strong>-->
 

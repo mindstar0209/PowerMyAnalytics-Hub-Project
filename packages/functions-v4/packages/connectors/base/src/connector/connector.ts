@@ -220,11 +220,22 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     app.post('/schema', middleware, this.schemaRequest.bind(this));
   }
 
-  private async sendAsyncGenerator(writable: Writable, generator: AsyncGenerator) {
+  async sendAsyncGenerator(writable: Writable, generator: AsyncGenerator) {
+    // Based on https://github.com/expressjs/compression/issues/135 should be removed when adding buckets
+    let onDrain: any;
+    writable.on('drain', () => {
+      if (onDrain) {
+        onDrain();
+        onDrain = undefined;
+      }
+    });
+
     for await (const chunk of generator) {
       const didWrite = writable.write(chunk);
       if (!didWrite) {
-        await new Promise(resolve => writable.once('drain', resolve));
+        await new Promise(resolve => {
+          onDrain = resolve;
+        });
       }
     }
     writable.end();

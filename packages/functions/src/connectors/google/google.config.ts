@@ -1104,6 +1104,7 @@ export const GA4Fields: Dictionary = {
     'advertiserAdClicks',
     'advertiserAdCost',
     'advertiserAdImpressions',
+    'averageSessionDuration',
   ],
   datesDimensions: ['date', 'firstSessionDate', 'dateHour'],
 };

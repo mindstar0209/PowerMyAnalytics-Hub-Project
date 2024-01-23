@@ -549,8 +549,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
       if (total_value) {
         total_value.breakdowns[0].results.forEach((breakdown: any) => {
-          out[`${breakdown.dimension_values[0] === 'tap_exit' ? 'exits' : breakdown.dimension_values[0]}_lifetime`] =
-            breakdown.value;
+          out[`${breakdown.dimension_values[0]}_lifetime`] = breakdown.value;
         });
       }
     });

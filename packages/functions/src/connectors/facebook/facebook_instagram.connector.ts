@@ -4,12 +4,18 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount} from './facebook.oauth';
 import {BadRequestError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {instagramFields, instagramMetrics, instagramRequiredFields} from './facebook.config';
+import {
+  facebookInstagramFieldsV18Api,
+  instagramFields,
+  instagramMetrics,
+  instagramRequiredFields,
+} from './facebook.config';
 import {dayTime, toShortISO, yearTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
 import {DataResponse} from '../base/data-response/data-response';
 import {cacheImage, Environment, environment} from '../../firebase';
+import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 export type FacebookInstagramType =
   | 'media'
@@ -85,6 +91,8 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     'account_followers_daily',
     'hashtags',
   ];
+
+  fieldsMapper = new FieldsMapper(facebookInstagramFieldsV18Api);
 
   constructor() {
     super('facebook_instagram');
@@ -295,7 +303,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
       case 'media':
       case 'media_insights':
       case 'stories':
-        const insightsData = insights.data.map((d: any) => {
+        let insightsData = insights.data.map((d: any) => {
           let obj = {
             page_id: config.page_id,
             media_id: d.id,
@@ -310,7 +318,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           delete obj.id;
           return obj;
         });
-
+        insightsData = this.fieldsMapper.buildData(insightsData);
         switch (config.type) {
           case 'media_insights':
             // Get Video media type metric video_views #538

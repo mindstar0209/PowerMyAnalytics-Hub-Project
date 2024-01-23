@@ -168,8 +168,8 @@
             <img [src]="previewSrc" alt="preview" class="preview-img" />
           </div>
         </ng-container> -->
-        <ng-container *ngFor="let previewSrc of previewImages; index as i" cdkDrag>
-          <div cdkDropList (cdkDropListDropped)="drop($event)">
+        <div cdkDropList (cdkDropListDropped)="drop($event)">
+          <div *ngFor="let previewSrc of previewImages; index as i" cdkDrag>
             <div class="preview">
               <button mat-mini-fab class="mat-button-close" matIconPrefix color="warn" (click)="deletePreview(i)">
                 <mat-icon fontIcon="closeSmall"></mat-icon>
@@ -177,7 +177,7 @@
               <img [src]="previewSrc" alt="preview" class="preview-img" />
             </div>
           </div>
-        </ng-container>
+        </div>
       </div>
     </div>
   </div>

@@ -15,7 +15,6 @@ export class AmazonMWSFeesReport extends ConnectorReport<AmazonMWSAccount, Amazo
   dataAvailabilityDescription = 'fees can fetch only 180 days back from today';
   dataAvailabilityDays = {start: 0, end: 179};
   maxReportDays = 180;
-  isDateRangeExclusive = true;
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSFeesReportConfig) {
     const client = AmazonMWSAuth.getClient(account);

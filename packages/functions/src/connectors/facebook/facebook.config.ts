@@ -627,6 +627,12 @@ export const facebookPagesFieldsLegacyToAPI: Dictionary<string> = {
   page_impressions_organic_unique_day: 'page_impressions_organic_unique_v2',
 };
 
+export const facebookInstagramFieldsV18Api: Dictionary<string> = {
+  exits_lifetime: 'tap_exit_lifetime',
+  taps_back_lifetime: 'tap_back_lifetime',
+  taps_forward_lifetime: 'tap_forward_lifetime',
+};
+
 export const pageMetrics: TypedDictionary<FacebookPagesType, string[]> = {
   pages: [
     'page_content_activity_by_action_type_unique',
@@ -941,7 +947,8 @@ export const postInsightsReactions: Dictionary = {
 export const instagramMetrics: Dictionary = {
   media: [],
   media_insights: ['impressions', 'reach', 'saved', 'comments', 'likes', 'shares', 'total_interactions', 'plays'],
-  stories: ['exits', 'impressions', 'reach', 'replies', 'taps_forward', 'taps_back'],
+  stories: ['impressions', 'reach', 'replies'],
+  stories_breakdown: ['exits', 'taps_forward', 'taps_back'],
   account_daily: [
     'impressions',
     'reach',

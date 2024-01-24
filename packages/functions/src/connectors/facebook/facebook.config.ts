@@ -631,6 +631,7 @@ export const facebookInstagramFieldsV18Api: Dictionary<string> = {
   exits_lifetime: 'tap_exit_lifetime',
   taps_back_lifetime: 'tap_back_lifetime',
   taps_forward_lifetime: 'tap_forward_lifetime',
+  audience_gender_age: 'audience_age_gender',
 };
 
 export const pageMetrics: TypedDictionary<FacebookPagesType, string[]> = {
@@ -963,7 +964,7 @@ export const instagramMetrics: Dictionary = {
   account_lifetime: {
     audience_city: 'city',
     audience_country: 'country',
-    audience_gender_age: 'age,gender',
+    audience_gender_age: 'gender,age',
   },
 };
 export const instagramFields = {

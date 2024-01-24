@@ -4,7 +4,6 @@ interface TestEnvironmentContext {
 }
 
 export function setupMySQLTestEnvironment() {
-  console.log('DATABASE_URL', process.env.DATABASE_URL);
   // https://www.atdatabases.org/docs/mysql-guide-connections
   const parsedUrl = new URL(process.env.DATABASE_URL as string);
   const username = parsedUrl.username;

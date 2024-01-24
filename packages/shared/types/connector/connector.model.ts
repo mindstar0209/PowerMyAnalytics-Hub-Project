@@ -5,4 +5,5 @@ export interface ConnectorModel extends BaseModel, Connector {
   logoPath: string;
   isError?: boolean;
   isUnavailable?: boolean;
+  beta?: boolean;
 }

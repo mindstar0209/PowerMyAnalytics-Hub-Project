@@ -188,9 +188,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
             : requiredFields;
         fields = subsetFields(instagramFields[config.type], config.fields, requiredFields);
 
-        // https://developers.facebook.com/docs/instagram-api/reference/ig-media/insights
-        // exits,taps_forward,taps_back Deprecated for v18.0+
-        // Alternative metric: navigation
+        // (#4193) deprecation of fields exits,taps_forward,taps_back
         if (config.type === 'stories' && subsetFields(instagramMetrics['stories_breakdown'], config.fields).length > 0)
           metrics.push('navigation');
 

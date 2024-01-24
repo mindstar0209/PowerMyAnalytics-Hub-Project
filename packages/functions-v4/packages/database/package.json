@@ -2,6 +2,7 @@
   "name": "@pma-functions/database",
   "version": "1.0.0",
   "scripts": {
+    "test": "jest --collect-coverage --silent --detectOpenHandles --passWithNoTests",
     "test:watch": "jest --watchAll --silent",
     "build": "tsc --build tsconfig.json"
   },
@@ -11,7 +12,7 @@
     "@pma-functions/encryption": "file:../encryption",
     "@pma-functions/logs": "file:../logs",
     "@pma/shared": "file:../../../shared",
-    "mysql2": "^3.7.1"
+    "mysql2": "^3.8.0"
   },
   "devDependencies": {
     "@databases/mysql-test": "^4.0.2",

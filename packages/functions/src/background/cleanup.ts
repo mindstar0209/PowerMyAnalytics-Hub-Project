@@ -180,7 +180,6 @@ export class CleanupCron {
         WHEN Command != 'Sleep'
              AND State != 'Waiting for table metadata lock'
              AND Info NOT LIKE 'ALTER TABLE%'
-             AND User = 'firebase'
              AND Time > 600 THEN true
         ELSE false
     END AS isFirebaseLongQuery,
@@ -194,7 +193,7 @@ export class CleanupCron {
     END AS isMetaTableLock
     
     FROM information_schema.processlist) processes
-    WHERE isFirebaseLongQuery = true OR ((isAsleepLong = true OR isMetaTableLock = true) AND User = 'firebase')
+    WHERE (isFirebaseLongQuery = true OR isAsleepLong = true OR isMetaTableLock = true) AND User = 'firebase'
     `;
 
     const connections = sql.streamQuery(query);
@@ -210,7 +209,7 @@ export class CleanupCron {
         }
       }
 
-      if ((connection.isAsleepLong || connection.isMetaTableLock) && connection.User == 'firebase') {
+      if (connection.isAsleepLong || connection.isMetaTableLock) {
         // can kill only firebase connections "You are not owner of thread 43838"
         commands.push(`KILL ${connection.Id}`);
       }

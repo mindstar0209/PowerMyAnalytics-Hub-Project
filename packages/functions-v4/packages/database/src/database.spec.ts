@@ -18,8 +18,8 @@ describe('SQLDatabase', () => {
     }
   });
 
-  it('test for streamQuery function', async () => {
-    const data = db.db.query('SELECT id, name, email FROM users').stream();
+  it('streamQuery function - should return rows with expected structure', async () => {
+    const data = db.streamQuery('SELECT id, name, email FROM users');
     let index = 0;
     for await (const row of data) {
       const [user, email] = users[index++];
@@ -27,7 +27,7 @@ describe('SQLDatabase', () => {
     }
   });
 
-  it('test for query function', async () => {
+  it('query function - should return rows with expected structure', async () => {
     const data = await db.query('SELECT id, name, email FROM users');
     let index = 0;
     data.map((row: any) => {
@@ -36,7 +36,7 @@ describe('SQLDatabase', () => {
     });
   });
 
-  it('test for create table, insert, remove, drop functions', async () => {
+  it('CRUD operations - test for create table, insert, remove, drop functions', async () => {
     const data = [{id: 1, name: 'test'}];
     await db.createTable('test', data);
     await db.insert('test', data);

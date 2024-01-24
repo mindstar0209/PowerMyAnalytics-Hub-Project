@@ -74,7 +74,7 @@ describe('CustomObjectsReport', () => {
     new HubspotCustomObjectsReport(),
     () => setupMockReport(() => new DataResponse(data.results)),
     'date',
-    {type: 'custom_obj_mecum_ticket', fields: ['custom_obj_mecum_ticket@auction_id']}
+    {type: 'custom_obj_mecum_ticket', fields: ['custom_obj_mecum_ticket_auction_id']}
   );
 
   it('should get an empty report for empty custom objects', async () => {

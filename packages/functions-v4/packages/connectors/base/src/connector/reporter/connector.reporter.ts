@@ -230,7 +230,7 @@ export class ConnectorReporter {
 
     let table: string;
     const customField = new Set(
-      this.schema.requestSchema.flatMap(f => (f.customField !== undefined ? [f.customField] : []))
+      this.schema.requestSchema.flatMap(f => (f.customField !== undefined ? [f.customField] : ['']))
     );
     if (customField.size == 1) {
       table = 'custom_objects';

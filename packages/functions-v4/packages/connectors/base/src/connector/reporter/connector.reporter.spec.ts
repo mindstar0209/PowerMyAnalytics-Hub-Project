@@ -17,6 +17,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {Provider} from '../../base.provider';
 import {ClientCredentialsAuth} from '../../auth/client-credentials.auth';
+import * as httpErrors from 'http-errors';
 
 function reportMaker(
   type: string,
@@ -349,5 +350,88 @@ describe('ConnectorReporter V3 Compatability', () => {
     const accountSnapshotAfter = await accountsService.get('mock-test');
     account = await connector.provider.auth.getAccount(accountSnapshotAfter);
     expect(account.usage).toBeDefined();
+  });
+
+  it('should throw mix and match error for 2 custom fields', async () => {
+    const schema = await connector.getSchema({}, false);
+    schema.push(
+      {
+        name: 'custom_obj_mecum_ticket_auction_id',
+        tables: ['custom_obj_mecum_ticket'],
+        label: `custom object`,
+        description: 'custom',
+        requestColumn: 'custom_obj_mecum_ticket_auction_id',
+        dataType: 'STRING',
+        semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
+        live: true,
+        customField: 'custom_obj_mecum_ticket',
+      },
+      {
+        name: 'custom_obj_other_test_id',
+        tables: ['custom_obj_other'],
+        label: `custom object`,
+        description: 'custom',
+        requestColumn: 'custom_obj_other_test_id',
+        dataType: 'STRING',
+        semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
+        live: true,
+        customField: 'custom_obj_other',
+      }
+    );
+
+    const report = new ConnectorReporter(
+      connector,
+      organization,
+      account,
+      {...params, fields: new Set(['custom_obj_mecum_ticket_auction_id', 'custom_obj_other_test_id'])},
+      reqParams,
+      schema
+    );
+    await expect(report.init()).rejects.toThrow(
+      new httpErrors.BadRequest(
+        "Can't mix and match fields from different tables | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
+      )
+    );
+  });
+
+  it('should throw mix and match error for custom field and field from other table', async () => {
+    const schema = await connector.getSchema({}, false);
+    schema.push(
+      {
+        name: 'custom_obj_mecum_ticket_auction_id',
+        tables: ['custom_obj_mecum_ticket'],
+        label: `custom object`,
+        description: 'custom',
+        requestColumn: 'custom_obj_mecum_ticket_auction_id',
+        dataType: 'STRING',
+        semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
+        live: true,
+        customField: 'custom_obj_mecum_ticket',
+      },
+      {
+        name: 'real_table_date',
+        tables: ['real_table'],
+        label: 'real_table field',
+        description: 'real_table',
+        requestColumn: 'real_table_date',
+        dataType: 'DATE',
+        semantics: {conceptType: 'DIMENSION', semanticType: 'DATE'} as any,
+        live: false,
+      }
+    );
+
+    const report = new ConnectorReporter(
+      connector,
+      organization,
+      account,
+      {...params, fields: new Set(['custom_obj_mecum_ticket_auction_id', 'real_table_date'])},
+      reqParams,
+      schema
+    );
+    await expect(report.init()).rejects.toThrow(
+      new httpErrors.BadRequest(
+        "Can't mix and match fields from different tables | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause"
+      )
+    );
   });
 });

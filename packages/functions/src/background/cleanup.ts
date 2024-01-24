@@ -197,7 +197,7 @@ export class CleanupCron {
     WHERE isFirebaseLongQuery = true OR ((isAsleepLong = true OR isMetaTableLock = true) AND User = 'firebase')
     `;
 
-    const connections = await sql.streamQuery(query);
+    const connections = sql.streamQuery(query);
     const commands = [];
     const isFirebaseLongQueryCommands = [];
     for await (const connection of connections) {

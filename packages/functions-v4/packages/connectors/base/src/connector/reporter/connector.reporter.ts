@@ -229,9 +229,7 @@ export class ConnectorReporter {
     }
 
     let table: string;
-    const customField = new Set(
-      this.schema.requestSchema.flatMap(f => (f.customField !== undefined ? [f.customField] : ['']))
-    );
+    const customField = new Set(this.schema.requestSchema.flatMap(f => (f.isCustom ? f.tables : [])));
     if (customField.size == 1) {
       table = 'custom_objects';
     } else {
@@ -250,7 +248,7 @@ export class ConnectorReporter {
     }
 
     if (customField.size === 1) {
-      report.customReport = [...customField][0];
+      report.type = [...customField][0];
     }
 
     return report;
@@ -481,9 +479,7 @@ export class ConnectorReporter {
     }
 
     // Separate between main table schema and join tables
-    const mainTableSchema = this.schema.requestSchema.filter(
-      f => f.tables.includes(this.report.type) || f.customField === this.report.customReport
-    );
+    const mainTableSchema = this.schema.requestSchema.filter(f => f.tables.includes(this.report.type));
     const mainColumnNames = mainTableSchema.map(c => String(c.requestColumn));
 
     const tablesJoin = this.report.joins;

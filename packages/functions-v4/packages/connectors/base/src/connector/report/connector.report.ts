@@ -38,8 +38,7 @@ export abstract class ConnectorReport<
   T extends ProviderAccountDocument = ProviderAccountDocument,
   S extends ReportDataConfig = ReportDataConfig
 > {
-  abstract readonly type: string;
-  customReport?: string;
+  abstract type: string;
   // readonly title = readableName(this.type); TODO
   readonly title!: string;
 

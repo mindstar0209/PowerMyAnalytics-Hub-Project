@@ -1,12 +1,14 @@
 @import 'variables';
 
 .template-container {
-  height: 100%;
   padding: 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   cursor: pointer;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: scroll;
 }
 
 .template-container-top {

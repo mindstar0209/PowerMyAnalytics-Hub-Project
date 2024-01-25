@@ -33,7 +33,7 @@ export class TemplatesService {
   }
 
   createTemplateDefinition(template: Template): Promise<DocumentReference> {
-    return this.afs.collection(this.dbPathTemplates).add(template);
+    return this.afs.collection(this.dbPathTemplates).add({...template, number: template.number || 1});
   }
 
   updateTemplateDefinition(id: string, template: Template): Promise<void> {
@@ -42,6 +42,7 @@ export class TemplatesService {
       .doc(id)
       .update({
         ...template,
+        number: template.number || 1,
       });
   }
 

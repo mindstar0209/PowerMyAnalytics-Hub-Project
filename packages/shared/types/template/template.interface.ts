@@ -14,6 +14,7 @@ export interface Template {
   connectors: Array<string>;
   isSingleConnector: boolean;
   url?: string;
+  number?: number;
 
   // Data Studio template
   templateId?: string;

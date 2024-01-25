@@ -20,6 +20,7 @@ const EDIT_TITLE = 'editTitle';
 export interface DialogData {
   name: string;
   description: string;
+  number?: number;
   url?: string;
   devices: Devices[];
   modes: Modes[];
@@ -116,6 +117,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
       categoryCtrl: new FormControl('', Validators.required),
       connectorCtrl: new FormControl('', Validators.required),
       nameCtrl: new FormControl('', Validators.required),
+      numberCtrl: new FormControl(1),
       urlCtrl: new FormControl('', Validators.required),
       descriptionCtrl: new FormControl('', Validators.required),
     });
@@ -126,9 +128,16 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
     this.getConnectors({dispatch: () => {}});
     this.currentFile = [];
 
+    this.formGroup.get('numberCtrl').valueChanges.subscribe(value => {
+      if (value < 1) {
+        this.formGroup.get('numberCtrl').setValue(1);
+      }
+    });
+
     this.data = {
       name: '',
       description: '',
+      number: 1,
       devices: [],
       modes: [],
       platformList: [],
@@ -158,6 +167,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
       this.data = {
         url: url,
         name: template.title,
+        number: template.number,
         description: template.description,
         devices: [],
         modes: [],
@@ -170,6 +180,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
       this.formGroup.get('categoryCtrl').patchValue(template.categories);
       this.formGroup.get('connectorCtrl').patchValue(template.connectors);
       this.formGroup.get('urlCtrl').patchValue(url);
+      this.formGroup.get('numberCtrl').patchValue(template.number);
       this.formGroup.get('nameCtrl').patchValue(template.title);
       this.formGroup.get('descriptionCtrl').patchValue(template.description);
 
@@ -379,6 +390,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
   dispatch(val, data) {
     try {
       this.isSaving = true;
+      console.log('name:', this.formGroup.get('numberCtrl').value);
       this.newTemplate = {
         templateId: this.templateId,
         title: this.formGroup.get('nameCtrl').value,
@@ -386,6 +398,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
         categories: this.formGroup.get('categoryCtrl').value,
         connectors: this.formGroup.get('connectorCtrl').value,
         description: this.formGroup.get('descriptionCtrl').value,
+        number: this.formGroup.get('numberCtrl').value,
         url: this.formGroup.get('urlCtrl').value,
         devices: data.devices.map(state => state.name.toLowerCase()),
         modes: data.modes.map(state => state.name.toLowerCase()),

@@ -12,7 +12,7 @@ import {TemplateImage, TemplateModel} from '../../../../../shared/types/template
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MatDialog} from '@angular/material/dialog';
 import {AngularFireStorage} from '@angular/fire/compat/storage';
-import {cloneDeep} from 'lodash';
+import {cloneDeep, orderBy} from 'lodash';
 import {TemplateDialogComponent} from './components/template-dialog/template-dialog.component';
 import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
 import {TemplateAddDialogComponent} from './components/template-add-dialog/template-add-dialog.component';
@@ -119,6 +119,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
         filter(state => state && state.isInitialized),
         tap((state: TemplatesStateModel) => {
           this.templates = cloneDeep(state.templates.filter(t => !t.version || t.version >= 2)); // Need to modify these objects
+          this.templates = orderBy(this.templates, ['number'], ['asc']);
           this.updateTemplatesList();
 
           this.isLoadedTemplates = true;
@@ -138,6 +139,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
 
   updateTemplatesList() {
     this.filterTemplates();
+    this.templatesFiltered = orderBy(this.templatesFiltered, ['number'], ['asc']);
   }
 
   filterTemplates() {

@@ -67,6 +67,12 @@
         <input matInput formControlName="nameCtrl" />
       </mat-form-field>
 
+      <!-- Template Position Number -->
+      <mat-form-field>
+        <mat-label>{{ t('templateNumber') }}</mat-label>
+        <input matInput formControlName="numberCtrl" type="number" min="1" />
+      </mat-form-field>
+
       <!-- Template Url -->
       <mat-form-field>
         <mat-label>{{ t('templateUrl') }}</mat-label>

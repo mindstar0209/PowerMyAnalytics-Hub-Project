@@ -1231,6 +1231,7 @@
   "resources.templates.add.dialog.templateConnector": "Template Connectors",
   "resources.templates.add.dialog.templateName": "Template Name",
   "resources.templates.add.dialog.templateDescription": "Template Description",
+  "resources.templates.add.dialog.templateNumber": "Template Number",
   "resources.templates.add.dialog.templateUrl": "Template URL",
   "resources.templates.add.dialog.templateAdded": "Template Added",
   "resources.templates.add.dialog.templateUpdated": "Template Updated",

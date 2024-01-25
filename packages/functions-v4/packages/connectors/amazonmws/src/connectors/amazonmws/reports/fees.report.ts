@@ -15,10 +15,15 @@ export class AmazonMWSFeesReport extends ConnectorReport<AmazonMWSAccount, Amazo
   dataAvailabilityDescription = 'fees can fetch only 180 days back from today';
   dataAvailabilityDays = {start: 0, end: 179};
   maxReportDays = 180;
+  isDateRangeExclusive = true;
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSFeesReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
 
+    const currentDate = new Date();
+    if (dateRange.end >= currentDate) {
+      dateRange.end.setDate(dateRange.end.getDate() - 1);
+    }
     dateRange.start.setTime(dateRange.start.getTime() - dateRange.start.getTimezoneOffset() * 60 * 1000);
     dateRange.end.setTime(dateRange.end.getTime() - dateRange.end.getTimezoneOffset() * 60 * 1000);
 
@@ -52,7 +57,7 @@ export class AmazonMWSFeesReport extends ConnectorReport<AmazonMWSAccount, Amazo
     const processFees = (item: any, data: any, report: any[]) => {
       const feeArray = Array.isArray(item.ItemFeeList) ? item.ItemFeeList : [item.ItemFeeList];
       feeArray.forEach((e: any) => {
-        if (e.FeeAmount?.CurrencyAmount !== 0) {
+        if (e && e.FeeAmount.CurrencyAmount !== 0) {
           report.push({
             ...data,
             category: 'ItemFees',

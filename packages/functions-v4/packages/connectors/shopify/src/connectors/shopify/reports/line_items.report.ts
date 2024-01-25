@@ -96,16 +96,25 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
 
       // shipping unit
       if (datum.shipping_lines.length) {
-        const line_item_shipping = Number(datum.shipping_lines[0]?.price_set.shop_money.amount);
-        line_item_taxes = datum.shipping_lines[0].tax_lines[0]?.price || 0;
+        let vatRate = 0;
+        if (
+          datum.shipping_lines[0].tax_lines[0] &&
+          ['VAT', 'MwSt', 'Moms'].includes(datum.shipping_lines[0].tax_lines[0].title)
+        ) {
+          vatRate = datum.shipping_lines[0].tax_lines[0].rate;
+        }
+        let line_item_shipping = Number(datum.shipping_lines[0]?.price_set.shop_money.amount) / (1 + vatRate);
+
+        line_item_taxes = Number(datum.shipping_lines[0].tax_lines[0]?.price) || 0;
         let line_item_discount = Number(datum.shipping_lines[0]?.discounted_price_set.shop_money.amount);
 
-        if (line_item_shipping === 0) {
+        if (line_item_taxes === 0) {
           // free shipping
           line_item_total_amount = 0;
           line_item_discount = 0;
+          line_item_shipping = 0;
         } else {
-          line_item_total_amount = Number(line_item_shipping) + Number(line_item_taxes);
+          line_item_total_amount = Number(line_item_shipping) + line_item_taxes;
         }
 
         report.push({
@@ -118,6 +127,7 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
           orders: 1,
           line_item_shipping,
           line_item_discount,
+          line_item_taxes,
           product_id: (1 + Math.random()) * 1000 * datum.id,
           sku: (1 + Math.random()) * 1000 * datum.id,
         });

@@ -1,6 +1,6 @@
 import {DatabaseService} from './database.service';
 interface TestEnvironmentContext {
-  db: any;
+  db: DatabaseService;
 }
 
 export function setupMySQLTestEnvironment() {

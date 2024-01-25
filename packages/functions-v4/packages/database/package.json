@@ -2,7 +2,7 @@
   "name": "@pma-functions/database",
   "version": "1.0.0",
   "scripts": {
-    "test": "jest --collect-coverage --silent --detectOpenHandles --passWithNoTests",
+    "test": "jest --collect-coverage --silent --detectOpenHandles",
     "test:watch": "jest --watchAll --silent",
     "build": "tsc --build tsconfig.json"
   },

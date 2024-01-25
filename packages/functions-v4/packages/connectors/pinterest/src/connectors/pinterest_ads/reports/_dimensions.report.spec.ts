@@ -59,7 +59,12 @@ describe('PinterestAdsDimensionsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new PinterestAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new PinterestAdsConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new MockPinterestAdsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

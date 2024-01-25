@@ -11,7 +11,8 @@ describe('CampaignMonitor Connector', () => {
     testEnvironment.connector = new CampaignMonitorConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

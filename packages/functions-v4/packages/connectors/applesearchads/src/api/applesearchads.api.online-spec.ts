@@ -27,7 +27,7 @@ describe('AppleSearchAds API', () => {
   it('should get getUser', async () => {
     const user = await client.getUser();
     expect(user).toBeDefined();
-  }, 10000);
+  }, 15000);
 
   it('should get campaigns', async () => {
     const campaigns = await client.getCampaigns();

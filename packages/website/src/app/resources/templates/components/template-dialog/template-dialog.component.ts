@@ -41,18 +41,21 @@ export class TemplateDialogComponent extends BaseComponent {
   useTemplate() {
     let url;
 
-    switch (this.template.platform) {
-      case 'dataStudio':
-        url = this.linkLookerStudio + this.template.templateId;
-        break;
-      case 'sheetsDataStudio':
-        url = this.linkLookerStudio + this.template.templateId;
-        break;
-      case 'sheets':
-        url = this.linkGoogleSheets + this.template.spreadsheetId;
-        break; // It is not possible to link to a Sheets template
+    if (this.template.url) {
+      url = this.template.url;
+    } else {
+      switch (this.template.platform) {
+        case 'dataStudio':
+          url = this.linkLookerStudio + this.template.templateId;
+          break;
+        case 'sheetsDataStudio':
+          url = this.linkLookerStudio + this.template.templateId;
+          break;
+        case 'sheets':
+          url = this.linkGoogleSheets + this.template.spreadsheetId;
+          break; // It is not possible to link to a Sheets template
+      }
     }
-
     if (url) {
       window.open(url, '_blank');
     }

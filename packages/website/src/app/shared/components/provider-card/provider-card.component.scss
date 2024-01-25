@@ -41,6 +41,18 @@
     top: 0;
     right: 0;
   }
+  .beta-badge {
+    line-height: 36px;
+    width: 36px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 50px;
+    border-radius: 0%;
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    scale: 1.5;
+  }
 
   app-picture {
     height: 32px;

@@ -8,9 +8,10 @@ export class AppleSearchAdsAdGroupsDimensionsReport extends AppleSearchAdsBaseDi
   buildData(res: DataResponse): any {
     return res.map(datum => {
       if (datum.targetingDimensions.age) {
-        const minAge = datum.targetingDimensions.age.included[0].minAge;
-        const maxAge = datum.targetingDimensions.age.included[0].maxAge;
-        datum.age = `${minAge}-${maxAge}`;
+        const {minAge, maxAge} = datum.targetingDimensions.age.included[0];
+        if (minAge && maxAge) {
+          datum.age = minAge && maxAge ? `${minAge}-${maxAge}` : minAge || maxAge;
+        }
       }
       datum.adGroupId = datum.id;
       datum.adGroupName = datum.name;
@@ -20,6 +21,7 @@ export class AppleSearchAdsAdGroupsDimensionsReport extends AppleSearchAdsBaseDi
       datum.appDownloaders_included = datum.targetingDimensions.appDownloaders?.included.join(',');
       datum.appDownloaders_excluded = datum.targetingDimensions.appDownloaders?.excluded.join(',');
       datum.servingStateReasons = datum.servingStateReasons?.join(',');
+      datum.automatedKeywordsOptIn = datum.automatedKeywordsOptIn ? 1 : 0;
       delete datum.id;
       delete datum.name;
       delete datum.targetingDimensions.age;

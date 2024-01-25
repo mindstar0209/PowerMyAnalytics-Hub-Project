@@ -11,7 +11,8 @@ describe('AdRoll Connector', () => {
     testEnvironment.connector = new AdRollConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

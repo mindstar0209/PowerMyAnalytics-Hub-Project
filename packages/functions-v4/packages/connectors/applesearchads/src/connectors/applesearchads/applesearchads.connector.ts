@@ -13,6 +13,7 @@ import {AppleSearchAdsAdsDimensionsReport} from './reports/ads_dimensions.report
 import {AppleSearchAdsCampaignsReport} from './reports/campaigns.report';
 import {AppleSearchAdsAdGroupsReport} from './reports/adgroups.report';
 import {AppleSearchAdsAdsReport} from './reports/ads.report';
+import {Storage} from '@google-cloud/storage';
 
 export class AppleSearchAdsConnector extends Connector<AppleSearchAdsAccount> {
   type = 'applesearchads';
@@ -39,8 +40,8 @@ export class AppleSearchAdsConnector extends Connector<AppleSearchAdsAccount> {
     templateId: '7d225a33-a7b3-46ca-811d-6c10af3b1033',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

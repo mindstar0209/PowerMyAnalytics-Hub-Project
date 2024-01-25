@@ -11,7 +11,8 @@ describe('WooCommerce Connector', () => {
     testEnvironment.connector = new WooCommerceConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

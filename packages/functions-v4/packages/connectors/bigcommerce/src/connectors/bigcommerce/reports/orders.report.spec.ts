@@ -56,7 +56,12 @@ describe('BigCommerceOrdersReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new BigCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new BigCommerceConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new BigCommerceOrdersReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

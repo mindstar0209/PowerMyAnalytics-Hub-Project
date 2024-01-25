@@ -36,7 +36,12 @@ export function testShopifyBaseReport(report: ShopifyBaseReport, fileData: strin
 
   testConnectorReport(
     account,
-    new ShopifyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new ShopifyConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     report,
     () =>
       setupMockReport(async () => {

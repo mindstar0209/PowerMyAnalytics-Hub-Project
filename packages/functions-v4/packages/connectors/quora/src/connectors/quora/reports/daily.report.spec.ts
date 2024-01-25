@@ -61,7 +61,12 @@ describe('QuoraDailyReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new QuoraConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new QuoraConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new QuoraDailyReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

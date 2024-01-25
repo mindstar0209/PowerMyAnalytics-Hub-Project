@@ -29,7 +29,12 @@ describe('SnapchatCampaignsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new SnapchatConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new SnapchatConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new SnapchatCampaignsReport(),
     () => setupMockBaseDimensionsReport(() => data),
     undefined,

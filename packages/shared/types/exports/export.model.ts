@@ -12,4 +12,5 @@ export interface ExportModel extends BaseModel, Export {
   destinationConfigFriendly?: string;
   scheduleFriendly?: string;
   statusName?: string;
+  isRunning: boolean;
 }

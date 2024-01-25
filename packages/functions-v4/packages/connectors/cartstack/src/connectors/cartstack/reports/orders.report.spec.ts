@@ -62,7 +62,12 @@ describe('CartStackOrdersReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new CartStackConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new CartStackConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new CartStackOrdersReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

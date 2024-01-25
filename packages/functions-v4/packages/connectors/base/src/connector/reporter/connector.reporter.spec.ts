@@ -18,6 +18,7 @@ import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {Provider} from '../../base.provider';
 import {ClientCredentialsAuth} from '../../auth/client-credentials.auth';
 import * as httpErrors from 'http-errors';
+import {Storage} from '@google-cloud/storage';
 
 function reportMaker(
   type: string,
@@ -74,8 +75,8 @@ class DummyConnector extends Connector {
   dataStudioConfig = {} as any;
   reports = [new (reportMaker('mock'))()];
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }
@@ -98,7 +99,12 @@ describe('ConnectorReporter V3 Compatability', () => {
   }
 
   beforeEach(async () => {
-    connector = new DummyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth);
+    connector = new DummyConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    );
     setupSchemaSpies();
 
     params = {

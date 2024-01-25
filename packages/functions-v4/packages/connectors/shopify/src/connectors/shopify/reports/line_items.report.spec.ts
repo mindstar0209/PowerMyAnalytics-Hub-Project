@@ -86,7 +86,7 @@ describe('ShopifyLineItemsReport', () => {
     expect(res.data[3].line_item_total_amount).toEqual(-27.09);
   });
 
-  fit('should build shipping unit', async () => {
+  it('should build shipping unit', async () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);

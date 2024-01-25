@@ -35,12 +35,21 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
         fulfillmentStatus = line.fulfillment_status;
         line_item_id = line.id;
         requiresShipping = line.requires_shipping;
-
-        const line_item_gross_amount = Number(line.price) * line.quantity;
         line_item_taxes = line.tax_lines.reduce((sum: number, tax: any) => sum + Number(tax.price), 0);
+
+        // let vat: boolean;
+        let vatRate = 0;
+        if (line.tax_lines.length && ['VAT', 'MwSt', 'Moms'].includes(line.tax_lines[0].title)) {
+          // vat = true;
+          vatRate = line.tax_lines[0].rate;
+        }
+
         discount = Number(line.discount_allocations[0]?.amount) || 0;
-        line_item_net_amount = line_item_gross_amount - discount;
-        line_item_total_amount = line_item_net_amount + line_item_taxes;
+
+        line_item_total_amount = Number(line.price) - discount;
+        line_item_net_amount = line_item_total_amount - line_item_taxes;
+        discount = discount / (1 + vatRate);
+        const line_item_gross_amount = line_item_total_amount - (line_item_taxes - discount);
 
         const {taxable, quantity, sku, title, vendor} = line;
         const product_id = line.product_id;
@@ -88,7 +97,7 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
       // shipping unit
       if (datum.shipping_lines.length) {
         const line_item_shipping = Number(datum.shipping_lines[0]?.price_set.shop_money.amount);
-        line_item_taxes = datum.shipping_lines[0].tax_lines[0].price;
+        line_item_taxes = datum.shipping_lines[0].tax_lines[0]?.price || 0;
         let line_item_discount = Number(datum.shipping_lines[0]?.discounted_price_set.shop_money.amount);
 
         if (line_item_shipping === 0) {

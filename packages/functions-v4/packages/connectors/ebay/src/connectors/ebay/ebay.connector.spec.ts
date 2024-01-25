@@ -11,7 +11,8 @@ describe('Ebay Connector', () => {
     testEnvironment.connector = new EbayConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

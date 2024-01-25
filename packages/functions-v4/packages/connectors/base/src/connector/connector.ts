@@ -24,6 +24,7 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {MAX_TIMEOUT_SECONDS} from 'firebase-functions';
+import {Storage} from '@google-cloud/storage';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -54,7 +55,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   constructor(
     protected database: FirebaseDatabase,
     protected firestore: FirebaseFirestore,
-    protected auth: FirebaseAuth
+    protected auth: FirebaseAuth,
+    protected storage: Storage
   ) {}
 
   protected init() {

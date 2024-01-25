@@ -48,7 +48,12 @@ describe('EbayOrdersReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new EbayConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new EbayConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new EbayOrdersReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'creationDate'

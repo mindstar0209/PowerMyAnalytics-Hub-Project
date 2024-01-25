@@ -50,7 +50,12 @@ describe('EbayProfilesReport', () => {
 
   testConnectorReport(
     account,
-    new EbayConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new EbayConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new EbayProfilesReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

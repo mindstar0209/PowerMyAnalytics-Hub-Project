@@ -11,7 +11,8 @@ describe('Amazon Connector', () => {
     testEnvironment.connector = new AmazonConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

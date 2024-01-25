@@ -123,7 +123,12 @@ describe('Mailchimp Automations report', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new MailchimpConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new MailchimpAutomationsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'start_time'

@@ -11,7 +11,8 @@ describe('BigCommerce Connector', () => {
     testEnvironment.connector = new BigCommerceConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

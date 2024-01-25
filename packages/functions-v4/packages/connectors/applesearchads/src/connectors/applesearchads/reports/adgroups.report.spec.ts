@@ -12,7 +12,7 @@ import {AppleSearchAdsAPIClient} from '../../../api/applesearchads.api';
 import {AppleSearchAdsAuth} from '../../../auth/applesearchads.auth';
 
 describe('AppleSearchAdsAdGroupsReport', () => {
-  const account = {id: '123456'} as unknown as AppleSearchAdsAccount;
+  const account = {id: '123456', campaigns: {123: 'abc', 456: 'xyz'}} as unknown as AppleSearchAdsAccount;
 
   let report: AppleSearchAdsAdGroupsReport;
   let dateRange: DateRange;
@@ -25,6 +25,15 @@ describe('AppleSearchAdsAdGroupsReport', () => {
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'adgroups'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'adgroups_report.json'))));
+  });
+
+  it('should get correct reportQueries', async () => {
+    const res = report.reportQueries(account);
+
+    expect(res).toEqual([
+      {orgId: '123456', campaignId: '123'},
+      {orgId: '123456', campaignId: '456'},
+    ]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -43,7 +52,12 @@ describe('AppleSearchAdsAdGroupsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new AppleSearchAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AppleSearchAdsConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new AppleSearchAdsAdGroupsReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

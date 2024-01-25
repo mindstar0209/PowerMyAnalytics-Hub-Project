@@ -627,6 +627,13 @@ export const facebookPagesFieldsLegacyToAPI: Dictionary<string> = {
   page_impressions_organic_unique_day: 'page_impressions_organic_unique_v2',
 };
 
+export const facebookInstagramFieldsV18Api: Dictionary<string> = {
+  exits_lifetime: 'tap_exit_lifetime',
+  taps_back_lifetime: 'tap_back_lifetime',
+  taps_forward_lifetime: 'tap_forward_lifetime',
+  audience_gender_age: 'audience_age_gender',
+};
+
 export const pageMetrics: TypedDictionary<FacebookPagesType, string[]> = {
   pages: [
     'page_content_activity_by_action_type_unique',
@@ -938,10 +945,11 @@ export const postInsightsReactions: Dictionary = {
 };
 
 // For facebook instagram
-export const instagramMetrics = {
+export const instagramMetrics: Dictionary = {
   media: [],
   media_insights: ['impressions', 'reach', 'saved', 'comments', 'likes', 'shares', 'total_interactions', 'plays'],
-  stories: ['exits', 'impressions', 'reach', 'replies', 'taps_forward', 'taps_back'],
+  stories: ['impressions', 'reach', 'replies'],
+  stories_breakdown: ['exits', 'taps_forward', 'taps_back'],
   account_daily: [
     'impressions',
     'reach',
@@ -953,7 +961,11 @@ export const instagramMetrics = {
     'text_message_clicks',
   ],
   account_followers_daily: ['follower_count'],
-  account_lifetime: ['audience_city', 'audience_country', 'audience_gender_age', 'audience_locale'],
+  account_lifetime: {
+    audience_city: 'city',
+    audience_country: 'country',
+    audience_gender_age: 'gender,age',
+  },
 };
 export const instagramFields = {
   media: [

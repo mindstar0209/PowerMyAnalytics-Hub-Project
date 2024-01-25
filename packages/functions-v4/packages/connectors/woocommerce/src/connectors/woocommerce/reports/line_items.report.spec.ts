@@ -52,7 +52,12 @@ describe('WooCommerceLineItemsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new WooCommerceConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new WooCommerceLineItemsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'date'

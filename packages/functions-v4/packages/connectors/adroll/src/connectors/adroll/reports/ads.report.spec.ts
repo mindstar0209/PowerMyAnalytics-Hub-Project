@@ -65,7 +65,12 @@ describe('AdRollAdsReport', () => {
     const testEnvironment = setupFirebaseTestEnvironment();
     testConnectorReport(
       account,
-      new AdRollConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+      new AdRollConnector(
+        testEnvironment.database,
+        testEnvironment.firestore,
+        testEnvironment.auth,
+        testEnvironment.storage
+      ),
       new AdRollAdsReport(),
       () => setupMockReport(() => new DataResponse(data))
     );

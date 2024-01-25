@@ -12,7 +12,7 @@ export class SnapchatAPIClient {
 
   static rtdb: FirebaseDatabase;
 
-  ref: admin.database.Reference = SnapchatAPIClient.rtdb.ref().child('requests').child('snapchat') as any;
+  ref: admin.database.Reference = SnapchatAPIClient.rtdb.ref().child('requests').child('snapchat');
 
   constructor(private account: SnapchatAccount) {}
 

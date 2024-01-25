@@ -17,7 +17,7 @@ describe('AmazonCampaignsReport', () => {
   let report: AmazonCampaignsReport;
   let dateRange: DateRange;
   let config: AmazonAdsReportDataConfig;
-  let data: any[];
+  let data: any;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
@@ -43,7 +43,12 @@ describe('AmazonCampaignsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new AmazonConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new AmazonCampaignsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     '',
@@ -79,17 +84,16 @@ describe('AmazonCampaignsReport', () => {
     expect(res.data[0]).toHaveProperty('campaignName');
     expect(res.data[0]).not.toHaveProperty('name');
     expect(res.data[0]).not.toHaveProperty('creative');
-    expect(res.data[0].startDate).toEqual('2022-03-01');
-    expect(res.data[0].endDate).toEqual('2022-09-12');
     if (account.profiles) {
       expect(res.data[0].profileType).toEqual(account.profiles[0].type);
+      expect(res.data[0].isMultiAdGroupsEnabled).not.toBeNaN();
     }
   });
 
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse({campaigns: []}, extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 

@@ -11,7 +11,8 @@ describe('Bing Connector', () => {
     testEnvironment.connector = new BingConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

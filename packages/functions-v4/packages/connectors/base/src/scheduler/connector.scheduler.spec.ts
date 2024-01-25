@@ -10,7 +10,12 @@ describe('ConnectorScheduler', () => {
   let connector: Connector;
   let scheduler: ConnectorScheduler;
   beforeEach(async () => {
-    connector = new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth);
+    connector = new MailchimpConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    );
     scheduler = new MailchimpConnectorScheduler(
       connector,
       testEnvironment.database,

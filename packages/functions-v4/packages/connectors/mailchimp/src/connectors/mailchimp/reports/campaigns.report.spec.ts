@@ -72,7 +72,12 @@ describe('Mailchimp Campaigns report', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new MailchimpConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new MailchimpCampaignsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'send_time'

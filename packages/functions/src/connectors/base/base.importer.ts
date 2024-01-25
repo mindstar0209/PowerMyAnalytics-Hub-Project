@@ -342,10 +342,12 @@ export abstract class DataImporter<
           // Enforce date field export
           if (this.addDateToReport) {
             try {
-              const dateColumn = (await this.getConnectorMetadata(report.connector, accessToken)).dateColumn;
-              if (!report.fields.includes(dateColumn)) {
-                console.log(`Adding dateColumn ${dateColumn} to report ${report.name}`);
-                report.fields.push(dateColumn);
+              if (!report.fields.filter((field: string) => this.dateFields.includes(field)).length) {
+                const dateColumn = (await this.getConnectorMetadata(report.connector, accessToken)).dateColumn;
+                if (!report.fields.includes(dateColumn)) {
+                  console.log(`Adding dateColumn ${dateColumn} to report ${report.name}`);
+                  report.fields.push(dateColumn);
+                }
               }
             } catch (e) {
               throw new ExportError([`Unable to get connectors list ${e.message}`]);

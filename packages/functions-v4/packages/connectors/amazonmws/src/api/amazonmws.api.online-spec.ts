@@ -16,7 +16,7 @@ describe('AmazonMWS API', () => {
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
-    const accountSnapshot = await accountsService.get<AmazonMWSAccount>('amazonmws-A326LKKW4BNV1A');
+    const accountSnapshot = await accountsService.get<AmazonMWSAccount>('amazonmws-A21J0N0ZYP0SZ9');
     account = await auth.getAccount(accountSnapshot);
     dateRange = {start: new Date('2023-05-20'), end: new Date('2023-05-21')};
   });

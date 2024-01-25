@@ -5,7 +5,7 @@ import {CartStackAuth} from './auth/cartstack.auth';
 
 const providerAuth = new CartStackAuth();
 
-const cartStackConnector = new CartStackConnector(database(), firestore(), auth());
+const cartStackConnector = new CartStackConnector(database(), firestore(), auth(), storage());
 const cartStackConnectorScheduler = new ConnectorScheduler(cartStackConnector, database(), firestore(), storage());
 
 export const cartstack = {

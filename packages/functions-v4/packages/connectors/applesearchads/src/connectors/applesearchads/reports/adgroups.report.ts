@@ -8,6 +8,8 @@ import {AppleSearchAdsAccount} from '../../../applesearchads.account';
 export class AppleSearchAdsAdGroupsReport extends AppleSearchAdsBaseInsightsReport {
   type = 'adgroups';
 
+  isLive = false;
+
   joins = {
     campaigns_dimensions: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'orgId']},
     adgroups_dimensions: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'orgId']},
@@ -45,6 +47,8 @@ export class AppleSearchAdsAdGroupsReport extends AppleSearchAdsBaseInsightsRepo
   }
 
   reportQueries(account: AppleSearchAdsAccount): Dictionary[] {
-    return [{orgId: account.id}];
+    const campaigns = account.campaigns ?? {};
+
+    return Object.keys(campaigns).map(id => ({orgId: account.id, campaignId: id}));
   }
 }

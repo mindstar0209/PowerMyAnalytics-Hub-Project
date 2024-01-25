@@ -43,7 +43,7 @@ describe('Hubspot API', () => {
     const res = await client.me(account.token.access_token);
 
     expect(res.id).toEqual('1708946');
-    expect(res.name).toEqual('Jonathan Mumby - www.ProfoundLogic.com');
+    expect(res.name).toEqual('jonathanmumby1@gmail.com - www.ProfoundLogic.com');
     expect(res.email).toEqual('jonathanmumby1@gmail.com');
     expect(res.photoURL).toBeNull();
     expect(res.domain).toEqual('www.ProfoundLogic.com');

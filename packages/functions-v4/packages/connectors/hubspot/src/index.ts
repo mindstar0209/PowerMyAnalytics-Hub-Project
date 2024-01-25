@@ -8,7 +8,7 @@ import {HubspotConnectorScheduler} from './connectors/hubspot/scheduler/hubspot.
 HubspotAPIClient.rtdb = database();
 
 const providerAuth = new HubSpotAuth();
-const hubspotConnector = new HubspotConnector(database(), firestore(), auth());
+const hubspotConnector = new HubspotConnector(database(), firestore(), auth(), storage());
 const hubspotConnectorScheduler = new HubspotConnectorScheduler(hubspotConnector, database(), firestore(), storage());
 
 export const hubspot: Dictionary = {

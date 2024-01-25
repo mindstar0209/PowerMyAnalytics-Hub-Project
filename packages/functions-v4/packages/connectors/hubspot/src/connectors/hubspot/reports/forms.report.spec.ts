@@ -45,7 +45,12 @@ describe('HubspotFormsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new HubspotConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new HubspotFormsReport(),
     () => setupMockReport(() => data),
     undefined,

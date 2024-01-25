@@ -50,7 +50,12 @@ describe('HubspotDealsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new HubspotConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new HubspotDealsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'createdate',

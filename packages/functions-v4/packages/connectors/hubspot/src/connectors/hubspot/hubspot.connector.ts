@@ -30,6 +30,7 @@ import {HubspotLineItemsReport} from './reports/line_items.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {HubSpotTrafficSource} from './constants';
 import {HubspotCustomObjectsReport} from './reports/custom_obj.report';
+import {Storage} from '@google-cloud/storage';
 
 export class HubspotConnector extends Connector<HubspotAccount> {
   type = 'hubspot';
@@ -73,8 +74,8 @@ export class HubspotConnector extends Connector<HubspotAccount> {
     templateId: 'f714814e-74d4-4c01-a722-44a0dd66a7ce',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, store: Storage) {
+    super(database, firestore, auth, store);
     this.init();
   }
 

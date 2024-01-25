@@ -11,7 +11,8 @@ describe('Hubspot Connector', () => {
     testEnvironment.connector = new HubspotConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

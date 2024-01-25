@@ -45,7 +45,12 @@ describe('HubspotFormsDailyReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new HubspotConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new HubspotFormsDailyReport(),
     () => setupMockReport(() => data),
     undefined,

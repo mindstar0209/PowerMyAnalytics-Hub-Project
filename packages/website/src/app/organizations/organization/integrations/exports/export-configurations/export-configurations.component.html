@@ -11,8 +11,8 @@
     <app-page-header [page]="'exportsBigQuery'"></app-page-header>
   </ng-container>
   <ng-container *ngIf="destinationType == 'mysql'">
-    <app-page-title [title]="t('titleMySql')" [info]="t('description')" [symbol]="'database'"></app-page-title>
-    <app-page-header [page]="'exportsMySql'"></app-page-header>
+    <app-page-title [title]="t('titleMySQL')" [info]="t('description')" [symbol]="'database'"></app-page-title>
+    <app-page-header [page]="'exportsMySQL'"></app-page-header>
   </ng-container>
 
   <div class="container-vertical">
@@ -96,7 +96,7 @@
                     alt="mysql"
                     src="assets/images/providers/mysql/mysql.png"
                     height="30"
-                    [matTooltip]="'MySql'"
+                    [matTooltip]="'MySQL'"
                     [matTooltipClass]="'explanation-tooltip'" />
                   <div
                     class="margin-left"

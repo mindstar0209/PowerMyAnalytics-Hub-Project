@@ -107,7 +107,12 @@ describe('CriteoCampaignsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new CriteoConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new CriteoConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new CriteoCampaignsReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

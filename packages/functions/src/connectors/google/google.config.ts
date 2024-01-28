@@ -320,6 +320,7 @@ export const googleAdsGeo: Dictionary = {
   geo_fields: [
     'segments.date',
     'campaign.id',
+    'ad_group.id',
     'metrics.all_conversions',
     'metrics.all_conversions_value',
     'metrics.clicks',
@@ -417,6 +418,12 @@ export const googleAdsDemographicsFormat: Dictionary = {
     11: 'Female',
     20: 'Undetermined',
   },
+};
+
+export const googleAdsInsightsReportType: Dictionary<string> = {
+  insights: 'ad_group_ad',
+  ad_groups_insights: 'ad_group',
+  campaigns_insights: 'campaign',
 };
 
 // Google Analytics
@@ -1097,6 +1104,7 @@ export const GA4Fields: Dictionary = {
     'advertiserAdClicks',
     'advertiserAdCost',
     'advertiserAdImpressions',
+    'averageSessionDuration',
   ],
   datesDimensions: ['date', 'firstSessionDate', 'dateHour'],
 };

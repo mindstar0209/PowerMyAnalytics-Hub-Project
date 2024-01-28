@@ -28,7 +28,12 @@ describe('TaboolaSummaryPlatformsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new TaboolaConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new TaboolaConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new TaboolaSummaryPlatformsReport(),
     () => setupMockSummaryByBreakdownsReport(() => new DataResponse(data)),
     undefined,

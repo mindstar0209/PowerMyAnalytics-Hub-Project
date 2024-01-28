@@ -127,7 +127,12 @@ describe('Mailchimp Campaigns Dimensions report', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new MailchimpConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new MailchimpCampaignsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'send_time'

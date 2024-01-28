@@ -11,7 +11,8 @@ describe('Twitter Connector', () => {
     testEnvironment.connector = new TwitterConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

@@ -16,6 +16,7 @@ import {SnapchatAdsquadsReport} from './reports/adsquads.report';
 import {SnapchatAdsReport} from './reports/ads.report';
 import {SnapchatCreativesReport} from './reports/creatives.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Storage} from '@google-cloud/storage';
 
 export class SnapchatConnector extends Connector<SnapchatAccount> {
   type = 'snapchat';
@@ -47,8 +48,8 @@ export class SnapchatConnector extends Connector<SnapchatAccount> {
     templateId: 'f7a06eb0-b2b2-45a0-9783-bc8bba97dee1',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 

@@ -11,7 +11,8 @@ describe('GoogleSearchConsole Connector', () => {
     testEnvironment.connector = new GoogleSearchConsoleConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

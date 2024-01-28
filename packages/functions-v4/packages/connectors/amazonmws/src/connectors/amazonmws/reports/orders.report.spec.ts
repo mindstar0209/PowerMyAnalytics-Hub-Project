@@ -54,7 +54,12 @@ describe('AmazonMWSOrdersReport', () => {
 
   testConnectorReport(
     account,
-    new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonMWSConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new AmazonMWSOrdersReport(),
     () => setupMockReportDownload(() => new DataResponse(data))
   );

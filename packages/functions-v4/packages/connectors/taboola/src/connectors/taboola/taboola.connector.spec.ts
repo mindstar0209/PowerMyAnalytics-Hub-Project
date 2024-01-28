@@ -11,7 +11,8 @@ describe('Taboola Connector', () => {
     testEnvironment.connector = new TaboolaConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

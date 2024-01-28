@@ -43,7 +43,12 @@ describe('AmazonCampaignsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new AmazonConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new AmazonCampaignsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     '',

@@ -113,7 +113,7 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
         body,
       });
     } else {
-      url = url + '?' + this.queryString(otherParams) + '&search=(status:(values:List(ACTIVE)))';
+      url = url + '?' + this.queryString(otherParams); // removed search active caused #4273
 
       res = await fetch(url, {
         headers: {

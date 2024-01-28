@@ -40,7 +40,7 @@
     "@types/util.promisify": "^1.0.8",
     "@xmldom/xmldom": "^0.8.10",
     "amazon-mws": "0.0.30",
-    "amazon-sp-api": "0.8.0",
+    "amazon-sp-api": "1.0.4",
     "basic-ftp": "^5.0.2",
     "chalk": "^5.3.0",
     "compression": "^1.7.4",

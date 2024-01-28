@@ -39,6 +39,7 @@ export abstract class ConnectorReport<
   S extends ReportDataConfig = ReportDataConfig
 > {
   readonly abstract type: string;
+  dynamicSubtype?: string;
   // readonly title = readableName(this.type); TODO
   readonly title!: string;
 

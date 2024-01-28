@@ -7,18 +7,24 @@ import {HubSpotAuth} from '../../../auth/hubspot.auth';
 
 export class HubspotCustomObjectsReport extends ConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'custom_objects';
+  dynamicSubtype = '';
   isCache = false;
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig): Promise<DataResponse> {
-    if (account.customObjects && this.type in account.customObjects && config.fields) {
+    if (account.customObjects && this.dynamicSubtype in account.customObjects && config.fields) {
       const client = HubSpotAuth.getClient(account);
 
       // Custom objects should behave as dateRangeExclusive tables
       dateRange.exclusive = true;
       dateRange.end.setDate(dateRange.end.getDate() + 1);
-      const properties: string[] = config.fields.map(f => f.slice(this.type.length + 1)).filter(Boolean);
+      const properties: string[] = config.fields.map(f => f.slice(this.dynamicSubtype.length + 1)).filter(Boolean);
       config.filter = 'created';
-      const req = await client.customObject(account.customObjects[this.type].id, config, dateRange, properties);
+      const req = await client.customObject(
+        account.customObjects[this.dynamicSubtype].id,
+        config,
+        dateRange,
+        properties
+      );
 
       const res = req.data;
 
@@ -35,7 +41,7 @@ export class HubspotCustomObjectsReport extends ConnectorReport<HubspotAccount, 
           }
 
           // add custom object table name as fields prefix
-          datum = {[this.type]: datum};
+          datum = {[this.dynamicSubtype]: datum};
 
           datum.date = date;
 

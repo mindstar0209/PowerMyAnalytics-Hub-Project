@@ -229,8 +229,8 @@ export class ConnectorReporter {
     }
 
     let table: string;
-    const customField = new Set(this.schema.requestSchema.flatMap(f => (f.isCustom ? f.tables : [])));
-    if (customField.size == 1) {
+    const dynamicSubtypes = new Set(this.schema.requestSchema.flatMap(f => (f.dynamicSubtype!== undefined ? [f.dynamicSubtype] : [''])));
+    if (dynamicSubtypes.size == 1 && [...dynamicSubtypes][0]!=='') {
       table = 'custom_objects';
     } else {
       try {
@@ -247,8 +247,8 @@ export class ConnectorReporter {
       throw new Error(`Reporter doesn't exist for table '${table}'`);
     }
 
-    if (customField.size === 1) {
-      report.type = [...customField][0];
+    if (dynamicSubtypes.size === 1) {
+      report.dynamicSubtype = [...dynamicSubtypes][0];
     }
 
     return report;

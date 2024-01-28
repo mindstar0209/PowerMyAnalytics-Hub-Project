@@ -371,7 +371,7 @@ describe('ConnectorReporter V3 Compatability', () => {
       dataType: 'STRING',
       semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
       live: true,
-      isCustom: true,
+      dynamicSubtype: 'custom_obj_mecum_ticket',
     });
 
     const report = new ConnectorReporter(
@@ -385,8 +385,8 @@ describe('ConnectorReporter V3 Compatability', () => {
     connector.reports.push(new (reportMaker('custom_objects'))());
     await report.init();
     await report.get();
-
-    expect(report.report.type).toEqual('custom_obj_mecum_ticket');
+    expect(report.report.type).toEqual('custom_objects');
+    expect(report.report.dynamicSubtype).toEqual('custom_obj_mecum_ticket');
   });
 
   it('should throw mix and match error for 2 custom fields', async () => {
@@ -401,7 +401,7 @@ describe('ConnectorReporter V3 Compatability', () => {
         dataType: 'STRING',
         semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
         live: true,
-        isCustom: true,
+        dynamicSubtype: 'custom_obj_mecum_ticket',
       },
       {
         name: 'custom_obj_other_test_id',
@@ -412,7 +412,7 @@ describe('ConnectorReporter V3 Compatability', () => {
         dataType: 'STRING',
         semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
         live: true,
-        isCustom: true,
+        dynamicSubtype: 'custom_obj_other',
       }
     );
 
@@ -439,7 +439,7 @@ describe('ConnectorReporter V3 Compatability', () => {
         dataType: 'STRING',
         semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
         live: true,
-        isCustom: true,
+        dynamicSubtype: 'custom_obj_mecum_ticket',
       },
       {
         name: 'real_table_date',

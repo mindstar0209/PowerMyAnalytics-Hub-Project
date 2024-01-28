@@ -4,7 +4,7 @@ import {AffiliateService} from '@core/services/affiliates/affiliate.service';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Observable} from 'rxjs';
 import {Select, Store} from '@ngxs/store';
-import {StartProcessing, StopProcessing} from '@store/app/app.actions';
+import {StopProcessing} from '@store/app/app.actions';
 import {AffiliateDialogComponent} from '../affiliate-dialog/affiliate-dialog.component';
 import {takeUntil} from 'rxjs/operators';
 import {MatDialog} from '@angular/material/dialog';

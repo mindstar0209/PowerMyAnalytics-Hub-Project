@@ -55,7 +55,6 @@ export class AdminOrganizationLookupComponent extends BaseComponent implements O
           this.entities = entities;
           this.isEntitiesLoading = false;
           this.isEntitiesLoaded = true;
-          // console.log('Organizations for lookup:', this.entities.length, this.entities.slice(0,20));
         }),
         takeUntil(this.ngUnsubscribe)
       )
@@ -74,7 +73,7 @@ export class AdminOrganizationLookupComponent extends BaseComponent implements O
 
     this.organizationsState$
       .pipe(
-        filter(state => state && state.isInitialized),
+        filter(state => state?.isInitialized),
         tap(state => {
           this.userOrganizations = Object.keys(state.entities);
         }),

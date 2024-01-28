@@ -95,14 +95,7 @@
               </div>
             </mat-form-field>
             <button mat-stroked-button matStepperPrevious class="stepper-button">Back</button>
-            <button
-              mat-stroked-button
-              (click)="onSubmit()"
-              class="stepper-button"
-              [disabled]="
-                form.get('clickId.sscid')?.value === 'Error - Check affiliate ID' ||
-                form.get('clickId.sscid')?.value === ''
-              ">
+            <button mat-stroked-button (click)="onSubmit()" class="stepper-button" [disabled]="isButtonDisabled()">
               Submit
             </button>
           </div>

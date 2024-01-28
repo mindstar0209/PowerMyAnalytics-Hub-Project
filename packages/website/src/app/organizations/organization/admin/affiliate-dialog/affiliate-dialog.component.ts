@@ -36,7 +36,7 @@ export class AffiliateDialogComponent extends BaseComponent implements OnInit {
     private affiliateService: AffiliateService,
     private snackBar: MatSnackBar,
     private store: Store,
-    private dialog: MatDialog,
+    private dialog: MatDialog
   ) {
     super();
     this.form = new FormGroup({
@@ -141,7 +141,10 @@ export class AffiliateDialogComponent extends BaseComponent implements OnInit {
       this.store.dispatch(new StopProcessing());
     }
   }
-
+  isButtonDisabled(): boolean {
+    const sscid = this.form.get('clickId.sscid')?.value;
+    return sscid === 'Error - Check affiliate ID' || sscid === '';
+  }
   close() {
     this.dialog.closeAll();
   }

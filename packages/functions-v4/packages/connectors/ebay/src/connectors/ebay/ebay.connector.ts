@@ -13,6 +13,7 @@ import {EbayItemVariationsReport} from './reports/item_variations.report';
 import {EbayTrafficDayReport} from './reports/traffic_day.report';
 import {EbayTrafficListingReport} from './reports/traffic_listing.report';
 import {EbayItemsAndVariationReport} from './reports/items_and_variations';
+import {Storage} from '@google-cloud/storage';
 
 export class EbayConnector extends Connector<EbayAccount> {
   type = 'ebay';
@@ -42,8 +43,8 @@ export class EbayConnector extends Connector<EbayAccount> {
     templateId: '690a334e-d5dc-4137-ad3a-aee4ae2f3560',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

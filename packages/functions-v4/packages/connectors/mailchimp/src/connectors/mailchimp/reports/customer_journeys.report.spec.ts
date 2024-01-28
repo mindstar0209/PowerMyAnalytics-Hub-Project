@@ -55,7 +55,12 @@ describe('Mailchimp Customer journeys report', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new MailchimpConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new MailchimpCustomerJourneysReport(),
     () => setupMockReport(() => new DataResponse(data)),
     undefined,

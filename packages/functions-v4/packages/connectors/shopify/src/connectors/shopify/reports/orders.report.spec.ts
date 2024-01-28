@@ -49,7 +49,12 @@ describe('ShopifyOrdersReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new ShopifyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new ShopifyConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new ShopifyOrdersReport(),
     () => setupMockReport(() => new DataResponse(data))
   );
@@ -89,9 +94,10 @@ describe('ShopifyOrdersReport', () => {
     expect(res.data[1].order_net_amount).toEqual(26.25);
   });
 
-  it('should not build data if it is gift card', async () => {
+  it('should not build data if order includes only gift cards', async () => {
     setupMockReport(() => data);
     data[0].line_items[0].gift_card = true;
+    data[0].line_items[1].gift_card = true;
     data[1].line_items[0].gift_card = true;
 
     const res = await report.report(account, dateRange, config);

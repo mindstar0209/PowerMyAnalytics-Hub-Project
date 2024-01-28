@@ -5,7 +5,7 @@ import {MailchimpConnectorScheduler} from './connectors/mailchimp/scheduler/mail
 
 const providerAuth = new MailchimpAuth();
 
-const mailchimpConnector = new MailchimpConnector(database(), firestore(), auth());
+const mailchimpConnector = new MailchimpConnector(database(), firestore(), auth(), storage());
 const mailchimpConnectorScheduler = new MailchimpConnectorScheduler(
   mailchimpConnector,
   database(),

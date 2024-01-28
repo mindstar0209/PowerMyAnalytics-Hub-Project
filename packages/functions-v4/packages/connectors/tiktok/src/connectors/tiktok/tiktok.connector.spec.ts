@@ -11,7 +11,8 @@ describe('TikTok Connector', () => {
     testEnvironment.connector = new TikTokConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

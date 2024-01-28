@@ -5,7 +5,7 @@ import {QuoraConnector} from './connectors/quora/quora.connector';
 import {QuoraAuth} from './auth/quora.auth';
 
 const providerAuth = new QuoraAuth();
-const quoraConnector = new QuoraConnector(database(), firestore(), auth());
+const quoraConnector = new QuoraConnector(database(), firestore(), auth(), storage());
 const quoraConnectorScheduler = new ConnectorScheduler(quoraConnector, database(), firestore(), storage());
 
 export const quora: Dictionary = {

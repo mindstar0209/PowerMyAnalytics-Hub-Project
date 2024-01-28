@@ -180,6 +180,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       geotargets_city: geoCityJoin,
       geotargets_postal_code: geoPostalCodeJoin,
       campaigns_dimensions: campaignsDimensionsJoin,
+      ad_groups_dimensions: adGroupsDimensionsJoin,
     },
     age: {
       campaigns_dimensions: campaignsDimensionsJoin,
@@ -1057,6 +1058,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
           const fixed: any = {
             campaign_id: datum.campaign ? datum.campaign.id : null,
+            ad_group_id: datum.adGroup ? datum.adGroup.id : null,
             date,
             month: toShortISO(date, 'month').replace('-', ''),
 

@@ -11,7 +11,8 @@ describe('Mailchimp Connector', () => {
     testEnvironment.connector = new MailchimpConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

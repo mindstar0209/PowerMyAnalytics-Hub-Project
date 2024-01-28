@@ -294,7 +294,6 @@ export abstract class DataImporter<
         throw new ExportError(['Destination account is not defined for export']);
       }
 
-      // const account = await this.provider.getAccount(accountSnapshot);
       const accessToken = await this.organizationAccessToken(exportData.organization);
 
       // Get reports to export

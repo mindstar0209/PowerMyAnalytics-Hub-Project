@@ -24,6 +24,7 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {MAX_TIMEOUT_SECONDS} from 'firebase-functions';
+import {validateDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -243,6 +244,9 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
       executionId: req.header('function-execution-id'),
       source: (req.query.source as any) || null,
     };
+
+    // Will throw an error if the date range is invalid
+    validateDateRange(params.dateRange);
 
     const organization = res.locals.organizationSnapshot;
 

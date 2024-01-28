@@ -8,7 +8,6 @@ export function splitDateRange(
   type?: string,
   subType?: string
 ): DateRange[] {
-  validateDateRange(dateRange);
   const daysGap = !dateSensitive
     ? 60
     : isNaN(dateSensitive)
@@ -96,7 +95,7 @@ export function canSplitTime(dateRange: DateRange<string | Date>) {
   return new Date(dateRange.end).getTime() - new Date(dateRange.start).getTime() >= additionalBuffer;
 }
 
-function validateDateRange(dateRange: DateRange<string | Date>) {
+export function validateDateRange(dateRange: DateRange<string | Date>) {
   if (new Date(dateRange.end).getTime() - new Date(dateRange.start).getTime() < 0) {
     throw new Error('splitDateRange: Start date must be before end date');
   }

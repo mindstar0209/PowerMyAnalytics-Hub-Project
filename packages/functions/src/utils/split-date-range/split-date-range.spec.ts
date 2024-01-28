@@ -1,5 +1,5 @@
 import {expect} from 'expect';
-import {equallySplitDateRange, splitDateRange} from './split-date-range';
+import {equallySplitDateRange, splitDateRange, validateDateRange} from './split-date-range';
 
 describe('Date Array', () => {
   it(`dateSensitive = 1 should return date ranges array where start date is the end date`, () => {
@@ -129,13 +129,13 @@ describe('Date Validation', () => {
     const start = new Date('2024-01-02');
     const end = new Date('2024-01-01');
 
-    expect(() => splitDateRange({start, end}, 1)).toThrow('splitDateRange: Start date must be before end date');
+    expect(() => validateDateRange({start, end})).toThrow('splitDateRange: Start date must be before end date');
   });
 
   it(`shouldn't throw an error when the start date precede the end date chronologically`, () => {
     const start = new Date('2024-01-01');
     const end = new Date('2024-01-01');
 
-    expect(() => splitDateRange({start, end}, 1)).not.toThrow('splitDateRange: Start date must be before end date');
+    expect(() => validateDateRange({start, end})).not.toThrow('splitDateRange: Start date must be before end date');
   });
 });

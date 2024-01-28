@@ -1,0 +1,116 @@
+<ng-container *transloco="let t; read: 'organizations.organization.admin.affiliates'" class="flex-row-align-end">
+  <div id="header" class="flex-row-align-end">
+    <span class="flex-row-between">
+      <h3>{{ t('title') }}</h3>
+      <mat-spinner *ngIf="isProcessing" [diameter]="40"></mat-spinner>
+      <button mat-icon-button (click)="close()">
+        <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+      </button>
+    </span>
+    <form id="form" [formGroup]="form" class="affiliate-dialog">
+      <mat-vertical-stepper orientation="vertical" [linear]="true" [formGroup]="form" #stepper>
+        <!-- Step 1: Affiliate -->
+        <mat-step
+          [stepControl]="form.get('affiliate')"
+          errorMessage="'step error'"
+          label="Affiliate"
+          formGroupName="affiliate">
+          <ng-container class="step-container stepper-form-field">
+            <mat-form-field appearance="fill" class="stepper-form-field">
+              <mat-label>{{ t('form.affiliate.type') }}</mat-label>
+              <mat-select formControlName="type">
+                <mat-option *ngFor="let type of transactionTypes" [value]="type">
+                  {{ type }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="fill" class="stepper-form-field">
+              <mat-label>Affiliate ID</mat-label>
+              <input matInput formControlName="affiliateId" placeholder="Affiliate ID" />
+              <mat-error *ngIf="form.get('affiliate.affiliateId').errors?.required">Required</mat-error>
+              <mat-error *ngIf="form.get('affiliate.affiliateId').errors?.pattern">Must be only numbers</mat-error>
+            </mat-form-field>
+            <button mat-stroked-button matStepperNext class="stepper-button">Next</button>
+          </ng-container>
+        </mat-step>
+
+        <!-- Step 2: Subscription -->
+        <mat-step
+          [stepControl]="form.get('subscription')"
+          errorMessage="'step error'"
+          label="Subscription"
+          formGroupName="subscription">
+          <mat-form-field appearance="fill" class="stepper-form-field">
+            <mat-label>Subscription ID</mat-label>
+            <input matInput formControlName="subscriptionId" placeholder="Subscription ID" />
+            <mat-error *ngIf="form.get('subscription.subscriptionId').errors?.required">Required</mat-error>
+            <mat-error *ngIf="form.get('subscription.subscriptionId').errors?.pattern">Must be a number</mat-error>
+          </mat-form-field>
+          <mat-form-field
+            *ngIf="form.get('affiliate.type').value === 'sale'"
+            appearance="fill"
+            class="stepper-form-field">
+            <mat-label>Amount</mat-label>
+            <input matInput formControlName="amount" placeholder="Enter amount" min="0.00" max="3000" step="0.01" />
+            <mat-error *ngIf="form.get('subscription.amount')?.dirty || form.get('subscription.amount')?.touched">
+              <ng-container *ngIf="form.get('subscription.amount')?.errors?.required">Required</ng-container>
+              <ng-container *ngIf="form.get('subscription.amount')?.errors?.pattern">
+                Must be a number with up to two decimal places
+              </ng-container>
+              <ng-container *ngIf="form.get('subscription.amount')?.errors?.min">
+                Must be a positive number
+              </ng-container>
+              <ng-container *ngIf="form.get('subscription.amount')?.errors?.max">Cannot be more than 3000</ng-container>
+            </mat-error>
+          </mat-form-field>
+          <button mat-stroked-button matStepperPrevious class="stepper-button">Back</button>
+          <button mat-stroked-button matStepperNext class="stepper-button">Next</button>
+        </mat-step>
+
+        <!-- Step 3: Click ID -->
+        <mat-step
+          [stepControl]="form.get('clickId')"
+          errorMessage="'step error'"
+          label="Click ID"
+          formGroupName="clickId">
+          <div class="step-container stepper-form-field">
+            <mat-form-field appearance="fill" class="stepper-form-field">
+              <mat-label>Click ID</mat-label>
+              <input matInput formControlName="sscid" placeholder="Enter Click ID" />
+              <div *ngIf="!sscid" class="button-to-end">
+                <button
+                  mat-icon-button
+                  class="scale-08"
+                  type="button"
+                  (click)="getSscid()"
+                  [matTooltip]="'Generate new sscid'">
+                  <mat-icon>autorenew</mat-icon>
+                </button>
+              </div>
+              <div *ngIf="sscid && sscid !== 'Error - Check affiliate ID'" class="button-to-end">
+                <mat-icon style="color: #2ca01c">done</mat-icon>
+              </div>
+              <div *ngIf="sscid === 'Error - Check affiliate ID'" class="button-to-end">
+                <mat-icon style="color: #e60023">close</mat-icon>
+              </div>
+            </mat-form-field>
+            <button mat-stroked-button matStepperPrevious class="stepper-button">Back</button>
+            <button
+              mat-stroked-button
+              (click)="onSubmit()"
+              class="stepper-button"
+              [disabled]="
+                form.get('clickId.sscid')?.value === 'Error - Check affiliate ID' ||
+                form.get('clickId.sscid')?.value === ''
+              ">
+              Submit
+            </button>
+          </div>
+        </mat-step>
+      </mat-vertical-stepper>
+    </form>
+  </div>
+  <ng-template #loadingOrganization>
+    <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
+  </ng-template>
+</ng-container>

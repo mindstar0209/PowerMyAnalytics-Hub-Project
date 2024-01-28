@@ -1,0 +1,69 @@
+@import 'variables';
+
+:host {
+  width: auto !important;
+  padding-top: 16px !important;
+}
+
+::ng-deep .affiliate-dialog .mat-mdc-dialog-container {
+  min-width: 650px;
+}
+
+#header {
+  width: 94%;
+  padding: 5px 5px 25px 5px;
+  margin-left: 20px;
+  margin-bottom: 10px;
+}
+
+#footer {
+  width: 98%;
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
+#form {
+  width: 100%;
+}
+
+mat-form-field {
+  display: block;
+  width: 96%;
+}
+
+.option-bold {
+  font-weight: bold;
+}
+
+.field-smaller {
+  width: 80% !important;
+}
+
+.form-margin-top {
+  margin-top: 36px;
+}
+
+.stepper-button {
+  margin-right: 24px;
+}
+
+::ng-deep .flex-container {
+  display: flex !important;
+  flex-direction: row !important;
+  width: 100%;
+}
+
+::ng-deep .button-to-end {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+#header {
+  color: #fff;
+}
+
+.scale-08 {
+  transform: scale(0.8);
+}

@@ -12,7 +12,7 @@ describe('SQLDatabase', () => {
 
   beforeAll(async () => {
     await db.query('DROP TABLE IF EXISTS users');
-    await db.query('CREATE TABLE IF NOT EXISTS users (id SERIAL NOT NULL PRIMARY KEY, name TEXT, email TEXT)');
+    await db.query('CREATE TABLE users (id SERIAL NOT NULL PRIMARY KEY, name TEXT, email TEXT)');
     for (const [user, email] of users) {
       await db.query(`INSERT INTO users (name, email) VALUES ('${user}', '${email}')`);
     }

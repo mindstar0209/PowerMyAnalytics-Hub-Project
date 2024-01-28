@@ -61,7 +61,10 @@
       <div *ngIf="searchResults.length > 0">
         <div class="lookup-results">{{ t('resultsFound') }} {{ searchResultsCount }} {{ t('resultsFoundOrg') }}</div>
 
-        <table aria-description="Organization lookup results">
+        <table>
+          <caption>
+            Organization lookup results
+          </caption>
           <tr>
             <th scope="col" class="column-header">{{ t('lookupColumns.organizationName') }}</th>
             <th scope="col" class="column-header">{{ t('lookupColumns.organizationId') }}</th>

@@ -11,11 +11,48 @@ import * as httpErrors from 'http-errors';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
+import {FirebaseDatabase} from '@firebase/database-types';
+import {admin} from '@pma-functions/core/src/firebase';
+import md5 from 'js-md5';
 
 export class AmazonMWSAPIClient {
+  static rtdb: FirebaseDatabase;
+
+  ref: admin.database.Reference = AmazonMWSAPIClient.rtdb
+    .ref()
+    .child('requests')
+    .child('amazonmws')
+    .child(this.account.id) as any;
+
   constructor(private account: AmazonMWSAccount, private client: any) {}
 
-  async request(type: string, method: string, otherParams = {}) {
+  async APILockRetryTime(hash: any): Promise<number> {
+    let canRun = true;
+    return new Promise<any>(async (resolve, reject) => {
+      await this.ref.transaction(lock => {
+        const restoreWait = 120;
+        const currentTime = Math.floor(Date.now() / 1000);
+        if (lock) {
+          const time = currentTime - restoreWait;
+          if (time > lock.sec && hash !== lock.hash) {
+            return {sec: currentTime, hash};
+          } else {
+            canRun = false;
+            return;
+          }
+        } else {
+          return {sec: currentTime, hash};
+        }
+      });
+      resolve(canRun);
+    });
+  }
+
+  createHash(otherParams: any) {
+    return md5(otherParams);
+  }
+
+  async request(type: string, method: string, otherParams = {}, reportType?: string) {
     if (this.account.token.keys) {
       // #1663 added 2021-05-06
       throw new httpErrors.Unauthorized(
@@ -23,6 +60,14 @@ export class AmazonMWSAPIClient {
       );
     }
 
+    if (reportType === 'sales_and_traffic_by_asin') {
+      const hash = this.createHash(otherParams);
+      const canRun = await this.APILockRetryTime(hash);
+      console.log('canRun', canRun);
+      if (!canRun) {
+        throw new httpErrors.InternalServerError('reportData returned an array');
+      }
+    }
     console.info('requesting Amazon SP', this.account.token, type, method, otherParams);
 
     let json, data;
@@ -142,11 +187,16 @@ export class AmazonMWSAPIClient {
     return marketplacesToAsins;
   }
 
-  async createReport(body: any) {
-    const req = await this.request('reports', 'submit', {
-      operation: 'reports.createReport',
-      body: body,
-    });
+  async createReport(body: any, type?: string) {
+    const req = await this.request(
+      'reports',
+      'submit',
+      {
+        operation: 'reports.createReport',
+        body: body,
+      },
+      type
+    );
     return new AsyncDataResponse(req.data.reportId);
   }
 
@@ -188,14 +238,14 @@ export class AmazonMWSAPIClient {
     return req;
   }
 
-  async spByMarketplaceReport(reportType: string, marketplace_id: string, otherParams = {}) {
+  async spByMarketplaceReport(reportType: string, marketplace_id: string, otherParams = {}, type?: string) {
     const body = {
       reportType,
       marketplaceIds: [marketplace_id],
       ...otherParams,
     };
 
-    return this.createReport(body);
+    return this.createReport(body, type);
   }
 
   async spReport(reportType: string, dateRange: DateRange) {

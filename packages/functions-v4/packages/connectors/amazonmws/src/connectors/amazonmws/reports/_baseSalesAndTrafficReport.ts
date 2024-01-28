@@ -7,6 +7,17 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {sql} from '@pma-functions/core/src/services';
 
+export function otherParams(dateRange: DateRange) {
+  return {
+    dataStartTime: dateRange.start,
+    dataEndTime: dateRange.end,
+    reportOptions: {
+      dateGranularity: 'DAY',
+      asinGranularity: 'SKU',
+    },
+  };
+}
+
 export class AmazonMWSBaseSalesAndTraffic extends BaseReports {
   type = 'base sales and traffic';
   reportType = 'GET_SALES_AND_TRAFFIC_REPORT';
@@ -20,16 +31,8 @@ export class AmazonMWSBaseSalesAndTraffic extends BaseReports {
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSByMarketplaceReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
 
-    const otherParams = {
-      dataStartTime: dateRange.start,
-      dataEndTime: dateRange.end,
-      reportOptions: {
-        dateGranularity: 'DAY',
-        asinGranularity: 'SKU',
-      },
-    };
     // https://developer-docs.amazon.com/sp-api/docs/report-type-values-analytics
-    return client.spByMarketplaceReport(this.reportType, config.marketplace_id, otherParams);
+    return client.spByMarketplaceReport(this.reportType, config.marketplace_id, otherParams, this.type);
   }
 
   async getOrdersRows(account: AmazonMWSAccount, asin: string, dateRange: DateRange) {

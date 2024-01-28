@@ -53,7 +53,7 @@ export class AmazonMWSConnector extends Connector<AmazonMWSAccount> {
     new AmazonMWSInventoryFBAReport(),
     new AmazonMWSExcessInventoryFBAReport(),
     new AmazonMWSSalesAndTraffic(),
-    new AmazonMWSSalesAndTrafficByAsin(),
+    new AmazonMWSSalesAndTrafficByAsin(this.storage),
   ];
 
   dataStudioConfig = {

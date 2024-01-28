@@ -1,12 +1,100 @@
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {Dictionary} from 'firebase-admin/lib/utils/jwt';
-import {AmazonMWSBaseSalesAndTraffic} from './_baseSalesAndTrafficReport';
+import {otherParams} from './_baseSalesAndTrafficReport';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {AmazonMWSByMarketplaceReportConfig} from './util';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
+import md5 from 'js-md5';
+import {Bucket, Storage} from '@google-cloud/storage';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {AmazonMWSReportConfig, BaseReports} from './_baseReports';
+import {sql} from '@pma-functions/core/src/services';
 
-export class AmazonMWSSalesAndTrafficByAsin extends AmazonMWSBaseSalesAndTraffic {
+export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
   type = 'sales_and_traffic_by_asin';
+  reportType = 'GET_SALES_AND_TRAFFIC_REPORT';
 
   isLive = true;
-  parent = new AmazonMWSBaseSalesAndTraffic();
+  bucket!: Bucket;
+
+  constructor(protected storage: Storage) {
+    super();
+    if ('bucket' in this.storage) {
+      this.bucket = this.storage.bucket('live-reports/amazonmws') as unknown as Bucket;
+    }
+  }
+
+  createHash(otherParams: any) {
+    return md5(otherParams);
+  }
+
+  async getOrdersRows(account: AmazonMWSAccount, asin: string, dateRange: DateRange) {
+    return await sql.query(
+      `SELECT item_price,product_name FROM amazonmws_orders WHERE account_id="${
+        account.id
+      }" AND asin="${asin}" AND date BETWEEN "${toShortISO(dateRange.start)}" AND "${toShortISO(
+        dateRange.end
+      )} 23:59:59"`
+    );
+  }
+
+  async buildData(
+    res: DataResponse,
+    config: AmazonMWSReportConfig,
+    account: AmazonMWSAccount,
+    dateRange: DateRange
+  ): Promise<DataResponse> {
+    const data = res.data.salesAndTrafficByAsin ?? [];
+    const date = toShortISO(dateRange.start);
+    const sales_and_traffic_by_asin = await Promise.all(
+      data.map(async (item: any) => {
+        const {sku, salesByAsin, trafficByAsin} = item;
+        const parent_asin = item.parentAsin;
+        const asin = item.childAsin;
+
+        delete salesByAsin.orderedProductSales;
+
+        const orders = await this.getOrdersRows(account, asin, dateRange);
+        const orderedProductSales = orders.reduce((accumulator: any, currentPrice: any) => {
+          return accumulator + currentPrice.item_price;
+        }, 0);
+        const title = orders[0]?.product_name;
+
+        return {
+          date,
+          parent_asin,
+          asin,
+          sku,
+          salesByAsin,
+          trafficByAsin,
+          orderedProductSales,
+          title,
+        };
+      })
+    );
+
+    const params = otherParams(dateRange);
+    const hash = this.createHash(params);
+    const file = this.bucket.file(`/${account.id}/${hash}`);
+    await file.save(JSON.stringify(sales_and_traffic_by_asin), {gzip: true});
+    console.log(11111, file);
+    return new DataResponse(sales_and_traffic_by_asin);
+  }
+
+  async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSByMarketplaceReportConfig) {
+    const client = AmazonMWSAuth.getClient(account);
+    const params = otherParams(dateRange);
+    const hash = this.createHash(params);
+    const fileName = `live-reports/amazonmws/${account.id}/${hash}/.json`;
+
+    const report = String(await this.bucket.file(fileName).download());
+    if (report) {
+      return new DataResponse(report);
+    } else {
+      return client.spByMarketplaceReport(this.reportType, config.marketplace_id, params, this.type);
+    }
+  }
 
   queries(account: AmazonMWSAccount) {
     return [];

@@ -6,7 +6,7 @@ import {MatSort} from '@angular/material/sort';
 import {Select} from '@ngxs/store';
 import {LogsStateModel} from '@store/logs/logs.state';
 import {Observable} from 'rxjs';
-import {filter, tap} from 'rxjs/operators';
+import {filter} from 'rxjs/operators';
 @Component({
   selector: 'app-logs-table',
   templateUrl: './logs-table.component.html',

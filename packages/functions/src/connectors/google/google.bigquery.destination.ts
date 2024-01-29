@@ -46,6 +46,17 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     super('google_bigquery', new GoogleOAuthProvider());
   }
 
+  // Verify account token and update if necessary
+  async verifyToken(account: GoogleAccount): Promise<GoogleAccount> {
+    console.log('account.token', {token: account.token});
+    if (!this.provider.isTokenExpired({token: account.token})) {
+      return account;
+    }
+
+    const accountSnapshot = await accountsService.accountRef(`google-${account.id}`).get();
+    return this.provider.getAccount(accountSnapshot);
+  }
+
   async getProjects(account: GoogleAccount): Promise<any[]> {
     let res;
     try {
@@ -675,6 +686,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
     try {
       // Clean up unwanted tables for the report
+      account = await this.verifyToken(account);
       existingTables = await this.tableCleanup(tablesData, existingTables, projectId, datasetId, account);
 
       // Create tables
@@ -683,6 +695,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         tableIdFull = tableIdPrefix + tableName;
 
         if (existingTables.find(t => t.id === tableIdFull)) {
+          account = await this.verifyToken(account);
           await this.tableDelete(projectId, datasetId, tableName, account);
         }
 
@@ -698,6 +711,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
             tableId: tableName, // The ID must contain only letters (a-z, A-Z), numbers (0-9), or underscores (_)
           },
         };
+        account = await this.verifyToken(account);
         await this.tableCreate(projectId, datasetId, tableDefinition, account);
       }
 
@@ -723,6 +737,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
         while (waitDuration < waitDurationSecondsMax) {
           // console.log('Table existence check:', projectId, datasetId, tableName, waitDuration);
+          account = await this.verifyToken(account);
           const results = await this.tableGet(projectId, datasetId, tableName, account);
 
           tableExists = results.exists;
@@ -733,8 +748,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           // Refresh access token during export if necessary
           if (!results.isTokenValid) {
             console.log('Account token expired during export. Refreshing token for account:', `google-${account.id}`);
-            const accountSnapshot = await accountsService.accountRef(`google-${account.id}`).get();
-            account = await this.provider.getAccount(accountSnapshot);
+            account = await this.verifyToken(account);
           }
 
           await wait(waitDurationSeconds * 1000);
@@ -781,6 +795,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           let isSuccessfulInsert = false;
 
           while (!isSuccessfulInsert && retries <= retriesMax) {
+            account = await this.verifyToken(account);
             const insertErrors = await this.tableInsertData(projectId, datasetId, tableName, tableInsert, account);
 
             if (insertErrors.length === 0) {

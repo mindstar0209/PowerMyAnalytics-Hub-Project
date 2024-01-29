@@ -8,7 +8,7 @@ import {Observable, Subject} from 'rxjs';
 import {filter, takeWhile, tap, takeUntil, catchError} from 'rxjs/operators';
 import {Template, TemplateModel} from '@pma/shared/types/template';
 import {v4} from 'uuid';
-import {FileUploadService} from '@core/services/file-upload/file-upload.service';
+import {FileUpload, FileUploadService} from '@core/services/file-upload/file-upload.service';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {DisplayError} from '@core/store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
@@ -390,7 +390,6 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
   dispatch(val, data) {
     try {
       this.isSaving = true;
-      console.log('name:', this.formGroup.get('numberCtrl').value);
       this.newTemplate = {
         templateId: this.templateId,
         title: this.formGroup.get('nameCtrl').value,

@@ -9,7 +9,7 @@
   flex-flow: row;
   justify-content: end;
   gap: 10px;
-  margin: 20px 40px;
+  margin-right: 40px;
 }
 
 ul {
@@ -90,50 +90,24 @@ ul {
 
 .preview-container {
   display: flex;
-  // grid-template-areas: repeat(auto-fill, minmax(150px, 1fr)); // Adjust the minmax values as needed
-  // gap: 10px; // Adjust the gap as needed
-  // justify-content: center;
-  // align-items: start;
-  // margin-top: 20px;
-}
-
-.preview-container-wrapper {
-  display: flex;
-  grid-template-areas: repeat(auto-fill, minmax(150px, 1fr)); // Adjust the minmax values as needed
-  gap: 10px; // Adjust the gap as needed
-  justify-content: center;
-  align-items: start;
+  justify-content: flex-start;
+  gap: 40px;
+  flex-wrap: wrap;
+  align-items: stretch;
   margin-top: 20px;
+  margin-bottom: 20px;
+  margin-left: 45px;
 }
 
 .preview {
-  width: 30%;
-  transition: transform 300ms ease, opacity 300ms ease; // Smooth transition for movement and fading
+  width: 20%;
   position: relative;
-  z-index: 1; // Ensure dragged item is above others
-}
-
-.cdk-drag-preview {
-  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); // Optional: Add shadow to the dragging item
-}
-
-.cdk-drag-placeholder {
-  opacity: 0; // Hide the placeholder
-}
-
-.cdk-drag-animating {
-  transition: transform 300ms ease-out !important; // Smooth out the animation when dropping
-}
-
-// When dragging, add a slight rotation for visual effect
-.cdk-drag-preview {
-  transform: rotate(2deg);
 }
 
 .mat-button-close {
   position: absolute;
-  right: -10px;
-  top: -10px;
+  right: 10px;
+  top: 10px;
   width: 25px;
   height: 25px;
 }
@@ -144,22 +118,45 @@ ul {
   border-radius: 4px;
 }
 
-.dropzone {
-  height: 80px;
-  border: 2px dashed #ccc;
+.screenshot-wrapper {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  margin: 20px 45px;
+  flex-direction: row;
+  gap: 10px;
+  overflow-x: auto; /* Enable horizontal scrolling */
+  overflow-y: hidden; /* Disable vertical scrolling */
+  white-space: nowrap; /* Prevent wrapping of child elements */
+  padding-bottom: 10px; /* Optional: to ensure scrollbar doesn't overlap content */
 }
 
-.preview-drop-list {
+.screenshot-box {
+  flex: 0 0 auto;
+  padding: 20px 10px;
+  color: rgba(0, 0, 0, 0.87);
   display: flex;
-  flex-wrap: wrap;
-  gap: 48px;
+  position: relative;
+  flex-direction: row;
+  align-items: start;
+  justify-content: space-between;
+  box-sizing: border-box;
+  cursor: move;
+  font-size: 14px;
+  width: 200px;
 }
 
-.preview-wrapper {
-  width: 20%;
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 4px;
+  // box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12);
+}
+
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.screenshot-box:last-child {
+  border: none;
+}
+
+.screenshot-wrapper.cdk-drop-list-dragging .screenshot-box:not(.cdk-drag-placeholder) {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
 }

@@ -174,8 +174,12 @@
             <img [src]="previewSrc" alt="preview" class="preview-img" />
           </div>
         </ng-container> -->
-        <div cdkDropList (cdkDropListDropped)="drop($event)" class="preview-container-wrapper">
-          <div class="preview" *ngFor="let previewSrc of previewImages; index as i" cdkDrag>
+        <div
+          cdkDropList
+          class="screenshot-wrapper"
+          (cdkDropListDropped)="drop($event)"
+          cdkDropListOrientation="horizontal">
+          <div *ngFor="let previewSrc of previewImages; index as i" class="screenshot-box" cdkDrag>
             <button mat-mini-fab class="mat-button-close" matIconPrefix color="warn" (click)="deletePreview(i)">
               <mat-icon fontIcon="closeSmall"></mat-icon>
             </button>

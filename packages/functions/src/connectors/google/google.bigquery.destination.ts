@@ -48,7 +48,6 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
   // Verify account token and update if necessary
   async verifyToken(account: GoogleAccount): Promise<GoogleAccount> {
-    console.log('account.token', {token: account.token});
     if (!this.provider.isTokenExpired({token: account.token})) {
       return account;
     }

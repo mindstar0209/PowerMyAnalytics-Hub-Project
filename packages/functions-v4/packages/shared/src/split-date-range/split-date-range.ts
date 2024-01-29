@@ -5,15 +5,12 @@ import {dayTime} from '@pma/shared/utils/date/date';
 export function splitDateRange(
   dateRange: DateRange,
   dateSensitive?: any,
-  type?: string,
-  subType?: string
+  dateSensitiveSecondary?: string
 ): DateRange[] {
   const daysGap = !dateSensitive
     ? 60
     : isNaN(dateSensitive)
-    ? dateSensitive[subType || '']
-      ? dateSensitive[subType || '']
-      : dateSensitive[type || ''] || 60
+    ? dateSensitive[dateSensitiveSecondary || ''] || 60
     : dateSensitive;
 
   const startDate = moment(dateRange.start).add(-1, 'day').toDate();

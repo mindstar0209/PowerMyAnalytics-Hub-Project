@@ -3,6 +3,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
 import {FacebookAdsAuth} from './auth/facebook.auth';
 import {FacebookAdsConnector} from './connectors/facebook_ads/facebook_ads.connector';
+
 const providerAuth = new FacebookAdsAuth();
 
 export const facebook: Dictionary = {

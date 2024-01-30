@@ -5,7 +5,7 @@ import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/c
 
 const providerAuth = new CriteoAuth();
 
-const criteoConnector = new CriteoConnector(database(), firestore(), auth());
+const criteoConnector = new CriteoConnector(database(), firestore(), auth(), storage());
 const criteoConnectorScheduler = new ConnectorScheduler(criteoConnector, database(), firestore(), storage());
 
 export const criteo = {

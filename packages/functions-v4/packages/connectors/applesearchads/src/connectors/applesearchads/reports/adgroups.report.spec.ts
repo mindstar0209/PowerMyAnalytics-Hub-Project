@@ -52,7 +52,12 @@ describe('AppleSearchAdsAdGroupsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new AppleSearchAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AppleSearchAdsConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new AppleSearchAdsAdGroupsReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

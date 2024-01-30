@@ -4,6 +4,7 @@ import {ShopifyAccount} from '../../../shopify.account';
 import {ShopifyBaseReportConfig} from './_base.report';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
+import {vatNames} from '../constants';
 
 export class ShopifyOrdersReport extends ConnectorReport {
   type = 'orders';
@@ -40,7 +41,7 @@ export class ShopifyOrdersReport extends ConnectorReport {
       } else {
         let vat: boolean,
           vatRate = 0;
-        if (datum.tax_lines.length && ['VAT', 'MwSt', 'Moms'].includes(datum.tax_lines[0].title)) {
+        if (datum.tax_lines.length && vatNames.includes(datum.tax_lines[0].title.toUpperCase())) {
           vat = true;
           vatRate = datum.tax_lines[0].rate;
         }

@@ -6,7 +6,7 @@ import {AppleSearchAdsAuth} from './auth/applesearchads.auth';
 const providerAuth = new AppleSearchAdsAuth();
 
 import {AppleSearchAdsConnector} from './connectors/applesearchads/applesearchads.connector'; // TODO move up to imports
-const applesearchadsConnector = new AppleSearchAdsConnector(database(), firestore(), auth());
+const applesearchadsConnector = new AppleSearchAdsConnector(database(), firestore(), auth(), storage());
 const applesearchadsConnectorScheduler = new ConnectorScheduler(
   applesearchadsConnector,
   database(),

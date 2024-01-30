@@ -51,7 +51,12 @@ describe('CampaignMonitorListsDimensionsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new CampaignMonitorConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new CampaignMonitorListsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     undefined,

@@ -14,6 +14,7 @@ import {OutbrainPerformanceGeoReport} from './reports/performance_geo.report';
 import {OutbrainPerformanceContentReport} from './reports/performance_content.report';
 import {OutbrainCampaignsReport} from './reports/campaigns.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Storage} from '@google-cloud/storage';
 
 export class OutbrainConnector extends Connector<OutbrainAccount> {
   type = 'outbrain';
@@ -55,8 +56,8 @@ export class OutbrainConnector extends Connector<OutbrainAccount> {
     templateId: '7066484c-5910-4394-832e-0fba7fb32662',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 

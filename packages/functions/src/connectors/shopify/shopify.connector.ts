@@ -11,7 +11,7 @@ import {
 } from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {innerQuery} from './shopify.config';
+import {innerQuery, vatNames} from './shopify.config';
 import * as express from 'express';
 import {Request, RequestHandler} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
@@ -376,7 +376,7 @@ export class ShopifyConnector extends MigratedDataConnector<
             } else {
               let vat: boolean,
                 vatRate = 0;
-              if (datum.tax_lines.length && ['VAT', 'MwSt', 'Moms'].includes(datum.tax_lines[0].title)) {
+              if (datum.tax_lines.length && vatNames.includes(datum.tax_lines[0].title)) {
                 vat = true;
                 vatRate = datum.tax_lines[0].rate;
               }

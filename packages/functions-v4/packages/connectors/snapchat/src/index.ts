@@ -9,7 +9,7 @@ SnapchatAPIClient.rtdb = database();
 
 const providerAuth = new SnapchatAuth();
 
-const snapchatConnector = new SnapchatConnector(database(), firestore(), auth());
+const snapchatConnector = new SnapchatConnector(database(), firestore(), auth(), storage());
 const snapchatConnectorScheduler = new ConnectorScheduler(snapchatConnector, database(), firestore(), storage());
 
 export const snapchat: Dictionary = {

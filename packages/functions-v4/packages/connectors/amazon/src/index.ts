@@ -5,7 +5,7 @@ import {AmazonAuth} from './auth/amazon.auth';
 
 const providerAuth = new AmazonAuth();
 
-const amazonConnector = new AmazonConnector(database(), firestore(), auth());
+const amazonConnector = new AmazonConnector(database(), firestore(), auth(), storage());
 const amazonConnectorScheduler = new ConnectorScheduler(amazonConnector, database(), firestore(), storage());
 
 export const amazon = {

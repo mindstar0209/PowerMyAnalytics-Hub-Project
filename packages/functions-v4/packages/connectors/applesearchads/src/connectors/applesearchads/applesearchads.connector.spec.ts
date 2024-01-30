@@ -11,7 +11,8 @@ describe('AppleSearchAds Connector', () => {
     testEnvironment.connector = new AppleSearchAdsConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

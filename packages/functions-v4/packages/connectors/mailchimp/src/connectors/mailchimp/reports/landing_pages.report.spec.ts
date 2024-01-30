@@ -75,7 +75,12 @@ describe('Mailchimp Landing pages report', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new MailchimpConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new MailchimpConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new MailchimpLandingPagesReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'published_at'

@@ -11,7 +11,8 @@ describe('Quora Connector', () => {
     testEnvironment.connector = new QuoraConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

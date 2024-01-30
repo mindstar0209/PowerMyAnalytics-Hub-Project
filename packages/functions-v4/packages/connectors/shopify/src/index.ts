@@ -5,7 +5,7 @@ import {ShopifyConnectorScheduler} from '@pma-functions/connectors-shopify/src/c
 
 const providerAuth = new ShopifyAuth();
 
-const shopifyConnector = new ShopifyConnector(database(), firestore(), auth());
+const shopifyConnector = new ShopifyConnector(database(), firestore(), auth(), storage());
 const shopifyConnectorScheduler = new ShopifyConnectorScheduler(shopifyConnector, database(), firestore(), storage());
 
 export const shopify = {

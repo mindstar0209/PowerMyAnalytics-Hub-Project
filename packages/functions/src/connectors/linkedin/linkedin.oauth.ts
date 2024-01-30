@@ -124,7 +124,6 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     const extras = [];
     if ('metadata' in json) {
       if (json.metadata.nextPageToken) {
-        // regular pagination
         console.log('in nexPageToken pagination');
         otherParams.pageToken = json.metadata.nextPageToken;
 

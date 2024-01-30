@@ -1,6 +1,5 @@
 import expect from 'expect';
 import {equallySplitDateRange, splitDateRange} from './split-date-range';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 describe('Date Array', () => {
   it('dateSensitive = 1 should return date ranges array where start date is the end date', () => {
@@ -29,27 +28,25 @@ describe('Date Array', () => {
     expect(arr[0].end).toEqual(new Date('2019-04-15'));
   });
 
-  it('should return date ranges with gap depended on dateSensitive', () => {
+  it('dateSensitive dictionary should return date ranges array with 5 days gap', () => {
     const start = new Date('2019-04-04');
-    const end = new Date('2019-05-15');
+    const end = new Date('2019-04-15');
 
-    const dateSensitive: Dictionary = {gap1: 30, gap2: 1};
-    let secondaryValue = 'gap1';
-    let arr = splitDateRange({start, end}, dateSensitive, 'mock', secondaryValue);
+    const arr = splitDateRange({start, end}, {abc: 5}, 'abc');
 
-    expect(arr.length).toEqual(2);
-
-    secondaryValue = 'gap2';
-    arr = splitDateRange({start, end}, dateSensitive, 'mock', secondaryValue);
-
-    expect(arr.length).toEqual(42);
+    expect(arr[2].start).toEqual(new Date('2019-04-04'));
+    expect(arr[2].end).toEqual(new Date('2019-04-05'));
+    expect(arr[1].start).toEqual(new Date('2019-04-06'));
+    expect(arr[1].end).toEqual(new Date('2019-04-10'));
+    expect(arr[0].start).toEqual(new Date('2019-04-11'));
+    expect(arr[0].end).toEqual(new Date('2019-04-15'));
   });
 
-  it('Falsy dateSensitive should return date ranges array with 60 days gap', () => {
+  it('dateSensitive dictionary when key not found should return date ranges array with 60 days gap', () => {
     const start = new Date('2019-04-04');
     const end = new Date('2019-06-06');
 
-    const arr = splitDateRange({start, end}, false);
+    const arr = splitDateRange({start, end}, {abc: 5}, 'xyz');
 
     expect(arr.length).toEqual(2);
     expect(arr[1].start).toEqual(new Date('2019-04-04'));
@@ -57,21 +54,34 @@ describe('Date Array', () => {
     expect(arr[0].start).toEqual(new Date('2019-04-08'));
     expect(arr[0].end).toEqual(new Date('2019-06-06'));
   });
+});
 
-  it('Exclusive date range should return 3 objects in the array', () => {
-    const start = new Date('2019-06-01');
-    const end = new Date('2019-06-08');
+it('Falsy dateSensitive should return date ranges array with 60 days gap', () => {
+  const start = new Date('2019-04-04');
+  const end = new Date('2019-06-06');
 
-    const arr = splitDateRange({start, end, exclusive: true}, 3);
+  const arr = splitDateRange({start, end}, false);
 
-    expect(arr.length).toEqual(3);
-    expect(arr[2].start).toEqual(new Date('2019-06-01'));
-    expect(arr[2].end).toEqual(new Date('2019-06-03'));
-    expect(arr[1].start).toEqual(new Date('2019-06-03'));
-    expect(arr[1].end).toEqual(new Date('2019-06-06'));
-    expect(arr[0].start).toEqual(new Date('2019-06-06'));
-    expect(arr[0].end).toEqual(new Date('2019-06-08'));
-  });
+  expect(arr.length).toEqual(2);
+  expect(arr[1].start).toEqual(new Date('2019-04-04'));
+  expect(arr[1].end).toEqual(new Date('2019-04-07'));
+  expect(arr[0].start).toEqual(new Date('2019-04-08'));
+  expect(arr[0].end).toEqual(new Date('2019-06-06'));
+});
+
+it('Exclusive date range should return 3 objects in the array', () => {
+  const start = new Date('2019-06-01');
+  const end = new Date('2019-06-08');
+
+  const arr = splitDateRange({start, end, exclusive: true}, 3);
+
+  expect(arr.length).toEqual(3);
+  expect(arr[2].start).toEqual(new Date('2019-06-01'));
+  expect(arr[2].end).toEqual(new Date('2019-06-03'));
+  expect(arr[1].start).toEqual(new Date('2019-06-03'));
+  expect(arr[1].end).toEqual(new Date('2019-06-06'));
+  expect(arr[0].start).toEqual(new Date('2019-06-06'));
+  expect(arr[0].end).toEqual(new Date('2019-06-08'));
 });
 
 describe('Date Array', () => {

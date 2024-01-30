@@ -80,41 +80,31 @@ export class AffiliateDialogComponent extends BaseComponent implements OnInit {
   }
 
   async onSubmit() {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {content: 'Confirm this transaction?'},
-      maxWidth: '150vw',
-    });
-    dialogRef.afterClosed().subscribe(async confirmed => {
-      if (confirmed) {
-        this.store.dispatch(new StartProcessing());
+    this.store.dispatch(new StartProcessing());
 
-        const params: AffiliateTransaction = {
-          subscriptionId: this.form.get('subscription.subscriptionId')?.value,
-          sscid: this.form.get('clickId.sscid')?.value,
-          amount: this.form.get('subscription.amount')?.value,
-          transtype: this.form.get('affiliate.type')?.value,
-        };
+    const params: AffiliateTransaction = {
+      subscriptionId: this.form.get('subscription.subscriptionId')?.value,
+      sscid: this.form.get('clickId.sscid')?.value,
+      amount: this.form.get('subscription.amount')?.value,
+      transtype: this.form.get('affiliate.type')?.value,
+    };
 
-        try {
-          const response: any = await this.affiliateService.newTransaction(params);
-          if (response.status === 200) {
-            this.snackBar.open(`Successfully submitted`, 'Close', {
-              duration: 3000,
-            });
-          }
-        } catch (e) {
-          console.error(e);
-          this.snackBar.open('Failed to submit', 'Close', {
-            duration: 3000,
-          });
-        } finally {
-          this.store.dispatch(new StopProcessing());
-          this.close();
-        }
-      } else {
-        console.log('Transaction submission cancelled by the user.');
+    try {
+      const response: any = await this.affiliateService.newTransaction(params);
+      if (response.status === 200) {
+        this.snackBar.open(`Successfully submitted`, 'Close', {
+          duration: 3000,
+        });
       }
-    });
+    } catch (e) {
+      console.error(e);
+      this.snackBar.open('Failed to submit', 'Close', {
+        duration: 3000,
+      });
+    } finally {
+      this.store.dispatch(new StopProcessing());
+      this.close();
+    }
   }
 
   getSscid() {

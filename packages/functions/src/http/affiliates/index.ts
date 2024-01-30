@@ -10,7 +10,7 @@ const app = express();
 app.use(cors({origin: true}));
 
 app.use(anyAuthMiddleware);
-app.post('/get-sscid', AffiliatesController.getClickId);
+app.get('/get-sscid', AffiliatesController.getClickId);
 app.post('/new', AffiliatesController.newTransaction);
 app.use(errorMiddleware);
 

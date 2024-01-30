@@ -10,10 +10,6 @@ import {AffiliateTransaction} from '../admin-manage-affiliates/admin-manage-affi
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {MatDialog} from '@angular/material/dialog';
 
-export interface SscidResponse extends Response {
-  sscid: string;
-}
-
 export interface AffiliateTransactionType {
   lead: 'lead';
   sale: 'sale';
@@ -100,8 +96,7 @@ export class AffiliateDialogComponent extends BaseComponent implements OnInit {
         };
 
         try {
-          const response = await this.affiliateService.newTransaction(params);
-          console.log(response);
+          const response: any = await this.affiliateService.newTransaction(params);
           if (response.status === 200) {
             this.snackBar.open(`Successfully submitted`, 'Close', {
               duration: 3000,
@@ -124,12 +119,9 @@ export class AffiliateDialogComponent extends BaseComponent implements OnInit {
 
   getSscid() {
     this.store.dispatch(new StartProcessing());
-    // chris's affiliate ID '140936'
     try {
-      this.affiliateService.getClickId(this.form.value.affiliate.affiliateId).then((response: SscidResponse) => {
-        console.log(response.body, response.sscid, response);
+      this.affiliateService.getClickId(this.form.value.affiliate.affiliateId).then((response: any) => {
         this.sscid = response.sscid ? response.sscid : 'Error - Check affiliate ID';
-        console.log(this.sscid, this.form.get('clickId.sscid')?.value);
         this.form.get('clickId.sscid')?.setValue(this.sscid);
         this.store.dispatch(new StopProcessing());
       });

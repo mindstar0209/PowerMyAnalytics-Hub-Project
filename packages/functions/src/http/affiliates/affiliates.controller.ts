@@ -3,7 +3,10 @@ import fetch from 'node-fetch';
 
 export class AffiliatesController {
   static getClickId = async (req: Request, res: Response) => {
-    const affiliateId = req.body.affiliateId;
+    const affiliateId = req.query.affiliateId as string;
+    if (!affiliateId) {
+      return res.status(400).json({error: 'Missing affiliateId parameter'});
+    }
     // default merchant is pma
     const affiliateUrl = `https://shareasale.com/r.cfm?b=252050&u=${affiliateId}&m=29056&urllink=&afftrack=`;
 
@@ -14,9 +17,9 @@ export class AffiliatesController {
       const parsedUrl = new URL(finalUrl);
       const sscid = parsedUrl.searchParams.get('shrsl_analytics_sscid');
 
-      res.json({sscid});
+      return res.json({sscid});
     } catch (error) {
-      res.status(500).json({error: 'Error fetching affiliate link'});
+      return res.status(500).json({error: 'Error fetching affiliate link'});
     }
   };
   static newTransaction = async (req: Request, res: Response) => {

@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {BaseService} from '@core/services/base.service';
 import {first} from 'rxjs/operators';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import {environment} from '../../../../environments/environment';
 import {AffiliateTransaction} from '../../../organizations/organization/admin/admin-manage-affiliates/admin-manage-affiliates.component';
 
@@ -14,10 +14,11 @@ export class AffiliateService extends BaseService {
     super();
   }
   getClickId(affiliateId) {
+    const params = new HttpParams().set('affiliateId', affiliateId);
     return this.http
-      .post(this.endpoint + '/get-sscid', {affiliateId})
+      .get<Response>(this.endpoint + '/get-sscid', {params})
       .pipe(first())
-      .toPromise() as Promise<Response>;
+      .toPromise();
   }
   newTransaction(params: AffiliateTransaction) {
     return this.http

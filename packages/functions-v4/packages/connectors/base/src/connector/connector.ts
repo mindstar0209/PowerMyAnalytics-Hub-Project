@@ -247,14 +247,14 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
       source: (req.query.source as any) || null,
     };
 
-    // Will throw an error if the date range is invalid
-    validateDateRange(params.dateRange);
-
     const organization = res.locals.organizationSnapshot;
 
     const report = new ConnectorReporter(this, organization, account, params, reqParams, schema);
     await report.log();
     try {
+      // Will throw an error if the date range is invalid
+      validateDateRange(params.dateRange);
+
       await report.init();
       // TODO use streamed response like v3
       const response = JSON.stringify(await report.get());

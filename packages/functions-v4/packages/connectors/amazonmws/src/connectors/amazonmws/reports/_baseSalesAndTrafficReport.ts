@@ -59,6 +59,7 @@ export class AmazonMWSBaseSalesAndTraffic extends BaseReports {
           const currencyCode = item.salesByAsin.orderedProductSales.currencyCode;
 
           delete salesByAsin.orderedProductSales;
+          // TODO check if can translate currency to marketplace_id
           const orders = await this.getOrdersRows(account, asin, currencyCode, dateRange);
           const orderedProductSales = orders.reduce((accumulator: any, currentPrice: any) => {
             return accumulator + currentPrice.item_price;

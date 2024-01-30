@@ -117,17 +117,11 @@ export class AdminOrganizationLookupComponent extends BaseComponent implements O
   }
 
   canAddSelfToOrganization(organizationId: string) {
-    if (this.userOrganizations.indexOf(organizationId) === -1) {
-      return true;
-    }
-    return false;
+    return this.userOrganizations.indexOf(organizationId) === -1;
   }
 
   canRemoveSelfFromOrganization(organizationId: string) {
-    if (this.userOrganizations.indexOf(organizationId) !== -1) {
-      return true;
-    }
-    return false;
+    return this.userOrganizations.indexOf(organizationId) !== -1;
   }
 
   addSelfToOrganization(organizationId: string) {

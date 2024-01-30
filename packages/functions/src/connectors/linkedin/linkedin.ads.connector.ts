@@ -448,7 +448,7 @@ export class LinkedInAdsConnector extends DataConnector<
       'creatives',
       {
         q: 'criteria',
-        count: 100, // must be 100 because of #2923 that errored when asking for 1000, and also campaign should have maximum 100 creatives anyway
+        pageSize: 100, // must be 100 because of #2923 that errored when asking for 1000, and also campaign should have maximum 100 creatives anyway
         ...searchParams,
       },
       {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
@@ -465,7 +465,7 @@ export class LinkedInAdsConnector extends DataConnector<
       'campaigngroups',
       {
         q: 'search',
-        count: 1000,
+        pageSize: 1000,
       },
       {
         ...LinkedInApiVersionHeaders,
@@ -482,7 +482,7 @@ export class LinkedInAdsConnector extends DataConnector<
       'campaigns',
       {
         q: 'search',
-        count: 1000,
+        pageSize: 1000,
       },
       {
         ...LinkedInApiVersionHeaders,

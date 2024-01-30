@@ -122,7 +122,15 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     }
 
     const extras = [];
-    if ('paging' in json) {
+    if ('metadata' in json) {
+      if (json.metadata.nextPageToken) {
+        // regular pagination
+        console.log('in Linkedin Ads pagination');
+        otherParams.pageToken = json.metadata.nextPageToken;
+
+        extras.push(new PaginationComplexResponse(otherParams));
+      }
+    } else if ('paging' in json) {
       if (json.elements.length === json.paging.count) {
         // regular pagination
         console.log('in pagination');

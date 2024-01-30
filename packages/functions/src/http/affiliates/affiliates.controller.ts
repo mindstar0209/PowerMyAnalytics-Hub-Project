@@ -2,7 +2,7 @@ import {Request, Response} from 'express';
 import fetch from 'node-fetch';
 
 export class AffiliatesController {
-  static getClickId = async (req: Request, res: Response) => {
+  static readonly getClickId = async (req: Request, res: Response) => {
     const affiliateId = req.query.affiliateId as string;
     if (!affiliateId) {
       return res.status(400).json({error: 'Missing affiliateId parameter'});
@@ -22,7 +22,7 @@ export class AffiliatesController {
       return res.status(500).json({error: 'Error fetching affiliate link'});
     }
   };
-  static newTransaction = async (req: Request, res: Response) => {
+  static readonly newTransaction = async (req: Request, res: Response) => {
     const subscriptionId = req.body.subscriptionId;
     const sscid = req.body.sscid;
     const amount = req.body.amount || 0.0;

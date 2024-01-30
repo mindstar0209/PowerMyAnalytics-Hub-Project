@@ -7,7 +7,6 @@ import {Select, Store} from '@ngxs/store';
 import {StartProcessing, StopProcessing} from '@store/app/app.actions';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {AffiliateTransaction} from '../admin-manage-affiliates/admin-manage-affiliates.component';
-import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {MatDialog} from '@angular/material/dialog';
 
 export interface AffiliateTransactionType {

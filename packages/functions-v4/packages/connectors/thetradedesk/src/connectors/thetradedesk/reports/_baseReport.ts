@@ -27,6 +27,8 @@ export abstract class TheTradeDeskBaseReport extends ConnectorReport<TheTradeDes
     };
   }
 
+  // TODO add build data
+
   async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskBaseReportConfig) {
     const adAccount = (account.advertisers || []).find(a => a.id === config.advertiser_id);
     if (!adAccount) {

@@ -200,7 +200,18 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     // Assign images to templates
     this.templates.forEach(template => {
       template.images = this.templateImages.filter(i => i.templateId === template.id);
-      template.images.sort((a, b) => (a.number > b.number ? 1 : -1));
+
+      // Assuming screenshotNameOrderList is available in the template
+      if (template.screenshotNameOrderList) {
+        template.images.sort((a, b) => {
+          return (
+            template.screenshotNameOrderList.indexOf(a.title + '.png') -
+            template.screenshotNameOrderList.indexOf(b.title + '.png')
+          );
+        });
+      } else {
+        template.images.sort((a, b) => (a.number > b.number ? 1 : -1));
+      }
     });
 
     this.isLoadedAll = true;

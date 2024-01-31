@@ -94,6 +94,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
   data: DialogData;
   dialogTitle: string;
   previewImages: string[] = [];
+  orderedFileNames: string[] = [];
   formGroup: FormGroup;
 
   rows: number;
@@ -334,6 +335,8 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
 
   drop(event: CdkDragDrop<string[]>) {
     moveItemInArray(this.previewImages, event.previousIndex, event.currentIndex);
+    moveItemInArray(this.currentFile, event.previousIndex, event.currentIndex);
+    this.updateOrderedFileNames();
   }
 
   selectFile(event: Event): void {
@@ -351,10 +354,15 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
 
           reader.readAsDataURL(file);
         }
+        this.updateOrderedFileNames();
       }
     } catch (error) {
       this.store.dispatch(new DisplayError(error));
     }
+  }
+
+  updateOrderedFileNames() {
+    this.orderedFileNames = this.currentFile.map(file => file.name);
   }
 
   deletePreview(index: number) {
@@ -403,6 +411,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
         modes: data.modes.map(state => state.name.toLowerCase()),
         status: this.platforms.value === 'sheets' ? 'hidden' : 'active',
         icon: 'none',
+        screenshotNameOrderList: this.orderedFileNames,
       } as Template;
       return val.callback ? val.callback() : null;
     } catch (error) {

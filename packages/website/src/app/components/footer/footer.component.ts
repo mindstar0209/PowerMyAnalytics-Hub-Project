@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, Input, OnInit} from '@angular/core';
+import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
 
 @Component({
   selector: 'app-footer',
@@ -8,6 +8,7 @@ import {ChangeDetectionStrategy, Component, Input, OnInit} from '@angular/core';
 })
 export class FooterComponent {
   @Input() isLoginRoute: boolean;
+  year = new Date().getFullYear();
 
   links: Array<{text: string; href: string}> = [
     {text: 'privacy', href: 'https://www.powermyanalytics.com/privacy/'},

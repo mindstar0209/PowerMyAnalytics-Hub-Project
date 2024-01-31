@@ -123,6 +123,8 @@
 
   "app.nav.modeLight": "Switch to light mode",
   "app.nav.modeDark": "Switch to dark mode",
+  "app.nav.userMode": "Switch to user mode",
+  "app.nav.adminMode": "Switch to admin mode",
 
   "app.nav.auth.notifications.titlePage": "Notifications",
   "app.nav.auth.notifications.count": " {count, plural, =0 {} one {You've got 1 new notification} other {You've got # new notifications}}",

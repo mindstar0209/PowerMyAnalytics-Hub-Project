@@ -73,6 +73,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
   @Output() action: Subject<boolean> = new Subject();
   @Output() newTemplate: Template;
   @Output() currentFile: File[] = [];
+  @Output() updateCurrentFile: File[] = [];
   @Output() existedImages: string[] = [];
   @Input() actions?: AddDialogAction[] = [
     {
@@ -111,6 +112,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
     this.rows = 3;
     this.dialogTitle = input.title;
     this.currentFile = [];
+    this.updateCurrentFile = [];
     this.actions = (input && input.actions) || this.actions;
 
     this.formGroup = new FormGroup({
@@ -128,6 +130,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
     this.isSaving = false;
     this.getConnectors({dispatch: () => {}});
     this.currentFile = [];
+    this.updateCurrentFile = [];
 
     this.formGroup.get('numberCtrl').valueChanges.subscribe(value => {
       if (value < 1) {
@@ -336,6 +339,8 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
   drop(event: CdkDragDrop<string[]>) {
     moveItemInArray(this.previewImages, event.previousIndex, event.currentIndex);
     moveItemInArray(this.currentFile, event.previousIndex, event.currentIndex);
+    moveItemInArray(this.existedImages, event.previousIndex, event.currentIndex);
+    moveItemInArray(this.updateCurrentFile, event.previousIndex, event.currentIndex);
     this.updateOrderedFileNames();
   }
 
@@ -363,12 +368,14 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
 
   updateOrderedFileNames() {
     this.orderedFileNames = this.currentFile.map(file => file.name);
+    this.orderedFileNames = this.updateCurrentFile.map(file => file.name);
   }
 
   deletePreview(index: number) {
     try {
       this.previewImages = this.previewImages.filter((item, idx) => idx !== index);
       this.currentFile = this.currentFile.filter((item, idx) => idx !== index);
+      this.updateCurrentFile = this.updateCurrentFile.filter((item, idx) => idx !== index);
     } catch (error) {
       this.store.dispatch(new DisplayError(error));
     }
@@ -413,6 +420,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
         icon: 'none',
         screenshotNameOrderList: this.orderedFileNames,
       } as Template;
+      this.orderedFileNames = [];
       return val.callback ? val.callback() : null;
     } catch (error) {
       this.store.dispatch(new DisplayError(error));

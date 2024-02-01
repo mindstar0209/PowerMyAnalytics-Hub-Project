@@ -242,7 +242,7 @@ export class GoogleAnalyticsConnector extends DataConnector<
         const responseData = res.reports
           .map((r: any) => {
             const rows = r.data.rows || [];
-            const isContainsSampledData = r.data.samplesReadCounts ? 1 : 0;
+            const isContainsSampledData = r.data.samplesReadCounts || r.data.samplingSpaceSize ? 1 : 0;
 
             return rows.map((row: any) => ({...row, isContainsSampledData}));
           })

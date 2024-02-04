@@ -83,6 +83,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     'utm_medium',
     'utm_content',
     'utm_term',
+    'forms',
     'forms_daily',
     'pages',
     'landing_pages',

@@ -10,7 +10,7 @@ import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {TemplateImage, TemplateModel} from '../../../../../shared/types/template';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {MatDialog} from '@angular/material/dialog';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {AngularFireStorage} from '@angular/fire/compat/storage';
 import {cloneDeep} from 'lodash';
 import {TemplateDialogComponent} from './components/template-dialog/template-dialog.component';
@@ -19,6 +19,7 @@ import {TemplateAddDialogComponent} from './components/template-add-dialog/templ
 import {AddTemplate} from '@core/store/templates/templates.actions';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TemplateFileUploadService} from '@core/services/template-file-upload/templatefileupload.service';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 
 @Component({
   selector: 'app-templates',
@@ -29,6 +30,8 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
   @Select(state => state.templates) templatesState$: Observable<TemplatesStateModel>;
+
+  loaderDialog: MatDialogRef<ProgressComponent>;
 
   // State
   isLoadedTemplates = false;
@@ -93,6 +96,8 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {disableClose: true, panelClass: 'custom-loading-dialog'});
+
     // Get template images from storage
     this.getTemplateImages();
 
@@ -202,6 +207,10 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     });
 
     this.isLoadedAll = true;
+
+    if (this.isLoadedAll && this.loaderDialog) {
+      this.loaderDialog.close();
+    }
   }
 
   openTemplateDirect(template: TemplateModel) {

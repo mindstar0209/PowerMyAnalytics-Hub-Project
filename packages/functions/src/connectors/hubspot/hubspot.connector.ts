@@ -779,26 +779,15 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
             formsDimensionsMap[form.guid] = this.formDimensions(form);
           });
 
-          // TODO after adding formTypes: 'ALL' - shouldn't get to this code
-          // not all forms are being retrieved from formsReq endpoint, ask individually. contact hubspot if this solution make problems
-          await Promise.all(
-            res
-              .map((datum: any) => datum.breakdown)
-              .filter((f: any) => !formsDimensionsMap[f])
-              .map(async (f: any) => {
-                try {
-                  const formReq = await this.provider.request(`forms/v2/forms/${f}`, account.token, 'form');
-                  const formRes = formReq.data;
-                  formsDimensionsMap[f] = this.formDimensions(formRes);
-                } catch (e) {
-                  // form not found
-                  if (!(e.message.indexOf('No form found') > -1)) {
-                    throw e;
-                  }
-                  console.log('form not found', e.message);
-                }
-              })
-          );
+          res
+            .map((datum: any) => datum.breakdown)
+            .filter((f: any) => !formsDimensionsMap[f])
+            .map((f: any) => {
+              formsDimensionsMap[f] = {
+                form_name: `Deleted form ${f}`,
+                form_type: 'DELETED',
+              };
+            });
         }
 
         report = res.map((datum: any) => {

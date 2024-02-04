@@ -131,17 +131,23 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
           res.map(async (t: any) => {
             if (
               t.fromEmailAddress &&
-              ((t.type === 'Payment' && t.status !== 'Unclaimed' && t.status !== 'Denied') || t.type === 'Refund')
+              ((t.type === 'Payment' && t.status !== 'Unclaimed' && t.status !== 'Denied' && t.status !== 'Returned') ||
+                t.type === 'Refund')
             ) {
-              const details = await this.provider.request(
-                'GetTransactionDetails',
-                account.token,
-                'transactionDetails',
-                {
-                  TransactionID: t.transaction_ID,
-                }
-              );
-              return this.buildDataTransactionDetails(t, details.data);
+              try {
+                const details = await this.provider.request(
+                  'GetTransactionDetails',
+                  account.token,
+                  'transactionDetails',
+                  {
+                    TransactionID: t.transaction_ID,
+                  }
+                );
+                return this.buildDataTransactionDetails(t, details.data);
+              } catch (e) {
+                console.log('Error getting transaction details', e);
+                return [t];
+              }
             } else {
               return [t];
             }

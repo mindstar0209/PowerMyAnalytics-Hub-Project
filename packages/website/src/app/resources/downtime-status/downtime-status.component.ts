@@ -9,6 +9,8 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {EntityLogModel} from '@pma/shared/types/logs';
 import {filter, map, takeUntil, tap} from 'rxjs/operators';
 import {UserModel} from '@pma/shared/types/user';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 
 @Component({
   selector: 'app-downtime-status',
@@ -18,6 +20,8 @@ import {UserModel} from '@pma/shared/types/user';
 export class DowntimeStatusComponent extends BaseComponent implements OnInit, OnDestroy {
   @Select(state => state.connectors) connectorsState$: Observable<ConnectorsStateModel>;
   @Select(state => state.auth.user) user$: Observable<UserModel>;
+
+  loaderDialog: MatDialogRef<ProgressComponent>;
 
   days = new Array(7)
     .fill(Date.now())
@@ -45,11 +49,15 @@ export class DowntimeStatusComponent extends BaseComponent implements OnInit, On
     'sql',
   ];
 
-  constructor(private store: Store) {
+  constructor(private store: Store, private dialog: MatDialog) {
     super();
   }
 
   ngOnInit() {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      disableClose: true,
+      panelClass: 'custom-loading-dialog',
+    });
     this.store.dispatch(new SyncTemplateStatuses());
 
     this.connectorsState$
@@ -106,6 +114,7 @@ export class DowntimeStatusComponent extends BaseComponent implements OnInit, On
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+    this.loaderDialog.close();
   }
 
   ngOnDestroy() {

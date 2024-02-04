@@ -322,15 +322,24 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      disableClose: true,
+      panelClass: 'custom-loading-dialog',
+    });
     this.initSubscribeReports();
     this.initSubscribeReportEdit();
     // this.initSubscribeReportEditIframe();
     this.initSubscibeExports();
 
     this.pmaService.snackbar = this.snackBar;
+    this.loaderDialog.close();
   }
 
   initSubscribeReportEditIframe() {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      disableClose: true,
+      panelClass: 'custom-loading-dialog',
+    });
     // Observable of sanitized iframe URL
     this.sanitizedIframeUrl$ = this.user$.pipe(
       filter(Boolean),
@@ -388,6 +397,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       },
       false
     );
+    this.loaderDialog.close();
   }
 
   initSubscribeReports() {
@@ -1081,7 +1091,10 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.reportEditState = 'edit';
     this.reportEditId = report.id;
     this.validateReportName();
-    this.loaderDialog = this.dialog.open(ProgressComponent, {disableClose: true});
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      disableClose: true,
+      panelClass: 'custom-loading-dialog',
+    });
 
     this.store
       .dispatch(new SetConnectorAction(connector))
@@ -1226,6 +1239,10 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
 
   async reportAddOrUpdate() {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      disableClose: true,
+      panelClass: 'custom-loading-dialog',
+    });
     // Get friendly report summary
     const friendly = this.reportsService.getReportFriendly(
       false,
@@ -1295,6 +1312,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
     this.snackBar.open(message, null, {duration: 3000});
     this.reportListBack();
+    this.loaderDialog.close();
   }
   validateReportName() {
     this.reportNameError = false;
@@ -1444,6 +1462,10 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
 
   async reportRefresh(report: ReportDefinitionModel, isFullScreen: boolean) {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      disableClose: true,
+      panelClass: 'custom-loading-dialog',
+    });
     // Refresh the report
     this.isReportPreview = true;
     this.isReportPreviewFullScreen = isFullScreen;
@@ -1536,6 +1558,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         this.prepareData(report);
       }
     }
+    this.loaderDialog.close();
   }
 
   prepareErrorMessage(message: string) {

@@ -103,7 +103,7 @@
             <div *ngIf="organizationStats.jobsCount > 0" class="widget-title-lg">
               {{ t('widget.stats.jobsCount', {jobsCount: organizationStats.jobsCount | number}) }}
             </div>
-            <mat-spinner *ngIf="organizationStats.jobsCount === 0" diameter="32" class="widget-spinner"></mat-spinner>
+            <!-- <mat-spinner *ngIf="organizationStats.jobsCount === 0" diameter="32" class="widget-spinner"></mat-spinner> -->
             <div class="widget-message text-secondary">
               {{ t('widget.stats.jobsCountLabel') }}
             </div>

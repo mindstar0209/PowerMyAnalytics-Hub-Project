@@ -16,7 +16,7 @@
 
     <br />
     <div *ngIf="connectorsState$ | async as connectors">
-      <table *ngIf="connectors.isInitialized; else loadConnectors">
+      <table *ngIf="connectors.isInitialized">
         <thead>
           <tr>
             <td></td>
@@ -48,7 +48,7 @@
                         class="color-green"
                         [matTooltip]="
                           'resources.downtime-status.lastVerified'
-                            | transloco: {date: connectors.templateStatus[connector.type] | date: 'medium'}
+                            | transloco : {date: connectors.templateStatus[connector.type] | date : 'medium'}
                         "
                         [matTooltipClass]="'explanation-tooltip'"
                         >check_circle
@@ -105,7 +105,7 @@
                         fontSet="material-icons-outlined"
                         class="historic"
                         [matMenuTriggerFor]="errorMenu"
-                        [matTooltip]="log.createdAt | date: 'shortTime'"
+                        [matTooltip]="log.createdAt | date : 'shortTime'"
                         [matTooltipClass]="'explanation-tooltip'"
                         [style.color]="logColor(log)"
                         [style.left]="getLogOffset(log) + '%'"
@@ -115,7 +115,7 @@
                       <mat-menu #errorMenu>
                         <div class="error-menu">
                           <ng-container *ngFor="let page of log.params.pages; let i = index">
-                            <h6>{{ 'resources.downtime-status.page' | transloco: {page: page} }}</h6>
+                            <h6>{{ 'resources.downtime-status.page' | transloco : {page: page} }}</h6>
                             <p *ngIf="log.params.messages" class="error-message">
                               {{ log.params.messages[i] }}
                               <ng-container *ngIf="getExecutionId(log.params.messages[i]) as execId">
@@ -145,7 +145,7 @@
                         class="color-green"
                         [matTooltip]="
                           'resources.downtime-status.lastVerified'
-                            | transloco: {date: connectors.templateStatus[connector.type] | date: 'medium'}
+                            | transloco : {date: connectors.templateStatus[connector.type] | date : 'medium'}
                         "
                         [matTooltipClass]="'explanation-tooltip'"
                         >check_circle
@@ -159,9 +159,9 @@
         </tbody>
       </table>
 
-      <ng-template #loadConnectors>
+      <!-- <ng-template #loadConnectors>
         <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
-      </ng-template>
+      </ng-template> -->
     </div>
   </div>
 </ng-container>

@@ -8,6 +8,8 @@ import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {SheetModel} from '@pma/shared/types/sheets';
 import {UserModel} from '@pma/shared/types/user';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 
 @Component({
   selector: 'app-google-sheets',
@@ -20,7 +22,7 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
 
   connectionsCount = 0;
-
+  loaderDialog: MatDialogRef<ProgressComponent>;
   user: UserModel;
   userIsOwner = false;
 
@@ -38,11 +40,15 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
     {name: 'Not used by me', value: 'userNot'},
   ];
 
-  constructor() {
+  constructor(private dialog: MatDialog) {
     super();
   }
 
   ngOnInit() {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      disableClose: true,
+      panelClass: 'custom-loading-dialog',
+    });
     // Get current user
     this.user$
       .pipe(
@@ -83,6 +89,7 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+    this.loaderDialog.close();
   }
 
   filterSheets() {

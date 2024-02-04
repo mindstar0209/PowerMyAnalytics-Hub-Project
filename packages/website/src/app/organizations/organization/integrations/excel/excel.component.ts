@@ -8,6 +8,8 @@ import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {SheetModel} from '@pma/shared/types/sheets';
 import {UserModel} from '@pma/shared/types/user';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 
 @Component({
   selector: 'app-excel',
@@ -20,7 +22,7 @@ export class ExcelComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
 
   connectionsCount = 0;
-
+  loaderDialog: MatDialogRef<ProgressComponent>;
   user: UserModel;
   userIsOwner = false;
 
@@ -39,11 +41,15 @@ export class ExcelComponent extends BaseComponent implements OnInit {
     // {name: 'Not owned by me', value: 'ownerNot'},
   ];
 
-  constructor() {
+  constructor(private dialog: MatDialog) {
     super();
   }
 
   ngOnInit() {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      disableClose: true,
+      panelClass: 'custom-loading-dialog',
+    });
     // Get current user
     this.user$
       .pipe(
@@ -84,6 +90,7 @@ export class ExcelComponent extends BaseComponent implements OnInit {
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+    this.loaderDialog.close();
   }
 
   filterSheets() {

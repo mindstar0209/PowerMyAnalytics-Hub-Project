@@ -1,5 +1,5 @@
 import {Component, OnInit} from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {ActivatedRoute, Router} from '@angular/router';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
@@ -11,6 +11,7 @@ import {distinctUntilChanged, filter, first, map, takeUntil, tap} from 'rxjs/ope
 import {ImportDialogComponent} from './components/import-dialog/import-dialog.component';
 import {OpenOAuthWindow} from '@store/providers/providers.actions';
 import {GoogleAnalyticsImportModel} from '@pma/shared/types/import';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 
 @Component({
   selector: 'app-google-analytics',
@@ -21,6 +22,8 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.googleAnalytics) googleAnalytics$: Observable<GoogleAnalyticsStateModel>;
 
+  loaderDialog: MatDialogRef<ProgressComponent>;
+
   imports: GoogleAnalyticsImportModel[] = [];
   importsFiltered: GoogleAnalyticsImportModel[] = [];
   filterSearch = '';
@@ -30,6 +33,10 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      disableClose: true,
+      panelClass: 'custom-loading-dialog',
+    });
     this.onQueryParams();
     this.onNoImports();
 
@@ -44,6 +51,7 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+    this.loaderDialog.close();
   }
 
   filterImports() {

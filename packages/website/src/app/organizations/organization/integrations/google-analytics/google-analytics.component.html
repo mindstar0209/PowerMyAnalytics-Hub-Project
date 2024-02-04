@@ -48,9 +48,9 @@
       </div>
     </ng-container>
 
-    <ng-container *ngIf="!analytics.isImportsInitialized || !analytics.isAccountsInitialized">
+    <!-- <ng-container *ngIf="!analytics.isImportsInitialized || !analytics.isAccountsInitialized">
       <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
-    </ng-container>
+    </ng-container> -->
 
     <ng-container *ngIf="analytics.isImportsInitialized">
       <app-imports-table *ngIf="importsFiltered.length > 0" [imports]="importsFiltered"></app-imports-table>

@@ -10,6 +10,8 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {DeleteEmailTemplate, TestEmailTemplate, UpdateEmailTemplate} from '@store/emails/emails.actions';
 import {EmailsStateModel, EmailTemplate, EmailTemplates} from '@store/emails/emails.state';
 import {UserModel} from '@pma/shared/types/user';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 
 interface EmailTemplateExtended extends EmailTemplate {
   group: string;
@@ -26,6 +28,8 @@ interface EmailTemplateExtended extends EmailTemplate {
 export class EmailsComponent extends BaseComponent implements OnInit {
   @Select(state => state.emails) emailsState$: Observable<EmailsStateModel>;
   @Select(state => state.auth.user) user$: Observable<UserModel>;
+
+  loaderDialog: MatDialogRef<ProgressComponent>;
 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
@@ -59,11 +63,15 @@ export class EmailsComponent extends BaseComponent implements OnInit {
   nameEditing = '';
   testEndToEnd = false;
 
-  constructor(private store: Store, private snackBar: MatSnackBar) {
+  constructor(private store: Store, private snackBar: MatSnackBar, private dialog: MatDialog) {
     super();
   }
 
   ngOnInit(): void {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      disableClose: true,
+      panelClass: 'custom-loading-dialog',
+    });
     // Get email templates
     this.emailsState$
       .pipe(
@@ -125,6 +133,7 @@ export class EmailsComponent extends BaseComponent implements OnInit {
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+    this.loaderDialog.close();
   }
 
   get getFilteredTemplates() {

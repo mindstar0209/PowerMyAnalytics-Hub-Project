@@ -15,6 +15,8 @@ import {SyncTemplateStatuses} from '@core/store/connectors/connectors.actions';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {EntityLogModel} from '@pma/shared/types/logs';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 
 interface Step {
   isCompleted: boolean;
@@ -32,6 +34,8 @@ export class OverviewComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.stats) organizationStats$: Observable<OrganizationStats>;
   @Select(state => state.googleAnalytics) googleAnalytics$: Observable<GoogleAnalyticsStateModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
+
+  loaderDialog: MatDialogRef<ProgressComponent>;
 
   // Organization
   organizationId: string;
@@ -81,12 +85,17 @@ export class OverviewComponent extends BaseComponent implements OnInit {
   connectorsOutageCount = 0;
   connectorsOutageTopCount = 2;
 
-  constructor(private router: Router, private store: Store) {
+  constructor(private router: Router, private dialog: MatDialog, private store: Store) {
     super();
     this.resetOrganization();
   }
 
   ngOnInit(): void {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      disableClose: true,
+      panelClass: 'custom-loading-dialog',
+    });
+
     // Organization status
     this.organization$
       .pipe(
@@ -245,6 +254,7 @@ export class OverviewComponent extends BaseComponent implements OnInit {
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+    this.loaderDialog.close();
   }
 
   resetOrganization() {

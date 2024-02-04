@@ -40,3 +40,7 @@ export class RedirectThirdParty {
 
   constructor(public redirectUri: string, public state: string) {}
 }
+
+export class ToggleUserMode {
+  static readonly type = '[App] Toggle User Mode';
+}

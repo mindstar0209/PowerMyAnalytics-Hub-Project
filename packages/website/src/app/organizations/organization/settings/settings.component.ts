@@ -237,7 +237,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     // Set the first organization as the default if the user does not have a default organization
     this.organizationsState$
       .pipe(
-        filter(state => state && state.isInitialized),
+        filter(state => state?.isInitialized),
         tap(state => {
           if (!this.defaultOrganizationId) {
             this.defaultOrganizationId = Object.keys(state.entities)[0];

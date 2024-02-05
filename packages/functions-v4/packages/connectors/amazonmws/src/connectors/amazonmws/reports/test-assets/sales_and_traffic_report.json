@@ -308,6 +308,8 @@
   "salesAndTrafficByAsin": [
     {
       "parentAsin": "B084BRGWL6",
+      "childAsin": "B0B5MGQ9CL",
+      "sku": "SL-Toilet-CAT-Capsule-2Pack-UPC",
       "salesByAsin": {
         "unitsOrdered": 57,
         "orderedProductSales": {
@@ -335,6 +337,7 @@
     },
     {
       "parentAsin": "B0855CQVKQ",
+      "sku": "SL-Toilet-CAT-Capsule-2Pack-UPC",
       "salesByAsin": {
         "unitsOrdered": 123,
         "orderedProductSales": {
@@ -362,6 +365,8 @@
     },
     {
       "parentAsin": "B09LF7FHB5",
+      "childAsin": "B0B5MGQ9CL",
+      "sku": "SL-Toilet-CAT-Capsule-2Pack-UPC",
       "salesByAsin": {
         "unitsOrdered": 126,
         "orderedProductSales": {
@@ -385,168 +390,6 @@
         "pageViewsPercentage": 11.77,
         "buyBoxPercentage": 97.78,
         "unitSessionPercentage": 7.24
-      }
-    },
-    {
-      "parentAsin": "B09VQ57TXY",
-      "salesByAsin": {
-        "unitsOrdered": 159,
-        "orderedProductSales": {
-          "amount": 14218.42,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 158
-      },
-      "trafficByAsin": {
-        "browserSessions": 2721,
-        "mobileAppSessions": 2968,
-        "sessions": 5689,
-        "browserSessionPercentage": 37.52,
-        "mobileAppSessionPercentage": 35.26,
-        "sessionPercentage": 36.3,
-        "browserPageViews": 3603,
-        "mobileAppPageViews": 4297,
-        "pageViews": 7900,
-        "browserPageViewsPercentage": 37.81,
-        "mobileAppPageViewsPercentage": 35.1,
-        "pageViewsPercentage": 36.29,
-        "buyBoxPercentage": 97.13,
-        "unitSessionPercentage": 2.79
-      }
-    },
-    {
-      "parentAsin": "B0B7KK2LFY",
-      "salesByAsin": {
-        "unitsOrdered": 6,
-        "orderedProductSales": {
-          "amount": 774.94,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 6
-      },
-      "trafficByAsin": {
-        "browserSessions": 312,
-        "mobileAppSessions": 280,
-        "sessions": 592,
-        "browserSessionPercentage": 4.3,
-        "mobileAppSessionPercentage": 3.33,
-        "sessionPercentage": 3.78,
-        "browserPageViews": 367,
-        "mobileAppPageViews": 385,
-        "pageViews": 752,
-        "browserPageViewsPercentage": 3.85,
-        "mobileAppPageViewsPercentage": 3.14,
-        "pageViewsPercentage": 3.45,
-        "buyBoxPercentage": 92.34,
-        "unitSessionPercentage": 1.01
-      }
-    },
-    {
-      "parentAsin": "B0BXBRZFC4",
-      "salesByAsin": {
-        "unitsOrdered": 52,
-        "orderedProductSales": {
-          "amount": 2399.52,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 49
-      },
-      "trafficByAsin": {
-        "browserSessions": 478,
-        "mobileAppSessions": 863,
-        "sessions": 1341,
-        "browserSessionPercentage": 6.59,
-        "mobileAppSessionPercentage": 10.25,
-        "sessionPercentage": 8.56,
-        "browserPageViews": 596,
-        "mobileAppPageViews": 1276,
-        "pageViews": 1872,
-        "browserPageViewsPercentage": 6.26,
-        "mobileAppPageViewsPercentage": 10.42,
-        "pageViewsPercentage": 8.6,
-        "buyBoxPercentage": 98.4,
-        "unitSessionPercentage": 3.88
-      }
-    },
-    {
-      "parentAsin": "B0BXFHYC2K",
-      "salesByAsin": {
-        "unitsOrdered": 5,
-        "orderedProductSales": {
-          "amount": 680.98,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 5
-      },
-      "trafficByAsin": {
-        "browserSessions": 190,
-        "mobileAppSessions": 287,
-        "sessions": 477,
-        "browserSessionPercentage": 2.62,
-        "mobileAppSessionPercentage": 3.41,
-        "sessionPercentage": 3.04,
-        "browserPageViews": 240,
-        "mobileAppPageViews": 402,
-        "pageViews": 642,
-        "browserPageViewsPercentage": 2.52,
-        "mobileAppPageViewsPercentage": 3.28,
-        "pageViewsPercentage": 2.95,
-        "buyBoxPercentage": 96.26,
-        "unitSessionPercentage": 1.05
-      }
-    },
-    {
-      "parentAsin": "B0BZQZ7NBJ",
-      "salesByAsin": {
-        "unitsOrdered": 15,
-        "orderedProductSales": {
-          "amount": 269.91,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 14
-      },
-      "trafficByAsin": {
-        "browserSessions": 60,
-        "mobileAppSessions": 41,
-        "sessions": 101,
-        "browserSessionPercentage": 0.83,
-        "mobileAppSessionPercentage": 0.49,
-        "sessionPercentage": 0.64,
-        "browserPageViews": 74,
-        "mobileAppPageViews": 58,
-        "pageViews": 132,
-        "browserPageViewsPercentage": 0.78,
-        "mobileAppPageViewsPercentage": 0.47,
-        "pageViewsPercentage": 0.61,
-        "buyBoxPercentage": 97.73,
-        "unitSessionPercentage": 14.85
-      }
-    },
-    {
-      "parentAsin": "B0BZR366ZP",
-      "salesByAsin": {
-        "unitsOrdered": 70,
-        "orderedProductSales": {
-          "amount": 2629.3,
-          "currencyCode": "USD"
-        },
-        "totalOrderItems": 65
-      },
-      "trafficByAsin": {
-        "browserSessions": 326,
-        "mobileAppSessions": 601,
-        "sessions": 927,
-        "browserSessionPercentage": 4.49,
-        "mobileAppSessionPercentage": 7.14,
-        "sessionPercentage": 5.92,
-        "browserPageViews": 439,
-        "mobileAppPageViews": 858,
-        "pageViews": 1297,
-        "browserPageViewsPercentage": 4.61,
-        "mobileAppPageViewsPercentage": 7.01,
-        "pageViewsPercentage": 5.96,
-        "buyBoxPercentage": 96.61,
-        "unitSessionPercentage": 7.55
       }
     }
   ]

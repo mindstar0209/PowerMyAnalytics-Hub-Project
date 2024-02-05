@@ -6,6 +6,7 @@ import {MatSort} from '@angular/material/sort';
 import {Select} from '@ngxs/store';
 import {LogsStateModel} from '@store/logs/logs.state';
 import {Observable} from 'rxjs';
+import {filter} from 'rxjs/operators';
 @Component({
   selector: 'app-logs-table',
   templateUrl: './logs-table.component.html',
@@ -25,7 +26,7 @@ export class LogsTableComponent implements OnInit, AfterViewInit {
   ngOnInit() {
     this.transformLogs();
     this.dataSource = new MatTableDataSource(this.logsFixed);
-    this.logs$.subscribe(logs => {
+    this.logs$.pipe(filter((state: LogsStateModel) => state?.isInitialized)).subscribe(logs => {
       this.dataSource.data = logs.collection;
     });
   }

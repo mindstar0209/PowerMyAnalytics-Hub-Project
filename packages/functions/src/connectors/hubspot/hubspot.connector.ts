@@ -858,6 +858,18 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           after: config.page || 0,
         });
         const contacts = req.data.results;
+        // https://legacydocs.hubspot.com/docs/methods/contacts/get_contact_property
+        const contactLifecycleStages = await this.provider.request(
+          'properties/v1/contacts/properties/named/lifecyclestage',
+          account.token,
+          'lifecyclestage',
+          {}
+        );
+        // The internal names of default stages are text values, and do not change even if you edit the stage's label
+        const lifecycleStagesMap = (contactLifecycleStages.data as any).options.reduce((acc: any, curr: any) => {
+          acc[curr.value] = curr.label;
+          return acc;
+        }, {});
 
         customPropertiesSet = new Set(customProperties);
 
@@ -890,6 +902,10 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
             // resolve ids
             fixed.hubspot_owner = owners[fixed.hubspot_owner_id];
             fixed.hs_persona = contactPersona[fixed.hs_persona];
+
+            if (fixed.lifecyclestage) {
+              fixed.lifecyclestage = lifecycleStagesMap[fixed.lifecyclestage];
+            }
 
             delete contacts[index]; // clean memory
 

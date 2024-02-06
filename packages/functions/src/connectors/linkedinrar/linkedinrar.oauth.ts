@@ -5,8 +5,8 @@ import {linkedinRARAuthenticationConfig, LinkedInRARAuthenticationConfig} from '
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {AuthorizationError} from '../../utils/errors/errors';
-import {cacheImage} from '../../firebase';
 import {LinkedInAdsSubAccount} from '../linkedin/linkedin.ads.connector';
+import * as express from 'express';
 
 export interface LinkedInRARAccount extends ProviderAccountDocument {
   accounts?: LinkedInAdsSubAccount[]; // TODO
@@ -16,11 +16,22 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
   LinkedInRARAccount,
   LinkedInRARAuthenticationConfig
 > {
-  title = 'LinkedInRAR';
+  title = 'LinkedIn RAR';
   color = {base: '#0077b5', contrast: 'white'};
+
+  additionalRedirectAuthFields = {
+    applications: 'businessManager',
+  };
 
   constructor() {
     super('linkedinrar', linkedinRARAuthenticationConfig);
+  }
+
+  // TODO should remove when the option to ask for scopes will be available
+  async getAuthorizeURL(req: express.Request, res: express.Response) {
+    const redirectUri = await super.getAuthorizeURL(req, res);
+
+    return redirectUri.replace('&scope=', '');
   }
 
   // support regular pagination for non-report entities
@@ -105,33 +116,12 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
   }
 
   async account(token: Token, organizationRef?: FirebaseFirestore.DocumentReference) {
-    const accountReq = await this.request('/v2/me', token, 'profile', {
-      projection: '(*,profilePicture(displayImage~digitalmediaAsset:playableStreams))',
-    });
-    const account = accountReq.data;
-    account.name = account.localizedFirstName + ' ' + account.localizedLastName;
-
-    // get email
-    const handles = await this.requestSync('/v2/clientAwareMemberHandles', token, 'email', {
-      q: 'members',
-      projection: '(elements*(primary,type,handle~))',
-    });
-
-    const primary = handles.find((e: any) => e.primary === true);
-    const email = primary.type === 'EMAIL' ? primary['handle~'].emailAddress : primary['handle~'].phoneNumber.number;
-
-    let photoURL = account.profilePicture
-      ? account.profilePicture['displayImage~'].elements[0].identifiers[0].identifier
-      : null;
-    if (photoURL) {
-      photoURL = await cacheImage(photoURL, `linkedin/accounts/${account.id}.jpeg`);
-    }
-
+    // TODO should force LInkedIn to provide us some relevant endpoints
     return {
-      id: account.id,
-      name: account.name,
-      email,
-      photoURL,
+      id: '7150201969515626496',
+      name: 'PowerMyAnalytics-PartnerTesting',
+      email: null,
+      photoURL: null,
     };
   }
 }

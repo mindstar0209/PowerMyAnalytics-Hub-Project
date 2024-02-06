@@ -1,20 +1,26 @@
 import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
-import {LinkedInAuthenticationConfig, linkedinAuthenticationConfig} from './linkedin.config';
+import {linkedinRARAuthenticationConfig, LinkedInRARAuthenticationConfig} from './linkedinrar.config';
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {cacheImage} from '../../firebase';
+import {LinkedInAdsSubAccount} from '../linkedin/linkedin.ads.connector';
 
-export interface LinkedInAccount extends ProviderAccountDocument {}
+export interface LinkedInRARAccount extends ProviderAccountDocument {
+  accounts?: LinkedInAdsSubAccount[]; // TODO
+}
 
-export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInAccount, LinkedInAuthenticationConfig> {
-  title = 'LinkedInRar';
+export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
+  LinkedInRARAccount,
+  LinkedInRARAuthenticationConfig
+> {
+  title = 'LinkedInRAR';
   color = {base: '#0077b5', contrast: 'white'};
 
   constructor() {
-    super('linkedinrar', linkedinAuthenticationConfig);
+    super('linkedinrar', linkedinRARAuthenticationConfig);
   }
 
   // support regular pagination for non-report entities

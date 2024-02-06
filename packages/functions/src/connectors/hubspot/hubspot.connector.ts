@@ -35,7 +35,6 @@ export type HubSpotType =
   | 'forms_daily'
   | 'pages'
   | 'contacts'
-  | 'lifecycle_stages'
   | 'companies'
   | 'deals'
   | 'tickets'

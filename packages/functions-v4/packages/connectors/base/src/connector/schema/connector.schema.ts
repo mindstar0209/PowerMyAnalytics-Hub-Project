@@ -379,7 +379,7 @@ export class ConnectorSchema {
     const newMetadata: Dictionary<SchemaMetadataItem> = {};
     for (const item of items) {
       // By default, fields are hidden
-      let isHidden = true;
+      let isHidden = item.hidden ?? true;
       if (item.name in metadata && 'isHidden' in metadata[item.name]) {
         isHidden = Boolean(metadata[item.name].isHidden);
       }

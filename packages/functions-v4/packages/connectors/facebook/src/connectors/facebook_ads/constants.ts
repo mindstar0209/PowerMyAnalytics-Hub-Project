@@ -9,6 +9,8 @@ export interface FacebookAdsReportDataConfig extends ReportDataConfig {
   effectiveStatus?: string;
 }
 
+export const attributionTables = ['insights', 'campaign_insights', 'account_insights'];
+
 export const accountStatus: Dictionary = {
   '1': 'ACTIVE',
   '2': 'DISABLED',

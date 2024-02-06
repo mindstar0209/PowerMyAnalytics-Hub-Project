@@ -3,31 +3,31 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {TheTradeDeskAccount} from '../../../thetradedesk.account';
 import {TheTradeDeskAPIClient} from '../../../api/thetradedesk.api';
 import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
-import {TheTradeDeskAdsReport} from './ads.report';
+import {TheTradeDeskCreativesReport} from './creatives.report';
 import {TheTradeDeskBaseReportConfig} from './_baseReport';
 
-describe('TikTokAdsReport', () => {
+describe('TheTradeDeskCreativesReport', () => {
   const account = {id: 'partner-id', advertisers: [{id: 'xyz'}, {id: 'abc'}]} as unknown as TheTradeDeskAccount;
 
-  let report: TheTradeDeskAdsReport;
+  let report: TheTradeDeskCreativesReport;
   let dateRange: DateRange;
   let config: TheTradeDeskBaseReportConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    report = new TheTradeDeskAdsReport();
+    report = new TheTradeDeskCreativesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'ads', advertiser_id: 'xyz'};
   });
 
   function setupMockReport(func: CallableFunction) {
-    class MockTikTokAPI {
+    class MockTheTradeDeskAPI {
       async baseReport(...args: any[]) {
         return func(...args);
       }
     }
 
-    const api = new MockTikTokAPI() as unknown as TheTradeDeskAPIClient;
+    const api = new MockTheTradeDeskAPI() as unknown as TheTradeDeskAPIClient;
     jest.spyOn(TheTradeDeskAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'baseReport');
     return reportSpy;

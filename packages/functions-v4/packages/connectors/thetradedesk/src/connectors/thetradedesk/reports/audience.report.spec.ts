@@ -6,7 +6,7 @@ import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
 import {TheTradeDeskBaseReportConfig} from './_baseReport';
 import {TheTradeDeskAudiencesReport} from './audience.report';
 
-describe('TikTokAdsReport', () => {
+describe('TheTradeDeskAudiencesReport', () => {
   const account = {id: 'partner-id', advertisers: [{id: 'xyz'}, {id: 'abc'}]} as unknown as TheTradeDeskAccount;
 
   let report: TheTradeDeskAudiencesReport;
@@ -21,13 +21,13 @@ describe('TikTokAdsReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    class MockTikTokAPI {
+    class MockTheTradeDeskAPI {
       async baseReport(...args: any[]) {
         return func(...args);
       }
     }
 
-    const api = new MockTikTokAPI() as unknown as TheTradeDeskAPIClient;
+    const api = new MockTheTradeDeskAPI() as unknown as TheTradeDeskAPIClient;
     jest.spyOn(TheTradeDeskAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'baseReport');
     return reportSpy;

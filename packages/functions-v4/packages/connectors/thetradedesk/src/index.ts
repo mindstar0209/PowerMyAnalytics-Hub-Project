@@ -2,10 +2,10 @@ import {auth, database, firestore, storage} from '@pma-functions/core/src/fireba
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
 import {TheTradeDeskAuth} from './auth/thetradedesk.auth';
+import {TheTradeDeskConnector} from './connectors/thetradedesk/thetradedesk.connector';
 
 const providerAuth = new TheTradeDeskAuth();
 
-import {TheTradeDeskConnector} from './connectors/thetradedesk/thetradedesk.connector'; // TODO move up to imports
 const thetradedeskConnector = new TheTradeDeskConnector(database(), firestore(), auth(), storage());
 const thetradedeskConnectorScheduler = new ConnectorScheduler(
   thetradedeskConnector,

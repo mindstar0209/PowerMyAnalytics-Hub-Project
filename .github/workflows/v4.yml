@@ -20,7 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       test-scripts: ${{ steps.generate-test-scripts.outputs.test-scripts }}
-      test-scripts-ids: ${{ steps.generate-test-scripts-ids.outputs.test-scripts-ids }}
     steps:
       - uses: actions/checkout@v3
       - uses: ./.github/actions/dependencies
@@ -58,20 +57,14 @@ jobs:
           npm run test:getTestScripts
           echo "test-scripts=$(cat test-scripts.json)" >> $GITHUB_OUTPUT
 
-      - id: generate-test-scripts-ids
-        name: Set Chunk IDs
-        run: echo "test-scripts-ids=$(echo $TESTS | jq -cM 'to_entries | map(.key)')" >> $GITHUB_OUTPUT
-        env:
-          TESTS: ${{ steps.generate-test-scripts.outputs.test-scripts }}
-
   test:
-    name: Run Tests
+    name: Run Tests ${{ matrix.test[0] }}
     runs-on: ubuntu-latest
     needs: build
     strategy:
       fail-fast: false
       matrix:
-        id: ${{fromJson(needs.build.outputs.test-scripts-ids)}}
+        test: ${{ fromJson(needs.build.outputs.test-scripts) }}
     steps:
       - uses: actions/checkout@v3
       - uses: ./.github/actions/dependencies
@@ -107,7 +100,7 @@ jobs:
       - name: Run Tests
         working-directory: packages/functions-v4
         run: |
-          export TEST_SCRIPTS=$(echo "$TESTS" | jq -r ".[${{ matrix.id }}]" | base64 -w 0)
+          CHUNK="${{ toJson(matrix.test) }}"
+          TESTS=$(echo $CHUNK | jq -R 'gsub("\\[|\\]"; "") | split(",") | map(gsub("^\\s+|\\s+$"; ""))')
+          export TEST_SCRIPTS=$(echo $TESTS | base64 -w 0)
           npm exec -c 'firebase emulators:exec --project=power-my-analytics --only database,firestore,storage "ts-node scripts/run.tests.ts "${TEST_SCRIPTS}" --exit"'
-        env:
-          TESTS: ${{ needs.build.outputs.test-scripts }}

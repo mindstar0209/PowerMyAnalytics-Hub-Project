@@ -13,6 +13,7 @@ async function listWorkspaces() {
 async function getTestScripts() {
   const workspaces = await listWorkspaces();
   const subArrayLen = Object.keys(workspaces.dependencies).length;
+  // const subArrayLen = 1;
   const testScripts: any[][] = Array.from({length: subArrayLen}, () => []);
   // last one is kept for amazonmws tests
   const numberOfChunks = subArrayLen - 1;
@@ -25,11 +26,11 @@ async function getTestScripts() {
       const packageJson = JSON.parse(data);
 
       if (packageJson.scripts && packageJson.scripts.test) {
-        if (workspace === '@pma-functions/connectors-amazonmws') {
-          testScripts[subArrayLen - 1].push({path: workspace, script: packageJson.scripts.test});
+        if (workspace === '@pma-functions/connectors-amazonmws' || numberOfChunks === 0) {
+          testScripts[subArrayLen - 1].push(workspace);
         } else {
           const index = wIndex++ % numberOfChunks;
-          testScripts[index % numberOfChunks].push({path: workspace, script: packageJson.scripts.test});
+          testScripts[index % numberOfChunks].push(workspace);
         }
       }
     }

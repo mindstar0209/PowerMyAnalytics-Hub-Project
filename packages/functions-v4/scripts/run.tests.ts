@@ -1,10 +1,34 @@
 const {exec} = require('child_process');
 const path = require('path');
 const util = require('util');
-
+/**
+ * If you want to run tests in the chunk in parallel, you should use the runTestsInParallel function
+ * and also change the subArrayLen to the number of chunks in the getTestScripts function.
+ */
 const execPromise = util.promisify(exec);
 
 async function runTests(testScriptsSting: string[]) {
+  const convertedString = Buffer.from(testScriptsSting[0], 'base64').toString('utf-8');
+  const testScripts: any[] = JSON.parse(convertedString);
+  const testScriptsCmd = 'npm run test';
+
+  for (const workspacePath of testScripts) {
+    const nodeModulesPath = path.join('node_modules', workspacePath);
+    try {
+      const {stdout, stderr} = await execPromise(`cd ${nodeModulesPath} && ${testScriptsCmd}`);
+      console.log(nodeModulesPath);
+      console.log(stdout);
+      console.log(stderr);
+    } catch (error) {
+      console.log(nodeModulesPath);
+      console.log('Error in test script: ');
+      console.log(error);
+      throw error;
+    }
+  }
+}
+
+async function runTestsInParallel(testScriptsSting: string[]) {
   const convertedString = Buffer.from(testScriptsSting[0], 'base64').toString('utf-8');
   const testScripts: any[] = JSON.parse(convertedString);
 

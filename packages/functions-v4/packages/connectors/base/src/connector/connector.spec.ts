@@ -161,7 +161,8 @@ describe('Compression Middleware Test', () => {
       const connector = new PreDummyConnector(
         testEnvironment.database,
         testEnvironment.firestore,
-        testEnvironment.auth
+        testEnvironment.auth,
+        testEnvironment.storage
       );
       try {
         await connector.sendAsyncGenerator(res, generateLargeData());

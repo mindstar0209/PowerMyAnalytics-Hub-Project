@@ -2,6 +2,10 @@
 
 The `Telemetry.ts` class is responsible for managing telemetry and metrics in the application. It provides methods for creating meters, counters, histograms, and other instruments to track and measure various aspects of the application's performance.
 
+For more information about OpenTelemetry, you can visit the [OpenTelemetry website](https://opentelemetry.io/).
+
+To learn about using OpenTelemetry with Google Cloud Platform, you can refer to the [Google Cloud OpenTelemetry documentation](https://google-cloud-opentelemetry.readthedocs.io/en/latest/examples/cloud_monitoring/README.html).
+
 ## Usage
 
 To use the `Telemetry.ts` class, follow these steps:

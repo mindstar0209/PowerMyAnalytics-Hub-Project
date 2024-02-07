@@ -159,27 +159,47 @@ export class Tasker {
   taskerMetric = Telemetry.getOrCreateMeter({
     name: 'tasker',
   });
+
+  // record an histogram of time in queue, so we'll be able to see average time in queue, and 95th percentile, etc of time in queue
   timeInQueueCounter = this.taskerMetric.createHistogram('tasker_time_in_queue', {
     unit: 'ms',
   });
+
+  // record how many tasks are enqueued and dequeued per second (to show a chart of these values over time,
+  // and to alert if there are too many tasks enqueued or dequeued per second)
   taskerEnqueudTasksCounter = this.taskerMetric.createCounter('tasker_enqueud_tasks');
   taskerDequeudTasksCounter = this.taskerMetric.createCounter('tasker_dequeud_tasks');
+
+  // record how many tasks are pending (in queue or in run) at any given time,  to alert if there are too many tasks pending,
+  // and to show a chart of these values over time, to detect if the the tasking keeps up with the demand
   pendingTasksUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_tasks');
-  totalTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_task_total_lifetime', {
+
+  // record how much time a task is waiting in the system, from the time it was created until it was processed
+  taskTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_task_total_lifetime', {
     unit: 'ms',
   });
+
+  // record how much time a job is waiting in the system, from the time it was created until it was processed
   jobTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_job_total_lifetime', {
     unit: 'ms',
   });
+  // record how many jobs are pending (in queue or in run) at any given time,  to alert if there are too many jobs pending,
   pendingJobsUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_jobs');
 
-  // preRunUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pre_run_up_down_counter');
+  // record how many tasks are currently running
   runUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_run_up_down_counter');
+
+  // record how many tasks starts to run per second
   runPerSecondCounter = this.taskerMetric.createCounter('tasker_run_per_second_counter');
+
+  // record how much time a task is running
   runTimeCounter = this.taskerMetric.createHistogram('tasker_run_time', {
     unit: 'ms',
   });
+
+  // record how many tasks are added to the queue from the failed queue
   addRunFromFailedCounter = this.taskerMetric.createCounter('tasker_add_run_from_failed_counter');
+
   constructor(private runners: TaskManager[]) {
     this.runners.forEach(runner => {
       this.runnersByType[runner.type] = runner;
@@ -525,10 +545,12 @@ export class Tasker {
 
     const task: Task = snapshot.val();
     console.log('Found task', task);
+
     const taskMeta = this.getTaskMeta(task);
     this.taskerDequeudTasksCounter.add(1, taskMeta);
     this.pendingTasksUpDownCounter.add(-1, taskMeta);
     this.timeInQueueCounter.record(startTime - task.time, taskMeta);
+
     const log = await SystemLogsService.log(
       'jobs_tasks',
       {
@@ -616,7 +638,7 @@ export class Tasker {
     this.runUpDownCounter.add(-1, taskMeta);
     this.runTimeCounter.record(updatePayload.executionTime * 1000, taskMeta);
     if (task.taskCreationTime) {
-      this.totalTimeSinceCreationCounter.record(Date.now() - task.taskCreationTime, taskMeta);
+      this.taskTimeSinceCreationCounter.record(Date.now() - task.taskCreationTime, taskMeta);
     }
 
     return snapshot.ref.remove();
@@ -645,6 +667,8 @@ export class Tasker {
 
     const runner: TaskManager = this.getRunner(task.type);
     const tasks = await runner.postRun(task, this.manageRef.child(task.type), tracker);
+
+    // if job is done, add metrics
     if (!tasks?.length && !tracker) {
       const taskMeta = this.getTaskMeta(task);
       if (task.jobCreationTime) {
@@ -786,6 +810,7 @@ export class Tasker {
   getTaskMeta(task: InitialTask<any>) {
     return {type: task.type, subType: task.subType, refId: task.refId, priority: task.priority};
   }
+
   // Do not update all tasks at once: Error: trigger_payload_too_large
   async create(allTasks: InitialTask<any>[], isNewTasks = false, track = true) {
     console.log('Creating', allTasks.length, 'tasks');
@@ -855,6 +880,7 @@ export class Tasker {
       this.pendingTasksUpDownCounter.add(1, taskMeta);
       this.taskerEnqueudTasksCounter.add(1, taskMeta);
     });
+
     console.log('Creating chunks');
     await this.chunkUpdate(this.queueRef, tasks);
 

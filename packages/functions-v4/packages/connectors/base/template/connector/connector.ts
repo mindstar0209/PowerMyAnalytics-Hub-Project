@@ -9,6 +9,7 @@ __CONNECTOR_SCHEMA_IMPORT__
 
 import {__PROVIDER_NAME__Account} from '../../__PROVIDER_TYPE__.account';
 __CONNECTOR_REPORTS_IMPORT__
+import {Storage} from '@google-cloud/storage';
 
 export class __CONNECTOR_NAME__Connector extends Connector<__PROVIDER_NAME__Account> {
   type = '__CONNECTOR_TYPE__';
@@ -28,8 +29,8 @@ export class __CONNECTOR_NAME__Connector extends Connector<__PROVIDER_NAME__Acco
 
   dataStudioConfig = __DATA_STUDIO_CONFIG__;
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

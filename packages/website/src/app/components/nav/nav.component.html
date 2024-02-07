@@ -1,5 +1,5 @@
 <ng-container>
-  <mat-toolbar [class.hidden]="isLoginRoute">
+  <mat-toolbar [class.hidden]="isLoginRoute" *transloco="let t; read: 'app.nav'">
     <mat-toolbar-row>
       <div class="toolbar-container">
         <div class="toolbar-left">
@@ -28,28 +28,32 @@
             src="assets/images/logo-horizontal-cw.svg" />
         </div>
 
-        <div class="toolbar-right" *transloco="let t; read: 'app.nav'">
+        <div class="toolbar-right">
+          <!--  Toggle User / Admin Mode -->
+          <div *ngIf="isAdmin || isAdminMode" class="nav-button dark-mode-toggle">
+            <button
+              mat-icon-button
+              (click)="toggleAdmin()"
+              [matTooltip]="isAdmin ? t('userMode') : t('adminMode')"
+              [matTooltipPosition]="'below'"
+              [matTooltipClass]="'nav-tooltip'">
+              <mat-icon *ngIf="isAdmin">admin_panel_settings</mat-icon>
+              <mat-icon *ngIf="!isAdmin">person</mat-icon>
+            </button>
+          </div>
+
           <!-- Dark mode toggle (only on larger screens) -->
           <div
             *ngIf="screenSize == 'md' || screenSize == 'lg' || screenSize == 'xl'"
             class="nav-button dark-mode-toggle">
-            <button mat-icon-button (click)="toggleTheme.emit()">
-              <mat-icon
-                *ngIf="isDarkMode"
-                fontSet="material-icons"
-                [matTooltip]="t('modeLight')"
-                [matTooltipPosition]="'below'"
-                [matTooltipClass]="'nav-tooltip'"
-                >light_mode</mat-icon
-              >
-              <mat-icon
-                *ngIf="!isDarkMode"
-                fontSet="material-icons"
-                [matTooltip]="t('modeDark')"
-                [matTooltipPosition]="'below'"
-                [matTooltipClass]="'nav-tooltip'"
-                >nightlight</mat-icon
-              >
+            <button
+              mat-icon-button
+              (click)="toggleTheme.emit()"
+              [matTooltip]="isDarkMode ? t('modeLight') : t('modeDark')"
+              [matTooltipPosition]="'below'"
+              [matTooltipClass]="'nav-tooltip'">
+              <mat-icon *ngIf="isDarkMode">light_mode</mat-icon>
+              <mat-icon *ngIf="!isDarkMode">nightlight</mat-icon>
             </button>
           </div>
 
@@ -59,15 +63,12 @@
             *ngIf="screenSize == 'md' || screenSize == 'lg' || screenSize == 'xl'"
             class="nav-button"
             href="https://support.powermyanalytics.com/portal/en/home"
-            target="_blank">
-            <mat-icon
-              class="nav-button-offset"
-              fontSet="material-icons"
-              [matTooltip]="t('support')"
-              [matTooltipPosition]="'below'"
-              [matTooltipClass]="'nav-tooltip'"
-              >help
-            </mat-icon>
+            target="_blank"
+            fontSet="material-icons"
+            [matTooltip]="t('support')"
+            [matTooltipPosition]="'below'"
+            [matTooltipClass]="'nav-tooltip'">
+            <mat-icon>help</mat-icon>
           </a>
 
           <!-- Toolbar items that require user auth -->

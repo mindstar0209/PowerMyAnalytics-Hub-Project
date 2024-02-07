@@ -5,7 +5,6 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {AppleSearchAdsProvider} from '../../provider/applesearchads.provider';
 import {AppleSearchAdsConnectorConfig} from './config/applesearchads.config';
-
 import {AppleSearchAdsAccount} from '../../applesearchads.account';
 import {AppleSearchAdsCampaignsDimensionsReport} from './reports/campaigns_dimensions.report';
 import {AppleSearchAdsAdGroupsDimensionsReport} from './reports/adgroups_dimensions.report';
@@ -13,12 +12,14 @@ import {AppleSearchAdsAdsDimensionsReport} from './reports/ads_dimensions.report
 import {AppleSearchAdsCampaignsReport} from './reports/campaigns.report';
 import {AppleSearchAdsAdGroupsReport} from './reports/adgroups.report';
 import {AppleSearchAdsAdsReport} from './reports/ads.report';
+import {Storage} from '@google-cloud/storage';
 
 export class AppleSearchAdsConnector extends Connector<AppleSearchAdsAccount> {
   type = 'applesearchads';
-
   provider = new AppleSearchAdsProvider();
-  metadata = new Metadata(this.type, 'Apple Search Ads');
+  metadata = new Metadata(this.type, 'Apple Search Ads', this.provider.metadata.color, {
+    websiteType: 'apple-search-ads',
+  });
 
   config = new AppleSearchAdsConnectorConfig();
 
@@ -34,13 +35,14 @@ export class AppleSearchAdsConnector extends Connector<AppleSearchAdsAccount> {
   ];
 
   dataStudioConfig = {
+    sourceNames: ['APPLE_SEARCH_ADS'],
     appsScriptId: '1SKsTaxM6p3wNekavNYBN7In9j88Alu4eGSTITEkZ-ft9Eg_eo7sJDwRG',
     deploymentId: 'AKfycbyPzcfgNCNqEEAPR5_e2cyZt5eKcPrG_O8EzJtl8B7Nm4PsE6kLrs5cUXdh-y6I7_Bd',
-    templateId: '7d225a33-a7b3-46ca-811d-6c10af3b1033',
+    templateId: '2b893642-0452-4386-ad86-595be49eabb0',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

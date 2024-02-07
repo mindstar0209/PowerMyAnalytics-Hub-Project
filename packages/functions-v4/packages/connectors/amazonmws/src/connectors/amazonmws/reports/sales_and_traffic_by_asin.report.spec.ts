@@ -3,9 +3,13 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import fs from 'fs';
 import path from 'path';
-import {setupMockReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 import {AmazonMWSByMarketplaceReportConfig} from './util';
 import {AmazonMWSSalesAndTrafficByAsin} from './sales_and_traffic_by_asin.report';
+import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
+import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {AmazonMWSConnector} from '../amazonmws.connector';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 describe('AmazonMWSSalesAndTrafficByAsin', () => {
   const account = {
@@ -22,6 +26,7 @@ describe('AmazonMWSSalesAndTrafficByAsin', () => {
 
   beforeEach(() => {
     report = new AmazonMWSSalesAndTrafficByAsin();
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/sales_and_traffic_report.json'))));
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
   });
 
@@ -41,10 +46,34 @@ describe('AmazonMWSSalesAndTrafficByAsin', () => {
     ]);
   });
 
-  describe('asyncReportData', () => {
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/sales_and_traffic_report.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMWSSalesAndTrafficByAsin(), data);
-  });
+  function setupMockReportDownload(func: CallableFunction) {
+    class MockAmazonMWSAPI {
+      async downloadReport(...args: any[]) {
+        return func(...args);
+      }
+      async spByMarketplaceReport(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockAmazonMWSAPI() as unknown as AmazonMWSAPIClient;
+    jest.spyOn(AmazonMWSAuth, 'getClient').mockImplementation(() => api);
+    const reportSpy: jest.SpyInstance = jest.spyOn(api, 'downloadReport');
+    return reportSpy;
+  }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new AmazonMWSConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
+    new AmazonMWSSalesAndTrafficByAsin(),
+    () => setupMockReportDownload(() => new DataResponse(data))
+  );
 
   it('should get empty report', async () => {
     setupMockReportDownload(() => new DataResponse([]));
@@ -61,7 +90,6 @@ describe('AmazonMWSSalesAndTrafficByAsin', () => {
     const reportStatus = {processingStatus: 'DONE'};
 
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
-
     expect(res.data[0]).toHaveProperty('parent_asin');
     expect(res.data[0]).toHaveProperty('asin');
     expect(res.data[0]).not.toHaveProperty('parentAsin');

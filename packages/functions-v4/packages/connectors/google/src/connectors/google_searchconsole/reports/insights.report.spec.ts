@@ -138,7 +138,12 @@ describe('GoogleSearchConsoleInsightsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new GoogleSearchConsoleConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new GoogleSearchConsoleConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new GoogleSearchConsoleInsightsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     undefined,

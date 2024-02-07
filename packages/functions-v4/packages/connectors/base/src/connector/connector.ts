@@ -24,6 +24,8 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {MAX_TIMEOUT_SECONDS} from 'firebase-functions';
+import {Storage} from '@google-cloud/storage';
+import {validateDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import {Writable} from 'node:stream';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
@@ -55,7 +57,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   constructor(
     protected database: FirebaseDatabase,
     protected firestore: FirebaseFirestore,
-    protected auth: FirebaseAuth
+    protected auth: FirebaseAuth,
+    protected storage: Storage
   ) {}
 
   protected init() {
@@ -271,6 +274,9 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     const report = new ConnectorReporter(this, organization, account, params, reqParams, schema);
     await report.log();
     try {
+      // Will throw an error if the date range is invalid
+      validateDateRange(params.dateRange);
+
       await report.init();
 
       // When using res.write it doesn't get the content-type by default

@@ -12,7 +12,7 @@ import {ConfigItem} from '@pma/shared/types/connector';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 
 export class MySqlDestination extends DataImporter<SQLAccount, SQLOAuthProvider> {
-  title = 'MySql';
+  title = 'MySQL';
   unSupportedExportTypes = ['MSSQL'];
 
   constructor() {

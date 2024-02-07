@@ -11,7 +11,7 @@ import {
 } from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {innerQuery} from './shopify.config';
+import {innerQuery, vatNames} from './shopify.config';
 import * as express from 'express';
 import {Request, RequestHandler} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
@@ -357,7 +357,8 @@ export class ShopifyConnector extends MigratedDataConnector<
         } else {
           const report: any = [];
           res.map((datum: any) => {
-            if (datum.line_items[0].gift_card) {
+            const onlyGiftCards = datum.line_items.every((li: any) => li.gift_card === true);
+            if (onlyGiftCards) {
               report.push({
                 date: datum.processed_at.substring(0, 19),
                 order_id: datum.id,
@@ -375,30 +376,42 @@ export class ShopifyConnector extends MigratedDataConnector<
             } else {
               let vat: boolean,
                 vatRate = 0;
-              if (datum.tax_lines.length && ['VAT', 'MwSt', 'Moms'].includes(datum.tax_lines[0].title)) {
+              if (datum.tax_lines.length && vatNames.includes(datum.tax_lines[0].title)) {
                 vat = true;
                 vatRate = datum.tax_lines[0].rate;
               }
               const discountAmount = datum.discount_codes.lenght ? Number(datum.discount_codes[0].amount) : 0; // only order level discounts
-              const totalDiscountAmount = datum.total_discounts_set
-                ? Number(datum.total_discounts_set.shop_money.amount) / (1 + vatRate) // In the UI the discount shown without the VAT value
+              let totalDiscountAmount = datum.total_discounts_set
+                ? Number(datum.total_discounts_set.shop_money.amount) // In the UI the discount shown without the VAT value
                 : 0; // #2129 order total discounts include line item level discounts
               let shippingAmount = datum.total_shipping_price_set
                 ? Number(datum.total_shipping_price_set.shop_money.amount)
                 : 0;
-              const totalAmount = Number(datum.total_price_set.shop_money.amount);
               const taxAmount = Number(datum.total_tax_set.shop_money.amount);
+              let totalAmount = Number(datum.total_price_set.shop_money.amount);
+              const someGiftCards = datum.line_items.some((li: any) => li.gift_card === true);
+              if (someGiftCards) {
+                const giftCardAmount = datum.line_items
+                  .filter((li: any) => li.gift_card === true)
+                  .reduce((total: number, item: any) => total + Number(item.price_set.shop_money.amount), 0);
+                totalAmount -= giftCardAmount;
+              }
               const subtotalLineItemsQuantity = datum.line_items
-                .map((i: any) => i.quantity)
-                .reduce((a: number, b: number) => a + b, 0);
+                .filter((li: any) => li.gift_card === false)
+                .reduce((total: number, item: any) => total + item.quantity, 0);
 
               let shippingTaxAmount = 0;
+              let shippingDiscountAmount = 0;
               datum.shipping_lines.forEach((sl: any) => {
                 sl.tax_lines.forEach((tl: any) => {
                   shippingTaxAmount += vat ? Number(tl.price_set.shop_money.amount) : 0;
                 });
+                sl.discount_allocations.forEach((da: any) => {
+                  shippingDiscountAmount += Number(da.amount_set.shop_money.amount);
+                });
               });
-              shippingAmount -= shippingTaxAmount;
+              shippingAmount = shippingAmount - shippingTaxAmount - shippingDiscountAmount;
+              totalDiscountAmount = (totalDiscountAmount - shippingDiscountAmount) / (1 + vatRate);
 
               const grossSales = totalAmount + totalDiscountAmount - taxAmount - shippingAmount;
               const netSales = grossSales - totalDiscountAmount;

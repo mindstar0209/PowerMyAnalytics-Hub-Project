@@ -56,7 +56,12 @@ describe('TwitterTweetsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new TwitterConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new TwitterConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new TwitterTweetsReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

@@ -8,7 +8,7 @@ TikTokAPIClient.rtdb = database();
 
 const providerAuth = new TikTokAuth();
 
-const tiktokConnector = new TikTokConnector(database(), firestore(), auth());
+const tiktokConnector = new TikTokConnector(database(), firestore(), auth(), storage());
 const tiktokConnectorScheduler = new TikTokConnectorScheduler(tiktokConnector, database(), firestore(), storage());
 
 export const tiktok = {

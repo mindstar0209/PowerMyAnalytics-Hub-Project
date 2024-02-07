@@ -44,7 +44,12 @@ describe('TaboolaSummaryAudienceReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new TaboolaConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new TaboolaConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new TaboolaSummaryAudienceReport(),
     () => setupMockReport(() => new DataResponse(data)),
     undefined,

@@ -317,7 +317,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
       body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams),
     });
     const json = await res.json();
-    console.log('logging response from request:', json);
+
     if (!res.ok) {
       console.error(res.headers);
       console.error(json);
@@ -749,7 +749,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
             shareCommentary: datum.commentary,
             shareMediaCategory: contentType,
             media_urn: mediaUrn,
-            metrics: socialActionsMap[datum.id] || {},
+            metrics: socialActionsMap[datum.id] || {}, // socialActionsMap might be empty #4222
             ...statisticsMap[datum.id],
           };
         });

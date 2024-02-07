@@ -15,6 +15,7 @@ import {PinterestAdsAnalyticsAdvertiserReport} from './reports/analytics_adverti
 import {PinterestAdsAnalyticsCampaignsReport} from './reports/analytics_campaigns.report';
 import {PinterestAdsAnalyticsAdgroupsReport} from './reports/analytics_adgroups.report';
 import {PinterestAdsAnalyticsReport} from './reports/analytics.report';
+import {Storage} from '@google-cloud/storage';
 
 export class PinterestAdsConnector extends Connector<PinterestAccount> {
   type = 'pinterest_ads';
@@ -44,8 +45,8 @@ export class PinterestAdsConnector extends Connector<PinterestAccount> {
     templateId: '852acfed-1252-4e10-9b0a-8f7007be71fe',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

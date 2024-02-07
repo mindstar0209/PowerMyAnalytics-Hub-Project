@@ -45,7 +45,12 @@ describe('ShareASaleProgressDailyReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new ShareASaleConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new ShareASaleConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new ShareASaleProgressDailyReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

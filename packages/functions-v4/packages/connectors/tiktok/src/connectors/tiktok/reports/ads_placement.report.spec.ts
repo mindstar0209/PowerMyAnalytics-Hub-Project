@@ -49,7 +49,12 @@ describe('TikTokAdsPlacementReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new TikTokConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new TikTokConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new TikTokAdsPlacementReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'undefined',

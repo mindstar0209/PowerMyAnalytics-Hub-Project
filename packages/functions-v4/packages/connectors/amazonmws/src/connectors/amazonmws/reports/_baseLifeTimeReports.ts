@@ -13,7 +13,7 @@ export abstract class BaseLifeTimeReports extends LifetimeConnectorReport<
   abstract type: string;
   abstract reportType: string;
 
-  asyncPollingWait = 2000;
+  asyncPollingWait = 19000;
   isLive = false;
   abstract groupKeys: string[];
   maxReportDays = Infinity;

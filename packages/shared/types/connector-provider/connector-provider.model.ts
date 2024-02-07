@@ -7,4 +7,5 @@ export interface ConnectorProviderModel extends BaseModel, ConnectorProvider {
   actions: Array<{value: NotificationAction; primary?: boolean}>;
   isError?: boolean;
   isUnavailable?: boolean;
+  beta?: boolean;
 }

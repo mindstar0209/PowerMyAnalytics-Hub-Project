@@ -20,6 +20,10 @@ export class AmazonMWSFeesReport extends ConnectorReport<AmazonMWSAccount, Amazo
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSFeesReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
 
+    const latest = new Date();
+    if (dateRange.end > latest) {
+      dateRange.end = latest;
+    }
     dateRange.start.setTime(dateRange.start.getTime() - dateRange.start.getTimezoneOffset() * 60 * 1000);
     dateRange.end.setTime(dateRange.end.getTime() - dateRange.end.getTimezoneOffset() * 60 * 1000);
 
@@ -53,7 +57,7 @@ export class AmazonMWSFeesReport extends ConnectorReport<AmazonMWSAccount, Amazo
     const processFees = (item: any, data: any, report: any[]) => {
       const feeArray = Array.isArray(item.ItemFeeList) ? item.ItemFeeList : [item.ItemFeeList];
       feeArray.forEach((e: any) => {
-        if (e.FeeAmount?.CurrencyAmount !== 0) {
+        if (e && e.FeeAmount?.CurrencyAmount !== 0) {
           report.push({
             ...data,
             category: 'ItemFees',

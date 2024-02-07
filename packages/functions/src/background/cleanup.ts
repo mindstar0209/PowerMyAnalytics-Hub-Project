@@ -118,7 +118,18 @@ export class CleanupCron {
       await doc.ref.delete();
     }
   }
-
+  async deleteOldOrganizationExports(orgId: string) {
+    const exportsCollection = await admin.firestore().collection('exports').get();
+    try {
+      for (const exportSnapshot of exportsCollection.docs) {
+        if (exportSnapshot.data().organization.id === orgId) {
+          await exportSnapshot.ref.delete();
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
   async deleteOldOrganizations() {
     const trashCollection = admin.firestore().collection('trash');
     const organizations = await admin.firestore().collection('organizations').get();
@@ -143,6 +154,7 @@ export class CleanupCron {
         if (graceDate < now) {
           console.log('Deleting', organizationSnapshot.id);
           await this.deleteInvitations('organizationId', organizationSnapshot.id);
+          await this.deleteOldOrganizationExports(organizationSnapshot.id);
           organization.trashedAt = new Date();
           await trashCollection.doc(organizationSnapshot.id).set(organization); // save a copy in the trash
           await organizationSnapshot.ref.delete();
@@ -156,30 +168,40 @@ export class CleanupCron {
   }
 
   async killSleepingDatabaseConnections() {
-    const connections = await sql.streamQuery('SHOW FULL PROCESSLIST');
+    const query = `
+    SELECT * FROM (SELECT Id, User, Host, DB, Command, Time, State, SUBSTRING(Info, 1, 10000) AS ShortInfo,
+    
+    CASE
+        WHEN Command = 'Sleep' AND Time > 60 THEN true
+        ELSE false
+    END AS isAsleepLong,
+
+    CASE
+        WHEN Command != 'Sleep'
+             AND State != 'Waiting for table metadata lock'
+             AND Info NOT LIKE 'ALTER TABLE%'
+             AND Time > 600 THEN true
+        ELSE false
+    END AS isFirebaseLongQuery,
+
+    CASE
+        WHEN State = 'Waiting for table metadata lock'
+             AND Info LIKE '%pma-meta%'   
+             AND Info NOT LIKE 'ALTER TABLE%'   
+             AND Time > 5 THEN true
+        ELSE false
+    END AS isMetaTableLock
+    
+    FROM information_schema.processlist) processes
+    WHERE (isFirebaseLongQuery = true OR isAsleepLong = true OR isMetaTableLock = true) AND User = 'firebase'
+    `;
+
+    const connections = sql.streamQuery(query);
     const commands = [];
+    const isFirebaseLongQueryCommands = [];
     for await (const connection of connections) {
-      const isAsleepLong = connection.Command === 'Sleep' && Number(connection.Time) > 60;
-      const isFirebaseLongQuery =
-        connection.Command !== 'Sleep' &&
-        connection.State !== 'Waiting for table metadata lock' &&
-        !connection.Info?.startsWith('ALTER TABLE') &&
-        connection.User == 'firebase' &&
-        Number(connection.Time) > 600;
-
-      const isMetaTableLock =
-        connection.State === 'Waiting for table metadata lock' &&
-        !connection.Info?.startsWith('ALTER TABLE') &&
-        connection.Info?.includes('pma-meta') &&
-        Number(connection.Time) > 5;
-
-      if (isFirebaseLongQuery) {
-        await emailsService.sendFreeFormEmail(
-          'tal.grynbaum@powermyanalytics.com',
-          'Query running for long',
-          JSON.stringify(connection)
-        );
-
+      if (connection.isFirebaseLongQuery) {
+        isFirebaseLongQueryCommands.push(JSON.stringify(connection));
         try {
           await sql.query(`KILL ${connection.Id}`);
         } catch (e) {
@@ -187,14 +209,22 @@ export class CleanupCron {
         }
       }
 
-      if ((isAsleepLong || isMetaTableLock) && connection.User == 'firebase') {
+      if (connection.isAsleepLong || connection.isMetaTableLock) {
         // can kill only firebase connections "You are not owner of thread 43838"
         commands.push(`KILL ${connection.Id}`);
       }
     }
-
+    console.log('Killing', commands.length, 'connections');
     if (commands.length) {
       await sql.query(commands.join('; '));
+    }
+
+    if (isFirebaseLongQueryCommands.length) {
+      await emailsService.sendFreeFormEmail(
+        'tal.grynbaum@powermyanalytics.com',
+        'Query running for long',
+        JSON.stringify(isFirebaseLongQueryCommands)
+      );
     }
   }
 
@@ -207,7 +237,8 @@ export class CleanupCron {
 
     const killSleepingDatabaseConnectionsOpts: functions.RuntimeOptions = {
       ...opts,
-      memory: '4GB',
+      memory: '256MB',
+      maxInstances: 9,
     };
 
     return {

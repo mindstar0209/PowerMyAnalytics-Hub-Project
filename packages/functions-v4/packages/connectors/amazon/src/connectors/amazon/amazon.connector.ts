@@ -17,6 +17,7 @@ import {AmazonAdGroupsReport} from './reports/adGroups.report';
 import {AmazonPerformancePlacementReport} from './reports/performance_placement.report';
 import {AmazonPerformanceAsinsReport} from './reports/performance_asins.report';
 import {AmazonPerformanceTargetsReport} from './reports/performance_targets.report';
+import {Storage} from '@google-cloud/storage';
 
 export class AmazonConnector extends Connector<AmazonAdsAccount> {
   type = 'amazon';
@@ -60,8 +61,8 @@ export class AmazonConnector extends Connector<AmazonAdsAccount> {
     templateId: 'ce06c8cd-d0db-4ebe-bb21-5943885aab3b', // owner: dev1@powermyanalytics.com
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

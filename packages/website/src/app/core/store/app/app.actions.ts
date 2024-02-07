@@ -10,6 +10,14 @@ export class StopLoading {
   static readonly type = '[App] Stop Loading';
 }
 
+export class StartProcessing {
+  static readonly type = '[App] Start Processing';
+}
+
+export class StopProcessing {
+  static readonly type = '[App] Stop Processing';
+}
+
 export class SetIframe {
   static readonly type = '[App] Set Iframe';
 }

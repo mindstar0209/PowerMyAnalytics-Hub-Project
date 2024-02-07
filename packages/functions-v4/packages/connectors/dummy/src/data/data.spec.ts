@@ -92,7 +92,7 @@ describe('Dummy Data', () => {
   describe('dimension', () => {
     it('dimension should return "lorem ipsum" without type', () => {
       const data = new DummyData();
-      expect(data.dimension()).toEqual('voluptas minus a');
+      expect(data.dimension()).toEqual('corrupti theca virga');
     });
 
     it('dimension should return consistent value according to equal seed', () => {
@@ -223,7 +223,7 @@ describe('Dummy Data', () => {
       const day = new Date('1970-01-01');
       const data = dummyData.data(schema, {start: day, end: day}, 1);
       expect(data.length).toEqual(1);
-      expect(data[0].test).toEqual('sit cum nemo');
+      expect(data[0].test).toEqual('acquiro taedium copiose');
     });
 
     it('should return data for 10 days', () => {

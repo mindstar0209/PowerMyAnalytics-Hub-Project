@@ -56,7 +56,12 @@ describe('OutbrainPerformancePlatformsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new OutbrainConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new OutbrainConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new OutbrainPerformancePlatformsReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

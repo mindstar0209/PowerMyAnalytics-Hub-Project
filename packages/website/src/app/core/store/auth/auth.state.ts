@@ -9,6 +9,7 @@ import {
   SignInWithGoogle,
   SignOut,
   StreamAuth,
+  ToggleUserMode,
   UserSignUp,
 } from '@store/auth/auth.actions';
 import {filter, first, map, tap} from 'rxjs/operators';
@@ -19,6 +20,7 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 import {ChangeOrganizationBillingCode, CreatedOrganization} from '@store/organizations/organizations.actions';
 import {OrganizationsState, OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {getAuth} from '@angular/fire/auth';
+import {AppStateModel} from '@store/app/app.state';
 
 export interface AuthStateModel {
   isInitialized: boolean;
@@ -188,5 +190,19 @@ export class AuthState implements NgxsOnInit {
     redirect.searchParams.append('state', state);
     redirect.searchParams.append('organizationId', organizationId);
     location.href = redirect.href;
+  }
+  /**
+   * Toggle User mode
+   */
+  @Action(ToggleUserMode)
+  ToggleUserMode({dispatch}: StateContext<AppStateModel>) {
+    return this.auth.user$.pipe(
+      tap((user: UserModel | null) => {
+        if (user.isAdmin === true) {
+          user.isAdmin = false;
+          dispatch(new PatchStreamedAuth({isInitialized: true, isLoggedIn: Boolean(user), user}));
+        }
+      })
+    );
   }
 }

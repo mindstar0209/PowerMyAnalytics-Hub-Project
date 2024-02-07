@@ -15,7 +15,7 @@ import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import * as adminTypes from 'firebase-admin';
 import {dayOffset, dayTime, hourTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {splitDateRange, validateDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
 import {
@@ -54,7 +54,7 @@ import {accountsService, organizationsService, sql} from '../../services';
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
-import {GetFilesOptions} from '@google-cloud/storage/build/src/bucket';
+import {GetFilesOptions} from '@google-cloud/storage';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -582,6 +582,10 @@ export abstract class DataConnector<
     }
 
     const reportParams = this.reportRequestParams(req);
+
+    // Will throw an error if the date range is invalid
+    validateDateRange(reportParams.dateRange);
+
     const report = new DataConnectorReport(this, reportParams, req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
 

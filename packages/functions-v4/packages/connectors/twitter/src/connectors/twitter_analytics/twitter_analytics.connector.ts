@@ -10,6 +10,7 @@ import {TwitterAccount} from '../../twitter.account';
 import {TwitterAccountReport} from './reports/account.report';
 import {TwitterTweetsReport} from './reports/tweets.report';
 import {TwitterTweetsOrganicReport} from './reports/tweets_organic.report';
+import {Storage} from '@google-cloud/storage';
 
 export class TwitterConnector extends Connector<TwitterAccount> {
   type = 'twitter_analytics';
@@ -33,8 +34,8 @@ export class TwitterConnector extends Connector<TwitterAccount> {
     templateId: '4eab51c1-f36a-42da-9e88-ab32f2cf2a1d',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

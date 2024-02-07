@@ -31,7 +31,7 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<
         {label: 'For using Outbrain API register for the beta plan.', value: ''},
         {
           label: 'Registration link',
-          value: 'http://developer.outbrain.com/amplify-api/register-for-private-beta-plan/',
+          value: 'https://lp.outbrain.com/partner-api-form/',
         },
         {
           label:
@@ -40,7 +40,7 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<
         },
         {
           label: 'Generating token link',
-          value: 'http://developer.outbrain.com/amplify-api/register-for-private-beta-plan/',
+          value: 'https://my.outbrain.com/create-token',
         },
         {label: "Be careful, every user have only 2 attempts to connect every hour (Outbrain's limit).", value: ''},
         {label: 'Use your Outbrain email and password as an input.', value: ''},

@@ -13,7 +13,7 @@ describe('AmazonMWSExcessInventoryFBAReport', () => {
   const account = {
     id: '123',
     marketplace: 'ATVPDKIKX0DER',
-    marketplaces: ['A1AM78C64UM0Y8', 'A2EUQ1WTGCTBG2', 'ATVPDKIKX0DER'],
+    marketplaces: ['A1AM78C64UM0Y8', 'ATVPDKIKX0DER'],
   } as unknown as AmazonMWSAccount;
 
   let report: AmazonMWSExcessInventoryFBAReport;

@@ -44,7 +44,7 @@ export class DbScheduler extends Scheduler {
     return (await Promise.all(files.map(f => f.getMetadata()))).map(m => ({
       ...m[0].metadata,
       size: m[0].size,
-    }));
+    })) as FileMetadata[];
   }
 
   async deleteExistingData(
@@ -153,7 +153,7 @@ export class DbScheduler extends Scheduler {
       const filesText = await this.downloadFiles(chunk);
       const data: any[] = Array.from(await this.getFilesData(filesText));
       console.log('Got all files data', data.length);
-      await this.replaceData(db, params.table, data, task.refId);
+      await this.replaceData(db, params.table, data, task.refId ?? task.query?.refId);
     }
 
     if (task.refId) {

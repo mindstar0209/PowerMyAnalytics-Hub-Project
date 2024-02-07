@@ -61,3 +61,21 @@
   min-width: 260px;
   margin-bottom: 16px;
 }
+
+.template-add {
+  display: flex;
+  justify-content: end;
+  margin: 10px;
+
+  & > button {
+    background-color: #0066ff !important;
+    color: white !important;
+
+    .mat-icon {
+      margin-right: 0 !important;
+    }
+  }
+}
+.gap-20 {
+  gap: 20px;
+}

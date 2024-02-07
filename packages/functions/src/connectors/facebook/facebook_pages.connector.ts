@@ -533,7 +533,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
       return {};
     }
     const out: Dictionary<any> = {};
-    insights.forEach(({name, values}) => {
+    insights.forEach(({name, values, total_value}) => {
       const value = values[0].value;
       out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) : Math.max(value, 0); // use Math.max because #1959
 
@@ -545,6 +545,12 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         // extract post clicks collection #2322
         out[name + '_link_clicks_lifetime'] = value['link clicks'];
         out[name + '_other_clicks_lifetime'] = value['other clicks'];
+      }
+
+      if (total_value) {
+        total_value.breakdowns[0].results.forEach((breakdown: any) => {
+          out[`${breakdown.dimension_values[0]}_lifetime`] = breakdown.value;
+        });
       }
     });
 

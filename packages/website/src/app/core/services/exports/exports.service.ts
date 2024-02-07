@@ -82,6 +82,14 @@ export class ExportsService extends BaseService {
         logoName: 'ftp/ftp',
         logoPath: 'assets/images/providers/ftp/ftp',
       } as any as ConnectorProviderModel,
+      {
+        type: 'mysql',
+        provider: 'mysql',
+        title: 'MySQL',
+        color: {base: '#4285F4', contrast: 'white', iconColors: ['#4285F4', '#DB4437', '#F4B400', '#0F9D58']},
+        logoName: 'mysql/mysql',
+        logoPath: 'assets/images/providers/mysql/mysql',
+      } as any as ConnectorProviderModel,
     ];
 
     return of(destinations);
@@ -131,6 +139,15 @@ export class ExportsService extends BaseService {
           optional: false,
         },
       ];
+    } else if (type === 'mysql') {
+      return [
+        {
+          type: 'TEXTINPUT',
+          name: 'database',
+          displayName: 'Database Name (mock)',
+          helpText: 'Provide the name of the database',
+        },
+      ];
     }
   }
 
@@ -166,7 +183,9 @@ export class ExportsService extends BaseService {
   updateExportStatus(id: string, status: ExportStatus): Promise<void> {
     return this.ref(id).update({status});
   }
-
+  updateExportRunningFlag(id: string, isRunning: boolean): Promise<void> {
+    return this.ref(id).update({isRunning});
+  }
   updateExportReportsDeleted(id: string): Promise<void> {
     return this.ref(id).update({status: 'error', statusMessage: 'The exported report(s) were deleted'});
   }

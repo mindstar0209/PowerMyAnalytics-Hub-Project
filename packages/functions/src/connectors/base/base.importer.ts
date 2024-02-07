@@ -47,6 +47,8 @@ export abstract class DataImporter<
     templateId: '',
   };
 
+  dateFields = ['date', 'DATE', 'date_actual', 'TimePeriod', 'Day', 'day'];
+
   reportTypes: DataImporterTypes[] = ['imports'];
 
   tasksCollection = 'exports';
@@ -54,6 +56,8 @@ export abstract class DataImporter<
   dateRangeSensitive = {imports: 32}; // Create tasks 32 days max at a time
   tasksIncludeQuery = false;
   minTaskDays = 7;
+
+  addDateToReport = true;
 
   async reportData(account: T, dateRange: DateRange, config: DataImporterDataConfig): Promise<AsyncDataResponse> {
     return new DataResponse([]);
@@ -101,6 +105,25 @@ export abstract class DataImporter<
     // Using AsyncDataResponse can be better, but because there are multiple reports,
     // `getReportDataAsync` will need to be implemented for all by default, instead of `getReportData`
     return this.pollReportDataBucket(asyncId, Infinity);
+  }
+
+  async getConnectorMetadata(connector: string, accessToken: string) {
+    const url = functionsURL + 'http-connectors/connector-metadata';
+    console.log('Fetching connector metadata', url, accessToken);
+
+    const res = await fetch(`${url}?connector=${connector}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        authorization: 'Bearer ' + accessToken,
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(await res.text());
+    }
+
+    return await res.json();
   }
 
   async getReportData(
@@ -271,15 +294,7 @@ export abstract class DataImporter<
         throw new ExportError(['Destination account is not defined for export']);
       }
 
-      // Get destination account
-      const accountSnapshot: any = await exportData.destinationAccount.get();
-      if (!accountSnapshot.exists) {
-        throw new ExportError(['Export destination account does not exist']);
-      }
-
-      const account = await this.provider.getAccount(accountSnapshot);
       const accessToken = await this.organizationAccessToken(exportData.organization);
-      console.log('Export account:', account.id, account.name);
 
       // Get reports to export
       let reports: AdminDocumentReference[] = [];
@@ -316,6 +331,21 @@ export abstract class DataImporter<
             console.log('Report date range updated:', r.id, report.dateRange.dateRangeName, report.dateRange);
           }
 
+          // Enforce date field export
+          if (this.addDateToReport) {
+            try {
+              if (!report.fields.filter((field: string) => this.dateFields.includes(field)).length) {
+                const dateColumn = (await this.getConnectorMetadata(report.connector, accessToken)).dateColumn;
+                if (!report.fields.includes(dateColumn)) {
+                  console.log(`Adding dateColumn ${dateColumn} to report ${report.name}`);
+                  report.fields.push(dateColumn);
+                }
+              }
+            } catch (e) {
+              throw new ExportError([`Unable to get connectors list ${e.message}`]);
+            }
+          }
+
           // Add report/request
           return this.getReport(report, accessToken)
             .then(response => {
@@ -327,6 +357,19 @@ export abstract class DataImporter<
             });
         })
       );
+
+      let account: T;
+      try {
+        // Get destination account
+        const accountSnapshot: any = await exportData.destinationAccount.get();
+        if (!accountSnapshot.exists) {
+          throw new ExportError(['Export destination account does not exist']);
+        }
+        account = await this.provider.getAccount(accountSnapshot); // Refresh token if needed
+        console.log('Export account:', account.id, account.name);
+      } catch (e) {
+        throw new ExportError([`Unable to get account ${e.message}`]);
+      }
 
       // Export reports
       await this.exportReports(account, exportData, reportsData);

@@ -3,7 +3,10 @@ import {MatTableDataSource} from '@angular/material/table';
 import {EntityLogModel} from '@pma/shared/types/logs';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
-
+import {Select} from '@ngxs/store';
+import {LogsStateModel} from '@store/logs/logs.state';
+import {Observable} from 'rxjs';
+import {filter} from 'rxjs/operators';
 @Component({
   selector: 'app-logs-table',
   templateUrl: './logs-table.component.html',
@@ -15,12 +18,19 @@ export class LogsTableComponent implements OnInit, AfterViewInit {
 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
-
+  @Select(state => state.logs) logs$: Observable<LogsStateModel>;
   @Input() logs: EntityLogModel[];
 
   logsFixed: EntityLogModel[] = [];
 
   ngOnInit() {
+    this.transformLogs();
+    this.dataSource = new MatTableDataSource(this.logsFixed);
+    this.logs$.pipe(filter((state: LogsStateModel) => state?.isInitialized)).subscribe(logs => {
+      this.dataSource.data = logs.collection;
+    });
+  }
+  transformLogs() {
     // Modify logs to fix the HTML content that transloco is choking on
     const tagHtmlTitle = '<title>';
     const removeHtml = '<html';
@@ -41,14 +51,14 @@ export class LogsTableComponent implements OnInit, AfterViewInit {
         } else if (l.params.error.indexOf(removeHtml) > -1) {
           // Replace HTML completely
           log.params.error = 'Error: HTML document';
+        } else if (l.params?.error?.includes('403')) {
+          console.log(l.params.error);
+          log.params.error = 'Error: Data Connector Provider responded with 403 Forbidden';
         }
       }
 
       this.logsFixed.push(log);
     });
-
-    this.dataSource = new MatTableDataSource(this.logsFixed);
-    // console.log('Logs:', this.logsFixed);
   }
 
   ngAfterViewInit() {

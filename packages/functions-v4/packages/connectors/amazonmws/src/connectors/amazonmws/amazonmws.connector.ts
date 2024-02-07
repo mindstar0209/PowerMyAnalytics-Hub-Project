@@ -21,7 +21,9 @@ import {AmazonMWSInventoryFBAReport} from './reports/inventory_FBA.report';
 import {AmazonMWSExcessInventoryFBAReport} from './reports/excess_inventory_FBA.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {amazonMWSReturnReason} from './constants';
-import {AmazonMWSSalesAndTeaffic} from './reports/sales_and_traffic.report';
+import {AmazonMWSSalesAndTraffic} from './reports/sales_and_traffic.report';
+import {AmazonMWSSalesAndTrafficByAsin} from './reports/sales_and_traffic_by_asin.report';
+import {Storage} from '@google-cloud/storage';
 
 export class AmazonMWSConnector extends Connector<AmazonMWSAccount> {
   type = 'amazonmws';
@@ -50,7 +52,8 @@ export class AmazonMWSConnector extends Connector<AmazonMWSAccount> {
     new AmazonMWSEstimatedFeeReport(),
     new AmazonMWSInventoryFBAReport(),
     new AmazonMWSExcessInventoryFBAReport(),
-    new AmazonMWSSalesAndTeaffic(),
+    new AmazonMWSSalesAndTraffic(),
+    new AmazonMWSSalesAndTrafficByAsin(),
   ];
 
   dataStudioConfig = {
@@ -60,8 +63,8 @@ export class AmazonMWSConnector extends Connector<AmazonMWSAccount> {
     templateId: 'f08bf4dc-1e80-4b99-b822-8f1ab952fdd6',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 

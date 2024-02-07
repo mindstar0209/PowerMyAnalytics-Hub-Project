@@ -78,8 +78,8 @@ export class TaskerLock {
   }
 
   unlock() {
-    this.memoryLockTime = 0;
     const diff = Date.now() - this.memoryLockTime;
+    this.memoryLockTime = 0;
     this.lockTimeCounter.record(diff);
     return this.ref.remove();
   }

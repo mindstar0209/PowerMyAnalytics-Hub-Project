@@ -63,7 +63,7 @@ export class Telemetry {
           exporter: new MetricExporter(),
         }),
       ],
-      views: options.views || [],
+      views: options.views ?? [],
     });
     console.log('in Telemetry, getOrCreateMeter', meterProvider);
     return meterProvider.getMeter(options.name);

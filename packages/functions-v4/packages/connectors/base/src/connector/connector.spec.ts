@@ -130,11 +130,11 @@ describe('Connector', () => {
 });
 
 describe('Compression Middleware Test', () => {
+  const testEnvironment = setupFirebaseTestEnvironment();
   let app: core.Express;
   let responseSize = 0;
 
   beforeAll(() => {
-    const testEnvironment = setupFirebaseTestEnvironment();
     app = express();
 
     async function sendRequest(req: express.Request, res: express.Response) {

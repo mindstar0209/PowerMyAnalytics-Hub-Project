@@ -27,8 +27,7 @@ function getCallerFileName() {
   // Extract the file name from the stack line
   // This regex is simplistic and might need adjustment for complex cases
   const callerLine = stackLines?.[callerIndex] ?? '';
-  const regex = /\s*at (?:new )?.*? ?([^:\s]+):(\d+):(\d+)/;
-
+  const regex = /\s*at (?:new )?(?:[^()\s]+ \(?)?([^:\s]+):(\d+):(\d+)/;
   const match = regex.exec(callerLine);
   console.log('callerline: ', callerLine);
   // Return the extracted file name or an indication that it couldn't be determined

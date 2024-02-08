@@ -62,25 +62,21 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
     otherParams: any = {},
     headers: any = {}
   ): Promise<DataResponse> {
-    const url = this.config.apiUrl + path;
+    const other_params = Object.keys(otherParams)
+      .map(key => `${key}=${otherParams[key]}`)
+      .join('&');
 
-    console.info('requesting LinkedIn', url, token, type, otherParams, headers);
+    const url = `${this.config.apiUrl}${path}?${other_params}`;
 
-    let body = this.queryString(otherParams);
-    if (type === 'accounts') {
-      // must not encode uri
-      body = decodeURIComponent(body);
-    }
+    console.info('requesting LinkedInRAR', url, token, type, other_params, headers);
 
     const res = await fetch(url, {
       headers: {
         authorization: 'Bearer ' + token.access_token,
-        'content-type': 'application/x-www-form-urlencoded',
-        'x-http-method-override': 'GET',
+        'LinkedIn-version': '202311',
+        'X-RestLi-Protocol-Version': '2.0.0',
         ...headers,
       },
-      method: 'POST',
-      body,
     });
     const json = await res.json();
 

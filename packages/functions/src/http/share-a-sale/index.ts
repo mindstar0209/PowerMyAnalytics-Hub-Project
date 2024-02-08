@@ -9,7 +9,7 @@ const app = express();
 // Automatically allow cross-origin requests
 app.use(cors({origin: true}));
 
-app.post('/request-buffer', ShareASaleController.handleRequest);
+app.post('/request', ShareASaleController.handleRequest);
 app.use(errorMiddleware);
 
 export const shareASaleHttp = functions.https.onRequest(app);

@@ -8,26 +8,27 @@ import * as httpErrors from 'http-errors';
 
 export interface TheTradeDeskBaseReportConfig extends ReportDataConfig {
   advertiser_id: string;
+  page?: {PageStartIndex: number};
 }
 
 export interface TheTradeDeskBody {
   AdvertiserId: string;
-  PageSize: 10000;
-  page?: {PageStartIndex: number};
+  PageSize: number;
+  PageStartIndex: number;
 }
 
 export abstract class TheTradeDeskBaseReport extends ConnectorReport<TheTradeDeskAccount> {
   abstract path: string;
 
+  abstract buildData(res: DataResponse): DataResponse;
+
   buildBody(config: TheTradeDeskBaseReportConfig): TheTradeDeskBody {
     return {
       AdvertiserId: config.advertiser_id,
       PageSize: 10000,
-      ...config.page,
+      PageStartIndex: config.page?.PageStartIndex || 0,
     };
   }
-
-  // TODO add build data
 
   async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskBaseReportConfig) {
     const adAccount = (account.advertisers || []).find(a => a.id === config.advertiser_id);
@@ -39,7 +40,7 @@ export abstract class TheTradeDeskBaseReport extends ConnectorReport<TheTradeDes
     const client = TheTradeDeskAuth.getClient(account);
     const report = await client.baseReport(this.path, body);
 
-    return new DataResponse(report.data, report.extras);
+    return this.buildData(report);
   }
 
   queries(account: TheTradeDeskAccount) {

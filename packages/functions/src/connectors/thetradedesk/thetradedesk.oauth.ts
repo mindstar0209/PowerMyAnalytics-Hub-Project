@@ -115,7 +115,6 @@ export class TheTradeDeskOAuthProvider extends ConnectorCredentialsOAuthProvider
     });
 
     const json = await res.json();
-    // console.log(json);
 
     if (json.error && 'errors' in json.error) {
       const error = json.error.errors[0];
@@ -123,7 +122,6 @@ export class TheTradeDeskOAuthProvider extends ConnectorCredentialsOAuthProvider
       throw new CodedError(error.messageCode, error.message);
     }
 
-    // TODO check pagination
     const extras = [];
     if (json.TotalFilteredCount > body.PageStartIndex) {
       const totalResults = json.TotalFilteredCount;

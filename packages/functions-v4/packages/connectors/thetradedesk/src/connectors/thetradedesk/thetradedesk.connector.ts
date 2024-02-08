@@ -7,8 +7,11 @@ import {TheTradeDeskProvider} from '../../provider/thetradedesk.provider';
 import {TheTradeDeskConnectorConfig} from './config/thetradedesk.config';
 
 import {TheTradeDeskAccount} from '../../thetradedesk.account';
-import {TheTradeDeskCampaignsReport} from './reports/campaigns.report';
 import {Storage} from '@google-cloud/storage';
+import {TheTradeDeskCampaignsReport} from './reports/campaigns.report';
+import {TheTradeDeskAdGroupsReport} from './reports/adgroups.report';
+import {TheTradeDeskAudiencesReport} from './reports/audience.report';
+import {TheTradeDeskCreativesReport} from './reports/creatives.report';
 
 export class TheTradeDeskConnector extends Connector<TheTradeDeskAccount> {
   type = 'thetradedesk';
@@ -20,12 +23,17 @@ export class TheTradeDeskConnector extends Connector<TheTradeDeskAccount> {
 
   customSchema = require('./schema/schema.json');
 
-  reports = [new TheTradeDeskCampaignsReport()];
+  reports = [
+    new TheTradeDeskCampaignsReport(),
+    new TheTradeDeskAdGroupsReport(),
+    new TheTradeDeskCreativesReport(),
+    new TheTradeDeskAudiencesReport(),
+  ];
 
   dataStudioConfig = {
-    appsScriptId: '',
-    deploymentId: '',
-    templateId: '',
+    appsScriptId: '', // TODO
+    deploymentId: '', // TODO
+    templateId: '', // TODO
   };
 
   constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {

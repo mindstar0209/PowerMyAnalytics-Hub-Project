@@ -3,7 +3,7 @@ import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors
 import {TheTradeDeskAccount, TheTradeDeskAdvertiser} from '../thetradedesk.account';
 
 export class TheTradeDeskAPIClient {
-  apiUrl = 'https://api.thetradedesk.com';
+  apiUrl = 'https://api.thetradedesk.com/v3/';
 
   constructor(private account: TheTradeDeskAccount) {}
 
@@ -21,14 +21,13 @@ export class TheTradeDeskAPIClient {
     });
     const json = await res.json();
 
-    // TODO check pagination
     const extras = [];
     if (json.TotalFilteredCount > body.PageStartIndex) {
       const totalResults = json.TotalFilteredCount;
       const newOffset = body.PageSize + body.PageStartIndex;
       if (newOffset < totalResults) {
         console.log('In pagination');
-        extras.push(new PaginationComplexResponse(newOffset));
+        extras.push(new PaginationComplexResponse({PageStartIndex: newOffset}));
       }
     }
     return new DataResponse(json.Result, extras);
@@ -48,18 +47,14 @@ export class TheTradeDeskAPIClient {
     return data;
   }
 
-  async getAdvertisers(account: TheTradeDeskAccount): Promise<TheTradeDeskAdvertiser[]> {
-    const res = await this.requestSync('advertiser/query/partner', {
-      PageStartIndex: 0,
-      PageSize: 10000,
-      PartnerId: account.id,
-    });
+  async insightsRequest(campaignId: string) {
+    const url = `${this.apiUrl}${campaignId}/metrics`;
+    console.info('requesting The Trade Desk', this.account.token, url);
 
-    return res.map((a: any) => ({
-      id: a.AdvertiserId,
-      name: a.AdvertiserName,
-      currency: a.CurrencyCode,
-    }));
+    const res = await fetch(url, {headers: {'TTD-Auth': this.account.token.Token}});
+    const json = await res.json();
+
+    return new DataResponse(json);
   }
 
   async partner() {
@@ -68,9 +63,32 @@ export class TheTradeDeskAPIClient {
     return res.data;
   }
 
+  async getAdvertisers(account: TheTradeDeskAccount): Promise<TheTradeDeskAdvertiser[]> {
+    const res = await this.requestSync('advertiser/query/partner', {
+      PageStartIndex: 0,
+      PageSize: 10000,
+      PartnerId: account.id,
+    });
+
+    // TODO add campaigns of each advertiser
+    return res.map((a: any) => ({
+      id: a.AdvertiserId,
+      name: a.AdvertiserName,
+      currency: a.CurrencyCode,
+    }));
+  }
+
   async baseReport(path: string, body: any) {
     // https://partner.thetradedesk.com/v3/portal/api/ref/post-campaign-query-advertiser
-    const req = await this.request(path, body);
-    return new DataResponse(req.data.Result, req.extras);
+    const req = await this.request(path + '/query/advertiser', body);
+
+    return new DataResponse(req.data, req.extras);
+  }
+
+  async insightsReport(campaignId: string) {
+    // https://partner.thetradedesk.com/v3/portal/api/ref/get-campaign-campaignid-metrics
+    const req = await this.insightsRequest(campaignId);
+
+    return new DataResponse(req.data);
   }
 }

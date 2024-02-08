@@ -8,6 +8,10 @@ import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
 class MockTheTradeDeskBaseReport extends TheTradeDeskBaseReport {
   type = 'mock';
   path = 'campaigns';
+
+  buildData(): any {
+    return new DataResponse([]);
+  }
 }
 
 describe('Base Report', () => {

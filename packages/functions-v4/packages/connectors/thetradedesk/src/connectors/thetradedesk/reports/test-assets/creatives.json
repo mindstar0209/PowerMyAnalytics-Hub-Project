@@ -1,0 +1,1265 @@
+{
+  "data": [
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "etmgajxb",
+      "CreativeName": "Display Ad - DBX550 Offer - 1",
+      "Description": null,
+      "CreativeType": "Image",
+      "ImageAttributes": {
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 728,
+        "Height": 90,
+        "ImageUrl": "https://ad.adsrvr.org/v1q2r0f/kymqvpi/etmgajxb_728x90.jpg",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": [],
+        "IsSecurable": true,
+        "ClickthroughUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&model=DBX550&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "LandingPageUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&model=DBX550&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "AdServerName": "Other",
+        "AdServerCreativeId": null
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-12-08T19:16:24.73",
+      "LastUpdatedAtUTC": "2024-01-21T14:14:24.073",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=etmgajxb&Token=f37038c356b92c8dade98b830c56ea57&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "86shs3dm",
+      "CreativeName": "Display Ad - DBX550 Offer - 2",
+      "Description": null,
+      "CreativeType": "Image",
+      "ImageAttributes": {
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 300,
+        "Height": 250,
+        "ImageUrl": "https://ad.adsrvr.org/v1q2r0f/kymqvpi/86shs3dm_300x250.jpg",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": [],
+        "IsSecurable": true,
+        "ClickthroughUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&model=DBX550&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "LandingPageUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&model=DBX550&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "AdServerName": "Other",
+        "AdServerCreativeId": null
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-12-08T19:17:39.447",
+      "LastUpdatedAtUTC": "2024-01-23T14:19:07.59",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=86shs3dm&Token=c98a81eaf951900fc9c6a8f0c14bcf98&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "l4xcjxp8",
+      "CreativeName": "Display Ad - DBX550 Offer - 3",
+      "Description": null,
+      "CreativeType": "Image",
+      "ImageAttributes": {
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 300,
+        "Height": 600,
+        "ImageUrl": "https://ad.adsrvr.org/v1q2r0f/kymqvpi/l4xcjxp8_300x600.jpg",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": [],
+        "IsSecurable": true,
+        "ClickthroughUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&model=DBX550&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "LandingPageUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&model=DBX550&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "AdServerName": "Other",
+        "AdServerCreativeId": null
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-12-08T19:19:37.787",
+      "LastUpdatedAtUTC": "2024-01-15T19:16:58.34",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=l4xcjxp8&Token=ab60a3704b951fb4bf41709df20d41a1&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "lzftyxxm",
+      "CreativeName": "Display Ad - DBX550 Offer - 4",
+      "Description": null,
+      "CreativeType": "Image",
+      "ImageAttributes": {
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 300,
+        "Height": 60,
+        "ImageUrl": "https://ad.adsrvr.org/v1q2r0f/kymqvpi/lzftyxxm_300x60.jpg",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": [],
+        "IsSecurable": true,
+        "ClickthroughUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&model=DBX550&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "LandingPageUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&model=DBX550&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "AdServerName": "Other",
+        "AdServerCreativeId": null
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-12-08T19:20:19.33",
+      "LastUpdatedAtUTC": "2024-01-15T19:16:23.38",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=lzftyxxm&Token=f3dcda4004e2ab8d888495a2438efef7&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "47nabguh",
+      "CreativeName": "Display Ad - DBX707 - 1",
+      "Description": null,
+      "CreativeType": "Image",
+      "ImageAttributes": {
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 300,
+        "Height": 250,
+        "ImageUrl": "https://ad.adsrvr.org/v1q2r0f/kymqvpi/47nabguh_300x250.jpg",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": [],
+        "IsSecurable": true,
+        "ClickthroughUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "LandingPageUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "AdServerName": "Other",
+        "AdServerCreativeId": null
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-11-16T17:17:56.05",
+      "LastUpdatedAtUTC": "2024-01-24T14:15:32.567",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=47nabguh&Token=eece4174eda47f5871a8d1e1b10d59b4&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "gehu58c3",
+      "CreativeName": "Display Ad - DBX707 - 2",
+      "Description": null,
+      "CreativeType": "Image",
+      "ImageAttributes": {
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 300,
+        "Height": 600,
+        "ImageUrl": "https://ad.adsrvr.org/v1q2r0f/kymqvpi/gehu58c3_300x600.jpg",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": [],
+        "IsSecurable": true,
+        "ClickthroughUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "LandingPageUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "AdServerName": "Other",
+        "AdServerCreativeId": null
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-11-16T17:18:40.863",
+      "LastUpdatedAtUTC": "2024-01-15T19:21:48.6",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=gehu58c3&Token=59e36373c20e2177c8526ffae065593b&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "pqsb0y7c",
+      "CreativeName": "Display Ad - DBX707 - 3",
+      "Description": null,
+      "CreativeType": "Image",
+      "ImageAttributes": {
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 728,
+        "Height": 90,
+        "ImageUrl": "https://ad.adsrvr.org/v1q2r0f/kymqvpi/pqsb0y7c_728x90.jpg",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": [],
+        "IsSecurable": true,
+        "ClickthroughUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "LandingPageUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "AdServerName": "Other",
+        "AdServerCreativeId": null
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-11-16T17:19:32.657",
+      "LastUpdatedAtUTC": "2024-01-24T14:19:17.93",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=pqsb0y7c&Token=453111e65ddcc33acdf01236e49dd674&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "pu6h1xrq",
+      "CreativeName": "Display Ad - DBX707 - 4",
+      "Description": null,
+      "CreativeType": "Image",
+      "ImageAttributes": {
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 300,
+        "Height": 60,
+        "ImageUrl": "https://ad.adsrvr.org/v1q2r0f/kymqvpi/pu6h1xrq_300x60.jpg",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": [],
+        "IsSecurable": true,
+        "ClickthroughUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "LandingPageUrl": "https://www.avondale.com/new-inventory/index.htm?make=Aston%20Martin&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "AdServerName": "Other",
+        "AdServerCreativeId": null
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-11-16T17:20:20.337",
+      "LastUpdatedAtUTC": "2024-01-15T19:20:47.863",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=pu6h1xrq&Token=86ec9ceb74d78f91ea4cb8d680c5d751&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "5fqlwv7v",
+      "CreativeName": "Display Ad - DBX707 Offer - 1",
+      "Description": null,
+      "CreativeType": "Image",
+      "ImageAttributes": {
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 300,
+        "Height": 250,
+        "ImageUrl": "https://ad.adsrvr.org/v1q2r0f/kymqvpi/5fqlwv7v_300x250.jpg",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": [],
+        "IsSecurable": true,
+        "ClickthroughUrl": "https://www.avondale.com/new-inventory/index.htm?model=DBX707&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "LandingPageUrl": "https://www.avondale.com/new-inventory/index.htm?model=DBX707&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "AdServerName": "Other",
+        "AdServerCreativeId": null
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-12-08T19:22:06.42",
+      "LastUpdatedAtUTC": "2024-01-24T14:19:16.387",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=5fqlwv7v&Token=445018804066b92e60ad7928961ca378&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "pkgulkby",
+      "CreativeName": "Display Ad - DBX707 Offer - 2",
+      "Description": null,
+      "CreativeType": "Image",
+      "ImageAttributes": {
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 300,
+        "Height": 600,
+        "ImageUrl": "https://ad.adsrvr.org/v1q2r0f/kymqvpi/pkgulkby_300x600.jpg",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": [],
+        "IsSecurable": true,
+        "ClickthroughUrl": "https://www.avondale.com/new-inventory/index.htm?model=DBX707&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "LandingPageUrl": "https://www.avondale.com/new-inventory/index.htm?model=DBX707&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "AdServerName": "Other",
+        "AdServerCreativeId": null
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-12-08T19:23:00.973",
+      "LastUpdatedAtUTC": "2024-01-15T19:35:56.017",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=pkgulkby&Token=0087af5b08c8d3c297917c8cd53b49ba&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "kpl0142m",
+      "CreativeName": "Display Ad - DBX707 Offer - 3",
+      "Description": null,
+      "CreativeType": "Image",
+      "ImageAttributes": {
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 728,
+        "Height": 90,
+        "ImageUrl": "https://ad.adsrvr.org/v1q2r0f/kymqvpi/kpl0142m_728x90.jpg",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": [],
+        "IsSecurable": true,
+        "ClickthroughUrl": "https://www.avondale.com/new-inventory/index.htm?model=DBX707&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "LandingPageUrl": "https://www.avondale.com/new-inventory/index.htm?model=DBX707&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "AdServerName": "Other",
+        "AdServerCreativeId": null
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-12-08T19:23:52.2",
+      "LastUpdatedAtUTC": "2024-01-19T14:22:34.66",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=kpl0142m&Token=848c3700b6ec9ea2343b21abd5ee85ec&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "ttp6ehw7",
+      "CreativeName": "Display Ad - DBX707 Offer - 4",
+      "Description": null,
+      "CreativeType": "Image",
+      "ImageAttributes": {
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 300,
+        "Height": 60,
+        "ImageUrl": "https://ad.adsrvr.org/v1q2r0f/kymqvpi/ttp6ehw7_300x60.jpg",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": [],
+        "IsSecurable": true,
+        "ClickthroughUrl": "https://www.avondale.com/new-inventory/index.htm?model=DBX707&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "LandingPageUrl": "https://www.avondale.com/new-inventory/index.htm?model=DBX707&utm_source=octane&utm_medium=display&utm_campaign=brand&utm_content=354DSP0010128",
+        "AdServerName": "Other",
+        "AdServerCreativeId": null
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-12-08T19:24:35.473",
+      "LastUpdatedAtUTC": "2024-01-15T19:34:58.827",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=ttp6ehw7&Token=89c4d94a51fe31da16e8bcc507ec627b&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "tr6ssqlh",
+      "CreativeName": "New - BT - 160x600",
+      "Description": null,
+      "CreativeType": "ThirdPartyTag",
+      "ThirdPartyTagAttributes": {
+        "AdTag": "<script src=\"https://content.adacado.com/adrequestbuilder/arb.min.js\" type=\"text/javascript\"></script><script type=\"text/javascript\">!function(){var p={};\r\n/* Begin Ad Parameters */\r\np[\"mediaDspId\"] = \"TTD\";\r\np[\"prependUrl\"] = \"%%TTD_CLK%%\";\r\np[\"appendParameters\"] = \"utm_source=vinfuel&utm_medium=display&utm_campaign=new-&utm_campaign=new-vinfuel-bt&utm_term=dsp&utm_content=354VIN0010001\";\r\n/* End Ad Parameters */\r\nfunction c() { adacado.doodad({ url:\"ad.adacado.com/web/v3/default/72405/eeb989a1-633e-444e-8eb6-4eea11a4868f/160/600\", p:p }) }; try { c(); } catch (e) { setTimeout(c, 100); } } (); </script>",
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 160,
+        "Height": 600,
+        "LandingPageUrls": ["https://www.astonmartindallas.com/new-inventory/index.htm"],
+        "AdServerName": "Other",
+        "AdServerCreativeId": null,
+        "IsSecurable": true,
+        "MraidVersion": "Nonmraid",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": []
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-11-14T15:46:10.547",
+      "LastUpdatedAtUTC": "2023-12-19T20:25:54.357",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=tr6ssqlh&Token=8d2864bbe015b7d78159b6fbb35345f2&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "c30ux4x2",
+      "CreativeName": "New - BT - 300x250",
+      "Description": null,
+      "CreativeType": "ThirdPartyTag",
+      "ThirdPartyTagAttributes": {
+        "AdTag": "<script src=\"https://content.adacado.com/adrequestbuilder/arb.min.js\" type=\"text/javascript\"></script><script type=\"text/javascript\">!function(){var p={};\r\n/* Begin Ad Parameters */\r\np[\"mediaDspId\"] = \"TTD\";\r\np[\"prependUrl\"] = \"%%TTD_CLK%%\";\r\np[\"appendParameters\"] = \"utm_source=vinfuel&utm_medium=display&utm_campaign=new-&utm_campaign=new-vinfuel-bt&utm_term=dsp&utm_content=354VIN0010001\";\r\n/* End Ad Parameters */\r\nfunction c() { adacado.doodad({ url:\"ad.adacado.com/web/v3/default/72405/eeb989a1-633e-444e-8eb6-4eea11a4868f/300/250\", p:p }) }; try { c(); } catch (e) { setTimeout(c, 100); } } (); </script>",
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 300,
+        "Height": 250,
+        "LandingPageUrls": ["https://www.astonmartindallas.com/new-inventory/index.htm"],
+        "AdServerName": "Other",
+        "AdServerCreativeId": null,
+        "IsSecurable": true,
+        "MraidVersion": "Nonmraid",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": []
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-11-14T15:46:50.2",
+      "LastUpdatedAtUTC": "2023-12-19T20:25:29.013",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=c30ux4x2&Token=981697529f0d40e6b01780532521dcbd&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "ltlz8b0y",
+      "CreativeName": "New - BT - 300x600",
+      "Description": null,
+      "CreativeType": "ThirdPartyTag",
+      "ThirdPartyTagAttributes": {
+        "AdTag": "<script src=\"https://content.adacado.com/adrequestbuilder/arb.min.js\" type=\"text/javascript\"></script><script type=\"text/javascript\">!function(){var p={};\r\n/* Begin Ad Parameters */\r\np[\"mediaDspId\"] = \"TTD\";\r\np[\"prependUrl\"] = \"%%TTD_CLK%%\";\r\np[\"appendParameters\"] = \"utm_source=vinfuel&utm_medium=display&utm_campaign=new-&utm_campaign=new-vinfuel-bt&utm_term=dsp&utm_content=354VIN0010001\";\r\n/* End Ad Parameters */\r\nfunction c() { adacado.doodad({ url:\"ad.adacado.com/web/v3/default/72405/eeb989a1-633e-444e-8eb6-4eea11a4868f/300/600\", p:p }) }; try { c(); } catch (e) { setTimeout(c, 100); } } (); </script>",
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 300,
+        "Height": 600,
+        "LandingPageUrls": ["https://www.astonmartindallas.com/new-inventory/index.htm"],
+        "AdServerName": "Other",
+        "AdServerCreativeId": null,
+        "IsSecurable": true,
+        "MraidVersion": "Nonmraid",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": []
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-11-14T15:47:37.84",
+      "LastUpdatedAtUTC": "2023-12-19T20:24:54.013",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=ltlz8b0y&Token=6413c91e535e4261e54abab633314a7c&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "vt7z6pi2",
+      "CreativeName": "New - BT - 728x90",
+      "Description": null,
+      "CreativeType": "ThirdPartyTag",
+      "ThirdPartyTagAttributes": {
+        "AdTag": "<script src=\"https://content.adacado.com/adrequestbuilder/arb.min.js\" type=\"text/javascript\"></script><script type=\"text/javascript\">!function(){var p={};\r\n/* Begin Ad Parameters */\r\np[\"mediaDspId\"] = \"TTD\";\r\np[\"prependUrl\"] = \"%%TTD_CLK%%\";\r\np[\"appendParameters\"] = \"utm_source=vinfuel&utm_medium=display&utm_campaign=new-&utm_campaign=new-vinfuel-bt&utm_term=dsp&utm_content=354VIN0010001\";\r\n/* End Ad Parameters */\r\nfunction c() { adacado.doodad({ url:\"ad.adacado.com/web/v3/default/72405/eeb989a1-633e-444e-8eb6-4eea11a4868f/728/90\", p:p }) }; try { c(); } catch (e) { setTimeout(c, 100); } } (); </script>",
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 728,
+        "Height": 90,
+        "LandingPageUrls": ["https://www.astonmartindallas.com/new-inventory/index.htm"],
+        "AdServerName": "Other",
+        "AdServerCreativeId": null,
+        "IsSecurable": true,
+        "MraidVersion": "Nonmraid",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": []
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-11-14T15:48:20.81",
+      "LastUpdatedAtUTC": "2023-12-19T20:23:41.677",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=vt7z6pi2&Token=fc31a25bfb51030675742dc655bd1da5&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "vy3x2bid",
+      "CreativeName": "New - RT - 160x600",
+      "Description": null,
+      "CreativeType": "ThirdPartyTag",
+      "ThirdPartyTagAttributes": {
+        "AdTag": "<script src=\"https://content.adacado.com/adrequestbuilder/arb.min.js\" type=\"text/javascript\"></script><script type=\"text/javascript\">!function(){var p={};\r\n/* Begin Ad Parameters */\r\np[\"mediaDspId\"] = \"TTD\";\r\np[\"prependUrl\"] = \"%%TTD_CLK%%\";\r\np[\"appendParameters\"] = \"utm_source=vinfuel&utm_medium=display&utm_campaign=new-&utm_campaign=new-vinfuel-rt&utm_term=dsp&utm_content=354VIN0010001\";\r\n/* End Ad Parameters */\r\nfunction c() { adacado.doodad({ url:\"ad.adacado.com/web/v3/default/72405/75e2e13d-796a-413b-9f1b-e2752e9a83ba/160/600\", p:p }) }; try { c(); } catch (e) { setTimeout(c, 100); } } (); </script>",
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 160,
+        "Height": 600,
+        "LandingPageUrls": ["https://www.astonmartindallas.com/new-inventory/index.htm"],
+        "AdServerName": "Other",
+        "AdServerCreativeId": null,
+        "IsSecurable": true,
+        "MraidVersion": "Nonmraid",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": []
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-11-14T15:42:13.603",
+      "LastUpdatedAtUTC": "2023-12-19T20:28:12.033",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=vy3x2bid&Token=38033debbc3adfbdef331cb95ef16c8c&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "i9iyp67o",
+      "CreativeName": "New - RT - 300x250",
+      "Description": null,
+      "CreativeType": "ThirdPartyTag",
+      "ThirdPartyTagAttributes": {
+        "AdTag": "<script src=\"https://content.adacado.com/adrequestbuilder/arb.min.js\" type=\"text/javascript\"></script><script type=\"text/javascript\">!function(){var p={};\r\n/* Begin Ad Parameters */\r\np[\"mediaDspId\"] = \"TTD\";\r\np[\"prependUrl\"] = \"%%TTD_CLK%%\";\r\np[\"appendParameters\"] = \"utm_source=vinfuel&utm_medium=display&utm_campaign=new-&utm_campaign=new-vinfuel-rt&utm_term=dsp&utm_content=354VIN0010001\";\r\n/* End Ad Parameters */\r\nfunction c() { adacado.doodad({ url:\"ad.adacado.com/web/v3/default/72405/75e2e13d-796a-413b-9f1b-e2752e9a83ba/300/250\", p:p }) }; try { c(); } catch (e) { setTimeout(c, 100); } } (); </script>",
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 300,
+        "Height": 250,
+        "LandingPageUrls": ["https://www.astonmartindallas.com/new-inventory/index.htm"],
+        "AdServerName": "Other",
+        "AdServerCreativeId": null,
+        "IsSecurable": true,
+        "MraidVersion": "Nonmraid",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": []
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-11-14T15:43:17.12",
+      "LastUpdatedAtUTC": "2023-12-19T20:27:50.18",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=i9iyp67o&Token=9776db15fd0faf099557d31edd39a223&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "6fw0zayy",
+      "CreativeName": "New - RT - 300x600",
+      "Description": null,
+      "CreativeType": "ThirdPartyTag",
+      "ThirdPartyTagAttributes": {
+        "AdTag": "<script src=\"https://content.adacado.com/adrequestbuilder/arb.min.js\" type=\"text/javascript\"></script><script type=\"text/javascript\">!function(){var p={};\r\n/* Begin Ad Parameters */\r\np[\"mediaDspId\"] = \"TTD\";\r\np[\"prependUrl\"] = \"%%TTD_CLK%%\";\r\np[\"appendParameters\"] = \"utm_source=vinfuel&utm_medium=display&utm_campaign=new-&utm_campaign=new-vinfuel-rt&utm_term=dsp&utm_content=354VIN0010001\";\r\n/* End Ad Parameters */\r\nfunction c() { adacado.doodad({ url:\"ad.adacado.com/web/v3/default/72405/75e2e13d-796a-413b-9f1b-e2752e9a83ba/300/600\", p:p }) }; try { c(); } catch (e) { setTimeout(c, 100); } } (); </script>",
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 300,
+        "Height": 600,
+        "LandingPageUrls": ["https://www.astonmartindallas.com/new-inventory/index.htm"],
+        "AdServerName": "Other",
+        "AdServerCreativeId": null,
+        "IsSecurable": true,
+        "MraidVersion": "Nonmraid",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": []
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-11-14T15:44:16.703",
+      "LastUpdatedAtUTC": "2023-12-19T20:27:26.587",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=6fw0zayy&Token=e0a28897954264d24f1a486eb795393b&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    },
+    {
+      "AdvertiserId": "kymqvpi",
+      "CreativeId": "2733miuf",
+      "CreativeName": "New - RT - 728x90",
+      "Description": null,
+      "CreativeType": "ThirdPartyTag",
+      "ThirdPartyTagAttributes": {
+        "AdTag": "<script src=\"https://content.adacado.com/adrequestbuilder/arb.min.js\" type=\"text/javascript\"></script><script type=\"text/javascript\">!function(){var p={};\r\n/* Begin Ad Parameters */\r\np[\"mediaDspId\"] = \"TTD\";\r\np[\"prependUrl\"] = \"%%TTD_CLK%%\";\r\np[\"appendParameters\"] = \"utm_source=vinfuel&utm_medium=display&utm_campaign=new-&utm_campaign=new-vinfuel-rt&utm_term=dsp&utm_content=354VIN0010001\";\r\n/* End Ad Parameters */\r\nfunction c() { adacado.doodad({ url:\"ad.adacado.com/web/v3/default/72405/75e2e13d-796a-413b-9f1b-e2752e9a83ba/728/90\", p:p }) }; try { c(); } catch (e) { setTimeout(c, 100); } } (); </script>",
+        "AdTechnologyIds": [],
+        "RightMediaOfferTypeId": 2,
+        "Width": 728,
+        "Height": 90,
+        "LandingPageUrls": ["https://www.astonmartindallas.com/new-inventory/index.htm"],
+        "AdServerName": "Other",
+        "AdServerCreativeId": null,
+        "IsSecurable": true,
+        "MraidVersion": "Nonmraid",
+        "ThirdPartyImpressionTrackingUrl": null,
+        "ThirdPartyImpressionTrackingUrl2": null,
+        "ThirdPartyImpressionTrackingUrl3": null,
+        "ThirdPartyTrackingTags": []
+      },
+      "CreativeAuditStatuses": [
+        {
+          "CreativeAuditor": "Google",
+          "AuditStatus": "approved",
+          "ReasonForStatus": "Approved"
+        },
+        {
+          "CreativeAuditor": "AppNexus",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "Microsoft",
+          "AuditStatus": "approved",
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "BrightRoll",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        },
+        {
+          "CreativeAuditor": "RightMedia",
+          "AuditStatus": "pending",
+          "ReasonForStatus": "Pending approval."
+        },
+        {
+          "CreativeAuditor": "Viooh",
+          "AuditStatus": null,
+          "ReasonForStatus": null
+        }
+      ],
+      "FlightStartDateUTC": null,
+      "FlightEndDateUTC": null,
+      "Availability": "Available",
+      "CreatedAtUTC": "2023-11-14T15:45:12.857",
+      "LastUpdatedAtUTC": "2023-12-19T20:26:41.46",
+      "ShareLink": "https://preview-desk.thetradedesk.com/Creatives/ClickTrackingPreview?CreativeId=2733miuf&Token=44c61e88ad179a5262e425d53a1e4435&IsShare=True",
+      "WillThisBeServedInChina": false,
+      "PoliticalDataId": null
+    }
+  ],
+  "extras": []
+}

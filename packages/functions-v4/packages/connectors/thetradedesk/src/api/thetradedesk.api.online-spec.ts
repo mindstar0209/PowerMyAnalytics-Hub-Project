@@ -1,8 +1,9 @@
-import {accountsService} from '@pma-functions/core/src/services';
+import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
 import {TheTradeDeskBody} from '../connectors/thetradedesk/reports/_baseReport';
 import {TheTradeDeskAuth} from '../auth/thetradedesk.auth';
 import {TheTradeDeskAPIClient} from './thetradedesk.api';
 import {TheTradeDeskAccount} from '../thetradedesk.account';
+import {firestore} from '@pma-functions/core/src/firebase';
 
 describe('TheTradeDesk API', () => {
   let account: TheTradeDeskAccount;
@@ -11,6 +12,7 @@ describe('TheTradeDesk API', () => {
   let body: TheTradeDeskBody;
 
   beforeAll(async () => {
+    servicesInitFirebase(firestore());
     const accountSnapshot = await accountsService.get('thetradedesk-v1q2r0f');
     account = await auth.getAccount(accountSnapshot);
   }, 100000);
@@ -35,26 +37,38 @@ describe('TheTradeDesk API', () => {
   describe('TheTradeDesk base reports', () => {
     beforeEach(async () => {
       body = {
-        AdvertiserId: '7104045168843653122',
+        AdvertiserId: 'kymqvpi',
         PageSize: 10000,
-        // TODO page
+        PageStartIndex: 0,
       };
     });
 
     it('should get campaigns report', async () => {
-      const res = await client.baseReport('campaigns', body);
+      const res = await client.baseReport('campaign', body);
 
       expect(res.data).toBeDefined();
     });
 
     it('should get ad groups report', async () => {
-      const res = await client.baseReport('adgruops', body);
+      const res = await client.baseReport('adgruop', body);
 
       expect(res.data).toBeDefined();
     });
 
-    it('should get ads report', async () => {
-      const res = await client.baseReport('ads', body);
+    it('should get creatives report', async () => {
+      const res = await client.baseReport('creative', body);
+
+      expect(res.data).toBeDefined();
+    });
+
+    it('should get audience report', async () => {
+      const res = await client.baseReport('audience', body);
+
+      expect(res.data).toBeDefined();
+    });
+
+    it('should get geo report', async () => {
+      const res = await client.baseReport('geosegment', body);
 
       expect(res.data).toBeDefined();
     });

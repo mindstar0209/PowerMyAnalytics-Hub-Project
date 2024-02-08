@@ -37,7 +37,7 @@ export class TheTradeDeskConnector extends DataConnector<TheTradeDeskAccount, Th
   async getAdvertisers(account: TheTradeDeskAccount): Promise<TheTradeDeskAdvertiser[]> {
     const res = await this.provider.requestSync('advertiser/query/partner', account.token, {
       PageStartIndex: 0,
-      PageSize: 100,
+      PageSize: 10000,
       PartnerId: account.id,
     });
 

@@ -5,7 +5,7 @@ import {auth, database, firestore, storage} from '@pma-functions/core/src/fireba
 describe('TheTradeDesk Connector', () => {
   const context: any = {
     connector: new TheTradeDeskConnector(database(), firestore(), auth(), storage()),
-    accountId: 'thetradedesk-',
+    accountId: 'thetradedesk-v1q2r0f',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

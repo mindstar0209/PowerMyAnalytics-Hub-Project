@@ -1,10 +1,18 @@
+/**
+ * This function runs the tests in the given encoded testScripts array.
+ * The testScripts array is a stringified JSON array of objects.
+ * for each workspacePath in the testScripts array, it runs the test script in the node_modules folder.
+ *
+ * limitation: currently we can't run the tests in parallel since the cleanup process of the tests.
+ *
+ * To run tests in parallel, the runTestsInParallel function should be used instead of the runTests function.
+ * The subArrayLen (packages/functions-v4/scripts/get.tests.scripts.ts) should be adjusted to the number of desired chunks.
+ */
+
 const {exec} = require('child_process');
 const path = require('path');
 const util = require('util');
-/**
- * If you want to run tests in the chunk in parallel, you should use the runTestsInParallel function
- * and also change the subArrayLen to the number of chunks in the getTestScripts function.
- */
+
 const execPromise = util.promisify(exec);
 
 async function runTests(testScriptsSting: string[]) {

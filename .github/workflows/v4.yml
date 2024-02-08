@@ -36,7 +36,7 @@ jobs:
         run: npm install
 
       - name: Analyze code style
-        if: ${{ !env.ACT }}
+        if: ${{ !env.ACT }} # This step excluded when running the workflow manually using nektos/act/
         working-directory: packages/functions-v4
         run: npm run lint
 
@@ -50,6 +50,8 @@ jobs:
         working-directory: packages/functions-v4
         run: npm run _tsc
 
+      # This step is used to generate the test scripts for the strategy matrix in the test job
+      # You can read more about how we generate the test scripts in packages/functions-v4/scripts/get.tests.scripts.ts
       - name: Generate Tests Chunks
         working-directory: packages/functions-v4
         id: generate-test-scripts
@@ -97,6 +99,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      # This step is used to run the tests in parallel using the strategy matrix
+      # The matrix.test will contain array of test scripts to run
+      # The matrix.test is being encoded to base64 and passed to the test script
       - name: Run Tests
         working-directory: packages/functions-v4
         run: |

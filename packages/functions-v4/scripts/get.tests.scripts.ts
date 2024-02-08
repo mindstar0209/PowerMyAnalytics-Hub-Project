@@ -1,3 +1,15 @@
+/**
+ * The script dynamically generates a list of test scripts to run,
+ * dividing them into chunks that are then executed in parallel as part of the CI process (.github/workflow/v4.yml).
+ *
+ * In this script we get the lists of all the workspaces in the project using the npm ls -ws --json command.
+ * Then we calculate the number of chunks by determining the length of the workspaces array (using subArrayLen)
+ * and divides the workspaces into subarrays accordingly.
+ * Each subarray represents a chunk of tests that can be run in parallel.
+ *
+ * @pma-functions/connectors-amazonmws is treated uniquely and is placed in the last chunk since its taking long time to run.
+ */
+
 const {exec} = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -13,7 +25,6 @@ async function listWorkspaces() {
 async function getTestScripts() {
   const workspaces = await listWorkspaces();
   const subArrayLen = Object.keys(workspaces.dependencies).length;
-  // const subArrayLen = 1;
   const testScripts: any[][] = Array.from({length: subArrayLen}, () => []);
   // last one is kept for amazonmws tests
   const numberOfChunks = subArrayLen - 1;

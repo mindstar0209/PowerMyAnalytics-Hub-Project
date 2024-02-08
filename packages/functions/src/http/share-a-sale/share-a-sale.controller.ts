@@ -1,17 +1,38 @@
 import * as express from 'express';
 import fetch from 'node-fetch';
+import * as crypto from 'crypto';
+import {database} from 'firebase-admin';
 
-const rtdb = require('firebase-admin').database();
+const rtdb = database();
 const path = '/requests/buffer/shareASale';
 
 export class ShareASaleController {
   static async handleRequest(req: express.Request, res: express.Response) {
-    console.log('Share A Sale request received: ');
+    console.log('Share A Sale request received:');
     console.log(req.body);
-    const subscriptionId = req.body.data.subscription.subscription_id;
-    const requestTimeStamp = req.body.created_time;
-    const shareASaleUrl = 'https://admin.powermyanalytics.com/webhooks/shareasale.php';
-    const ref = await rtdb.ref(path).child(`/${subscriptionId}`);
+    const body = req.body;
+    const subscriptionId = body.data.subscription.subscription_id;
+    const requestTimeStamp = body.created_time;
+    const ref = rtdb.ref(path).child(`/${subscriptionId}`);
+
+    const myMerchantID = '29056';
+    const APIToken = 'RIa4vc0v2STbya8a';
+    const APISecretKey = 'UZi4oc2x1EZwuf6rKIu7wd2p0BNkoc7g';
+    const myTimeStamp = new Date().toUTCString();
+    const APIVersion = 2.9;
+    const actionVerb = 'reference';
+    const sig = `${APIToken}:${myTimeStamp}:${actionVerb}:${APISecretKey}`;
+    const sigHash = crypto.createHash('sha256').update(sig).digest('hex');
+    const myHeaders = {
+      'x-ShareASale-Date': myTimeStamp,
+      'x-ShareASale-Authentication': sigHash,
+      'Content-Type': 'application/json',
+    };
+
+    const sub_date = new Date(body.data.subscription.created_time);
+    sub_date.setTime(sub_date.getTime() + sub_date.getTimezoneOffset() * 60000 - 5 * 3600000); // Converting to America/New_York timezone
+    const sub_create_date = `${sub_date.getMonth() + 1}/${sub_date.getDate()}/${sub_date.getFullYear()}`;
+    const url = `https://api.shareasale.com/w.cfm?merchantId=${myMerchantID}&token=${APIToken}&version=${APIVersion}&action=${actionVerb}&ordernumber=${subscriptionId}&transtype=sale&amount=${body.data.subscription.amount}&tracking=${body.event_id}&date=${sub_create_date}`;
 
     try {
       await ref.transaction(
@@ -22,7 +43,7 @@ export class ShareASaleController {
             return {subscriptionId: subscriptionId, time: requestTimeStamp};
           }
         },
-        (error: any, committed: any) => {
+        async (error: any, committed: any) => {
           if (error) {
             console.log(`Transaction failed abnormally, subscriptionId: ${subscriptionId}`, error);
             res.status(500).send('Internal server error');
@@ -36,15 +57,21 @@ export class ShareASaleController {
               eventType: req.body.event_type,
             });
           } else {
-            fetch(shareASaleUrl, {
-              method: 'POST',
-              body: req.body,
-              headers: {
-                'zoho-token': 'hkqbcWvvrpID1vzpkv2P-l5v5s1cgce1TbAfmBLlR',
-              },
+            const response = await fetch(url, {
+              method: 'GET',
+              headers: myHeaders,
             });
-            res.status(200).send('Request processed successfully');
-            console.log('Forwarding request to Share A Sale trigger');
+
+            const data = await response.text();
+
+            if (response.ok) {
+              res.status(200).send('Request processed successfully');
+              console.log('Forwarding request to Share A Sale trigger. url:', url, 'response:', data);
+            } else {
+              console.error(data);
+              res.status(500).send('Error in API call');
+            }
+
             setTimeout(() => {
               ref.remove();
             }, 1500);
@@ -52,9 +79,8 @@ export class ShareASaleController {
         }
       );
     } catch (e) {
-      console.log('error', e);
-      console.log('unlocked verified', subscriptionId);
+      console.log('Error', e);
+      res.status(500).send('Server error');
     }
-    return;
   }
 }

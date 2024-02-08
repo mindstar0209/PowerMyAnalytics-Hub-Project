@@ -47,7 +47,7 @@ export class TaskerLock {
     name: 'taskerLock',
   });
   lockTimeCounter = this.lockMetric.createHistogram('tasker_memory_lock_time', {
-    unit: 'ms',
+    unit: 's',
   });
   lockWaitersCounter = this.lockMetric.createCounter('tasker_memory_lock_waiters');
 
@@ -161,8 +161,8 @@ export class Tasker {
   });
 
   // record an histogram of time in queue, so we'll be able to see average time in queue, and 95th percentile, etc of time in queue
-  timeInQueueCounter = this.taskerMetric.createHistogram('tasker_time_in_queue', {
-    unit: 'ms',
+  timeInQueueCounter = this.taskerMetric.createHistogram('tasker_time_in_queue_s', {
+    unit: 's',
   });
 
   // record how many tasks are enqueued and dequeued per second (to show a chart of these values over time,
@@ -175,13 +175,13 @@ export class Tasker {
   pendingTasksUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_tasks');
 
   // record how much time a task is waiting in the system, from the time it was created until it was processed
-  taskTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_task_total_lifetime', {
-    unit: 'ms',
+  taskTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_task_total_lifetime_s', {
+    unit: 's',
   });
 
   // record how much time a job is waiting in the system, from the time it was created until it was processed
-  jobTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_job_total_lifetime', {
-    unit: 'ms',
+  jobTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_job_total_lifetime_s', {
+    unit: 's',
   });
   // record how many jobs are pending (in queue or in run) at any given time,  to alert if there are too many jobs pending,
   pendingJobsUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_jobs');
@@ -193,8 +193,8 @@ export class Tasker {
   runPerSecondCounter = this.taskerMetric.createCounter('tasker_run_per_second_counter');
 
   // record how much time a task is running
-  runTimeCounter = this.taskerMetric.createHistogram('tasker_run_time', {
-    unit: 'ms',
+  runTimeCounter = this.taskerMetric.createHistogram('tasker_run_time_s', {
+    unit: 's',
   });
 
   // record how many tasks are added to the queue from the failed queue
@@ -549,7 +549,7 @@ export class Tasker {
     const taskMeta = this.getTaskMeta(task);
     this.taskerDequeudTasksCounter.add(1, taskMeta);
     this.pendingTasksUpDownCounter.add(-1, taskMeta);
-    this.timeInQueueCounter.record(startTime - task.time, taskMeta);
+    this.timeInQueueCounter.record((startTime - task.time) / 1000, taskMeta);
 
     const log = await SystemLogsService.log(
       'jobs_tasks',
@@ -636,9 +636,9 @@ export class Tasker {
     await log.update(updatePayload);
 
     this.runUpDownCounter.add(-1, taskMeta);
-    this.runTimeCounter.record(updatePayload.executionTime * 1000, taskMeta);
+    this.runTimeCounter.record(updatePayload.executionTime, taskMeta);
     if (task.taskCreationTime) {
-      this.taskTimeSinceCreationCounter.record(Date.now() - task.taskCreationTime, taskMeta);
+      this.taskTimeSinceCreationCounter.record((Date.now() - task.taskCreationTime) / 1000, taskMeta);
     }
 
     return snapshot.ref.remove();
@@ -672,7 +672,7 @@ export class Tasker {
     if (!tasks?.length && !tracker) {
       const taskMeta = this.getTaskMeta(task);
       if (task.jobCreationTime) {
-        this.jobTimeSinceCreationCounter.record(Date.now() - task.jobCreationTime, taskMeta);
+        this.jobTimeSinceCreationCounter.record((Date.now() - task.jobCreationTime) / 1000, taskMeta);
       }
       this.pendingJobsUpDownCounter.add(-1, taskMeta);
     }
@@ -872,9 +872,9 @@ export class Tasker {
 
     tasks.forEach(task => {
       const taskMeta = this.getTaskMeta(task);
-      task.taskCreationTime = task.taskCreationTime || Date.now();
+      task.taskCreationTime = task.taskCreationTime ?? Date.now();
       if (isNewTasks) {
-        task.jobCreationTime = task.jobCreationTime || task.taskCreationTime;
+        task.jobCreationTime = task.jobCreationTime ?? task.taskCreationTime;
         this.pendingJobsUpDownCounter.add(1, taskMeta);
       }
       this.pendingTasksUpDownCounter.add(1, taskMeta);

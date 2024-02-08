@@ -26,11 +26,13 @@ function getCallerFileName() {
 
   // Extract the file name from the stack line
   // This regex is simplistic and might need adjustment for complex cases
-  const callerLine = stackLines?.[callerIndex] || '';
-  const match = callerLine.match(/\((.*?):\d+:\d+\)$/);
+  const callerLine = stackLines?.[callerIndex] ?? '';
+  const regex = /\s*at (?:new )?.*? ?([^:\s]+):(\d+):(\d+)/;
 
+  const match = regex.exec(callerLine);
+  console.log('callerline: ', callerLine);
   // Return the extracted file name or an indication that it couldn't be determined
-  return match ? match[1] : callerLine || 'Could not determine caller file';
+  return match ? match[1] : callerLine ?? 'Could not determine caller file';
 }
 
 export class Telemetry {
@@ -38,10 +40,10 @@ export class Telemetry {
     const resource =
       options.resource ||
       new Resource({
-        'service.name': process.env.FUNCTION_NAME || process.env.K_SERVICE || getCallerFileName(),
-        'service.namespace': process.env.GCP_PROJECT || process.env.GOOGLE_CLOUD_PROJECT,
-        'service.instance.id':
-          options.executionId || process.env.FUNCTION_TARGET || process.env.K_REVISION || process.pid,
+        'service.name': process.env.FUNCTION_NAME ?? process.env.K_SERVICE ?? getCallerFileName() ?? 'unknown',
+        'service.namespace':
+          process.env.FUNCTION_TARGET ?? process.env.GCP_PROJECT ?? process.env.GOOGLE_CLOUD_PROJECT ?? 'unknown',
+        'service.instance.id': options.executionId ?? process.pid,
       }).merge(new GcpDetectorSync().detect());
 
     console.log('in Telemetry, getOrCreateMeter', resource);

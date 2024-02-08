@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
-import {AsyncDataResponse, DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
@@ -759,20 +759,14 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report);
       case 'forms':
-        let offset = 0;
-        res = [];
-        let next = new PaginationComplexResponse([]);
-        do {
-          req = await this.provider.request('analytics/v2/reports/forms/total', account.token, 'analytics', {
-            start,
-            end,
-            limit: 1000,
-            offset,
-          });
-          next = req.extras[0] as any as PaginationComplexResponse;
-          res.push(...req.data.breakdowns);
-          offset = next.page.offset;
-        } while (next.page && next.page.offset !== next.page.total);
+        req = await this.provider.request('analytics/v2/reports/forms/total', account.token, 'analytics', {
+          start,
+          end,
+          limit: 1000,
+          ...config.page,
+        });
+        res = req.data.breakdowns;
+
         // get form dimensions (can become dateRangeInv table if live request will make problems)
         const formsDimensionsMap: Dictionary = {};
         if (
@@ -811,7 +805,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           };
         });
 
-        return new DataResponse(report);
+        return new DataResponse(report, req.extras);
       case 'forms_daily':
         req = await this.provider.request('analytics/v2/reports/forms/summarize/daily', account.token, 'analytics', {
           start,

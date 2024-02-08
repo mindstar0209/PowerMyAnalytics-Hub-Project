@@ -46,7 +46,7 @@ export class TaskerLock {
   lockMetric = Telemetry.getOrCreateMeter({
     name: 'taskerLock',
   });
-  lockTimeCounter = this.lockMetric.createHistogram('tasker_memory_lock_time', {
+  lockTimeCounter = this.lockMetric.createHistogram('tasker_memory_lock_time_s', {
     unit: 's',
   });
   lockWaitersCounter = this.lockMetric.createCounter('tasker_memory_lock_waiters');
@@ -79,7 +79,7 @@ export class TaskerLock {
 
   unlock() {
     const diff = Date.now() - this.memoryLockTime;
-    this.lockTimeCounter.record(diff);
+    this.lockTimeCounter.record(diff / 1000);
     this.memoryLockTime = 0;
     return this.ref.remove();
   }

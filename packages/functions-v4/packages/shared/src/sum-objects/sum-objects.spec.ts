@@ -548,6 +548,14 @@ describe('Calculated Formulas', () => {
     expect(calc).toEqual('https://business.facebook.com/adsmanager/manage/adsets?act=123&selected_campaign_ids=456');
   });
 
+  it('Should calculate date hour', () => {
+    const formula = `HOUR(date)`;
+    const dimensions: any = {date: '2020-11-13T14:52:55.000Z'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula);
+    expect(calc).toEqual(14);
+  });
+
   it('Should calculate date time diff', () => {
     const formula = `DATETIME_DIFF(CURRENT_DATETIME(), createDate, HOUR())`;
     const dimensions: any = {createDate: new Date(new Date().getTime() - 80 * 3600000)};

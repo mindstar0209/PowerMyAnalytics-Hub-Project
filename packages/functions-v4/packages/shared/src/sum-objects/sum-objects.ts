@@ -125,8 +125,11 @@ export function calcFormula(
     WEEK: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD').format('W') : null),
     WEEKDAY: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD').day() : null),
     HOUR: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD HH').format('H') : null),
-    DATETIME_DIFF: (currentTime: any, createDate: string) =>
-      createDate ? Math.round((CURRENT_DATETIME() - new Date(createDate).getTime()) / 3600000) : null,
+    CURRENT_DATETIME,
+    DATETIME_DIFF: (
+      currentTime: number,
+      createDate: string // currently it only calculate the diff by hours
+    ) => (createDate ? Math.round((currentTime - new Date(createDate).getTime()) / 3600000) : null),
   };
 
   if (formula.charAt(0) === '"' && formula.charAt(formula.length - 1) === '"') {

@@ -86,6 +86,8 @@ jobs:
         run: npx puppeteer browsers install chrome
 
       # check out and java installation is for running the workflow manually using act
+      # This required when running the firebase emulators
+      # see https://firebase.google.com/docs/emulator-suite/install_and_configure
       # https://github.com/nektos/act
       # https://github.com/actions/setup-java
       - name: Checkout JAVA code

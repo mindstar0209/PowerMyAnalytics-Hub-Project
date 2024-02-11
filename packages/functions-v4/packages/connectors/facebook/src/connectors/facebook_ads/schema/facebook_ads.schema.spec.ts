@@ -12,7 +12,9 @@ describe('FacebookAdsConnectorSchema', () => {
   let config: Dictionary<any> = {};
   beforeEach(() => {
     schema = new FacebookAdsConnectorSchema('facebook_ads', testEnvironment.database, [], new Set());
-    account = {} as unknown as FacebookAdsAccount;
+    account = {
+      accounts: [{id: '123', name: 'test', custom: {1234: 'test'}}],
+    } as unknown as FacebookAdsAccount;
     config = {
       account: ['123'],
     };
@@ -24,10 +26,7 @@ describe('FacebookAdsConnectorSchema', () => {
 
   it('should customize schema', async () => {
     const items: Schema = [];
-    const result = await schema.customize(items, config, {
-      ...account,
-      accounts: [{id: '123', account_status: 3, name: 'test', custom: {1234: 'test'}}],
-    });
+    const result = await schema.customize(items, config, account);
     const names = result.map(i => i.name);
     [
       'actions_1234',
@@ -40,16 +39,13 @@ describe('FacebookAdsConnectorSchema', () => {
     });
   });
 
-  it('should get account currency', () => {
-    expect(schema.getCurrency({...config, currency: 'USD'}, account)).toEqual('USD');
+  it('should get account currency as null if no ad_account and no config', () => {
+    expect(schema.getCurrency(undefined, account)).toEqual(null);
   });
 
-  it('should get account currency as null', () => {
-    expect(schema.getCurrency(config, account)).toBeNull();
-  });
+  it('config should override default currency', () => {
+    const config = {currency: 'ILS'};
 
-  it('config should override account currency', () => {
-    const config = {currency: 'USD'};
-    expect(schema.getCurrency(config, account)).toEqual('USD');
+    expect(schema.getCurrency(config, account)).toEqual('ILS');
   });
 });

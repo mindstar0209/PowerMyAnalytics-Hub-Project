@@ -25,6 +25,7 @@ import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {MAX_TIMEOUT_SECONDS} from 'firebase-functions';
 import {Storage} from '@google-cloud/storage';
+import {validateDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -251,6 +252,9 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     const report = new ConnectorReporter(this, organization, account, params, reqParams, schema);
     await report.log();
     try {
+      // Will throw an error if the date range is invalid
+      validateDateRange(params.dateRange);
+
       await report.init();
       // TODO use streamed response like v3
       const response = JSON.stringify(await report.get());

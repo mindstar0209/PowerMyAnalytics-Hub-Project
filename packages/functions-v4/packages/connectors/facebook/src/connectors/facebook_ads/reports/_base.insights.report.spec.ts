@@ -1,9 +1,9 @@
 import {FacebookAdsBaseInsightsReport} from './_base.insights.report';
-import {FacebookAdsAccount} from '../../../facebook.account';
+import {FacebookAccount} from '../../../facebook.account';
 import {FacebookAdsReportDataConfig} from '../constants';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {FacebookAdsAPIClient} from '../../../api/facebook.api';
-import {FacebookAdsAuth} from '../../../auth/facebook.auth';
+import {FacebookAPIClient} from '../../../api/facebook.api';
+import {FacebookAuth} from '../../../auth/facebook.auth';
 import {FacebookAdsConnector} from '../facebook_ads.connector';
 import {
   AsyncDataResponse,
@@ -23,7 +23,7 @@ class MockFacebookAdsBaseInsightsReport extends FacebookAdsBaseInsightsReport {
 }
 
 describe('FacebookAdsBaseInsightsReport', () => {
-  const account = {id: '123456', accounts: [{id: '456'}]} as unknown as FacebookAdsAccount;
+  const account = {id: '123456', accounts: [{id: '456'}]} as unknown as FacebookAccount;
 
   let report: MockFacebookAdsBaseInsightsReport;
   let dateRange: DateRange;
@@ -44,14 +44,14 @@ describe('FacebookAdsBaseInsightsReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    class MockFacebookAdsAPIClient {
+    class MockFacebookAPIClient {
       async insights(...args: any[]) {
         return func(...args);
       }
     }
 
-    const api = new MockFacebookAdsAPIClient() as unknown as FacebookAdsAPIClient;
-    jest.spyOn(FacebookAdsAuth, 'getClient').mockImplementation(() => api);
+    const api = new MockFacebookAPIClient() as unknown as FacebookAPIClient;
+    jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
     return jest.spyOn(api, 'insights');
   }
 
@@ -74,14 +74,14 @@ describe('FacebookAdsBaseInsightsReport', () => {
 
   it('should get an empty report data when to early start date', async () => {
     function setupMockReport(func: CallableFunction) {
-      class MockFacebookAdsAPIClient {
+      class MockFacebookAPIClient {
         async insights(...args: any[]) {
           return func(...args);
         }
       }
 
-      const api = new MockFacebookAdsAPIClient() as unknown as FacebookAdsAPIClient;
-      jest.spyOn(FacebookAdsAuth, 'getClient').mockImplementation(() => api);
+      const api = new MockFacebookAPIClient() as unknown as FacebookAPIClient;
+      jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
       return jest.spyOn(api, 'insights');
     }
 
@@ -106,14 +106,14 @@ describe('FacebookAdsBaseInsightsReport', () => {
 
   it('should get an empty async report data', async () => {
     function setupMockReport(func: CallableFunction) {
-      class MockFacebookAdsAPIClient {
+      class MockFacebookAPIClient {
         async asyncReportData(...args: any[]) {
           return func(...args);
         }
       }
 
-      const api = new MockFacebookAdsAPIClient() as unknown as FacebookAdsAPIClient;
-      jest.spyOn(FacebookAdsAuth, 'getClient').mockImplementation(() => api);
+      const api = new MockFacebookAPIClient() as unknown as FacebookAPIClient;
+      jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
       return jest.spyOn(api, 'asyncReportData');
     }
 
@@ -126,14 +126,14 @@ describe('FacebookAdsBaseInsightsReport', () => {
 
   it('should get an expected async report data', async () => {
     function setupMockReport(func: CallableFunction) {
-      class MockFacebookAdsAPIClient {
+      class MockFacebookAPIClient {
         async asyncReportData(...args: any[]) {
           return func(...args);
         }
       }
 
-      const api = new MockFacebookAdsAPIClient() as unknown as FacebookAdsAPIClient;
-      jest.spyOn(FacebookAdsAuth, 'getClient').mockImplementation(() => api);
+      const api = new MockFacebookAPIClient() as unknown as FacebookAPIClient;
+      jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
       return jest.spyOn(api, 'asyncReportData');
     }
 

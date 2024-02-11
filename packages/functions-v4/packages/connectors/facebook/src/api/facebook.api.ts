@@ -6,7 +6,7 @@ import {
   PaginationComplexResponse,
 } from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as crypto from 'crypto';
-import {FacebookAdsAccount, FacebookAdsSubAccount} from '../facebook.account';
+import {FacebookAccount, FacebookAdsSubAccount} from '../facebook.account';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {
   NoAccountError,
@@ -22,10 +22,10 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export class FacebookAdsAPIClient {
-  apiUrl = 'https://graph.facebook.com/v16.0/';
+export class FacebookAPIClient {
+  apiUrl = 'https://graph.facebook.com/v17.0/';
 
-  constructor(private account: FacebookAdsAccount) {}
+  constructor(private account: FacebookAccount) {}
 
   async me() {
     const res = await this.request('me', ['id', 'name', 'email', 'picture']);
@@ -296,7 +296,7 @@ export class FacebookAdsAPIClient {
   }
 
   async asyncReportData(
-    account: FacebookAdsAccount,
+    account: FacebookAccount,
     dateRange: DateRange,
     config: any,
     reportInfo: any,
@@ -307,7 +307,7 @@ export class FacebookAdsAPIClient {
     return this.request(reportInfo + '/insights', [], limit, false, after);
   }
 
-  async asyncReportStatus(account: FacebookAdsAccount, dateRange: DateRange, config: any, reportInfo: any) {
+  async asyncReportStatus(account: FacebookAccount, dateRange: DateRange, config: any, reportInfo: any) {
     const status = (await this.request(reportInfo)).data as any;
 
     const isTimeout = status.time_ref * 1000 < Date.now() - dayTime;

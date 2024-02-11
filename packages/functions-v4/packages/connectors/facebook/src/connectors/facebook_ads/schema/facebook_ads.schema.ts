@@ -5,7 +5,7 @@ import {
   InformationSchemaColumn,
   InitialPartialColumn,
 } from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
-import {FacebookAdsAccount, FacebookAdsSubAccount} from '../../../facebook.account';
+import {FacebookAccount, FacebookAdsSubAccount} from '../../../facebook.account';
 import {
   accountReportTypes,
   attributionFields,
@@ -66,7 +66,7 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
     return columns;
   }
 
-  async customize(schema: Schema, config?: Dictionary<string>, account?: FacebookAdsAccount) {
+  async customize(schema: Schema, config?: Dictionary<string>, account?: FacebookAccount) {
     // add account status field #2820
     schema.push({
       name: 'account_status',

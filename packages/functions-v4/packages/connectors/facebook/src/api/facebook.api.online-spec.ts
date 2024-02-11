@@ -1,13 +1,13 @@
-import {FacebookAdsAPIClient} from './facebook.api';
-import {FacebookAdsAccount, FacebookAdsSubAccount} from '../facebook.account';
-import {FacebookAdsAuth} from '../auth/facebook.auth';
+import {FacebookAPIClient} from './facebook.api';
+import {FacebookAccount, FacebookAdsSubAccount} from '../facebook.account';
+import {FacebookAuth} from '../auth/facebook.auth';
 import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
 import {firestore} from '@pma-functions/core/src/firebase';
 
-describe('FacebookAds API', () => {
-  const auth = new FacebookAdsAuth();
-  let client: FacebookAdsAPIClient;
-  let account: FacebookAdsAccount;
+describe('Facebook API', () => {
+  const auth = new FacebookAuth();
+  let client: FacebookAPIClient;
+  let account: FacebookAccount;
   let subAccount: FacebookAdsSubAccount;
 
   const startDate = new Date();
@@ -18,20 +18,20 @@ describe('FacebookAds API', () => {
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
-    const accountSnapshot = await accountsService.get<FacebookAdsAccount>('facebook-831481303602318');
+    const accountSnapshot = await accountsService.get<FacebookAccount>('facebook-831481303602318');
     account = await auth.getAccount(accountSnapshot);
-    subAccount = account.accounts.splice(0, 1)[0];
+    subAccount = account.accounts![0];
   }, 15000);
 
   beforeEach(async () => {
     account = await auth.getAccountByData(account);
-    client = new FacebookAdsAPIClient(account);
+    client = new FacebookAPIClient(account);
   });
 
   it('request should fail with invalid token', async () => {
-    const badClient = new FacebookAdsAPIClient({
+    const badClient = new FacebookAPIClient({
       token: {access_token: 'meowmeowmeow'},
-    } as unknown as FacebookAdsAccount);
+    } as unknown as FacebookAccount);
 
     await expect(badClient.me()).rejects.toThrow(new Error('Invalid OAuth access token - Cannot parse access token'));
   }, 10000);

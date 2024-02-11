@@ -1,17 +1,14 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {FacebookAdsAccount} from '../../../facebook.account';
-import {FacebookAdsAuth} from '../../../auth/facebook.auth';
+import {FacebookAccount} from '../../../facebook.account';
+import {FacebookAuth} from '../../../auth/facebook.auth';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 import {adsFields, effectiveStatus, FacebookAdsReportDataConfig} from '../constants';
 import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {reportTypeFilter} from './util';
 
-export class FacebookAdsAdsReport extends DateInvariantConnectorReport<
-  FacebookAdsAccount,
-  FacebookAdsReportDataConfig
-> {
+export class FacebookAdsAdsReport extends DateInvariantConnectorReport<FacebookAccount, FacebookAdsReportDataConfig> {
   type = 'ads';
 
   joins = {
@@ -25,8 +22,8 @@ export class FacebookAdsAdsReport extends DateInvariantConnectorReport<
     },
   };
 
-  async report(account: FacebookAdsAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
-    const client = FacebookAdsAuth.getClient(account);
+  async report(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
+    const client = FacebookAuth.getClient(account);
 
     const limit = (config.page ? config.page.limit : null) || 500;
     const after = config.page ? config.page.after || undefined : undefined;
@@ -47,7 +44,7 @@ export class FacebookAdsAdsReport extends DateInvariantConnectorReport<
     return new DataResponse(report, ads.extras);
   }
 
-  queries(account: FacebookAdsAccount) {
+  queries(account: FacebookAccount) {
     return (account.accounts || []).map(a => ({account: a.id}));
   }
 

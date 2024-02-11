@@ -2,18 +2,18 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {FacebookAdsAccount} from '../../../facebook.account';
+import {FacebookAccount} from '../../../facebook.account';
 import {FacebookAdsConnector} from '../facebook_ads.connector';
 import {FacebookAdsPixelsDataReport} from './pixels_data.report';
 import {FacebookAdsReportDataConfig} from '../constants';
-import {FacebookAdsAPIClient} from '../../../api/facebook.api';
-import {FacebookAdsAuth} from '../../../auth/facebook.auth';
+import {FacebookAPIClient} from '../../../api/facebook.api';
+import {FacebookAuth} from '../../../auth/facebook.auth';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
 import {dayTime, weekTime} from '@pma/shared/utils/date/date';
 
 describe('FacebookAdsPixelsDataReport', () => {
-  const account = {id: '123456', accounts: [{id: '456'}]} as unknown as FacebookAdsAccount;
+  const account = {id: '123456', accounts: [{id: '456'}]} as unknown as FacebookAccount;
 
   let report: FacebookAdsPixelsDataReport;
   let dateRange: DateRange;
@@ -40,7 +40,7 @@ describe('FacebookAdsPixelsDataReport', () => {
   });
 
   function setupMockReport(firstFunc: CallableFunction, secondFunc: CallableFunction) {
-    class MockFacebookAdsAPIClient {
+    class MockFacebookAPIClient {
       async pixels(...args: any[]) {
         return firstFunc(...args);
       }
@@ -50,8 +50,8 @@ describe('FacebookAdsPixelsDataReport', () => {
       }
     }
 
-    const api = new MockFacebookAdsAPIClient() as unknown as FacebookAdsAPIClient;
-    jest.spyOn(FacebookAdsAuth, 'getClient').mockImplementation(() => api);
+    const api = new MockFacebookAPIClient() as unknown as FacebookAPIClient;
+    jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
     return jest.spyOn(api, 'pixels');
   }
 

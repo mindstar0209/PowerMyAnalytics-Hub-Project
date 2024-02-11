@@ -1,16 +1,13 @@
 import {UserGrantAuth} from '@pma-functions/connectors-base/src/auth/user-grant.auth';
 import {Token} from '@pma-functions/connectors-base/src/account.document';
-import {FacebookAdsAccount} from '../facebook.account';
-import {FacebookAdsAPIClient} from '../api/facebook.api';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {facebookOauthScopes} from '../connectors/facebook_ads/constants';
+import {FacebookAccount} from '../facebook.account';
+import {FacebookAPIClient} from '../api/facebook.api';
 
-export class FacebookAdsAuth extends UserGrantAuth<FacebookAdsAccount> {
+export class FacebookAuth extends UserGrantAuth<FacebookAccount> {
   /***
-   * Authentication App: TODO url for app management
-   * Admin Users: TODO admin user name and login email address
-   * Can emulate redirect: TODO (example: No, app can only set up 1 redirect)
+   * Authentication App: https://developers.facebook.com/apps/1459933777609153/fb-login/settings/?business_id=230009764132409
+   * Admin Users: morgan.jones@powermyanalytics.com
+   * Can emulate redirect: Yes (Facebook Login for Business -> Settings)
    */
 
   constructor() {
@@ -37,28 +34,16 @@ export class FacebookAdsAuth extends UserGrantAuth<FacebookAdsAccount> {
     });
   }
 
-  static getClient(account: Partial<FacebookAdsAccount>) {
+  static getClient(account: Partial<FacebookAccount>) {
     if (!account.token) {
       throw new Error('Missing account token');
     }
 
-    return new FacebookAdsAPIClient(account as FacebookAdsAccount);
-  }
-
-  async getScopes(
-    accountSnapshot: FirebaseFirestore.DocumentSnapshot
-  ): Promise<Dictionary<{label: string; isAuthorized: boolean}>> {
-    const token: Token = accountSnapshot.get('token') || {};
-
-    const client = FacebookAdsAuth.getClient({token});
-
-    const tokenDebug: DataResponse = await client.debugToken();
-
-    return this.getAuthorizedScopes(tokenDebug.data.scopes || [], facebookOauthScopes);
+    return new FacebookAPIClient(account as FacebookAccount);
   }
 
   async account(token: Token) {
-    const client = FacebookAdsAuth.getClient({token});
+    const client = FacebookAuth.getClient({token});
 
     const account = await client.me();
 
@@ -70,32 +55,6 @@ export class FacebookAdsAuth extends UserGrantAuth<FacebookAdsAccount> {
       email: account.email || null,
       timezone: 'America/Los_Angeles',
       photoURL: `https://graph.facebook.com/${account.id}/picture?type=small`,
-    } as FacebookAdsAccount;
-  }
-
-  private getAuthorizedScopes(
-    accountScopes: string[],
-    scopeLabels: Dictionary<string> = {}
-  ): Dictionary<{label: string; isAuthorized: boolean}> {
-    const scopesDictionary: Dictionary<any> = {};
-    const allScopes: string[] = this.getAllScopes();
-
-    allScopes.forEach((s: string) => {
-      const label = scopeLabels[s] ?? s;
-      const isAuthorized = accountScopes.includes(s);
-      scopesDictionary[s] = {label, isAuthorized};
-    });
-
-    return scopesDictionary;
-  }
-
-  private getAllScopes(): string[] {
-    if (Array.isArray(this.oAuthScope)) {
-      return this.oAuthScope;
-    }
-    if (typeof this.oAuthScope === 'string') {
-      return this.oAuthScope.split(' ');
-    }
-    return [];
+    };
   }
 }

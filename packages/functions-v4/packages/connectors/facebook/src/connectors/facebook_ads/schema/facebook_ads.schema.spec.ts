@@ -1,20 +1,20 @@
 import {Schema} from '@pma/shared/types/connector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {FacebookAdsConnectorSchema} from './facebook_ads.schema';
-import {FacebookAdsAccount} from '../../../facebook.account';
+import {FacebookAccount} from '../../../facebook.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 describe('FacebookAdsConnectorSchema', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
 
   let schema: FacebookAdsConnectorSchema;
-  let account: FacebookAdsAccount;
+  let account: FacebookAccount;
   let config: Dictionary<any> = {};
   beforeEach(() => {
     schema = new FacebookAdsConnectorSchema('facebook_ads', testEnvironment.database, [], new Set());
     account = {
       accounts: [{id: '123', name: 'test', custom: {1234: 'test'}}],
-    } as unknown as FacebookAdsAccount;
+    } as unknown as FacebookAccount;
     config = {
       account: ['123'],
     };

@@ -1,8 +1,8 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {FacebookAdsAccount} from '../../../facebook.account';
-import {FacebookAdsAuth} from '../../../auth/facebook.auth';
+import {FacebookAccount} from '../../../facebook.account';
+import {FacebookAuth} from '../../../auth/facebook.auth';
 import {toShortISO, weekTime} from '@pma/shared/utils/date/date';
 import {FacebookAdsReportDataConfig, standardEvents} from '../constants';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
@@ -10,11 +10,11 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {reportTypeFilter} from './util';
 
-export class FacebookAdsPixelsDataReport extends ConnectorReport<FacebookAdsAccount, FacebookAdsReportDataConfig> {
+export class FacebookAdsPixelsDataReport extends ConnectorReport<FacebookAccount, FacebookAdsReportDataConfig> {
   type = 'pixels_data';
 
-  async report(account: FacebookAdsAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
-    const client = FacebookAdsAuth.getClient(account);
+  async report(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
+    const client = FacebookAuth.getClient(account);
 
     let start = dateRange.start;
     const end = dateRange.end;
@@ -115,7 +115,7 @@ export class FacebookAdsPixelsDataReport extends ConnectorReport<FacebookAdsAcco
         }));
   }
 
-  queries(account: FacebookAdsAccount) {
+  queries(account: FacebookAccount) {
     return (account.accounts || []).map(a => ({account: a.id}));
   }
 

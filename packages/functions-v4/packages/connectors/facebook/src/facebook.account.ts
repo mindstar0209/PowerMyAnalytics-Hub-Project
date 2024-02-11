@@ -16,6 +16,6 @@ export interface FacebookAdsSubAccount {
   business_name?: string;
 }
 
-export interface FacebookAdsAccount extends ProviderAccountDocument {
-  accounts: FacebookAdsSubAccount[];
+export interface FacebookAccount extends ProviderAccountDocument {
+  accounts?: FacebookAdsSubAccount[];
 }

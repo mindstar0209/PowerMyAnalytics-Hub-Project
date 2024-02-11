@@ -6,7 +6,7 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {FacebookAdsProvider} from '../../provider/facebook.provider';
 import {FacebookAdsConnectorConfig} from './config/facebook_ads.config';
 import {FacebookAdsConnectorSchema} from './schema/facebook_ads.schema';
-import {FacebookAdsAccount} from '../../facebook.account';
+import {FacebookAccount} from '../../facebook.account';
 import {FacebookAdsAccountInsightsReport} from './reports/account_insights.report';
 import {FacebookAdsCampaignInsightsReport} from './reports/campaign_insights.report';
 import {FacebookAdsInsightsReport} from './reports/insights.report';
@@ -27,7 +27,7 @@ import {
   utmVariableMappingFromInsights,
 } from './constants';
 
-export class FacebookAdsConnector extends Connector<FacebookAdsAccount> {
+export class FacebookAdsConnector extends Connector<FacebookAccount> {
   type = 'facebook_ads';
 
   provider = new FacebookAdsProvider();
@@ -63,7 +63,7 @@ export class FacebookAdsConnector extends Connector<FacebookAdsAccount> {
     this.init();
   }
 
-  async formatReportData(data: Dictionary[], account?: FacebookAdsAccount, config?: any) {
+  async formatReportData(data: Dictionary[], account?: FacebookAccount, config?: any) {
     // Filter out padding data
     let filteredData = data.filter(d =>
       Object.keys(d).some(

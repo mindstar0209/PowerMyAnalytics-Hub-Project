@@ -1,7 +1,7 @@
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {FacebookAdsAccount} from '../../../facebook.account';
+import {FacebookAccount} from '../../../facebook.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {FacebookAdsAuth} from '../../../auth/facebook.auth';
+import {FacebookAuth} from '../../../auth/facebook.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {monthTime, toShortISO} from '@pma/shared/utils/date/date';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
@@ -18,11 +18,11 @@ import {NotImplementedError} from '@pma-functions/shared/src/errors';
 import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {reportTypeFilter} from './util';
 
-export class FacebookAdsBaseInsightsReport extends ConnectorReport<FacebookAdsAccount, FacebookAdsReportDataConfig> {
+export class FacebookAdsBaseInsightsReport extends ConnectorReport<FacebookAccount, FacebookAdsReportDataConfig> {
   type = 'base';
 
-  async report(account: FacebookAdsAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
-    const client = FacebookAdsAuth.getClient(account);
+  async report(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
+    const client = FacebookAuth.getClient(account);
 
     let start = dateRange.start;
     const end = dateRange.end;
@@ -80,13 +80,13 @@ export class FacebookAdsBaseInsightsReport extends ConnectorReport<FacebookAdsAc
   }
 
   async asyncReportData(
-    account: FacebookAdsAccount,
+    account: FacebookAccount,
     dateRange: DateRange,
     config: FacebookAdsReportDataConfig,
     reportInfo: any,
     reportStatus: any
   ) {
-    const client = FacebookAdsAuth.getClient(account);
+    const client = FacebookAuth.getClient(account);
 
     const limit = (config.page ? config.page.limit || null : null) || 1000;
     const after = config.page ? config.page.after || undefined : undefined;
@@ -165,7 +165,7 @@ export class FacebookAdsBaseInsightsReport extends ConnectorReport<FacebookAdsAc
     return resVal.length === 0 ? datum : resVal.map(res => ({...datum, ...res}));
   }
 
-  queries(account: FacebookAdsAccount) {
+  queries(account: FacebookAccount) {
     return (account.accounts || []).map(a => ({
       account: a.id,
       action_attribution_setting: null,

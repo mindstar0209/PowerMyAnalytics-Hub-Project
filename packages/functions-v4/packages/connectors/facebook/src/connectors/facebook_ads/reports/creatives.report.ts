@@ -1,8 +1,8 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
-import {FacebookAdsAccount} from '../../../facebook.account';
-import {FacebookAdsAuth} from '../../../auth/facebook.auth';
+import {FacebookAccount} from '../../../facebook.account';
+import {FacebookAuth} from '../../../auth/facebook.auth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
@@ -11,15 +11,15 @@ import {ReportFilter} from '@pma/shared/types/filter/filter';
 import {reportTypeFilter} from './util';
 
 export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
-  FacebookAdsAccount,
+  FacebookAccount,
   FacebookAdsReportDataConfig
 > {
   type = 'creatives';
 
   joins = {images: {isUnique: true, keys: ['image_hash']}};
 
-  async report(account: FacebookAdsAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
-    const client = FacebookAdsAuth.getClient(account);
+  async report(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
+    const client = FacebookAuth.getClient(account);
 
     const fields = subsetFields(creativesFields, config.fields);
     const limit = (config.page ? config.page.limit : null) || 500;
@@ -154,7 +154,7 @@ export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
     return utm;
   }
 
-  queries(account: FacebookAdsAccount) {
+  queries(account: FacebookAccount) {
     return (account.accounts || []).map(a => ({account: a.id}));
   }
 

@@ -1,14 +1,14 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
-import {FacebookAdsAccount} from '../../../facebook.account';
-import {FacebookAdsAuth} from '../../../auth/facebook.auth';
+import {FacebookAccount} from '../../../facebook.account';
+import {FacebookAuth} from '../../../auth/facebook.auth';
 import {accountsService} from '@pma-functions/core/src/services';
 import {ConfigItem} from '@pma/shared/types/connector';
 
 export class FacebookAdsConnectorConfig extends ConnectorConfig {
   mainKeys = ['account'];
 
-  async config(account: FacebookAdsAccount): Promise<ConfigItem[]> {
-    const client = FacebookAdsAuth.getClient(account);
+  async config(account: FacebookAccount): Promise<ConfigItem[]> {
+    const client = FacebookAuth.getClient(account);
 
     const adAccounts = await client.accounts();
     // const windows = this.buildAttributionWindows();
@@ -53,7 +53,7 @@ export class FacebookAdsConnectorConfig extends ConnectorConfig {
     ];
   }
 
-  getName(account: FacebookAdsAccount, config: any) {
+  getName(account: FacebookAccount, config: any) {
     const adAccounts = account.accounts || [];
     const adAccount = adAccounts.find(a => a.id === config[this.mainKeys[0]]);
     if (!adAccount) {

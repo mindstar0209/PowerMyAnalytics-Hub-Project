@@ -4,7 +4,7 @@ import {TheTradeDeskAccount} from '../../../thetradedesk.account';
 import {TheTradeDeskCampaignsReport} from './campaigns.report';
 import {TheTradeDeskAPIClient} from '../../../api/thetradedesk.api';
 import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
-import {TheTradeDeskBaseReportConfig} from './_baseReport';
+import {TheTradeDeskReportConfig} from './_baseReport';
 import fs from 'fs';
 import path from 'path';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
@@ -16,7 +16,7 @@ describe('TheTradeDeskCampaignsReport', () => {
 
   let report: TheTradeDeskCampaignsReport;
   let dateRange: DateRange;
-  let config: TheTradeDeskBaseReportConfig;
+  let config: TheTradeDeskReportConfig;
   let data: any;
 
   beforeEach(() => {

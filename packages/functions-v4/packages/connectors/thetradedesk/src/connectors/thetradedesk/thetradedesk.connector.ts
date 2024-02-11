@@ -5,13 +5,13 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {TheTradeDeskProvider} from '../../provider/thetradedesk.provider';
 import {TheTradeDeskConnectorConfig} from './config/thetradedesk.config';
-
 import {TheTradeDeskAccount} from '../../thetradedesk.account';
 import {Storage} from '@google-cloud/storage';
 import {TheTradeDeskCampaignsReport} from './reports/campaigns.report';
 import {TheTradeDeskAdGroupsReport} from './reports/adgroups.report';
 import {TheTradeDeskAudiencesReport} from './reports/audience.report';
 import {TheTradeDeskCreativesReport} from './reports/creatives.report';
+import {TheTradeDeskInsightsReport} from './reports/insights.report';
 
 export class TheTradeDeskConnector extends Connector<TheTradeDeskAccount> {
   type = 'thetradedesk';
@@ -28,6 +28,7 @@ export class TheTradeDeskConnector extends Connector<TheTradeDeskAccount> {
     new TheTradeDeskAdGroupsReport(),
     new TheTradeDeskCreativesReport(),
     new TheTradeDeskAudiencesReport(),
+    new TheTradeDeskInsightsReport(),
   ];
 
   dataStudioConfig = {

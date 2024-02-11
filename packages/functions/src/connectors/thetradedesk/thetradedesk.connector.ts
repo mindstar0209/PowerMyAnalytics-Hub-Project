@@ -18,6 +18,7 @@ export interface TheTradeDeskAdvertiser {
   id: string;
   name: string;
   currency: string;
+  campaignIds: string[];
 }
 
 export class TheTradeDeskConnector extends DataConnector<TheTradeDeskAccount, TheTradeDeskOAuthProvider> {
@@ -35,16 +36,27 @@ export class TheTradeDeskConnector extends DataConnector<TheTradeDeskAccount, Th
   }
 
   async getAdvertisers(account: TheTradeDeskAccount): Promise<TheTradeDeskAdvertiser[]> {
-    const res = await this.provider.requestSync('advertiser/query/partner', account.token, {
+    const advertisers = await this.provider.requestSync('advertiser/query/partner', account.token, {
       PageStartIndex: 0,
       PageSize: 10000,
       PartnerId: account.id,
     });
 
-    return res.map((a: any) => ({
+    const advertiserIdsMap: any = {};
+    for (const advertiser of advertisers) {
+      const advertiserCampaigns = await this.provider.requestSync('campaign/query/advertiser', account.token, {
+        PageStartIndex: 0,
+        PageSize: 10000,
+        AdvertiserId: advertiser.AdvertiserId,
+      });
+      advertiserIdsMap[advertiser.AdvertiserId] = advertiserCampaigns.map((c: any) => c.CampaignId);
+    }
+
+    return advertisers.map((a: any) => ({
       id: a.AdvertiserId,
       name: a.AdvertiserName,
       currency: a.CurrencyCode,
+      campaignIds: advertiserIdsMap[a.AdvertiserId],
     }));
   }
 

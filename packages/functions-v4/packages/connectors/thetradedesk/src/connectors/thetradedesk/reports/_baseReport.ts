@@ -6,7 +6,7 @@ import {TheTradeDeskAccount} from '../../../thetradedesk.account';
 import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
 import * as httpErrors from 'http-errors';
 
-export interface TheTradeDeskBaseReportConfig extends ReportDataConfig {
+export interface TheTradeDeskReportConfig extends ReportDataConfig {
   advertiser_id: string;
   page?: {PageStartIndex: number};
 }
@@ -22,7 +22,7 @@ export abstract class TheTradeDeskBaseReport extends ConnectorReport<TheTradeDes
 
   abstract buildData(res: DataResponse): DataResponse;
 
-  buildBody(config: TheTradeDeskBaseReportConfig): TheTradeDeskBody {
+  buildBody(config: TheTradeDeskReportConfig): TheTradeDeskBody {
     return {
       AdvertiserId: config.advertiser_id,
       PageSize: 10000,
@@ -30,7 +30,7 @@ export abstract class TheTradeDeskBaseReport extends ConnectorReport<TheTradeDes
     };
   }
 
-  async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskBaseReportConfig) {
+  async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskReportConfig) {
     const adAccount = (account.advertisers || []).find(a => a.id === config.advertiser_id);
     if (!adAccount) {
       throw new httpErrors.BadRequest('Advertiser not found');

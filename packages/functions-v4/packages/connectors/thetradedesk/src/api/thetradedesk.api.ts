@@ -48,7 +48,7 @@ export class TheTradeDeskAPIClient {
   }
 
   async insightsRequest(campaignId: string) {
-    const url = `${this.apiUrl}${campaignId}/metrics`;
+    const url = `${this.apiUrl}campaign/${campaignId}/metrics`;
     console.info('requesting The Trade Desk', this.account.token, url);
 
     const res = await fetch(url, {headers: {'TTD-Auth': this.account.token.Token}});
@@ -64,17 +64,27 @@ export class TheTradeDeskAPIClient {
   }
 
   async getAdvertisers(account: TheTradeDeskAccount): Promise<TheTradeDeskAdvertiser[]> {
-    const res = await this.requestSync('advertiser/query/partner', {
+    const advertisers = await this.requestSync('advertiser/query/partner', {
       PageStartIndex: 0,
       PageSize: 10000,
       PartnerId: account.id,
     });
 
-    // TODO add campaigns of each advertiser
-    return res.map((a: any) => ({
+    const advertiserIdsMap: any = {};
+    for (const advertiser of advertisers) {
+      const advertiserCampaigns = await this.request('campaign/query/advertiser', {
+        PageStartIndex: 0,
+        PageSize: 10000,
+        AdvertiserId: advertiser.id,
+      });
+      advertiserIdsMap[advertiser.id] = advertiserCampaigns.map((c: any) => c.CampaignId);
+    }
+
+    return advertisers.map((a: any) => ({
       id: a.AdvertiserId,
       name: a.AdvertiserName,
       currency: a.CurrencyCode,
+      campaignIds: advertiserIdsMap[a.id],
     }));
   }
 
@@ -85,10 +95,13 @@ export class TheTradeDeskAPIClient {
     return new DataResponse(req.data, req.extras);
   }
 
-  async insightsReport(campaignId: string) {
+  async insightsReport(advertiser: TheTradeDeskAdvertiser) {
     // https://partner.thetradedesk.com/v3/portal/api/ref/get-campaign-campaignid-metrics
-    const req = await this.insightsRequest(campaignId);
-
-    return new DataResponse(req.data);
+    let data: any = [];
+    for (const campaignId of advertiser.campaignIds) {
+      const response = await this.insightsRequest(campaignId);
+      data = data.concat(response.data);
+    }
+    return data;
   }
 }

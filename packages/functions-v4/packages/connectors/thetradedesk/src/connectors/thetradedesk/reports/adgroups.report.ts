@@ -1,6 +1,6 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {TheTradeDeskAccount} from '../../../thetradedesk.account';
-import {TheTradeDeskBaseReport, TheTradeDeskBaseReportConfig} from './_baseReport';
+import {TheTradeDeskBaseReport, TheTradeDeskReportConfig} from './_baseReport';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {pick} from 'lodash';
 
@@ -12,7 +12,7 @@ export class TheTradeDeskAdGroupsReport extends TheTradeDeskBaseReport {
     campaigns: {canUseQuery: true, isUnique: true, keys: ['CampaignId', 'advertiser_id']},
   };
 
-  async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskBaseReportConfig) {
+  async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskReportConfig) {
     return await super.report(account, dateRange, config);
   }
 

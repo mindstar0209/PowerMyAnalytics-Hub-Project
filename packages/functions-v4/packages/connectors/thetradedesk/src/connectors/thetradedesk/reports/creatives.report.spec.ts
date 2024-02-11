@@ -4,14 +4,14 @@ import {TheTradeDeskAccount} from '../../../thetradedesk.account';
 import {TheTradeDeskAPIClient} from '../../../api/thetradedesk.api';
 import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
 import {TheTradeDeskCreativesReport} from './creatives.report';
-import {TheTradeDeskBaseReportConfig} from './_baseReport';
+import {TheTradeDeskReportConfig} from './_baseReport';
 
 describe('TheTradeDeskCreativesReport', () => {
   const account = {id: 'partner-id', advertisers: [{id: 'xyz'}, {id: 'abc'}]} as unknown as TheTradeDeskAccount;
 
   let report: TheTradeDeskCreativesReport;
   let dateRange: DateRange;
-  let config: TheTradeDeskBaseReportConfig;
+  let config: TheTradeDeskReportConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {

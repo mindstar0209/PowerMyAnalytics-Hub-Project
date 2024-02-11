@@ -2,7 +2,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {TheTradeDeskAPIClient} from '../../../api/thetradedesk.api';
 import {TheTradeDeskAccount} from '../../../thetradedesk.account';
-import {TheTradeDeskBaseReport, TheTradeDeskBaseReportConfig} from './_baseReport';
+import {TheTradeDeskBaseReport, TheTradeDeskReportConfig} from './_baseReport';
 import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
 
 class MockTheTradeDeskBaseReport extends TheTradeDeskBaseReport {
@@ -20,7 +20,7 @@ describe('Base Report', () => {
   let report: TheTradeDeskBaseReport;
   let data: any[];
   let dateRange: DateRange;
-  let config: TheTradeDeskBaseReportConfig;
+  let config: TheTradeDeskReportConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {

@@ -3,7 +3,7 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {TheTradeDeskAccount} from '../../../thetradedesk.account';
 import {TheTradeDeskAPIClient} from '../../../api/thetradedesk.api';
 import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
-import {TheTradeDeskBaseReportConfig} from './_baseReport';
+import {TheTradeDeskReportConfig} from './_baseReport';
 import {TheTradeDeskAudiencesReport} from './audience.report';
 
 describe('TheTradeDeskAudiencesReport', () => {
@@ -11,7 +11,7 @@ describe('TheTradeDeskAudiencesReport', () => {
 
   let report: TheTradeDeskAudiencesReport;
   let dateRange: DateRange;
-  let config: TheTradeDeskBaseReportConfig;
+  let config: TheTradeDeskReportConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {

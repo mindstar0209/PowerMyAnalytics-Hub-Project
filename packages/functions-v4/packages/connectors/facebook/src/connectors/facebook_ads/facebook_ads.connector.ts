@@ -3,7 +3,7 @@ import {Metadata} from '@pma-functions/connectors-base/src/metadata/metadata';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {FacebookAdsProvider} from '../../provider/facebook.provider';
+import {FacebookProvider} from '../../provider/facebook.provider';
 import {FacebookAdsConnectorConfig} from './config/facebook_ads.config';
 import {FacebookAdsConnectorSchema} from './schema/facebook_ads.schema';
 import {FacebookAccount} from '../../facebook.account';
@@ -30,7 +30,7 @@ import {
 export class FacebookAdsConnector extends Connector<FacebookAccount> {
   type = 'facebook_ads';
 
-  provider = new FacebookAdsProvider();
+  provider = new FacebookProvider();
   metadata = new Metadata(this.type, 'Facebook Ads');
 
   config = new FacebookAdsConnectorConfig();

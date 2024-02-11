@@ -1,10 +1,10 @@
-import {FacebookAdsProvider} from './facebook.provider';
+import {FacebookProvider} from './facebook.provider';
 
 describe('FacebookAds Provider', () => {
-  let provider: FacebookAdsProvider;
+  let provider: FacebookProvider;
 
   beforeEach(() => {
-    provider = new FacebookAdsProvider();
+    provider = new FacebookProvider();
   });
 
   it('should create', () => {

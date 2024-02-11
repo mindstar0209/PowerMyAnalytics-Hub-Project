@@ -176,7 +176,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
         }
         break;
       case 'analytics':
-        if (json.offset && json.total) {
+        if (json.offset < json.total) {
           extras.push(new PaginationComplexResponse({offset: json.offset}));
         }
     }

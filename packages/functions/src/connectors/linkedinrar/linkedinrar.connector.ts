@@ -5,7 +5,7 @@ import {DataResponse} from '../base/data-response/data-response';
 import {LinkedInRARAccount, LinkedInRAROAuthProvider} from './linkedinrar.oauth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-type LinkedinRARType = 'revenueAttribution';
+type LinkedinRARType = 'businessManagerAccount' | 'campaign';
 
 export interface LinkedInRARReportDataConfig extends ReportDataConfig {
   type: LinkedinRARType;
@@ -31,6 +31,22 @@ function formatDates(dateRange: DateRange) {
   },month:${endDate.month.toString()},year:${endDate.year}))`;
 }
 
+function builtParams(date: any, type: string, attributionLookbackWindow: any, engagementType: string) {
+  const dimensions =
+    type === 'businessManagerAccount' ? 'List(BUSINESS_MANAGER_ACCOUNT)' : 'List(CAMPAIGN_GROUP,CAMPAIGN)';
+  const timeGranularity = type === 'businessManagerAccount' ? 'DAILY' : 'ALL';
+  return {
+    q: 'loggedInBusinessManagerAccount',
+    dateRange: date,
+    dimensions,
+    timeGranularity,
+    influenceLevel: 'ANY',
+    attributionLookbackWindow,
+    engagementType,
+    // account: TODO need to add this option when is available
+  };
+}
+
 export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, LinkedInRAROAuthProvider> {
   title = 'LinkedIn RAR';
 
@@ -50,25 +66,27 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
     dateRange: DateRange,
     config: LinkedInRARReportDataConfig
   ): Promise<DataResponse> {
+    let otherParams, req;
+    const date = formatDates(dateRange);
+    const path = '/rest/revenueAttributionMetrics';
+    config.attributionLookbackWindow = config.attributionLookbackWindow || 'LAST_30_DAYS(CLICK)';
+
+    const startIndex = config.attributionLookbackWindow.indexOf('(') + 1;
+    const endIndex = config.attributionLookbackWindow.indexOf(')');
+    const engagementType = config.attributionLookbackWindow.substring(startIndex, endIndex);
+    const attributionLookbackWindow = config.attributionLookbackWindow.substring(0, startIndex - 1);
     switch (config.type) {
-      case 'revenueAttribution':
-        const date = formatDates(dateRange);
+      case 'businessManagerAccount':
+        otherParams = builtParams(date, config.type, attributionLookbackWindow, engagementType);
+        req = await this.provider.request(path, account.token, config.type, {
+          ...otherParams,
+        });
 
-        config.attributionLookbackWindow = config.attributionLookbackWindow || 'LAST_30_DAYS(CLICK)';
-
-        const startIndex = config.attributionLookbackWindow.indexOf('(') + 1;
-        const endIndex = config.attributionLookbackWindow.indexOf(')');
-        const engagementType = config.attributionLookbackWindow.substring(startIndex, endIndex);
-        const attributionLookbackWindow = config.attributionLookbackWindow.substring(0, startIndex - 1);
-
-        const req = await this.provider.request('/rest/revenueAttributionMetrics', account.token, config.type, {
-          q: 'loggedInBusinessManagerAccount',
-          dateRange: date,
-          dimensions: 'List(BUSINESS_MANAGER_ACCOUNT)',
-          timeGranularity: 'ALL',
-          influenceLevel: 'ANY',
-          attributionLookbackWindow,
-          engagementType,
+        return new DataResponse(req.data.elements);
+      case 'campaign':
+        otherParams = builtParams(date, config.type, attributionLookbackWindow, engagementType);
+        req = await this.provider.request(path, account.token, config.type, {
+          ...otherParams,
         });
         return new DataResponse(req.data.elements);
       default:
@@ -77,18 +95,20 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
   }
 
   buildAttributionWindows() {
-    const window: Dictionary<string> = {
-      'LAST_30_DAYS(CLICK)': '30 Day Click',
-      'LAST_60_DAYS(CLICK)': '60 Days Click',
-      'LAST_90_DAYS(CLICK)': '90 Days Click',
-      'LAST_180_DAYS(CLICK)': '180 Days Click',
-      'LAST_30_DAYS(IMPRESSION)': '30 Day Impression',
-      'LAST_60_DAYS(IMPRESSION)': '60 Days Impression',
-      'LAST_90_DAYS(IMPRESSION)': '90 Days Impression',
-      'LAST_180_DAYS(IMPRESSION)': '180 Days Impression',
+    const attributionLookbackWindow: Dictionary<string> = {
+      LAST_30_DAYS: '30 Day',
+      LAST_60_DAYS: '60 Days',
+      LAST_90_DAYS: '90 Days',
+      LAST_180_DAYS: '180 Days',
+    };
+    const engagementType: Dictionary<string> = {
+      IMPRESSION: 'per Impression',
+      CLICK: 'per Click',
     };
 
-    return window;
+    const windows: Dictionary<string> = {'': 'Default - ', ...attributionLookbackWindow, ...engagementType};
+
+    return windows;
   }
   // async accountConfig(account: LinkedInRARAccount): Promise<ConfigItem[]> {
   //     const accounts = await this.accounts(account.token);

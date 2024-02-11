@@ -11,11 +11,5 @@ export const linkedinRARAuthenticationConfig: LinkedInRARAuthenticationConfig = 
   tokenHost: 'https://www.linkedin.com/oauth/v2/',
   tokenPath: 'accessToken',
   authorizationPath: 'enterpriseAuthorization',
-  // authScope: [
-  //   'r_basicprofile',
-  //   'r_emailaddress',
-  //   'r_ads',
-  //   'r_revenue_reporting_ent',
-  // ],
   apiUrl: 'https://api.linkedin.com',
 };

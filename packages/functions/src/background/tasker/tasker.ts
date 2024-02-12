@@ -163,7 +163,7 @@ export class Tasker {
       'service.namespace': 'v3',
       'service.instance.id': process.pid,
     }),
-    name: 'tasker-meter-v0.1',
+    name: 'tasker-meter',
     version: '0.1.0',
     exportIntervalMillis: 5 * 60_000,
   });

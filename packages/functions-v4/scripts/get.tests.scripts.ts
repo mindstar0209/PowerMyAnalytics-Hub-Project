@@ -11,7 +11,7 @@
  */
 
 const {exec} = require('child_process');
-const fs = require('fs');
+const fs = require('fs').promises; // Use fs promises for asynchronous operations
 const path = require('path');
 const util = require('util');
 
@@ -32,8 +32,9 @@ async function getTestScripts() {
 
   for (const workspace of Object.keys(workspaces.dependencies)) {
     const packageJsonPath = path.join('node_modules', workspace, 'package.json');
-    if (fs.existsSync(packageJsonPath)) {
-      const data = fs.readFileSync(packageJsonPath, 'utf8');
+    try {
+      await fs.access(packageJsonPath); // Asynchronously check if the file exists
+      const data = await fs.readFile(packageJsonPath, 'utf8'); // Asynchronously read file content
       const packageJson = JSON.parse(data);
 
       if (packageJson.scripts && packageJson.scripts.test) {
@@ -44,6 +45,9 @@ async function getTestScripts() {
           testScripts[index % numberOfChunks].push(workspace);
         }
       }
+    } catch (error) {
+      // Handle the error if the file does not exist or any other errors
+      console.error(`Error processing workspace ${workspace}:`, error);
     }
   }
 

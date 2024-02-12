@@ -41,6 +41,11 @@ export const LinkedInApiProtocolVersionHeaders = {
 };
 
 // LinkedIn Ads
+// Preserve legacy fields names -> API new names
+export const linkedInAdsFieldsLegacyToAPI: Dictionary<string> = {
+  approximateUniqueImpressions: 'approximateMemberReach',
+};
+
 export const LinkedInAdsMetrics = [
   'actionClicks',
   'adUnitClicks',

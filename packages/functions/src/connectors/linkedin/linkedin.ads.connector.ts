@@ -13,6 +13,7 @@ import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-r
 import {
   LinkedInAdsCampaignType,
   LinkedInAdsCompanySizeMap,
+  linkedInAdsFieldsLegacyToAPI,
   LinkedInAdsMetrics,
   LinkedInAdsNonDemographicMetrics,
   LinkedInAdsReportKey,
@@ -28,6 +29,7 @@ import {Request} from 'express';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {ProviderAccountDocument} from '../base/account.document';
 import {accountsService, sql} from '../../services';
+import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 export type LinkedInAdsType =
   | 'company'
@@ -374,6 +376,8 @@ export class LinkedInAdsConnector extends DataConnector<
   reportTypes: LinkedInAdsType[] = linkedInAdsTypes
     .concat(linkedInAdsByCampaignTypes)
     .concat(linkedInAdsDictionaryTypes);
+
+  fieldsMapper = new FieldsMapper(linkedInAdsFieldsLegacyToAPI);
 
   constructor() {
     super('linkedin_ads', new LinkedInOAuthProvider());
@@ -1075,6 +1079,10 @@ export class LinkedInAdsConnector extends DataConnector<
           o.costInLocalCurrency = Number(o.costInLocalCurrency);
         }
 
+        if ('approximateMemberReach' in o) {
+          o.approximateUniqueImpressions = o.approximateMemberReach;
+        }
+
         const iKey = indexKey(o);
         if (!(iKey in results)) {
           results[iKey] = o;
@@ -1500,7 +1508,7 @@ export class LinkedInAdsConnector extends DataConnector<
       typeCampaigns = typeCampaigns.toLowerCase();
     }
 
-    const requestFields = subsetFields(availableFields, config.fields);
+    const requestFields = this.fieldsMapper.translate(subsetFields(availableFields, config.fields));
 
     const indexFields = ['date']; // indexes for building the results objects
     indexFields.push(LinkedInAdsReportKey[config.type] || typeCampaigns || config.type);

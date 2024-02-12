@@ -1073,14 +1073,10 @@ export class LinkedInAdsConnector extends DataConnector<
     const indexKey = (datum: any) => indexFields.map(i => datum[i]).join('_');
 
     data.forEach(d => {
-      d.forEach(o => {
+      this.fieldsMapper.buildData(d).forEach(o => {
         if ('costInLocalCurrency' in o) {
           // You should consider changing 'linkedin_ads_campaign - costInLocalCurrency' to be a text field. Parsing as a number does not retain its value - '21.4400000000000026402' is not equal to '21.44'
           o.costInLocalCurrency = Number(o.costInLocalCurrency);
-        }
-
-        if ('approximateMemberReach' in o) {
-          o.approximateUniqueImpressions = o.approximateMemberReach;
         }
 
         const iKey = indexKey(o);

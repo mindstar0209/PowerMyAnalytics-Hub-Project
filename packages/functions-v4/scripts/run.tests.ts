@@ -39,22 +39,21 @@ async function runTests(testScriptsSting: string[]) {
 async function runTestsInParallel(testScriptsSting: string[]) {
   const convertedString = Buffer.from(testScriptsSting[0], 'base64').toString('utf-8');
   const testScripts: any[] = JSON.parse(convertedString);
+  const testScriptsCmd = 'npm run test';
 
-  const testPromises = testScripts.map(({path: workspacePath, script}) => {
+  const testPromises = testScripts.map(async workspacePath => {
     const nodeModulesPath = path.join('node_modules', workspacePath);
-    return execPromise(`cd ${nodeModulesPath} && ${script}`)
-      .then(({stdout, stderr}: any) => {
-        console.log(nodeModulesPath);
-        console.log(script);
-        console.log(stdout);
-        console.log(stderr);
-      })
-      .catch((error: any) => {
-        console.log(nodeModulesPath);
-        console.log('Error in test script: ', script);
-        console.log(error);
-        throw error;
-      });
+    try {
+      const res = await execPromise(`cd ${nodeModulesPath} && ${testScriptsCmd}`);
+      console.log(nodeModulesPath);
+      console.log(res.stdout);
+      console.log(res.stderr);
+      return res;
+    } catch (error: any) {
+      console.log(nodeModulesPath);
+      console.log(error);
+      throw error;
+    }
   });
 
   await Promise.all(testPromises);

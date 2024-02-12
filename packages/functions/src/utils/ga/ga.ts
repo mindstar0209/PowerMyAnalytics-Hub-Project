@@ -130,23 +130,23 @@ export class Analytics {
     transaction: {order: ua.TransactionParams; item: ua.ItemParams}
   ) {
     ga4.transaction(clientId, userId, organizationId, transaction);
-    const visitor = Analytics.visitor(clientId, organizationId);
+    //  const visitor2 = Analytics.visitor(clientId, organizationId);
     console.info('transaction order', transaction.order);
     console.info('transaction item', transaction.item);
-    return new Promise<void>(resolve => {
-      try {
-        visitor.transaction(transaction.order, err => {
-          if (err) {
-            throw err;
-          } else {
-            visitor.item(transaction.item).send();
-            resolve();
-          }
-        });
-      } catch (err) {
-        console.error('GA transaction error', err);
-        resolve(); // Continue without error...
-      }
-    });
+    // return new Promise<void>(resolve => {
+    //   try {
+    //     visitor.transaction(transaction.order, err => {
+    //       if (err) {
+    //         throw err;
+    //       } else {
+    //         visitor.item(transaction.item).send();
+    //         resolve();
+    //       }
+    //     });
+    //   } catch (err) {
+    //     console.error('GA transaction error', err);
+    //     resolve(); // Continue without error...
+    //   }
+    // });
   }
 }

@@ -599,6 +599,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       // Decide if the field is integer or numeric
       typeBq = 'INT64';
 
+      // TODO: this is a temporary fix for the issue with bq types are being switched between INT64 and NUMERIC
       if (
         connector &&
         ((connector === 'google_ads' &&

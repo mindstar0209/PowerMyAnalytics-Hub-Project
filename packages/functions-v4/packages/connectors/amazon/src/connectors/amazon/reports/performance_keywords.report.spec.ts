@@ -22,7 +22,7 @@ describe('AmazonPerformanceKeywordsReport', () => {
   beforeEach(() => {
     report = new AmazonPerformanceKeywordsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'mock', profile_id: '123', campaignType: 'sp'};
+    config = {type: 'mock', profile_id: '123'} as AmazonAdsReportDataConfig;
   });
 
   describe('asyncReportData', () => {
@@ -47,6 +47,7 @@ describe('AmazonPerformanceKeywordsReport', () => {
 
   it('should create report sp', async () => {
     setupMockStatusReport(() => data);
+    config.campaignType = 'sp';
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
 
     expect(res.data[0]).not.toHaveProperty('targetId');

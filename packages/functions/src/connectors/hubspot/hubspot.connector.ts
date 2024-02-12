@@ -762,6 +762,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         req = await this.provider.request('analytics/v2/reports/forms/total', account.token, 'analytics', {
           start,
           end,
+          limit: 1000,
+          ...config.page,
         });
         res = req.data.breakdowns;
 
@@ -803,7 +805,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           };
         });
 
-        return new DataResponse(report);
+        return new DataResponse(report, req.extras);
       case 'forms_daily':
         req = await this.provider.request('analytics/v2/reports/forms/summarize/daily', account.token, 'analytics', {
           start,

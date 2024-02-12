@@ -175,6 +175,10 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
           extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));
         }
         break;
+      case 'analytics':
+        if (json.offset < json.total) {
+          extras.push(new PaginationComplexResponse({offset: json.offset}));
+        }
     }
 
     // pagination CRM

@@ -5,11 +5,11 @@ import {linkedinRARAuthenticationConfig, LinkedInRARAuthenticationConfig} from '
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {AuthorizationError} from '../../utils/errors/errors';
-import {LinkedInAdsSubAccount} from '../linkedin/linkedin.ads.connector';
 import * as express from 'express';
+import {LinkedInRARSubAccount} from './linkedinrar.connector';
 
 export interface LinkedInRARAccount extends ProviderAccountDocument {
-  accounts?: LinkedInAdsSubAccount[]; // TODO
+  accounts?: LinkedInRARSubAccount[]; // TODO
 }
 
 export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<

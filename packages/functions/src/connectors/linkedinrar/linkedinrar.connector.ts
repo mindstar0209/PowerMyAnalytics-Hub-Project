@@ -4,45 +4,65 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {LinkedInRARAccount, LinkedInRAROAuthProvider} from './linkedinrar.oauth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Token} from 'simple-oauth2';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {accountsService} from '../../services';
 
 type LinkedinRARType = 'businessManagerAccount' | 'campaign';
 
 export interface LinkedInRARReportDataConfig extends ReportDataConfig {
   type: LinkedinRARType;
   attributionLookbackWindow?: string;
+  engagementType?: string;
   page?: string | number;
 }
 
-function formatDates(dateRange: DateRange) {
+export interface LinkedInRARSubAccount {
+  id: number;
+  name: string;
+}
+
+function formatDates(dateRange: DateRange, type: string) {
+  let endDate;
   const startDate = {
     day: dateRange.start.getDate(),
     month: dateRange.start.getMonth() + 1,
     year: dateRange.start.getFullYear(),
   };
-
-  const endDate = {
-    day: dateRange.end.getDate(),
-    month: dateRange.end.getMonth() + 1,
-    year: dateRange.end.getFullYear(),
-  };
-
+  if (type === 'businessManagerAccount') {
+    endDate = {
+      day: dateRange.end.getDate(),
+      month: dateRange.end.getMonth() + 1,
+      year: dateRange.end.getFullYear(),
+    };
+  } else {
+    endDate = {
+      day: dateRange.start.getDate(),
+      month: dateRange.start.getMonth() + 1,
+      year: dateRange.start.getFullYear() - 1,
+    };
+  }
   return `(start:(day:${startDate.day},month:${startDate.month.toString()},year:${startDate.year}),end:(day:${
     endDate.day
   },month:${endDate.month.toString()},year:${endDate.year}))`;
 }
 
-function builtParams(date: any, type: string, attributionLookbackWindow: any, engagementType: string) {
+function builtParams(date: any, type: string, config: LinkedInRARReportDataConfig) {
   const dimensions =
-    type === 'businessManagerAccount' ? 'List(BUSINESS_MANAGER_ACCOUNT)' : 'List(CAMPAIGN_GROUP,CAMPAIGN)';
+    type === 'businessManagerAccount'
+      ? 'List(BUSINESS_MANAGER_ACCOUNT)'
+      : 'List(BUSINESS_MANAGER_ACCOUNT,ACCOUNT,CAMPAIGN_GROUP,CAMPAIGN)';
   const timeGranularity = type === 'businessManagerAccount' ? 'DAILY' : 'ALL';
+
   return {
     q: 'loggedInBusinessManagerAccount',
     dateRange: date,
     dimensions,
     timeGranularity,
     influenceLevel: 'ANY',
-    attributionLookbackWindow,
-    engagementType,
+    attributionLookbackWindow:
+      config.attributionLookbackWindow === '' ? 'LAST_30_DAYS' : config.attributionLookbackWindow,
+    engagementType: config.engagementType === '' ? 'IMPRESSION' : config.engagementType,
     // account: TODO need to add this option when is available
   };
 }
@@ -67,24 +87,19 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
     config: LinkedInRARReportDataConfig
   ): Promise<DataResponse> {
     let otherParams, req;
-    const date = formatDates(dateRange);
+    const date = formatDates(dateRange, config.type);
     const path = '/rest/revenueAttributionMetrics';
-    config.attributionLookbackWindow = config.attributionLookbackWindow || 'LAST_30_DAYS(CLICK)';
 
-    const startIndex = config.attributionLookbackWindow.indexOf('(') + 1;
-    const endIndex = config.attributionLookbackWindow.indexOf(')');
-    const engagementType = config.attributionLookbackWindow.substring(startIndex, endIndex);
-    const attributionLookbackWindow = config.attributionLookbackWindow.substring(0, startIndex - 1);
     switch (config.type) {
       case 'businessManagerAccount':
-        otherParams = builtParams(date, config.type, attributionLookbackWindow, engagementType);
+        otherParams = builtParams(date, config.type, config);
         req = await this.provider.request(path, account.token, config.type, {
           ...otherParams,
         });
 
         return new DataResponse(req.data.elements);
       case 'campaign':
-        otherParams = builtParams(date, config.type, attributionLookbackWindow, engagementType);
+        otherParams = builtParams(date, config.type, config);
         req = await this.provider.request(path, account.token, config.type, {
           ...otherParams,
         });
@@ -94,46 +109,58 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
     }
   }
 
+  async accounts(token: Token): Promise<LinkedInRARSubAccount[]> {
+    const accounts = await this.provider.requestSync('/rest/adAccounts', token, 'accounts', {}, {});
+    return accounts;
+  }
+
   buildAttributionWindows() {
     const attributionLookbackWindow: Dictionary<string> = {
-      LAST_30_DAYS: '30 Day',
+      LAST_30_DAYS: '30 Day ',
       LAST_60_DAYS: '60 Days',
       LAST_90_DAYS: '90 Days',
       LAST_180_DAYS: '180 Days',
     };
+    const windows: Dictionary<string> = {'': 'Default - 30 Day', ...attributionLookbackWindow};
+
+    return windows;
+  }
+
+  engagementType() {
     const engagementType: Dictionary<string> = {
       IMPRESSION: 'per Impression',
       CLICK: 'per Click',
     };
+    const engagement: Dictionary<string> = {'': 'Default - IMPRESSION ', ...engagementType};
 
-    const windows: Dictionary<string> = {'': 'Default - ', ...attributionLookbackWindow, ...engagementType};
-
-    return windows;
+    return engagement;
   }
-  // async accountConfig(account: LinkedInRARAccount): Promise<ConfigItem[]> {
-  //     const accounts = await this.accounts(account.token);
-  //     const windows = this.buildAttributionWindows();
-  //
-  //     // update database with ad accounts with list of campaigns ids
-  //     await accountsService.update(this.provider.id(account), {accounts});
-  //     return [
-  //         {
-  //             type: 'SELECT_SINGLE',
-  //             name: this.configMainKey,
-  //             displayName: 'Accounts',
-  //             helpText: 'Select the account you want to report on',
-  //             options: accounts.map(a => ({label: this.accountName(a), value: a.id})),
-  //         },
-  //         {
-  //             type: 'SELECT_SINGLE',
-  //             name: 'attribution_windows',
-  //             displayName: 'Action Attribution Windows',
-  //             helpText: 'Select the attribution to report on',
-  //             integrations: {
-  //                 ga: false,
-  //             },
-  //             options: Object.entries(windows).map(([value, label]) => ({label: label, value})),
-  //         },
-  //     ];
-  // }
+
+  async accountConfig(account: LinkedInRARAccount): Promise<ConfigItem[]> {
+    const accounts = await this.accounts(account.token);
+    const windows = this.buildAttributionWindows();
+    const engagement = this.buildAttributionWindows();
+
+    // update database with ad accounts with list of campaigns ids
+    await accountsService.update(this.provider.id(account), {accounts});
+    return [
+      {
+        type: 'SELECT_SINGLE',
+        name: 'engagementType',
+        displayName: 'Engagement For Attribution Windows',
+        helpText: 'Select the Engagement for report',
+        options: Object.entries(engagement).map(([value, label]) => ({label: label, value})),
+      },
+      {
+        type: 'SELECT_SINGLE',
+        name: 'attribution_windows',
+        displayName: 'Action Attribution Windows',
+        helpText: 'Select the attribution to report on',
+        integrations: {
+          ga: false,
+        },
+        options: Object.entries(windows).map(([value, label]) => ({label: label, value})),
+      },
+    ];
+  }
 }

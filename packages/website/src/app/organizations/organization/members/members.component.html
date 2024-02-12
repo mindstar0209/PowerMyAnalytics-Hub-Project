@@ -3,9 +3,9 @@
 
   <div class="container-vertical">
     <!-- Header -->
-    <div class="flex-row-end flex-row-align-center list-header filter-input-font">
+    <div class="flex-row-end flex-row-align-center list-header filter-input-font flex-direction-row padding-16">
       <!-- Filter on search string -->
-      <mat-form-field appearance="outline" class="filter-input list-header-element">
+      <mat-form-field appearance="outline" class="filter-input list-header-element flex-direction-row">
         <mat-label>{{ t('filterSearch') }}</mat-label>
         <input [(ngModel)]="filterSearch" matInput (keyup)="applyFilter($event.target['value'])" />
 
@@ -18,7 +18,7 @@
       </mat-form-field>
 
       <!-- Invite member -->
-      <button mat-flat-button class="button-standard button-large" (click)="addMemberDialog()">
+      <button mat-flat-button class="button-standard button-large padding-16" (click)="addMemberDialog()">
         <mat-icon class="button-icon">person_add</mat-icon>
         {{ t('actions.invite') }}
       </button>

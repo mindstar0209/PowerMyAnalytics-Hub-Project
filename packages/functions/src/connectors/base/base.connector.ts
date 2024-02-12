@@ -15,7 +15,7 @@ import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import * as adminTypes from 'firebase-admin';
 import {dayOffset, dayTime, hourTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {splitDateRange, validateDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
 import {
@@ -582,6 +582,10 @@ export abstract class DataConnector<
     }
 
     const reportParams = this.reportRequestParams(req);
+
+    // Will throw an error if the date range is invalid
+    validateDateRange(reportParams.dateRange);
+
     const report = new DataConnectorReport(this, reportParams, req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
 
@@ -1136,6 +1140,7 @@ export abstract class DataConnector<
         }
       }
     } else {
+      console.log(`Getting ${this.provider.type} accounts`);
       accounts = (await accountsService.listByProvider(this.provider.type)) as T[];
       console.log('Got all accounts', currentTotalMemory(), accounts.length);
     }

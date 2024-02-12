@@ -25,6 +25,7 @@ export interface HubSpotAccount extends ProviderAccountDocument {
   dealOwners?: Dictionary;
   dealStages?: Dictionary;
   ticketStages?: Dictionary;
+  contactStages?: Dictionary;
   scopes: string[];
   timezone: string;
   currency: string;
@@ -175,6 +176,10 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
           extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));
         }
         break;
+      case 'analytics':
+        if (json.offset < json.total) {
+          extras.push(new PaginationComplexResponse({offset: json.offset}));
+        }
     }
 
     // pagination CRM

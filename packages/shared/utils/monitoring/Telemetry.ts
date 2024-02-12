@@ -9,6 +9,8 @@ export interface PMAMeterOptions {
   executionId?: string;
   name: string;
   views?: View[];
+  exportIntervalMillis?: number;
+  version?: string;
 }
 
 function getCallerFileName() {
@@ -56,15 +58,15 @@ export class Telemetry {
       resource,
       readers: [
         new PeriodicExportingMetricReader({
-          // Export metrics every 10 seconds. 5 seconds is the smallest sample period allowed by
+          // By default, export metrics every 30 seconds. 5 seconds is the smallest sample period allowed by
           // Cloud Monitoring.
-          exportIntervalMillis: 10_000,
+          exportIntervalMillis: options.exportIntervalMillis ?? 60_000,
           exporter: new MetricExporter(),
         }),
       ],
       views: options.views ?? [],
     });
     console.log('in Telemetry, getOrCreateMeter', meterProvider);
-    return meterProvider.getMeter(options.name);
+    return meterProvider.getMeter(options.name, options.version ?? '0.0.1');
   }
 }

@@ -24,6 +24,7 @@ import {organizationsService, sql} from '../../services';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {Telemetry} from '../../../../shared/utils/monitoring/Telemetry';
+import {Resource} from '@opentelemetry/resources';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -157,7 +158,14 @@ export class Tasker {
   private readonly splitTaskErrors = new Set(['Something went wrong']);
   private runnersByType: Dictionary<TaskManager> = {};
   taskerMetric = Telemetry.getOrCreateMeter({
-    name: 'tasker',
+    resource: new Resource({
+      'service.name': 'tasker',
+      'service.namespace': 'v3',
+      'service.instance.id': process.pid,
+    }),
+    name: 'tasker-meter',
+    version: '0.1.0',
+    exportIntervalMillis: 5 * 60_000,
   });
 
   // record an histogram of time in queue, so we'll be able to see average time in queue, and 95th percentile, etc of time in queue
@@ -808,7 +816,7 @@ export class Tasker {
   }
 
   getTaskMeta(task: InitialTask<any>) {
-    return {type: task.type, subType: task.subType, refId: task.refId, priority: task.priority};
+    return {type: task.type, subType: task.subType, priority: task.priority};
   }
 
   // Do not update all tasks at once: Error: trigger_payload_too_large
@@ -869,7 +877,7 @@ export class Tasker {
 
     console.log('Setting task IDs');
     this.setTasksIds(tasks);
-
+    console.log('adding metrics');
     tasks.forEach(task => {
       const taskMeta = this.getTaskMeta(task);
       task.taskCreationTime = task.taskCreationTime ?? Date.now();
@@ -878,7 +886,7 @@ export class Tasker {
         this.pendingJobsUpDownCounter.add(1, taskMeta);
       }
       this.pendingTasksUpDownCounter.add(1, taskMeta);
-      this.taskerEnqueudTasksCounter.add(1, taskMeta);
+      this.taskerEnqueudTasksCounter.add(1, {...taskMeta, refId: task.refId});
     });
 
     console.log('Creating chunks');
@@ -956,11 +964,14 @@ export class Tasker {
       throw new ServerError('No runner of this type exists');
     }
 
+    console.log('GetTing active organizations');
     const activateOrganizations = new Set(await organizationsService.listActiveIds());
+    console.log('Active organizations', activateOrganizations.size);
 
     const groupedTasks = [];
 
     for (const runner of runners) {
+      console.log('Start getting tasks for', runner.type);
       const now = Date.now();
       const runnerTasks = await runner.getTasks(timeOffset, activateOrganizations, days, from, subType, refId, isUsage);
       groupedTasks.push(runnerTasks);

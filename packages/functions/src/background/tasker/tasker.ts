@@ -847,11 +847,14 @@ export class Tasker {
       throw new ServerError('No runner of this type exists');
     }
 
+    console.log('GetTing active organizations');
     const activateOrganizations = new Set(await organizationsService.listActiveIds());
+    console.log('Active organizations', activateOrganizations.size);
 
     const groupedTasks = [];
 
     for (const runner of runners) {
+      console.log('Start getting tasks for', runner.type);
       const now = Date.now();
       const runnerTasks = await runner.getTasks(timeOffset, activateOrganizations, days, from, subType, refId, isUsage);
       groupedTasks.push(runnerTasks);

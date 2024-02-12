@@ -1136,6 +1136,7 @@ export abstract class DataConnector<
         }
       }
     } else {
+      console.log(`Getting ${this.provider.type} accounts`);
       accounts = (await accountsService.listByProvider(this.provider.type)) as T[];
       console.log('Got all accounts', currentTotalMemory(), accounts.length);
     }

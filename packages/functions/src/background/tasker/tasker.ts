@@ -23,6 +23,8 @@ import {cloneDeep} from 'lodash';
 import {organizationsService, sql} from '../../services';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
+import {Telemetry} from '../../../../shared/utils/monitoring/Telemetry';
+import {Resource} from '@opentelemetry/resources';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -42,6 +44,13 @@ export class TaskerLock {
   ref: admin.database.Reference = admin.database(taskerApp).ref().child('tasks').child('lock');
 
   memoryLockTime = 0;
+  lockMetric = Telemetry.getOrCreateMeter({
+    name: 'taskerLock',
+  });
+  lockTimeCounter = this.lockMetric.createHistogram('tasker_memory_lock_time_s', {
+    unit: 's',
+  });
+  lockWaitersCounter = this.lockMetric.createCounter('tasker_memory_lock_waiters');
 
   isLocked(ms: number) {
     return Date.now() - ms < 60 * 1000;
@@ -59,6 +68,7 @@ export class TaskerLock {
         console.log('Lock', lock);
         if (lock && this.isLocked(new Date(lock).getTime())) {
           this.memoryLockTime = 0;
+          this.lockWaitersCounter.add(1);
           reject(new Error('Lock exists'));
           return; // Abort transaction
         }
@@ -69,6 +79,8 @@ export class TaskerLock {
   }
 
   unlock() {
+    const diff = Date.now() - this.memoryLockTime;
+    this.lockTimeCounter.record(diff / 1000);
     this.memoryLockTime = 0;
     return this.ref.remove();
   }
@@ -84,6 +96,8 @@ export interface InitialTask<D = Date> {
   jobId?: number;
   query?: any;
   tracker?: string;
+  taskCreationTime?: number;
+  jobCreationTime?: number;
 }
 
 export interface Task extends InitialTask<string> {
@@ -143,6 +157,56 @@ export class Tasker {
   readonly runRef: admin.database.Reference = this.tasksRef.child('run');
   private readonly splitTaskErrors = new Set(['Something went wrong']);
   private runnersByType: Dictionary<TaskManager> = {};
+  taskerMetric = Telemetry.getOrCreateMeter({
+    resource: new Resource({
+      'service.name': 'tasker',
+      'service.namespace': 'v3',
+      'service.instance.id': process.pid,
+    }),
+    name: 'tasker-meter',
+    version: '0.1.0',
+    exportIntervalMillis: 5 * 60_000,
+  });
+
+  // record an histogram of time in queue, so we'll be able to see average time in queue, and 95th percentile, etc of time in queue
+  timeInQueueCounter = this.taskerMetric.createHistogram('tasker_time_in_queue_s', {
+    unit: 's',
+  });
+
+  // record how many tasks are enqueued and dequeued per second (to show a chart of these values over time,
+  // and to alert if there are too many tasks enqueued or dequeued per second)
+  taskerEnqueudTasksCounter = this.taskerMetric.createCounter('tasker_enqueud_tasks');
+  taskerDequeudTasksCounter = this.taskerMetric.createCounter('tasker_dequeud_tasks');
+
+  // record how many tasks are pending (in queue or in run) at any given time,  to alert if there are too many tasks pending,
+  // and to show a chart of these values over time, to detect if the the tasking keeps up with the demand
+  pendingTasksUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_tasks');
+
+  // record how much time a task is waiting in the system, from the time it was created until it was processed
+  taskTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_task_total_lifetime_s', {
+    unit: 's',
+  });
+
+  // record how much time a job is waiting in the system, from the time it was created until it was processed
+  jobTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_job_total_lifetime_s', {
+    unit: 's',
+  });
+  // record how many jobs are pending (in queue or in run) at any given time,  to alert if there are too many jobs pending,
+  pendingJobsUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_jobs');
+
+  // record how many tasks are currently running
+  runUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_run_up_down_counter');
+
+  // record how many tasks starts to run per second
+  runPerSecondCounter = this.taskerMetric.createCounter('tasker_run_per_second_counter');
+
+  // record how much time a task is running
+  runTimeCounter = this.taskerMetric.createHistogram('tasker_run_time_s', {
+    unit: 's',
+  });
+
+  // record how many tasks are added to the queue from the failed queue
+  addRunFromFailedCounter = this.taskerMetric.createCounter('tasker_add_run_from_failed_counter');
 
   constructor(private runners: TaskManager[]) {
     this.runners.forEach(runner => {
@@ -216,7 +280,7 @@ export class Tasker {
     try {
       await this.lock.lock();
     } catch (e) {
-      console.log(e.message);
+      console.log(`failed to lock, with error: ${e.message}, exiting`);
       return;
     }
 
@@ -247,7 +311,6 @@ export class Tasker {
         if (!(task.type in management)) {
           management[task.type] = {};
         }
-
         runner.localPreRun(task, management[task.type], true);
       });
     }
@@ -312,23 +375,37 @@ export class Tasker {
         }
       }
 
-      if (Object.keys(tasks).length > (limit * 3) / 4) {
+      const tasksList = Object.keys(tasks);
+      if (tasksList.length > (limit * 3) / 4) {
+        console.log(`Too many tasks, breaking, ${tasksList.length} > ${(limit * 3) / 4}`);
         break;
       }
 
       console.log('Next page, after', lastTaskKey);
+
       if (runLastTasks) {
-        queueSnapshot = await this.queueRef
-          .orderByChild('time')
-          .startAt(lastTaskTime)
-          .limitToFirst(limit)
-          .once('value');
+        try {
+          queueSnapshot = await this.queueRef
+            .orderByChild('time')
+            .startAt(lastTaskTime)
+            .limitToFirst(limit)
+            .once('value');
+        } catch (e) {
+          console.error(`error reading queue by time, limit ${limit}, startAt ${lastTaskTime} `, e);
+          throw e;
+        }
       } else {
-        queueSnapshot = await this.queueRef.orderByKey().startAt(lastTaskKey).limitToFirst(limit).once('value');
+        try {
+          queueSnapshot = await this.queueRef.orderByKey().startAt(lastTaskKey).limitToFirst(limit).once('value');
+        } catch (e) {
+          console.error(`error reading queue by key, limit ${limit}, startAt ${lastTaskKey} `, e);
+          throw e;
+        }
       }
 
       const val = queueSnapshot.val();
       if (Object.keys(val).length <= 1) {
+        console.log('No more tasks');
         break;
       }
     }
@@ -383,6 +460,8 @@ export class Tasker {
       .filter(({v}) => !v.failed || v.failed < 3)
       .forEach(({k, v}) => {
         const [lastError] = v.errors || ['NONE'];
+        this.addRunFromFailedCounter.add(1, {...this.getTaskMeta(v), lastError: lastError, failedCount: v.failed});
+
         // If failure is of time-limit nature, split into 2 tasks
         if (v.type !== 'db' && this.splitTaskErrors.has(lastError) && canSplitDateRange(v.dates)) {
           v.failed = v.failed ? v.failed - 1 : 0;
@@ -475,6 +554,11 @@ export class Tasker {
     const task: Task = snapshot.val();
     console.log('Found task', task);
 
+    const taskMeta = this.getTaskMeta(task);
+    this.taskerDequeudTasksCounter.add(1, taskMeta);
+    this.pendingTasksUpDownCounter.add(-1, taskMeta);
+    this.timeInQueueCounter.record((startTime - task.time) / 1000, taskMeta);
+
     const log = await SystemLogsService.log(
       'jobs_tasks',
       {
@@ -491,6 +575,8 @@ export class Tasker {
     let updatePayload: Dictionary = {};
 
     try {
+      this.runUpDownCounter.add(1, taskMeta);
+      this.runPerSecondCounter.add(1, taskMeta);
       const taskInfo = await this.execTask(context.params.taskId, task);
       updatePayload = {...updatePayload, ...taskInfo};
     } catch (e) {
@@ -557,6 +643,12 @@ export class Tasker {
     updatePayload.executionTime = (Date.now() - startTime) / 1000;
     await log.update(updatePayload);
 
+    this.runUpDownCounter.add(-1, taskMeta);
+    this.runTimeCounter.record(updatePayload.executionTime, taskMeta);
+    if (task.taskCreationTime) {
+      this.taskTimeSinceCreationCounter.record((Date.now() - task.taskCreationTime) / 1000, taskMeta);
+    }
+
     return snapshot.ref.remove();
   }
 
@@ -583,6 +675,16 @@ export class Tasker {
 
     const runner: TaskManager = this.getRunner(task.type);
     const tasks = await runner.postRun(task, this.manageRef.child(task.type), tracker);
+
+    // if job is done, add metrics
+    if (!tasks?.length && !tracker) {
+      const taskMeta = this.getTaskMeta(task);
+      if (task.jobCreationTime) {
+        this.jobTimeSinceCreationCounter.record((Date.now() - task.jobCreationTime) / 1000, taskMeta);
+      }
+      this.pendingJobsUpDownCounter.add(-1, taskMeta);
+    }
+
     await this.create(tasks);
   }
 
@@ -713,6 +815,10 @@ export class Tasker {
     return isValid;
   }
 
+  getTaskMeta(task: InitialTask<any>) {
+    return {type: task.type, subType: task.subType, priority: task.priority};
+  }
+
   // Do not update all tasks at once: Error: trigger_payload_too_large
   async create(allTasks: InitialTask<any>[], isNewTasks = false, track = true) {
     console.log('Creating', allTasks.length, 'tasks');
@@ -771,6 +877,17 @@ export class Tasker {
 
     console.log('Setting task IDs');
     this.setTasksIds(tasks);
+    console.log('adding metrics');
+    tasks.forEach(task => {
+      const taskMeta = this.getTaskMeta(task);
+      task.taskCreationTime = task.taskCreationTime ?? Date.now();
+      if (isNewTasks) {
+        task.jobCreationTime = task.jobCreationTime ?? task.taskCreationTime;
+        this.pendingJobsUpDownCounter.add(1, taskMeta);
+      }
+      this.pendingTasksUpDownCounter.add(1, taskMeta);
+      this.taskerEnqueudTasksCounter.add(1, {...taskMeta, refId: task.refId});
+    });
 
     console.log('Creating chunks');
     await this.chunkUpdate(this.queueRef, tasks);

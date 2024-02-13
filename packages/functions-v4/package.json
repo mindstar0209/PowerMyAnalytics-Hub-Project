@@ -11,6 +11,8 @@
     "playground": "node -r source-map-support/register --max-old-space-size=4048 --expose-gc lib/playground.js",
     "test": "npm test -ws --if-present",
     "test:ci": "firebase emulators:exec --project=power-my-analytics --only database,firestore,storage \"npm run test --exit\"",
+    "test:getTestScripts": "ts-node scripts/get.tests.scripts.ts > test-scripts.json",
+    "test:parallel": "firebase emulators:exec --project=power-my-analytics --only database,firestore,storage \"ts-node scripts/run.tests.ts -- \"${TESTS_SCRIPTS}\" --exit\"",
     "firebase:emulator": "firebase emulators:start --project=power-my-analytics --only database,firestore,storage",
     "firebase:emulator-kill": "kill-port 5010 5011 5012 5013 5014 5015",
     "serve:functions": "firebase serve --project=power-my-analytics --only=functions",

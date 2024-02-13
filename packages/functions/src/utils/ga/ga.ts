@@ -1,7 +1,5 @@
 import {GoogleAnalyticsConfig} from './ga.config';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import fetch from 'node-fetch';
-import 'firebase/analytics';
 
 type VisitFunc = (name: string, params: any) => Promise<any>;
 type ItemParams = {
@@ -81,7 +79,7 @@ export class Analytics {
       ...GoogleAnalyticsConfig.hitOptions,
       ...extraParams,
       action: event.action,
-      cagetory: event.category,
+      category: event.category,
       label: event.label ?? '',
       value: event.value,
       userId,

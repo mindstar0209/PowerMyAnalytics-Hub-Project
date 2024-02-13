@@ -83,7 +83,7 @@ export class Analytics {
       action: event.action,
       category: event.category,
       label: event.label ?? '',
-      value: event.value,
+      value: event.value ?? 0,
       userId,
       cd1: userId,
       cd2: organizationId,

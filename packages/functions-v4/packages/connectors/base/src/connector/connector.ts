@@ -39,6 +39,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   schemaClass: any = ConnectorSchema; // TODO this any is a temporary hack!
 
   readonly reports: ConnectorReport<T>[] = []; // The order of the reports sets their priority
+  fallbackReport?: ConnectorReport<T>; // Do we have a catch-all report if none of the others match? (custom report)
 
   asyncPollingWait = 1000; // Time to wait between asynchronous polling TODO move to report
 

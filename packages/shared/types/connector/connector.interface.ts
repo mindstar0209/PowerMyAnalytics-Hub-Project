@@ -121,5 +121,4 @@ export interface SchemaItem {
   isPII?: boolean;
   faker?: FakerType;
   dummy?: DummyValue;
-  dynamicSubtype?: string;
 }

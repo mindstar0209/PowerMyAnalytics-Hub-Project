@@ -65,7 +65,6 @@ export class HubspotConnector extends Connector<HubspotAccount> {
     new HubspotPostsReport(),
     new HubspotLandingPagesDimensionsReport(),
     new HubspotLineItemsReport(),
-    new HubspotCustomObjectsReport(),
   ];
 
   dataStudioConfig = {
@@ -77,6 +76,7 @@ export class HubspotConnector extends Connector<HubspotAccount> {
   constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, store: Storage) {
     super(database, firestore, auth, store);
     this.init();
+    this.fallbackReport = new HubspotCustomObjectsReport();
   }
 
   async formatReportData(data: Dictionary[]) {

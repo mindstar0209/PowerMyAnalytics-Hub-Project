@@ -56,7 +56,6 @@ export class HubspotConnectorSchema extends ConnectorSchema {
             dataType: semantics.dataType,
             semantics: semantics.semantics as any,
             live: true,
-            dynamicSubtype: t,
           });
         });
       });

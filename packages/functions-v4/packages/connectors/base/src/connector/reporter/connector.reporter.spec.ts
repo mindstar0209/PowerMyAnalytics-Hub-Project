@@ -371,7 +371,6 @@ describe('ConnectorReporter V3 Compatability', () => {
       dataType: 'STRING',
       semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
       live: true,
-      dynamicSubtype: 'custom_obj_mecum_ticket',
     });
 
     const report = new ConnectorReporter(
@@ -401,7 +400,6 @@ describe('ConnectorReporter V3 Compatability', () => {
         dataType: 'STRING',
         semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
         live: true,
-        dynamicSubtype: 'custom_obj_mecum_ticket',
       },
       {
         name: 'custom_obj_other_test_id',
@@ -412,7 +410,6 @@ describe('ConnectorReporter V3 Compatability', () => {
         dataType: 'STRING',
         semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
         live: true,
-        dynamicSubtype: 'custom_obj_other',
       }
     );
 
@@ -439,7 +436,6 @@ describe('ConnectorReporter V3 Compatability', () => {
         dataType: 'STRING',
         semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
         live: true,
-        dynamicSubtype: 'custom_obj_mecum_ticket',
       },
       {
         name: 'real_table_date',

@@ -229,33 +229,37 @@ export class ConnectorReporter {
     }
 
     let table: string;
-    const dynamicSubtypes = new Set(this.schema.requestSchema.flatMap(f => (f.dynamicSubtype!== undefined ? [f.dynamicSubtype] : [''])));
-    if (dynamicSubtypes.size == 1 && [...dynamicSubtypes][0]!=='') {
-      table = 'custom_objects';
-    } else {
-      try {
-        const reqSchemaTables = this.schema.requestSchema.map(f => f.tables);
-        table = this.sharedTables(reqSchemaTables);
-      } catch (e) {
-        const reqSchemaJoins = this.schema.requestSchema.map(f => f.join ?? []);
-        table = this.sharedTables(reqSchemaJoins, true);
-      }
+    try {
+      const reqSchemaTables = this.schema.requestSchema.map(f => f.tables);
+      table = this.sharedTables(reqSchemaTables);
+    } catch (e) {
+      const reqSchemaJoins = this.schema.requestSchema.map(f => f.join ?? []);
+      table = this.sharedTables(reqSchemaJoins, true);
     }
     const report = this.connector.reports.find(r => r.type === table);
-
-    if (!report) {
-      throw new Error(`Reporter doesn't exist for table '${table}'`);
+    if (report) {
+      return report;
     }
 
-    if (dynamicSubtypes.size === 1) {
-      report.dynamicSubtype = [...dynamicSubtypes][0];
+    // Use fallback report if exists, as it might be a custom report type
+    if (this.connector.fallbackReport) {
+      return this.connector.fallbackReport;
     }
 
-    return report;
+    throw new Error(`Reporter doesn't exist for table '${table}'`);
   }
 
   sharedTables(tables: string[][], isJoin = false) {
     const paths = this.connector.joinPaths();
+
+    // Add all tables to paths, to avoid error on custom report types (fallbackReport)
+    const uniqueTables = new Set(tables.flat());
+    for (const table of uniqueTables) {
+      if(!(table in paths)) {
+        paths[table] = [table]; // Custom tables can only join with themselves
+      }
+    }
+
     for (const [reportType, path] of Object.entries(paths)) {
       const pathTables = isJoin ? path : [path[0]];
       const isPossible = tables.every(ts => intersect(pathTables, ts).length > 0);

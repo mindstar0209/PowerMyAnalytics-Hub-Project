@@ -54,7 +54,7 @@ export class Analytics {
             },
           ],
         });
-        const res = await fetch(
+        return fetch(
           `https://www.google-analytics.com/mp/collect?measurement_id=${measurement_id}&api_secret=${api_secret}`,
           {
             method: 'POST',
@@ -64,7 +64,6 @@ export class Analytics {
             body,
           }
         );
-        return await res.text();
       } catch (err) {
         console.error('GA event error', err);
       }

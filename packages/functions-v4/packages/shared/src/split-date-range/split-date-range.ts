@@ -93,7 +93,7 @@ export function canSplitTime(dateRange: DateRange<string | Date>) {
 }
 
 export function validateDateRange(dateRange: DateRange<string | Date>) {
-  if (new Date(dateRange.end).getTime() - new Date(dateRange.start).getTime() < 0) {
-    throw new Error('splitDateRange: Start date must be before end date');
+  if (new Date(dateRange.start) > new Date(dateRange.end)) {
+    throw new Error('Invalid date range');
   }
 }

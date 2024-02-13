@@ -129,13 +129,13 @@ describe('Date Validation', () => {
     const start = new Date('2024-01-02');
     const end = new Date('2024-01-01');
 
-    expect(() => validateDateRange({start, end})).toThrow('splitDateRange: Start date must be before end date');
+    expect(() => validateDateRange({start, end})).toThrow('Invalid date range');
   });
 
   it(`shouldn't throw an error when the start date precede the end date chronologically`, () => {
     const start = new Date('2024-01-01');
     const end = new Date('2024-01-01');
 
-    expect(() => validateDateRange({start, end})).not.toThrow('splitDateRange: Start date must be before end date');
+    expect(() => validateDateRange({start, end})).not.toThrow('Invalid date range');
   });
 });

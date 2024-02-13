@@ -11,7 +11,7 @@
     "mock-express-response": "^0.3.0",
     "@pma-functions/connectors-pinterest": "file:../connectors/pinterest",
     "@pma-functions/connectors-adroll": "file:../connectors/adroll",
-    "@pma-functions/connectors-microsoft": "file:../connectors/bing",
+    "@pma-functions/connectors-microsoft": "file:../connectors/microsoft",
     "@pma-functions/connectors-shareasale": "file:../connectors/shareasale",
     "@pma-functions/connectors-dummy": "file:../connectors/dummy",
     "@pma-functions/connectors-mailchimp": "file:../connectors/mailchimp",

@@ -252,6 +252,9 @@ export function setupMockStatusReport(func: CallableFunction) {
     async getReportStatus(...args: any[]) {
       return func(...args);
     }
+    async downloadReport(...args: any[]) {
+      return func(...args);
+    }
   }
 
   const api = new MockAmazonAPI() as unknown as AmazonAPIClient;

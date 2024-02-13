@@ -125,7 +125,7 @@ describe('Hubspot API', () => {
   });
 
   it('should get forms', async () => {
-    const res = await client.forms(start, end);
+    const res = await client.formsTotal(start, end);
 
     expect(res).toBeDefined();
   });
@@ -239,6 +239,7 @@ describe('Hubspot API', () => {
 
     expect(res).toBeDefined();
   });
+
   it('should get customObject', async () => {
     const res = await client.accountCustomObjects(account);
     const dateRange = {
@@ -251,5 +252,11 @@ describe('Hubspot API', () => {
       'createdate',
     ]);
     expect(customOjb).toBeDefined();
+  });
+
+  it('should get contact stages', async () => {
+    const res = await client.contactStages();
+
+    expect(res).toBeDefined();
   });
 });

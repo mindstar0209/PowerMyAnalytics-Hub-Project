@@ -19,8 +19,7 @@ export class HubspotFormsReport extends ConnectorReport<HubspotAccount, HubSpotR
     const {start, end} = formatDateRange(dateRange);
     const dateStart = toShortISO(dateRange.start);
 
-    const forms = await client.forms(start, end);
-
+    const forms = await client.formsTotal(start, end);
     // get form dimensions (can become dateRangeInv table if live request will make problems)
     const formsDimensionsMap: Dictionary = {};
     if (
@@ -34,29 +33,19 @@ export class HubspotFormsReport extends ConnectorReport<HubspotAccount, HubSpotR
       formsDimensions.data.forEach((form: any) => {
         formsDimensionsMap[form.guid] = this.formDimensions(form);
       });
-      // TODO after adding formTypes: 'ALL' - shouldn't get to this code
-      // not all forms are being retrieved from formsReq endpoint, ask individually. contact hubspot if this solution make problems
-      await Promise.all(
-        forms
-          .map((datum: any) => datum.breakdown)
-          .filter((f: any) => !formsDimensionsMap[f])
-          .map(async (f: any) => {
-            try {
-              const formReq = await client.formReq(f);
 
-              formsDimensionsMap[f] = this.formDimensions(formReq);
-            } catch (e) {
-              // form not found
-              if (!(e.message.indexOf('No form found') > -1)) {
-                throw e;
-              }
-              console.log('form not found', e.message);
-            }
-          })
-      );
+      forms.data.breakdowns
+        .map((datum: any) => datum.breakdown)
+        .filter((f: any) => !formsDimensionsMap[f])
+        .map((f: any) => {
+          formsDimensionsMap[f] = {
+            form_name: `Deleted form ${f}`,
+            form_type: 'DELETED',
+          };
+        });
     }
 
-    const report = forms.map((datum: any) => {
+    const report = forms.data.breakdowns.map((datum: any) => {
       datum.date = dateStart;
       datum.form_id = datum.breakdown;
       delete datum.breakdown;
@@ -65,7 +54,7 @@ export class HubspotFormsReport extends ConnectorReport<HubspotAccount, HubSpotR
       return {...datum, ...formsDimensionsMap[datum.form_id]};
     });
 
-    return new DataResponse(report);
+    return new DataResponse(report, forms.extras);
   }
 
   private formDimensions(form: any) {

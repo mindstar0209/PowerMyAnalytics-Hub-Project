@@ -17,7 +17,6 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {Provider} from '../../base.provider';
 import {ClientCredentialsAuth} from '../../auth/client-credentials.auth';
-import * as httpErrors from 'http-errors';
 import {Storage} from '@google-cloud/storage';
 
 function reportMaker(
@@ -81,8 +80,6 @@ class DummyConnector extends Connector {
   }
 }
 
-const MIX_AND_MATCH_ERROR =
-  "Can't mix and match fields from different tables | See this article: https://support.powermyanalytics.com/portal/en/kb/articles/error-can-t-mix-and-match-fields-from-different-tables-for-debugging-purposes-your-subscription-id-is#Cause";
 describe('ConnectorReporter V3 Compatability', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
 
@@ -360,103 +357,15 @@ describe('ConnectorReporter V3 Compatability', () => {
     expect(account.usage).toBeDefined();
   });
 
-  it('should call custom report', async () => {
-    const schema = await connector.getSchema({}, false);
-    schema.push({
-      name: 'custom_obj_mecum_ticket_auction_id',
-      tables: ['custom_obj_mecum_ticket'],
-      label: `custom object`,
-      description: 'custom',
-      requestColumn: 'custom_obj_mecum_ticket_auction_id',
-      dataType: 'STRING',
-      semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
-      live: true,
-    });
-
-    const report = new ConnectorReporter(
-      connector,
-      organization,
-      account,
-      {...params, fields: new Set(['custom_obj_mecum_ticket_auction_id'])},
-      reqParams,
-      schema
-    );
-    connector.reports.push(new (reportMaker('custom_objects'))());
+  it('sharedTables should work for unknown reports', async () => {
+    const report = new ConnectorReporter(connector, organization, account, params, reqParams, []);
     await report.init();
-    await report.get();
-    expect(report.report.type).toEqual('custom_objects');
-    expect(report.report.dynamicSubtype).toEqual('custom_obj_mecum_ticket');
-  });
 
-  it('should throw mix and match error for 2 custom fields', async () => {
-    const schema = await connector.getSchema({}, false);
-    schema.push(
-      {
-        name: 'custom_obj_mecum_ticket_auction_id',
-        tables: ['custom_obj_mecum_ticket'],
-        label: `custom object`,
-        description: 'custom',
-        requestColumn: 'custom_obj_mecum_ticket_auction_id',
-        dataType: 'STRING',
-        semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
-        live: true,
-      },
-      {
-        name: 'custom_obj_other_test_id',
-        tables: ['custom_obj_other'],
-        label: `custom object`,
-        description: 'custom',
-        requestColumn: 'custom_obj_other_test_id',
-        dataType: 'STRING',
-        semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
-        live: true,
-      }
-    );
+    // Initialize two fields that come from a custom table we don't have a report of
+    const customTableName = 'custom_table_name_that_doesnt_exist';
+    const fieldsTables = [[customTableName], [customTableName]];
 
-    const report = new ConnectorReporter(
-      connector,
-      organization,
-      account,
-      {...params, fields: new Set(['custom_obj_mecum_ticket_auction_id', 'custom_obj_other_test_id'])},
-      reqParams,
-      schema
-    );
-    await expect(report.init()).rejects.toThrow(new httpErrors.BadRequest(MIX_AND_MATCH_ERROR));
-  });
-
-  it('should throw mix and match error for custom field and field from other table', async () => {
-    const schema = await connector.getSchema({}, false);
-    schema.push(
-      {
-        name: 'custom_obj_mecum_ticket_auction_id',
-        tables: ['custom_obj_mecum_ticket'],
-        label: `custom object`,
-        description: 'custom',
-        requestColumn: 'custom_obj_mecum_ticket_auction_id',
-        dataType: 'STRING',
-        semantics: {conceptType: 'DIMENSION', semanticType: 'TEXT'} as any,
-        live: true,
-      },
-      {
-        name: 'real_table_date',
-        tables: ['real_table'],
-        label: 'real_table field',
-        description: 'real_table',
-        requestColumn: 'real_table_date',
-        dataType: 'DATE',
-        semantics: {conceptType: 'DIMENSION', semanticType: 'DATE'} as any,
-        live: false,
-      }
-    );
-
-    const report = new ConnectorReporter(
-      connector,
-      organization,
-      account,
-      {...params, fields: new Set(['custom_obj_mecum_ticket_auction_id', 'real_table_date'])},
-      reqParams,
-      schema
-    );
-    await expect(report.init()).rejects.toThrow(new httpErrors.BadRequest(MIX_AND_MATCH_ERROR));
+    const sharedTables = report.sharedTables(fieldsTables);
+    expect(sharedTables).toEqual([customTableName]);
   });
 });

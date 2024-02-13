@@ -22,6 +22,7 @@ export interface HubspotAccount extends ProviderAccountDocument {
   dealOwners?: Dictionary;
   dealStages?: Dictionary;
   ticketStages?: Dictionary;
+  contactStages?: Dictionary;
 
   scopes: string[];
   timezone: string;

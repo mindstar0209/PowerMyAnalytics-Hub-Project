@@ -119,8 +119,12 @@ export class HubspotAPIClient {
 
       throw new Error(json.message);
     }
+    const extras = [];
+    if (json.offset < json.total) {
+      extras.push(new PaginationComplexResponse({offset: json.offset}));
+    }
 
-    return new DataResponse(json);
+    return new DataResponse(json, extras);
   }
 
   // split date range - search CRM 10,000 entities limit per request
@@ -239,13 +243,19 @@ export class HubspotAPIClient {
     return req;
   }
 
-  async forms(start: string, end: string) {
+  async formsTotal(start: string, end: string) {
     // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-by-object
     const req = await this.request('analytics/v2/reports/forms/total', {
       start,
       end,
     });
-    return req.data.breakdowns;
+
+    const extras = [];
+    if (req.data.offset < req.data.total) {
+      extras.push(new PaginationComplexResponse({offset: req.data.offset}));
+    }
+
+    return new DataResponse(req.data, extras);
   }
 
   async formsDaily(start: string, end: string) {
@@ -472,6 +482,15 @@ export class HubspotAPIClient {
     });
 
     return customObjects;
+  }
+
+  // https://legacydocs.hubspot.com/docs/methods/contacts/get_contact_property
+  async contactStages(): Promise<Dictionary> {
+    const contactLifecycleStages = await this.request('properties/v1/contacts/properties/named/lifecyclestage');
+    return (contactLifecycleStages.data as any).options.reduce((acc: any, curr: any) => {
+      acc[curr.value] = curr.label;
+      return acc;
+    }, {});
   }
 
   private getPropertyRequiredFields(p: any): HubSpotCustomProperty {

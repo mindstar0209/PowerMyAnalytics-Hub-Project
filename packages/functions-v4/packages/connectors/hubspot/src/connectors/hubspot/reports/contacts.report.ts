@@ -48,6 +48,7 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
 
     const contacts = req.data.results;
     const customPropertiesSet = new Set(customProperties);
+    const contactStages = account.contactStages || {};
 
     const report = contacts
       .map((c: any) => c.properties)
@@ -69,6 +70,10 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
         fixed.company_hs_object_id = fixed.associatedcompanyid; // for join
         if (fixed.total_revenue) {
           fixed.total_revenue = Number(fixed.total_revenue);
+        }
+        if (fixed.lifecyclestage && contactStages[fixed.lifecyclestage]) {
+          // map contact stage value to contact stage label
+          fixed.lifecyclestage = contactStages[fixed.lifecyclestage];
         }
         // resolve ids
         fixed.hubspot_owner = owners[fixed.hubspot_owner_id];

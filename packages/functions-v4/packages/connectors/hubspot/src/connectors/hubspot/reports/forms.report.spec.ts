@@ -25,19 +25,19 @@ describe('HubspotFormsReport', () => {
     report = new HubspotFormsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'forms'};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/forms.json')).breakdowns;
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/forms.json'));
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
-      async forms(...args: any[]) {
+      async formsTotal(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
     jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'forms');
+    reportSpy = jest.spyOn(api, 'formsTotal');
 
     return reportSpy;
   }
@@ -52,13 +52,18 @@ describe('HubspotFormsReport', () => {
       testEnvironment.storage
     ),
     new HubspotFormsReport(),
-    () => setupMockReport(() => data),
+    () => setupMockReport(() => new DataResponse(data)),
     undefined,
     {type: 'forms'}
   );
 
   it('should get an empty report', async () => {
-    setupMockReport(() => []);
+    setupMockReport(
+      () =>
+        new DataResponse({
+          breakdowns: [],
+        })
+    );
 
     const res = await report.report(account, dateRange, config);
 
@@ -66,7 +71,7 @@ describe('HubspotFormsReport', () => {
   });
 
   it('should get expected data', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
     const form = res.data[0];
@@ -77,30 +82,26 @@ describe('HubspotFormsReport', () => {
   });
 
   it('should get form dimensions', async () => {
-    function setupMockReport(func: CallableFunction, secondFunc: CallableFunction, thirdFunc: CallableFunction) {
+    function setupMockReport(func: CallableFunction, secondFunc: CallableFunction) {
       class MockHubspotAPI {
-        async forms(...args: any[]) {
+        async formsTotal(...args: any[]) {
           return func(...args);
         }
 
         async formsDimensions(...args: any[]) {
           return secondFunc(...args);
         }
-
-        async formReq(...args: any[]) {
-          return thirdFunc(...args);
-        }
       }
 
       const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
       jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
-      reportSpy = jest.spyOn(api, 'forms');
+      reportSpy = jest.spyOn(api, 'formsTotal');
 
       return reportSpy;
     }
 
     setupMockReport(
-      () => data,
+      () => new DataResponse(data),
       () =>
         new DataResponse([
           {
@@ -113,8 +114,7 @@ describe('HubspotFormsReport', () => {
             name: 'Example Form Name',
             formType: 'EXTERNAL',
           },
-        ]),
-      () => new DataResponse([])
+        ])
     );
 
     const res = await report.report(

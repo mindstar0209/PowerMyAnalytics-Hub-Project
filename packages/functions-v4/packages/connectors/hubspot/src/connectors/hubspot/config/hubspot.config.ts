@@ -14,6 +14,7 @@ export class HubspotConnectorConfig extends ConnectorConfig {
     const dealOwners = await client.dealOwners();
     const dealStages = await client.pipelineStages('deals');
     const ticketStages = await client.pipelineStages('tickets');
+    const contactStages = await client.contactStages();
 
     // retrieve "contact", "companies", "deal", "ticket" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
@@ -39,6 +40,7 @@ export class HubspotConnectorConfig extends ConnectorConfig {
       ticketStages,
       customproperties,
       customObjects,
+      contactStages,
     });
 
     return super.config(account);

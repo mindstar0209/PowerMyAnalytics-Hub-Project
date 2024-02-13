@@ -90,34 +90,49 @@ export class OrganizationsController {
    * @param res
    */
   static async list(req: Request, res: Response) {
-    const query: admin.firestore.Query = OrganizationsController.collection.where(`users.${req.uid}`, '>', '');
-    const importsSnapshot = await query.get();
+    let docs: any[] = [];
+    if (req.uid) {
+      // User Authorization, including User API key - user could have access for multiple organizations
+      const query: admin.firestore.Query = OrganizationsController.collection.where(`users.${req.uid}`, '>', '');
+      const importsSnapshot = await query.get();
 
-    if (importsSnapshot.empty) {
-      return [];
+      if (importsSnapshot.empty) {
+        return [];
+      }
+
+      // Sort alphabetically with inactive organizations last
+      docs = importsSnapshot.docs
+        .map(doc => ({id: doc.id, ...doc.data()} as OrganizationModel))
+        .sort((org1, org2) => {
+          if (
+            !SubscriptionsService.isActive(org1.billing.status) &&
+            SubscriptionsService.isActive(org2.billing.status)
+          ) {
+            return 1;
+          } else if (
+            SubscriptionsService.isActive(org1.billing.status) &&
+            !SubscriptionsService.isActive(org2.billing.status)
+          ) {
+            return -1;
+          } else if (!org1.name || !org2.name) {
+            return Number(Boolean(org2.name)) - Number(Boolean(org1.name));
+          } else {
+            return org1.name.toLowerCase() < org2.name.toLowerCase()
+              ? -1
+              : org1.name.toLowerCase() > org2.name.toLowerCase()
+              ? 1
+              : 0;
+          }
+        });
+    } else if (req.tokenSnapshot) {
+      // Organization API key - access only for one organization
+      const organizationRef: FirebaseFirestore.DocumentReference = req.tokenSnapshot.get('organization');
+      const organizationId = organizationRef.id;
+      const organizationSnapshot = await organizationsService.organizationRef(organizationId).get();
+      const organization = organizationSnapshot.data();
+
+      docs = [{id: organizationId, ...organization}];
     }
-
-    // Sort alphabetically with inactive organizations last
-    const docs = importsSnapshot.docs
-      .map(doc => ({id: doc.id, ...doc.data()} as OrganizationModel))
-      .sort((org1, org2) => {
-        if (!SubscriptionsService.isActive(org1.billing.status) && SubscriptionsService.isActive(org2.billing.status)) {
-          return 1;
-        } else if (
-          SubscriptionsService.isActive(org1.billing.status) &&
-          !SubscriptionsService.isActive(org2.billing.status)
-        ) {
-          return -1;
-        } else if (!org1.name || !org2.name) {
-          return Number(Boolean(org2.name)) - Number(Boolean(org1.name));
-        } else {
-          return org1.name.toLowerCase() < org2.name.toLowerCase()
-            ? -1
-            : org1.name.toLowerCase() > org2.name.toLowerCase()
-            ? 1
-            : 0;
-        }
-      });
 
     const publicDocs = docs.map(doc => ({
       id: doc.id,

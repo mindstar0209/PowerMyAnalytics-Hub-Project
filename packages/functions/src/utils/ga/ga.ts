@@ -107,6 +107,8 @@ export class Analytics {
       ...GoogleAnalyticsConfig.hitOptions,
       ...extraParams,
       dp: page.path,
+      page_location: page.path,
+      page_title: page.title,
       dt: page.title,
       cd1: userId,
       cd2: organizationId,

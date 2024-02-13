@@ -130,10 +130,45 @@ export class SubscriptionsController {
       if (
         ['subscription_renewed', 'subscription_activation', 'subscription_reactivated'].indexOf(event.event_type) >= 0
       ) {
-        await Analytics.transaction(clientId, null, organizationId, {
-          order: subscriptionService.getGaTransactionParams(eventId, subscription),
-          item: subscriptionService.getGaItemParams(eventId, subscription),
+        /*
+        getGaTransactionParams(eventId: string, subscription: ZohoSubscription) {
+    const transactionParams: TransactionParams = {
+      ti: eventId,
+      tr: subscription.amount,
+    };
+    return transactionParams;
+  }
+
+  getGaItemParams(eventId: string, subscription: ZohoSubscription) {
+    const itemParams: ItemParams = {
+      ti: eventId,
+      ip: subscription.amount,
+      iq: '1',
+      ic: subscription.product_id,
+      in: subscription.name,
+    };
+    return itemParams;
+  }
+        */
+
+        await Analytics.purchase(clientId, organizationId, {
+          transaction_id: `${eventId}`,
+          value: subscription.amount,
+          currency: 'USD',
+          items: [
+            {
+              item_id: subscription.product_id,
+              item_name: subscription.name,
+              item_brand: 'PMA',
+              price: subscription.amount,
+              quantity: 1,
+            },
+          ],
         });
+        // await Analytics.transaction(clientId, null, organizationId, {
+        //   order: subscriptionService.getGaTransactionParams(eventId, subscription),
+        //   item: subscriptionService.getGaItemParams(eventId, subscription),
+        // });
       }
     }
 

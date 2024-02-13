@@ -261,10 +261,10 @@ export const amazonFieldsLegacyToAPI: Dictionary<string> = {
   targetingType: 'keywordType',
 };
 
-export const spCampaignReportIdFields = ['campaignBiddingStrategy', 'costPerClick'];
-
 export const campaignBiddingStrategy: Dictionary<string> = {
   legacy: 'Dynamic bids - down only',
   optimizeForSales: 'Dynamic bids - up and down',
   manual: 'Fixed bids',
 };
+
+export const spCampaignReportIdFields = ['campaignBiddingStrategy', 'costPerClick'];

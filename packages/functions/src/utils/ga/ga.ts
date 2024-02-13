@@ -61,7 +61,9 @@ export class Analytics {
             },
             body,
           }
-        );
+        ).catch(err => {
+          console.error('GA event error', err);
+        });
       } catch (err) {
         console.error('GA event error', err);
       }

@@ -22,6 +22,7 @@ export class AmazonPerformanceKeywordsReport extends AmazonBasePerformanceReport
     profileType?: string
   ): AmazonBody {
     if (config.campaignType === 'sp') {
+      metrics = metrics.concat('query');
       const columns = this.fieldsMapper.translate(metrics);
 
       const groupBy = ['searchTerm'];

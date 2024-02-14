@@ -58,8 +58,8 @@ export abstract class ConnectorReport<
   readonly isQueriesOptional: boolean = false; // Should not error without queries matching requested config?
   readonly queriesGroupKeys!: string[]; // Group multiple queries by a shared key
 
-  readonly dateRangeSensitiveSecondaryKey?: string; // What is the secondary key for dateRangeSensitive, should match one of the queries keys
-  readonly maxReportDays: TypedDictionary<string, number> | number = 60; // Maximum gap in a single task
+  readonly maxReportDaysSecondaryKey?: string; // What is the secondary key for maxReportDays dictionary, should match one of the queries keys
+  readonly maxReportDays: number | TypedDictionary<string, number> = 60; // Date range longer than this number of days will cause a split
   readonly defaultBackfillDays: number = 7; // To override the system wide task days default
   readonly taskTimes = new Set<number>([0]);
 

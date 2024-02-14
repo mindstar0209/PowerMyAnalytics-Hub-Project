@@ -31,6 +31,7 @@ export class ShopifyOrdersReport extends ConnectorReport {
           order_discount_amount: 0,
           order_total_discount_amount: 0,
           order_shipping_amount: 0,
+          order_total_tip_received: 0,
           order_total_amount: 0,
           order_tax_amount: 0,
           order_refunded_amount: 0,
@@ -45,15 +46,16 @@ export class ShopifyOrdersReport extends ConnectorReport {
           vat = true;
           vatRate = datum.tax_lines[0].rate;
         }
-        const discountAmount = datum.discount_codes.length ? Number(datum.discount_codes[0].amount) : 0; // only order level discounts
-        const totalDiscountAmount = datum.total_discounts_set
-          ? Number(datum.total_discounts_set.shop_money.amount) / (1 + vatRate) // In the UI the discount shown without the VAT value
+        const discountAmount = datum.discount_codes.lenght ? Number(datum.discount_codes[0].amount) : 0; // only order level discounts
+        let totalDiscountAmount = datum.total_discounts_set
+          ? Number(datum.total_discounts_set.shop_money.amount) // In the UI the discount shown without the VAT value
           : 0; // #2129 order total discounts include line item level discounts
         let shippingAmount = datum.total_shipping_price_set
           ? Number(datum.total_shipping_price_set.shop_money.amount)
           : 0;
         const taxAmount = Number(datum.total_tax_set.shop_money.amount);
-        let totalAmount = Number(datum.total_price_set.shop_money.amount);
+        const totalTipReceived = Number(datum.total_tip_received);
+        let totalAmount = Number(datum.total_price_set.shop_money.amount) - totalTipReceived;
         const someGiftCards = datum.line_items.some((li: any) => li.gift_card === true);
         if (someGiftCards) {
           const giftCardAmount = datum.line_items
@@ -66,12 +68,17 @@ export class ShopifyOrdersReport extends ConnectorReport {
           .reduce((total: number, item: any) => total + item.quantity, 0);
 
         let shippingTaxAmount = 0;
+        let shippingDiscountAmount = 0;
         datum.shipping_lines.forEach((sl: any) => {
           sl.tax_lines.forEach((tl: any) => {
             shippingTaxAmount += vat ? Number(tl.price_set.shop_money.amount) : 0;
           });
+          sl.discount_allocations.forEach((da: any) => {
+            shippingDiscountAmount += Number(da.amount_set.shop_money.amount);
+          });
         });
-        shippingAmount -= shippingTaxAmount;
+        shippingAmount = shippingAmount - shippingTaxAmount - shippingDiscountAmount;
+        totalDiscountAmount = (totalDiscountAmount - shippingDiscountAmount) / (1 + vatRate);
 
         const grossSales = totalAmount + totalDiscountAmount - taxAmount - shippingAmount;
         const netSales = grossSales - totalDiscountAmount;
@@ -84,6 +91,7 @@ export class ShopifyOrdersReport extends ConnectorReport {
           order_discount_amount: -discountAmount,
           order_total_discount_amount: -totalDiscountAmount,
           order_shipping_amount: shippingAmount,
+          order_total_tip_received: totalTipReceived,
           order_total_amount: totalAmount,
           order_tax_amount: taxAmount,
           order_refunded_amount: 0,
@@ -128,6 +136,7 @@ export class ShopifyOrdersReport extends ConnectorReport {
               order_discount_amount: 0,
               order_total_discount_amount: 0,
               order_shipping_amount: refundShipping,
+              order_total_tip_received: 0,
               order_total_amount: -refundTotalAmount,
               order_tax_amount: -refundTax,
               order_refunded_amount: -refundNetSales,

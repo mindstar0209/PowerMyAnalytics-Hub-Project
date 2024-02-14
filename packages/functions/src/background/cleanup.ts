@@ -237,7 +237,7 @@ export class CleanupCron {
 
     const killSleepingDatabaseConnectionsOpts: functions.RuntimeOptions = {
       ...opts,
-      memory: '4GB',
+      memory: '256MB',
       maxInstances: 9,
     };
 

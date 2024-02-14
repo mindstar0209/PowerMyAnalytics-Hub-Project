@@ -97,6 +97,27 @@ describe('HubspotContactsReport', () => {
     expect(contact.hs_persona).toEqual('mock_contact_persona');
   });
 
+  it('total revenue should be a number', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+    const contact = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(typeof contact.total_revenue).toBe('number');
+  });
+
+  it('lifecycle stage should replaced with label', async () => {
+    setupMockReport(() => data);
+    account.contactStages = {47026204: 'Audience'};
+
+    const res = await report.report(account, dateRange, config);
+    const contact = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(contact.lifecyclestage).toEqual('Audience');
+  });
+
   it('should not contain deleted fields', async () => {
     setupMockReport(() => data);
     account.customproperties = {

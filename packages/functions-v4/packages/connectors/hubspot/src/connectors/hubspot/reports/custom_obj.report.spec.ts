@@ -49,7 +49,10 @@ describe('CustomObjectsReport', () => {
   beforeEach(() => {
     report = new HubspotCustomObjectsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'custom_obj_mecum_ticket', fields: ['custom_obj_mecum_ticket@auction_id']};
+    config = {
+      type: 'custom_obj_mecum_ticket',
+      fields: ['custom_obj_mecum_ticket', 'custom_obj_mecum_ticket_auction_id'],
+    };
     data = dataFromFile(path.resolve(__dirname, 'test-assets/custom_objects.json'));
   });
 
@@ -79,7 +82,7 @@ describe('CustomObjectsReport', () => {
     new HubspotCustomObjectsReport(),
     () => setupMockReport(() => new DataResponse(data.results)),
     'date',
-    {type: 'custom_obj_mecum_ticket', fields: ['custom_obj_mecum_ticket_auction_id']}
+    {type: 'custom_obj_mecum_ticket', fields: ['custom_obj_mecum_ticket', 'custom_obj_mecum_ticket_auction_id']}
   );
 
   it('should get an empty report for empty custom objects', async () => {

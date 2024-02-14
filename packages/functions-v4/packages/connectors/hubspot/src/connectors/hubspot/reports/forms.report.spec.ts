@@ -1,4 +1,4 @@
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -11,6 +11,7 @@ import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {HubSpotReportDataConfig} from '../constants';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
+import {formatDateRange} from './utils';
 
 describe('HubspotFormsReport', () => {
   const account = {id: '123456', scopes: []} as unknown as HubspotAccount;
@@ -68,6 +69,19 @@ describe('HubspotFormsReport', () => {
     const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should pass extras', async () => {
+    const extras = [new PaginationComplexResponse({offset: '12345'})];
+    const {start, end} = formatDateRange(dateRange);
+
+    const reportSpyOn = setupMockReport(() => new DataResponse({breakdowns: []}, extras));
+
+    const res = await report.report(account, dateRange, {...config, page: '12345'});
+
+    expect(reportSpyOn).toHaveBeenCalledWith(start, end, '12345');
+
+    expect(res).toEqual(new DataResponse([], extras));
   });
 
   it('should get expected data', async () => {

@@ -482,14 +482,15 @@ export class ConnectorReporter {
       return [extra]; // Just the columns we can show the user
     }
     let mainColumnNames = [];
-    if (this.connector.fallbackReport && this.connector.fallbackReport.type === this.report.type) {
-      mainColumnNames.push(...new Set(this.schema.requestSchema.map(c => String(c.tables))));
-      mainColumnNames.push(...this.schema.requestSchema.map(c => String(c.requestColumn)));
+    let mainTableSchema = this.schema.requestSchema;
+
+    if (this.connector.fallbackReport?.type !== this.report.type) {
+      mainTableSchema = mainTableSchema.filter(f => f.tables.includes(this.report.type));
     } else {
-      // Separate between main table schema and join tables
-      const mainTableSchema = this.schema.requestSchema.filter(f => f.tables.includes(this.report.type));
-      mainColumnNames = mainTableSchema.map(c => String(c.requestColumn));
+      mainColumnNames.push(...new Set(mainTableSchema.map(c => String(c.tables))));
     }
+    mainColumnNames.push(...mainTableSchema.map(c => String(c.requestColumn)));
+
     const tablesJoin = this.report.joins;
 
     // Add columns for join

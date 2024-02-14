@@ -148,6 +148,27 @@ describe('HubspotDealsReport', () => {
     expect(deal.hs_is_closed).toBeFalsy();
   });
 
+  it('should use label from deal stages', async () => {
+    account.dealStages = {
+      123: {
+        label: 'test',
+        stages: {
+          345: 'test_stage',
+        },
+      },
+    };
+    data.results[0].properties.pipeline = '123';
+    data.results[0].properties.dealstage = '345';
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+    const deal = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(deal.pipeline).toEqual('test');
+    expect(deal.dealstage).toEqual('test_stage');
+  });
+
   it('should not contain deleted fields', async () => {
     setupMockReport(() => new DataResponse(data));
 

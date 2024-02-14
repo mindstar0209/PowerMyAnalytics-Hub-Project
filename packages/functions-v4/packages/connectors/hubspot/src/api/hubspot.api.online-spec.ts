@@ -125,7 +125,7 @@ describe('Hubspot API', () => {
   });
 
   it('should get forms', async () => {
-    const res = await client.formsTotal(start, end);
+    const res = await client.formsTotal(start, end, {});
 
     expect(res).toBeDefined();
   });

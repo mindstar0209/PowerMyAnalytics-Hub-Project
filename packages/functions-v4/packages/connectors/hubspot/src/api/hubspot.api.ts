@@ -243,11 +243,12 @@ export class HubspotAPIClient {
     return req;
   }
 
-  async formsTotal(start: string, end: string) {
+  async formsTotal(start: string, end: string, page: any) {
     // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-by-object
     const req = await this.request('analytics/v2/reports/forms/total', {
       start,
       end,
+      ...page,
     });
 
     const extras = [];

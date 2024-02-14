@@ -291,7 +291,6 @@ export async function handleBillingWarning(organizations: FirebaseFirestore.Quer
               const emailsOwners = organizationsService.getOwnerEmails(organization);
               const emailsBillingContacts = organizationsService.getBillingContactEmails(organization);
               const emails = uniq(emailsOwners.concat(emailsBillingContacts));
-              emails.push('brian.diloreto@powermyanalytics.com');
 
               // Warn about plan overages, except for Agency and À La Carte plans
               const ownerUserId = organizationsService.getOwnerUserId(organization);

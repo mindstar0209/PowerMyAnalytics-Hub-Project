@@ -292,7 +292,7 @@ export class OnWriteOrganization extends OnWriteDocument {
       const emailsEnterprise = [
         'support@powermyanalytics.com',
         'morgan.jones@powermyanalytics.com',
-        'brian.diloreto@powermyanalytics.com',
+        'blake.schouest@powermyanalytics.com',
       ];
       const emailSubstitutions = {
         'ORG-ID': this.snapshot.after.id,

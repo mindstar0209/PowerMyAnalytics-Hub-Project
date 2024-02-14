@@ -42,7 +42,7 @@ export class AmazonPerformanceCampaignsReport extends AmazonBasePerformanceRepor
     if (campaignType === 'sp') {
       report.forEach((datum: any) => {
         datum.campaignStrategy = campaignBiddingStrategy[datum.biddingStrategy];
-        delete datum.campaignBiddingStrategy;
+        delete datum.biddingStrategy;
       });
     }
   }

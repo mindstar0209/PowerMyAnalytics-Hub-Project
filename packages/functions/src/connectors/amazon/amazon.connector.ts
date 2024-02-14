@@ -505,6 +505,9 @@ export class AmazonAdsConnector extends MigratedDataConnector<
     return headers;
   }
 
+  isSPorSB(campaignType: string): boolean {
+    return campaignType === 'sp' || campaignType === 'sb';
+  }
   async reportData(account: AmazonAdsAccount, dateRange: DateRange, config: AmazonAdsReportDataConfig) {
     const profile = (account.profiles || []).find(a => a.id === config.profile_id);
     if (!profile) {
@@ -518,13 +521,14 @@ export class AmazonAdsConnector extends MigratedDataConnector<
       type,
       path,
       metrics: string[] = [];
+    const campaignType = config.campaignType;
     switch (config.type) {
       case 'campaigns':
       case 'adGroups':
         let method,
           otherParams = {};
         const headers = this.buildHeaders(config, account);
-        if (config.campaignType === 'sp' || config.campaignType === 'sb') {
+        if (this.isSPorSB(campaignType)) {
           // https://advertising.amazon.com/API/docs/en-us/sponsored-products/3-0/openapi/prod#tag/Campaigns/operation/ListSponsoredProductsCampaigns
           if (config.page) {
             body.nextToken = config.page;
@@ -551,13 +555,13 @@ export class AmazonAdsConnector extends MigratedDataConnector<
 
         switch (config.type) {
           case 'campaigns':
-            if (config.campaignType === 'sp' || config.campaignType === 'sb') {
+            if (this.isSPorSB(campaignType)) {
               res = res.campaigns;
             }
             report = this.buildCampaignsData(res, config.campaignType, profile.type);
             break;
           case 'adGroups':
-            if (config.campaignType === 'sp' || config.campaignType === 'sb') {
+            if (this.isSPorSB(campaignType)) {
               res = res.adGroups;
             }
             report = this.buildAdGroupsData(res, config.campaignType);
@@ -581,7 +585,7 @@ export class AmazonAdsConnector extends MigratedDataConnector<
 
         let daysLimit = 60; // v2
 
-        if (config.campaignType === 'sp') {
+        if (campaignType === 'sp') {
           // v3
           daysLimit = 95;
         }
@@ -596,7 +600,7 @@ export class AmazonAdsConnector extends MigratedDataConnector<
         let additionalMetrics: any[] = [];
 
         // v3 https://advertising.amazon.com/API/docs/en-us/reporting/v3/report-types
-        if (config.campaignType === 'sp') {
+        if (campaignType === 'sp') {
           let groupBy: any[] = [];
           let reportTypeId = '';
           let filters: any[] = [];
@@ -695,7 +699,7 @@ export class AmazonAdsConnector extends MigratedDataConnector<
           switch (config.type) {
             case 'performance_keywords':
               body['segment'] = 'query';
-              if (config.campaignType === 'sb') {
+              if (campaignType === 'sb') {
                 metrics = [
                   'campaignId',
                   'clicks',
@@ -716,14 +720,14 @@ export class AmazonAdsConnector extends MigratedDataConnector<
               }
               break;
             case 'performance_asins':
-              metrics = amazonAdsAsinsReportMetrics[config.campaignType] as string[];
+              metrics = amazonAdsAsinsReportMetrics[campaignType] as string[];
               if (profile.type === 'seller') {
                 metrics.push('sku'); // sku field supported only for sellers (not for vendors)
               }
               break;
           }
 
-          if (config.campaignType === 'sb') {
+          if (campaignType === 'sb') {
             // include video campaigns (SBV)
             body['creativeType'] = 'all';
           }
@@ -733,8 +737,8 @@ export class AmazonAdsConnector extends MigratedDataConnector<
             body['tactic'] = config.tactic;
           }
 
-          version = config.campaignType === 'sd' ? '' : 'v2/';
-          type = config.campaignType === 'sb' ? 'hsa' : config.campaignType;
+          version = campaignType === 'sd' ? '' : 'v2/';
+          type = campaignType === 'sb' ? 'hsa' : campaignType;
           path = `${amazonAdsRegions[account.token.region].apiUrl}${version}${type}/${recordType}/report`;
           body = {
             reportDate: toShortISO(dateRange.end).split('-').join(''), // only one day YYYYMMDD

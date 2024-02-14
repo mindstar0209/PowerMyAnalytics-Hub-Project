@@ -31,6 +31,7 @@ export class ShopifyOrdersReport extends ConnectorReport {
           order_discount_amount: 0,
           order_total_discount_amount: 0,
           order_shipping_amount: 0,
+          order_total_tip_received: 0,
           order_total_amount: 0,
           order_tax_amount: 0,
           order_refunded_amount: 0,
@@ -53,7 +54,8 @@ export class ShopifyOrdersReport extends ConnectorReport {
           ? Number(datum.total_shipping_price_set.shop_money.amount)
           : 0;
         const taxAmount = Number(datum.total_tax_set.shop_money.amount);
-        let totalAmount = Number(datum.total_price_set.shop_money.amount);
+        const totalTipReceived = Number(datum.total_tip_received);
+        let totalAmount = Number(datum.total_price_set.shop_money.amount) - totalTipReceived;
         const someGiftCards = datum.line_items.some((li: any) => li.gift_card === true);
         if (someGiftCards) {
           const giftCardAmount = datum.line_items
@@ -89,6 +91,7 @@ export class ShopifyOrdersReport extends ConnectorReport {
           order_discount_amount: -discountAmount,
           order_total_discount_amount: -totalDiscountAmount,
           order_shipping_amount: shippingAmount,
+          order_total_tip_received: totalTipReceived,
           order_total_amount: totalAmount,
           order_tax_amount: taxAmount,
           order_refunded_amount: 0,
@@ -133,6 +136,7 @@ export class ShopifyOrdersReport extends ConnectorReport {
               order_discount_amount: 0,
               order_total_discount_amount: 0,
               order_shipping_amount: refundShipping,
+              order_total_tip_received: 0,
               order_total_amount: -refundTotalAmount,
               order_tax_amount: -refundTax,
               order_refunded_amount: -refundNetSales,

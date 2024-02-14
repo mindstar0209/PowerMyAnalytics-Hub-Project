@@ -10,9 +10,10 @@ export class HubspotCustomObjectsReport extends ConnectorReport<HubspotAccount, 
   isCache = false;
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig): Promise<DataResponse> {
-    if (account.customObjects && config.fields && config.fields[0] in account.customObjects) {
+    if (account.customObjects && config.fields && account.customObjects) {
       const client = HubSpotAuth.getClient(account);
-      const customObjectName = config.fields![0];
+      const customObjectName = Object.keys(account.customObjects).find(prefix => config.fields![0].startsWith(prefix));
+      if (!customObjectName) return new DataResponse([]);
       // Custom objects should behave as dateRangeExclusive tables
       dateRange.exclusive = true;
       dateRange.end.setDate(dateRange.end.getDate() + 1);

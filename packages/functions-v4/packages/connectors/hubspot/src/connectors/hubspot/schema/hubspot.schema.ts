@@ -27,7 +27,7 @@ export class HubspotConnectorSchema extends ConnectorSchema {
           label: `${property.label} (${readableName(type)})`,
           description: property.description,
           requestColumn: colName,
-          customSql: `TRIM('"' FROM JSON_EXTRACT(hubspot\`_${type}\`.\`custom\`, '$.${property.name}')) AS ${colName}`,
+          customSql: `TRIM('"' FROM JSON_EXTRACT(\`hubspot_${type}\`.\`custom\`, '$.${property.name}')) AS ${colName}`,
           dataType: semantics.dataType,
           semantics: semantics.semantics as any,
         });

@@ -481,15 +481,11 @@ export class ConnectorReporter {
     if (this.schema.requestSchema.length === 0 || this.params.dateRange.end < this.params.dateRange.start) {
       return [extra]; // Just the columns we can show the user
     }
-    let mainColumnNames = [];
     let mainTableSchema = this.schema.requestSchema;
-
-    if (this.connector.fallbackReport?.type !== this.report.type) {
+    if(this.connector.fallbackReport?.type !== this.report.type) {
       mainTableSchema = mainTableSchema.filter(f => f.tables.includes(this.report.type));
-    } else {
-      mainColumnNames.push(...new Set(mainTableSchema.map(c => String(c.tables))));
     }
-    mainColumnNames.push(...mainTableSchema.map(c => String(c.requestColumn)));
+    const mainColumnNames = mainTableSchema.map(c => String(c.requestColumn));
 
     const tablesJoin = this.report.joins;
 

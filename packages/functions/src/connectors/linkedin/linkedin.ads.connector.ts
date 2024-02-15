@@ -1504,7 +1504,11 @@ export class LinkedInAdsConnector extends DataConnector<
       typeCampaigns = typeCampaigns.toLowerCase();
     }
 
-    const requestFields = this.fieldsMapper.translate(subsetFields(availableFields, config.fields));
+    let requestFields = subsetFields(availableFields, config.fields);
+    if (config.type !== 'campaign' && config.type !== 'company') {
+      // those reports using previous version
+      requestFields = this.fieldsMapper.translate(requestFields);
+    }
 
     const indexFields = ['date']; // indexes for building the results objects
     indexFields.push(LinkedInAdsReportKey[config.type] || typeCampaigns || config.type);

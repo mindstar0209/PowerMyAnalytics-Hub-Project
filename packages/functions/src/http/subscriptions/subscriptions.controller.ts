@@ -138,6 +138,7 @@ export class SubscriptionsController {
             {
               item_id: subscription.product_id,
               item_name: subscription.name,
+              item_category: event.event_type,
               item_brand: 'PMA',
               price: subscription.amount,
               quantity: 1,

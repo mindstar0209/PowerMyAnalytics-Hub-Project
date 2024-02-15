@@ -359,6 +359,8 @@ describe('ConnectorReporter V3 Compatability', () => {
 
   it('sharedTables should work for unknown reports', async () => {
     const report = new ConnectorReporter(connector, organization, account, params, reqParams, []);
+
+    report.connector.fallbackReport = new (reportMaker('fallback'))();
     await report.init();
 
     // Initialize two fields that come from a custom table we don't have a report of
@@ -366,6 +368,6 @@ describe('ConnectorReporter V3 Compatability', () => {
     const fieldsTables = [[customTableName], [customTableName]];
 
     const sharedTables = report.sharedTables(fieldsTables);
-    expect(sharedTables).toEqual([customTableName]);
+    expect(sharedTables).toEqual(customTableName);
   });
 });

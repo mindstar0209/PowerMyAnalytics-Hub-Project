@@ -1,7 +1,10 @@
 import {GoogleAnalyticsConfig} from './ga.config';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
-type VisitFunc = (name: string, params: any) => Promise<any>;
+type VisitFunc = (
+  name: string,
+  params: Dictionary<string | number | boolean | Dictionary<string | number | boolean>[]>
+) => Promise<any>;
 type ItemParams = {
   item_id: string;
   item_name: string;
@@ -110,11 +113,11 @@ export class Analytics {
       ...extraParams,
       dp: page.path,
       page_location: page.path,
-      page_title: page.title,
-      dt: page.title,
-      cd1: userId,
-      cd2: organizationId,
-      cd9: clientId,
+      page_title: page.title ?? '',
+      dt: page.title ?? '',
+      cd1: userId ?? '',
+      cd2: organizationId ?? '',
+      cd9: clientId ?? '',
     };
     console.info('Tracking GA page', options);
 

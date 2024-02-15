@@ -6,6 +6,7 @@ export function formatDateRange(dateRange: DateRange) {
   const dateStart = toShortISO(dateRange.start);
   const start = dateStart.split('-').join('');
   const end = toShortISO(dateRange.end).split('-').join('');
+
   return {start, end};
 }
 

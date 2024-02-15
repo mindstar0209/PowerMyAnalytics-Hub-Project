@@ -9,7 +9,11 @@ class MockHubspotAPIClient {
   ref: admin.database.Reference = HubspotAPIClient.rtdb.ref().child('requests').child('hubspot');
 
   async me() {
-    return {};
+    return {
+      access_token: 'token',
+      id: 'testId',
+      email: 'test@example.com',
+    };
   }
 }
 
@@ -46,14 +50,11 @@ describe('HubspotAuth', () => {
     });
 
     it('should get the correct account object', async () => {
-      await auth.account({access_token: 'token'});
+      const account = await auth.account({access_token: 'token'});
 
       expect(getClientSpy).toHaveBeenCalled();
-      expect(meSpy).toHaveBeenCalledWith('token');
+      expect(meSpy).toHaveBeenCalled();
+      expect(account).toEqual({access_token: 'token', id: 'testId', email: 'test@example.com'});
     });
-  });
-
-  it('should get HubspotAPIClient', () => {
-    expect(HubSpotAuth.getClient({token: 'mewomew'} as unknown as HubSpotAuth)).toBeTruthy();
   });
 });

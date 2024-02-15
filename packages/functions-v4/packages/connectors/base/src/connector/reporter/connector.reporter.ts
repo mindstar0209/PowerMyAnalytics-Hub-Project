@@ -253,10 +253,12 @@ export class ConnectorReporter {
     const paths = this.connector.joinPaths();
 
     // Add all tables to paths, to avoid error on custom report types (fallbackReport)
-    const uniqueTables = new Set(tables.flat());
-    for (const table of uniqueTables) {
-      if(!(table in paths)) {
-        paths[table] = [table]; // Custom tables can only join with themselves
+    if (this.connector.fallbackReport) {
+      const uniqueTables = new Set(tables.flat());
+      for (const table of uniqueTables) {
+        if (!(table in paths)) {
+          paths[table] = [table]; // Custom tables can only join with themselves
+        }
       }
     }
 

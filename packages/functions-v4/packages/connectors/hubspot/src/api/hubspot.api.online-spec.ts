@@ -10,27 +10,23 @@ describe('Hubspot API', () => {
   const auth = new HubSpotAuth();
   let account: HubspotAccount;
   let client: HubspotAPIClient;
-  let start: string, end: string;
-
-  const startDate = new Date(new Date().setDate(new Date().getDate() - 7));
-  const dateRange = {
-    start: startDate,
-    end: new Date(),
-  };
+  let dr: {start: string; end: string};
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
     HubspotAPIClient.rtdb = database();
     const accountSnapshot = await accountsService.get<HubspotAccount>('hubspot-1708946');
     account = await auth.getAccount(accountSnapshot);
+    const startDate = new Date(new Date().setDate(new Date().getDate() - 7));
+    dr = formatDateRange({
+      start: startDate,
+      end: new Date(),
+    });
   }, 100000);
 
   beforeEach(async () => {
     account = await auth.getAccountByData(account);
     client = new HubspotAPIClient(account);
-    const dr = formatDateRange(dateRange);
-    start = dr.start;
-    end = dr.end;
   });
 
   it('request should fail with invalid token', async () => {
@@ -125,13 +121,13 @@ describe('Hubspot API', () => {
   });
 
   it('should get forms', async () => {
-    const res = await client.formsTotal(start, end, {});
+    const res = await client.formsTotal(dr.start, dr.end, {});
 
     expect(res).toBeDefined();
   });
 
   it('should get forms daily', async () => {
-    const res = await client.formsDaily(start, end);
+    const res = await client.formsDaily(dr.start, dr.end);
 
     expect(res).toBeDefined();
   });
@@ -143,7 +139,7 @@ describe('Hubspot API', () => {
   });
 
   it('should get landing pages', async () => {
-    const res = await client.landingPages(start, end);
+    const res = await client.landingPages(dr.start, dr.end);
 
     expect(res).toBeDefined();
   });
@@ -175,7 +171,7 @@ describe('Hubspot API', () => {
   });
 
   it('should get pages total', async () => {
-    const res = await client.pagesTotal(start, end);
+    const res = await client.pagesTotal(dr.start, dr.end);
 
     expect(res).toBeDefined();
   });
@@ -187,7 +183,7 @@ describe('Hubspot API', () => {
   });
 
   it('should get utm by campaign', async () => {
-    const res = await client.utm('campaign', start, end);
+    const res = await client.utm('campaign', dr.start, dr.end);
 
     expect(res).toBeDefined();
   });
@@ -199,7 +195,7 @@ describe('Hubspot API', () => {
   });
 
   it('should get sources', async () => {
-    const res = await client.sources(start, end);
+    const res = await client.sources(dr.start, dr.end);
 
     expect(res).toBeDefined();
   });

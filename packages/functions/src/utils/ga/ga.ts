@@ -1,10 +1,7 @@
 import {GoogleAnalyticsConfig} from './ga.config';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
-type VisitFunc = (
-  name: string,
-  params: Dictionary<string | number | boolean | Dictionary<string | number | boolean>[]>
-) => Promise<any>;
+type VisitFunc = (name: string, params: Dictionary<any>) => Promise<any>;
 type ItemParams = {
   item_id: string;
   item_name: string;
@@ -17,6 +14,7 @@ type ItemParams = {
   item_variant?: string;
   price?: number;
   quantity?: number;
+  [string: string]: string | number | undefined;
 };
 
 type PurchaseParams = {
@@ -27,6 +25,7 @@ type PurchaseParams = {
   shipping?: number;
   tax?: number;
   items?: ItemParams[];
+  [string: string]: string | number | ItemParams[] | undefined;
 };
 
 export class Analytics {

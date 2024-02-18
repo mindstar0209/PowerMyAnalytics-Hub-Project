@@ -385,9 +385,9 @@ export class AmazonAdsConnector extends MigratedDataConnector<
 
     const content = await new RemoteUnZipper(downloadUrl as string, 'gz').load();
     console.info('done downloading');
-    const fixReport = this.fixIds(content as string);
+    const fix = this.fixIds(content as string);
 
-    const report = this.fieldsMapper.buildData(JSON.parse(fixReport as string));
+    const report = this.fieldsMapper.buildData(JSON.parse(fix as string));
 
     if (status.location) {
       // v2

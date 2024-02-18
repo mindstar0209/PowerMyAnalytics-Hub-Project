@@ -19,19 +19,34 @@ export class ShopifyInventoryVariationsReport extends ShopifyDateInvariantBaseRe
 
   buildData(res: Generator): Generator {
     const today = new Date();
+    let productId: any;
+    let sku: any;
 
     // filter only Variants from JSONL
     return mapGenerator(
       filterGenerator(res, (variant: any) => variant.__parentId),
       (datum: any) => {
-        datum.date = today;
-        datum.product_id = this.extractId(datum.__parentId);
-        delete datum.__parentId;
+        if (datum.sku) {
+          datum.date = today;
+          datum.product_id = this.extractId(datum.__parentId);
+          delete datum.__parentId;
+          delete datum.id;
 
-        datum.variantTitle = datum.title;
-        delete datum.title;
+          datum.variantTitle = datum.title;
+          delete datum.title;
 
-        return datum;
+          productId = datum.product_id;
+          sku = datum.sku;
+
+          return datum;
+        } else if (datum.location) {
+          datum.product_id = productId;
+          datum.sku = sku;
+          delete datum.location.id;
+          delete datum.__parentId;
+
+          return datum;
+        }
       }
     );
   }

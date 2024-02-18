@@ -616,7 +616,7 @@
         "channel_liable": false
       }
     ],
-    "taxes_included": false,
+    "taxes_included": true,
     "test": false,
     "token": "790023ec7315c81d0efa1f6f21844744",
     "total_discounts": "0.00",

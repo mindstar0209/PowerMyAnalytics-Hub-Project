@@ -42,7 +42,11 @@ export class ShopifyOrdersReport extends ConnectorReport {
       } else {
         let vat: boolean,
           vatRate = 0;
-        if (datum.tax_lines.length && vatNames.includes(datum.tax_lines[0].title.toUpperCase())) {
+        if (
+          datum.taxes_included &&
+          datum.tax_lines.length &&
+          vatNames.includes(datum.tax_lines[0].title.toUpperCase())
+        ) {
           vat = true;
           vatRate = datum.tax_lines[0].rate;
         }

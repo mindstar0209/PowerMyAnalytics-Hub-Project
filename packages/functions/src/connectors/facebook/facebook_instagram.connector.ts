@@ -286,7 +286,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         })
       );
       // #4368 if account has less than 100 followers, request will return dataResponse without insights and only with account id
-      demographicData = follower_demographics.every((f: any) => f.data && f.data.insights)
+      demographicData = follower_demographics.every((f: any) => f.data.insights)
         ? follower_demographics.map(f => (f.data as any).insights.data[0].total_value.breakdowns[0])
         : [];
     }

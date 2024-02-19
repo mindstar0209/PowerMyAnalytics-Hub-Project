@@ -11,6 +11,7 @@ import {AdRollAdvertisablesReport} from './reports/advertisables.report';
 import {AdRollCampaignsReport} from './reports/campaigns.report';
 import {AdRollAdsReport} from './reports/ads.report';
 import {AdRollDomainReport} from './reports/domain.report';
+import {Storage} from '@google-cloud/storage';
 
 export class AdRollConnector extends Connector<AdRollAccount> {
   type = 'adroll';
@@ -34,11 +35,11 @@ export class AdRollConnector extends Connector<AdRollAccount> {
   dataStudioConfig = {
     appsScriptId: '1y1lZcM1Dg6WNYj4GpNRY-InT3X6gyqx8vCTAWxbDxrvWp2tYh4TrzsNn',
     deploymentId: 'AKfycbytWKWQzdmjgGipCu5iIiVAmsww5sNqdbKDT8km2HjduAzDL8RbhR8',
-    templateId: '59d86a1a-4bc2-45fa-bd98-2ce31f1150b2',
+    templateId: '651bb952-0fdc-4f0d-8ad7-8887beaff015',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

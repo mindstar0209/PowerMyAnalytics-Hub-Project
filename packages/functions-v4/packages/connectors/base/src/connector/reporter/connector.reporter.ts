@@ -118,14 +118,16 @@ export class ConnectorReporter {
       return;
     }
 
-    const earliest = new Date(Date.now() - this.report.dataAvailabilityDays.end * dayTime);
-    if (this.params.dateRange.start < earliest) {
-      this.params.dateRange.start = earliest;
-    }
+    if (this.report.kind === 'daily') {
+      const earliest = new Date(Date.now() - this.report.dataAvailabilityDays.end * dayTime);
+      if (this.params.dateRange.start < earliest) {
+        this.params.dateRange.start = earliest;
+      }
 
-    const latest = new Date(Date.now() - this.report.dataAvailabilityDays.start * dayTime);
-    if (this.params.dateRange.end > latest) {
-      this.params.dateRange.end = latest;
+      const latest = new Date(Date.now() - this.report.dataAvailabilityDays.start * dayTime);
+      if (this.params.dateRange.end > latest) {
+        this.params.dateRange.end = latest;
+      }
     }
   }
 
@@ -433,11 +435,12 @@ export class ConnectorReporter {
   }
 
   extraReportParameters(): Dictionary<string | number> {
-    const extra: Dictionary<string | number> = {};
+    const extra: Dictionary = {};
 
     const billing = this.organization.get('billing') as OrganizationDocumentBilling;
     extra.Subscription = billing.subscriptionId.slice(-8);
     extra.dataSourceLogo = `https://hub.powermyanalytics.com/assets/images/providers/${this.connector.metadata.logo}.png`;
+    extra.executionId = this.reqParams.executionId; // for debugging successful report executions
 
     extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
     extra.Payment = SubscriptionsService.paymentURL(this.organization);
@@ -601,6 +604,11 @@ export class ConnectorReporter {
       console.error('Schema does not contain the exact requested fields!');
     }
 
+    // Send data as array of values
+    if (this.params.options.compress) {
+      data = data.map(d => schema.map(({name}) => d[name]));
+    }
+
     return {
       data,
       schema,
@@ -689,6 +697,7 @@ export class ConnectorReporter {
       options: {
         ...options,
         aggregate: 'aggregate' in req.query,
+        compress: 'compress' in req.query,
         internal: 'internal' in res.locals,
         ignoreUsage: 'ignoreUsage' in res.locals,
       },

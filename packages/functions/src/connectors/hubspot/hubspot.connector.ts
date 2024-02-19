@@ -163,7 +163,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   dataStudioConfig = {
     appsScriptId: '1cjLWwVnL0VrEB8ZgNdaAH4nK1Oa1Jz5i-NN4_j_Ns_MXiybG4z5fbnYE',
     deploymentId: 'AKfycbxChM73nXmLYWEIk5QcfLY-tKlmYtBo0xOGTHumDhx6c7wANjiwxoVF1cXn3wxV_V64',
-    templateId: 'f714814e-74d4-4c01-a722-44a0dd66a7ce',
+    templateId: '31cec506-7bfa-4ec8-9dbb-7c81927304b9',
   };
 
   reportTypes: HubSpotType[] = [
@@ -328,6 +328,20 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       custom: properties.filter((p: any) => !p.hubspotDefined),
     };
   }
+  // get all customized contact stages (for resolving 'lifecyclestage' id in contacts report)
+  async contactStages(token: Token) {
+    // https://legacydocs.hubspot.com/docs/methods/contacts/get_contact_property
+    const contactLifecycleStages = await this.provider.request(
+      'properties/v1/contacts/properties/named/lifecyclestage',
+      token,
+      'lifecyclestage',
+      {}
+    );
+    return (contactLifecycleStages.data as any).options.reduce((acc: any, curr: any) => {
+      acc[curr.value] = curr.label;
+      return acc;
+    }, {});
+  }
 
   // get all customised deal stages (for resolving 'dealstage' id in deals report)
   // get all customised ticket stages (for resolving 'hs_pipeline' and 'hs_pipeline_stage' id in deals report)
@@ -423,6 +437,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
     const dealStages = await this.pipelineStages(account.token, 'deals');
     const ticketStages = await this.pipelineStages(account.token, 'tickets');
+    const contactStages = await this.contactStages(account.token);
 
     // retrieve "contact", "companies", "deal", "ticket" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
@@ -447,6 +462,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       ticketStages,
       customproperties,
       customObjects,
+      contactStages,
     });
 
     return super.accountConfig(account);
@@ -762,6 +778,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         req = await this.provider.request('analytics/v2/reports/forms/total', account.token, 'analytics', {
           start,
           end,
+          limit: 1000,
+          ...config.page,
         });
         res = req.data.breakdowns;
 
@@ -779,26 +797,15 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
             formsDimensionsMap[form.guid] = this.formDimensions(form);
           });
 
-          // TODO after adding formTypes: 'ALL' - shouldn't get to this code
-          // not all forms are being retrieved from formsReq endpoint, ask individually. contact hubspot if this solution make problems
-          await Promise.all(
-            res
-              .map((datum: any) => datum.breakdown)
-              .filter((f: any) => !formsDimensionsMap[f])
-              .map(async (f: any) => {
-                try {
-                  const formReq = await this.provider.request(`forms/v2/forms/${f}`, account.token, 'form');
-                  const formRes = formReq.data;
-                  formsDimensionsMap[f] = this.formDimensions(formRes);
-                } catch (e) {
-                  // form not found
-                  if (!(e.message.indexOf('No form found') > -1)) {
-                    throw e;
-                  }
-                  console.log('form not found', e.message);
-                }
-              })
-          );
+          res
+            .map((datum: any) => datum.breakdown)
+            .filter((f: any) => !formsDimensionsMap[f])
+            .map((f: any) => {
+              formsDimensionsMap[f] = {
+                form_name: `Deleted form ${f}`,
+                form_type: 'DELETED',
+              };
+            });
         }
 
         report = res.map((datum: any) => {
@@ -814,7 +821,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           };
         });
 
-        return new DataResponse(report);
+        return new DataResponse(report, req.extras);
       case 'forms_daily':
         req = await this.provider.request('analytics/v2/reports/forms/summarize/daily', account.token, 'analytics', {
           start,
@@ -871,6 +878,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         const contacts = req.data.results;
 
         customPropertiesSet = new Set(customProperties);
+        const contactStages = account.contactStages || {};
 
         report = contacts
           .map((c: any) => c.properties)
@@ -897,7 +905,10 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
             if (fixed.total_revenue) {
               fixed.total_revenue = Number(fixed.total_revenue);
             }
-
+            if (fixed.lifecyclestage && contactStages[fixed.lifecyclestage]) {
+              // map contact stage value to contact stage label
+              fixed.lifecyclestage = contactStages[fixed.lifecyclestage];
+            }
             // resolve ids
             fixed.hubspot_owner = owners[fixed.hubspot_owner_id];
             fixed.hs_persona = contactPersona[fixed.hs_persona];

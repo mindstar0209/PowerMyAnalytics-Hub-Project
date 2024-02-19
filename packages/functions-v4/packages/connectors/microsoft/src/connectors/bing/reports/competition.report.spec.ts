@@ -61,7 +61,12 @@ describe('BingCompetitionReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new BingConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new BingConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new BingCompetitionReport(),
     () => setupMockReport(() => new DataResponse(summaryData))
   );

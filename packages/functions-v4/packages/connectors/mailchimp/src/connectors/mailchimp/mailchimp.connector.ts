@@ -15,6 +15,8 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {MailChimpConnectorSchema} from './schema/mailchimp.schema';
+import {MailchimpCustomerJourneysReport} from './reports/customer_journeys.report';
+import {Storage} from '@google-cloud/storage';
 
 export class MailchimpConnector extends Connector<MailchimpAccount> {
   type = 'mailchimp';
@@ -42,16 +44,17 @@ export class MailchimpConnector extends Connector<MailchimpAccount> {
     new MailchimpListGrowthReport(),
     new MailchimpCampaignsDimensionsReport(),
     new MailchimpLandingPagesReport(),
+    new MailchimpCustomerJourneysReport(),
   ];
 
   dataStudioConfig = {
     appsScriptId: '1J-pSSV5KDmKBqdUPRTMTdT-iVBNyhsBh4mOnvld59C7RTYwwCQyZzLEk',
     deploymentId: 'AKfycbzNdjcte_TDZkyB0nD-GvdGHRQprtPLVQlS294a6XgTFGYNbL8ZySurNqojE5IPWHI',
-    templateId: 'b3903003-304b-4d24-aa3e-8aaa22c17920',
+    templateId: 'a13b9d87-266a-4260-97e4-576a4ca01c34',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

@@ -1,4 +1,3 @@
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -13,7 +12,7 @@ import path from 'path';
 
 describe('CartStackSitesReport', () => {
   let report: CartStackSitesReport;
-  let account: CartStackAccount = {id: '123456'} as unknown as CartStackAccount;
+  const account: CartStackAccount = {id: '123456'} as unknown as CartStackAccount;
   let dateRange: DateRange;
   let config: CartStackSitesReportConfig;
   let data: any;
@@ -35,23 +34,28 @@ describe('CartStackSitesReport', () => {
 
   function setupMockReport(func: CallableFunction) {
     class MockCartStackAPIClient extends CartStackAPIClient {
-      async dashboardStats(...args: any[]) {
+      async sitesReport(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockCartStackAPIClient(account) as unknown as CartStackAPIClient;
     jest.spyOn(CartStackAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'dashboardStats');
+    reportSpy = jest.spyOn(api, 'sitesReport');
     return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new CartStackConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new CartStackConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new CartStackSitesReport(),
-    () => setupMockReport(() => new DataResponse(data))
+    () => setupMockReport(() => data)
   );
 
   it('should get an empty report', async () => {
@@ -68,22 +72,25 @@ describe('CartStackSitesReport', () => {
         daily: [],
       },
     };
-    setupMockReport(() => new DataResponse(emptyReport));
+    setupMockReport(() => emptyReport);
     const req = await report.report(account, dateRange, config);
 
     expect(req.data.length).toEqual(2); //padding
   });
 
   it('should return site report', async () => {
-    setupMockReport(() => new DataResponse(data));
+    setupMockReport(() => data);
     dateRange = {start: new Date('2021-12-04'), end: new Date('2021-12-07')};
     const req = await report.report(account, dateRange, config);
-    console.log('qqq', req.data[0]);
-    expect(req.data[0]['Arrived_Count']).toEqual(1);
+
+    expect(req.data[0]['Arrived_Count']).toEqual(0);
+    expect(req.data[0]).toHaveProperty('site_url');
+    expect(req.data[0]).toHaveProperty('date');
+    expect(req.data[0]).not.toHaveProperty('Date');
   });
 
   it('should create padding days ', async () => {
-    setupMockReport(() => new DataResponse(data));
+    setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
 

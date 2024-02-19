@@ -5,7 +5,7 @@ import {PinterestAdsConnector} from './connectors/pinterest_ads/pinterest_ads.co
 
 const providerAuth = new PinterestAuth();
 
-const pinterestAdsConnector = new PinterestAdsConnector(database(), firestore(), auth());
+const pinterestAdsConnector = new PinterestAdsConnector(database(), firestore(), auth(), storage());
 const pinterestAdsConnectorScheduler = new ConnectorScheduler(
   pinterestAdsConnector,
   database(),

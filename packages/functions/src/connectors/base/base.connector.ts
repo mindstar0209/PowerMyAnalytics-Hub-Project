@@ -15,7 +15,7 @@ import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import * as adminTypes from 'firebase-admin';
 import {dayOffset, dayTime, hourTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {splitDateRange, validateDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
 import {
@@ -54,7 +54,7 @@ import {accountsService, organizationsService, sql} from '../../services';
 import {getMissingCoverageTasks} from '../../tools/fix_missing_coverage';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
-import {GetFilesOptions} from '@google-cloud/storage/build/src/bucket';
+import {GetFilesOptions} from '@google-cloud/storage';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -524,13 +524,18 @@ export abstract class DataConnector<
     organizationId: string
   ): InitialTask {
     report.params.dateRange.exclusive = false;
+
+    // Base report throws 408: "Timeout: The request has timed out" based on the source. For the task we should not care about it
+    const query = req.query;
+    delete query.source;
+
     return {
       refId: accountId,
       collection: this.tasksCollection,
       type: this.type,
       priority: true,
       subType: 'report',
-      query: {organizationId, query: JSON.stringify(req.query), body: JSON.stringify(req.body)},
+      query: {organizationId, query: JSON.stringify(query), body: JSON.stringify(req.body)},
       dates: report.params.dateRange,
       tracker: this.type + '/report/' + uuid(),
     };
@@ -577,6 +582,10 @@ export abstract class DataConnector<
     }
 
     const reportParams = this.reportRequestParams(req);
+
+    // Will throw an error if the date range is invalid
+    validateDateRange(reportParams.dateRange);
+
     const report = new DataConnectorReport(this, reportParams, req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
 
@@ -1131,6 +1140,7 @@ export abstract class DataConnector<
         }
       }
     } else {
+      console.log(`Getting ${this.provider.type} accounts`);
       accounts = (await accountsService.listByProvider(this.provider.type)) as T[];
       console.log('Got all accounts', currentTotalMemory(), accounts.length);
     }
@@ -1283,7 +1293,8 @@ export abstract class MigratedDataConnector<
   handleRequest(req: express.Request, res: express.Response, type: string) {
     console.warn('SHOULD NEVER SEND REQUESTS HERE. PLEASE INVESTIGATE');
 
-    const baseUrl = `${functionsURL}connectors-${this.type}-http/`;
+    const connectorType = this.type.replace(/_/g, '-');
+    const baseUrl = `${functionsURL}connectors-${connectorType}-http/`;
     const redirectUrl = `${baseUrl}${type}?${new URLSearchParams(req.query as any)}`;
     console.log('redirecting to', redirectUrl);
 

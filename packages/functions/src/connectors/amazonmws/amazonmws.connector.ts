@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -63,7 +63,7 @@ export interface AmazonMWSReportDataConfig extends ReportDataConfig {
   page?: string;
 }
 
-export class AmazonMWSConnector extends DataConnector<
+export class AmazonMWSConnector extends MigratedDataConnector<
   AmazonMWSAccount,
   AmazonMWSOAuthProvider,
   AmazonMWSReportDataConfig
@@ -160,7 +160,7 @@ export class AmazonMWSConnector extends DataConnector<
     sourceNames: ['AMAZON'],
     appsScriptId: '1wa87ViTLkCgrJ-GPkvRCAYdCYqb-sB5NP9C5AulzyGhMgMJ-DKhEzoFA',
     deploymentId: 'AKfycbxR5HcCy7_IVCg3_lK2CczPRIeg0OFLcUBorchFdfd8ut-sTHRPjYUX',
-    templateId: '0036e6c6-fbc5-4bad-8719-400ee59bce5c',
+    templateId: 'f08bf4dc-1e80-4b99-b822-8f1ab952fdd6',
   };
 
   reportTypes: AmazonMWSType[] = amazonMWSTypes.concat(amazonMWSListingsTypes);
@@ -263,7 +263,7 @@ export class AmazonMWSConnector extends DataConnector<
         if (item.ItemFeeList) {
           const feeArray = Array.isArray(item.ItemFeeList) ? item.ItemFeeList : [item.ItemFeeList];
           feeArray.forEach((e: any) => {
-            if (e.FeeAmount.CurrencyAmount !== 0) {
+            if (e && e.FeeAmount?.CurrencyAmount !== 0) {
               report.push({
                 ...data,
                 category: 'ItemFees',

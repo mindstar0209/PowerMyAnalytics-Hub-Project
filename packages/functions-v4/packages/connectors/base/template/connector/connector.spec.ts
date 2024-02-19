@@ -11,7 +11,8 @@ describe('__CONNECTOR_NAME__ Connector', () => {
     testEnvironment.connector = new __CONNECTOR_NAME__Connector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

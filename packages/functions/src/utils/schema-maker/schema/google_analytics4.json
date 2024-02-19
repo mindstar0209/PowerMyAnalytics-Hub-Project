@@ -85,5 +85,53 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
+  },
+  {
+    "name": "advertiserAdCostPerClick",
+    "tables": ["insights"],
+    "label": "Ads cost per click",
+    "description": "Ads cost per click is ad cost divided by ad clicks and is often abbreviated CPC.",
+    "formula": "SUM(advertiserAdCost)/SUM(advertiserAdClicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "advertiserAdCostPerConversion",
+    "tables": ["insights"],
+    "label": "Cost per conversion",
+    "description": "Cost per conversion is ad cost divided by conversions.",
+    "formula": "SUM(advertiserAdCost)/SUM(conversions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "bounceRate",
+    "tables": [
+      "campaigns_insights",
+      "daily_insights",
+      "event_by_device_insights",
+      "event_by_hostname_insights",
+      "geo_insights",
+      "landing_pages_insights",
+      "traffics_insights",
+      "insights"
+    ],
+    "label": "Bounce Rate",
+    "description": "The percentage of sessions that were not engaged - Sessions Minus Engaged sessions result divided by Sessions.",
+    "formula": "(SUM(sessions)-SUM(engagedSessions))/SUM(sessions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

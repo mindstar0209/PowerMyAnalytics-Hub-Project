@@ -1,0 +1,41 @@
+@import 'variables';
+
+.lookup-cache {
+  margin-right: 32px;
+}
+
+.lookup-results {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 32px;
+}
+
+.column-header {
+  text-align: left;
+  height: 60px;
+}
+
+.lookup-row {
+  height: 70px;
+}
+
+.lookup-info {
+  margin-right: 24px;
+  font-size: 16px;
+}
+
+.lookup-organization {
+  width: 300px;
+}
+
+.lookup-ids {
+  width: 200px;
+}
+
+.lookup-actions {
+  width: 270px;
+}
+
+::ng-deep .input-smaller .mat-mdc-form-field-appearance-outline .mat-mdc-form-field-wrapper {
+  padding-bottom: 0px;
+}

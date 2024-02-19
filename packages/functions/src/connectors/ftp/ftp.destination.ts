@@ -11,6 +11,8 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 export class FtpDestination extends DataImporter<FTPAccount, FTPOAuthProvider> {
   title = 'FTP';
 
+  addDateToReport = false;
+
   constructor() {
     super('ftp', new FTPOAuthProvider());
   }

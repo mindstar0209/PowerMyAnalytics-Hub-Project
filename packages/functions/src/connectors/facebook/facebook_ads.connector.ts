@@ -219,7 +219,7 @@ export class FacebookAdsConnector extends DataConnector<
   dataStudioConfig = {
     appsScriptId: '1H9nNd4uOXd_nRm42vDjx_v6dwrNRyBTqcZzew0UqMeW8wenviNRT6Wwf',
     deploymentId: 'AKfycbxGg02Gvr4mgqIEGf1sa2eyflhgVSZ_yBvfTqJ0udF7C_oKsrrxBUc',
-    templateId: '1_1WFpUTztv2htNs2li_h0WeWbELL90HK',
+    templateId: '4d67bdcf-f9e9-4eea-a2a7-365296c21945',
   };
 
   reportTypes: FacebookAdsType[] = attributionReportTypes.concat(accountReportTypes);

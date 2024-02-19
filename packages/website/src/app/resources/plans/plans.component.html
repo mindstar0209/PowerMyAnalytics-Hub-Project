@@ -442,7 +442,7 @@
                     class="button-standard"
                     [disabled]="!billingService.canChangeBilling(organization, user)"
                     (click)="changePlan(plan, t('changePlanConfirm'))"
-                    *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level">
+                    *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level <= plan.level">
                     {{ t('upgrade') }}
                   </button>
 

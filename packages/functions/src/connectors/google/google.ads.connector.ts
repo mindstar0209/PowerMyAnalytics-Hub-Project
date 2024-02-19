@@ -1,13 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
-import {
-  AuthorizationError,
-  BadRequestError,
-  CodedError,
-  TooManyRequestsError,
-  UnrecoverableError,
-} from '../../utils/errors/errors';
+import {BadRequestError, CodedError, TooManyRequestsError, UnrecoverableError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -20,6 +14,7 @@ import {
   googleAdsDimensions,
   googleAdsFields,
   googleAdsGeo,
+  googleAdsInsightsReportType,
   googleAdsShoppingFields,
   googleAdsSqlQueries,
 } from './google.config';
@@ -34,6 +29,7 @@ import {accountsService} from '../../services';
 export type GoogleAdsType =
   | 'insights'
   | 'campaigns_insights'
+  | 'ad_groups_insights'
   | 'campaigns_dimensions'
   | 'ad_groups_dimensions'
   | 'ads_dimensions'
@@ -47,7 +43,8 @@ export type GoogleAdsType =
   | 'geotargets_postal_code'
   | 'age'
   | 'gender'
-  | 'shopping';
+  | 'shopping'
+  | 'local_service_leads';
 
 export interface GoogleAdsReportDataConfig extends ReportDataConfig {
   type: GoogleAdsType;
@@ -121,6 +118,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   dateRangeSensitive = {
     insights: Infinity,
     campaigns_insights: Infinity,
+    ad_groups_insights: Infinity,
   };
 
   dateRangeInvariant = new Set<GoogleAdsType>([
@@ -138,6 +136,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   tablesPriority = [
     'campaigns_insights',
+    'ad_groups_insights',
     'insights',
     'keywords',
     'search',
@@ -149,6 +148,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   tablesJoin = {
     insights: {
       ads_dimensions: adsDimensionsJoin,
+      ad_groups_dimensions: adGroupsDimensionsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin,
+    },
+    ad_groups_insights: {
       ad_groups_dimensions: adGroupsDimensionsJoin,
       campaigns_dimensions: campaignsDimensionsJoin,
     },
@@ -177,6 +180,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       geotargets_city: geoCityJoin,
       geotargets_postal_code: geoPostalCodeJoin,
       campaigns_dimensions: campaignsDimensionsJoin,
+      ad_groups_dimensions: adGroupsDimensionsJoin,
     },
     age: {
       campaigns_dimensions: campaignsDimensionsJoin,
@@ -212,11 +216,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     sourceNames: ['GOOGLE_ADWORDS'],
     appsScriptId: '1r3ycZxBQ3wo1GB6rPWemVF8LTn1O6k9x3luCbLd2dFAOdZhEuLfmq_UA',
     deploymentId: 'AKfycbywotkjttFfGY5_pWS9gaEbSjdwTa_T9TGX5qyyqvC6GWvsjgMznnM_2xl67PejFvM',
-    templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6',
+    templateId: '654e5d12-ab63-4bde-813f-1063257756a0',
   };
 
   reportTypes: GoogleAdsType[] = [
     'insights',
+    'ad_groups_insights',
     'campaigns_insights',
     'campaigns_dimensions',
     'ad_groups_dimensions',
@@ -232,6 +237,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     'age',
     'gender',
     'shopping',
+    'local_service_leads',
   ];
 
   constructor() {
@@ -376,9 +382,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           "An account administrator changed this account's authentication settings. To access this Google Ads account, enable 2-Step Verification in your Google account at https://www.google.com/landing/2step"
         ) !== -1
       ) {
-        throw new AuthorizationError(
-          'To access this Google Ads account, enable 2-Step Verification in your Google account at https://www.google.com/landing/2step'
-        );
+        return [];
       } else {
         throw new Error(error);
       }
@@ -647,14 +651,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
     switch (config.type) {
       case 'insights':
+      case 'ad_groups_insights':
       case 'campaigns_insights':
-        let requestedTable = 'ad_group_ad';
-        let requestedFields: any[] = Array.from(googleAdsFields['ad_group_ad']);
-
-        if (config.type === 'campaigns_insights') {
-          requestedTable = 'campaign';
-          requestedFields = Array.from(googleAdsFields['campaign']);
-        }
+        let requestedTable = googleAdsInsightsReportType[config.type];
+        let requestedFields: any[] = Array.from(googleAdsFields[requestedTable]);
 
         if (config.fields) {
           const rewrittenFields = this.rewriting(config.fields);
@@ -942,6 +942,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               }
               break;
 
+            case 'VIDEO_NON_SKIPPABLE_IN_STREAM_AD':
+              adData.ad_name = datum.adGroupAd.ad.name;
+              break;
+
             default:
             // const util = require('util');
             // console.log(util.inspect(datum, {showHidden: false, depth: null}));
@@ -1058,6 +1062,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
           const fixed: any = {
             campaign_id: datum.campaign ? datum.campaign.id : null,
+            ad_group_id: datum.adGroup ? datum.adGroup.id : null,
             date,
             month: toShortISO(date, 'month').replace('-', ''),
 
@@ -1169,6 +1174,29 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           };
 
           return {...fixed, ...this.camelToSnakeCase(datum.metrics), ...this.camelToSnakeCase(datum.segments)};
+        });
+        return new DataResponse(report, req.extras);
+
+      case 'local_service_leads':
+        req = await reportQuery(googleAdsSqlQueries[config.type] + ` BETWEEN '${start}' AND '${end}'`);
+        res = req.data.results || [];
+
+        report = res.map((datum: any) => {
+          const lsl = datum.localServicesLead;
+          const date = lsl.creationDateTime;
+          const fixed: any = {
+            lead_id: datum.localServicesLead.id,
+            date,
+            month: toShortISO(date, 'month').replace('-', ''),
+            business_category: lsl.categoryId?.split('xcat:service_area_')[1],
+            service_type: lsl.serviceId,
+            phone_number: lsl.contactDetails.phoneNumber,
+            consumer_name: lsl.contactDetails.consumerName,
+            lead_type: lsl.leadType,
+            lead_status: lsl.leadStatus,
+            lead_charged_status: lsl.leadCharged ? 'Charged' : 'Not Charged',
+          };
+          return fixed;
         });
         return new DataResponse(report, req.extras);
 

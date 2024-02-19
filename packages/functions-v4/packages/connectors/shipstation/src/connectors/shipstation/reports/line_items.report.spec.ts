@@ -41,7 +41,12 @@ describe('ShipStationLineItemsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new ShipStationConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new ShipStationConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new ShipStationLineItemsReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

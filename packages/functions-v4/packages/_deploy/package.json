@@ -11,7 +11,7 @@
     "mock-express-response": "^0.3.0",
     "@pma-functions/connectors-pinterest": "file:../connectors/pinterest",
     "@pma-functions/connectors-adroll": "file:../connectors/adroll",
-    "@pma-functions/connectors-microsoft": "file:../connectors/bing",
+    "@pma-functions/connectors-microsoft": "file:../connectors/microsoft",
     "@pma-functions/connectors-shareasale": "file:../connectors/shareasale",
     "@pma-functions/connectors-dummy": "file:../connectors/dummy",
     "@pma-functions/connectors-mailchimp": "file:../connectors/mailchimp",
@@ -25,6 +25,12 @@
     "@pma-functions/connectors-woocommerce": "file:../connectors/woocommerce",
     "@pma-functions/connectors-tiktok": "file:../connectors/tiktok",
     "@pma-functions/connectors-quora": "file:../connectors/quora",
-    "@pma-functions/connectors-google": "file:../connectors/google"
+    "@pma-functions/connectors-google": "file:../connectors/google",
+    "@pma-functions/connectors-campaignmonitor": "file:../connectors/campaignmonitor",
+    "@pma-functions/connectors-taboola": "file:../connectors/taboola",
+    "@pma-functions/connectors-amazonmws": "file:../connectors/amazonmws",
+    "@pma-functions/connectors-twitter": "file:../connectors/twitter",
+    "@pma-functions/connectors-snapchat": "file:../connectors/snapchat",
+    "@pma-functions/connectors-applesearchads": "file:../connectors/applesearchads"
   }
 }

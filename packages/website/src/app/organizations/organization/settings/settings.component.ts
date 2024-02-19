@@ -22,7 +22,8 @@ import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {Router} from '@angular/router';
 import {SettingsService} from '@core/services/settings/settings.service';
 import {BillingService} from '@core/services/billing/billing.service';
-import {SurveyComponent} from './survey/survey.component';
+import {ExitSurveyComponent} from './exit-survey/exit-survey.component';
+import {PauseSurveyComponent} from './pause-survey/pause-survey.component';
 
 interface SettingItem {
   itemKey: string;
@@ -69,6 +70,9 @@ export class SettingsComponent extends BaseComponent implements OnInit {
 
   // Hub settings
   form: FormGroup;
+  organizationName = '';
+  originalName = '';
+  showSaveButton = false;
 
   // Other settings
   settingGroups: SettingGroup[] = [
@@ -233,7 +237,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     // Set the first organization as the default if the user does not have a default organization
     this.organizationsState$
       .pipe(
-        filter(state => state && state.isInitialized),
+        filter(state => state?.isInitialized),
         tap(state => {
           if (!this.defaultOrganizationId) {
             this.defaultOrganizationId = Object.keys(state.entities)[0];
@@ -242,9 +246,21 @@ export class SettingsComponent extends BaseComponent implements OnInit {
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+    this.form
+      .get('organizationName')
+      .valueChanges.pipe(
+        distinctUntilChanged(),
+        tap(value => {
+          this.showSaveButton = value !== this.organization.name;
+        })
+      )
+      .subscribe();
   }
-  async openDialog(id, confirm, content) {
-    const dialogRef = this.survey.open(SurveyComponent, {
+  resetOrganizationName() {
+    this.form.patchValue({organizationName: this.organization.name});
+  }
+  async openExitSurvey(id, confirm, content) {
+    const dialogRef = this.survey.open(ExitSurveyComponent, {
       width: '80%',
       minWidth: '588px',
       minHeight: '366px',
@@ -268,6 +284,37 @@ export class SettingsComponent extends BaseComponent implements OnInit {
             verticalPosition: 'bottom',
           });
           await this.cancelSubscription(id, confirm, content);
+        }
+      } catch (e) {
+        throw e.message;
+      }
+    });
+  }
+  async openPauseSurvey(status, confirm) {
+    const dialogRef = this.survey.open(PauseSurveyComponent, {
+      width: '80%',
+      minWidth: '588px',
+      minHeight: '366px',
+      maxWidth: '765px',
+      autoFocus: false,
+      panelClass: ['survey-dialog'],
+      data: {
+        admin: this.user.isAdmin,
+        subId: this.organization.billing.subscriptionId,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(async result => {
+      try {
+        if (result === 'adminCancel') {
+          await this.pauseTogglePlan(status, confirm);
+        }
+        if (result === true) {
+          this.snackBar.open('Thank you for your feedback!' + '\n', null, {
+            duration: 5000,
+            verticalPosition: 'bottom',
+          });
+          await this.pauseTogglePlan(status, confirm);
         }
       } catch (e) {
         throw e.message;
@@ -305,6 +352,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   setOrganizationName() {
     const name = this.form.get('organizationName').value;
     this.store.dispatch(new SetOrganizationName(name));
+    this.showSaveButton = false;
   }
 
   cancelSubscription(organizationId: string, title: string, message: string = '') {

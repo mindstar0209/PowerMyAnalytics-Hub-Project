@@ -13,6 +13,7 @@ import {
   postMetrics,
   postMetricsReactions,
   postReactions,
+  recommendationsFields,
   videoFields,
 } from './facebook.config';
 import {toShortISO} from '../../../../shared/utils/date/date';
@@ -26,7 +27,7 @@ import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 const moment = require('moment-timezone');
 
-export type FacebookPagesType = 'page' | 'pages' | 'pages_lifetime' | 'posts' | 'videos';
+export type FacebookPagesType = 'page' | 'pages' | 'pages_lifetime' | 'posts' | 'videos' | 'recommendations';
 
 export interface FacebookPagesReportDataConfig extends ReportDataConfig {
   type: FacebookPagesType;
@@ -71,6 +72,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     page: ['date', ['page_id', 'account_id']],
   };
   dateRangeExclusive = new Set(['posts', 'videos']);
+  dateRangeInvariant = new Set(['recommendations']);
   tablesPriority = ['pages', 'posts', 'videos'];
   dateRangeSensitive: Dictionary<number> = {
     pages: 90, // There cannot be more than 93 days between since and from.
@@ -86,10 +88,17 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     sourceNames: ['FACEBOOK_INSIGHTS'],
     appsScriptId: '1sqtIPqQlgKbc41VrQ5g7r7LJjg9tfjLnJXWSEfjP21YrJIO71MovYslF',
     deploymentId: 'AKfycbz9nO9WcFo2ARNg8aU0M6p6ABn-TT86c5ucSJy-a3r02SE6V2jA_y7E',
-    templateId: '1WnkDZfjqaIH4u2EdGVCAmOVPFakyBcs2',
+    templateId: 'e813af71-8b86-414f-a0d5-1e218e64d519',
   };
 
-  reportTypes: FacebookPagesType[] | FacebookInstagramType[] = ['page', 'pages', 'pages_lifetime', 'posts', 'videos'];
+  reportTypes: FacebookPagesType[] | FacebookInstagramType[] = [
+    'page',
+    'pages',
+    'pages_lifetime',
+    'posts',
+    'videos',
+    'recommendations',
+  ];
 
   fieldsMapper = new FieldsMapper(facebookPagesFieldsLegacyToAPI);
 
@@ -434,6 +443,28 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
         return new DataResponse(insights, extra);
 
+      case 'recommendations':
+        //https://developers.facebook.com/docs/graph-api/reference/recommendation/
+        const request = await this.provider.request(config.page_id + '/ratings', token, recommendationsFields, {
+          limit: 300,
+          ...config.page,
+        });
+
+        const ratings = request.data.map(datum => {
+          return {
+            review_created_date: toShortISO(new Date(datum.created_time)),
+            reviewer_id: datum.reviewer.id,
+            reviewer_name: datum.reviewer.name,
+            has_review_rating: datum.has_rating,
+            has_review: datum.has_review,
+            review_recommendation_type: datum.recommendation_type,
+            review_text: datum.review_text ?? null,
+            review_rating: datum.rating ?? null,
+          };
+        });
+
+        return new DataResponse(ratings, request.extras);
+
       default:
         throw new Error('Must supply valid report type');
     }
@@ -502,7 +533,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
       return {};
     }
     const out: Dictionary<any> = {};
-    insights.forEach(({name, values}) => {
+    insights.forEach(({name, values, total_value}) => {
       const value = values[0].value;
       out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) : Math.max(value, 0); // use Math.max because #1959
 
@@ -514,6 +545,12 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         // extract post clicks collection #2322
         out[name + '_link_clicks_lifetime'] = value['link clicks'];
         out[name + '_other_clicks_lifetime'] = value['other clicks'];
+      }
+
+      if (total_value) {
+        total_value.breakdowns[0].results.forEach((breakdown: any) => {
+          out[`${breakdown.dimension_values[0]}_lifetime`] = breakdown.value;
+        });
       }
     });
 

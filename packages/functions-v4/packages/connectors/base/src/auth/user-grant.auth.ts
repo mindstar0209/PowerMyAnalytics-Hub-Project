@@ -114,6 +114,10 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
     return redirectUri.replace('http:///', 'http://').replace('https:///', 'https://');
   }
 
+  protected getOauth2Client(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): OAuth2 {
+    return this.OAuth2Client;
+  }
+
   protected getAccessToken(
     code: any,
     grantType: GRANT_TYPE = 'authorization_code',
@@ -133,7 +137,7 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
       details.redirect_uri = this.redirectUri;
     }
 
-    return this.requestToken(this.OAuth2Client, code, details, grantType);
+    return this.requestToken(this.getOauth2Client(code, grantType, extra), code, details, grantType);
   }
 
   async redirect(req: express.Request, res: express.Response): Promise<express.Response> {

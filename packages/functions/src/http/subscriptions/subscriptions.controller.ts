@@ -18,6 +18,7 @@ import {emailsService, organizationsService, subscriptionService, notificationsS
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {Analytics} from '../../utils/ga/ga';
+import {File} from '@google-cloud/storage';
 
 export class SubscriptionsController {
   async webhook(req: express.Request, res: express.Response) {
@@ -129,9 +130,23 @@ export class SubscriptionsController {
       if (
         ['subscription_renewed', 'subscription_activation', 'subscription_reactivated'].indexOf(event.event_type) >= 0
       ) {
-        await Analytics.transaction(clientId, null, organizationId, {
-          order: subscriptionService.getGaTransactionParams(eventId, subscription),
-          item: subscriptionService.getGaItemParams(eventId, subscription),
+        await Analytics.purchase(clientId, organizationId, {
+          transaction_id: `${eventId}`,
+          value: subscription.amount,
+          subscription_id: subscription.subscription_id,
+          currency: 'USD',
+          items: [
+            {
+              item_id: subscription.product_id,
+              item_name: subscription.name,
+              item_category: event.event_type,
+              item_variant: subscription.subscription_id,
+              subscription_id: subscription.subscription_id,
+              item_brand: 'PMA',
+              price: subscription.amount,
+              quantity: 1,
+            },
+          ],
         });
       }
     }
@@ -482,7 +497,7 @@ export class SubscriptionsController {
     }
 
     const filePath = `invoices/${req.params.invoiceId}.pdf`;
-    const file = defaultBucket.file(filePath);
+    const file = defaultBucket.file(filePath) as unknown as File;
 
     // const [exists] = await file.exists(); // TODO perhaps make this more reliable by listening to when an invoice changes
     const exists = false;
@@ -513,7 +528,7 @@ export class SubscriptionsController {
     }
 
     const filePath = `invoices/${req.params.transactionId}.pdf`;
-    const file = defaultBucket.file(filePath);
+    const file = defaultBucket.file(filePath) as unknown as File;
 
     // const [exists] = await file.exists(); // TODO perhaps make this more reliable by listening to when an invoice changes
     const exists = false;

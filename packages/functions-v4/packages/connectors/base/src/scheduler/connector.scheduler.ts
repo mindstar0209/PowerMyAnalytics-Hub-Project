@@ -270,7 +270,9 @@ export class ConnectorScheduler extends Scheduler {
       params.childTables = children.map(c => c.type);
     }
 
-    return splitDateRange(dates, report.maxReportDays).map((datesSplit: any) => ({
+    const secondaryKey = report.maxReportDaysSecondaryKey;
+    const secondaryValue = secondaryKey ? query[secondaryKey] : undefined;
+    return splitDateRange(dates, report.maxReportDays, secondaryValue).map((datesSplit: any) => ({
       type: report.type,
       refId: accountsService.id(account),
       collection: 'accounts',

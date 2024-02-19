@@ -1,5 +1,5 @@
 import {ConfigItem} from '@pma/shared/types/connector';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ProviderAccount} from '@pma/shared/types/account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {
@@ -58,7 +58,8 @@ export abstract class ConnectorReport<
   readonly isQueriesOptional: boolean = false; // Should not error without queries matching requested config?
   readonly queriesGroupKeys!: string[]; // Group multiple queries by a shared key
 
-  readonly maxReportDays: number = 60; // Date range longer than this number of days will cause a split
+  readonly maxReportDaysSecondaryKey?: string; // What is the secondary key for maxReportDays dictionary, should match one of the queries keys
+  readonly maxReportDays: number | TypedDictionary<string, number> = 60; // Date range longer than this number of days will cause a split
   readonly defaultBackfillDays: number = 7; // To override the system wide task days default
   readonly firstBackfillDays: number = 365 + 30; // 13 months Initial backfill for new accounts
   readonly taskTimes = new Set<number>([0]);

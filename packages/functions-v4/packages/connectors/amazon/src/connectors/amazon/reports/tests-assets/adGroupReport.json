@@ -1,0 +1,23 @@
+{
+  "adGroups": [
+    {
+      "adGroupId": "144136047735496705",
+      "campaignId": "144191225963368406",
+      "name": "Greek Imports & Gifts",
+      "state": "ARCHIVED"
+    },
+    {
+      "adGroupId": "144190014187647260",
+      "campaignId": "144245496671795261",
+      "name": "Fisherman Caps",
+      "state": "ENABLED"
+    },
+    {
+      "adGroupId": "144353836778404320",
+      "campaignId": "144157855670323823",
+      "name": "Fisherman Caps - Sponsored Brands",
+      "state": "ENABLED"
+    }
+  ],
+  "totalResults": 3
+}

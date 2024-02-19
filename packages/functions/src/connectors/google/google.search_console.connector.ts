@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {BadRequestError, CodedError} from '../../utils/errors/errors';
@@ -32,7 +32,7 @@ export interface GoogleSearchConsoleReportDataConfig extends ReportDataConfig {
   page?: number;
 }
 
-export class GoogleSearchConsoleConnector extends DataConnector<
+export class GoogleSearchConsoleConnector extends MigratedDataConnector<
   GoogleAccount,
   GoogleOAuthProvider,
   GoogleSearchConsoleReportDataConfig

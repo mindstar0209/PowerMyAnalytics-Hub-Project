@@ -9,8 +9,9 @@ import {AuthorizationError, BadRequestError, ServerError, TryAgainSoonError} fro
 import {ConnectorTwoStepOAuthProvider} from '../base/base.oauth.two-step';
 import * as express from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import * as SellingPartnerAPI from 'amazon-sp-api';
 import {accountsService} from '../../services';
+
+const SellingPartnerAPI = require('amazon-sp-api');
 
 export interface AmazonMWSAccount extends ProviderAccountDocument {
   marketplaces?: string[]; // all client marketplaces
@@ -174,7 +175,6 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<
   client(account: AmazonMWSAccount) {
     const marketplace = account.marketplace; // default marketplace
 
-    // @ts-ignore
     return new SellingPartnerAPI({
       region: amazonMWSMarketplaces[marketplace].region,
       refresh_token: 'Mock', // our system refresh tokens, do not want to share this for nothing

@@ -54,8 +54,13 @@ export class ShopifyAPIClient {
   private async request(path: string, params = {}) {
     const token = this.account.token;
 
-    const url = `https://${token.shop_id}${path}?${new URLSearchParams(params)}`;
-
+    let url;
+    if (path.includes('orders')) {
+      // The URL changes depending on whether there is pagination.
+      url = path.startsWith('https') ? path : `https://${path}?${new URLSearchParams(params)}`;
+    } else {
+      url = `https://${token.shop_id}${path}?${new URLSearchParams(params)}`;
+    }
     console.info('Requesting Shopify', url, this.account.token, params);
 
     const res = await fetch(url, {
@@ -65,18 +70,42 @@ export class ShopifyAPIClient {
 
     if ('errors' in json) {
       console.error(json);
-      if (json.errors.indexOf('Invalid API key') > -1) {
+      if (json.errors.includes('Invalid API key')) {
         throw new httpErrors.Unauthorized(json.errors);
       }
       throw new Error(json.errors);
+    }
+
+    if (path.includes('orders')) {
+      // Pagination
+      const nextLink = res.headers.get('Link');
+      if (nextLink) {
+        const pattern = /<([^>]+)>;\s*rel="next"/;
+        const match = nextLink.match(pattern);
+
+        if (match) {
+          const nextPage = match[1];
+          console.log('In pagination');
+          const next = await this.request(nextPage, this.account.token);
+          json['orders'] = json['orders'].concat(next.data['orders']);
+        }
+      }
     }
 
     return new DataResponse(json);
   }
 
   async shop() {
-    const res = await this.request('.myshopify.com/admin/api/2022-01/shop.json');
-    return res.data.shop;
+    try {
+      const res = await this.request('.myshopify.com/admin/api/2022-01/shop.json');
+      return res.data.shop;
+    } catch (e) {
+      // Not Found - The base url is the shop id, not found mean the shop is no longer exists
+      if (e.message.includes('Not Found')) {
+        throw new httpErrors.Unauthorized(e.message);
+      }
+      throw e;
+    }
   }
 
   private formatDate(date: Date) {
@@ -180,7 +209,7 @@ export class ShopifyAPIClient {
     return this.createBulkOperation(query);
   }
 
-  createOrdersAndDimensionsBulkOperation(dateRange: DateRange) {
+  createOrdersDimensionsBulkOperation(dateRange: DateRange) {
     const innerQuery = `
             tags
             physicalLocation {
@@ -226,20 +255,6 @@ export class ShopifyAPIClient {
               country
               company
             }
-            cartDiscountAmountSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            totalDiscountsSet 
-            {
-              shopMoney 
-              {
-                amount
-              }
-            }
             publication 
             {
             name
@@ -252,7 +267,6 @@ export class ShopifyAPIClient {
               email
               tags
             }
-            tags
             currencyCode
             confirmed
             closedAt
@@ -311,44 +325,10 @@ export class ShopifyAPIClient {
             presentmentCurrencyCode
             unpaid
             updatedAt
-            subtotalLineItemsQuantity
-            totalReceivedSet {
-              shopMoney {
-                amount
-              }
-            }
-            totalPriceSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            totalShippingPriceSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            totalTaxSet 
-            {
-              shopMoney 
-              {
-               amount
-              }
-            }
             refunds
             {
               id
               createdAt
-              totalRefundedSet
-              {
-                shopMoney
-                {
-                  amount
-                }
-              }
             }
             `;
 
@@ -545,5 +525,22 @@ export class ShopifyAPIClient {
     }
 
     return requestStatus;
+  }
+
+  async ordersRequest(dateRange: DateRange) {
+    const path = this.account.token.shop_id + '.myshopify.com/admin/api/2023-10/orders.json';
+
+    const start = this.formatDate(dateRange.start);
+    const end = this.formatDate(dateRange.end);
+
+    const params = {
+      limit: 250,
+      status: 'Any',
+      processed_at_min: start,
+      processed_at_max: end,
+    };
+
+    const orders = await this.request(path, params);
+    return orders.data.orders;
   }
 }

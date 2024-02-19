@@ -113,60 +113,64 @@ async function handlePaymentMismatch(organizations: FirebaseFirestore.QueryDocum
 }
 
 async function handleBillingMismatch(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {
-  // Compare Zoho billing to PMA billing
-  const toUpdate: [FirebaseFirestore.QueryDocumentSnapshot, any[]][] = [];
-  const logEntries: any[] = [];
+  try {
+    // Compare Zoho billing to PMA billing
+    const toUpdate: [FirebaseFirestore.QueryDocumentSnapshot, any[]][] = [];
+    const logEntries: any[] = [];
 
-  // Get pricing so its cached
-  const pricing = await subscriptionService.getPricing();
+    // Get pricing so its cached
+    const pricing = await subscriptionService.getPricing();
 
-  await Promise.all(
-    organizations.map(async orgSnapshot => {
-      const organization = orgSnapshot.data() as OrganizationDocument;
+    await Promise.all(
+      organizations.map(async orgSnapshot => {
+        const organization = orgSnapshot.data() as OrganizationDocument;
 
-      try {
-        const billing = calculateBilling(organization as any as Organization, pricing);
-        const billingTotalCost = Number(billing.totalCost.toFixed(2));
+        try {
+          const billing = calculateBilling(organization as any as Organization, pricing);
+          const billingTotalCost = Number(billing.totalCost.toFixed(2));
 
-        if (organization.billing.nextBilling.amount !== billingTotalCost) {
-          const addons = await organizationsService.getZohoAddons(organization.billing);
+          if (organization.billing.nextBilling.amount !== billingTotalCost) {
+            const addons = await organizationsService.getZohoAddons(organization.billing);
 
-          console.log(
-            'Billing incorrect:',
-            orgSnapshot.id,
-            organization.billing.status,
-            organization.billing.planCode,
-            organization.billing.nextBilling.amount,
-            billingTotalCost
-          );
-          toUpdate.push([orgSnapshot, addons]);
+            console.log(
+              'Billing incorrect:',
+              orgSnapshot.id,
+              organization.billing.status,
+              organization.billing.planCode,
+              organization.billing.nextBilling.amount,
+              billingTotalCost
+            );
+            toUpdate.push([orgSnapshot, addons]);
 
-          // Log to SQL
-          const addonsInfo = addons
-            .map(a => (a.quantity == 0 ? '' : a.addon_code + '=' + a.quantity.toString()))
-            .join(',');
-          logEntries.push({
-            date: mysqlDate(new Date()),
-            organizationId: orgSnapshot.id,
-            planCode: organization.billing.planCode,
-            addons: addonsInfo,
-            couponCode: organization.billing.coupon ? organization.billing.coupon.code : null,
-            couponAmount: organization.billing.coupon ? organization.billing.coupon.discountAmount : null,
-            totalCostZoho: organization.billing.nextBilling.amount,
-            totalCostPma: billingTotalCost,
-          });
+            // Log to SQL
+            const addonsInfo = addons
+              .map(a => (a.quantity == 0 ? '' : a.addon_code + '=' + a.quantity.toString()))
+              .join(',');
+            logEntries.push({
+              date: mysqlDate(new Date()),
+              organizationId: orgSnapshot.id,
+              planCode: organization.billing.planCode,
+              addons: addonsInfo,
+              couponCode: organization.billing.coupon ? organization.billing.coupon.code : null,
+              couponAmount: organization.billing.coupon ? organization.billing.coupon.discountAmount : null,
+              totalCostZoho: organization.billing.nextBilling.amount,
+              totalCostPma: billingTotalCost,
+            });
+          }
+        } catch (e) {
+          console.error('Billing exception', e);
         }
-      } catch (e) {
-        console.error('Billing exception', e);
-      }
-    })
-  );
+      })
+    );
 
-  await SystemLogsService.log('billing', logEntries);
+    await SystemLogsService.log('billing', logEntries);
 
-  // Update Zoho
-  console.log('Subscription addon updates to make (billing mismatch):', toUpdate.length);
-  await updateAddonsZoho(toUpdate, false, 'Automated - Billing mismatch');
+    // Update Zoho
+    console.log('Subscription addon updates to make (billing mismatch):', toUpdate.length);
+    await updateAddonsZoho(toUpdate, false, 'Automated - Billing mismatch');
+  } catch (e) {
+    console.error('handleBillingMismatch error: ', e.message);
+  }
 }
 
 export async function handleProrating(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {
@@ -392,13 +396,17 @@ async function updateAddonsZoho(
   updateSource = ''
 ) {
   // Update Zoho, max 100 API calls per minute
-  for (const orgUpdates of chunkArray(updates, 10)) {
-    await Promise.all(
-      orgUpdates.map(([orgSnapshot, addons]) =>
-        subscriptionService.update(orgSnapshot, addons, forceImmediateUpdate, updateSource)
-      )
-    );
-    await wait(10000);
+  try {
+    for (const orgUpdates of chunkArray(updates, 10)) {
+      await Promise.all(
+        orgUpdates.map(([orgSnapshot, addons]) =>
+          subscriptionService.update(orgSnapshot, addons, forceImmediateUpdate, updateSource)
+        )
+      );
+      await wait(10000);
+    }
+  } catch (e) {
+    console.log('Exception in updateAddonsZoho(): ', e.message);
   }
 }
 

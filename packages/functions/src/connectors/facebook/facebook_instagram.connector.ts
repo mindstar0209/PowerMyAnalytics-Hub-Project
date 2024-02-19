@@ -285,7 +285,10 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           );
         })
       );
-      demographicData = follower_demographics.map(f => (f.data as any).insights.data[0].total_value.breakdowns[0]);
+      // #4368 if account has less than 100 followers, request will return dataResponse without insights and only with account id
+      demographicData = follower_demographics.every((f: any) => f.data.insights)
+        ? follower_demographics.map(f => (f.data as any).insights.data[0].total_value.breakdowns[0])
+        : [];
     }
     const insights = await this.provider.request(
       businessAccountId + '/' + endPoint,
@@ -358,6 +361,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         if (demographicData.length > 0) {
           insightMetrics = this.buildLDemographicData(demographicData);
         }
+        // insightsMetrics might be empty, depend on demographicData which might be empty array if account has less than 100 followers #4368
         return new DataResponse([
           {
             page_id: config.page_id,

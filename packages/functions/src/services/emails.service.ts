@@ -407,7 +407,13 @@ export class EmailsService {
     });
   }
 
-  async send(to: string, subject: string, body: string, attachments?: Attachment[], from = 'dev@powermyanalytics.com') {
+  async send(
+    to: string,
+    subject: string,
+    body: string,
+    attachments: Attachment[] = [],
+    from = 'dev@powermyanalytics.com'
+  ) {
     await new Promise((resolve, reject) => {
       this.mailClient.messages.send(
         {

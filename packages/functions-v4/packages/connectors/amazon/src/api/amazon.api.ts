@@ -116,7 +116,7 @@ export class AmazonAPIClient {
     managerAdAccounts.forEach((m: any) => {
       m.linkedAccounts.forEach((account: any) => {
         // Amazon Ads reporting support only seller and vendor accounts (for example, type agency is not allowed)
-        const accountType = account.accountType.toLowerCase();
+        const accountType = account.accountType?.toLowerCase();
         if (accountType === 'seller' || accountType === 'vendor') {
           const profileId = account.profileId;
           managedProfiles[profileId] = {

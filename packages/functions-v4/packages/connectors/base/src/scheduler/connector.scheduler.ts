@@ -23,7 +23,7 @@ import {memoryLog} from '@pma/shared/utils/inspect/memory';
 import {cloneDeep} from 'lodash';
 import * as functions from 'firebase-functions';
 import {MAX_TIMEOUT_SECONDS} from 'firebase-functions';
-import express from 'express';
+import express, {RequestHandler} from 'express';
 import cors from 'cors';
 import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
 import * as core from 'express-serve-static-core';
@@ -413,9 +413,19 @@ export class ConnectorScheduler extends Scheduler {
     });
   }
 
+  // Allow only internal requests to backfill "all" (all sub-accounts for 13 months)
+  backfillAllMiddleware: RequestHandler = async (req, res, next) => {
+    if (!res.locals.internal && req.body.usageKey === 'all') {
+      throw new httpErrors.Unauthorized('Backfill all account is not allowed');
+    }
+
+    next();
+  };
+
   exportBackfillEndpoint(app: core.Express): void {
     const middleware = [
       anyAuthMiddleware(this.firestore!, this.connector.auth!),
+      this.backfillAllMiddleware,
       organizationMiddleware,
       accountMiddleware(this.firestore!),
       pageViewMiddleware(this.connector.type, 'backfill', 'Backfill ' + this.connector.metadata.title),

@@ -48,67 +48,71 @@ export class EmailsService {
     language = 'en'
   ) {
     // console.log('sendEmails', {emailTemplateGroup, emailTemplateName, emailAddresses, emailSubstitutions, language});
+    try {
+      // Get email templates from realtime database
+      if (!this.emailTemplates) {
+        this.emailTemplates = await this.getEmailTemplates();
+      }
 
-    // Get email templates from realtime database
-    if (!this.emailTemplates) {
-      this.emailTemplates = await this.getEmailTemplates();
-    }
+      if (
+        this.emailTemplates[emailTemplateGroup] &&
+        this.emailTemplates[emailTemplateGroup][emailTemplateName] &&
+        this.emailTemplates[emailTemplateGroup][emailTemplateName][language]
+      ) {
+        // Set email template
+        const emailData = cloneDeep(this.emailTemplates[emailTemplateGroup][emailTemplateName][language]);
 
-    if (
-      this.emailTemplates[emailTemplateGroup] &&
-      this.emailTemplates[emailTemplateGroup][emailTemplateName] &&
-      this.emailTemplates[emailTemplateGroup][emailTemplateName][language]
-    ) {
-      // Set email template
-      const emailData = cloneDeep(this.emailTemplates[emailTemplateGroup][emailTemplateName][language]);
+        // Make email substitutions
+        Object.keys(emailSubstitutions).forEach(substitution => {
+          const fieldsSubstituted = [
+            'subject',
+            'subtitleHtml',
+            'titleText',
+            'footerHtml',
+            'buttonText',
+            'buttonUrl',
+            'hubNotification',
+          ];
 
-      // Make email substitutions
-      Object.keys(emailSubstitutions).forEach(substitution => {
-        const fieldsSubstituted = [
-          'subject',
-          'subtitleHtml',
-          'titleText',
-          'footerHtml',
-          'buttonText',
-          'buttonUrl',
-          'hubNotification',
+          fieldsSubstituted
+            .filter(field => emailData[field])
+            .forEach(
+              field =>
+                (emailData[field] = this.replaceAllOccurances(
+                  emailData[field],
+                  substitution,
+                  emailSubstitutions[substitution]
+                ))
+            );
+        });
+
+        // Set Mandrill template variables
+        const templateVariables = [
+          {name: 'TITLE_TEXT', content: emailData.titleText || ''},
+          {name: 'SUBTITLE_HTML', content: emailData.subtitleHtml || ''},
+          {name: 'BUTTON_TEXT', content: emailData.buttonText || ''},
+          {name: 'BUTTON_LINK', content: emailData.buttonUrl || ''},
+          {name: 'FOOTER_HTML', content: emailData.footerHtml || ''},
         ];
 
-        fieldsSubstituted
-          .filter(field => emailData[field])
-          .forEach(
-            field =>
-              (emailData[field] = this.replaceAllOccurances(
-                emailData[field],
-                substitution,
-                emailSubstitutions[substitution]
-              ))
-          );
-      });
+        // Send emails
+        await Promise.all(
+          emailAddresses.map(email =>
+            this.sendEmailTemplate(emailData.template, [{}], templateVariables, email, emailData.subject)
+          )
+        );
 
-      // Set Mandrill template variables
-      const templateVariables = [
-        {name: 'TITLE_TEXT', content: emailData.titleText || ''},
-        {name: 'SUBTITLE_HTML', content: emailData.subtitleHtml || ''},
-        {name: 'BUTTON_TEXT', content: emailData.buttonText || ''},
-        {name: 'BUTTON_LINK', content: emailData.buttonUrl || ''},
-        {name: 'FOOTER_HTML', content: emailData.footerHtml || ''},
-      ];
-
-      // Send emails
-      await Promise.all(
-        emailAddresses.map(email =>
-          this.sendEmailTemplate(emailData.template, [{}], templateVariables, email, emailData.subject)
-        )
-      );
-
-      // Return email subject (after substitutions) as hub notification message
-      if (emailData.isHubNotification) {
-        return emailData.hubNotification;
+        // Return email subject (after substitutions) as hub notification message
+        if (emailData.isHubNotification) {
+          return emailData.hubNotification;
+        } else {
+          return '';
+        }
       } else {
         return '';
       }
-    } else {
+    } catch (e) {
+      console.error('sendEmails error:', e);
       return '';
     }
   }

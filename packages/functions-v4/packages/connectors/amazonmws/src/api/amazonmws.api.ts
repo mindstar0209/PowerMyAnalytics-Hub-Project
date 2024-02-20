@@ -26,7 +26,7 @@ export class AmazonMWSAPIClient {
 
   constructor(private account: AmazonMWSAccount, private client: any) {}
 
-  async APILockRetryTime(hash: any): Promise<number> {
+  async APILockRetryTime(): Promise<number> {
     let canRun = true;
     return new Promise<any>(async (resolve, reject) => {
       await this.ref.transaction(lock => {
@@ -34,14 +34,14 @@ export class AmazonMWSAPIClient {
         const currentTime = Math.floor(Date.now() / 1000);
         if (lock) {
           const time = currentTime - restoreWait;
-          if (time > lock.sec && hash !== lock.hash) {
-            return {sec: currentTime, hash};
+          if (time > lock.sec) {
+            return {sec: currentTime};
           } else {
             canRun = false;
             return;
           }
         } else {
-          return {sec: currentTime, hash};
+          return {sec: currentTime};
         }
       });
       resolve(canRun);
@@ -60,14 +60,6 @@ export class AmazonMWSAPIClient {
       );
     }
 
-    if (reportType === 'sales_and_traffic_by_asin') {
-      const hash = this.createHash(otherParams);
-      const canRun = await this.APILockRetryTime(hash);
-      console.log('canRun', canRun);
-      if (!canRun) {
-        throw new httpErrors.InternalServerError('reportData returned an array');
-      }
-    }
     console.info('requesting Amazon SP', this.account.token, type, method, otherParams);
 
     let json, data;
@@ -244,6 +236,14 @@ export class AmazonMWSAPIClient {
       marketplaceIds: [marketplace_id],
       ...otherParams,
     };
+
+    if (type === 'sales_and_traffic_by_asin') {
+      const canRun = await this.APILockRetryTime();
+      console.log('canRun', canRun);
+      if (!canRun) {
+        throw new httpErrors.InternalServerError('reportData returned an array');
+      }
+    }
 
     return this.createReport(body, type);
   }

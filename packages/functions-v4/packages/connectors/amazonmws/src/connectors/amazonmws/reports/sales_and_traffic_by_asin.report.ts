@@ -8,7 +8,7 @@ import md5 from 'js-md5';
 import {Bucket, Storage} from '@google-cloud/storage';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {AmazonMWSReportConfig, BaseReports} from './_baseReports';
+import {BaseReports} from './_baseReports';
 import {sql} from '@pma-functions/core/src/services';
 
 export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
@@ -21,12 +21,13 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
   constructor(protected storage: Storage) {
     super();
     if ('bucket' in this.storage) {
-      this.bucket = this.storage.bucket('live-reports/amazonmws') as unknown as Bucket;
+      this.bucket = this.storage.bucket('live-reports-buckets') as unknown as Bucket;
     }
   }
 
   createHash(otherParams: any) {
-    return md5(otherParams);
+    const jsonString = JSON.stringify(otherParams);
+    return md5(jsonString);
   }
 
   async getOrdersRows(account: AmazonMWSAccount, asin: string, dateRange: DateRange) {
@@ -41,7 +42,7 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
 
   async buildData(
     res: DataResponse,
-    config: AmazonMWSReportConfig,
+    config: AmazonMWSByMarketplaceReportConfig,
     account: AmazonMWSAccount,
     dateRange: DateRange
   ): Promise<DataResponse> {
@@ -76,9 +77,8 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
 
     const params = otherParams(dateRange);
     const hash = this.createHash(params);
-    const file = this.bucket.file(`/${account.id}/${hash}`);
-    await file.save(JSON.stringify(sales_and_traffic_by_asin), {gzip: true});
-    console.log(11111, file);
+    const file = this.bucket.file(`amazonmws/${account.id}/${hash}.json`);
+    await file.save(JSON.stringify(sales_and_traffic_by_asin), {gzip: true, metadata: {'Content-Encoding': 'gzip'}});
     return new DataResponse(sales_and_traffic_by_asin);
   }
 
@@ -86,12 +86,11 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
     const client = AmazonMWSAuth.getClient(account);
     const params = otherParams(dateRange);
     const hash = this.createHash(params);
-    const fileName = `live-reports/amazonmws/${account.id}/${hash}/.json`;
-
-    const report = String(await this.bucket.file(fileName).download());
-    if (report) {
+    const fileName = `amazonmws/${account.id}/${hash}.json`;
+    try {
+      const report = JSON.parse(String(await this.bucket.file(fileName).download()));
       return new DataResponse(report);
-    } else {
+    } catch (e) {
       return client.spByMarketplaceReport(this.reportType, config.marketplace_id, params, this.type);
     }
   }

@@ -159,7 +159,7 @@ export class Tasker {
   readonly runRef: admin.database.Reference = this.tasksRef.child('run');
   private readonly splitTaskErrors = new Set(['Something went wrong']);
   private runnersByType: Dictionary<TaskManager> = {};
-  private retiesMeter: Histogram;
+  private retriesMeter: Histogram;
   private taskerMetric: Meter;
 
   // record an histogram of time in queue, so we'll be able to see average time in queue, and 95th percentile, etc of time in queue
@@ -225,7 +225,7 @@ export class Tasker {
       ],
     });
 
-    this.retiesMeter = this.taskerMetric.createHistogram('tasker_retries', {valueType: ValueType.INT});
+    this.retriesMeter = this.taskerMetric.createHistogram('tasker_retries', {valueType: ValueType.INT});
 
     // record how many tasks are added to the queue from the failed queue
     this.addRunFromFailedCounter = this.taskerMetric.createCounter('tasker_add_run_from_failed_counter');
@@ -1018,7 +1018,7 @@ export class Tasker {
           tries: val.tries < 5 ? val.tries : val.tries < 10 ? '5-10' : '10+',
         };
         this.timeInQueueCounter.record(waitinTime / 1000 / 60, meta);
-        this.retiesMeter.record(val.tries ?? 0, meta);
+        this.retriesMeter.record(val.tries ?? 0, meta);
       });
       o.observe(numRecords);
       running = false;

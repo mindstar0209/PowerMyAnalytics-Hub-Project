@@ -193,6 +193,7 @@ export class Tasker {
   // record how many tasks are added to the queue from the failed queue
   private addRunFromFailedCounter: Counter;
 
+  private exportFrequency = 4 * 60_000;
   constructor(private runners: TaskManager[]) {
     this.runners.forEach(runner => {
       this.runnersByType[runner.type] = runner;
@@ -212,7 +213,7 @@ export class Tasker {
       }),
       name: 'tasker-meter',
       version: '0.1.0',
-      exportIntervalMillis: 5 * 60_000,
+      exportIntervalMillis: this.exportFrequency,
       views: [
         new View({
           name: 'tasker_time_in_queue_m_view_3',
@@ -994,19 +995,22 @@ export class Tasker {
     const queue = admin.database(taskerApp).ref().child('tasks').child('queue');
 
     const queueSizeGauge = this.taskerMetric.createObservableGauge('tasker_queue_size');
-    let running = false;
+    let queryId = 0,
+      lastQueryId = -1;
+    let snapshot: DataSnapshot | undefined;
+    setInterval(async () => {
+      snapshot = await (queue.get() as Promise<DataSnapshot>);
+      queryId++;
+    }, this.exportFrequency);
+
     queueSizeGauge.addCallback(async o => {
-      console.log('in gauge sanpshot');
-      if (running) {
-        console.log('Already running');
+      console.log(`in gauge sanpshot, queryId: ${queryId}, lastQueryId: ${lastQueryId}`);
+      if (!snapshot || queryId === lastQueryId) {
+        console.log('No data available yet');
         return;
       }
-      running = true;
-      const snapshot = await queue.get();
-      if (!snapshot.exists()) {
-        console.log('queue guage - No data available');
-        return;
-      }
+
+      lastQueryId = queryId;
       const numRecords = snapshot.numChildren();
       const now = Date.now();
       snapshot.forEach(child => {
@@ -1021,7 +1025,6 @@ export class Tasker {
         this.retriesMeter.record(val.tries ?? 0, meta);
       });
       o.observe(numRecords);
-      running = false;
     });
   }
 
@@ -1035,7 +1038,6 @@ export class Tasker {
     isUsage?: boolean,
     except?: string[]
   ) {
-    this.registerGauge();
     const timeOffset = overrideOffset ? null : dayOffset(new Date().getHours());
     console.log('Creating tasks at offset', timeOffset);
 
@@ -1179,6 +1181,12 @@ export class Tasker {
         .timeZone('Europe/London')
         .onRun(() => this.cronCreateTasks()),
       manualCreate: functions.runWith(opts).https.onRequest(this.exportManualCreateApp()),
+
+      monitorCron: functions
+        .runWith(cronOpts)
+        .pubsub.schedule('*/10 * * * *')
+        .timeZone('Europe/London')
+        .onRun(this.registerGauge),
 
       onRun: functions
         .runWith(onRunOpts)

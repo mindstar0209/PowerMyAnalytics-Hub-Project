@@ -21,6 +21,7 @@ export class OnWriteAccount extends OnWriteDocument {
     await Promise.all(
       connectors.map(async connector => {
         if (!connector.isV4Migrated) {
+          console.log('Connector is not migrated, will not create v4 jobs');
           return;
         }
 
@@ -53,6 +54,7 @@ export class OnWriteAccount extends OnWriteDocument {
     await Promise.all(
       connectors.map(async connector => {
         if (!connector.isV4Migrated) {
+          console.log('Connector is not migrated, will not create v4 jobs');
           return;
         }
 

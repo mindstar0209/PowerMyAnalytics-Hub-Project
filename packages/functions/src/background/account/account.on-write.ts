@@ -50,6 +50,7 @@ export class OnWriteAccount extends OnWriteDocument {
     await Promise.all(
       connectors.map(async c => {
         if (c.isV4Migrated) {
+          console.log('Connector is migrated, will not create v3 tasks');
           return;
         }
 
@@ -81,6 +82,7 @@ export class OnWriteAccount extends OnWriteDocument {
     await Promise.all(
       this.getAccountConnectors(after).map(async connector => {
         if (connector.isV4Migrated) {
+          console.log('Connector is migrated, will not create v3 tasks');
           return;
         }
 

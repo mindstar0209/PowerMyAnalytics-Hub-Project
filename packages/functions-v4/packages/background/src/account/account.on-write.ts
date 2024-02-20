@@ -11,6 +11,14 @@ import {internalRoutingBackfill} from '@pma-functions/utils/backfill/backfill';
 export class OnWriteAccount extends OnWriteDocument {
   entity = 'Account';
 
+  logConnectorType(type: string) {
+    console.log(`Connector: ${type}`);
+  }
+
+  logUnsupportedConnector(type: string) {
+    console.log(`Connector ${type} is not migrated, will not create v4 jobs`);
+  }
+
   async onCreate(): Promise<any> {
     console.log('Account create triggered');
 
@@ -20,8 +28,10 @@ export class OnWriteAccount extends OnWriteDocument {
     const connectors = await this.getAccountConnectors(account);
     await Promise.all(
       connectors.map(async connector => {
+        this.logConnectorType(connector.type);
+
         if (!connector.isV4Migrated) {
-          console.log('Connector is not migrated, will not create v4 jobs');
+          this.logUnsupportedConnector(connector.type);
           return;
         }
 
@@ -53,8 +63,10 @@ export class OnWriteAccount extends OnWriteDocument {
     const connectors = await this.getAccountConnectors(after);
     await Promise.all(
       connectors.map(async connector => {
+        this.logConnectorType(connector.type);
+
         if (!connector.isV4Migrated) {
-          console.log('Connector is not migrated, will not create v4 jobs');
+          this.logUnsupportedConnector(connector.type);
           return;
         }
 

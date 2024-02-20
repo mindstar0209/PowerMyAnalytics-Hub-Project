@@ -5,7 +5,7 @@ export async function backfill(connector: string, _path: string, params: any, he
     params
   )}`;
 
-  console.log('redirecting to', path, body);
+  console.log('redirecting to', path, headers, body);
 
   await fetch(path, {
     headers: {

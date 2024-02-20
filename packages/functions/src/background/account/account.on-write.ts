@@ -41,6 +41,14 @@ export class OnWriteAccount extends OnWriteDocument {
     };
   }
 
+  logConnectorType(type: string) {
+    console.log(`Connector: ${type}`);
+  }
+
+  logUnsupportedConnector(type: string) {
+    console.log(`Connector ${type} is migrated, will not create v3 tasks`);
+  }
+
   async onCreate(): Promise<any> {
     const account: ProviderAccountDocument = this.snapshot.after.data() as ProviderAccountDocument;
 
@@ -49,8 +57,10 @@ export class OnWriteAccount extends OnWriteDocument {
     let tasks: InitialTask[] = [];
     await Promise.all(
       connectors.map(async c => {
+        this.logConnectorType(c.type);
+
         if (c.isV4Migrated) {
-          console.log('Connector is migrated, will not create v3 tasks');
+          this.logUnsupportedConnector(c.type);
           return;
         }
 
@@ -81,8 +91,10 @@ export class OnWriteAccount extends OnWriteDocument {
 
     await Promise.all(
       this.getAccountConnectors(after).map(async connector => {
+        this.logConnectorType(connector.type);
+
         if (connector.isV4Migrated) {
-          console.log('Connector is migrated, will not create v3 tasks');
+          this.logUnsupportedConnector(connector.type);
           return;
         }
 

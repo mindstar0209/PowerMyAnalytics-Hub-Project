@@ -460,6 +460,46 @@ export class ConnectorReporter {
     return this.collection.extract(data);
   }
 
+  async *buildStringResponse(data: any[], schema: Schema, executionId: string | null) {
+    const startChunk = JSON.stringify({schema, executionId, data: []}).slice(0, -2);
+    yield startChunk;
+
+    let isPrev = false;
+    for await (const row of data) {
+      const chunk = (isPrev ? ',' : '') + JSON.stringify(row);
+      yield chunk;
+      isPrev = true;
+    }
+    const endChunk = ']}';
+    yield endChunk;
+  }
+
+  async *getAsString() {
+    // This method wraps `getWrapped`, and logs the report request to the database
+
+    try {
+      const report = await this.get();
+
+      let responseBytes = 0;
+      for await (const chunk of this.buildStringResponse(report.data, report.schema, report.executionId)) {
+        responseBytes += chunk.length;
+        yield chunk;
+      }
+
+      await this.updateLog({
+        status: 200,
+        responseBytes,
+      });
+    } catch (e) {
+      await this.updateLog({
+        status: e.code,
+        error: e.message,
+      });
+
+      throw e;
+    }
+  }
+
   async getData() {
     const extra = this.extraReportParameters();
 

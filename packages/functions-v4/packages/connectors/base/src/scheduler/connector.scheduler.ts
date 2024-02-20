@@ -456,7 +456,7 @@ export class ConnectorScheduler extends Scheduler {
 
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: MAX_TIMEOUT_SECONDS,
-      memory: '256MB',
+      memory: '512MB',
       secrets: this.secrets.concat(['INTERNAL_ROUTING_KEY']),
       invoker: 'public',
     };

@@ -130,9 +130,23 @@ export class SubscriptionsController {
       if (
         ['subscription_renewed', 'subscription_activation', 'subscription_reactivated'].indexOf(event.event_type) >= 0
       ) {
-        await Analytics.transaction(clientId, null, organizationId, {
-          order: subscriptionService.getGaTransactionParams(eventId, subscription),
-          item: subscriptionService.getGaItemParams(eventId, subscription),
+        await Analytics.purchase(clientId, organizationId, {
+          transaction_id: `${eventId}`,
+          value: subscription.amount,
+          subscription_id: subscription.subscription_id,
+          currency: 'USD',
+          items: [
+            {
+              item_id: subscription.product_id,
+              item_name: subscription.name,
+              item_category: event.event_type,
+              item_variant: subscription.subscription_id,
+              subscription_id: subscription.subscription_id,
+              item_brand: 'PMA',
+              price: subscription.amount,
+              quantity: 1,
+            },
+          ],
         });
       }
     }

@@ -292,13 +292,13 @@ export async function handleBillingWarning(organizations: FirebaseFirestore.Quer
               const emailsBillingContacts = organizationsService.getBillingContactEmails(organization);
               const emails = uniq(emailsOwners.concat(emailsBillingContacts));
 
-              // Warn about plan overages, except for Agency and À La Carte plans
+              // Warn about plan overages, except for Agency and Single plans
               const ownerUserId = organizationsService.getOwnerUserId(organization);
               const isNotifyBilling = await UsersService.isSettingEnabled(ownerUserId, 'notifications.email.billing');
               if (
                 isOverage &&
                 isNotifyBilling &&
-                organization.billing.planCode.indexOf('CART') === -1 &&
+                organization.billing.planCode.indexOf('SNGL23') === -1 &&
                 organization.billing.planCode.indexOf('AGEN') === -1
               ) {
                 const planName = organizationsService.getBillingPlanName(organization.billing.planCode);

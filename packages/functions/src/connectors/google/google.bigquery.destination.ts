@@ -607,7 +607,8 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
             field.name === 'video_quartile_p100_rate' ||
             field.name === 'video_quartile_p25_rate' ||
             field.name === 'video_quartile_p50_rate' ||
-            field.name === 'video_quartile_p75_rate')) ||
+            field.name === 'video_quartile_p75_rate' ||
+            field.name === 'targetCPA')) ||
           (connector === 'amazonmws' && (field.name === 'item_promotion_discount' || field.name === 'item_tax')) ||
           (connector === 'facebook_ads' &&
             (field.name === 'action_values_offsite_conversion__fb_pixel_purchase' ||

@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import {OnWriteDocument} from '../on-write.documennt';
+import {OnWriteDocument} from '../on-write.document';
 import {NotificationAction, NotificationType} from '../../../../shared/types/notification';
 import {UserRole} from '../../../../shared/types/user';
 import {notificationsService, organizationsService} from '../../services';

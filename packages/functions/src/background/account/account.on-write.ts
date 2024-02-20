@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
 import {DocumentSnapshot} from 'firebase-functions/lib/v1/providers/firestore';
-import {OnWriteDocument} from '../on-write.documennt';
+import {OnWriteDocument} from '../on-write.document';
 import {OrganizationDocument, OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {admin} from '../../firebase';

@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import {OnWriteDocument} from '../on-write.documennt';
+import {OnWriteDocument} from '../on-write.document';
 import {LogsService} from '../../services/logs/logs.service';
 import {UsersService} from '../../services/users.service';
 import {Organization, OrganizationDocument} from '../../../../shared/types/organization';
@@ -292,7 +292,7 @@ export class OnWriteOrganization extends OnWriteDocument {
       const emailsEnterprise = [
         'support@powermyanalytics.com',
         'morgan.jones@powermyanalytics.com',
-        'brian.diloreto@powermyanalytics.com',
+        'blake.schouest@powermyanalytics.com',
       ];
       const emailSubstitutions = {
         'ORG-ID': this.snapshot.after.id,

@@ -25,6 +25,8 @@ import {wait} from '../../../../shared/utils/wait/wait';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {Telemetry} from '../../../../shared/utils/monitoring/Telemetry';
 import {Resource} from '@opentelemetry/resources';
+import {ExplicitBucketHistogramAggregation, InstrumentType, View} from '@opentelemetry/sdk-metrics';
+import {Meter, Histogram, Counter} from '@opentelemetry/api';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -157,60 +159,112 @@ export class Tasker {
   readonly runRef: admin.database.Reference = this.tasksRef.child('run');
   private readonly splitTaskErrors = new Set(['Something went wrong']);
   private runnersByType: Dictionary<TaskManager> = {};
-  taskerMetric = Telemetry.getOrCreateMeter({
-    resource: new Resource({
-      'service.name': 'tasker',
-      'service.namespace': 'v3',
-      'service.instance.id': process.pid,
-    }),
-    name: 'tasker-meter',
-    version: '0.1.0',
-    exportIntervalMillis: 5 * 60_000,
-  });
+  private retiesMeter: Histogram;
+  private taskerMetric: Meter;
 
   // record an histogram of time in queue, so we'll be able to see average time in queue, and 95th percentile, etc of time in queue
-  timeInQueueCounter = this.taskerMetric.createHistogram('tasker_time_in_queue_s', {
-    unit: 's',
-  });
+  private timeInQueueCounter: Histogram; // = this.taskerMetric.createHistogram('tasker_time_in_queue_s', {
 
   // record how many tasks are enqueued and dequeued per second (to show a chart of these values over time,
   // and to alert if there are too many tasks enqueued or dequeued per second)
-  taskerEnqueudTasksCounter = this.taskerMetric.createCounter('tasker_enqueud_tasks');
-  taskerDequeudTasksCounter = this.taskerMetric.createCounter('tasker_dequeud_tasks');
+  private taskerEnqueudTasksCounter: Counter;
+  private taskerDequeudTasksCounter: Counter;
 
   // record how many tasks are pending (in queue or in run) at any given time,  to alert if there are too many tasks pending,
   // and to show a chart of these values over time, to detect if the the tasking keeps up with the demand
-  pendingTasksUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_tasks');
+  private pendingTasksUpDownCounter: Counter;
 
   // record how much time a task is waiting in the system, from the time it was created until it was processed
-  taskTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_task_total_lifetime_s', {
-    unit: 's',
-  });
-
+  private taskTimeSinceCreationCounter: Histogram;
   // record how much time a job is waiting in the system, from the time it was created until it was processed
-  jobTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_job_total_lifetime_s', {
-    unit: 's',
-  });
+  private jobTimeSinceCreationCounter: Histogram;
   // record how many jobs are pending (in queue or in run) at any given time,  to alert if there are too many jobs pending,
-  pendingJobsUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_jobs');
+  private pendingJobsUpDownCounter: Counter;
 
   // record how many tasks are currently running
-  runUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_run_up_down_counter');
+  private runUpDownCounter: Counter;
 
   // record how many tasks starts to run per second
-  runPerSecondCounter = this.taskerMetric.createCounter('tasker_run_per_second_counter');
+  private runPerSecondCounter: Counter;
 
   // record how much time a task is running
-  runTimeCounter = this.taskerMetric.createHistogram('tasker_run_time_s', {
-    unit: 's',
-  });
+  private runTimeCounter: Histogram;
 
   // record how many tasks are added to the queue from the failed queue
-  addRunFromFailedCounter = this.taskerMetric.createCounter('tasker_add_run_from_failed_counter');
+  private addRunFromFailedCounter: Counter;
 
   constructor(private runners: TaskManager[]) {
     this.runners.forEach(runner => {
       this.runnersByType[runner.type] = runner;
+    });
+
+    const buckets = [0];
+
+    for (let i = 0; i < 19; i++) {
+      buckets.push(0.1 * 2 ** i);
+    }
+
+    this.taskerMetric = Telemetry.getOrCreateMeter({
+      resource: new Resource({
+        'service.name': 'tasker',
+        'service.namespace': 'v3',
+        'service.instance.id': process.pid,
+      }),
+      name: 'tasker-meter',
+      version: '0.1.0',
+      exportIntervalMillis: 5 * 60_000,
+      views: [
+        new View({
+          name: 'tasker_time_in_queue_m_view_3',
+          description: 'Counts the number of pending tasks',
+          instrumentType: InstrumentType.HISTOGRAM,
+          instrumentName: 'tasker_time_in_queue_s',
+          instrumentUnit: 'm',
+          aggregation: new ExplicitBucketHistogramAggregation(buckets, true),
+        }),
+      ],
+    });
+
+    this.retiesMeter = this.taskerMetric.createHistogram('tasker_retries', {valueType: ValueType.INT});
+
+    // record how many tasks are added to the queue from the failed queue
+    this.addRunFromFailedCounter = this.taskerMetric.createCounter('tasker_add_run_from_failed_counter');
+
+    // record an histogram of time in queue, so we'll be able to see average time in queue, and 95th percentile, etc of time in queue
+    this.timeInQueueCounter = this.taskerMetric.createHistogram('tasker_time_in_queue_m', {
+      unit: 'm',
+    });
+
+    // record how many tasks are enqueued and dequeued per second (to show a chart of these values over time,
+    // and to alert if there are too many tasks enqueued or dequeued per second)
+    this.taskerEnqueudTasksCounter = this.taskerMetric.createCounter('tasker_enqueud_tasks');
+    this.taskerDequeudTasksCounter = this.taskerMetric.createCounter('tasker_dequeud_tasks');
+
+    // record how many tasks are pending (in queue or in run) at any given time,  to alert if there are too many tasks pending,
+    // and to show a chart of these values over time, to detect if the the tasking keeps up with the demand
+    this.pendingTasksUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_tasks');
+
+    // record how much time a task is waiting in the system, from the time it was created until it was processed
+    this.taskTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_task_total_lifetime_s', {
+      unit: 's',
+    });
+
+    // record how much time a job is waiting in the system, from the time it was created until it was processed
+    this.jobTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_job_total_lifetime_s', {
+      unit: 's',
+    });
+    // record how many jobs are pending (in queue or in run) at any given time,  to alert if there are too many jobs pending,
+    this.pendingJobsUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_jobs');
+
+    // record how many tasks are currently running
+    this.runUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_run_up_down_counter');
+
+    // record how many tasks starts to run per second
+    this.runPerSecondCounter = this.taskerMetric.createCounter('tasker_run_per_second_counter');
+
+    // record how much time a task is running
+    this.runTimeCounter = this.taskerMetric.createHistogram('tasker_run_time_s', {
+      unit: 's',
     });
   }
 
@@ -557,7 +611,7 @@ export class Tasker {
     const taskMeta = this.getTaskMeta(task);
     this.taskerDequeudTasksCounter.add(1, taskMeta);
     this.pendingTasksUpDownCounter.add(-1, taskMeta);
-    this.timeInQueueCounter.record((startTime - task.time) / 1000, taskMeta);
+    this.timeInQueueCounter.record((startTime - task.time) / 60_1000, taskMeta);
 
     const log = await SystemLogsService.log(
       'jobs_tasks',
@@ -936,6 +990,41 @@ export class Tasker {
     res.json({message: 'Successfully removed all tasks'});
   }
 
+  registerGauge() {
+    const queue = admin.database(taskerApp).ref().child('tasks').child('queue');
+
+    const queueSizeGauge = this.taskerMetric.createObservableGauge('tasker_queue_size');
+    let running = false;
+    queueSizeGauge.addCallback(async o => {
+      console.log('in gauge sanpshot');
+      if (running) {
+        console.log('Already running');
+        return;
+      }
+      running = true;
+      const snapshot = await queue.get();
+      if (!snapshot.exists()) {
+        console.log('queue guage - No data available');
+        return;
+      }
+      const numRecords = snapshot.numChildren();
+      const now = Date.now();
+      snapshot.forEach(child => {
+        const val = child.val();
+        const waitinTime = now - val.time;
+        const meta = {
+          ...this.getTaskMeta(val),
+          timeGroup: waitinTime < 5 * 60_000 ? '0-5' : waitinTime < 10 * 60_000 ? '5-10' : '10+',
+          tries: val.tries < 5 ? val.tries : val.tries < 10 ? '5-10' : '10+',
+        };
+        this.timeInQueueCounter.record(waitinTime / 1000 / 60, meta);
+        this.retiesMeter.record(val.tries ?? 0, meta);
+      });
+      o.observe(numRecords);
+      running = false;
+    });
+  }
+
   async cronCreateTasks(
     overrideOffset = false,
     type?: string,
@@ -946,6 +1035,7 @@ export class Tasker {
     isUsage?: boolean,
     except?: string[]
   ) {
+    this.registerGauge();
     const timeOffset = overrideOffset ? null : dayOffset(new Date().getHours());
     console.log('Creating tasks at offset', timeOffset);
 

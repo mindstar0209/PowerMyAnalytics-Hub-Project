@@ -3,7 +3,7 @@ import {Resource} from '@opentelemetry/resources';
 import {MetricExporter} from '@google-cloud/opentelemetry-cloud-monitoring-exporter';
 import {GcpDetectorSync} from '@google-cloud/opentelemetry-resource-util';
 export {InstrumentType, View, Aggregation} from '@opentelemetry/sdk-metrics';
-
+export {Meter, MetricOptions, MetricAttributes, Histogram, Counter} from '@opentelemetry/api';
 export interface PMAMeterOptions {
   resource?: Resource;
   executionId?: string;

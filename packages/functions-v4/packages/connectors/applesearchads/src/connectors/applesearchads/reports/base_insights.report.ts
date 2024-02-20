@@ -30,7 +30,7 @@ export abstract class AppleSearchAdsBaseInsightsReport extends ConnectorReport<A
 
     const selector = {
       ...body,
-      orderBy: [{field: 'impressions', sortOrder: 'ASCENDING'}],
+      orderBy: [{field: 'localSpend', sortOrder: 'ASCENDING'}],
     };
     body = {
       selector,

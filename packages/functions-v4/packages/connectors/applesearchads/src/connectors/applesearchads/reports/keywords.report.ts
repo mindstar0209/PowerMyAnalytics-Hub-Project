@@ -19,12 +19,13 @@ export class AppleSearchAdsKeywordsReport extends AppleSearchAdsBaseInsightsRepo
     if (res.length === 0) {
       return new DataResponse([]);
     }
-
     return res
-      .map((ad: any) => {
-        // const campaignId = ad.metadata.campaignId;
-        // const adGroupId = ad.metadata.adGroupId;
-        // const adId = ad.metadata.adId;
+      .map((datum: any) => {
+        const campaignId = datum.metadata.campaignId;
+        const adGroupId = datum.metadata.adGroupId;
+        const adId = datum.metadata.adId;
+
+        console.log(datum.granularity);
         // // When no data provided by the API only the date field return
         // if (Object.keys(ad.granularity[0]).length > 1) {
         //   return ad.granularity.map((datum: any) => {

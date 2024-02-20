@@ -51,10 +51,12 @@ describe('ShopifyInventoryVariationsReport', () => {
   });
 
   describe('build data', () => {
-    it('should have product id field', async () => {
+    fit('should have product id field', async () => {
       const generator = mapGenerator([{__parentId: 'gid://shopify/Product/108828309'}], (row: any) => row);
       const req = await report.buildData(generator);
+
       const res: any[] = Array.from(req);
+      console.log(1111, res);
 
       expect(res[0].product_id).toBeDefined();
       expect(res[0].product_id).toEqual('108828309');

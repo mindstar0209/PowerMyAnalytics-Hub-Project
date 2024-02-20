@@ -26,7 +26,7 @@ export class ShopifyInventoryVariationsReport extends ShopifyDateInvariantBaseRe
     return mapGenerator(
       filterGenerator(res, (variant: any) => variant.__parentId),
       (datum: any) => {
-        if (datum.sku) {
+        if (sku in datum) {
           datum.date = today;
           datum.product_id = this.extractId(datum.__parentId);
           delete datum.__parentId;
@@ -39,7 +39,7 @@ export class ShopifyInventoryVariationsReport extends ShopifyDateInvariantBaseRe
           sku = datum.sku;
 
           return datum;
-        } else if (datum.location) {
+        } else if ('location' in datum) {
           datum.product_id = productId;
           datum.sku = sku;
           delete datum.location.id;

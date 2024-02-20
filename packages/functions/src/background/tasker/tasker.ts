@@ -26,7 +26,7 @@ import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {Telemetry} from '../../../../shared/utils/monitoring/Telemetry';
 import {Resource} from '@opentelemetry/resources';
 import {ExplicitBucketHistogramAggregation, InstrumentType, View} from '@opentelemetry/sdk-metrics';
-import {Meter, Histogram, Counter} from '@opentelemetry/api';
+import {Meter, Histogram, Counter, ValueType} from '@opentelemetry/api';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');

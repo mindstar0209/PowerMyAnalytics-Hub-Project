@@ -25,8 +25,9 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
     }
   }
 
-  createHash(otherParams: any) {
-    const jsonString = JSON.stringify(otherParams);
+  createHash(otherParams: any, marketplace_id: string) {
+    const combinedParams = {otherParams, marketplace_id};
+    const jsonString = JSON.stringify(combinedParams);
     return md5(jsonString);
   }
 
@@ -38,6 +39,12 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
         dateRange.end
       )} 23:59:59"`
     );
+  }
+
+  private reportFile(account: AmazonMWSAccount, params: any, marketplace_id: string) {
+    const hash = this.createHash(params, marketplace_id);
+    const fileName = `amazonmws/${account.id}/${hash}.json`;
+    return this.bucket.file(fileName);
   }
 
   async buildData(
@@ -76,23 +83,26 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
     );
 
     const params = otherParams(dateRange);
-    const hash = this.createHash(params);
-    const file = this.bucket.file(`amazonmws/${account.id}/${hash}.json`);
-    await file.save(JSON.stringify(sales_and_traffic_by_asin), {gzip: true, metadata: {'Content-Encoding': 'gzip'}});
+    const file = this.reportFile(account, params, config.marketplace_id);
+    const dataStr = JSON.stringify(sales_and_traffic_by_asin);
+    await file.save(dataStr, {gzip: true, metadata: {'Content-Encoding': 'gzip'}});
+
     return new DataResponse(sales_and_traffic_by_asin);
   }
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSByMarketplaceReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
     const params = otherParams(dateRange);
-    const hash = this.createHash(params);
-    const fileName = `amazonmws/${account.id}/${hash}.json`;
-    try {
-      const report = JSON.parse(String(await this.bucket.file(fileName).download()));
-      return new DataResponse(report);
-    } catch (e) {
-      return client.spByMarketplaceReport(this.reportType, config.marketplace_id, params, this.type);
+    const file = this.reportFile(account, params, config.marketplace_id);
+    const exists = await file.exists();
+    if (exists[0]) {
+      const data = await file.download();
+      const json = JSON.parse(String(data));
+
+      return new DataResponse(json);
     }
+    // build data saves async response in bucket
+    return client.spByMarketplaceReport(this.reportType, config.marketplace_id, params, this.type);
   }
 
   queries(account: AmazonMWSAccount) {

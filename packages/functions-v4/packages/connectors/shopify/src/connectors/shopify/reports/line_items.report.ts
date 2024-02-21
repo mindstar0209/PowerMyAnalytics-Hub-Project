@@ -23,15 +23,6 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
         line_item_id,
         requiresShipping;
 
-      const allRefundLineItemsInDatum = datum.refunds
-        .map((refundInfo: any) =>
-          refundInfo.refund_line_items.map((re: any) => ({
-            [re.line_item_id]: {
-              ...re,
-            },
-          }))
-        )
-        .flat();
       datum.line_items.map((line: any) => {
         fulfillmentStatus = line.fulfillment_status;
         line_item_id = line.id;
@@ -43,7 +34,7 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
 
         // let vat: boolean;
         let vatRate = 0;
-        if (line.tax_lines.length && vatNames.includes(line.tax_lines[0].title.toUpperCase())) {
+        if (datum.taxes_included && line.tax_lines.length && vatNames.includes(line.tax_lines[0].title.toUpperCase())) {
           // vat = true;
           vatRate = line.tax_lines[0].rate;
         }
@@ -54,31 +45,14 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
           )
         );
         // TODO gift card
-        line_item_total_amount = Number(line.price) - discount;
+        line_item_total_amount = Number(line.price_set.shop_money.amount) - discount;
         line_item_net_amount = line_item_total_amount - line_item_taxes;
         discount = discount / (1 + vatRate);
-        const line_item_gross_amount = line_item_total_amount - (line_item_taxes - discount);
+        const line_item_gross_amount = line_item_total_amount - line_item_taxes + discount;
 
         const {taxable, quantity, sku, title, vendor} = line;
         const product_id = line.product_id;
 
-        // refund row
-        const refundUnit = allRefundLineItemsInDatum.find((lr: any) => Number(Object.keys(lr)[0]) === Number(line.id));
-        if (refundUnit) {
-          const returns = -Number(refundUnit[line.id].subtotal);
-          report.push({
-            line_item_amount: refundUnit[line.id].line_item.price,
-            line_item_id: line.id,
-            line_item_return: returns,
-            order_id: datum.refunds[0].order_id,
-            date: datum.refunds[0].processed_at,
-            line_item_net_amount: returns + Number(refundUnit[line.id].total_tax),
-            line_item_total_amount: returns,
-            product_id,
-            sku,
-            line_item_taxes: Number(refundUnit[line.id].total_tax),
-          });
-        }
         // line item row
         report.push({
           line_item_amount: Number(line.price),
@@ -103,20 +77,40 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
         });
       });
 
+      // refund row
+      datum.refunds.map((refundInfo: any) =>
+        refundInfo.refund_line_items.map((rl: any) => {
+          const returns = -Number(rl.subtotal_set.shop_money.amount);
+          const taxReturn = Number(rl.total_tax_set.shop_money.amount);
+          report.push({
+            line_item_amount: rl.line_item.price_set.shop_money.amount,
+            line_item_id: rl.id,
+            line_item_return: returns,
+            order_id: datum.refunds[0].order_id,
+            date: datum.refunds[0].processed_at,
+            line_item_net_amount: returns + taxReturn,
+            line_item_total_amount: returns,
+            product_id: rl.line_item.product_id,
+            sku: rl.line_item.sku,
+            line_item_taxes: -taxReturn,
+          });
+        })
+      );
+
       if (datum.shipping_lines.length) {
         let vatRate = 0;
-        if (datum.shipping_lines[0].tax_lines[0] && vatNames.includes(datum.shipping_lines[0].tax_lines[0].title)) {
+        if (
+          datum.shipping_lines[0].tax_lines[0] &&
+          vatNames.includes(datum.shipping_lines[0].tax_lines[0].title.toUpperCase())
+        ) {
           vatRate = datum.shipping_lines[0].tax_lines[0].rate;
         }
         let line_item_shipping = Number(datum.shipping_lines[0]?.price_set.shop_money.amount) / (1 + vatRate);
-
         line_item_taxes = Number(datum.shipping_lines[0].tax_lines[0]?.price) || 0;
-        let line_item_discount = Number(datum.shipping_lines[0]?.discounted_price_set.shop_money.amount);
-
-        if (line_item_taxes === 0) {
+        const line_item_discount = 0;
+        if (datum.estimated_taxes) {
           // free shipping
           line_item_total_amount = 0;
-          line_item_discount = 0;
           line_item_shipping = 0;
         } else {
           line_item_total_amount = Number(line_item_shipping) + line_item_taxes;
@@ -134,9 +128,33 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
           line_item_shipping,
           line_item_discount,
           line_item_taxes,
+          // TODO how to set those values null
           product_id: (1 + Math.random()) * 1000 * datum.id,
           sku: (1 + Math.random()) * 1000 * datum.id,
         });
+
+        if (
+          datum.refunds[0] &&
+          datum.refunds[0].order_adjustments &&
+          datum.refunds[0].order_adjustments[0] &&
+          datum.refunds[0].order_adjustments[0].kind === 'shipping_refund'
+        ) {
+          report.push({
+            line_item_id: datum.shipping_lines[0].id,
+            order_id: datum.id,
+            line_item_total_amount: -line_item_total_amount,
+            line_item_gross_amount: 0,
+            line_item_net_amount: 0,
+            date: datum.processed_at,
+            orders: 1,
+            line_item_shipping: -line_item_shipping,
+            line_item_discount,
+            line_item_taxes,
+            // TODO how to set those values null
+            product_id: (1 + Math.random()) * 1000 * datum.id,
+            sku: (1 + Math.random()) * 1000 * datum.id,
+          });
+        }
       }
     });
 

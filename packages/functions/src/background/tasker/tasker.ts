@@ -49,10 +49,10 @@ export class TaskerLock {
   lockMetric = Telemetry.getOrCreateMeter({
     name: 'taskerLock',
   });
-  lockTimeCounter = this.lockMetric.createHistogram('tasker_memory_lock_time_s', {
+  lockTimeCounter = this.lockMetric.meter.createHistogram('tasker_memory_lock_time_s', {
     unit: 's',
   });
-  lockWaitersCounter = this.lockMetric.createCounter('tasker_memory_lock_waiters');
+  lockWaitersCounter = this.lockMetric.meter.createCounter('tasker_memory_lock_waiters');
 
   isLocked(ms: number) {
     return Date.now() - ms < 60 * 1000;
@@ -159,7 +159,7 @@ export class Tasker {
   readonly runRef: admin.database.Reference = this.tasksRef.child('run');
   private readonly splitTaskErrors = new Set(['Something went wrong']);
   private runnersByType: Dictionary<TaskManager> = {};
-  private retriesMeter: Histogram;
+  // private retriesMeter: Histogram;
   private taskerMetric: Meter;
 
   // record an histogram of time in queue, so we'll be able to see average time in queue, and 95th percentile, etc of time in queue
@@ -192,41 +192,15 @@ export class Tasker {
 
   // record how many tasks are added to the queue from the failed queue
   private addRunFromFailedCounter: Counter;
-
-  private exportFrequency = 4 * 60_000;
   constructor(private runners: TaskManager[]) {
     this.runners.forEach(runner => {
       this.runnersByType[runner.type] = runner;
     });
 
-    const buckets = [0];
+    const {meter} = Tasker.createOrGetMeter(5 * 60_000);
+    this.taskerMetric = meter;
 
-    for (let i = 0; i < 19; i++) {
-      buckets.push(0.1 * 2 ** i);
-    }
-
-    this.taskerMetric = Telemetry.getOrCreateMeter({
-      resource: new Resource({
-        'service.name': 'tasker',
-        'service.namespace': 'v3',
-        'service.instance.id': process.pid,
-      }),
-      name: 'tasker-meter',
-      version: '0.1.0',
-      exportIntervalMillis: this.exportFrequency,
-      views: [
-        new View({
-          name: 'tasker_time_in_queue_m_view_3',
-          description: 'Counts the number of pending tasks',
-          instrumentType: InstrumentType.HISTOGRAM,
-          instrumentName: 'tasker_time_in_queue_s',
-          instrumentUnit: 'm',
-          aggregation: new ExplicitBucketHistogramAggregation(buckets, true),
-        }),
-      ],
-    });
-
-    this.retriesMeter = this.taskerMetric.createHistogram('tasker_retries', {valueType: ValueType.INT});
+    // this.retriesMeter = this.taskerMetric.createHistogram('tasker_retries', {valueType: ValueType.INT});
 
     // record how many tasks are added to the queue from the failed queue
     this.addRunFromFailedCounter = this.taskerMetric.createCounter('tasker_add_run_from_failed_counter');
@@ -266,6 +240,35 @@ export class Tasker {
     // record how much time a task is running
     this.runTimeCounter = this.taskerMetric.createHistogram('tasker_run_time_s', {
       unit: 's',
+    });
+  }
+
+  static createOrGetMeter(exportFrequency: number) {
+    const buckets = [0];
+
+    for (let i = 0; i < 19; i++) {
+      buckets.push(0.1 * 2 ** i);
+    }
+
+    return Telemetry.getOrCreateMeter({
+      resource: new Resource({
+        'service.name': 'tasker',
+        'service.namespace': 'v3',
+        'service.instance.id': process.pid,
+      }),
+      name: 'tasker-meter',
+      version: '0.1.0',
+      exportIntervalMillis: exportFrequency,
+      views: [
+        new View({
+          name: 'tasker_time_in_queue_m_view_3',
+          description: 'Counts the number of pending tasks',
+          instrumentType: InstrumentType.HISTOGRAM,
+          instrumentName: 'tasker_time_in_queue_s',
+          instrumentUnit: 'm',
+          aggregation: new ExplicitBucketHistogramAggregation(buckets, true),
+        }),
+      ],
     });
   }
 
@@ -515,7 +518,7 @@ export class Tasker {
       .filter(({v}) => !v.failed || v.failed < 3)
       .forEach(({k, v}) => {
         const [lastError] = v.errors || ['NONE'];
-        this.addRunFromFailedCounter.add(1, {...this.getTaskMeta(v), lastError: lastError, failedCount: v.failed});
+        this.addRunFromFailedCounter.add(1, {...Tasker.getTaskMeta(v), lastError: lastError, failedCount: v.failed});
 
         // If failure is of time-limit nature, split into 2 tasks
         if (v.type !== 'db' && this.splitTaskErrors.has(lastError) && canSplitDateRange(v.dates)) {
@@ -609,7 +612,7 @@ export class Tasker {
     const task: Task = snapshot.val();
     console.log('Found task', task);
 
-    const taskMeta = this.getTaskMeta(task);
+    const taskMeta = Tasker.getTaskMeta(task);
     this.taskerDequeudTasksCounter.add(1, taskMeta);
     this.pendingTasksUpDownCounter.add(-1, taskMeta);
     this.timeInQueueCounter.record((startTime - task.time) / 60_1000, taskMeta);
@@ -733,7 +736,7 @@ export class Tasker {
 
     // if job is done, add metrics
     if (!tasks?.length && !tracker) {
-      const taskMeta = this.getTaskMeta(task);
+      const taskMeta = Tasker.getTaskMeta(task);
       if (task.jobCreationTime) {
         this.jobTimeSinceCreationCounter.record((Date.now() - task.jobCreationTime) / 1000, taskMeta);
       }
@@ -870,7 +873,7 @@ export class Tasker {
     return isValid;
   }
 
-  getTaskMeta(task: InitialTask<any>) {
+  static getTaskMeta(task: InitialTask<any>) {
     return {type: task.type, subType: task.subType, priority: task.priority};
   }
 
@@ -934,7 +937,7 @@ export class Tasker {
     this.setTasksIds(tasks);
     console.log('adding metrics');
     tasks.forEach(task => {
-      const taskMeta = this.getTaskMeta(task);
+      const taskMeta = Tasker.getTaskMeta(task);
       task.taskCreationTime = task.taskCreationTime ?? Date.now();
       if (isNewTasks) {
         task.jobCreationTime = task.jobCreationTime ?? task.taskCreationTime;
@@ -991,43 +994,61 @@ export class Tasker {
     res.json({message: 'Successfully removed all tasks'});
   }
 
-  registerGauge() {
+  static async gaugeQueue() {
     const queue = admin.database(taskerApp).ref().child('tasks').child('queue');
+    const now = Date.now();
 
-    const queueSizeGauge = this.taskerMetric.createObservableGauge('tasker_queue_size');
-    let queryId = 0,
-      lastQueryId = -1;
-    let snapshot: DataSnapshot | undefined;
-    setInterval(async () => {
-      snapshot = await (queue.get() as Promise<DataSnapshot>);
-      queryId++;
-    }, this.exportFrequency);
+    const snapshot = await queue.get();
+    const {meter, shutdown} = Tasker.createOrGetMeter(500);
+    const queueSizeGauge = meter.createObservableGauge('tasker_queue_size');
+    const retriesMeter = meter.createHistogram('tasker_retries', {valueType: ValueType.INT});
 
-    queueSizeGauge.addCallback(async o => {
-      console.log(`in gauge sanpshot, queryId: ${queryId}, lastQueryId: ${lastQueryId}`);
-      if (!snapshot || queryId === lastQueryId) {
-        console.log('No data available yet');
-        return;
-      }
+    // record an histogram of time in queue, so we'll be able to see average time in queue, and 95th percentile, etc of time in queue
+    const timeInQueueCounter = meter.createHistogram('tasker_time_in_queue_s', {
+      unit: 'm',
+    });
+    snapshot.forEach(child => {
+      const val = child.val();
+      const waitinTime = now - val.time;
+      const meta = {
+        ...this.getTaskMeta(val),
+        timeGroup: waitinTime < 5 * 60_000 ? '0-5' : waitinTime < 10 * 60_000 ? '5-10' : '10+',
+        tries: val.tries < 5 ? val.tries : val.tries < 10 ? '5-10' : '10+',
+      };
+      // if (waitinTime > 10 * 60_000) {
+      timeInQueueCounter.record(waitinTime / 1000 / 60, meta);
+      // }
+      retriesMeter.record(val.tries ?? 0, meta);
+    });
 
-      lastQueryId = queryId;
-      const numRecords = snapshot.numChildren();
-      const now = Date.now();
-      snapshot.forEach(child => {
-        const val = child.val();
-        const waitinTime = now - val.time;
-        const meta = {
-          ...this.getTaskMeta(val),
-          timeGroup: waitinTime < 5 * 60_000 ? '0-5' : waitinTime < 10 * 60_000 ? '5-10' : '10+',
-          tries: val.tries < 5 ? val.tries : val.tries < 10 ? '5-10' : '10+',
-        };
-        this.timeInQueueCounter.record(waitinTime / 1000 / 60, meta);
-        this.retriesMeter.record(val.tries ?? 0, meta);
-      });
-      o.observe(numRecords);
+    return new Promise(resolve => {
+      let running = false;
+      const cb = async (o: any) => {
+        if (running) {
+          return;
+        }
+        running = true;
+        console.log(`in gauge sanpshot`);
+        const numRecords = snapshot.numChildren();
+        o.observe(numRecords);
+        await wait(5_000);
+
+        shutdown();
+        queueSizeGauge.removeCallback(cb);
+        running = false;
+        console.log(`out gauge sanpshot, resolving`);
+        resolve(null);
+      };
+      queueSizeGauge.addCallback(cb);
     });
   }
 
+  static async shutdown() {
+    for (let app of admin.apps) {
+      console.log('deleting app ', app?.name);
+      await app?.delete();
+    }
+  }
   async cronCreateTasks(
     overrideOffset = false,
     type?: string,
@@ -1149,6 +1170,12 @@ export class Tasker {
       maxInstances: 1,
     };
 
+    const gaugeQueueOpts: functions.RuntimeOptions = {
+      timeoutSeconds: 60,
+      memory: '1GB',
+      maxInstances: 1,
+    };
+
     const onRunFinishOpts: functions.RuntimeOptions = {
       memory: '2GB',
     };
@@ -1183,10 +1210,10 @@ export class Tasker {
       manualCreate: functions.runWith(opts).https.onRequest(this.exportManualCreateApp()),
 
       monitorCron: functions
-        .runWith(cronOpts)
-        .pubsub.schedule('*/10 * * * *')
+        .runWith(gaugeQueueOpts)
+        .pubsub.schedule('*/3 * * * *')
         .timeZone('Europe/London')
-        .onRun(this.registerGauge),
+        .onRun(() => Tasker.gaugeQueue().then(Tasker.shutdown)),
 
       onRun: functions
         .runWith(onRunOpts)

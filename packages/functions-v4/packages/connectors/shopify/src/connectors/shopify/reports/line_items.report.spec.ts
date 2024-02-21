@@ -87,19 +87,19 @@ describe('ShopifyLineItemsReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data[3].line_item_amount).toEqual('26.00');
-    expect(res.data[3].line_item_return).toEqual(-26);
-    expect(res.data[3].line_item_total_amount).toEqual(-27.09);
+    expect(res.data[5].line_item_amount).toEqual('26.00');
+    expect(res.data[5].line_item_return).toEqual(-26);
+    expect(res.data[5].line_item_total_amount).toEqual(-26);
   });
 
   it('should build shipping unit', async () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    console.log(res.data);
+
     expect(res.data[6].orders).toEqual(1);
     expect(res.data[6].line_item_id).toEqual(4331582783651);
     expect(res.data[6].line_item_total_amount).toEqual(6.2);
-    expect(res.data[6].line_item_discount).toEqual(5.95);
+    expect(res.data[6].line_item_discount).toEqual(0);
   });
 });

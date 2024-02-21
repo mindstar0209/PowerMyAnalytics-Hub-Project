@@ -82,6 +82,7 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
         refundInfo.refund_line_items.map((rl: any) => {
           const returns = -Number(rl.subtotal_set.shop_money.amount);
           const taxReturn = Number(rl.total_tax_set.shop_money.amount);
+
           report.push({
             line_item_amount: rl.line_item.price_set.shop_money.amount,
             line_item_id: rl.id,

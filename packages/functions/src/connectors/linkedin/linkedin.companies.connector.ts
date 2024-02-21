@@ -302,33 +302,20 @@ export class LinkedInCompaniesConnector extends DataConnector<
     otherParams: any = {},
     headers: any = {}
   ): Promise<DataResponse> {
-    let url = this.provider.config.apiUrl + path;
+    const url = this.provider.config.apiUrl + path;
 
-    let res;
     console.info('requesting LinkedIn Companies', url, token.access_token, type, otherParams, headers);
 
-    // #3939 - LinkedIn Ads API - 500 error on request to /rest/organizationPageStatistics
-    if (type !== 'lifetime_share') {
-      res = await fetch(url, {
-        headers: {
-          ...headers,
-          authorization: 'Bearer ' + token.access_token,
-          'content-type': 'application/x-www-form-urlencoded',
-          'x-http-method-override': 'GET',
-        },
-        method: 'POST',
-        body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams),
-      });
-    } else {
-      url = url + '?' + this.provider.queryString(otherParams);
-
-      res = await fetch(url, {
-        headers: {
-          authorization: 'Bearer ' + token.access_token,
-          ...headers,
-        },
-      });
-    }
+    const res = await fetch(url, {
+      headers: {
+        ...headers,
+        authorization: 'Bearer ' + token.access_token,
+        'content-type': 'application/x-www-form-urlencoded',
+        'x-http-method-override': 'GET',
+      },
+      method: 'POST',
+      body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams),
+    });
     const json = await res.json();
 
     if (!res.ok) {
@@ -762,7 +749,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
             shareCommentary: datum.commentary,
             shareMediaCategory: contentType,
             media_urn: mediaUrn,
-            metrics: socialActionsMap[datum.id] || {},
+            metrics: socialActionsMap[datum.id] || {}, // socialActionsMap might be empty #4222
             ...statisticsMap[datum.id],
           };
         });

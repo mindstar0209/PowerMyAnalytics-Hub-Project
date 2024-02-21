@@ -6,7 +6,7 @@
       [class.layout-title-sm]="page == 'api'"
       [class.layout-title-md]="page == 'reportsGoogleSheets' || page == 'reportsExcel'"
       [class.layout-title-lg]="
-        page == 'sql' || page == 'exportsFtp' || page == 'exportsBigQuery' || page == 'exportsMySql'
+        page == 'sql' || page == 'exportsFtp' || page == 'exportsBigQuery' || page == 'exportsMySQL'
       ">
       <!-- Spreadsheets integration -->
       <app-integration
@@ -24,7 +24,7 @@
             page == 'api' ||
             page == 'exportsFtp' ||
             page == 'exportsBigQuery' ||
-            page == 'exportsMySql')
+            page == 'exportsMySQL')
         "
         class="flex-row-start flex-row-align-center text-secondary">
         <mat-icon fontSet="material-icons-outlined" class="color-gray">info</mat-icon>

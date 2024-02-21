@@ -5,7 +5,7 @@ import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/c
 
 const providerAuth = new BigCommerceAuth();
 
-const bigCommerceConnector = new BigCommerceConnector(database(), firestore(), auth());
+const bigCommerceConnector = new BigCommerceConnector(database(), firestore(), auth(), storage());
 const bigCommerceConnectorScheduler = new ConnectorScheduler(bigCommerceConnector, database(), firestore(), storage());
 
 export const bigcommerce = {

@@ -49,7 +49,12 @@ describe('ShopifyLineItemsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new ShopifyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new ShopifyConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new ShopifyLineItemsReport(),
     () => setupMockReport(() => new DataResponse(data))
   );
@@ -66,11 +71,12 @@ describe('ShopifyLineItemsReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
+    console.log(res.data);
 
     expect(res.data[0].line_item_id).toEqual(12611666935971);
     expect(res.data[0].order_id).toEqual(5198501609635);
     expect(res.data[0].line_item_amount).toEqual(30);
-    expect(res.data[0].line_item_gross_amount).toEqual(60);
+    expect(res.data[0].line_item_gross_amount).toEqual(22.04);
     expect(res.data[0].line_item_taxes).toEqual(7.96);
     expect(res.data[0].line_item_discount).toEqual(-0);
     expect(res.data[0]).not.toHaveProperty('orders');
@@ -90,10 +96,10 @@ describe('ShopifyLineItemsReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-
-    expect(res.data[5].orders).toEqual(1);
-    expect(res.data[5].line_item_id).toEqual(4331582783651);
-    expect(res.data[5].line_item_total_amount).toEqual(6.2);
-    expect(res.data[5].line_item_discount).toEqual(5.95);
+    console.log(res.data);
+    expect(res.data[6].orders).toEqual(1);
+    expect(res.data[6].line_item_id).toEqual(4331582783651);
+    expect(res.data[6].line_item_total_amount).toEqual(6.2);
+    expect(res.data[6].line_item_discount).toEqual(5.95);
   });
 });

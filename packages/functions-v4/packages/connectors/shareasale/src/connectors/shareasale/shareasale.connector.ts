@@ -12,6 +12,7 @@ import {ShareASaleBalanceReport} from './reports/balance.report';
 import {ShareASaleProgressReport} from './reports/progress.report';
 import {ShareASaleProgressDailyReport} from './reports/progress_daily.report';
 import {ShareASaleProgressLifetimeReport} from './reports/progress_lifetime.report';
+import {Storage} from '@google-cloud/storage';
 
 export class ShareASaleConnector extends Connector<ShareASaleAccount> {
   type = 'shareasale';
@@ -37,8 +38,8 @@ export class ShareASaleConnector extends Connector<ShareASaleAccount> {
     templateId: '7dae7143-f529-4d58-a361-755182b446b5',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

@@ -11,7 +11,8 @@ describe('ShareASale Connector', () => {
     testEnvironment.connector = new ShareASaleConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

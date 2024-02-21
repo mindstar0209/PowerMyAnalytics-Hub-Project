@@ -11,7 +11,8 @@ describe('Shopify Connector', () => {
     testEnvironment.connector = new ShopifyConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

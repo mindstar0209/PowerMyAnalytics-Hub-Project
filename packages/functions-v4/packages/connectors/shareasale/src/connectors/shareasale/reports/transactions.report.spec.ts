@@ -44,7 +44,12 @@ describe('ShareASaleTransactionsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new ShareASaleConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new ShareASaleConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new ShareASaleTransactionsReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

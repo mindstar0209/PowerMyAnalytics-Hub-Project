@@ -11,7 +11,8 @@ describe('PinterestAds Connector', () => {
     testEnvironment.connector = new PinterestAdsConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

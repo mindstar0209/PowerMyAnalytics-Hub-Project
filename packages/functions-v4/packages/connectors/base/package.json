@@ -4,6 +4,9 @@
   "scripts": {
     "test": "jest --collect-coverage --silent --detectOpenHandles --passWithNoTests"
   },
+  "lint-staged": {
+    "**/connectors/base/template/**/*": "Excluded files from linting"
+  },
   "dependencies": {
     "@pma-functions/core": "file:../../core",
     "@pma-functions/shared": "file:../../shared",

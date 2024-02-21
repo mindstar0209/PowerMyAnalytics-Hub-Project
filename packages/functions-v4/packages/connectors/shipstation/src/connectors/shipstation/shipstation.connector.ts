@@ -11,6 +11,7 @@ import {ShipStationOrdersReport} from './reports/orders.report';
 import {ShipStationOrdersDimensionsReport} from './reports/orders_dimensions.report';
 import {ShipStationLineItemsReport} from './reports/line_items.report';
 import {ShipStationShipmentsReport} from './reports/shipments.report';
+import {Storage} from '@google-cloud/storage';
 
 export class ShipStationConnector extends Connector<ShipStationAccount> {
   type = 'shipstation';
@@ -36,8 +37,8 @@ export class ShipStationConnector extends Connector<ShipStationAccount> {
     templateId: '0e1d4813-1205-43d4-b988-fd99428bb1e4',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

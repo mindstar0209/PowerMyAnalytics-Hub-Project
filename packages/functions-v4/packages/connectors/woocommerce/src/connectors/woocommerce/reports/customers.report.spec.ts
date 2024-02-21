@@ -46,7 +46,12 @@ describe('WooCommerceCustomersReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new WooCommerceConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new WooCommerceCustomersReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'date_created'

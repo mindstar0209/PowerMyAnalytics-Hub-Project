@@ -10,7 +10,7 @@ export const twitter: Dictionary = {
   auth: providerAuth.exports(),
 };
 
-const twitterAnalyticsConnector = new TwitterConnector(database(), firestore(), auth());
+const twitterAnalyticsConnector = new TwitterConnector(database(), firestore(), auth(), storage());
 const twitterAnalyticsConnectorScheduler = new ConnectorScheduler(
   twitterAnalyticsConnector,
   database(),

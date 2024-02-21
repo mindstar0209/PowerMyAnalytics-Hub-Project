@@ -1,5 +1,6 @@
 import {expect} from 'expect';
-import {equallySplitDateRange, splitDateRange} from './split-date-range';
+import {equallySplitDateRange, splitDateRange, validateDateRange} from './split-date-range';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('Date Array', () => {
   it(`dateSensitive = 1 should return date ranges array where start date is the end date`, () => {
@@ -121,5 +122,25 @@ describe('Date Array', () => {
     expect(arr[1].end).toEqual(new Date(2019, 9, 27));
     expect(arr[0].start).toEqual(new Date(2019, 9, 28));
     expect(arr[0].end).toEqual(end);
+  });
+});
+
+describe('Date Validation', () => {
+  it(`should throw an error when the start date doesn't precede the end date chronologically`, () => {
+    const start = new Date('2024-01-02');
+    const end = new Date('2024-01-01');
+
+    expect(() => validateDateRange({start, end})).toThrow(
+      `Invalid date range (${toShortISO(start)}, ${toShortISO(end)})`
+    );
+  });
+
+  it(`shouldn't throw an error when the start date precede the end date chronologically`, () => {
+    const start = new Date('2024-01-01');
+    const end = new Date('2024-01-01');
+
+    expect(() => validateDateRange({start, end})).not.toThrow(
+      `Invalid date range (${toShortISO(start)}, ${toShortISO(end)})`
+    );
   });
 });

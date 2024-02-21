@@ -23,6 +23,8 @@ export interface AppleSearchAdsReportDataConfig extends ReportDataConfig {
 }
 
 export class AppleSearchAdsConnector extends MigratedDataConnector<AppleSearchAdsAccount, AppleSearchAdsOAuthProvider> {
+  wwwConnectorId = 'apple-search-ads';
+
   dateRangeInvariant = new Set<AppleSearchAdsType>(['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions']);
   dateRangeSensitive: Dictionary<number> = {
     campaigns: 90,
@@ -31,9 +33,10 @@ export class AppleSearchAdsConnector extends MigratedDataConnector<AppleSearchAd
   };
 
   dataStudioConfig = {
+    sourceNames: ['APPLE_SEARCH_ADS'],
     appsScriptId: '1SKsTaxM6p3wNekavNYBN7In9j88Alu4eGSTITEkZ-ft9Eg_eo7sJDwRG',
     deploymentId: 'AKfycbyPzcfgNCNqEEAPR5_e2cyZt5eKcPrG_O8EzJtl8B7Nm4PsE6kLrs5cUXdh-y6I7_Bd',
-    templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559',
+    templateId: '2b893642-0452-4386-ad86-595be49eabb0',
   };
 
   reportTypes: AppleSearchAdsType[] = [

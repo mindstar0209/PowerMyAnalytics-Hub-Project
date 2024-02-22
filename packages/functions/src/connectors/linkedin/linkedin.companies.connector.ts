@@ -18,7 +18,7 @@ import {
 } from './linkedin.config';
 import {cachedMethod} from '../../../../shared/utils/cached-method/cached-method';
 import fetch from 'node-fetch';
-import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {accountsService} from '../../services';
 
@@ -335,6 +335,10 @@ export class LinkedInCompaniesConnector extends DataConnector<
         ) !== -1
       ) {
         return new DataResponse([]);
+      }
+      if (res.status === 500 && (type === 'video' || type === 'posts')) {
+        // #3939 - 500 error might cause by the LinkedIn API temporary downtime
+        throw new TryAgainSoonError();
       }
       throw new Error(json.status + ' - ' + json.message);
     }

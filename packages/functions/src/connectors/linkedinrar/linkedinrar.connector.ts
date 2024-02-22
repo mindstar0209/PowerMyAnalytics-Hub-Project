@@ -23,20 +23,20 @@ export interface LinkedInRARSubAccount {
 }
 
 function formatDates(dateRange: DateRange, type: string) {
-  let endDate;
-  const startDate = {
-    day: dateRange.start.getDate(),
-    month: dateRange.start.getMonth() + 1,
-    year: dateRange.start.getFullYear(),
+  let startDate;
+  const endDate = {
+    day: dateRange.end.getDate(),
+    month: dateRange.end.getMonth() + 1,
+    year: dateRange.end.getFullYear(),
   };
   if (type === 'businessManagerAccount') {
-    endDate = {
-      day: dateRange.end.getDate(),
-      month: dateRange.end.getMonth() + 1,
-      year: dateRange.end.getFullYear(),
+    startDate = {
+      day: dateRange.start.getDate(),
+      month: dateRange.start.getMonth() + 1,
+      year: dateRange.start.getFullYear(),
     };
   } else {
-    endDate = {
+    startDate = {
       day: dateRange.start.getDate(),
       month: dateRange.start.getMonth() + 1,
       year: dateRange.start.getFullYear() - 1,
@@ -47,12 +47,13 @@ function formatDates(dateRange: DateRange, type: string) {
   },month:${endDate.month.toString()},year:${endDate.year}))`;
 }
 
-function builtParams(date: any, type: string, config: LinkedInRARReportDataConfig) {
+function builtParams(date: any, config: LinkedInRARReportDataConfig) {
+  console.log();
   const dimensions =
-    type === 'businessManagerAccount'
+    config.type === 'businessManagerAccount'
       ? 'List(BUSINESS_MANAGER_ACCOUNT)'
       : 'List(BUSINESS_MANAGER_ACCOUNT,ACCOUNT,CAMPAIGN_GROUP,CAMPAIGN)';
-  const timeGranularity = type === 'businessManagerAccount' ? 'DAILY' : 'ALL';
+  const timeGranularity = config.type === 'businessManagerAccount' ? 'DAILY' : 'ALL';
 
   return {
     q: 'loggedInBusinessManagerAccount',
@@ -61,8 +62,8 @@ function builtParams(date: any, type: string, config: LinkedInRARReportDataConfi
     timeGranularity,
     influenceLevel: 'ANY',
     attributionLookbackWindow:
-      config.attributionLookbackWindow === '' ? 'LAST_30_DAYS' : config.attributionLookbackWindow,
-    engagementType: config.engagementType === '' ? 'IMPRESSION' : config.engagementType,
+      config.attributionLookbackWindow === undefined ? 'LAST_30_DAYS' : config.attributionLookbackWindow,
+    engagementType: config.engagementType === undefined ? 'IMPRESSION' : config.engagementType,
     // account: TODO need to add this option when is available
   };
 }
@@ -92,14 +93,14 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
 
     switch (config.type) {
       case 'businessManagerAccount':
-        otherParams = builtParams(date, config.type, config);
+        otherParams = builtParams(date, config);
         req = await this.provider.request(path, account.token, config.type, {
           ...otherParams,
         });
 
         return new DataResponse(req.data.elements);
       case 'campaign':
-        otherParams = builtParams(date, config.type, config);
+        otherParams = builtParams(date, config);
         req = await this.provider.request(path, account.token, config.type, {
           ...otherParams,
         });

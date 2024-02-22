@@ -7,6 +7,7 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {AuthorizationError} from '../../utils/errors/errors';
 import * as express from 'express';
 import {LinkedInRARSubAccount} from './linkedinrar.connector';
+import * as fs from 'fs';
 
 export interface LinkedInRARAccount extends ProviderAccountDocument {
   accounts?: LinkedInRARSubAccount[]; // TODO
@@ -79,7 +80,7 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
       },
     });
     const json = await res.json();
-
+    fs.writeFileSync('./playgroundRunResult.json', JSON.stringify(json));
     if ('serviceErrorCode' in json) {
       console.error(json);
       if (json.serviceErrorCode === 65601 || json.serviceErrorCode === 65608) {

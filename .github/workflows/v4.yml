@@ -81,7 +81,9 @@ jobs:
         working-directory: packages/functions-v4
         run: npm install
 
+        # This step is used to download the chrome for puppeteer only when needed
       - name: Download Chrome for puppeteer
+        if: ${{ matrix.test[0] == '@pma-functions/templates' || matrix.test[0] == '@pma-functions/connectors-base'}}
         working-directory: packages/functions-v4
         run: npx puppeteer browsers install chrome
 

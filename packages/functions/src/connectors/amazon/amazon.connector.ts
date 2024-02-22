@@ -631,7 +631,7 @@ export class AmazonAdsConnector extends MigratedDataConnector<
             case 'performance_keywords':
               groupBy = ['searchTerm'];
               reportTypeId = 'spSearchTerm';
-              metrics = metrics.concat(additionalMetrics);
+              metrics = metrics.concat(additionalMetrics, 'query');
               filters = [
                 {
                   field: 'keywordType',

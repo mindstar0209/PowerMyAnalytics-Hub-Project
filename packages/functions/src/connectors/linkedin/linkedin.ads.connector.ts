@@ -13,6 +13,7 @@ import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-r
 import {
   LinkedInAdsCampaignType,
   LinkedInAdsCompanySizeMap,
+  linkedInAdsFieldsLegacyToAPI,
   LinkedInAdsMetrics,
   LinkedInAdsNonDemographicMetrics,
   LinkedInAdsReportKey,
@@ -28,6 +29,7 @@ import {Request} from 'express';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {ProviderAccountDocument} from '../base/account.document';
 import {accountsService, sql} from '../../services';
+import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 export type LinkedInAdsType =
   | 'company'
@@ -374,6 +376,8 @@ export class LinkedInAdsConnector extends DataConnector<
   reportTypes: LinkedInAdsType[] = linkedInAdsTypes
     .concat(linkedInAdsByCampaignTypes)
     .concat(linkedInAdsDictionaryTypes);
+
+  fieldsMapper = new FieldsMapper(linkedInAdsFieldsLegacyToAPI);
 
   constructor() {
     super('linkedin_ads', new LinkedInOAuthProvider());
@@ -1069,7 +1073,7 @@ export class LinkedInAdsConnector extends DataConnector<
     const indexKey = (datum: any) => indexFields.map(i => datum[i]).join('_');
 
     data.forEach(d => {
-      d.forEach(o => {
+      this.fieldsMapper.buildData(d).forEach(o => {
         if ('costInLocalCurrency' in o) {
           // You should consider changing 'linkedin_ads_campaign - costInLocalCurrency' to be a text field. Parsing as a number does not retain its value - '21.4400000000000026402' is not equal to '21.44'
           o.costInLocalCurrency = Number(o.costInLocalCurrency);
@@ -1500,7 +1504,11 @@ export class LinkedInAdsConnector extends DataConnector<
       typeCampaigns = typeCampaigns.toLowerCase();
     }
 
-    const requestFields = subsetFields(availableFields, config.fields);
+    let requestFields = subsetFields(availableFields, config.fields);
+    if (config.type !== 'campaign' && config.type !== 'company') {
+      // those reports using previous version
+      requestFields = this.fieldsMapper.translate(requestFields);
+    }
 
     const indexFields = ['date']; // indexes for building the results objects
     indexFields.push(LinkedInAdsReportKey[config.type] || typeCampaigns || config.type);

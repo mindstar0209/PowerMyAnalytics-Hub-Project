@@ -17,6 +17,8 @@ import {
   amazonAdsReportAdditionalMetrics,
   amazonAdsSBVideoMetrics,
   amazonFieldsLegacyToAPI,
+  campaignBiddingStrategy,
+  spCampaignReportIdFields,
 } from './amazon.config';
 import {Request} from 'express';
 import {accountsService} from '../../services';
@@ -304,13 +306,18 @@ export class AmazonAdsConnector extends MigratedDataConnector<
     ];
   }
 
-  async asyncReportStatus(account: AmazonAdsAccount, dateRange: DateRange, config: any, reportInfo: any) {
+  async asyncReportStatus(
+    account: AmazonAdsAccount,
+    dateRange: DateRange,
+    config: any,
+    reportInfo: {reportId: string; type: string}
+  ) {
     let req;
     const version: string = config.campaignType === 'sp' ? 'reporting' : 'v2';
 
     try {
       req = await this.provider.request(
-        `${amazonAdsRegions[account.token.region].apiUrl}${version}/reports/${reportInfo}`,
+        `${amazonAdsRegions[account.token.region].apiUrl}${version}/reports/${reportInfo.reportId}`,
         'GET',
         {
           'Amazon-Advertising-API-ClientId': account.token.clientId,
@@ -333,7 +340,7 @@ export class AmazonAdsConnector extends MigratedDataConnector<
     const status = reportStatus.status;
     // https://advertising.amazon.com/API/docs/en-us/offline-report-prod-3p#/Asynchronous%20Reports/getAsyncReport
     if (status === 'SUCCESS' || status === 'COMPLETED') {
-      return reportStatus;
+      return {reportStatus, type: reportInfo.type};
     }
     if (status === 'IN_PROGRESS' || status === 'PROCESSING' || status === 'PENDING') {
       return false;
@@ -345,6 +352,13 @@ export class AmazonAdsConnector extends MigratedDataConnector<
     throw new ServerError(`Explore report status - ${reportStatus.report_status}`);
   }
 
+  fixIds(txt: string) {
+    // campaignId and adGroupId are numbers (javascript cant handle big integers, convert to string)
+    return txt
+      .replace(/"campaignId": ?(\d+)/g, '"campaignId":$1,"newCampaignId":"$1"')
+      .replace(/"adGroupId": ?(\d+)/g, '"adGroupId":$1,"newAdGroupId":"$1"');
+  }
+
   async asyncReportData(
     account: AmazonAdsAccount,
     dateRange: DateRange,
@@ -352,10 +366,12 @@ export class AmazonAdsConnector extends MigratedDataConnector<
     reportInfo: any,
     reportStatus: any
   ) {
-    let downloadUrl = reportStatus.url; // v3
-    if (reportStatus.location) {
+    const status = reportStatus.reportStatus;
+    console.log('reportStatus', status);
+    let downloadUrl = status.url; // v3
+    if (status.location) {
       // v2
-      const res = await fetch(reportStatus.location, {
+      const res = await fetch(status.location, {
         headers: {
           'Amazon-Advertising-API-ClientId': account.token.clientId,
           'Amazon-Advertising-API-Scope': config.profile_id,
@@ -369,10 +385,11 @@ export class AmazonAdsConnector extends MigratedDataConnector<
 
     const content = await new RemoteUnZipper(downloadUrl as string, 'gz').load();
     console.info('done downloading');
+    const fixed = this.fixIds(content as string);
 
-    const report = this.fieldsMapper.buildData(JSON.parse(content as string));
+    const report = this.fieldsMapper.buildData(JSON.parse(fixed as string));
 
-    if (reportStatus.location) {
+    if (status.location) {
       // v2
       // report is only for one day
       const end = toShortISO(dateRange.end);
@@ -381,25 +398,54 @@ export class AmazonAdsConnector extends MigratedDataConnector<
       });
     }
 
+    switch (reportStatus.type) {
+      case 'performance_campaigns':
+      case 'performance_adGroups':
+      case 'performance_placement':
+        if (config.campaignType === 'sp') {
+          report.forEach((datum: any) => {
+            datum.campaignStrategy = campaignBiddingStrategy[datum.biddingStrategy];
+            delete datum.biddingStrategy;
+          });
+        }
+        break;
+      case 'performance_keywords':
+        report.forEach((datum: any) => {
+          datum.keywordId = datum.targetId;
+          datum.keywordText = config.campaignType === 'sp' ? datum.targetingExpression : datum.keywordText;
+          delete datum.targetId;
+          delete datum.targetingExpression;
+        });
+        break;
+    }
+
     return new DataResponse(report);
   }
 
-  buildCampaignsData(data: any[], type: 'seller' | 'vendor', campaignType: string): any[] {
-    return data.map(datum => {
+  buildCampaignsData(res: any, campaignType: string, type: 'seller' | 'vendor'): any[] {
+    return res.map((datum: any) => {
       datum.campaignName = datum.name;
       delete datum.name;
-
-      datum.campaignTargetingType = datum.targetingType; // #3527
-      delete datum.targetingType;
 
       delete datum.bidding;
       delete datum.creative;
       delete datum.dynamicBidding;
+      delete datum.smartDefault;
 
       if (campaignType === 'sp') {
+        datum.campaignTargetingType = datum.targetingType; // #3527
         datum.dailyBudget = datum.budget.budget;
         delete datum.budget;
-      } else {
+        delete datum.targetingType;
+      }
+
+      if (campaignType === 'sb') {
+        datum.isMultiAdGroupsEnabled = datum.isMultiAdGroupsEnabled ? 1 : 0;
+        datum.newCampaignId = datum.campaignId;
+        datum.campaignId = parseInt(datum.campaignId);
+      }
+
+      if (campaignType === 'sd') {
         // build date fields from YYYYMMDD
         ['startDate', 'endDate'].forEach(d => {
           if (datum[d]) {
@@ -416,8 +462,21 @@ export class AmazonAdsConnector extends MigratedDataConnector<
     });
   }
 
-  buildAdGroupsData(data: any[]): any[] {
-    return data.map(datum => {
+  buildAdGroupsData(res: any, campaignType: string): any[] {
+    if (campaignType === 'sb') {
+      return res.map((datum: any) => {
+        datum.adGroupName = datum.name;
+        datum.newAdGroupId = datum.adGroupId;
+        datum.adGroupId = parseInt(datum.adGroupId);
+        datum.newCampaignId = datum.campaignId;
+        datum.campaignId = parseInt(datum.campaignId);
+        delete datum.name;
+
+        return datum;
+      });
+    }
+
+    return res.map((datum: any) => {
       datum.adGroupName = datum.name;
       delete datum.name;
 
@@ -425,6 +484,30 @@ export class AmazonAdsConnector extends MigratedDataConnector<
     });
   }
 
+  buildHeaders(config: any, account: AmazonAdsAccount): Promise<any> {
+    const headers: any = {
+      'Amazon-Advertising-API-ClientId': account.token.clientId,
+      'Amazon-Advertising-API-Scope': config.profile_id,
+      Authorization: 'Bearer ' + account.token.access_token,
+    };
+    if (config.campaignType === 'sd') {
+      return headers;
+    }
+    const singularType = config.type.slice(0, -1);
+    const contentType =
+      config.campaignType === 'sp'
+        ? `application/vnd.sp${singularType}.v3+json`
+        : `application/vnd.sb${singularType}resource.v4+json`;
+
+    headers['Accept'] = contentType;
+    headers['Content-Type'] = contentType;
+
+    return headers;
+  }
+
+  isSPorSB(campaignType: string): boolean {
+    return campaignType === 'sp' || campaignType === 'sb';
+  }
   async reportData(account: AmazonAdsAccount, dateRange: DateRange, config: AmazonAdsReportDataConfig) {
     const profile = (account.profiles || []).find(a => a.id === config.profile_id);
     if (!profile) {
@@ -438,28 +521,24 @@ export class AmazonAdsConnector extends MigratedDataConnector<
       type,
       path,
       metrics: string[] = [];
+    const campaignType = config.campaignType;
     switch (config.type) {
       case 'campaigns':
       case 'adGroups':
-        const headers: any = {
-          'Amazon-Advertising-API-ClientId': account.token.clientId,
-          'Amazon-Advertising-API-Scope': config.profile_id,
-          Authorization: 'Bearer ' + account.token.access_token,
-        };
-
         let method,
           otherParams = {};
-        if (config.campaignType === 'sp') {
+        const headers = this.buildHeaders(config, account);
+        if (this.isSPorSB(campaignType)) {
           // https://advertising.amazon.com/API/docs/en-us/sponsored-products/3-0/openapi/prod#tag/Campaigns/operation/ListSponsoredProductsCampaigns
           if (config.page) {
             body.nextToken = config.page;
           }
+          body.stateFilter = {
+            include: ['ARCHIVED', 'PAUSED', 'ENABLED'],
+          };
 
-          const singularType = config.type.slice(0, -1);
-          const contentType = `application/vnd.sp${singularType}.v3+json`;
-          headers['Accept'] = contentType;
-          headers['Content-Type'] = contentType;
-          path = `${amazonAdsRegions[account.token.region].apiUrl}${config.campaignType}/${config.type}/list`;
+          const version = config.campaignType !== 'sp' ? '/v4' : '';
+          path = `${amazonAdsRegions[account.token.region].apiUrl}${config.campaignType}${version}/${config.type}/list`;
           method = 'POST';
         } else {
           body = null;
@@ -476,16 +555,16 @@ export class AmazonAdsConnector extends MigratedDataConnector<
 
         switch (config.type) {
           case 'campaigns':
-            if (config.campaignType === 'sp') {
+            if (this.isSPorSB(campaignType)) {
               res = res.campaigns;
             }
-            report = this.buildCampaignsData(res, profile.type, config.campaignType);
+            report = this.buildCampaignsData(res, config.campaignType, profile.type);
             break;
           case 'adGroups':
-            if (config.campaignType === 'sp') {
+            if (this.isSPorSB(campaignType)) {
               res = res.adGroups;
             }
-            report = this.buildAdGroupsData(res);
+            report = this.buildAdGroupsData(res, config.campaignType);
             break;
         }
 
@@ -506,7 +585,7 @@ export class AmazonAdsConnector extends MigratedDataConnector<
 
         let daysLimit = 60; // v2
 
-        if (config.campaignType === 'sp') {
+        if (campaignType === 'sp') {
           // v3
           daysLimit = 95;
         }
@@ -521,7 +600,7 @@ export class AmazonAdsConnector extends MigratedDataConnector<
         let additionalMetrics: any[] = [];
 
         // v3 https://advertising.amazon.com/API/docs/en-us/reporting/v3/report-types
-        if (config.campaignType === 'sp') {
+        if (campaignType === 'sp') {
           let groupBy: any[] = [];
           let reportTypeId = '';
           let filters: any[] = [];
@@ -533,11 +612,13 @@ export class AmazonAdsConnector extends MigratedDataConnector<
             case 'performance_campaigns':
               groupBy = ['campaign'];
               reportTypeId = 'spCampaigns';
+              metrics = metrics.concat(spCampaignReportIdFields);
+
               break;
             case 'performance_adGroups':
               groupBy = ['adGroup', 'campaign'];
               reportTypeId = 'spCampaigns';
-              metrics = metrics.concat(additionalMetrics);
+              metrics = metrics.concat(additionalMetrics, spCampaignReportIdFields);
               break;
             case 'performance_productAds':
               groupBy = ['advertiser'];
@@ -561,6 +642,7 @@ export class AmazonAdsConnector extends MigratedDataConnector<
             case 'performance_placement':
               groupBy = ['campaign', 'campaignPlacement'];
               reportTypeId = 'spCampaigns';
+              metrics = metrics.concat(spCampaignReportIdFields);
               break;
             case 'performance_targets':
               groupBy = ['searchTerm'];
@@ -617,7 +699,7 @@ export class AmazonAdsConnector extends MigratedDataConnector<
           switch (config.type) {
             case 'performance_keywords':
               body['segment'] = 'query';
-              if (config.campaignType === 'sb') {
+              if (campaignType === 'sb') {
                 metrics = [
                   'campaignId',
                   'clicks',
@@ -638,14 +720,14 @@ export class AmazonAdsConnector extends MigratedDataConnector<
               }
               break;
             case 'performance_asins':
-              metrics = amazonAdsAsinsReportMetrics[config.campaignType] as string[];
+              metrics = amazonAdsAsinsReportMetrics[campaignType] as string[];
               if (profile.type === 'seller') {
                 metrics.push('sku'); // sku field supported only for sellers (not for vendors)
               }
               break;
           }
 
-          if (config.campaignType === 'sb') {
+          if (campaignType === 'sb') {
             // include video campaigns (SBV)
             body['creativeType'] = 'all';
           }
@@ -655,8 +737,8 @@ export class AmazonAdsConnector extends MigratedDataConnector<
             body['tactic'] = config.tactic;
           }
 
-          version = config.campaignType === 'sd' ? '' : 'v2/';
-          type = config.campaignType === 'sb' ? 'hsa' : config.campaignType;
+          version = campaignType === 'sd' ? '' : 'v2/';
+          type = campaignType === 'sb' ? 'hsa' : campaignType;
           path = `${amazonAdsRegions[account.token.region].apiUrl}${version}${type}/${recordType}/report`;
           body = {
             reportDate: toShortISO(dateRange.end).split('-').join(''), // only one day YYYYMMDD
@@ -678,7 +760,7 @@ export class AmazonAdsConnector extends MigratedDataConnector<
         );
 
         res = req.data;
-        return new AsyncDataResponse(res.reportId);
+        return new AsyncDataResponse({reportId: res.reportId, type: config.type});
       default:
         throw new Error('Must supply type');
     }

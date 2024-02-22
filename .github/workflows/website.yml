@@ -40,7 +40,7 @@ jobs:
         run: npm run build:prod
 
       - name: Archive dist
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: build-dist
           path: packages/website/dist
@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Download built dist artifact
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: build-dist
           path: packages/website/dist

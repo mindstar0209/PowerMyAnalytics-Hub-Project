@@ -1,0 +1,46 @@
+name: Shared
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/actions/dependencies/action.yml'
+      - '.github/workflows/shared.yml'
+      - 'packages/shared/**'
+  pull_request:
+    branches: [master]
+    paths:
+      - '.github/actions/dependencies/action.yml'
+      - '.github/workflows/shared.yml'
+      - 'packages/shared/**'
+
+jobs:
+  build:
+    name: Build Code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/dependencies
+
+      - name: Install dependencies
+        working-directory: packages/shared
+        run: npm install
+
+      - name: Analyze code style
+        if: ${{ !env.ACT }} # This step excluded when running the workflow manually using nektos/act/
+        working-directory: packages/shared
+        run: npm run lint
+
+      - name: Build code
+        if: ${{ !env.ACT }}
+        working-directory: packages/shared
+        run: npm run build:v4
+
+      - name: Check for type errors
+        if: ${{ !env.ACT }}
+        working-directory: packages/shared
+        run: npm run _tsc
+
+      - name: Run tests
+        working-directory: packages/shared
+        run: npm run test:utils

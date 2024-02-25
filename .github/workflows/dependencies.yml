@@ -25,5 +25,5 @@ jobs:
           branch: 'dependencies-update'
           commit-message: 'chore(dependencies): update all dependencies to latest'
           author: 'Github Actions <actions@github.com>'
-          assignees: AmitMY
+          assignees: talgryn
           auto-merge: squash

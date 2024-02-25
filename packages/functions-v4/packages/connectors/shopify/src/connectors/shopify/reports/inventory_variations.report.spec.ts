@@ -52,7 +52,10 @@ describe('ShopifyInventoryVariationsReport', () => {
 
   describe('build data', () => {
     it('should have product id field', async () => {
-      const generator = mapGenerator([{__parentId: 'gid://shopify/Product/108828309'}], (row: any) => row);
+      const generator = mapGenerator(
+        [{__parentId: 'gid://shopify/Product/108828309', sku: 'some-sku'}],
+        (row: any) => row
+      );
       const req = await report.buildData(generator);
 
       const res: any[] = Array.from(req);
@@ -89,20 +92,26 @@ describe('ShopifyInventoryVariationsReport', () => {
             sku: 'some-sku',
           },
           {
+            __parentId: 'gid://shopify/ProductVariant/428998665',
             location: {
               name: 'some-name',
               address: {city: 'some-city', country: 'some-country', province: 'some-province'},
             },
-            __parentId: 'gid://shopify/ProductVariant/428998665',
+            available: 2,
+            quantities: [
+              {
+                quantity: 2,
+              },
+            ],
           },
         ],
         (row: any) => row
       );
       const req = await report.buildData(generator);
       const res: any[] = Array.from(req);
-      console.log(res);
 
       expect(res[1].location.name).toEqual('some-name');
+      expect(res[1].on_hand).toEqual(4);
       expect(res[1].location).not.toHaveProperty('__parentId');
     });
   });

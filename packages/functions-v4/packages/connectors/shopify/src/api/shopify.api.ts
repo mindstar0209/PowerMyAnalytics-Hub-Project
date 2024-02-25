@@ -498,6 +498,9 @@ export class ShopifyAPIClient {
                               province
                             }
                           }
+                          quantities(names: "committed") {
+                        quantity
+                      }
                           available
                           incoming
                           updatedAt

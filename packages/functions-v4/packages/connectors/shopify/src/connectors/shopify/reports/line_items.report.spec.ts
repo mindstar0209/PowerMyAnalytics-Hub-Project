@@ -26,10 +26,16 @@ describe('ShopifyLineItemsReport', () => {
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ordersAndLineItemsReport.json'))));
   });
 
-  it('should get the correct report queries', async () => {
-    const queries = report.reportQueries(account as any);
+  it('should get empty queries', async () => {
+    const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{shop_id: '123456'}]);
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the correct report queries', async () => {
+    const reportQueries = report.reportQueries(account as any);
+
+    expect(reportQueries).toEqual([{shop_id: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {

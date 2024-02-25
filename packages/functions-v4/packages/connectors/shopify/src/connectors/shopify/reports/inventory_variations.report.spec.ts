@@ -51,12 +51,11 @@ describe('ShopifyInventoryVariationsReport', () => {
   });
 
   describe('build data', () => {
-    fit('should have product id field', async () => {
+    it('should have product id field', async () => {
       const generator = mapGenerator([{__parentId: 'gid://shopify/Product/108828309'}], (row: any) => row);
       const req = await report.buildData(generator);
 
       const res: any[] = Array.from(req);
-      console.log(1111, res);
 
       expect(res[0].product_id).toBeDefined();
       expect(res[0].product_id).toEqual('108828309');
@@ -69,6 +68,7 @@ describe('ShopifyInventoryVariationsReport', () => {
           {
             __parentId: 'gid://shopify/Product/108828309',
             title: 'some-title',
+            sku: 'some-sku',
           },
         ],
         (row: any) => row
@@ -78,6 +78,32 @@ describe('ShopifyInventoryVariationsReport', () => {
 
       expect(res[0].variantTitle).toEqual('some-title');
       expect(res[0].title).not.toBeDefined();
+    });
+
+    it('should build location datum', async () => {
+      const generator = mapGenerator(
+        [
+          {
+            __parentId: 'gid://shopify/Product/108828309',
+            title: 'some-title',
+            sku: 'some-sku',
+          },
+          {
+            location: {
+              name: 'some-name',
+              address: {city: 'some-city', country: 'some-country', province: 'some-province'},
+            },
+            __parentId: 'gid://shopify/ProductVariant/428998665',
+          },
+        ],
+        (row: any) => row
+      );
+      const req = await report.buildData(generator);
+      const res: any[] = Array.from(req);
+      console.log(res);
+
+      expect(res[1].location.name).toEqual('some-name');
+      expect(res[1].location).not.toHaveProperty('__parentId');
     });
   });
 

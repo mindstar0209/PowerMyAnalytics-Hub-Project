@@ -29,4 +29,3 @@ packages/_deploy/src/playground.ts
 
 packages/database/.vscode/
 /.cache/
-playgroundRunResult.json

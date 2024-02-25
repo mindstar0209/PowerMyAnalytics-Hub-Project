@@ -23,12 +23,14 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
     const orders: any = [];
     const lineItemsReport: any = [];
     ordersAndLineItems.map((datum: any) => {
+      const date = datum.processed_at.substring(0, 19);
+      const order_id = datum.id;
       const onlyGiftCards = datum.line_items.every((li: any) => li.gift_card === true);
       if (onlyGiftCards) {
         orders.push({
-          date: datum.processed_at.substring(0, 19),
-          order_id: datum.id,
-          entity_id: datum.id,
+          date,
+          order_id,
+          entity_id: order_id,
           order_discount_amount: 0,
           order_total_discount_amount: 0,
           order_shipping_amount: 0,
@@ -90,9 +92,9 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
 
         // Order row
         orders.push({
-          date: datum.processed_at.substring(0, 19),
-          order_id: datum.id,
-          entity_id: datum.id, // required for define unique row, now that orders and refunds are in the same table.
+          date,
+          order_id,
+          entity_id: order_id, // required for define unique row, now that orders and refunds are in the same table.
           order_discount_amount: -discountAmount,
           order_total_discount_amount: -totalDiscountAmount,
           order_shipping_amount: shippingAmount,
@@ -136,8 +138,8 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
 
             orders.push({
               date: r.created_at.substring(0, 19),
-              order_id: datum.id,
-              entity_id: datum.id + '_' + r.id,
+              order_id,
+              entity_id: order_id + '_' + r.id,
               order_discount_amount: 0,
               order_total_discount_amount: 0,
               order_shipping_amount: refundShipping,
@@ -154,37 +156,26 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
       }
 
       // line items rows
-      let line_item_net_amount: number,
-        discount: number,
-        line_item_taxes: number,
-        line_item_total_amount: number,
-        fulfillmentStatus,
-        line_item_id,
-        requiresShipping;
-
+      let line_item_total_amount;
       datum.line_items.map((line: any) => {
         const {taxable, quantity, sku, title, vendor} = line;
         const product_id = line.product_id;
-        fulfillmentStatus = line.fulfillment_status;
-        line_item_id = line.id;
-        requiresShipping = line.requires_shipping;
 
         if (line.gift_card) {
           lineItemsReport.push({
-            line_item_amount: 0,
+            date,
+            order_id,
+            line_item_id: line.id,
+            line_item_amount: Number(line.price_set.shop_money.amount),
             line_item_gross_amount: 0,
             line_item_net_amount: 0,
             line_item_total_amount: 0,
-            fulfillmentStatus,
             line_item_taxes: 0,
             line_item_discount: 0,
+            fulfillmentStatus: line.fulfillment_status,
             taxable,
             quantity,
-            order_id: datum.id,
-            date: datum.processed_at,
-            sku,
-            line_item_id,
-            requiresShipping,
+            requiresShipping: line.requires_shipping,
             product_id,
             product: {
               title,
@@ -192,49 +183,47 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
             },
           });
         } else {
-          requiresShipping = line.requires_shipping;
-          line_item_taxes = line.tax_lines.reduce(
+          const line_item_taxes = line.tax_lines.reduce(
             (sum: number, tax: any) => sum + Number(tax.price_set.shop_money.amount),
             0
           );
 
-          // let vat: boolean;
-          let vatRate = 0;
-          if (
-            datum.taxes_included &&
-            line.tax_lines.length &&
-            vatNames.includes(line.tax_lines[0].title.toUpperCase())
-          ) {
-            // vat = true;
-            vatRate = line.tax_lines[0].rate;
-          }
-          discount = Number(
+          let discount = Number(
             line.discount_allocations?.reduce(
               (sum: number, discounts: any) => sum + Number(discounts.amount_set.shop_money.amount),
               0
             )
           );
           line_item_total_amount = Number(line.price_set.shop_money.amount) - discount;
-          line_item_net_amount = line_item_total_amount - line_item_taxes;
+          let vatRate = 0;
+          if (
+            datum.taxes_included &&
+            line.tax_lines.length &&
+            vatNames.includes(line.tax_lines[0].title.toUpperCase())
+          ) {
+            vatRate = line.tax_lines[0].rate;
+          }
           discount = discount / (1 + vatRate);
+
           const line_item_gross_amount = line_item_total_amount - line_item_taxes + discount;
+          const line_item_net_amount = line_item_total_amount - line_item_taxes;
 
           // line item row
           lineItemsReport.push({
-            line_item_amount: Number(line.price),
+            date,
+            order_id,
+            line_item_id: line.id,
+            line_item_amount: Number(line.price_set.shop_money.amount),
             line_item_gross_amount,
             line_item_net_amount,
             line_item_total_amount,
-            fulfillmentStatus,
             line_item_taxes,
             line_item_discount: -discount,
+            fulfillmentStatus: line.fulfillment_status,
             taxable,
             quantity,
-            order_id: datum.id,
-            date: datum.processed_at,
             sku,
-            line_item_id,
-            requiresShipping,
+            requiresShipping: line.requires_shipping,
             product_id,
             product: {
               title,
@@ -244,23 +233,23 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
         }
       });
 
-      // refund row
-      datum.refunds.map((refundInfo: any) =>
-        refundInfo.refund_line_items.map((rl: any) => {
+      // line items refund rows
+      datum.refunds.map((refund: any) =>
+        refund.refund_line_items.map((rl: any) => {
           const returns = -Number(rl.subtotal_set.shop_money.amount);
           const taxReturn = Number(rl.total_tax_set.shop_money.amount);
 
           lineItemsReport.push({
-            line_item_amount: rl.line_item.price_set.shop_money.amount,
-            line_item_id: rl.id,
-            line_item_return: returns,
-            order_id: datum.refunds[0].order_id,
             date: datum.refunds[0].processed_at,
+            order_id: datum.refunds[0].order_id,
+            line_item_id: rl.id,
+            line_item_amount: rl.line_item.price_set.shop_money.amount,
+            line_item_return: returns,
             line_item_net_amount: returns + taxReturn,
             line_item_total_amount: returns,
+            line_item_taxes: -taxReturn,
             product_id: rl.line_item.product_id,
             sku: rl.line_item.sku,
-            line_item_taxes: -taxReturn,
           });
         })
       );
@@ -275,34 +264,33 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
         }
         let line_item_shipping = Number(datum.shipping_lines[0]?.price_set.shop_money.amount) / (1 + vatRate);
 
-        line_item_taxes = Number(
-          datum.shipping_lines[0].tax_lines.reduce(
-            (sum: number, tax: any) => sum + Number(tax.price_set.shop_money.amount),
-            0
-          )
-        );
+        let lineItemShippingTaxes = 0;
+        datum.shipping_lines.forEach((sl: any) => {
+          sl.tax_lines.forEach((tl: any) => {
+            lineItemShippingTaxes += Number(tl.price_set.shop_money.amount);
+          });
+        });
 
-        const line_item_discount = 0;
         if (datum.estimated_taxes) {
           // free shipping
           line_item_total_amount = 0;
           line_item_shipping = 0;
         } else {
-          line_item_total_amount = Number(line_item_shipping) + line_item_taxes;
+          line_item_total_amount = line_item_shipping + lineItemShippingTaxes;
         }
 
         // shipping row
         lineItemsReport.push({
+          date,
+          order_id,
           line_item_id: datum.shipping_lines[0].id,
-          order_id: datum.id,
           line_item_total_amount,
           line_item_gross_amount: 0,
           line_item_net_amount: 0,
-          date: datum.processed_at,
           orders: 1,
           line_item_shipping,
-          line_item_discount,
-          line_item_taxes,
+          line_item_discount: 0,
+          line_item_taxes: lineItemShippingTaxes,
           // TODO how to set those values null
           product_id: (1 + Math.random()) * 1000 * datum.id,
           sku: (1 + Math.random()) * 1000 * datum.id,
@@ -315,16 +303,16 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
           datum.refunds[0].order_adjustments[0].kind === 'shipping_refund'
         ) {
           lineItemsReport.push({
+            date,
+            order_id,
             line_item_id: datum.shipping_lines[0].id,
-            order_id: datum.id,
             line_item_total_amount: -line_item_total_amount,
             line_item_gross_amount: 0,
             line_item_net_amount: 0,
-            date: datum.processed_at,
-            orders: 1,
+            orders: 0,
             line_item_shipping: -line_item_shipping,
-            line_item_discount,
-            line_item_taxes,
+            line_item_discount: 0,
+            line_item_taxes: -lineItemShippingTaxes,
             // TODO how to set those values null
             product_id: (1 + Math.random()) * 1000 * datum.id,
             sku: (1 + Math.random()) * 1000 * datum.id,

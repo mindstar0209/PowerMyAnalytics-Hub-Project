@@ -114,7 +114,7 @@ describe('ShopifyLineItemsReport', () => {
     data[0].line_items[0].gift_card = true;
 
     const res = await report.report(account, dateRange, config);
-    expect(res.data[0].line_item_amount).toEqual(0);
+    expect(res.data[0].line_item_amount).toEqual(30);
     expect(res.data[0].line_item_discount).toEqual(0);
   });
 });

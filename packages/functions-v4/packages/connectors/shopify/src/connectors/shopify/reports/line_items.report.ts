@@ -26,6 +26,6 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
   }
 
   reportQueries(account: ShopifyAccount): Dictionary[] {
-    return [{shop_id: account.id}];
+    return super.queries(account);
   }
 }

@@ -6,14 +6,12 @@ on:
     paths:
       - '.github/actions/dependencies/action.yml'
       - '.github/workflows/functions.yml'
-      - 'packages/shared/**'
       - 'packages/functions/**'
   pull_request:
     branches: [master]
     paths:
       - '.github/actions/dependencies/action.yml'
       - '.github/workflows/functions.yml'
-      - 'packages/shared/**'
       - 'packages/functions/**'
 
 jobs:

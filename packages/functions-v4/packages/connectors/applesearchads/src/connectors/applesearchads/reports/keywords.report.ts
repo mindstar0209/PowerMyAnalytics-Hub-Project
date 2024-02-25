@@ -24,27 +24,32 @@ export class AppleSearchAdsKeywordsReport extends AppleSearchAdsBaseInsightsRepo
         const campaignId = datum.metadata.campaignId;
         const adGroupId = datum.metadata.adGroupId;
         const adId = datum.metadata.adId;
+        const keywordId = datum.metadata.keywordId;
+        const keyword = datum.metadata.keyword;
+        const keywordStatus = datum.metadata.keywordStatus;
+        const keywordDisplayStatus = datum.metadata.keywordDisplayStatus;
 
         console.log(datum.granularity);
-        // // When no data provided by the API only the date field return
-        // if (Object.keys(ad.granularity[0]).length > 1) {
-        //   return ad.granularity.map((datum: any) => {
-        //     datum.campaignId = campaignId;
-        //     datum.adGroupId = adGroupId;
-        //     datum.adId = adId;
-        //     delete datum.avgCPT;
-        //     delete datum.avgCPA;
-        //     delete datum.conversionRate;
-        //
-        //     return datum;
-        //   });
-        // } else {
-        //   // padding only on first page with start and end date
-        //   return [
-        //     {date: toShortISO(dateRange.start), campaignId, adGroupId, adId},
-        //     {date: toShortISO(dateRange.end), campaignId, adGroupId, adId},
-        //   ];
-        // }
+        console.log(datum.metadata);
+        // When no data provided by the API only the date field return
+        if (Object.keys(datum.granularity[0]).length > 1) {
+          return datum.granularity.map((datum: any) => {
+            //     datum.campaignId = campaignId;
+            //     datum.adGroupId = adGroupId;
+            //     datum.adId = adId;
+            //     delete datum.avgCPT;
+            //     delete datum.avgCPA;
+            //     delete datum.conversionRate;
+            //
+            //     return datum;
+          });
+          // } else {
+          //   // padding only on first page with start and end date
+          //   return [
+          //     {date: toShortISO(dateRange.start), campaignId, adGroupId, adId},
+          //     {date: toShortISO(dateRange.end), campaignId, adGroupId, adId},
+          //   ];
+        }
       })
       .flatten(1);
   }

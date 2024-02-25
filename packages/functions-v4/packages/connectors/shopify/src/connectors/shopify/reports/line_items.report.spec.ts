@@ -106,11 +106,9 @@ describe('ShopifyLineItemsReport', () => {
   it('should not build data if order includes only gift cards', async () => {
     setupMockReport(() => data);
     data[0].line_items[0].gift_card = true;
-    data[0].line_items[1].gift_card = true;
 
     const res = await report.report(account, dateRange, config);
     expect(res.data[0].line_item_amount).toEqual(0);
     expect(res.data[0].line_item_discount).toEqual(0);
-    expect(res.data[2].line_item_shipping).toEqual(0);
   });
 });

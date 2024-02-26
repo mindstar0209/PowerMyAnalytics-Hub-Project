@@ -21,11 +21,11 @@ jobs:
     outputs:
       test-scripts: ${{ steps.generate-test-scripts.outputs.test-scripts }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/dependencies
 
       - name: Cache node_modules
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: |
             packages/functions-v4/node_modules
@@ -68,11 +68,11 @@ jobs:
       matrix:
         test: ${{ fromJson(needs.build.outputs.test-scripts) }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/dependencies
 
       - name: Cache node_modules
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: packages/functions-v4/node_modules
           key: functions-v4-${{ runner.os }} # Key is generic as for frequent package updates

@@ -57,7 +57,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   constructor(
     protected database: FirebaseDatabase,
     protected firestore: FirebaseFirestore,
-    protected auth: FirebaseAuth,
+    public auth: FirebaseAuth,
     protected storage: Storage
   ) {}
 

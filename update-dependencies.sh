@@ -16,4 +16,4 @@ npx ncu --cwd . -u --reject $REJECT
 npx ncu --cwd packages/website -u --reject $REJECT,$REJECT_ANGULAR,$REJECT_ANGULAR_DEVKIT,$REJECT_ANGULAR_ESLINT,$REJECT_NGNEAT
 npx ncu --cwd packages/sheets -u --reject $REJECT,$REJECT_ANGULAR,$REJECT_ANGULAR_DEVKIT,$REJECT_ANGULAR_ESLINT
 npx ncu --cwd packages/shared -u --reject $REJECT
-npm install
+npm install --legacy-peer-deps

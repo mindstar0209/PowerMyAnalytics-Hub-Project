@@ -964,7 +964,7 @@ export class Tasker {
       throw new ServerError('No runner of this type exists');
     }
 
-    console.log('GetTing active organizations');
+    console.log('Getting active organizations');
     const activateOrganizations = new Set(await organizationsService.listActiveIds());
     console.log('Active organizations', activateOrganizations.size);
 

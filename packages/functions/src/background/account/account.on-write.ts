@@ -41,22 +41,39 @@ export class OnWriteAccount extends OnWriteDocument {
     };
   }
 
+  logConnectorType(type: string) {
+    console.log(`Connector: ${type}`);
+  }
+
+  logUnsupportedConnector(type: string) {
+    console.log(`Connector ${type} is migrated, will not create v3 tasks`);
+  }
+
   async onCreate(): Promise<any> {
     const account: ProviderAccountDocument = this.snapshot.after.data() as ProviderAccountDocument;
 
     const connectors = this.getAccountConnectors(account);
-    let tasks = connectors.map(c => c.getConfigTask(account, true));
 
-    // Add account tasks for accounts with no config
+    let tasks: InitialTask[] = [];
     await Promise.all(
-      connectors
-        .filter(c => !c.configMainKey)
-        .map(async c => {
+      connectors.map(async c => {
+        this.logConnectorType(c.type);
+
+        if (c.isV4Migrated) {
+          this.logUnsupportedConnector(c.type);
+          return;
+        }
+
+        tasks.push(c.getConfigTask(account, true));
+
+        if (!c.configMainKey) {
+          // Add account tasks only for accounts with no sub-accounts
           const defaultDateRange = this.initialDateRange(c);
 
           const queries = c.queries(account);
           tasks = tasks.concat(c.getAccountTasks(account, defaultDateRange, queries, false));
-        })
+        }
+      })
     );
 
     for (const task of tasks) {
@@ -74,6 +91,13 @@ export class OnWriteAccount extends OnWriteDocument {
 
     await Promise.all(
       this.getAccountConnectors(after).map(async connector => {
+        this.logConnectorType(connector.type);
+
+        if (connector.isV4Migrated) {
+          this.logUnsupportedConnector(connector.type);
+          return;
+        }
+
         // Check if there are any new tasks to run, from this change.
         const beforeQueries: Dictionary<any[]> = (await connector.queries(before)) as Dictionary<any[]>;
         const afterQueries: Dictionary<any[]> = (await connector.queries(after)) as Dictionary<any[]>;

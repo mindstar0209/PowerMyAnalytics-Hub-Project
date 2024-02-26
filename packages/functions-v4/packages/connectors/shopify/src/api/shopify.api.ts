@@ -31,7 +31,7 @@ export class ShopifyAPIClient {
 
     console.info('Requesting Shopify async', query);
 
-    const graphQLClient = new GraphQLClient(`https://${token.shop_id}.myshopify.com/admin/api/2022-01/graphql.json`, {
+    const graphQLClient = new GraphQLClient(`https://${token.shop_id}.myshopify.com/admin/api/2024-01/graphql.json`, {
       fetch, // fix for serve:functions failed with "XMLHttpRequest is not defined" -> https://github.com/prisma-labs/graphql-request/issues/399#issuecomment-1278272186
       headers: this.headers(),
     });
@@ -471,6 +471,7 @@ export class ShopifyAPIClient {
     const innerQuery = `variants {
               edges {
                 node {
+                  id
                   sku
                   price
                   title
@@ -485,6 +486,27 @@ export class ShopifyAPIClient {
                     }
                     harmonizedSystemCode
                     countryCodeOfOrigin
+                    inventoryLevels {
+                      edges {
+                        node {
+                          location {
+                            id
+                            name
+                            address {
+                              city
+                              country
+                              province
+                            }
+                          }
+                          quantities(names: "committed") {
+                        quantity
+                      }
+                          available
+                          incoming
+                          updatedAt
+                        }
+                      }
+                    }
                   }
                 }
               }

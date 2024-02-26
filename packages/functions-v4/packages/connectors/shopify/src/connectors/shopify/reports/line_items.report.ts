@@ -18,7 +18,7 @@ export class ShopifyLineItemsReport extends BaseShopifyOrdersAndLineItemsReport 
   async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyBaseReportConfig) {
     const report = await super.report(account, dateRange, config);
 
-    return new DataResponse(report.data.lineItemsReport);
+    return new DataResponse(report.data.lineItems);
   }
 
   queries(account: ShopifyAccount) {

@@ -18,13 +18,13 @@ describe('ShopifyBaseOrdersAndLineItemsReports', () => {
     report = new MockShopifyOrdersAndLineItemsBaseReport();
   });
 
-  it('should get the correct report queries', async () => {
+  it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([{shop_id: '123456'}]);
   });
 
-  it('should get empty queries', async () => {
+  it('should get empty report queries', async () => {
     const reportQueries = report.reportQueries(account as any);
 
     expect(reportQueries).toEqual([]);

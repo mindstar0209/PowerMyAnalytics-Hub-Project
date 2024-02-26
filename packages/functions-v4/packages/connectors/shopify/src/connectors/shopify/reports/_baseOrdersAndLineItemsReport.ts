@@ -21,7 +21,7 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
     const ordersAndLineItems = await client.ordersAndLineItemsRequest(dateRange);
 
     const orders: any = [];
-    const lineItemsReport: any = [];
+    const lineItems: any = [];
     ordersAndLineItems.map((datum: any) => {
       const date = datum.processed_at.substring(0, 19);
       const order_id = datum.id;
@@ -155,14 +155,14 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
         }
       }
 
-      // line items rows
+      // line items report
       let line_item_total_amount;
       datum.line_items.map((line: any) => {
         const {taxable, quantity, sku, title, vendor} = line;
         const product_id = line.product_id;
 
         if (line.gift_card) {
-          lineItemsReport.push({
+          lineItems.push({
             date,
             order_id,
             line_item_id: line.id,
@@ -208,8 +208,8 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
           const line_item_gross_amount = line_item_total_amount - line_item_taxes + discount;
           const line_item_net_amount = line_item_total_amount - line_item_taxes;
 
-          // line item row
-          lineItemsReport.push({
+          // line item rows
+          lineItems.push({
             date,
             order_id,
             line_item_id: line.id,
@@ -233,13 +233,13 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
         }
       });
 
-      // line items refund rows
+      // Item refund rows
       datum.refunds.map((refund: any) =>
         refund.refund_line_items.map((rl: any) => {
           const returns = -Number(rl.subtotal_set.shop_money.amount);
           const taxReturn = Number(rl.total_tax_set.shop_money.amount);
 
-          lineItemsReport.push({
+          lineItems.push({
             date: datum.refunds[0].processed_at,
             order_id: datum.refunds[0].order_id,
             line_item_id: rl.id,
@@ -280,10 +280,12 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
         }
 
         // shipping row
-        lineItemsReport.push({
+        const line_item_id = datum.shipping_lines[0].id;
+
+        lineItems.push({
           date,
           order_id,
-          line_item_id: datum.shipping_lines[0].id,
+          line_item_id,
           line_item_total_amount,
           line_item_gross_amount: 0,
           line_item_net_amount: 0,
@@ -291,21 +293,15 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
           line_item_shipping,
           line_item_discount: 0,
           line_item_taxes: lineItemShippingTaxes,
-          // TODO how to set those values null
-          product_id: (1 + Math.random()) * 1000 * datum.id,
-          sku: (1 + Math.random()) * 1000 * datum.id,
+          product_id: datum.id + line_item_id,
+          sku: datum.id + line_item_id,
         });
 
-        if (
-          datum.refunds[0] &&
-          datum.refunds[0].order_adjustments &&
-          datum.refunds[0].order_adjustments[0] &&
-          datum.refunds[0].order_adjustments[0].kind === 'shipping_refund'
-        ) {
-          lineItemsReport.push({
+        if (datum.refunds[0]?.order_adjustments[0]?.kind === 'shipping_refund') {
+          lineItems.push({
             date,
             order_id,
-            line_item_id: datum.shipping_lines[0].id,
+            line_item_id,
             line_item_total_amount: -line_item_total_amount,
             line_item_gross_amount: 0,
             line_item_net_amount: 0,
@@ -313,9 +309,8 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
             line_item_shipping: -line_item_shipping,
             line_item_discount: 0,
             line_item_taxes: -lineItemShippingTaxes,
-            // TODO how to set those values null
-            product_id: (1 + Math.random()) * 1000 * datum.id,
-            sku: (1 + Math.random()) * 1000 * datum.id,
+            product_id: datum.id + line_item_id,
+            sku: datum.id + line_item_id,
           });
         }
       }
@@ -323,7 +318,7 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
 
     return new DataResponse({
       orders,
-      lineItemsReport,
+      lineItems,
     });
   }
 

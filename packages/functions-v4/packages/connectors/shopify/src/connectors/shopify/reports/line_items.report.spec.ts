@@ -77,7 +77,6 @@ describe('ShopifyLineItemsReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    console.log(res.data);
 
     expect(res.data[0].line_item_id).toEqual(12611666935971);
     expect(res.data[0].order_id).toEqual(5198501609635);
@@ -88,7 +87,7 @@ describe('ShopifyLineItemsReport', () => {
     expect(res.data[0]).not.toHaveProperty('orders');
   });
 
-  it('should build return line', async () => {
+  it('should build item return line', async () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
@@ -98,7 +97,7 @@ describe('ShopifyLineItemsReport', () => {
     expect(res.data[5].line_item_total_amount).toEqual(-26);
   });
 
-  it('should build shipping unit', async () => {
+  it('should build shipping line', async () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
@@ -109,7 +108,7 @@ describe('ShopifyLineItemsReport', () => {
     expect(res.data[6].line_item_discount).toEqual(0);
   });
 
-  it('should not build data if order includes only gift cards', async () => {
+  it('should get zero values for all fields except product price if order has only gift cards', async () => {
     setupMockReport(() => data);
     data[0].line_items[0].gift_card = true;
 

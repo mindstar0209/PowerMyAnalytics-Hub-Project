@@ -12,8 +12,10 @@ REJECT_ANGULAR=@angular/cli,@angular/compiler-cli,@angular/animations,@angular/c
 REJECT_ANGULAR_DEVKIT=@angular-devkit/core,@angular-devkit/build-angular,@angular-devkit/architect,@angular-devkit/build-angular,@angular-devkit/schematics
 REJECT_ANGULAR_ESLINT=@angular-eslint/builder,@angular-eslint/eslint-plugin,@angular-eslint/eslint-plugin-template,@angular-eslint/schematics,@angular-eslint/template-parser
 REJECT_NGNEAT=@ngneat/transloco,@ngneat/transloco-messageformat
+REJECT_NGXS=@ngxs/form-plugin,@ngxs/router-plugin,@ngxs/store,@ngxs/logger-plugin
+REJECT_WEBSITE=lodash,rxjs
 npx ncu --cwd . -u --reject $REJECT
-npx ncu --cwd packages/website -u --reject $REJECT,$REJECT_ANGULAR,$REJECT_ANGULAR_DEVKIT,$REJECT_ANGULAR_ESLINT,$REJECT_NGNEAT
-npx ncu --cwd packages/sheets -u --reject $REJECT,$REJECT_ANGULAR,$REJECT_ANGULAR_DEVKIT,$REJECT_ANGULAR_ESLINT
+npx ncu --cwd packages/website -u --reject $REJECT,$REJECT_ANGULAR,$REJECT_ANGULAR_DEVKIT,$REJECT_ANGULAR_ESLINT,$REJECT_NGNEAT,$REJECT_NGXS,$REJECT_WEBSITE
+npx ncu --cwd packages/sheets -u --reject $REJECT,$REJECT_ANGULAR,$REJECT_ANGULAR_DEVKIT,$REJECT_ANGULAR_ESLINT,$REJECT_NGXS,$REJECT_WEBSITE
 npx ncu --cwd packages/shared -u --reject $REJECT
 npm install --legacy-peer-deps

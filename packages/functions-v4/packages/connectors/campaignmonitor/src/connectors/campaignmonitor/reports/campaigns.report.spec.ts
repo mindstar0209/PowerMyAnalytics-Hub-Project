@@ -82,7 +82,12 @@ describe('CampaignMonitorCampaignsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new CampaignMonitorConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new CampaignMonitorConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new CampaignMonitorCampaignsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     undefined,

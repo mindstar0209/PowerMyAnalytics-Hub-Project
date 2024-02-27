@@ -9,6 +9,7 @@ import {CartStackConnectorConfig} from './config/cartstack.config';
 import {CartStackAccount} from '../../cartstack.account';
 import {CartStackSitesReport} from './reports/sites.report';
 import {CartStackOrdersReport} from './reports/orders.report';
+import {Storage} from '@google-cloud/storage';
 
 export class CartStackConnector extends Connector<CartStackAccount> {
   type = 'cartstack';
@@ -28,8 +29,8 @@ export class CartStackConnector extends Connector<CartStackAccount> {
     templateId: '44130281-be1f-4b8b-b3e7-6fd148910d61',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

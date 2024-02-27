@@ -6,14 +6,13 @@ import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataConnector} from '../../connectors/base/base.connector';
 import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
-import {File} from '@google-cloud/storage/build/src/file';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {mysqlDate} from '../../../../shared/utils/date/date';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
 import {flatArrayList, mapGenerator} from '../../utils/flat-array/flat-array';
 import {organizationsService, sql} from '../../services';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
-import {GetFilesOptions} from '@google-cloud/storage/build/src/bucket';
+import {GetFilesOptions, File} from '@google-cloud/storage';
 
 export class TaskerSQLDatabase implements TaskManager {
   readonly type: string = 'db';
@@ -245,7 +244,7 @@ export class TaskerSQLDatabase implements TaskManager {
 
     while (true) {
       try {
-        const queriedFiles = (await tasksBucket.getFiles(query))[0];
+        const queriedFiles = (await tasksBucket.getFiles(query))[0] as unknown as File[];
         files.push(queriedFiles);
         if (queriedFiles.length === maxResults) {
           query.startOffset = queriedFiles[queriedFiles.length - 1].metadata.name + 'z';

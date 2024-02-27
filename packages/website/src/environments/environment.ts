@@ -4,7 +4,7 @@
 
 export const environmentDev = {
   production: false,
-  apiEndpoint: 'http://127.0.0.1:5100/power-my-analytics/us-central1',
+  apiEndpoint: 'http://localhost:5100/power-my-analytics/us-central1', // replace with 127.0.0.1 if not accessible
   firebase: {
     apiKey: 'AIzaSyAf9M-DtkkSoOk5n2vHsXgEDQPpVP_m--s',
     authDomain: 'power-my-analytics.firebaseapp.com',

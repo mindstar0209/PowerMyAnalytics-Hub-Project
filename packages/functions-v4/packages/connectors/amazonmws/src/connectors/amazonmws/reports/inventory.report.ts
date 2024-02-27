@@ -11,7 +11,6 @@ export class AmazonMWSInventoryReport extends BaseDataInvariantReports {
   reportType = 'GET_MERCHANT_LISTINGS_DATA';
 
   maxReportDays = Infinity;
-  isBackfill = false;
   joins = {estimated_fee: {keys: ['seller_sku', 'marketplace_id'], onlyLastRow: true}};
 
   buildData(res: DataResponse, config: any, account: AmazonMWSAccount) {

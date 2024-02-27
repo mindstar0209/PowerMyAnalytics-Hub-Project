@@ -24,32 +24,43 @@ describe('ShopifyOrdersReport', () => {
     report = new ShopifyOrdersReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'orders'};
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ordersReport.json'))));
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/ordersAndLineItemsReport.json'))));
+  });
+
+  it('should get empty queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
   });
 
   it('should get the correct report queries', async () => {
-    const queries = report.queries(account as any);
+    const reportQueries = report.reportQueries(account as any);
 
-    expect(queries).toEqual([{shop_id: '123456'}]);
+    expect(reportQueries).toEqual([{shop_id: '123456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
     class MockShopifyAPIClientAPIClient extends ShopifyAPIClient {
-      async ordersRequest(...args: any[]) {
+      async ordersAndLineItemsRequest(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockShopifyAPIClientAPIClient(account) as unknown as ShopifyAPIClient;
     jest.spyOn(ShopifyAuth, 'getClient').mockImplementation(() => api);
-    reportSpy = jest.spyOn(api, 'ordersRequest');
+    reportSpy = jest.spyOn(api, 'ordersAndLineItemsRequest');
     return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new ShopifyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new ShopifyConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new ShopifyOrdersReport(),
     () => setupMockReport(() => new DataResponse(data))
   );
@@ -83,18 +94,33 @@ describe('ShopifyOrdersReport', () => {
 
     const res = await report.report(account, dateRange, config);
 
-    expect(res.data[1].order_total_discount_amount).toEqual(-4.91362763915547);
-    expect(res.data[1].order_shipping_amount).toEqual(5.7);
-    expect(res.data[1].order_gross_amount).toEqual(31.163627639155468);
-    expect(res.data[1].order_net_amount).toEqual(26.25);
+    expect(res.data[1].order_total_discount_amount).toEqual(-5.12);
+    expect(res.data[1].order_shipping_amount).toEqual(5.95);
+    expect(res.data[1].order_gross_amount).toEqual(31.119999999999994);
+    expect(res.data[1].order_net_amount).toEqual(25.999999999999993);
   });
 
-  it('should not build data if it is gift card', async () => {
+  it('should not build data if order includes only gift cards', async () => {
     setupMockReport(() => data);
     data[0].line_items[0].gift_card = true;
-    data[1].line_items[0].gift_card = true;
+    data[0].line_items[1].gift_card = true;
 
     const res = await report.report(account, dateRange, config);
-    expect(res).toEqual(new DataResponse([]));
+
+    expect(res.data[0]).toEqual({
+      date: '2023-11-14T18:59:13',
+      entity_id: 5198501609635,
+      order_discount_amount: 0,
+      order_gross_amount: 0,
+      order_id: 5198501609635,
+      order_net_amount: 0,
+      order_refunded_amount: 0,
+      order_shipping_amount: 0,
+      order_tax_amount: 0,
+      order_total_amount: 0,
+      order_total_tip_received: 0,
+      order_total_discount_amount: 0,
+      orders: 0,
+    });
   });
 });

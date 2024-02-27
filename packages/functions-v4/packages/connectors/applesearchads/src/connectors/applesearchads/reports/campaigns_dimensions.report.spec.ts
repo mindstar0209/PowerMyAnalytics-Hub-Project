@@ -44,7 +44,12 @@ describe('AppleSearchAdsCampaignsDimensionsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new AppleSearchAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AppleSearchAdsConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new AppleSearchAdsCampaignsDimensionsReport(),
     () => setupMockReport(() => new DataResponse(data))
   );
@@ -68,5 +73,6 @@ describe('AppleSearchAdsCampaignsDimensionsReport', () => {
     expect(res.data[0].supplySources).toEqual('APPSTORE_SEARCH_RESULTS');
     expect(res.data[0]).toHaveProperty('campaignId');
     expect(res.data[0]).not.toHaveProperty('id');
+    expect(res.data[0]).not.toHaveProperty('name');
   });
 });

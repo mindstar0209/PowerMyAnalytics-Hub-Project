@@ -4,12 +4,18 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount} from './facebook.oauth';
 import {BadRequestError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {instagramFields, instagramMetrics, instagramRequiredFields} from './facebook.config';
+import {
+  facebookInstagramFieldsV18Api,
+  instagramFields,
+  instagramMetrics,
+  instagramRequiredFields,
+} from './facebook.config';
 import {dayTime, toShortISO, yearTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
 import {DataResponse} from '../base/data-response/data-response';
 import {cacheImage, Environment, environment} from '../../firebase';
+import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 export type FacebookInstagramType =
   | 'media'
@@ -85,6 +91,8 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     'account_followers_daily',
     'hashtags',
   ];
+
+  fieldsMapper = new FieldsMapper(facebookInstagramFieldsV18Api);
 
   constructor() {
     super('facebook_instagram');
@@ -180,12 +188,20 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
             : requiredFields;
         fields = subsetFields(instagramFields[config.type], config.fields, requiredFields);
 
+        // (#4193) deprecation of fields exits,taps_forward,taps_back
+        if (config.type === 'stories' && subsetFields(instagramMetrics['stories_breakdown'], config.fields).length > 0)
+          metrics.push('navigation');
+
         if (fields.indexOf('thumbnail_url') > -1 && fields.indexOf('media_url') === -1) {
           fields.push('media_url');
         }
 
         if (metrics.length > 0) {
-          fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
+          fields.push(
+            `insights.metric(${metrics.join(',')}).period(lifetime)${
+              metrics.includes('navigation') ? '.breakdown(story_navigation_action_type)' : ''
+            }`
+          );
         }
 
         endPoint = config.type === 'media_insights' ? 'media' : config.type;
@@ -193,10 +209,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
       case 'account_lifetime':
         fields = subsetFields(instagramFields.account, config.fields);
-        metrics = subsetFields(instagramMetrics.account_lifetime, config.fields);
-        if (metrics.length > 0) {
-          fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
-        }
+        metrics = subsetFields(Object.keys(instagramMetrics.account_lifetime), config.fields);
         break;
 
       case 'account_daily':
@@ -244,6 +257,39 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     const exclusive = this.dateRangeExclusive.has(config.type);
     const afterDate = config.type === 'media' || config.type === 'media_insights' ? 'timestamp' : undefined;
     const after = (config.page && config.page.after) || undefined;
+    const demographics: string[] = [];
+    if (config.type === 'account_lifetime' && metrics.length > 0) {
+      metrics.forEach((item: string) => {
+        if (item in instagramMetrics.account_lifetime) {
+          const breakdownValues: string[] = instagramMetrics.account_lifetime[item].split(',');
+          demographics.push(
+            `insights.metric(follower_demographics).metric_type(total_value).breakdown(${breakdownValues.join(
+              ','
+            )}).period(lifetime)`
+          );
+        }
+      });
+    }
+    let demographicData = [];
+    if (config.type === 'account_lifetime') {
+      const follower_demographics = await Promise.all(
+        demographics.map(async r => {
+          return await this.provider.request(
+            businessAccountId + '/' + endPoint,
+            account.token,
+            [r],
+            otherParams,
+            exclusive,
+            after,
+            afterDate
+          );
+        })
+      );
+      // #4368 if account has less than 100 followers, request will return dataResponse without insights and only with account id
+      demographicData = follower_demographics
+        .filter((f: any) => f.data.insights !== undefined)
+        .map(f => (f.data as any).insights.data[0].total_value.breakdowns[0]);
+    }
     const insights = await this.provider.request(
       businessAccountId + '/' + endPoint,
       account.token,
@@ -258,7 +304,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
       case 'media':
       case 'media_insights':
       case 'stories':
-        const insightsData = insights.data.map((d: any) => {
+        let insightsData = insights.data.map((d: any) => {
           let obj = {
             page_id: config.page_id,
             media_id: d.id,
@@ -273,7 +319,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           delete obj.id;
           return obj;
         });
-
+        insightsData = this.fieldsMapper.buildData(insightsData);
         switch (config.type) {
           case 'media_insights':
             // Get Video media type metric video_views #538
@@ -312,10 +358,10 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
         delete accountData.id;
         let insightMetrics = {};
-        if (accountData.insights) {
-          insightMetrics = this.buildLifetimeInsights(accountData.insights.data);
-          delete accountData.insights;
+        if (demographicData.length > 0) {
+          insightMetrics = this.buildLDemographicData(demographicData);
         }
+        // insightsMetrics might be empty, depend on demographicData which might be empty array if account has less than 100 followers #4368
         return new DataResponse([
           {
             page_id: config.page_id,
@@ -330,6 +376,29 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         const dailyData = this.buildMetricsResponse(insights.data, config.page_id, 'day', false);
         return new DataResponse(dailyData, insights.extras);
     }
+  }
+  buildLDemographicData(insights?: any[]): Dictionary<any> {
+    if (!insights) {
+      return {};
+    }
+    const out: Dictionary = {};
+    for (const insight of insights) {
+      const mapped: Dictionary = {};
+
+      for (const datum of insight.results) {
+        const key =
+          datum.dimension_values.length > 1
+            ? `${datum.dimension_values[1]}.${datum.dimension_values[0]}`
+            : datum.dimension_values[0];
+
+        mapped[key] = datum.value;
+      }
+
+      const dimensionKey = insight.dimension_keys.join('_');
+      out[`audience_${dimensionKey}_lifetime`] = JSON.stringify(mapped);
+    }
+
+    return out;
   }
 
   queries(account: FacebookAccount): Dictionary<any[]> {

@@ -12,7 +12,7 @@ class MockAppleSearchAdsInsightsBaseReport extends AppleSearchAdsBaseInsightsRep
 }
 
 describe('Base insights Report', () => {
-  const account = {id: '123456', campaigns: [{id: 123}, {id: 456}, {id: 789}]} as unknown as AppleSearchAdsAccount;
+  const account = {id: '123456', campaigns: {123: 'abc', 456: 'xyz'}} as unknown as AppleSearchAdsAccount;
 
   let report: AppleSearchAdsBaseInsightsReport;
 
@@ -23,6 +23,6 @@ describe('Base insights Report', () => {
   it('should get the correct queries', async () => {
     const res = report.queries(account);
 
-    expect(res).toEqual([{campaignId: 123}, {campaignId: 456}, {campaignId: 789}]);
+    expect(res).toEqual([{campaignId: '123'}, {campaignId: '456'}]);
   });
 });

@@ -16,6 +16,10 @@ export class WooCommerceInventoryReport extends DateInvariantConnectorReport<
 
   dataAvailabilityDescription = 'We only store the last known inventory value, without any historical changes';
 
+  isValidDate(dateStr: string): string | null {
+    return !isNaN(new Date(dateStr).getTime()) ? dateStr : null;
+  }
+
   async report(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceInventoryReportConfig) {
     const client = WooCommerceAuth.getClient(account);
 
@@ -31,8 +35,6 @@ export class WooCommerceInventoryReport extends DateInvariantConnectorReport<
         const productData: any = pick(datum, [
           'slug',
           'permalink',
-          'date_created',
-          'date_modified',
           'type',
           'short_description',
           'sku',
@@ -60,6 +62,9 @@ export class WooCommerceInventoryReport extends DateInvariantConnectorReport<
           productData.categories = datum.categories.map((category: any) => category.name).join(', ');
           productData.categoriesIds = datum.categories.map((category: any) => category.id).join(', ');
         }
+
+        productData.date_created = this.isValidDate(datum.date_created);
+        productData.date_modified = this.isValidDate(datum.date_modified);
 
         return productData;
       })

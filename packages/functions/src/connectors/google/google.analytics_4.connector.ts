@@ -60,6 +60,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   logoName = 'google/google_analytics';
 
   configMainKey = 'property_id';
+  isCurrencySupported = true;
 
   dateRangeSensitive = {
     insights: Infinity,
@@ -297,7 +298,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           }
 
           // build metrics data
-          responseMetrics.forEach((m: any, i: any) => (fixed[m] = datum.metricValues[i].value));
+          responseMetrics.forEach((m: any, i: any) => (fixed[m] = parseFloat(datum.metricValues[i].value).toFixed(4)));
 
           const regex = new RegExp(/^\d{8}$/);
           datesDimensions.map(d => {

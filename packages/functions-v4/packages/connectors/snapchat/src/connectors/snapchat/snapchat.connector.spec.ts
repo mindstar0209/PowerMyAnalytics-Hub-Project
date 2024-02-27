@@ -11,7 +11,8 @@ describe('Snapchat Connector (offline)', () => {
     testEnvironment.connector = new SnapchatConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

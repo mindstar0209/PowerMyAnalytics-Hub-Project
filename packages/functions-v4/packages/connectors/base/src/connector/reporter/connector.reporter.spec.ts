@@ -17,6 +17,8 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {Provider} from '../../base.provider';
 import {ClientCredentialsAuth} from '../../auth/client-credentials.auth';
+import {Storage} from '@google-cloud/storage';
+import {SchemaItem} from '@pma/shared/types/connector';
 
 function reportMaker(
   type: string,
@@ -73,8 +75,8 @@ class DummyConnector extends Connector {
   dataStudioConfig = {} as any;
   reports = [new (reportMaker('mock'))()];
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }
@@ -95,7 +97,12 @@ describe('ConnectorReporter V3 Compatability', () => {
   }
 
   beforeEach(async () => {
-    connector = new DummyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth);
+    connector = new DummyConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    );
     setupSchemaSpies();
 
     params = {
@@ -349,5 +356,28 @@ describe('ConnectorReporter V3 Compatability', () => {
     const accountSnapshotAfter = await accountsService.get('mock-test');
     account = await connector.provider.auth.getAccount(accountSnapshotAfter);
     expect(account.usage).toBeDefined();
+  });
+
+  it('Generator should return that same response', async () => {
+    const data = [
+      {date: '2024-01-11', clicks: 102, impressions: 200},
+      {date: '2024-01-10', clicks: 20, impressions: 54},
+    ];
+
+    const schema = [{name: 'date'}, {name: 'clicks'}, {name: 'impressions'}] as SchemaItem[];
+
+    const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
+
+    // should use Array.fromAsync when we move to ES2022
+    // const response = report.buildStringResponse(data, schema, null)
+    // const responseString = (await Array.fromAsync(response)).join()
+    let responseString = '';
+    for await (const jsonChunk of report.buildStringResponse(data, schema, null)) {
+      responseString += jsonChunk;
+    }
+
+    // Parse the response string into a JSON object
+    const reportResponse = JSON.parse(responseString);
+    expect(reportResponse).toEqual({schema, executionId: null, data});
   });
 });

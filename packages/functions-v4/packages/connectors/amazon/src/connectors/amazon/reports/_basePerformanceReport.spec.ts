@@ -236,7 +236,12 @@ export function testAmazonBaseReport(account: AmazonAdsAccount, report: any, dat
   // Setup mock report
   testConnectorReport(
     account,
-    new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonMWSConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     report,
     () => setupMockStatusReport(() => new DataResponse(data))
   );
@@ -245,6 +250,9 @@ export function testAmazonBaseReport(account: AmazonAdsAccount, report: any, dat
 export function setupMockStatusReport(func: CallableFunction) {
   class MockAmazonAPI {
     async getReportStatus(...args: any[]) {
+      return func(...args);
+    }
+    async downloadReport(...args: any[]) {
       return func(...args);
     }
   }

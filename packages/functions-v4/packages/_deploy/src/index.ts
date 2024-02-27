@@ -33,6 +33,7 @@ export * from '@pma-functions/templates';
 export * from '@pma-functions/monitoring';
 export * from '@pma-functions/warehouse';
 // export * from '@pma-functions/aggregators';
+export * from '@pma-functions/background';
 
 export const connectors = {
   ...adrollConnectorsFunctions,

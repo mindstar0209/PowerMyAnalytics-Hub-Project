@@ -30,7 +30,7 @@ describe('AppleSearchAdsCampaignsReport', () => {
   it('should get the correct queries', async () => {
     const res = report.queries(account);
 
-    expect(res).toEqual([{account_id: '123'}]);
+    expect(res).toEqual([{orgId: '123'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -49,7 +49,12 @@ describe('AppleSearchAdsCampaignsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new AppleSearchAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AppleSearchAdsConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new AppleSearchAdsCampaignsReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

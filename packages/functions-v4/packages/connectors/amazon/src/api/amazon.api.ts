@@ -116,7 +116,7 @@ export class AmazonAPIClient {
     managerAdAccounts.forEach((m: any) => {
       m.linkedAccounts.forEach((account: any) => {
         // Amazon Ads reporting support only seller and vendor accounts (for example, type agency is not allowed)
-        const accountType = account.accountType.toLowerCase();
+        const accountType = account.accountType?.toLowerCase();
         if (accountType === 'seller' || accountType === 'vendor') {
           const profileId = account.profileId;
           managedProfiles[profileId] = {
@@ -138,28 +138,46 @@ export class AmazonAPIClient {
     return Object.values({...managedProfiles, ...profiles}); // order matter, managedProfiles doesn't have info about the account currency and timezone
   }
 
-  async adGroupsAndCampaigns(config: AmazonAdsReportDataConfig, reportType: string) {
+  buildHeaders(config: any): Promise<any> {
     const headers: any = {
       'Amazon-Advertising-API-ClientId': this.account.token.clientId,
       'Amazon-Advertising-API-Scope': config.profile_id,
       Authorization: 'Bearer ' + this.account.token.access_token,
     };
+    if (config.campaignType === 'sd') {
+      return headers;
+    }
+    const singularType = config.type.slice(0, -1);
+    const contentType =
+      config.campaignType === 'sp'
+        ? `application/vnd.sp${singularType}.v3+json`
+        : `application/vnd.sb${singularType}resource.v4+json`;
 
+    headers['Accept'] = contentType;
+    headers['Content-Type'] = contentType;
+
+    return headers;
+  }
+
+  async adGroupsAndCampaigns(config: AmazonAdsReportDataConfig, reportType: string) {
     let method,
       path,
       otherParams = {};
     let body: Dictionary | null = {};
-    if (config.campaignType === 'sp') {
+    const headers = this.buildHeaders(config);
+    if (config.campaignType === 'sp' || config.campaignType === 'sb') {
       // https://advertising.amazon.com/API/docs/en-us/sponsored-products/3-0/openapi/prod#tag/Campaigns/operation/ListSponsoredProductsCampaigns
       if (config.page) {
         body.nextToken = config.page;
       }
+      body.stateFilter = {
+        include: ['ARCHIVED', 'PAUSED', 'ENABLED'],
+      };
 
-      const singularType = config.type.slice(0, -1);
-      const contentType = `application/vnd.sp${singularType}.v3+json`;
-      headers['Accept'] = contentType;
-      headers['Content-Type'] = contentType;
-      path = `${amazonAdsRegions[this.account.token.region].apiUrl}${config.campaignType}/${config.type}/list`;
+      const version = config.campaignType !== 'sp' ? '/v4' : '';
+      path = `${amazonAdsRegions[this.account.token.region].apiUrl}${config.campaignType}${version}/${
+        config.type
+      }/list`;
       method = 'POST';
     } else {
       body = null;

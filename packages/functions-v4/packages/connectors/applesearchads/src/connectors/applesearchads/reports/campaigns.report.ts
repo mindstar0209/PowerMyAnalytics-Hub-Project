@@ -9,7 +9,7 @@ export class AppleSearchAdsCampaignsReport extends AppleSearchAdsBaseInsightsRep
   type = 'campaigns';
 
   joins = {
-    campaigns_dimensions: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'account_id']},
+    campaigns_dimensions: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'orgId']},
   };
 
   buildData(res: DataResponse, dateRange: DateRange): DataResponse {
@@ -42,6 +42,10 @@ export class AppleSearchAdsCampaignsReport extends AppleSearchAdsBaseInsightsRep
   }
 
   queries(account: AppleSearchAdsAccount): Dictionary[] {
-    return [{account_id: account.id}];
+    return [{orgId: account.id}];
+  }
+
+  reportQueries(account: AppleSearchAdsAccount): Dictionary[] {
+    return this.queries(account);
   }
 }

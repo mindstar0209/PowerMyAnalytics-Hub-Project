@@ -12,8 +12,8 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
   clientId: '1459933777609153',
   clientSecret: 'a6be4a19730bdf78285f0bebc0a8298a',
   tokenHost: 'https://graph.facebook.com/',
-  tokenPath: 'v16.0/oauth/access_token',
-  authorizationHost: 'https://www.facebook.com/v16.0/',
+  tokenPath: 'v17.0/oauth/access_token',
+  authorizationHost: 'https://www.facebook.com/v17.0/',
   authorizationPath: 'dialog/oauth',
   authScope: [
     'email',
@@ -29,7 +29,7 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
     'pages_show_list',
   ],
   appAccessToken: '1459933777609153|ZqaLanxl5aZSk_6ZRBIOjVD_0pw',
-  apiUrl: 'https://graph.facebook.com/v16.0/',
+  apiUrl: 'https://graph.facebook.com/v17.0/',
 };
 
 // For facebook ads
@@ -627,6 +627,13 @@ export const facebookPagesFieldsLegacyToAPI: Dictionary<string> = {
   page_impressions_organic_unique_day: 'page_impressions_organic_unique_v2',
 };
 
+export const facebookInstagramFieldsV18Api: Dictionary<string> = {
+  exits_lifetime: 'tap_exit_lifetime',
+  taps_back_lifetime: 'tap_back_lifetime',
+  taps_forward_lifetime: 'tap_forward_lifetime',
+  audience_gender_age: 'audience_age_gender',
+};
+
 export const pageMetrics: TypedDictionary<FacebookPagesType, string[]> = {
   pages: [
     'page_content_activity_by_action_type_unique',
@@ -938,10 +945,11 @@ export const postInsightsReactions: Dictionary = {
 };
 
 // For facebook instagram
-export const instagramMetrics = {
+export const instagramMetrics: Dictionary = {
   media: [],
   media_insights: ['impressions', 'reach', 'saved', 'comments', 'likes', 'shares', 'total_interactions', 'plays'],
-  stories: ['exits', 'impressions', 'reach', 'replies', 'taps_forward', 'taps_back'],
+  stories: ['impressions', 'reach', 'replies'],
+  stories_breakdown: ['exits', 'taps_forward', 'taps_back'],
   account_daily: [
     'impressions',
     'reach',
@@ -953,7 +961,11 @@ export const instagramMetrics = {
     'text_message_clicks',
   ],
   account_followers_daily: ['follower_count'],
-  account_lifetime: ['audience_city', 'audience_country', 'audience_gender_age', 'audience_locale'],
+  account_lifetime: {
+    audience_city: 'city',
+    audience_country: 'country',
+    audience_gender_age: 'gender,age',
+  },
 };
 export const instagramFields = {
   media: [

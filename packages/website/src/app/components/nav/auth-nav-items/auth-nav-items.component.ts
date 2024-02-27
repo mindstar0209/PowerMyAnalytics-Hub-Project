@@ -80,6 +80,9 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
               icon: 'admin_panel_settings',
             });
           }
+          if (!isAdmin && this.menuItems.find(m => m.titleKey === 'hub.admin')) {
+            this.menuItems = this.menuItems.filter(m => m.titleKey !== 'hub.admin');
+          }
         })
       )
       .subscribe();

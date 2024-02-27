@@ -1,8 +1,8 @@
-import * as functions from 'firebase-functions';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {OrganizationDocument} from '../../../../shared/types/organization';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {accountsService, organizationsService} from '../../services';
+import functions = require('firebase-functions');
 
 /** Update the account usage only from live orgs.
  * Without this function, for example, let say that account is connected with two organizations,

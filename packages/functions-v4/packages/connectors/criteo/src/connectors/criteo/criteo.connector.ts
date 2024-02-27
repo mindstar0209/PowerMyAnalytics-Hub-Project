@@ -9,6 +9,7 @@ import {CriteoConnectorSchema} from './schema/criteo.schema';
 
 import {CriteoAccount} from '../../criteo.account';
 import {CriteoCampaignsReport} from './reports/campaigns.report';
+import {Storage} from '@google-cloud/storage';
 
 export class CriteoConnector extends Connector<CriteoAccount> {
   type = 'criteo';
@@ -40,8 +41,8 @@ export class CriteoConnector extends Connector<CriteoAccount> {
     templateId: '1PHLCA79vpbcyIRYWsirnyr-I2WnnCEve',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

@@ -13,6 +13,7 @@ export interface Template {
   modes: Array<TemplateMode>;
   connectors: Array<string>;
   isSingleConnector: boolean;
+  url?: string;
 
   // Data Studio template
   templateId?: string;

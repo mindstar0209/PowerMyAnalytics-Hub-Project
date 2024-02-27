@@ -14,6 +14,7 @@ import {
   googleAdsDimensions,
   googleAdsFields,
   googleAdsGeo,
+  googleAdsInsightsReportType,
   googleAdsShoppingFields,
   googleAdsSqlQueries,
 } from './google.config';
@@ -28,6 +29,7 @@ import {accountsService} from '../../services';
 export type GoogleAdsType =
   | 'insights'
   | 'campaigns_insights'
+  | 'ad_groups_insights'
   | 'campaigns_dimensions'
   | 'ad_groups_dimensions'
   | 'ads_dimensions'
@@ -116,6 +118,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   dateRangeSensitive = {
     insights: Infinity,
     campaigns_insights: Infinity,
+    ad_groups_insights: Infinity,
   };
 
   dateRangeInvariant = new Set<GoogleAdsType>([
@@ -133,6 +136,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   tablesPriority = [
     'campaigns_insights',
+    'ad_groups_insights',
     'insights',
     'keywords',
     'search',
@@ -144,6 +148,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   tablesJoin = {
     insights: {
       ads_dimensions: adsDimensionsJoin,
+      ad_groups_dimensions: adGroupsDimensionsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin,
+    },
+    ad_groups_insights: {
       ad_groups_dimensions: adGroupsDimensionsJoin,
       campaigns_dimensions: campaignsDimensionsJoin,
     },
@@ -172,6 +180,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       geotargets_city: geoCityJoin,
       geotargets_postal_code: geoPostalCodeJoin,
       campaigns_dimensions: campaignsDimensionsJoin,
+      ad_groups_dimensions: adGroupsDimensionsJoin,
     },
     age: {
       campaigns_dimensions: campaignsDimensionsJoin,
@@ -212,6 +221,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   reportTypes: GoogleAdsType[] = [
     'insights',
+    'ad_groups_insights',
     'campaigns_insights',
     'campaigns_dimensions',
     'ad_groups_dimensions',
@@ -641,14 +651,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
     switch (config.type) {
       case 'insights':
+      case 'ad_groups_insights':
       case 'campaigns_insights':
-        let requestedTable = 'ad_group_ad';
-        let requestedFields: any[] = Array.from(googleAdsFields['ad_group_ad']);
-
-        if (config.type === 'campaigns_insights') {
-          requestedTable = 'campaign';
-          requestedFields = Array.from(googleAdsFields['campaign']);
-        }
+        let requestedTable = googleAdsInsightsReportType[config.type];
+        let requestedFields: any[] = Array.from(googleAdsFields[requestedTable]);
 
         if (config.fields) {
           const rewrittenFields = this.rewriting(config.fields);
@@ -936,6 +942,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               }
               break;
 
+            case 'VIDEO_NON_SKIPPABLE_IN_STREAM_AD':
+              adData.ad_name = datum.adGroupAd.ad.name;
+              break;
+
             default:
             // const util = require('util');
             // console.log(util.inspect(datum, {showHidden: false, depth: null}));
@@ -1052,6 +1062,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
           const fixed: any = {
             campaign_id: datum.campaign ? datum.campaign.id : null,
+            ad_group_id: datum.adGroup ? datum.adGroup.id : null,
             date,
             month: toShortISO(date, 'month').replace('-', ''),
 

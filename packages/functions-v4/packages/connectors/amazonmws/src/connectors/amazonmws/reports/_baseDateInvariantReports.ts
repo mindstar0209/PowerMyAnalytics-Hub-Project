@@ -13,7 +13,8 @@ export abstract class BaseDataInvariantReports extends DateInvariantConnectorRep
   abstract type: string;
   abstract reportType: string;
 
-  asyncPollingWait = 2000;
+  isBackfill = false;
+  asyncPollingWait = 19000;
   isLive = false;
 
   abstract buildData(res: DataResponse, config: AmazonMWSReportConfig, account: AmazonMWSAccount): DataResponse;

@@ -13,6 +13,7 @@ import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-r
 import {
   LinkedInAdsCampaignType,
   LinkedInAdsCompanySizeMap,
+  linkedInAdsFieldsLegacyToAPI,
   LinkedInAdsMetrics,
   LinkedInAdsNonDemographicMetrics,
   LinkedInAdsReportKey,
@@ -21,12 +22,14 @@ import {
   LinkedInAdsURNPrefix,
   LinkedInApiProtocolVersionHeaders,
   LinkedInApiVersionHeaders,
+  LinkedInApiVersionHeadersLatestSupported,
 } from './linkedin.config';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {Request} from 'express';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {ProviderAccountDocument} from '../base/account.document';
 import {accountsService, sql} from '../../services';
+import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 export type LinkedInAdsType =
   | 'company'
@@ -374,6 +377,8 @@ export class LinkedInAdsConnector extends DataConnector<
     .concat(linkedInAdsByCampaignTypes)
     .concat(linkedInAdsDictionaryTypes);
 
+  fieldsMapper = new FieldsMapper(linkedInAdsFieldsLegacyToAPI);
+
   constructor() {
     super('linkedin_ads', new LinkedInOAuthProvider());
     this.init();
@@ -436,18 +441,18 @@ export class LinkedInAdsConnector extends DataConnector<
     return conversions.map(conversion => ({urn: this.buildURN('conversion', conversion.id), ...conversion}));
   }
 
-  async creatives(token: Token, campaign_id: string): Promise<any[]> {
+  async creatives(token: Token, campaign_id: string, adAccountId: number): Promise<any[]> {
     const searchParams: any = {};
     searchParams['campaigns'] = `List(${this.buildURN('campaign', campaign_id)})`;
 
     // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-creatives-new?view=li-lms-2022-09&tabs=http#search-for-creatives
     const creatives = await this.provider.requestSync(
-      '/rest/creatives',
+      `/rest/adAccounts/${adAccountId}/creatives`,
       token,
       'creatives',
       {
         q: 'criteria',
-        count: 100, // must be 100 because of #2923 that errored when asking for 1000, and also campaign should have maximum 100 creatives anyway
+        pageSize: 100, // must be 100 because of #2923 that errored when asking for 1000, and also campaign should have maximum 100 creatives anyway
         ...searchParams,
       },
       {...LinkedInApiVersionHeaders, ...LinkedInApiProtocolVersionHeaders}
@@ -457,38 +462,36 @@ export class LinkedInAdsConnector extends DataConnector<
   }
 
   async campaigngroups(token: Token, account_id: number): Promise<any[]> {
-    const searchParams: any = {};
-    searchParams['search.account.values[0]'] = this.buildURN('account', account_id);
-
     // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaign-groups?view=li-lms-2022-09&tabs=http#search-for-campaign-groups
     return this.provider.requestSync(
-      '/rest/adCampaignGroups',
+      `/rest/adAccounts/${account_id}/adCampaignGroups`,
       token,
       'campaigngroups',
       {
         q: 'search',
-        count: 1000,
-        ...searchParams,
+        pageSize: 1000,
       },
-      LinkedInApiVersionHeaders
+      {
+        ...LinkedInApiVersionHeaders,
+        ...LinkedInApiProtocolVersionHeaders,
+      }
     );
   }
 
-  async campaigns(token: Token, account_id: number, activeOnly = false): Promise<any[]> {
-    const searchParams: any = {};
-    searchParams['search.account.values[0]'] = this.buildURN('account', account_id);
-
+  async campaigns(token: Token, account_id: number): Promise<any[]> {
     // https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaigns?view=li-lms-2022-09&tabs=http#search-for-campaigns
     return this.provider.requestSync(
-      '/rest/adCampaigns',
+      `/rest/adAccounts/${account_id}/adCampaigns`,
       token,
       'campaigns',
       {
         q: 'search',
-        count: 1000,
-        ...searchParams,
+        pageSize: 1000,
       },
-      LinkedInApiVersionHeaders
+      {
+        ...LinkedInApiVersionHeaders,
+        ...LinkedInApiProtocolVersionHeaders,
+      }
     );
   }
 
@@ -826,7 +829,7 @@ export class LinkedInAdsConnector extends DataConnector<
             ...otherParams,
             projection: '(*,elements(*(*,pivotValues*~(name))))',
           },
-          LinkedInApiVersionHeaders
+          LinkedInApiVersionHeadersLatestSupported
         );
         res = req.elements;
 
@@ -975,7 +978,7 @@ export class LinkedInAdsConnector extends DataConnector<
             ...otherParams,
             projection: '(*,elements(*(*,pivotValues*~(campaignGroup))))',
           },
-          LinkedInApiVersionHeaders
+          LinkedInApiVersionHeadersLatestSupported
         );
         res = req.elements;
 
@@ -1070,7 +1073,7 @@ export class LinkedInAdsConnector extends DataConnector<
     const indexKey = (datum: any) => indexFields.map(i => datum[i]).join('_');
 
     data.forEach(d => {
-      d.forEach(o => {
+      this.fieldsMapper.buildData(d).forEach(o => {
         if ('costInLocalCurrency' in o) {
           // You should consider changing 'linkedin_ads_campaign - costInLocalCurrency' to be a text field. Parsing as a number does not retain its value - '21.4400000000000026402' is not equal to '21.44'
           o.costInLocalCurrency = Number(o.costInLocalCurrency);
@@ -1161,14 +1164,14 @@ export class LinkedInAdsConnector extends DataConnector<
 
         return new DataResponse(campaigns);
       case 'creatives_dimensions':
-        const adAccountCampaigns = adAccount.campaigns ? Object.keys(adAccount.campaigns) : [];
+        const adAccountCampaignIds = adAccount.campaigns ? Object.keys(adAccount.campaigns) : [];
         let creativesByCampaign = (
           await Promise.all(
-            adAccountCampaigns.map(async campaign => {
-              const creatives = await this.creatives(account.token, campaign);
+            adAccountCampaignIds.map(async campaignId => {
+              const creatives = await this.creatives(account.token, campaignId, adAccount.id);
 
               // set legacy type
-              creatives.forEach(c => {
+              creatives.forEach((c: any) => {
                 // No creative types in the new Creatives API, using legacy types of adCreativesV2 API
                 if (c.content?.textAd) {
                   c.type = 'TEXT_AD';
@@ -1195,8 +1198,8 @@ export class LinkedInAdsConnector extends DataConnector<
 
               // inMail - collect and fetch inMail creatives data - projection unsupported - 'Unsupported URN domain: li:adInMailContent'
               const inMailUrns = creatives
-                .filter(c => c.type === 'SPONSORED_INMAILS')
-                .map(c => c.content.reference)
+                .filter((c: any) => c.type === 'SPONSORED_INMAILS')
+                .map((c: any) => c.content.reference)
                 .map(encodeURIComponent); // inMail id
               let inMail: any = {};
               if (inMailUrns.length > 0) {
@@ -1219,7 +1222,7 @@ export class LinkedInAdsConnector extends DataConnector<
 
               // posts - collect and fetch promoted posts data (projection was going into daily limit in the legacy API)
               const posts = new Set<string>();
-              creatives.forEach(c => {
+              creatives.forEach((c: any) => {
                 if (
                   c.content?.reference &&
                   (c.content.reference.includes(':share:') || c.content.reference.includes(':ugcPost:'))
@@ -1251,7 +1254,7 @@ export class LinkedInAdsConnector extends DataConnector<
               }
 
               let entity, destinationUrl;
-              const formattedCreatives = creatives.map(c => {
+              const formattedCreatives = creatives.map((c: any) => {
                 const datum: any = {}; // collect creative dimensions
 
                 switch (c.type) {
@@ -1364,7 +1367,7 @@ export class LinkedInAdsConnector extends DataConnector<
 
         // collect images urns and update the creative with thumbnail
         let images: Dictionary = {};
-        const imagesUrns: Set<string> = new Set(creativesByCampaign.map(c => c.media_urn).filter(Boolean));
+        const imagesUrns: Set<string> = new Set(creativesByCampaign.map((c: any) => c.media_urn).filter(Boolean));
         if (imagesUrns.size > 0) {
           await Promise.all(
             chunkArray([...imagesUrns], 80).map(async imagesChunk => {
@@ -1386,7 +1389,7 @@ export class LinkedInAdsConnector extends DataConnector<
           );
         }
 
-        creativesByCampaign = creativesByCampaign.map(datum => {
+        creativesByCampaign = creativesByCampaign.map((datum: any) => {
           if (datum.media_urn in images) {
             datum.thumbnail = images[datum.media_urn].downloadUrl;
           }
@@ -1501,7 +1504,11 @@ export class LinkedInAdsConnector extends DataConnector<
       typeCampaigns = typeCampaigns.toLowerCase();
     }
 
-    const requestFields = subsetFields(availableFields, config.fields);
+    let requestFields = subsetFields(availableFields, config.fields);
+    if (config.type !== 'campaign' && config.type !== 'company') {
+      // those reports using previous version
+      requestFields = this.fieldsMapper.translate(requestFields);
+    }
 
     const indexFields = ['date']; // indexes for building the results objects
     indexFields.push(LinkedInAdsReportKey[config.type] || typeCampaigns || config.type);

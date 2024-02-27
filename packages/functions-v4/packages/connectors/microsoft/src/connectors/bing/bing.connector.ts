@@ -25,6 +25,7 @@ import {BingKeywordsDimensionsReport} from './reports/keywords_dimensions.report
 import {BingDemographicsReport} from './reports/demographics.report';
 import {BingDemographicsProfessionalReport} from './reports/demographics_professional.report';
 import {BingGeographicReport} from './reports/geographic.report';
+import {Storage} from '@google-cloud/storage';
 
 export class BingConnector extends Connector<MicrosoftAccount> {
   type = 'bing';
@@ -66,8 +67,8 @@ export class BingConnector extends Connector<MicrosoftAccount> {
     templateId: '0a6d92e1-89c8-4292-8d81-543b55dae451',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

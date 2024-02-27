@@ -39,4 +39,12 @@ export class TheTradeDeskCampaignsReport extends TheTradeDeskBaseReport {
       return campaignData;
     });
   }
+
+  queries(account: TheTradeDeskAccount) {
+    return [];
+  }
+
+  reportQueries(account: TheTradeDeskAccount) {
+    return super.queries(account);
+  }
 }

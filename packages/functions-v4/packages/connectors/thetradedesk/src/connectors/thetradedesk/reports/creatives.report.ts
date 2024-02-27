@@ -35,4 +35,12 @@ export class TheTradeDeskCreativesReport extends TheTradeDeskBaseReport {
       return creativeData;
     });
   }
+
+  queries(account: TheTradeDeskAccount) {
+    return [];
+  }
+
+  reportQueries(account: TheTradeDeskAccount) {
+    return super.queries(account);
+  }
 }

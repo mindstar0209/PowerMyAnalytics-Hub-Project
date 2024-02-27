@@ -29,4 +29,12 @@ export class TheTradeDeskAudiencesReport extends TheTradeDeskBaseReport {
       return audienceData;
     });
   }
+
+  queries(account: TheTradeDeskAccount) {
+    return [];
+  }
+
+  reportQueries(account: TheTradeDeskAccount) {
+    return super.queries(account);
+  }
 }

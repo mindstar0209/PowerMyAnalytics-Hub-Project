@@ -43,4 +43,12 @@ export class TheTradeDeskAdGroupsReport extends TheTradeDeskBaseReport {
       return adgroupData;
     });
   }
+
+  queries(account: TheTradeDeskAccount) {
+    return [];
+  }
+
+  reportQueries(account: TheTradeDeskAccount) {
+    return super.queries(account);
+  }
 }

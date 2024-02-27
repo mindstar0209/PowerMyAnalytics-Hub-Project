@@ -15,7 +15,7 @@ if (process.env.JEST_WORKER_ID !== undefined) {
 if (
   process.env.JEST_WORKER_ID === undefined &&
   process.env.NO_CONSOLE === undefined &&
-  process.env.FUNCTIONS_EMULATOR === 'undefined'
+  process.env.FUNCTIONS_EMULATOR === undefined
 ) {
   require('firebase-functions/logger/compat'); // Override console.log with logger
 }

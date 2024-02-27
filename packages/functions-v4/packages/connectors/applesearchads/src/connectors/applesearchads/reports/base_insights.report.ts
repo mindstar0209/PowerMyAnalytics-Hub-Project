@@ -38,6 +38,7 @@ export abstract class AppleSearchAdsBaseInsightsReport extends ConnectorReport<A
       endTime: toShortISO(dateRange.end),
       granularity: 'DAILY',
     };
+    body.returnRecordsWithNoMetrics = this.type !== 'searchterms';
 
     const res = await client.insightsReport(path, body);
     return this.buildData(res, dateRange);

@@ -8,7 +8,7 @@ import {AmazonAdsReportDataConfig} from './_baseDimensionsReport';
 export class AmazonPerformancePlacementReport extends AmazonBasePerformanceReport {
   type = 'performance_placement';
 
-  joins = {campaigns: {canUseQuery: true, isUnique: true, keys: ['campaignId']}};
+  joins = {campaigns: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'profile_id']}};
 
   async report(account: AmazonAdsAccount, dateRange: DateRange, config: AmazonAdsReportDataConfig) {
     return await super.report(account, dateRange, config);

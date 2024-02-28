@@ -31,7 +31,7 @@ describe('Billing', () => {
   const pricing: {
     addons: SubscriptionPlan[];
     plans: SubscriptionPlan[];
-  } = require('./pricing_2023_03_16.json');
+  } = require('./pricing_2024_02_28.json');
 
   it(`should get no data sources for empty organization`, () => {
     const newOrganization = deepCopy(organization);

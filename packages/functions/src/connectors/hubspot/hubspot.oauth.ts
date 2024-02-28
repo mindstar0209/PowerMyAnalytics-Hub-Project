@@ -46,13 +46,22 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     super('hubspot', hubspotAuthenticationConfig);
   }
 
-  async APILockRetryTime(accessToken: string): Promise<number> {
+  async handleAPILock(accessToken: string, endpoint: string, limit: number) {
+    let timeToWait;
+    const lockKey = endpoint.endsWith('/search') ? `${accessToken}_search` : `${accessToken}_account`;
+
+    do {
+      timeToWait = await this.APILockRetryTime(lockKey, limit);
+      await wait(timeToWait);
+    } while (timeToWait);
+  }
+  async APILockRetryTime(accessToken: string, count: number): Promise<number> {
     return new Promise<number>(async (resolve, reject) => {
       await this.ref.child(accessToken).transaction(lock => {
         const currentSec = Math.floor(Date.now() / 1000);
         if (lock) {
           if (currentSec === lock.sec) {
-            if (lock.count < 4) {
+            if (lock.count < count) {
               return {sec: lock.sec, count: ++lock.count};
             } else {
               resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
@@ -74,13 +83,12 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     body: any = null,
     method = 'GET'
   ): Promise<DataResponse<any[]>> {
-    if (type.startsWith('custom_obj_')) {
-      // lock, 4 requests per second per authentication token.
-      let timeToWait;
-      do {
-        timeToWait = await this.APILockRetryTime(token.access_token);
-        await wait(timeToWait);
-      } while (timeToWait);
+    // https://developers.hubspot.com/docs/api/usage-details#rate-limits
+    // each report might have a few nested requests, but we should limit only search request's
+    if (path.endsWith('/search')) {
+      await this.handleAPILock(token.access_token, path, 4);
+    } else {
+      await this.handleAPILock(token.access_token, path, 10);
     }
 
     const url = this.config.apiUrl + path + '?' + this.queryString(otherParams);

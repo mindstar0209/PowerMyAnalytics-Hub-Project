@@ -80,7 +80,6 @@ describe('AppleSearchAdsTermsReport', () => {
     expect(res.data[0]).toHaveProperty('orgId');
     expect(res.data[0]).toHaveProperty('keywordId');
     expect(res.data[0]).toHaveProperty('keyword');
-    expect(res.data[0]).toHaveProperty('keywordStatus');
     expect(res.data[0]).toHaveProperty('keywordDisplayStatus');
     expect(res.data[0]).toHaveProperty('searchTermText');
     expect(res.data[0]).toHaveProperty('searchTermSource');

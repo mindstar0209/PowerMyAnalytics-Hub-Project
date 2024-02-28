@@ -293,11 +293,10 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     ); // must use account token (not page token) #3147
 
     // (#4193) deprecation of fields exits,taps_forward,taps_back
-    // (#4384) metric navigation should not be combined with others
     let navigationInsightsData: Dictionary = {};
 
     if (config.type === 'stories' && subsetFields(instagramMetrics['stories_breakdown'], config.fields).length > 0) {
-      const navigationFields = ['insights.metric(navigation).period(lifetime).breakdown(story_navigation_action_type)'];
+      const navigationFields = ['insights.metric(navigation).period(lifetime).breakdown(story_navigation_action_type)']; // (#4384) metric navigation should not be combined with others
       const navigationInsights = await this.provider.request(
         businessAccountId + '/' + endPoint,
         account.token,

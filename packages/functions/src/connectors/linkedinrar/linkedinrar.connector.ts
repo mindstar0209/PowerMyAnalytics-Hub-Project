@@ -64,7 +64,7 @@ function builtParams(date: any, config: LinkedInRARReportDataConfig) {
     attributionLookbackWindow:
       config.attributionLookbackWindow === undefined ? 'LAST_30_DAYS' : config.attributionLookbackWindow,
     engagementType: config.engagementType === undefined ? 'IMPRESSION' : config.engagementType,
-    // account: TODO need to add this option when is available
+    // account: TODO need to add this option when is available (15.3.24)
   };
 }
 
@@ -82,12 +82,19 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
     this.init();
   }
 
+  dateString(year: string, month: string, day: string) {
+    // output: date as YYYY-MM-DD
+    const d_day = Number(day) < 10 ? '0' + Number(day) : day;
+    const d_month = Number(month) < 10 ? '0' + Number(month) : month;
+    return `${year}-${d_month}-${d_day}`;
+  }
+
   async reportData(
     account: LinkedInAccount,
     dateRange: DateRange,
     config: LinkedInRARReportDataConfig
   ): Promise<DataResponse> {
-    let otherParams, req;
+    let otherParams: any, res: any, req: any, report: any[];
     const date = formatDates(dateRange, config.type);
     const path = '/rest/revenueAttributionMetrics';
 
@@ -98,13 +105,51 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
           ...otherParams,
         });
 
-        return new DataResponse(req.data.elements);
+        res = req.data.elements;
+
+        report = res.map((datum: any) => {
+          datum.date = this.dateString(
+            datum.dateRange.start.year,
+            datum.dateRange.start.month,
+            datum.dateRange.start.day
+          );
+          datum.endDate = this.dateString(datum.dateRange.end.year, datum.dateRange.end.month, datum.dateRange.end.day);
+          delete datum.dateRange;
+          delete datum.revenueAttributionMetricErrors;
+          delete datum.revenueAttributionMetricWarnings;
+          delete datum.groupByValues;
+          return datum;
+        });
+
+        return new DataResponse(report);
       case 'campaign':
         otherParams = builtParams(date, config);
         req = await this.provider.request(path, account.token, config.type, {
           ...otherParams,
         });
-        return new DataResponse(req.data.elements);
+
+        res = req.data.elements;
+
+        report = res.map((datum: any) => {
+          datum.date = this.dateString(
+            datum.dateRange.start.year,
+            datum.dateRange.start.month,
+            datum.dateRange.start.day
+          );
+          datum.endDate = this.dateString(datum.dateRange.end.year, datum.dateRange.end.month, datum.dateRange.end.day);
+
+          datum.groupByValues.forEach((obj: any) => {
+            const key = Object.keys(obj)[0];
+            datum[key] = obj[key];
+          });
+
+          delete datum.dateRange;
+          delete datum.groupByValues;
+          delete datum.revenueAttributionMetricErrors;
+
+          return datum;
+        });
+        return new DataResponse(report);
       default:
         throw new Error('Must supply type');
     }

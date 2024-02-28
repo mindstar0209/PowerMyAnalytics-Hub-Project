@@ -98,9 +98,13 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
     if (exists[0]) {
       const data = await file.download();
       const json = JSON.parse(String(data));
-
-      return new DataResponse(json);
+      if (json) {
+        return new DataResponse(json);
+      } else {
+        return new DataResponse('you need to wait 2 minutes');
+      }
     }
+    await file.save(JSON.stringify(''), {gzip: true, metadata: {'Content-Encoding': 'gzip'}});
     // build data saves async response in bucket
     return client.spByMarketplaceReport(this.reportType, config.marketplace_id, params, this.type);
   }

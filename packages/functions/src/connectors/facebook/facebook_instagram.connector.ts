@@ -310,7 +310,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
       );
 
       navigationInsightsData = Object.fromEntries(
-        navigationInsights.data.map((d: any) => [d.id, this.buildLifetimeInsights(d.insights.data)])
+        navigationInsights.data.map((d: any) => [d.id, this.buildNavigationInsightsData(d.insights.data)])
       );
     }
 
@@ -327,7 +327,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
             thumbnail_url: d.thumbnail_url ? d.thumbnail_url : d.media_url,
           };
           if (obj.insights) {
-            obj = {...obj, ...navigationInsightsData[d.id]};
+            obj = {...obj, ...this.buildLifetimeInsights(d.insights.data), ...navigationInsightsData[d.id]};
             delete obj.insights;
           }
           return obj;
@@ -390,6 +390,22 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         return new DataResponse(dailyData, insights.extras);
     }
   }
+
+  buildNavigationInsightsData(insights?: any[]): Dictionary<any> {
+    if (!insights) {
+      return {};
+    }
+    const out: Dictionary<any> = {};
+    insights.forEach(({total_value}) => {
+      if (total_value) {
+        total_value.breakdowns[0].results.forEach((breakdown: any) => {
+          out[`${breakdown.dimension_values[0]}_lifetime`] = breakdown.value;
+        });
+      }
+    });
+    return out;
+  }
+
   buildLDemographicData(insights?: any[]): Dictionary<any> {
     if (!insights) {
       return {};

@@ -188,20 +188,12 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
             : requiredFields;
         fields = subsetFields(instagramFields[config.type], config.fields, requiredFields);
 
-        // (#4193) deprecation of fields exits,taps_forward,taps_back
-        if (config.type === 'stories' && subsetFields(instagramMetrics['stories_breakdown'], config.fields).length > 0)
-          metrics.push('navigation');
-
         if (fields.indexOf('thumbnail_url') > -1 && fields.indexOf('media_url') === -1) {
           fields.push('media_url');
         }
 
         if (metrics.length > 0) {
-          fields.push(
-            `insights.metric(${metrics.join(',')}).period(lifetime)${
-              metrics.includes('navigation') ? '.breakdown(story_navigation_action_type)' : ''
-            }`
-          );
+          fields.push(`insights.metric(${metrics.join(',')}).period(lifetime)`);
         }
 
         endPoint = config.type === 'media_insights' ? 'media' : config.type;
@@ -300,6 +292,28 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
       afterDate
     ); // must use account token (not page token) #3147
 
+    // (#4193) deprecation of fields exits,taps_forward,taps_back
+    // (#4384) metric navigation should not be combined with others
+    let navigationInsightsData: Dictionary = {};
+
+    if (config.type === 'stories' && subsetFields(instagramMetrics['stories_breakdown'], config.fields).length > 0) {
+      fields.pop();
+      fields.push('insights.metric(navigation).period(lifetime).breakdown(story_navigation_action_type)');
+      const navigationInsights = await this.provider.request(
+        businessAccountId + '/' + endPoint,
+        account.token,
+        fields,
+        otherParams,
+        exclusive,
+        after,
+        afterDate
+      );
+
+      navigationInsightsData = Object.fromEntries(
+        navigationInsights.data.map((d: any) => [d.id, this.buildLifetimeInsights(d.insights.data)])
+      );
+    }
+
     switch (config.type) {
       case 'media':
       case 'media_insights':
@@ -313,10 +327,9 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
             thumbnail_url: d.thumbnail_url ? d.thumbnail_url : d.media_url,
           };
           if (obj.insights) {
-            obj = {...obj, ...this.buildLifetimeInsights(d.insights.data)};
+            obj = {...obj, ...navigationInsightsData[d.id]};
             delete obj.insights;
           }
-          delete obj.id;
           return obj;
         });
         insightsData = this.fieldsMapper.buildData(insightsData);

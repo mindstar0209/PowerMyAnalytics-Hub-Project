@@ -994,11 +994,55 @@ export class Tasker {
     res.json({message: 'Successfully removed all tasks'});
   }
 
+  private static queueMearued = false;
   static async gaugeQueue() {
+    if (Tasker.queueMearued) {
+      console.log('queue already measured');
+      return;
+    }
+    Tasker.queueMearued = true;
     const queue = admin.database(taskerApp).ref().child('tasks').child('queue');
+
+    async function* iterateTasks(limit: number = 10): AsyncGenerator<Task, void, unknown> {
+      let lastKey: string | null = null;
+
+      while (true) {
+        let query = queue.orderByKey().limitToFirst(limit);
+
+        if (lastKey) {
+          query = query.startAfter(lastKey);
+        }
+
+        const snapshot = await query.once('value');
+        let batchEmpty = true;
+        // Correctly declare and initialize tasksToYield before using it
+        let tasksToYield: Task[] = [];
+
+        // Correctly iterating over children of the snapshot
+        snapshot.forEach(childSnapshot => {
+          batchEmpty = false;
+          lastKey = childSnapshot.key; // Update lastKey to the last one in this batch
+          // Preparing each task to yield
+          const task: Task = {
+            id: childSnapshot.key,
+            ...childSnapshot.val(),
+          };
+          tasksToYield.push(task);
+        });
+
+        // If the batch was empty, we've reached the end of the queue
+        if (batchEmpty) {
+          return;
+        }
+
+        // Yielding tasks outside of the forEach loop
+        for (const task of tasksToYield) {
+          yield task;
+        }
+      }
+    }
     const now = Date.now();
 
-    const snapshot = await queue.get();
     const {meter, shutdown} = Tasker.createOrGetMeter(500);
     const queueSizeGauge = meter.createObservableGauge('tasker_queue_size');
     const retriesMeter = meter.createHistogram('tasker_retries', {valueType: ValueType.INT});
@@ -1007,36 +1051,38 @@ export class Tasker {
     const timeInQueueCounter = meter.createHistogram('tasker_time_in_queue_s', {
       unit: 'm',
     });
-    snapshot.forEach(child => {
-      const val = child.val();
+    // snapshot.forEach(child => {
+    let count = 0;
+    for await (const val of iterateTasks(1500)) {
+      if (!val) {
+        break;
+      }
+      count++;
+      // const val = child.val();
       const waitinTime = now - val.time;
       const meta = {
-        ...this.getTaskMeta(val),
+        ...Tasker.getTaskMeta(val),
         timeGroup: waitinTime < 5 * 60_000 ? '0-5' : waitinTime < 10 * 60_000 ? '5-10' : '10+',
-        tries: val.tries < 5 ? val.tries : val.tries < 10 ? '5-10' : '10+',
+        tries: val.tries || 0 < 5 ? val.tries : val.tries || 0 < 10 ? '5-10' : '10+',
       };
       // if (waitinTime > 10 * 60_000) {
       timeInQueueCounter.record(waitinTime / 1000 / 60, meta);
       // }
       retriesMeter.record(val.tries ?? 0, meta);
-    });
+      console.log('count', count);
+    }
 
     return new Promise(resolve => {
-      let running = false;
       const cb = async (o: any) => {
-        if (running) {
-          return;
-        }
-        running = true;
         console.log(`in gauge sanpshot`);
-        const numRecords = snapshot.numChildren();
+        const numRecords = count;
         o.observe(numRecords);
         await wait(5_000);
 
         shutdown();
         queueSizeGauge.removeCallback(cb);
-        running = false;
         console.log(`out gauge sanpshot, resolving`);
+        Tasker.queueMearued = true;
         resolve(null);
       };
       queueSizeGauge.addCallback(cb);
@@ -1044,7 +1090,7 @@ export class Tasker {
   }
 
   static async shutdown() {
-    for (let app of admin.apps) {
+    for (const app of admin.apps) {
       console.log('deleting app ', app?.name);
       await app?.delete();
     }
@@ -1213,7 +1259,7 @@ export class Tasker {
         .runWith(gaugeQueueOpts)
         .pubsub.schedule('*/3 * * * *')
         .timeZone('Europe/London')
-        .onRun(() => Tasker.gaugeQueue().then(Tasker.shutdown)),
+        .onRun(Tasker.gaugeQueue),
 
       onRun: functions
         .runWith(onRunOpts)

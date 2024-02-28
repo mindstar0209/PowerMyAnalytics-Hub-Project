@@ -297,12 +297,11 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     let navigationInsightsData: Dictionary = {};
 
     if (config.type === 'stories' && subsetFields(instagramMetrics['stories_breakdown'], config.fields).length > 0) {
-      fields.pop();
-      fields.push('insights.metric(navigation).period(lifetime).breakdown(story_navigation_action_type)');
+      const navigationFields = ['insights.metric(navigation).period(lifetime).breakdown(story_navigation_action_type)'];
       const navigationInsights = await this.provider.request(
         businessAccountId + '/' + endPoint,
         account.token,
-        fields,
+        navigationFields,
         otherParams,
         exclusive,
         after,

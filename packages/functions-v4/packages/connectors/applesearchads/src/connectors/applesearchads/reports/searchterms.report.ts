@@ -12,7 +12,6 @@ export class AppleSearchAdsSearchtermsReport extends AppleSearchAdsBaseInsightsR
   joins = {
     campaigns_dimensions: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'orgId']},
     adgroups_dimensions: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'orgId']},
-    // ads_dimensions: {canUseQuery: true, isUnique: true, keys: ['adId', 'orgId']},
   };
 
   buildData(res: DataResponse, dateRange: DateRange): DataResponse {
@@ -27,7 +26,6 @@ export class AppleSearchAdsSearchtermsReport extends AppleSearchAdsBaseInsightsR
         const orgId = campaign.metadata.orgId;
         const keywordId = campaign.metadata.keywordId;
         const keyword = campaign.metadata.keyword;
-        const keywordStatus = campaign.metadata.keywordStatus;
         const keywordDisplayStatus = campaign.metadata.keywordDisplayStatus;
         const searchTermText = campaign.metadata.searchTermText;
         const searchTermSource = campaign.metadata.searchTermSource;
@@ -38,7 +36,6 @@ export class AppleSearchAdsSearchtermsReport extends AppleSearchAdsBaseInsightsR
           datum.orgId = orgId;
           datum.keywordId = keywordId;
           datum.keyword = keyword;
-          datum.keywordStatus = keywordStatus;
           datum.keywordDisplayStatus = keywordDisplayStatus;
           datum.searchTermText = searchTermText;
           datum.searchTermSource = searchTermSource;

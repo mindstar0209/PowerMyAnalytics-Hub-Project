@@ -13,7 +13,6 @@ export class AppleSearchAdsKeywordsReport extends AppleSearchAdsBaseInsightsRepo
   joins = {
     campaigns_dimensions: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'orgId']},
     adgroups_dimensions: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'orgId']},
-    // ads_dimensions: {canUseQuery: true, isUnique: true, keys: ['adId', 'orgId']},
   };
 
   buildData(res: DataResponse, dateRange: DateRange): DataResponse {

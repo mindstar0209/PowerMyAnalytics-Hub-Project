@@ -55,6 +55,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
       await wait(timeToWait);
     } while (timeToWait);
   }
+
   async APILockRetryTime(accessToken: string, count: number): Promise<number> {
     return new Promise<number>(async (resolve, reject) => {
       await this.ref.child(accessToken).transaction(lock => {

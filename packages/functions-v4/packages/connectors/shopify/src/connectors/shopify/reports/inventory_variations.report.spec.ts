@@ -52,8 +52,12 @@ describe('ShopifyInventoryVariationsReport', () => {
 
   describe('build data', () => {
     it('should have product id field', async () => {
-      const generator = mapGenerator([{__parentId: 'gid://shopify/Product/108828309'}], (row: any) => row);
+      const generator = mapGenerator(
+        [{__parentId: 'gid://shopify/Product/108828309', sku: 'some-sku'}],
+        (row: any) => row
+      );
       const req = await report.buildData(generator);
+
       const res: any[] = Array.from(req);
 
       expect(res[0].product_id).toBeDefined();
@@ -67,6 +71,7 @@ describe('ShopifyInventoryVariationsReport', () => {
           {
             __parentId: 'gid://shopify/Product/108828309',
             title: 'some-title',
+            sku: 'some-sku',
           },
         ],
         (row: any) => row
@@ -76,6 +81,38 @@ describe('ShopifyInventoryVariationsReport', () => {
 
       expect(res[0].variantTitle).toEqual('some-title');
       expect(res[0].title).not.toBeDefined();
+    });
+
+    it('should build location datum', async () => {
+      const generator = mapGenerator(
+        [
+          {
+            __parentId: 'gid://shopify/Product/108828309',
+            title: 'some-title',
+            sku: 'some-sku',
+          },
+          {
+            __parentId: 'gid://shopify/ProductVariant/428998665',
+            location: {
+              name: 'some-name',
+              address: {city: 'some-city', country: 'some-country', province: 'some-province'},
+            },
+            available: 2,
+            quantities: [
+              {
+                quantity: 2,
+              },
+            ],
+          },
+        ],
+        (row: any) => row
+      );
+      const req = await report.buildData(generator);
+      const res: any[] = Array.from(req);
+
+      expect(res[1].location.name).toEqual('some-name');
+      expect(res[1].on_hand).toEqual(4);
+      expect(res[1].location).not.toHaveProperty('__parentId');
     });
   });
 

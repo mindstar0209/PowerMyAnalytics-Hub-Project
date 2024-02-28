@@ -109,6 +109,7 @@ export function calcFormula(
 
   const SUM = (res: number[]) => (Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res);
   const COUNT = (res: number[]) => res.length;
+  const CURRENT_DATETIME = () => new Date().getTime();
 
   const aggregators = {
     SUM,
@@ -123,6 +124,12 @@ export function calcFormula(
     YEARWEEK: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD').format('GGGGWW') : null),
     WEEK: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD').format('W') : null),
     WEEKDAY: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD').day() : null),
+    HOUR: (arg: string | null) => (arg ? moment(arg, 'YYYYMMDD HH').format('H') : null),
+    CURRENT_DATETIME,
+    DATETIME_DIFF: (
+      currentTime: number,
+      createDate: string // currently it only calculate the diff by hours
+    ) => (createDate ? Math.round((currentTime - new Date(createDate).getTime()) / 3600000) : null),
   };
 
   if (formula.charAt(0) === '"' && formula.charAt(formula.length - 1) === '"') {

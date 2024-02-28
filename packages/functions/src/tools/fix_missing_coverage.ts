@@ -25,13 +25,12 @@ const ALL_DATES = new Set(getDaysArray(startDate, endDate));
 async function getAccountNonCoverage(connector: DataConnector, accounts: ProviderAccountDocument[]) {
   const ids = '"' + accounts.map(a => connector.provider.id(a)).join('", "') + '"';
   const query = `
-  SELECT refId, subType, query, GROUP_CONCAT(CONCAT(start, "/", end)) as dates
+  SELECT refId, subType, query, start, end
   FROM \`pma-meta\`.jobs
   WHERE refId IN (${ids}) AND (type = '${connector.type}' OR type = 'connectors-${connector.type.replace(
     /_/g,
     '-'
-  )}-scheduler') AND finishDate IS NOT NULL AND subType NOT IN ('report', 'config', 'coverage')
-  GROUP BY refId, subType, query`;
+  )}-scheduler') AND finishDate IS NOT NULL AND subType NOT IN ('report', 'config', 'coverage')`;
 
   const rows = await sql.query(query);
 
@@ -48,11 +47,9 @@ async function getAccountNonCoverage(connector: DataConnector, accounts: Provide
     if (!(row.query in queries[row.refId][row.subType])) {
       queries[row.refId][row.subType][row.query] = new Set(ALL_DATES);
     }
-    for (const dates of row.dates.split(',')) {
-      const ds = dates.split('/').map((d: string) => new Date(d));
-      for (const date of getDaysArray(ds[0], ds[1])) {
-        queries[row.refId][row.subType][row.query].delete(date);
-      }
+
+    for (const date of getDaysArray(new Date(row.start), new Date(row.end))) {
+      queries[row.refId][row.subType][row.query].delete(date);
     }
   }
 

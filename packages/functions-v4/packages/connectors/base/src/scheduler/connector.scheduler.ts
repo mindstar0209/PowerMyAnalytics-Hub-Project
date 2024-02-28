@@ -31,7 +31,7 @@ import {anyAuthMiddleware} from '@pma-functions/http/src/auth.middleware';
 import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
 import {accountMiddleware} from '@pma-functions/http/src/account.middleware';
 import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
-import {getAccountNonCoverage, getLastRange} from "./coverage_gaps_finder/coverage_gaps_finder";
+import {getAccountNonCoverage, getLastRange} from "./coverage-gaps-finder/coverage-gaps-finder";
 
 export interface ConnectorReportTask extends Task {
   collection: string;

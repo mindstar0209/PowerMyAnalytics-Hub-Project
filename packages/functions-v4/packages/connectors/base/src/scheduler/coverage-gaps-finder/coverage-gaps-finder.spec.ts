@@ -1,4 +1,4 @@
-import {getAccountNonCoverage, getDaysArray, getLastRange} from "./coverage_gaps_finder";
+import {getAccountNonCoverage, getDaysArray, getLastRange} from "./coverage-gaps-finder";
 import {sql} from "@pma-functions/core/src/services";
 import {toShortISO} from "@pma/shared/utils/date/date";
 import {ProviderAccountDocument} from "../../account.document";

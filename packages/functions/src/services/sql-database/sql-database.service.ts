@@ -30,9 +30,9 @@ export class SQLDatabaseService {
   constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction, useTunnel = false) {
     this.db = new Promise(async (resolve, reject) => {
       try {
-        let port = 3306;
+        let port = config.port ?? 3306;
         if (useTunnel) {
-          const {tunnelPort} = await tunnel.getTunnel(config.host, 3306);
+          const {tunnelPort} = await tunnel.getTunnel(config.host, port);
           port = tunnelPort;
         }
 

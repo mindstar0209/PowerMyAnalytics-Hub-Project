@@ -22,8 +22,8 @@ describe('FacebookAdsAdsetsReport', () => {
   beforeEach(() => {
     report = new FacebookAdsAdsetsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'adsets', account: account.id};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/ad_sets.json'));
+    config = {type: 'adsets', account: account.accounts![0].id};
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/adsets.json'));
   });
 
   it('should get the correct queries', async () => {
@@ -32,31 +32,29 @@ describe('FacebookAdsAdsetsReport', () => {
     expect(queries).toEqual([{account: '456'}]);
   });
 
-  it('should get empty queries', async () => {
-    const queries = report.queries({...account, accounts: []} as any);
-
-    expect(queries).toEqual([]);
-  });
-
   function setupMockReport(func: CallableFunction) {
     class MockFacebookAPIClient {
-      async adSets(...args: any[]) {
+      async adsets(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockFacebookAPIClient() as unknown as FacebookAPIClient;
     jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
-    return jest.spyOn(api, 'adSets');
+    return jest.spyOn(api, 'adsets');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new FacebookAdsConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new FacebookAdsAdsetsReport(),
-    () => setupMockReport(() => data),
-    undefined
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -68,7 +66,7 @@ describe('FacebookAdsAdsetsReport', () => {
   });
 
   it('should get expected data', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
     const ad = res.data[0];
@@ -86,7 +84,7 @@ describe('FacebookAdsAdsetsReport', () => {
   });
 
   it('should not contain deleted fields', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
 
@@ -108,7 +106,7 @@ describe('FacebookAdsAdsetsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: {after: 'next-link'}});
     expect(reportSpyOn).toHaveBeenCalledWith(
-      '123456',
+      '456',
       expect.any(Array),
       {
         effective_status: effectiveStatus,

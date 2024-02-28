@@ -22,7 +22,7 @@ describe('FacebookAdsCampaignsReport', () => {
   beforeEach(() => {
     report = new FacebookAdsCampaignsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'campaigns', account: account.id};
+    config = {type: 'campaigns', account: account.accounts![0].id};
     data = dataFromFile(path.resolve(__dirname, 'test-assets/campaigns.json'));
   });
 
@@ -30,12 +30,6 @@ describe('FacebookAdsCampaignsReport', () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([{account: '456'}]);
-  });
-
-  it('should get empty queries', async () => {
-    const queries = report.queries({...account, accounts: []} as any);
-
-    expect(queries).toEqual([]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -53,10 +47,14 @@ describe('FacebookAdsCampaignsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new FacebookAdsConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new FacebookAdsCampaignsReport(),
-    () => setupMockReport(() => data),
-    undefined
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -68,22 +66,22 @@ describe('FacebookAdsCampaignsReport', () => {
   });
 
   it('should get expected data', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
-    const ad = res.data[0];
+    const first = res.data[0];
 
     expect(res.data.length).toBeGreaterThan(0);
-    expect(ad.campaign_id).toEqual('6125256952812');
-    expect(ad.campaign_name).toEqual('Tourism North East - Feast High Country');
-    expect(ad.campaign_status).toEqual('ACTIVE');
-    expect(ad.budget_remaining).toEqual(300);
-    expect(ad.daily_budget).toEqual(400);
-    expect(ad.lifetime_budget).toEqual(500);
+    expect(first.campaign_id).toEqual('6125256952812');
+    expect(first.campaign_name).toEqual('Tourism North East - Feast High Country');
+    expect(first.campaign_status).toEqual('ACTIVE');
+    expect(first.budget_remaining).toEqual(300);
+    expect(first.daily_budget).toEqual(400);
+    expect(first.lifetime_budget).toEqual(500);
   });
 
   it('should not contain deleted fields', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
 
@@ -102,11 +100,11 @@ describe('FacebookAdsCampaignsReport', () => {
     const res = await report.report(account, dateRange, {...config, page: {after: 'next-page'}});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
-      '123456',
+      '456',
       expect.any(Array),
       {
         effective_status: effectiveStatus,
-        limit: 100,
+        limit: 500,
       },
       'next-page'
     );

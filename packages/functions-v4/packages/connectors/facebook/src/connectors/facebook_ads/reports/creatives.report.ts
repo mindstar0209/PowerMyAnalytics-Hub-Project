@@ -1,5 +1,4 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {FacebookAccount} from '../../../facebook.account';
 import {FacebookAuth} from '../../../auth/facebook.auth';
@@ -7,8 +6,6 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 import {creativesFields, FacebookAdsReportDataConfig} from '../constants';
-import {ReportFilter} from '@pma/shared/types/filter/filter';
-import {reportTypeFilter} from './util';
 
 export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
   FacebookAccount,
@@ -25,19 +22,21 @@ export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
     const limit = (config.page ? config.page.limit : null) || 500;
     const after = config.page ? config.page.after || undefined : undefined;
 
-    const creatives = await client.adCreatives(config.account, fields, {limit}, after);
+    const creatives = await client.creatives(config.account, fields, {limit}, after);
 
-    const report = creatives.data.map((d: any) => {
+    return creatives.map((d: any) => {
       if (d.id) {
         d.creative_id = d.id;
         delete d.id;
       }
+
       // For sponsored posts
       if (d.asset_feed_spec) {
         // #2182
         d.title = d.title || this.extractFirstText(d.asset_feed_spec.titles);
         d.body = d.body || this.extractFirstText(d.asset_feed_spec.bodies);
       }
+
       // figure out creative image hash
       if (!d.image_hash) {
         // #2347 and #2323
@@ -48,28 +47,30 @@ export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
             d.image_hash = d.object_story_spec.link_data.child_attachments[0].image_hash;
           }
         }
+
         if (d.asset_feed_spec) {
           if (d.asset_feed_spec.images) {
             d.image_hash = d.asset_feed_spec.images[0].hash;
           }
+
           if (d.asset_feed_spec.videos) {
             // #2786
             d.image_url_old = d.asset_feed_spec.videos[0].thumbnail_url;
           }
         }
       }
+
       // add post link
       if (d.effective_object_story_id) {
         // #2443
         const [page, post] = d.effective_object_story_id.split('_');
         d.link_to_post = `https://www.facebook.com/${page}/posts/${post}/`;
       }
+
       this.creativeUTMParams(d);
 
       return d;
     });
-
-    return new DataResponse(report, creatives.extras);
   }
 
   creativeUTMParams(d: any): void {
@@ -142,12 +143,12 @@ export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
     return items?.[0]?.text;
   }
 
-  urlParamsUTM(params: any[]) {
+  urlParamsUTM(urlSearchParamsArray: URLSearchParams[]) {
     const utm: Dictionary<string | null> = {};
     const utmKeys = ['source', 'medium', 'campaign', 'content', 'term'];
-    params.forEach(urlParams => {
+    urlSearchParamsArray.forEach(urlSearchParams => {
       utmKeys.forEach(key => {
-        utm[key] = utm[key] || urlParams.get('utm_' + key);
+        utm[key] = utm[key] || urlSearchParams.get('utm_' + key);
       });
     });
 
@@ -156,9 +157,5 @@ export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
 
   queries(account: FacebookAccount) {
     return (account.accounts || []).map(a => ({account: a.id}));
-  }
-
-  filters(config: FacebookAdsReportDataConfig): ReportFilter | undefined {
-    return reportTypeFilter(config);
   }
 }

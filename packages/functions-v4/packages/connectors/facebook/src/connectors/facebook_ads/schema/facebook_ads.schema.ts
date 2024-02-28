@@ -7,9 +7,8 @@ import {
 } from '@pma-functions/connectors-base/src/connector/schema/connector.schema';
 import {FacebookAccount, FacebookAdsSubAccount} from '../../../facebook.account';
 import {
-  accountReportTypes,
+  accountReportTables,
   attributionFields,
-  attributionReportTypes,
   attributionTables,
   liveBreakdownsFields,
   liveBreakdownsFieldsSemanticType,
@@ -70,7 +69,7 @@ export class FacebookAdsConnectorSchema extends ConnectorSchema {
     // add account status field #2820
     schema.push({
       name: 'account_status',
-      tables: attributionReportTypes.concat(accountReportTypes),
+      tables: attributionTables.concat(accountReportTables),
       label: 'Account Status',
       description: 'The account status.',
       dependencies: ['account'],

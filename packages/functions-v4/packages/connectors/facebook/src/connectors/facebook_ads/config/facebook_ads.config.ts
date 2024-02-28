@@ -11,7 +11,6 @@ export class FacebookAdsConnectorConfig extends ConnectorConfig {
     const client = FacebookAuth.getClient(account);
 
     const adAccounts = await client.accounts();
-    // const windows = this.buildAttributionWindows();
     await accountsService.update(accountsService.id(account), {accounts: adAccounts});
 
     return [

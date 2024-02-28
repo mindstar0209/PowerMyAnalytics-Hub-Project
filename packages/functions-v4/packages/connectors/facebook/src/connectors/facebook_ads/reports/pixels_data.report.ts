@@ -3,41 +3,27 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {FacebookAccount} from '../../../facebook.account';
 import {FacebookAuth} from '../../../auth/facebook.auth';
-import {toShortISO, weekTime} from '@pma/shared/utils/date/date';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {FacebookAdsReportDataConfig, standardEvents} from '../constants';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {ReportFilter} from '@pma/shared/types/filter/filter';
-import {reportTypeFilter} from './util';
+import {flatArrayList} from '@pma-functions/shared/src/flat-array/flat-array';
 
 export class FacebookAdsPixelsDataReport extends ConnectorReport<FacebookAccount, FacebookAdsReportDataConfig> {
   type = 'pixels_data';
 
+  dataAvailabilityDays = {start: 0, end: 7};
+
   async report(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
     const client = FacebookAuth.getClient(account);
-
-    let start = dateRange.start;
-    const end = dateRange.end;
-
-    // TODO Make this async somehow
-    const today = new Date();
-    const earliest = new Date(today.getTime() - weekTime);
-    if (start < earliest) {
-      start = earliest;
-    }
-    if (start > end) {
-      return new DataResponse([]);
-    }
-    const start_time = Math.floor(start.getTime() / 1000);
-    const end_time = Math.floor(end.getTime() / 1000);
 
     const pixels = await client.pixels(config.account);
 
     const pixelsData = pixels.data.map(async ({id, name}: any) => {
       const res = await client.stats(id, {
         aggregation: 'event',
-        start_time,
-        end_time,
+        start_time: Math.floor(dateRange.start.getTime() / 1000),
+        end_time: Math.floor(dateRange.end.getTime() / 1000),
       });
 
       return res.data.map((datum: any) => ({
@@ -49,7 +35,7 @@ export class FacebookAdsPixelsDataReport extends ConnectorReport<FacebookAccount
     });
     const data = await Promise.all(pixelsData);
 
-    return new DataResponse(data.reduce((a, b) => a.concat(b), []));
+    return new DataResponse(flatArrayList(data));
   }
 
   private buildPixelsData(
@@ -106,20 +92,10 @@ export class FacebookAdsPixelsDataReport extends ConnectorReport<FacebookAccount
     }
 
     const resVal = Object.values(results);
-    return resVal.length === 0
-      ? datum
-      : resVal.map(res => ({
-          ...datum,
-          ...res,
-          custom: JSON.stringify(res.custom),
-        }));
+    return resVal.length === 0 ? datum : resVal.map(res => ({...datum, ...res, custom: JSON.stringify(res.custom)}));
   }
 
   queries(account: FacebookAccount) {
     return (account.accounts || []).map(a => ({account: a.id}));
-  }
-
-  filters(config: FacebookAdsReportDataConfig): ReportFilter | undefined {
-    return reportTypeFilter(config);
   }
 }

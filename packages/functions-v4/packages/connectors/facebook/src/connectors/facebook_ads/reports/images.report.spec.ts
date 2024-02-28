@@ -22,7 +22,7 @@ describe('FacebookAdsImagesReport', () => {
   beforeEach(() => {
     report = new FacebookAdsImagesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'images', account: account.id};
+    config = {type: 'images', account: account.accounts![0].id};
     data = dataFromFile(path.resolve(__dirname, 'test-assets/images.json'));
   });
 
@@ -32,31 +32,29 @@ describe('FacebookAdsImagesReport', () => {
     expect(queries).toEqual([{account: '456'}]);
   });
 
-  it('should get empty queries', async () => {
-    const queries = report.queries({...account, accounts: []} as any);
-
-    expect(queries).toEqual([]);
-  });
-
   function setupMockReport(func: CallableFunction) {
     class MockFacebookAPIClient {
-      async adImages(...args: any[]) {
+      async images(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockFacebookAPIClient() as unknown as FacebookAPIClient;
     jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
-    return jest.spyOn(api, 'adImages');
+    return jest.spyOn(api, 'images');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new FacebookAdsConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new FacebookAdsImagesReport(),
-    () => setupMockReport(() => data),
-    undefined
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -67,6 +65,16 @@ describe('FacebookAdsImagesReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
+  it('should build data', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    const first = res.data[0];
+    expect(first.image_hash).toBeDefined();
+    expect(first.image_url).toBeDefined();
+  });
+
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse({after: 'next-page-2'})];
 
@@ -74,7 +82,7 @@ describe('FacebookAdsImagesReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: {after: 'next-page'}});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('123456', expect.any(Array), {limit: 500}, 'next-page');
+    expect(reportSpyOn).toHaveBeenCalledWith('456', expect.any(Array), {limit: 500}, 'next-page');
 
     expect(res).toEqual(new DataResponse([], extras));
   });

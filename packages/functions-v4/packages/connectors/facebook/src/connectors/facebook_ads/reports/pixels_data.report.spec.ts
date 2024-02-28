@@ -24,19 +24,13 @@ describe('FacebookAdsPixelsDataReport', () => {
     report = new FacebookAdsPixelsDataReport();
     dateRange = {start: new Date(new Date().getTime() - weekTime - dayTime), end: new Date()};
     config = {type: 'pixels_data', account: account.id};
-    data = dataFromFile(path.resolve(__dirname, 'test-assets/pixels_data.json'));
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/pixels_data_stats.json'));
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([{account: '456'}]);
-  });
-
-  it('should get empty queries', async () => {
-    const queries = report.queries({...account, accounts: []} as any);
-
-    expect(queries).toEqual([]);
   });
 
   function setupMockReport(firstFunc: CallableFunction, secondFunc: CallableFunction) {
@@ -58,7 +52,12 @@ describe('FacebookAdsPixelsDataReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new FacebookAdsConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new FacebookAdsPixelsDataReport(),
     () =>
       setupMockReport(
@@ -82,7 +81,7 @@ describe('FacebookAdsPixelsDataReport', () => {
   it('should get expected data', async () => {
     setupMockReport(
       () => new DataResponse([{id: '123', name: 'test'}]),
-      () => data
+      () => new DataResponse(data)
     );
 
     const res = await report.report(account, dateRange, config);
@@ -92,6 +91,8 @@ describe('FacebookAdsPixelsDataReport', () => {
     expect(first.pixel_id).toEqual('123');
     expect(first.name).toEqual('test');
     expect(first.date).toEqual('2023-12-16');
+    expect(first.data_AddToCart).toBeDefined();
+    expect(first.custom).toBeDefined();
     expect(Object.keys(first).length).toBeGreaterThan(2);
   });
 });

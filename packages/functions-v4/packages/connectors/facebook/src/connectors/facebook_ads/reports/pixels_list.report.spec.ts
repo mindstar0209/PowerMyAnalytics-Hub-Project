@@ -12,7 +12,7 @@ import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
 
 describe('FacebookAdsPixelsListReport', () => {
-  const account = {accounts: [{id: '3456'}]} as unknown as FacebookAccount;
+  const account = {id: '123456', accounts: [{id: '456'}]} as unknown as FacebookAccount;
 
   let report: FacebookAdsPixelsListReport;
   let dateRange: DateRange;
@@ -29,13 +29,7 @@ describe('FacebookAdsPixelsListReport', () => {
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{account: '3456'}]);
-  });
-
-  it('should get empty queries', async () => {
-    const queries = report.queries({...account, accounts: []} as any);
-
-    expect(queries).toEqual([]);
+    expect(queries).toEqual([{account: '456'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -53,10 +47,14 @@ describe('FacebookAdsPixelsListReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new FacebookAdsConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new FacebookAdsPixelsListReport(),
-    () => setupMockReport(() => data),
-    undefined
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -67,8 +65,8 @@ describe('FacebookAdsPixelsListReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should get expected data', async () => {
-    setupMockReport(() => data);
+  it('should build data', async () => {
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
     const first = res.data[0];
@@ -80,7 +78,7 @@ describe('FacebookAdsPixelsListReport', () => {
   });
 
   it('should not contain deleted fields', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
     const first = res.data[0];

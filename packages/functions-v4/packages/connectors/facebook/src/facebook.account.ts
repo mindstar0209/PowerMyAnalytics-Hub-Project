@@ -17,5 +17,6 @@ export interface FacebookAdsSubAccount {
 }
 
 export interface FacebookAccount extends ProviderAccountDocument {
+  // pages?: FacebookPage[];
   accounts?: FacebookAdsSubAccount[];
 }

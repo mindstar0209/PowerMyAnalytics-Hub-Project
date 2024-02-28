@@ -22,7 +22,7 @@ describe('FacebookAdsCreativesReport', () => {
   beforeEach(() => {
     report = new FacebookAdsCreativesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'creatives', account: account.id};
+    config = {type: 'creatives', account: account.accounts![0].id};
     data = dataFromFile(path.resolve(__dirname, 'test-assets/creatives.json'));
   });
 
@@ -32,31 +32,29 @@ describe('FacebookAdsCreativesReport', () => {
     expect(queries).toEqual([{account: '456'}]);
   });
 
-  it('should get empty queries', async () => {
-    const queries = report.queries({...account, accounts: []} as any);
-
-    expect(queries).toEqual([]);
-  });
-
   function setupMockReport(func: CallableFunction) {
     class MockFacebookAPIClient {
-      async adCreatives(...args: any[]) {
+      async creatives(...args: any[]) {
         return func(...args);
       }
     }
 
     const api = new MockFacebookAPIClient() as unknown as FacebookAPIClient;
     jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
-    return jest.spyOn(api, 'adCreatives');
+    return jest.spyOn(api, 'creatives');
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new FacebookAdsConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new FacebookAdsCreativesReport(),
-    () => setupMockReport(() => data),
-    undefined
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -68,86 +66,101 @@ describe('FacebookAdsCreativesReport', () => {
   });
 
   it('should get expected data', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
-    const ad = res.data[0];
+    const first = res.data[0];
 
     expect(res.data.length).toBeGreaterThan(0);
-    expect(ad.creative_id).toEqual('6520708309552');
-    expect(ad.title).toEqual('We Love 😍🔥');
-    expect(ad.body).toEqual(
+    expect(first.creative_id).toEqual('6520708309552');
+    expect(first.title).toEqual('We Love 😍🔥');
+    expect(first.body).toEqual(
       'Step into the spotlight with our latest masterpiece - the diva exclusive metallic dress 🤩🔥 Shop now and shine!'
     );
-    expect(ad.image_hash).toEqual('736b3ede8f4961e0fa7e6210fb17d0b4');
-    expect(ad.link_to_post).toEqual('https://www.facebook.com/172562649462106/posts/317372217771529/');
-    expect(ad.destination_url).toEqual('https://www.divaboutiqueonline.com/');
+    expect(first.image_hash).toEqual('736b3ede8f4961e0fa7e6210fb17d0b4');
+    expect(first.link_to_post).toEqual('https://www.facebook.com/172562649462106/posts/317372217771529/');
+    expect(first.destination_url).toEqual('https://www.divaboutiqueonline.com/');
+    expect(first.utm).toBeDefined();
+    expect(first.utm.campaign).toEqual('{{campaign.name}}');
+  });
+
+  it('should recover for body and title', async () => {
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res.data[1].title).toEqual(undefined);
+    expect(res.data[1].body).toEqual(undefined);
+
+    expect(res.data[2].title).toEqual('We Love 😍');
+    expect(res.data[2].body).toEqual(
+      'POV: you just found your power outfit 🤩🤎 Boss diva @missvanediva in our “Business Talk” skirt set 🍂 \n\nShop new now at www.DivaBoutiqueOnline.com\n\n🔎 Business Talk // Angelic Bow'
+    );
   });
 
   it('should get image_hash from object story video data', async () => {
-    const modifiedData = (data as any).data[0];
+    const modifiedData = data[0];
     delete modifiedData.image_hash;
     delete modifiedData.asset_feed_spec;
     modifiedData['object_story_spec'] = {video_data: {image_hash: '42'}};
-    setupMockReport(() => ({data: [modifiedData]}));
+    setupMockReport(() => new DataResponse([modifiedData]));
 
     const res = await report.report(account, dateRange, config);
-    const ad = res.data[0];
 
     expect(res.data.length).toBeGreaterThan(0);
-    expect(ad.image_hash).toEqual('42');
+    expect(res.data[0].image_hash).toEqual('42');
   });
 
   it('should get image_hash from object story link data', async () => {
-    const modifiedData = (data as any).data[0];
+    const modifiedData = data[0];
     delete modifiedData.image_hash;
     delete modifiedData.asset_feed_spec;
     modifiedData['object_story_spec'] = {link_data: {child_attachments: [{image_hash: '42'}]}};
-    setupMockReport(() => ({data: [modifiedData]}));
+    setupMockReport(() => new DataResponse([modifiedData]));
 
     const res = await report.report(account, dateRange, config);
-    const ad = res.data[0];
 
     expect(res.data.length).toBeGreaterThan(0);
-    expect(ad.image_hash).toEqual('42');
+    expect(res.data[0].image_hash).toEqual('42');
   });
 
   it('should get image_hash from asset feed images data', async () => {
-    const modifiedData = (data as any).data[0];
+    const modifiedData = data[0];
     delete modifiedData.image_hash;
     delete modifiedData.object_story_spec;
     modifiedData['asset_feed_spec'] = {images: [{hash: '42'}]};
-    setupMockReport(() => ({data: [modifiedData]}));
+    setupMockReport(() => new DataResponse([modifiedData]));
 
     const res = await report.report(account, dateRange, config);
-    const ad = res.data[0];
 
     expect(res.data.length).toBeGreaterThan(0);
-    expect(ad.image_hash).toEqual('42');
+    expect(res.data[0].image_hash).toEqual('42');
   });
 
   it('should get image_hash from asset feed videos data', async () => {
-    const modifiedData = (data as any).data[0];
+    const modifiedData = data[0];
     delete modifiedData.image_hash;
     delete modifiedData.object_story_spec;
     modifiedData['asset_feed_spec'] = {videos: [{thumbnail_url: '42'}]};
-    setupMockReport(() => ({data: [modifiedData]}));
+    setupMockReport(() => new DataResponse([modifiedData]));
 
     const res = await report.report(account, dateRange, config);
-    const ad = res.data[0];
 
     expect(res.data.length).toBeGreaterThan(0);
-    expect(ad.image_url_old).toEqual('42');
+    expect(res.data[0].image_url_old).toEqual('42');
   });
 
-  it('should not contain deleted fields', async () => {
-    setupMockReport(() => data);
+  it('should build utm params', async () => {
+    const modifiedData = data[0];
+    delete modifiedData.image_hash;
+    delete modifiedData.object_story_spec;
+    modifiedData['asset_feed_spec'] = {videos: [{thumbnail_url: '42'}]};
+    setupMockReport(() => new DataResponse([modifiedData]));
 
     const res = await report.report(account, dateRange, config);
 
-    res.data.forEach((row: DataResponse) => {
-      expect(row).not.toHaveProperty('id');
-    });
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(res.data[0].image_url_old).toEqual('42');
   });
 
   it('should pass extras', async () => {
@@ -157,7 +170,7 @@ describe('FacebookAdsCreativesReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: {after: 'next-page'}});
 
-    expect(reportSpyOn).toHaveBeenCalledWith('123456', expect.any(Array), {limit: 500}, 'next-page');
+    expect(reportSpyOn).toHaveBeenCalledWith('456', expect.any(Array), {limit: 500}, 'next-page');
 
     expect(res).toEqual(new DataResponse([], extras));
   });

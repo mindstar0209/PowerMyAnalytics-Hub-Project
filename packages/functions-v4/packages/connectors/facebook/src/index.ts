@@ -10,7 +10,7 @@ export const facebook: Dictionary = {
   auth: providerAuth.exports(),
 };
 
-const facebookAdsConnector = new FacebookAdsConnector(database(), firestore(), auth());
+const facebookAdsConnector = new FacebookAdsConnector(database(), firestore(), auth(), storage());
 const facebookAdsConnectorScheduler = new ConnectorScheduler(facebookAdsConnector, database(), firestore(), storage());
 
 facebook.ads = {

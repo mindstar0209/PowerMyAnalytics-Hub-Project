@@ -3,6 +3,15 @@ import {FacebookAccount, FacebookAdsSubAccount} from '../facebook.account';
 import {FacebookAuth} from '../auth/facebook.auth';
 import {accountsService, servicesInitFirebase} from '@pma-functions/core/src/services';
 import {firestore} from '@pma-functions/core/src/firebase';
+import {
+  adsetsFields,
+  adsFields,
+  campaignsFields,
+  creativesFields,
+  imagesFields,
+  insightsFields,
+  pixelsFields,
+} from '../connectors/facebook_ads/constants';
 
 describe('Facebook API', () => {
   const auth = new FacebookAuth();
@@ -49,47 +58,43 @@ describe('Facebook API', () => {
   }, 10000);
 
   it('should get insights', async () => {
-    const res = await client.insights(subAccount.id, ['campaign_name', 'impressions', 'reach', 'spend'], {});
+    const res = await client.insights(subAccount.id, insightsFields, {});
 
     expect(res).toBeDefined();
   }, 10000);
 
   it('should get ads', async () => {
-    const res = await client.ads(
-      subAccount.id,
-      ['status', 'creative', 'adset_id', 'preview_shareable_link', 'bid_amount', 'created_time', 'name'],
-      {}
-    );
+    const res = await client.ads(subAccount.id, adsFields, {});
 
     expect(res).toBeDefined();
   }, 10000);
 
-  it('should get ad sets', async () => {
-    const res = await client.adSets(subAccount.id, ['adset_name', 'click_attribution'], {});
+  it('should get adsets', async () => {
+    const res = await client.adsets(subAccount.id, adsetsFields, {});
 
     expect(res).toBeDefined();
   }, 10000);
 
   it('should get campaigns', async () => {
-    const res = await client.campaigns(subAccount.id, ['campaign_name', 'campaign_status'], {});
+    const res = await client.campaigns(subAccount.id, campaignsFields, {});
 
     expect(res).toBeDefined();
   }, 10000);
 
   it('should get ad creatives', async () => {
-    const res = await client.adCreatives(subAccount.id, ['body', 'call_to_action_type'], {});
+    const res = await client.creatives(subAccount.id, creativesFields, {});
 
     expect(res).toBeDefined();
   }, 10000);
 
   it('should get ad images', async () => {
-    const res = await client.adImages(subAccount.id, ['image_url'], {});
+    const res = await client.images(subAccount.id, imagesFields, {});
 
     expect(res).toBeDefined();
   }, 10000);
 
   it('should get pixels', async () => {
-    const res = await client.pixels(subAccount.id, ['creator_name', 'configName']);
+    const res = await client.pixels(subAccount.id, pixelsFields);
 
     expect(res).toBeDefined();
   }, 10000);

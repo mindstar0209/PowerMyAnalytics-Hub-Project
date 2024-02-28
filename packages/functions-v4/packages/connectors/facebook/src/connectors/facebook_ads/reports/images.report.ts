@@ -1,12 +1,9 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {FacebookAccount} from '../../../facebook.account';
 import {FacebookAuth} from '../../../auth/facebook.auth';
 import {FacebookAdsReportDataConfig, imagesFields} from '../constants';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
-import {ReportFilter} from '@pma/shared/types/filter/filter';
-import {reportTypeFilter} from './util';
 
 export class FacebookAdsImagesReport extends DateInvariantConnectorReport<
   FacebookAccount,
@@ -21,21 +18,15 @@ export class FacebookAdsImagesReport extends DateInvariantConnectorReport<
     const limit = (config.page ? config.page.limit : null) || 500;
     const after = config.page ? config.page.after || undefined : undefined;
 
-    const report = await client.adImages(config.account, fields, {limit}, after);
+    const report = await client.images(config.account, fields, {limit}, after);
 
-    const imagesData = report.data.map((d: any) => ({
+    return report.map((d: any) => ({
       image_hash: d.hash,
       image_url: d.permalink_url,
     }));
-
-    return new DataResponse(imagesData, report.extras);
   }
 
   queries(account: FacebookAccount) {
     return (account.accounts || []).map(a => ({account: a.id}));
-  }
-
-  filters(config: FacebookAdsReportDataConfig): ReportFilter | undefined {
-    return reportTypeFilter(config);
   }
 }

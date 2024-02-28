@@ -1,74 +1,65 @@
-{
-  "data": [
-    {
-      "created_time": "2019-04-15T12:53:49+1000",
-      "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
-      "buying_type": "AUCTION",
-      "effective_status": "ACTIVE",
-      "name": "Tourism North East - Feast High Country",
-      "id": "6125256952812",
-      "objective": "LINK_CLICKS",
-      "start_time": "2019-04-15T12:53:51+1000",
-      "status": "ACTIVE",
-      "stop_time": "2019-05-02T12:47:35+1000",
-      "updated_time": "2021-08-03T12:08:04+1000",
-      "is_skadnetwork_attribution": false,
-      "budget_remaining": "30000",
-      "daily_budget": "40000",
-      "lifetime_budget": "50000"
-    },
-    {
-      "created_time": "2019-04-10T09:46:42+1000",
-      "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
-      "buying_type": "AUCTION",
-      "effective_status": "PAUSED",
-      "name": "Mastercard Priceless Cities - VIDEO VIEWS",
-      "id": "6124816712612",
-      "objective": "VIDEO_VIEWS",
-      "start_time": "2019-04-10T12:00:16+1000",
-      "status": "PAUSED",
-      "stop_time": "2019-04-30T09:42:16+1000",
-      "updated_time": "2021-08-03T11:48:19+1000",
-      "is_skadnetwork_attribution": false,
-      "budget_remaining": "28501",
-      "lifetime_budget": "90000"
-    },
-    {
-      "created_time": "2019-04-10T09:36:04+1000",
-      "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
-      "buying_type": "AUCTION",
-      "effective_status": "ACTIVE",
-      "name": "Mastercard Priceless Cities - TRAFFIC",
-      "id": "6124816110212",
-      "objective": "LINK_CLICKS",
-      "start_time": "2019-04-10T12:00:00+1000",
-      "status": "ACTIVE",
-      "stop_time": "2019-04-30T14:36:30+1000",
-      "updated_time": "2021-08-03T11:48:19+1000",
-      "is_skadnetwork_attribution": false,
-      "budget_remaining": "672",
-      "lifetime_budget": "138501"
-    },
-    {
-      "created_time": "2019-04-08T11:40:13+1000",
-      "buying_type": "AUCTION",
-      "effective_status": "ACTIVE",
-      "name": "Woodford Reserve",
-      "id": "6124625459212",
-      "objective": "LINK_CLICKS",
-      "start_time": "2019-04-08T12:00:01+1000",
-      "status": "ACTIVE",
-      "stop_time": "2019-04-30T11:41:20+1000",
-      "updated_time": "2021-08-03T11:37:54+1000",
-      "is_skadnetwork_attribution": false,
-      "budget_remaining": "0"
-    }
-  ],
-  "paging": {
-    "cursors": {
-      "before": "QVFIUlFlc3g4WS1JajJheWdpSUFxNkkzM2NFZAE5QbDdqM2pUeVV5aHJjaFkzSUZAEX1NaNTBqU1pJbGMwMmJ1dmdjMW8ZD",
-      "after": "QVFIUktxVTJIYmpPZAnpHWENDc1ZAKeEluZA3QteHZALUTMtTEpMV2ROeFhpQWhPYzVTcXpwQnM1RDlncGlGWUh3Q21IWHgZD"
-    },
-    "previous": "https://graph.facebook.com/v16.0/act_461159194079696/campaigns?fields=created_time,adlabels,bid_strategy,buying_type,effective_status,name,id,objective,start_time,status,stop_time,updated_time,is_skadnetwork_attribution,budget_remaining,daily_budget,lifetime_budget&effective_status=[%22ACTIVE%22,%22PAUSED%22,%22PENDING_REVIEW%22,%22DISAPPROVED%22,%22PREAPPROVED%22,%22PENDING_BILLING_INFO%22,%22CAMPAIGN_PAUSED%22,%22ARCHIVED%22,%22ADSET_PAUSED%22,%22IN_PROCESS%22,%22WITH_ISSUES%22]&limit=500&before=QVFIUlFlc3g4WS1JajJheWdpSUFxNkkzM2NFZAE5QbDdqM2pUeVV5aHJjaFkzSUZAEX1NaNTBqU1pJbGMwMmJ1dmdjMW8ZD"
+[
+  {
+    "created_time": "2019-04-15T12:53:49+1000",
+    "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+    "buying_type": "AUCTION",
+    "effective_status": "ACTIVE",
+    "name": "Tourism North East - Feast High Country",
+    "id": "6125256952812",
+    "objective": "LINK_CLICKS",
+    "start_time": "2019-04-15T12:53:51+1000",
+    "status": "ACTIVE",
+    "stop_time": "2019-05-02T12:47:35+1000",
+    "updated_time": "2021-08-03T12:08:04+1000",
+    "is_skadnetwork_attribution": false,
+    "budget_remaining": "30000",
+    "daily_budget": "40000",
+    "lifetime_budget": "50000"
+  },
+  {
+    "created_time": "2019-04-10T09:46:42+1000",
+    "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+    "buying_type": "AUCTION",
+    "effective_status": "PAUSED",
+    "name": "Mastercard Priceless Cities - VIDEO VIEWS",
+    "id": "6124816712612",
+    "objective": "VIDEO_VIEWS",
+    "start_time": "2019-04-10T12:00:16+1000",
+    "status": "PAUSED",
+    "stop_time": "2019-04-30T09:42:16+1000",
+    "updated_time": "2021-08-03T11:48:19+1000",
+    "is_skadnetwork_attribution": false,
+    "budget_remaining": "28501",
+    "lifetime_budget": "90000"
+  },
+  {
+    "created_time": "2019-04-10T09:36:04+1000",
+    "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+    "buying_type": "AUCTION",
+    "effective_status": "ACTIVE",
+    "name": "Mastercard Priceless Cities - TRAFFIC",
+    "id": "6124816110212",
+    "objective": "LINK_CLICKS",
+    "start_time": "2019-04-10T12:00:00+1000",
+    "status": "ACTIVE",
+    "stop_time": "2019-04-30T14:36:30+1000",
+    "updated_time": "2021-08-03T11:48:19+1000",
+    "is_skadnetwork_attribution": false,
+    "budget_remaining": "672",
+    "lifetime_budget": "138501"
+  },
+  {
+    "created_time": "2019-04-08T11:40:13+1000",
+    "buying_type": "AUCTION",
+    "effective_status": "ACTIVE",
+    "name": "Woodford Reserve",
+    "id": "6124625459212",
+    "objective": "LINK_CLICKS",
+    "start_time": "2019-04-08T12:00:01+1000",
+    "status": "ACTIVE",
+    "stop_time": "2019-04-30T11:41:20+1000",
+    "updated_time": "2021-08-03T11:37:54+1000",
+    "is_skadnetwork_attribution": false,
+    "budget_remaining": "0"
   }
-}
+]

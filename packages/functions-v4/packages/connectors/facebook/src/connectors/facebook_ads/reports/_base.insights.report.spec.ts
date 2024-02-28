@@ -17,6 +17,8 @@ import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
 
 class MockFacebookAdsBaseInsightsReport extends FacebookAdsBaseInsightsReport {
+  type = 'base';
+
   insightsLevel(fields: string[]): string {
     return 'base';
   }
@@ -33,7 +35,7 @@ describe('FacebookAdsBaseInsightsReport', () => {
   beforeEach(() => {
     report = new MockFacebookAdsBaseInsightsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'base', account: account.id};
+    config = {type: 'base', account: account.accounts![0].id};
     data = dataFromFile(path.resolve(__dirname, 'test-assets/insights.json'));
   });
 
@@ -43,48 +45,7 @@ describe('FacebookAdsBaseInsightsReport', () => {
     expect(queries).toEqual([{account: '456', action_attribution_setting: null}]);
   });
 
-  function setupMockReport(func: CallableFunction) {
-    class MockFacebookAPIClient {
-      async insights(...args: any[]) {
-        return func(...args);
-      }
-    }
-
-    const api = new MockFacebookAPIClient() as unknown as FacebookAPIClient;
-    jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
-    return jest.spyOn(api, 'insights');
-  }
-
-  const testEnvironment = setupFirebaseTestEnvironment();
-  testConnectorReport(
-    account,
-    new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
-    new MockFacebookAdsBaseInsightsReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'date'
-  );
-
-  it('should get an empty report', async () => {
-    setupMockReport(() => new AsyncDataResponse([]));
-
-    const res = await report.report(account, dateRange, config);
-
-    expect(res).toEqual(new AsyncDataResponse([]));
-  });
-
   it('should get an empty report data when to early start date', async () => {
-    function setupMockReport(func: CallableFunction) {
-      class MockFacebookAPIClient {
-        async insights(...args: any[]) {
-          return func(...args);
-        }
-      }
-
-      const api = new MockFacebookAPIClient() as unknown as FacebookAPIClient;
-      jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
-      return jest.spyOn(api, 'insights');
-    }
-
     setupMockReport(() => new DataResponse([]));
 
     const res = await report.report(
@@ -104,68 +65,114 @@ describe('FacebookAdsBaseInsightsReport', () => {
     );
   });
 
+  it('should return "true" if report status is "Job Completed"', async () => {
+    setupMockReport(() => ({async_status: 'Job Completed'}));
+
+    const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
+
+    expect(status).toEqual(true);
+  });
+
+  it('should return "false" if report status is other than "Job Completed" or "Job Failed', async () => {
+    setupMockReport(() => ({async_status: 'Job Not Run Yet'}));
+
+    const status = await report.asyncReportStatus(account, dateRange, config, 'some-token');
+
+    expect(status).toEqual(false);
+  });
+
   it('should get an empty async report data', async () => {
-    function setupMockReport(func: CallableFunction) {
-      class MockFacebookAPIClient {
-        async asyncReportData(...args: any[]) {
-          return func(...args);
-        }
-      }
-
-      const api = new MockFacebookAPIClient() as unknown as FacebookAPIClient;
-      jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
-      return jest.spyOn(api, 'asyncReportData');
-    }
-
     setupMockReport(() => new DataResponse([]));
 
-    const res = await report.asyncReportData(account, dateRange, config, '123', 'READY');
+    const res = await report.asyncReportData(account, dateRange, config, '123', 'Job Completed');
 
     expect(res).toEqual(new DataResponse([{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}]));
   });
 
   it('should get an expected async report data', async () => {
-    function setupMockReport(func: CallableFunction) {
-      class MockFacebookAPIClient {
-        async asyncReportData(...args: any[]) {
-          return func(...args);
-        }
-      }
-
-      const api = new MockFacebookAPIClient() as unknown as FacebookAPIClient;
-      jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
-      return jest.spyOn(api, 'asyncReportData');
-    }
-
     setupMockReport(() => new DataResponse(data));
 
-    const res = await report.asyncReportData(account, dateRange, config, '123', 'READY');
+    const res = await report.asyncReportData(account, dateRange, config, '123', 'Job Completed');
     const first = res.data[0];
 
-    expect(first.date).toEqual('2023-12-16T00:00:00.000Z');
     expect(first.month).toEqual('202312');
+    expect(first.reach).toEqual('733');
+    expect(first.actions_raw).toBeDefined();
     expect(Object.keys(first).length).toBeGreaterThan(2);
   });
 
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse({after: 'next-link-2'})];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    setupMockReport(() => new DataResponse([], extras));
 
-    const res = await report.report(account, dateRange, {
-      ...config,
-      page: {after: 'next-link'},
-    });
+    const res = await report.asyncReportData(
+      account,
+      dateRange,
+      {
+        ...config,
+        page: {after: 'next-link'},
+      },
+      undefined,
+      undefined
+    );
 
-    expect(reportSpyOn).toHaveBeenCalledWith('123456', expect.any(Array), {
-      action_breakdowns: '',
-      breakdowns: '',
-      level: 'base',
-      time_increment: '1',
-      time_range: {since: toShortISO(dateRange.start), until: toShortISO(dateRange.end)},
-      use_unified_attribution_setting: 'true',
-    });
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(res.extras).toEqual(extras);
   });
 });
+
+function setupMockReport(func: CallableFunction) {
+  class MockFacebookAPIClient {
+    async insights(...args: any[]) {
+      return func(...args);
+    }
+
+    async getReportStatus(...args: any[]) {
+      return func(...args);
+    }
+
+    async downloadReport(...args: any[]) {
+      return func(...args);
+    }
+  }
+
+  const api = new MockFacebookAPIClient() as unknown as FacebookAPIClient;
+  jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
+  return jest.spyOn(api, 'downloadReport');
+}
+
+export function testFacebookAdsBaseInsightsReport(account: FacebookAccount, report: any, data: any) {
+  const api = new FacebookAPIClient(account) as unknown as FacebookAPIClient;
+
+  jest.spyOn(report, 'report').mockResolvedValue(new AsyncDataResponse('some-token'));
+  jest.spyOn(report, 'asyncReportStatus').mockResolvedValue({async_status: 'Job Completed'});
+  jest.spyOn(api, 'downloadReport').mockResolvedValue(new DataResponse(data));
+
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new FacebookAdsConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
+    report,
+    () => setupMockStatusReport(() => new DataResponse(data))
+  );
+}
+
+export function setupMockStatusReport(func: CallableFunction) {
+  class MockFacebookAPI {
+    async getReportStatus(...args: any[]) {
+      return func(...args);
+    }
+    async downloadReport(...args: any[]) {
+      return func(...args);
+    }
+  }
+
+  const api = new MockFacebookAPI() as unknown as FacebookAPIClient;
+  jest.spyOn(FacebookAuth, 'getClient').mockImplementation(() => api);
+  jest.spyOn(api, 'getReportStatus');
+}

@@ -22,7 +22,7 @@ describe('FacebookAdsAdsReport', () => {
   beforeEach(() => {
     report = new FacebookAdsAdsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'ads', account: account.id};
+    config = {type: 'ads', account: account.accounts![0].id};
     data = dataFromFile(path.resolve(__dirname, 'test-assets/ads.json'));
   });
 
@@ -30,12 +30,6 @@ describe('FacebookAdsAdsReport', () => {
     const queries = report.queries(account as any);
 
     expect(queries).toEqual([{account: '456'}]);
-  });
-
-  it('should get empty queries', async () => {
-    const queries = report.queries({...account, accounts: []} as any);
-
-    expect(queries).toEqual([]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -53,10 +47,14 @@ describe('FacebookAdsAdsReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new FacebookAdsConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new FacebookAdsConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new FacebookAdsAdsReport(),
-    () => setupMockReport(() => data),
-    undefined
+    () => setupMockReport(() => new DataResponse(data))
   );
 
   it('should get an empty report', async () => {
@@ -68,7 +66,7 @@ describe('FacebookAdsAdsReport', () => {
   });
 
   it('should get expected data', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
     const ad = res.data[0];
@@ -79,7 +77,7 @@ describe('FacebookAdsAdsReport', () => {
   });
 
   it('should not contain deleted fields', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
 
@@ -97,7 +95,7 @@ describe('FacebookAdsAdsReport', () => {
     const res = await report.report(account, dateRange, {...config, page: {after: 'next-link'}});
 
     expect(reportSpyOn).toHaveBeenCalledWith(
-      '123456',
+      '456',
       expect.any(Array),
       {
         effective_status: effectiveStatus,

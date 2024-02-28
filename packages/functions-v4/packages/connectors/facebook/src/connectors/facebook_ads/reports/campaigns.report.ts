@@ -1,5 +1,4 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {FacebookAccount} from '../../../facebook.account';
 import {FacebookAuth} from '../../../auth/facebook.auth';
@@ -17,8 +16,8 @@ export class FacebookAdsCampaignsReport extends DateInvariantConnectorReport<
   async report(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
     const client = FacebookAuth.getClient(account);
 
-    const fields = subsetFields(campaignsFields.concat(campaignsCurrencyFields), config.fields);
-    const limit = (config.page ? config.page.limit : null) || 100;
+    const fields = subsetFields(campaignsFields, config.fields);
+    const limit = (config.page ? config.page.limit : null) || 500;
     const after = config.page ? config.page.after || undefined : undefined;
 
     const campaigns = await client.campaigns(
@@ -30,18 +29,19 @@ export class FacebookAdsCampaignsReport extends DateInvariantConnectorReport<
       },
       after
     );
-    const report = campaigns.data.map((c: any) => {
+
+    return campaigns.map((c: any) => {
       c.campaign_id = c.id;
       c.campaign_name = c.name;
       c.campaign_status = c.status;
       delete c.id;
       delete c.name;
       delete c.status;
+
       campaignsCurrencyFields.forEach(f => (c[f] = c[f] ? Number(c[f]) / 100 : null));
+
       return c;
     });
-
-    return new DataResponse(report, campaigns.extras);
   }
 
   queries(account: FacebookAccount) {

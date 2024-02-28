@@ -18,6 +18,7 @@ import {FacebookAdsCreativesReport} from './reports/creatives.report';
 import {FacebookAdsAdsReport} from './reports/ads.report';
 import {FacebookAdsImagesReport} from './reports/images.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Storage} from '@google-cloud/storage';
 import {
   accountStatus,
   attributionFields,
@@ -58,8 +59,8 @@ export class FacebookAdsConnector extends Connector<FacebookAccount> {
     templateId: '4d67bdcf-f9e9-4eea-a2a7-365296c21945',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 

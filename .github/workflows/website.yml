@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/actions/dependencies/action.yml'
       - '.github/workflows/website.yml'
+      - 'packages/shared/**'
       - 'packages/website/**'
       - 'packages/sheets/**'
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - '.github/actions/dependencies/action.yml'
       - '.github/workflows/website.yml'
+      - 'packages/shared/**'
       - 'packages/website/**'
       - 'packages/sheets/**'
 

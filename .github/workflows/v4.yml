@@ -5,11 +5,13 @@ on:
     branches: [master]
     paths:
       - '.github/workflows/v4.yml'
+      - 'packages/shared/**'
       - 'packages/functions-v4/**'
   pull_request:
     branches: [master]
     paths:
       - '.github/workflows/v4.yml'
+      - 'packages/shared/**'
       - 'packages/functions-v4/**'
 
 jobs:

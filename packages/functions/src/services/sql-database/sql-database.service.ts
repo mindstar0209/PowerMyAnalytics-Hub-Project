@@ -89,6 +89,10 @@ export class SQLDatabaseService {
       ...orgConfig,
     };
 
+    if ('port' in config) {
+      config['port'] = Number(config.port);
+    }
+
     if ('status' in config) {
       delete config.status;
     }

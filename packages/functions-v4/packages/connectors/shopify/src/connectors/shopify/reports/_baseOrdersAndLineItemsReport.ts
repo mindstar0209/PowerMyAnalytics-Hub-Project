@@ -202,6 +202,7 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
             line.tax_lines.length &&
             vatNames.includes(line.tax_lines[0].title.toUpperCase())
           ) {
+            line_item_total_amount -= line_item_taxes;
             vatRate = line.tax_lines[0].rate;
           }
           discount = discount / (1 + vatRate);

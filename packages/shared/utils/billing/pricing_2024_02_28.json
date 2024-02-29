@@ -277,6 +277,28 @@
       "monthlyPrice": 7.95,
       "yearlyCode": "CONN-BIZ23-YRLY",
       "yearlyPrice": 79.5
+    },
+    {
+      "accounts": 0,
+      "businessLocations": 0,
+      "dataSources": 1,
+      "id": "connectorEnt",
+      "members": 0,
+      "monthlyCode": "CONN-ENT23",
+      "monthlyPrice": 0,
+      "yearlyCode": "CONN-ENT23-YRLY",
+      "yearlyPrice": 0
+    },
+    {
+      "accounts": 0,
+      "businessLocations": 1,
+      "dataSources": 0,
+      "id": "locationEnt",
+      "members": 0,
+      "monthlyCode": "ADD-BL-ENT",
+      "monthlyPrice": 1.5,
+      "yearlyCode": "ADD-BL-ENT-YRLY",
+      "yearlyPrice": 12.5
     }
   ],
   "plans": [
@@ -343,6 +365,8 @@
       "accountAddonId": "accountEnt",
       "accounts": 20,
       "businessLocations": 1000,
+      "dataSourceAddonId": "connectorEnt",
+      "hidden": true,
       "id": "enterprise",
       "level": 4,
       "monthlyCode": "ENT",
@@ -354,7 +378,8 @@
     {
       "accountAddonId": "accountVolume23",
       "accounts": 1,
-      "businessLocations": 0,
+      "accountsOverageMax": true,
+      "businessLocations": 1,
       "dataSourceAddonId": "connectorVolume23",
       "dataSources": 1,
       "id": "volume23",
@@ -370,6 +395,7 @@
     {
       "accountAddonId": "accountBiz23",
       "accounts": 1,
+      "accountsOverageMax": true,
       "businessLocations": 10,
       "dataSourceAddonId": "connectorBiz23",
       "dataSources": 5,
@@ -386,6 +412,7 @@
     {
       "accountAddonId": "accountPro23",
       "accounts": 20,
+      "accountsOverageMax": true,
       "businessLocations": 500,
       "dataSourceAddonId": "connectorPro23",
       "id": "pro23",
@@ -396,6 +423,20 @@
       "spreadsheets": 1,
       "yearlyCode": "PRO23-YRLY",
       "yearlyPrice": 999.5
+    },
+    {
+      "accountAddonId": "accountEnt",
+      "accounts": 20,
+      "accountsOverageMax": true,
+      "businessLocations": 1000,
+      "dataSourceAddonId": "connectorEnt",
+      "id": "enterprise23",
+      "level": 4,
+      "monthlyCode": "ENT23",
+      "monthlyPrice": 295,
+      "spreadsheets": 1,
+      "yearlyCode": "ENT23-YRLY",
+      "yearlyPrice": 2950
     }
   ]
 }

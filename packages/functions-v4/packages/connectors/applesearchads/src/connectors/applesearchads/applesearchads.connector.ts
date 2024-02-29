@@ -11,8 +11,10 @@ import {AppleSearchAdsAdGroupsDimensionsReport} from './reports/adgroups_dimensi
 import {AppleSearchAdsAdsDimensionsReport} from './reports/ads_dimensions.report';
 import {AppleSearchAdsCampaignsReport} from './reports/campaigns.report';
 import {AppleSearchAdsAdGroupsReport} from './reports/adgroups.report';
-import {AppleSearchAdsAdsReport} from './reports/ads.report';
+import {AppleSearchAdsKeywordsReport} from './reports/keywords.report';
+import {AppleSearchAdsSearchtermsReport} from './reports/searchterms.report';
 import {Storage} from '@google-cloud/storage';
+import {AppleSearchAdsAdsReport} from './reports/ads.report';
 
 export class AppleSearchAdsConnector extends Connector<AppleSearchAdsAccount> {
   type = 'applesearchads';
@@ -32,6 +34,8 @@ export class AppleSearchAdsConnector extends Connector<AppleSearchAdsAccount> {
     new AppleSearchAdsCampaignsReport(),
     new AppleSearchAdsAdGroupsReport(),
     new AppleSearchAdsAdsReport(),
+    new AppleSearchAdsKeywordsReport(),
+    new AppleSearchAdsSearchtermsReport(),
   ];
 
   dataStudioConfig = {

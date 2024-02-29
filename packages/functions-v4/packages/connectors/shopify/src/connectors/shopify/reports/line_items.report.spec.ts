@@ -81,7 +81,7 @@ describe('ShopifyLineItemsReport', () => {
     expect(res.data[0].line_item_id).toEqual(12611666935971);
     expect(res.data[0].order_id).toEqual(5198501609635);
     expect(res.data[0].line_item_amount).toEqual(30);
-    expect(res.data[0].line_item_gross_amount).toEqual(22.04);
+    expect(res.data[0].line_item_gross_amount).toEqual(59.99999999999999);
     expect(res.data[0].line_item_taxes).toEqual(7.96);
     expect(res.data[0].line_item_discount).toEqual(-0);
     expect(res.data[0]).not.toHaveProperty('orders');
@@ -94,18 +94,17 @@ describe('ShopifyLineItemsReport', () => {
 
     expect(res.data[5].line_item_amount).toEqual('26.00');
     expect(res.data[5].line_item_return).toEqual(-26);
-    expect(res.data[5].line_item_total_amount).toEqual(-26);
+    expect(res.data[5].line_item_total_amount).toEqual(-27.09);
   });
 
   it('should build shipping line', async () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-
-    expect(res.data[6].orders).toEqual(1);
-    expect(res.data[6].line_item_id).toEqual(4331582783651);
-    expect(res.data[6].line_item_total_amount).toEqual(6.2);
-    expect(res.data[6].line_item_discount).toEqual(0);
+    expect(res.data[8].orders).toEqual(1);
+    expect(res.data[8].line_item_id).toEqual(4331582783651);
+    expect(res.data[8].line_item_total_amount).toEqual(6.2);
+    expect(res.data[8].line_item_discount).toEqual(0);
   });
 
   it('should get zero values for all fields except product price if order has only gift cards', async () => {

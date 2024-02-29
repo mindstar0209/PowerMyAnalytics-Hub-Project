@@ -177,7 +177,7 @@ export class ConnectorSchema {
       }
 
       for (const {id, type, label} of breakouts) {
-        const dataType = type === 'number' ? 'NUMBER' : 'boolean' ? 'BOOLEAN' : 'STRING';
+        const dataType = type === 'number' ? 'NUMBER' : (type === 'boolean' ? 'BOOLEAN' : 'STRING');
 
         let semantics: SchemaItem['semantics'];
         if (dataType === 'NUMBER') {

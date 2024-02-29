@@ -328,6 +328,8 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
             obj = {...obj, ...this.buildLifetimeInsights(d.insights.data), ...navigationInsightsData[d.id]};
             delete obj.insights;
           }
+          delete obj.id;
+
           return obj;
         });
         insightsData = this.fieldsMapper.buildData(insightsData);

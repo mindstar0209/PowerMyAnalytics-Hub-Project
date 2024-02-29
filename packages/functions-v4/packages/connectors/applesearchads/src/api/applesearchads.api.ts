@@ -62,7 +62,7 @@ export class AppleSearchAdsAPIClient {
       const error = json.error.errors[0];
       console.log('Errored in', url);
       // TODO: handle specific error codes error.messageCode
-      throw new httpErrors.HttpError(error.message);
+      throw new httpErrors.BadRequest(error.message);
     }
 
     // pagination

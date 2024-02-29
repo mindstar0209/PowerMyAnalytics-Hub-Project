@@ -238,9 +238,11 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
       // Item refund rows
       datum.refunds.map((refund: any) => {
         refund.refund_line_items.map((rl: any) => {
-          const returns = -Number(rl.subtotal_set.shop_money.amount);
+          let returns = -Number(rl.subtotal_set.shop_money.amount);
           const taxReturn = -Number(rl.total_tax_set.shop_money.amount);
-
+          if (rl.line_item.tax_lines.length && vatNames.includes(rl.line_item.tax_lines[0].title.toUpperCase())) {
+            returns -= taxReturn;
+          }
           line_items.push({
             date: datum.refunds[0].processed_at.substring(0, 19),
             order_id: datum.refunds[0].order_id,
@@ -258,24 +260,25 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
         });
 
         let refundsOrderAdjustments = 0;
-        refund.order_adjustments
-          .filter((oa: any) => oa.kind === 'refund_discrepancy')
-          .map((rd: any) => {
-            refundsOrderAdjustments += Number(rd.amount_set.shop_money.amount);
-            line_items.push({
-              date: refund.processed_at.substring(0, 19),
-              order_id: refund.order_id,
-              line_item_id: refund.id,
-              line_item_amount: 0,
-              line_item_gross_amount: 0,
-              line_item_return: refundsOrderAdjustments,
-              line_item_net_amount: refundsOrderAdjustments,
-              line_item_total_amount: refundsOrderAdjustments,
-              line_item_taxes: 0,
-              product_id: refund.id + refund.order_id,
-              sku: refund.id + refund.order_id,
-            });
-          });
+        refund.order_adjustments.forEach((oa: any) => {
+          if (oa.kind === 'refund_discrepancy') {
+            refundsOrderAdjustments += Number(oa.amount_set.shop_money.amount);
+          }
+        });
+
+        line_items.push({
+          date: refund.processed_at.substring(0, 19),
+          order_id: refund.order_id,
+          line_item_id: refund.id,
+          line_item_amount: 0,
+          line_item_gross_amount: 0,
+          line_item_return: refundsOrderAdjustments,
+          line_item_net_amount: refundsOrderAdjustments,
+          line_item_total_amount: refundsOrderAdjustments,
+          line_item_taxes: 0,
+          product_id: refund.id + refund.order_id,
+          sku: refund.id + refund.order_id,
+        });
       });
 
       if (datum.shipping_lines.length) {

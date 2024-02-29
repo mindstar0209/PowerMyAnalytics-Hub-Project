@@ -26,7 +26,8 @@ import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {Telemetry} from '../../../../shared/utils/monitoring/Telemetry';
 import {Resource} from '@opentelemetry/resources';
 import {ExplicitBucketHistogramAggregation, InstrumentType, View} from '@opentelemetry/sdk-metrics';
-import {Meter, Histogram, Counter, ValueType} from '@opentelemetry/api';
+import {Meter, Histogram, Counter, ValueType, ObservableGauge} from '@opentelemetry/api';
+import {Reference} from 'firebase-admin/database';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -170,6 +171,9 @@ export class Tasker {
   private taskerEnqueudTasksCounter: Counter;
   private taskerDequeudTasksCounter: Counter;
 
+  private taskerRunEnqueudTasksCounter: Counter;
+  private taskerRunDequeudTasksCounter: Counter;
+
   // record how many tasks are pending (in queue or in run) at any given time,  to alert if there are too many tasks pending,
   // and to show a chart of these values over time, to detect if the the tasking keeps up with the demand
   private pendingTasksUpDownCounter: Counter;
@@ -215,6 +219,9 @@ export class Tasker {
     this.taskerEnqueudTasksCounter = this.taskerMetric.createCounter('tasker_enqueud_tasks');
     this.taskerDequeudTasksCounter = this.taskerMetric.createCounter('tasker_dequeud_tasks');
 
+    this.taskerRunEnqueudTasksCounter = this.taskerMetric.createCounter('tasker_run_enqueud_tasks');
+    this.taskerRunDequeudTasksCounter = this.taskerMetric.createCounter('tasker_run_dequeud_tasks');
+
     // record how many tasks are pending (in queue or in run) at any given time,  to alert if there are too many tasks pending,
     // and to show a chart of these values over time, to detect if the the tasking keeps up with the demand
     this.pendingTasksUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_tasks');
@@ -253,7 +260,7 @@ export class Tasker {
     return Telemetry.getOrCreateMeter({
       resource: new Resource({
         'service.name': 'tasker',
-        'service.namespace': 'v3',
+        'service.namespace': 'v3' + Math.random().toFixed(5),
         'service.instance.id': process.pid,
       }),
       name: 'tasker-meter',
@@ -265,6 +272,14 @@ export class Tasker {
           description: 'Counts the number of pending tasks',
           instrumentType: InstrumentType.HISTOGRAM,
           instrumentName: 'tasker_time_in_queue_s',
+          instrumentUnit: 'm',
+          aggregation: new ExplicitBucketHistogramAggregation(buckets, true),
+        }),
+        new View({
+          name: 'tasker_time_in_run_queue_m_view',
+          description: 'Counts the number of pending tasks',
+          instrumentType: InstrumentType.HISTOGRAM,
+          instrumentName: 'tasker_time_in_run_queue_s',
           instrumentUnit: 'm',
           aggregation: new ExplicitBucketHistogramAggregation(buckets, true),
         }),
@@ -476,6 +491,9 @@ export class Tasker {
       const runner: TaskManager = this.getRunner(task.type);
       const manageRef = this.manageRef.child(task.type);
       promises.push(runner.preRun(task, manageRef));
+      const taskMeta = Tasker.getTaskMeta(task);
+      this.taskerDequeudTasksCounter.add(1, taskMeta);
+      this.taskerRunEnqueudTasksCounter.add(1, taskMeta);
     }
 
     promises.push(this.queueRef.update(queueUpdate)); // Remove all from queue
@@ -613,7 +631,7 @@ export class Tasker {
     console.log('Found task', task);
 
     const taskMeta = Tasker.getTaskMeta(task);
-    this.taskerDequeudTasksCounter.add(1, taskMeta);
+    this.taskerRunDequeudTasksCounter.add(1, taskMeta);
     this.pendingTasksUpDownCounter.add(-1, taskMeta);
     this.timeInQueueCounter.record((startTime - task.time) / 60_1000, taskMeta);
 
@@ -1001,9 +1019,8 @@ export class Tasker {
       return;
     }
     Tasker.queueMearued = true;
-    const queue = admin.database(taskerApp).ref().child('tasks').child('queue');
 
-    async function* iterateTasks(limit: number = 10): AsyncGenerator<Task, void, unknown> {
+    async function* iterateTasks(queue: Reference, limit = 10): AsyncGenerator<Task, void, unknown> {
       let lastKey: string | null = null;
 
       while (true) {
@@ -1016,7 +1033,7 @@ export class Tasker {
         const snapshot = await query.once('value');
         let batchEmpty = true;
         // Correctly declare and initialize tasksToYield before using it
-        let tasksToYield: Task[] = [];
+        const tasksToYield: Task[] = [];
 
         // Correctly iterating over children of the snapshot
         snapshot.forEach(childSnapshot => {
@@ -1051,42 +1068,76 @@ export class Tasker {
     const timeInQueueCounter = meter.createHistogram('tasker_time_in_queue_s', {
       unit: 'm',
     });
-    // snapshot.forEach(child => {
-    let count = 0;
-    for await (const val of iterateTasks(1500)) {
-      if (!val) {
-        break;
-      }
-      count++;
-      // const val = child.val();
-      const waitinTime = now - val.time;
-      const meta = {
-        ...Tasker.getTaskMeta(val),
-        timeGroup: waitinTime < 5 * 60_000 ? '0-5' : waitinTime < 10 * 60_000 ? '5-10' : '10+',
-        tries: val.tries || 0 < 5 ? val.tries : val.tries || 0 < 10 ? '5-10' : '10+',
-      };
-      // if (waitinTime > 10 * 60_000) {
-      timeInQueueCounter.record(waitinTime / 1000 / 60, meta);
-      // }
-      retriesMeter.record(val.tries ?? 0, meta);
-      console.log('count', count);
-    }
+    type Counters = {
+      timeInQueueCounter: Histogram;
+      retriesMeter?: Histogram;
+      queueSizeGauge: ObservableGauge;
+    };
 
-    return new Promise(resolve => {
-      const cb = async (o: any) => {
-        console.log(`in gauge sanpshot`);
-        const numRecords = count;
-        o.observe(numRecords);
-        await wait(5_000);
-
-        shutdown();
-        queueSizeGauge.removeCallback(cb);
-        console.log(`out gauge sanpshot, resolving`);
-        Tasker.queueMearued = true;
-        resolve(null);
-      };
-      queueSizeGauge.addCallback(cb);
+    const queue = admin.database(taskerApp).ref().child('tasks').child('queue');
+    await measure('queue', queue, {
+      timeInQueueCounter,
+      retriesMeter,
+      queueSizeGauge,
     });
+
+    const runQueueSizeGauge = meter.createObservableGauge('tasker_run_queue_size');
+
+    // record an histogram of time in queue, so we'll be able to see average time in queue, and 95th percentile, etc of time in queue
+    const timeInRunQueueCounter = meter.createHistogram('tasker_time_in_run_queue_s', {
+      unit: 'm',
+    });
+
+    const run = admin.database(taskerApp).ref().child('tasks').child('run');
+    console.log('measuring run queue');
+    await measure('run', run, {
+      timeInQueueCounter: timeInRunQueueCounter,
+      queueSizeGauge: runQueueSizeGauge,
+    });
+
+    await wait(5000);
+    shutdown();
+
+    Tasker.queueMearued = false;
+
+    async function measure(name: string, queue: Reference, counters: Counters) {
+      console.log(`in ${name} measure`);
+      let count = 0;
+      for await (const val of iterateTasks(queue, 1500)) {
+        if (!val) {
+          break;
+        }
+        count++;
+        const waitinTime = now - val.time;
+        const meta = {
+          ...Tasker.getTaskMeta(val),
+          timeGroup: waitinTime < 5 * 60000 ? '0-5' : waitinTime < 10 * 60000 ? '5-10' : '10+',
+          tries: val.tries || 0 < 5 ? val.tries : val.tries || 0 < 10 ? '5-10' : '10+',
+        };
+        counters.timeInQueueCounter.record(waitinTime / 1000 / 60, meta);
+        counters.retriesMeter?.record(val.tries ?? 0, meta);
+      }
+      console.log(`${name} - count`, count);
+      let reported = false;
+      return new Promise(resolve => {
+        const cb = async (o: any) => {
+          counters.queueSizeGauge.removeCallback(cb);
+
+          if (reported) {
+            console.log('already reported');
+
+            return;
+          }
+          reported = true;
+          console.log(`in gauge sanpshot`);
+          const numRecords = count;
+          o.observe(numRecords);
+          console.log(`out gauge sanpshot, resolving`);
+          resolve(null);
+        };
+        counters.queueSizeGauge.addCallback(cb);
+      });
+    }
   }
 
   static async shutdown() {
@@ -1217,7 +1268,7 @@ export class Tasker {
     };
 
     const gaugeQueueOpts: functions.RuntimeOptions = {
-      timeoutSeconds: 60,
+      timeoutSeconds: 60 * 3,
       memory: '1GB',
       maxInstances: 1,
     };

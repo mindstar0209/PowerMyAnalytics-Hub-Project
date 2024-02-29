@@ -13,6 +13,7 @@ export const DEFAULT_LANG = 'en';
 
 const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);
 const TEXT_FIELDS = new Set(['text', 'mediumtext', 'char', 'varchar', 'enum']);
+const BOOLEAN_FIELDS = new Set(['boolean']);
 
 // Added in the beginning, includes multi language support
 const PRE_EXTRA_COLUMNS = [
@@ -76,6 +77,11 @@ const POST_EXTRA_COLUMNS = [
     label: 'PMA Is Interpolated?',
     description: 'Used by Power My Analytics to indicate whether lifetime data might be interpolated',
     dataType: 'BOOLEAN',
+    semantics: {
+      conceptType: 'BOOLEAN',
+      semanticType: 'BOOLEAN',
+      semanticGroup: 'BOOLEAN',
+    },
   },
   {
     name: 'dataSource',
@@ -121,6 +127,9 @@ export class ConnectorSchema {
 
     if (TEXT_FIELDS.has(dataType.toLowerCase())) {
       return 'text';
+    }
+    if (BOOLEAN_FIELDS.has(dataType.toLowerCase())) {
+      return 'boolean';
     }
 
     return dataType;
@@ -212,8 +221,8 @@ export class ConnectorSchema {
         } else if (type === 'datetime') {
           column.semantics = {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY_HOUR', semanticGroup: 'DATETIME'};
         } else if (c.comments.has('boolean')) {
-          delete column.semantics;
           column.dataType = 'BOOLEAN';
+          column.semantics = {conceptType: 'BOOLEAN', semanticType: 'BOOLEAN', semanticGroup: 'BOOLEAN'};
         } else if (type === 'text' || c.comments.has('dimension') || c.name.toLowerCase().endsWith('_id')) {
           column.semantics = {conceptType: 'DIMENSION', semanticType: type === 'text' ? 'TEXT' : 'NUMBER'};
 

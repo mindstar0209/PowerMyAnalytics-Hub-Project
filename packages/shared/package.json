@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "lint": "eslint --fix",
+    "_tsc": "tsc --build tsconfig.json",
     "test:utils": "ts-mocha -p tsconfig.json 'utils/**/*.spec.ts' --exit"
   },
   "author": "",

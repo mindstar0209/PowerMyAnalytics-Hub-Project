@@ -1,4 +1,3 @@
-import fetch from 'node-fetch';
 import {GoogleAnalyticsConfig} from './ga.config';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 

@@ -11,7 +11,8 @@ describe('FacebookAds Connector', () => {
     testEnvironment.connector = new FacebookAdsConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

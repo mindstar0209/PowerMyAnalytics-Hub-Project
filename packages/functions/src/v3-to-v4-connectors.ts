@@ -450,7 +450,7 @@ class ConnectorGenerator {
   }
 }
 
-async function main(connectorType = 'facebook_ads', connectorName = 'FacebookAds', providerName = 'FacebookAds') {
+async function main(connectorType = 'facebook_ads', connectorName = 'FacebookAds', providerName = 'Facebook') {
   const connector = ConnectorsList.find(c => c.type === connectorType)!;
 
   const generator = new ConnectorGenerator(connector, connectorName, providerName);

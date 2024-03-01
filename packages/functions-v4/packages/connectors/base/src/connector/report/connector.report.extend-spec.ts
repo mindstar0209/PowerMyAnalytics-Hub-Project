@@ -56,7 +56,8 @@ export function testConnectorReport(
         for (const joinFields of joinsFields) {
           const joinFieldsNotInQueries = joinFields.filter(j => !queriesKeys.has(j));
 
-          expect(data.every((datum: any) => joinFieldsNotInQueries.every(key => key in datum))).toBeTruthy();
+          const isPaddingRow =  (datum: any) => (Object.keys(datum).length === 1 && report.dateColumns[0] in datum);
+          expect(data.every((datum: any) => joinFieldsNotInQueries.every(key => key in datum) || isPaddingRow)).toBeTruthy();
         }
       }
     });

@@ -29,7 +29,7 @@ const SMALL_WIDTH_BREAKPOINT = 576;
 })
 export class AppComponent implements OnInit {
   title = 'pma';
-  version = '2024.01.21';
+  version = '2024.02.29';
 
   @Select(state => state.app.isLoading) isLoading$: Observable<boolean>;
   @Select(state => state.app.isIframe) isIframe$: Observable<boolean>;

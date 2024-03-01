@@ -181,11 +181,13 @@ export class ConnectorSchema {
       }
 
       for (const {id, type, label} of breakouts) {
-        const dataType = type === 'number' ? 'NUMBER' : 'STRING';
+        const dataType = type === 'number' ? 'NUMBER' : (type === 'boolean' ? 'BOOLEAN' : 'STRING');
 
         let semantics: SchemaItem['semantics'];
         if (dataType === 'NUMBER') {
           semantics = {conceptType: 'METRIC', semanticGroup: 'NUMERIC', semanticType: 'NUMBER'};
+        } else if (dataType === 'BOOLEAN') {
+          semantics = {conceptType: 'BOOLEAN', semanticGroup: 'BOOLEAN', semanticType: 'BOOLEAN'};
         } else {
           semantics = {conceptType: 'DIMENSION', semanticType: 'TEXT'};
         }

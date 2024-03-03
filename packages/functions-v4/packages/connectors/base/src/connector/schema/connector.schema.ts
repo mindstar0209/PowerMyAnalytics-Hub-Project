@@ -14,14 +14,14 @@ export const DEFAULT_LANG = 'en';
 export const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);
 export const TEXT_FIELDS = new Set(['text', 'mediumtext', 'char', 'varchar', 'enum']);
 
-interface InformationSchemaColumn {
+export interface InformationSchemaColumn {
   name: string;
   tables: string[];
   dataType: string;
   comments: Set<string>;
 }
 
-interface SchemaMetadataItem {
+export interface SchemaMetadataItem {
   label: string;
   description: string;
   isHidden: boolean;
@@ -34,7 +34,11 @@ interface SchemaMetadataItem {
   dummy?: DummyValue;
 }
 
-type InitialPartialColumn = {name: string; label: string; semantics: SchemaItem['semantics']} & Partial<SchemaItem>;
+export type InitialPartialColumn = {
+  name: string;
+  label: string;
+  semantics: SchemaItem['semantics'];
+} & Partial<SchemaItem>;
 
 const isColumnTypeNumber = (column: InitialPartialColumn) =>
   column.semantics && column.semantics.semanticType === 'NUMBER';
@@ -377,7 +381,7 @@ export class ConnectorSchema {
     const newMetadata: Dictionary<SchemaMetadataItem> = {};
     for (const item of items) {
       // By default, fields are hidden
-      let isHidden = true;
+      let isHidden = item.hidden ?? true;
       if (item.name in metadata && 'isHidden' in metadata[item.name]) {
         isHidden = Boolean(metadata[item.name].isHidden);
       }

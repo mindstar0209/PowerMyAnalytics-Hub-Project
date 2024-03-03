@@ -1,0 +1,161 @@
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {FacebookAccount} from '../../../facebook.account';
+import {FacebookAuth} from '../../../auth/facebook.auth';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import * as url from 'url';
+import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
+import {creativesFields, FacebookAdsReportDataConfig} from '../constants';
+
+export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
+  FacebookAccount,
+  FacebookAdsReportDataConfig
+> {
+  type = 'creatives';
+
+  joins = {images: {isUnique: true, keys: ['image_hash']}};
+
+  async report(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
+    const client = FacebookAuth.getClient(account);
+
+    const fields = subsetFields(creativesFields, config.fields);
+    const limit = (config.page ? config.page.limit : null) || 500;
+    const after = config.page ? config.page.after || undefined : undefined;
+
+    const creatives = await client.creatives(config.account, fields, {limit}, after);
+
+    return creatives.map((d: any) => {
+      if (d.id) {
+        d.creative_id = d.id;
+        delete d.id;
+      }
+
+      // For sponsored posts
+      if (d.asset_feed_spec) {
+        // #2182
+        d.title = d.title || this.extractFirstText(d.asset_feed_spec.titles);
+        d.body = d.body || this.extractFirstText(d.asset_feed_spec.bodies);
+      }
+
+      // figure out creative image hash
+      if (!d.image_hash) {
+        // #2347 and #2323
+        if (d.object_story_spec) {
+          if (d.object_story_spec.video_data) {
+            d.image_hash = d.object_story_spec.video_data.image_hash;
+          } else if (d.object_story_spec.link_data && d.object_story_spec.link_data.child_attachments) {
+            d.image_hash = d.object_story_spec.link_data.child_attachments[0].image_hash;
+          }
+        }
+
+        if (d.asset_feed_spec) {
+          if (d.asset_feed_spec.images) {
+            d.image_hash = d.asset_feed_spec.images[0].hash;
+          }
+
+          if (d.asset_feed_spec.videos) {
+            // #2786
+            d.image_url_old = d.asset_feed_spec.videos[0].thumbnail_url;
+          }
+        }
+      }
+
+      // add post link
+      if (d.effective_object_story_id) {
+        // #2443
+        const [page, post] = d.effective_object_story_id.split('_');
+        d.link_to_post = `https://www.facebook.com/${page}/posts/${post}/`;
+      }
+
+      this.creativeUTMParams(d);
+
+      return d;
+    });
+  }
+
+  creativeUTMParams(d: any): void {
+    // Do UTM Params
+    const allParams = [];
+    d.destination_url = d.link_url; // trying to figure out the destination URL
+
+    // For sponsored posts
+    if (d.asset_feed_spec) {
+      if (d.asset_feed_spec.link_urls) {
+        d.asset_feed_spec.link_urls.forEach(({website_url}: any) => {
+          if (website_url) {
+            d.destination_url = d.destination_url || website_url;
+
+            d.website_url = (d.website_url ? d.website_url + ', ' : '') + website_url;
+            allParams.push(new url.URLSearchParams(url.parse(website_url).query as string));
+          }
+        });
+      }
+      delete d.asset_feed_spec;
+    }
+
+    // For Instagram stories
+    if (d.object_story_spec) {
+      const linkData = d.object_story_spec.link_data;
+      if (linkData) {
+        if (linkData.child_attachments) {
+          linkData.child_attachments.forEach(({link}: any) => {
+            if (link) {
+              d.destination_url = d.destination_url || link; // if not defined yet update with this value
+
+              d.child_attachments = (d.child_attachments ? d.child_attachments + ', ' : '') + link;
+              allParams.push(new url.URLSearchParams(url.parse(link).query as string));
+            }
+          });
+        }
+        if (linkData.link) {
+          d.destination_url = d.destination_url || linkData.link;
+
+          d.story_link = (d.story_link ? d.story_link + ', ' : '') + linkData.link;
+          allParams.push(new url.URLSearchParams(url.parse(linkData.link).query as string));
+        }
+      }
+      if (
+        d.object_story_spec.video_data &&
+        d.object_story_spec.video_data.call_to_action &&
+        d.object_story_spec.video_data.call_to_action.value
+      ) {
+        const link = d.object_story_spec.video_data.call_to_action.value.link;
+        if (link) {
+          d.destination_url = d.destination_url || link;
+
+          d.story_video_link = link;
+          allParams.push(new url.URLSearchParams(url.parse(link).query as string));
+        }
+      }
+      delete d.object_story_spec;
+    }
+
+    // For URL Tags
+    if (d.url_tags) {
+      allParams.push(new url.URLSearchParams(d.url_tags));
+    }
+
+    d.utm = this.urlParamsUTM(allParams);
+    return d.utm;
+  }
+
+  extractFirstText(items: {text?: string}[]): string | undefined {
+    return items?.[0]?.text;
+  }
+
+  urlParamsUTM(urlSearchParamsArray: URLSearchParams[]) {
+    const utm: Dictionary<string | null> = {};
+    const utmKeys = ['source', 'medium', 'campaign', 'content', 'term'];
+    urlSearchParamsArray.forEach(urlSearchParams => {
+      utmKeys.forEach(key => {
+        utm[key] = utm[key] || urlSearchParams.get('utm_' + key);
+      });
+    });
+
+    return utm;
+  }
+
+  queries(account: FacebookAccount) {
+    return (account.accounts || []).map(a => ({account: a.id}));
+  }
+}

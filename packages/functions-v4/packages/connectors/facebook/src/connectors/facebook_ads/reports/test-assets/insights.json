@@ -1,0 +1,84 @@
+[
+  {
+    "impressions": "768",
+    "spend": "6.11",
+    "reach": "733",
+    "objective": "LINK_CLICKS",
+    "actions": [
+      {
+        "action_type": "landing_page_view",
+        "value": "4"
+      },
+      {
+        "action_type": "page_engagement",
+        "value": "12"
+      },
+      {
+        "action_type": "post_engagement",
+        "value": "12"
+      },
+      {
+        "action_type": "post_reaction",
+        "value": "3"
+      },
+      {
+        "action_type": "link_click",
+        "value": "9"
+      }
+    ],
+    "inline_post_engagement": "12",
+    "date_start": "2023-12-01",
+    "date_stop": "2023-12-01",
+    "account_id": "4210852002305649",
+    "campaign_id": "4210852002305649",
+    "adset_id": "4210852002305649",
+    "ad_id": "4210852002305647"
+  },
+  {
+    "impressions": "1117",
+    "spend": "2.94",
+    "reach": "1056",
+    "objective": "LINK_CLICKS",
+    "actions": [
+      {
+        "action_type": "landing_page_view",
+        "value": "2"
+      },
+      {
+        "action_type": "page_engagement",
+        "value": "6"
+      },
+      {
+        "action_type": "post_engagement",
+        "value": "6"
+      },
+      {
+        "action_type": "post_reaction",
+        "value": "1"
+      },
+      {
+        "action_type": "link_click",
+        "value": "5"
+      }
+    ],
+    "inline_post_engagement": "6",
+    "date_start": "2023-12-01",
+    "date_stop": "2023-12-01",
+    "account_id": "4210852002305649",
+    "campaign_id": "4210852002305649",
+    "adset_id": "4210852002305649",
+    "ad_id": "4210852002305648"
+  },
+  {
+    "impressions": "105",
+    "spend": "0",
+    "reach": "101",
+    "objective": "LINK_CLICKS",
+    "date_start": "2023-12-01",
+    "date_stop": "2023-12-01",
+    "account_id": "4210852002305649",
+    "campaign_id": "4210852002305649",
+    "adset_id": "4210852002305649",
+    "ad_id": "4210852002305649"
+  }
+]

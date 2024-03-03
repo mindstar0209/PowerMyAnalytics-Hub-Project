@@ -74,8 +74,9 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     body: any = null,
     method = 'GET'
   ): Promise<DataResponse<any[]>> {
-    if (type.startsWith('custom_obj_')) {
-      // lock, 4 requests per second per authentication token.
+    // https://developers.hubspot.com/docs/api/usage-details#rate-limits
+    // each report might have a few nested requests, but we should limit only search request's
+    if (path.endsWith('/search')) {
       let timeToWait;
       do {
         timeToWait = await this.APILockRetryTime(token.access_token);

@@ -161,6 +161,9 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
         const {taxable, quantity, sku, title, vendor} = line;
         const product_id = line.product_id;
 
+        if (line.name === 'Tip' || line.title === 'Tip') {
+          return; // Skip further processing for 'Tip' line
+        }
         if (line.gift_card) {
           line_items.push({
             date,

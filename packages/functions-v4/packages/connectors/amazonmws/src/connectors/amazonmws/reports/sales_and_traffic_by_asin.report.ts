@@ -94,14 +94,22 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
     const client = AmazonMWSAuth.getClient(account);
     const params = otherParams(dateRange);
     const file = this.reportFile(account, params, config.marketplace_id);
-    const exists = await file.exists();
-    if (exists[0]) {
+    const [exists] = await file.exists();
+    if (exists) {
       const data = await file.download();
-      const json = JSON.parse(String(data));
+      let json = JSON.parse(String(data));
       if (json) {
         return new DataResponse(json);
       } else {
-        return new DataResponse('you need to wait 2 minutes');
+        while (!json) {
+          const data = await file.download();
+          json = JSON.parse(String(data));
+          if (!json) {
+            console.log('Invalid JSON, waiting for valid data...');
+            await new Promise(resolve => setTimeout(resolve, 10000));
+          }
+        }
+        return new DataResponse(json);
       }
     }
     await file.save(JSON.stringify(''), {gzip: true, metadata: {'Content-Encoding': 'gzip'}});

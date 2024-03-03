@@ -307,12 +307,11 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
         }
 
         // shipping row
-        const line_item_id = datum.shipping_lines[0].id;
-
+        let line_item_id = datum.shipping_lines[0].id;
         line_items.push({
           date,
           order_id,
-          line_item_id,
+          line_item_id: datum.shipping_lines[0].id,
           line_item_total_amount,
           line_item_gross_amount: 0,
           line_item_net_amount: 0,
@@ -325,11 +324,12 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
         });
 
         const shippingRefund = datum.refunds[0]?.order_adjustments.filter((oa: any) => oa.kind === 'shipping_refund');
-        if (shippingRefund) {
+        if (shippingRefund?.length) {
           const shippingRefundAmount = shippingRefund.reduce(
             (sum: number, ship: any) => sum + Number(ship.amount_set.shop_money.amount),
             0
           );
+          line_item_id = shippingRefund[0].id;
           line_items.push({
             date: datum.refunds[0].processed_at.substring(0, 19),
             order_id,

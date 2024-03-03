@@ -324,16 +324,21 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
           sku: datum.id + line_item_id,
         });
 
-        if (datum.refunds[0]?.order_adjustments[0]?.kind === 'shipping_refund') {
+        const shippingRefund = datum.refunds[0]?.order_adjustments.filter((oa: any) => oa.kind === 'shipping_refund');
+        if (shippingRefund) {
+          const shippingRefundAmount = shippingRefund.reduce(
+            (sum: number, ship: any) => sum + Number(ship.amount_set.shop_money.amount),
+            0
+          );
           line_items.push({
-            date,
+            date: datum.refunds[0].processed_at.substring(0, 19),
             order_id,
             line_item_id,
-            line_item_total_amount: -line_item_total_amount,
+            line_item_total_amount: shippingRefundAmount - lineItemShippingTaxes,
             line_item_gross_amount: 0,
             line_item_net_amount: 0,
             orders: 0,
-            line_item_shipping: -line_item_shipping,
+            line_item_shipping: shippingRefundAmount,
             line_item_discount: 0,
             line_item_taxes: -lineItemShippingTaxes,
             product_id: datum.id + line_item_id,

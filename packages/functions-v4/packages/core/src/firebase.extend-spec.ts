@@ -39,8 +39,9 @@ export interface TestEnvironmentContext {
 
 export function setupFirebaseTestEnvironment() {
   const testEnvironmentContext: TestEnvironmentContext = {} as any;
-
-  beforeAll(async () => {
+  testEnvironmentContext.storage = {} as any as Storage;
+  afterAll(async () => {
+    console.log('Amit');
     testEnvironmentContext.env = await initializeTestEnvironment({
       projectId: 'test',
       firestore: {host: '127.0.0.1', port: 5010, rules: firestoreRules},
@@ -55,8 +56,13 @@ export function setupFirebaseTestEnvironment() {
     testEnvironmentContext.bucket = {
       file: (p: string) => {
         const ref = storage.ref(p);
+        let isExists = false;
         return {
+          exists: () => {
+            return [isExists];
+          },
           save: (data: any) => {
+            isExists = true;
             if (typeof data === 'string') {
               return ref.putString(data);
             }
@@ -83,6 +89,7 @@ export function setupFirebaseTestEnvironment() {
     // Disable logs during testing
     const logEntry = {insert: () => null, update: () => null} as unknown as SystemLogEntry;
     jest.spyOn(SystemLogsService, 'log').mockReturnValue(Promise.resolve(logEntry));
+    console.log('Amit2');
   });
 
   beforeEach(async () => {

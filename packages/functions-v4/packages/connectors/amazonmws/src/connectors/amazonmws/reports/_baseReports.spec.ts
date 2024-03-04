@@ -161,27 +161,28 @@ describe('Base Report', () => {
   });
 });
 
-export function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, data: any, config?: any) {
+export async function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, data: any, config?: any) {
   const reportStatus = {processingStatus: 'DONE'};
+  setupFirebaseTestEnvironment().then(testEnvironment => {
+    report = new report(testEnvironment.storage);
+    jest.spyOn(report, 'report').mockResolvedValue(new AsyncDataResponse('some-token'));
+    jest.spyOn(report, 'asyncReportStatus').mockResolvedValue(reportStatus);
 
-  jest.spyOn(report, 'report').mockResolvedValue(new AsyncDataResponse('some-token'));
-  jest.spyOn(report, 'asyncReportStatus').mockResolvedValue(reportStatus);
-
-  const testEnvironment = setupFirebaseTestEnvironment();
-  // Setup mock report
-  testConnectorReport(
-    account,
-    new AmazonMWSConnector(
-      testEnvironment.database,
-      testEnvironment.firestore,
-      testEnvironment.auth,
-      testEnvironment.storage
-    ),
-    report,
-    () => setupMockReportDownload(() => new DataResponse(data)),
-    undefined,
-    config
-  );
+    // Setup mock report
+    testConnectorReport(
+      account,
+      new AmazonMWSConnector(
+        testEnvironment.database,
+        testEnvironment.firestore,
+        testEnvironment.auth,
+        testEnvironment.storage
+      ),
+      report,
+      () => setupMockReportDownload(() => new DataResponse(data)),
+      undefined,
+      config
+    );
+  });
 }
 
 export function setupMockReportDownload(func: CallableFunction) {

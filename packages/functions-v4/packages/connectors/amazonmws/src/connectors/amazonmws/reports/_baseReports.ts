@@ -13,7 +13,7 @@ export abstract class BaseReports extends ConnectorReport<AmazonMWSAccount, Amaz
   abstract type: string;
   abstract reportType: string;
 
-  asyncPollingWait = 19000;
+  asyncPollingWait = 1;
   isLive = false;
   isDateRangeExclusive = true;
   isBackfill = false;

@@ -9,8 +9,8 @@ export class AmazonPerformanceKeywordsReport extends AmazonBasePerformanceReport
   type = 'performance_keywords';
 
   joins = {
-    adGroups: {canUseQuery: true, isUnique: true, keys: ['adGroupId']},
-    campaigns: {canUseQuery: true, isUnique: true, keys: ['campaignId']},
+    adGroups: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'profile_id']},
+    campaigns: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'profile_id']},
   };
 
   recordType = 'keywords';
@@ -22,6 +22,7 @@ export class AmazonPerformanceKeywordsReport extends AmazonBasePerformanceReport
     profileType?: string
   ): AmazonBody {
     if (config.campaignType === 'sp') {
+      metrics = metrics.concat('query');
       const columns = this.fieldsMapper.translate(metrics);
 
       const groupBy = ['searchTerm'];

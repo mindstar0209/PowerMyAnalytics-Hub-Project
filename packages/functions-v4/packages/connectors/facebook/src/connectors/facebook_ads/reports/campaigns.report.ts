@@ -1,0 +1,54 @@
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {FacebookAccount} from '../../../facebook.account';
+import {FacebookAuth} from '../../../auth/facebook.auth';
+import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
+import {campaignsCurrencyFields, campaignsFields, effectiveStatus, FacebookAdsReportDataConfig} from '../constants';
+import {ReportFilter} from '@pma/shared/types/filter/filter';
+import {reportTypeFilter} from './util';
+
+export class FacebookAdsCampaignsReport extends DateInvariantConnectorReport<
+  FacebookAccount,
+  FacebookAdsReportDataConfig
+> {
+  type = 'campaigns';
+
+  async report(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig) {
+    const client = FacebookAuth.getClient(account);
+
+    const fields = subsetFields(campaignsFields, config.fields);
+    const limit = (config.page ? config.page.limit : null) || 500;
+    const after = config.page ? config.page.after || undefined : undefined;
+
+    const campaigns = await client.campaigns(
+      config.account,
+      fields,
+      {
+        effective_status: effectiveStatus,
+        limit,
+      },
+      after
+    );
+
+    return campaigns.map((c: any) => {
+      c.campaign_id = c.id;
+      c.campaign_name = c.name;
+      c.campaign_status = c.status;
+      delete c.id;
+      delete c.name;
+      delete c.status;
+
+      campaignsCurrencyFields.forEach(f => (c[f] = c[f] ? Number(c[f]) / 100 : null));
+
+      return c;
+    });
+  }
+
+  queries(account: FacebookAccount) {
+    return (account.accounts || []).map(a => ({account: a.id}));
+  }
+
+  filters(config: FacebookAdsReportDataConfig): ReportFilter | undefined {
+    return reportTypeFilter(config);
+  }
+}

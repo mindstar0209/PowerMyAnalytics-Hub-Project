@@ -377,7 +377,7 @@ export class ShopifyConnector extends MigratedDataConnector<
             } else {
               let vat: boolean,
                 vatRate = 0;
-              if (datum.tax_lines.length && vatNames.includes(datum.tax_lines[0].title)) {
+              if (datum.taxes_included && datum.tax_lines.length && vatNames.includes(datum.tax_lines[0].title)) {
                 vat = true;
                 vatRate = datum.tax_lines[0].rate;
               }

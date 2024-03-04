@@ -3,6 +3,10 @@ import {ConnectorConfig} from './config/connector.config';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {ConnectorReport} from './report/connector.report';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import express from 'express';
+import compression from 'compression';
+import request from 'supertest';
+import * as core from 'express-serve-static-core';
 
 class PreDummyConnector extends Connector {
   type = 'mock';
@@ -122,5 +126,61 @@ describe('Connector', () => {
       const response = stub.mock.calls[0][0];
       expect(response.length).toEqual(configItems.length + 1);
     });
+  });
+});
+
+describe('Compression Middleware Test', () => {
+  const testEnvironment = setupFirebaseTestEnvironment();
+  let app: core.Express;
+  let responseSize = 0;
+
+  beforeAll(() => {
+    app = express();
+
+    async function sendRequest(req: express.Request, res: express.Response) {
+      async function* generateLargeData() {
+        const oneKBData = JSON.stringify('[Online Store,3763074629795,20220527]');
+        const startChunk = JSON.stringify({data: []}).slice(0, -2);
+        yield startChunk;
+        responseSize += startChunk.length;
+
+        let isPrev = false;
+        for (let i = 0; i < 5000; i++) {
+          const chunk = (isPrev ? ',' : '') + oneKBData;
+          yield chunk;
+          responseSize += chunk.length;
+          isPrev = true;
+        }
+
+        const endChunk = ']}';
+        yield endChunk;
+        responseSize += endChunk.length;
+      }
+
+      res.setHeader('Content-Type', 'application/json');
+      const connector = new PreDummyConnector(
+        testEnvironment.database,
+        testEnvironment.firestore,
+        testEnvironment.auth,
+        testEnvironment.storage
+      );
+      try {
+        await connector.sendAsyncGenerator(res, generateLargeData());
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    app.get('/test', [compression({memLevel: 6})], sendRequest.bind(this));
+  });
+
+  it('should compress responses', async () => {
+    const response = await request(app).get('/test');
+
+    expect(response.headers['content-encoding']).toEqual('gzip');
+    expect(response.status).toBe(200);
+    expect(response.text.length).toBe(responseSize);
+
+    // Ensure that the MaxListenersExceededWarning did not occur
   });
 });

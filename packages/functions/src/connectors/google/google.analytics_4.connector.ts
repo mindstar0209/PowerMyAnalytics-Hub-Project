@@ -60,6 +60,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   logoName = 'google/google_analytics';
 
   configMainKey = 'property_id';
+  isCurrencySupported = true;
 
   dateRangeSensitive = {
     insights: Infinity,

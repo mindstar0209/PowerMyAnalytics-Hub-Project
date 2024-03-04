@@ -1,25 +1,92 @@
-import ua from 'universal-analytics';
 import {GoogleAnalyticsConfig} from './ga.config';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
+
+type VisitFunc = (name: string, params: Dictionary<any>) => Promise<any>;
+type ItemParams = {
+  item_id: string;
+  item_name: string;
+  item_category?: string;
+  affiliation?: string;
+  coupon?: string;
+  discount?: number;
+  index?: number;
+  item_brand?: string;
+  item_variant?: string;
+  price?: number;
+  quantity?: number;
+  [string: string]: string | number | undefined;
+};
+
+type PurchaseParams = {
+  transaction_id: string;
+  currency: string;
+  value: number;
+  coupon?: string;
+  shipping?: number;
+  tax?: number;
+  items?: ItemParams[];
+  [string: string]: string | number | ItemParams[] | undefined;
+};
 
 export class Analytics {
-  static visitor(clientId: string | null, organizationId: string | null): ua.Visitor {
-    const uid = organizationId || '';
-    const cid = clientId || undefined;
-    const params: ua.VisitorOptions = {...GoogleAnalyticsConfig.visitorOptions, uid, cid};
-    return ua(params);
+  static visitor(clientId: string | null, organizationId: string | null): VisitFunc {
+    const measurement_id = `G-3EJ6ZMHZSQ`;
+    const api_secret = `xlk3sp4uTjGmJfrfjcTEag`;
+
+    return async (name: string, params: any): Promise<any> => {
+      try {
+        const fetchParams = {
+          organizationId: organizationId ?? '',
+          clientId: clientId ?? '',
+          ...params,
+        };
+        for (const prop in fetchParams) {
+          if (!fetchParams[prop]) {
+            delete fetchParams[prop];
+          }
+        }
+        const body = JSON.stringify({
+          client_id: clientId ?? 'none',
+          events: [
+            {
+              name,
+              params: fetchParams,
+            },
+          ],
+        });
+        return fetch(
+          `https://www.google-analytics.com/mp/collect?measurement_id=${measurement_id}&api_secret=${api_secret}`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body,
+          }
+        ).catch(err => {
+          console.error('GA event error', err);
+        });
+      } catch (err) {
+        console.error('GA event error', err);
+      }
+    };
   }
 
-  static event(
+  static async event(
     clientId: string | null,
     userId: string | null,
     organizationId: string,
     event: {action: string; category: string; label?: string; value?: number},
     extraParams?: Dictionary<string>
   ) {
-    const options: ua.EventParams = {
+    const options: any = {
       ...GoogleAnalyticsConfig.hitOptions,
       ...extraParams,
+      action: event.action,
+      category: event.category,
+      label: event.label ?? '',
+      value: event.value ?? 0,
+      userId,
       cd1: userId,
       cd2: organizationId,
       cd9: clientId,
@@ -30,57 +97,32 @@ export class Analytics {
     }
 
     const visitor = Analytics.visitor(clientId, organizationId);
-
-    return new Promise<void>(resolve => {
-      try {
-        visitor.event(event.category, event.action, event.label || '', event.value || '', options, err => {
-          if (err) {
-            throw err;
-          } else {
-            resolve();
-          }
-        });
-      } catch (err) {
-        console.error('GA event error', err);
-        resolve(); // Continue without error...
-      }
-    });
+    return visitor('event', options);
   }
 
-  static pageView(
+  static async pageView(
     clientId: string | null,
     userId: string | null,
     organizationId: string | null,
     page: {path: string; title: string},
     extraParams?: Dictionary<string>
   ) {
-    const options: ua.PageviewParams = {
+    const options = {
       ...GoogleAnalyticsConfig.hitOptions,
       ...extraParams,
       dp: page.path,
-      dt: page.title,
-      cd1: userId,
-      cd2: organizationId,
-      cd9: clientId,
+      page_location: page.path,
+      page_title: page.title ?? '',
+      dt: page.title ?? '',
+      cd1: userId ?? '',
+      cd2: organizationId ?? '',
+      cd9: clientId ?? '',
     };
     console.info('Tracking GA page', options);
 
     const visitor = Analytics.visitor(clientId, organizationId);
 
-    return new Promise<void>(resolve => {
-      try {
-        visitor.pageview(options, err => {
-          if (err) {
-            throw err;
-          } else {
-            resolve();
-          }
-        });
-      } catch (err) {
-        console.error('GA pageView error', err);
-        resolve(); // Continue without error...
-      }
-    });
+    return visitor('pageview', options);
   }
 
   static error(
@@ -94,54 +136,14 @@ export class Analytics {
     console.info('Tracking GA error', userId, organizationId, message, fatal);
 
     const visitor = Analytics.visitor(clientId, organizationId);
-
-    return Promise.all([
-      Analytics.event(clientId, userId, organizationId, {
-        category: 'exceptions',
-        action: category,
-        label: message,
-        value: Number(fatal),
-      }),
-      new Promise<void>(resolve => {
-        try {
-          visitor.exception(category + ': ' + message, fatal, err => {
-            if (err) {
-              throw err;
-            } else {
-              resolve();
-            }
-          });
-        } catch (err) {
-          console.error('GA exception error', err);
-          resolve(); // Continue without error...
-        }
-      }),
-    ]);
+    return visitor('exception', {
+      message: category + ': ' + message,
+      fatal,
+    });
   }
 
-  static transaction(
-    clientId: string | null,
-    userId: string | null,
-    organizationId: string | null,
-    transaction: {order: ua.TransactionParams; item: ua.ItemParams}
-  ) {
+  static async purchase(clientId: string | null, organizationId: string | null, purchaseParams: PurchaseParams) {
     const visitor = Analytics.visitor(clientId, organizationId);
-    console.info('transaction order', transaction.order);
-    console.info('transaction item', transaction.item);
-    return new Promise<void>(resolve => {
-      try {
-        visitor.transaction(transaction.order, err => {
-          if (err) {
-            throw err;
-          } else {
-            visitor.item(transaction.item).send();
-            resolve();
-          }
-        });
-      } catch (err) {
-        console.error('GA transaction error', err);
-        resolve(); // Continue without error...
-      }
-    });
+    return visitor('purchase', purchaseParams);
   }
 }

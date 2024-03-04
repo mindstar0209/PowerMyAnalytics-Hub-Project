@@ -188,20 +188,12 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
             : requiredFields;
         fields = subsetFields(instagramFields[config.type], config.fields, requiredFields);
 
-        // (#4193) deprecation of fields exits,taps_forward,taps_back
-        if (config.type === 'stories' && subsetFields(instagramMetrics['stories_breakdown'], config.fields).length > 0)
-          metrics.push('navigation');
-
         if (fields.indexOf('thumbnail_url') > -1 && fields.indexOf('media_url') === -1) {
           fields.push('media_url');
         }
 
         if (metrics.length > 0) {
-          fields.push(
-            `insights.metric(${metrics.join(',')}).period(lifetime)${
-              metrics.includes('navigation') ? '.breakdown(story_navigation_action_type)' : ''
-            }`
-          );
+          fields.push(`insights.metric(${metrics.join(',')}).period(lifetime)`);
         }
 
         endPoint = config.type === 'media_insights' ? 'media' : config.type;
@@ -285,7 +277,10 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           );
         })
       );
-      demographicData = follower_demographics.map(f => (f.data as any).insights.data[0].total_value.breakdowns[0]);
+      // #4368 if account has less than 100 followers, request will return dataResponse without insights and only with account id
+      demographicData = follower_demographics
+        .filter((f: any) => f.data.insights !== undefined)
+        .map(f => (f.data as any).insights.data[0].total_value.breakdowns[0]);
     }
     const insights = await this.provider.request(
       businessAccountId + '/' + endPoint,
@@ -296,6 +291,26 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
       after,
       afterDate
     ); // must use account token (not page token) #3147
+
+    // (#4193) deprecation of fields exits,taps_forward,taps_back
+    let navigationInsightsData: Dictionary = {};
+
+    if (config.type === 'stories' && subsetFields(instagramMetrics['stories_breakdown'], config.fields).length > 0) {
+      const navigationFields = ['insights.metric(navigation).period(lifetime).breakdown(story_navigation_action_type)']; // (#4384) metric navigation should not be combined with others
+      const navigationInsights = await this.provider.request(
+        businessAccountId + '/' + endPoint,
+        account.token,
+        navigationFields,
+        otherParams,
+        exclusive,
+        after,
+        afterDate
+      );
+
+      navigationInsightsData = Object.fromEntries(
+        navigationInsights.data.map((d: any) => [d.id, this.buildNavigationInsightsData(d.insights.data)])
+      );
+    }
 
     switch (config.type) {
       case 'media':
@@ -310,10 +325,11 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
             thumbnail_url: d.thumbnail_url ? d.thumbnail_url : d.media_url,
           };
           if (obj.insights) {
-            obj = {...obj, ...this.buildLifetimeInsights(d.insights.data)};
+            obj = {...obj, ...this.buildLifetimeInsights(d.insights.data), ...navigationInsightsData[d.id]};
             delete obj.insights;
           }
           delete obj.id;
+
           return obj;
         });
         insightsData = this.fieldsMapper.buildData(insightsData);
@@ -358,6 +374,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         if (demographicData.length > 0) {
           insightMetrics = this.buildLDemographicData(demographicData);
         }
+        // insightsMetrics might be empty, depend on demographicData which might be empty array if account has less than 100 followers #4368
         return new DataResponse([
           {
             page_id: config.page_id,
@@ -373,6 +390,22 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         return new DataResponse(dailyData, insights.extras);
     }
   }
+
+  buildNavigationInsightsData(insights?: any[]): Dictionary<any> {
+    if (!insights) {
+      return {};
+    }
+    const out: Dictionary<any> = {};
+    insights.forEach(({total_value}) => {
+      if (total_value) {
+        total_value.breakdowns[0].results.forEach((breakdown: any) => {
+          out[`${breakdown.dimension_values[0]}_lifetime`] = breakdown.value;
+        });
+      }
+    });
+    return out;
+  }
+
   buildLDemographicData(insights?: any[]): Dictionary<any> {
     if (!insights) {
       return {};

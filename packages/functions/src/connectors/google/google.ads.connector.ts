@@ -1125,12 +1125,13 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
           const criterionId = datum[googleAdsDemographicsView[config.type]].resourceName.split('~')[1];
           const criterionName = googleAdsDemographicsFormat[config.type][criterionId];
+          const date = (datum.segments && datum.segments.date) || start; // month granularity handling #2485
 
           const fixed: any = {
             campaign_id: datum.campaign.id,
             ad_group_id: datum.adGroup.id,
-            date: start,
-            month: toShortISO(start, 'month').replace('-', ''),
+            date,
+            month: toShortISO(date, 'month').replace('-', ''),
             [config.type]: criterionName,
           };
 

@@ -252,8 +252,8 @@ export class ConnectorReporter {
   sharedTables(tables: string[][], isJoin = false) {
     const paths = this.connector.joinPaths();
 
-    // Add all tables to paths, to avoid error on custom report types (fallbackReport)
     if (this.connector.fallbackReport) {
+      // Add all tables to paths, to avoid error on custom report types (fallbackReport)
       const uniqueTables = new Set(tables.flat());
       for (const table of uniqueTables) {
         if (!(table in paths)) {
@@ -477,14 +477,56 @@ export class ConnectorReporter {
     return this.collection.extract(data);
   }
 
+  async *buildStringResponse(data: any[], schema: Schema, executionId: string | null) {
+    const startChunk = JSON.stringify({schema, executionId, data: []}).slice(0, -2);
+    yield startChunk;
+
+    let isPrev = false;
+    for await (const row of data) {
+      const chunk = (isPrev ? ',' : '') + JSON.stringify(row);
+      yield chunk;
+      isPrev = true;
+    }
+    const endChunk = ']}';
+    yield endChunk;
+  }
+
+  async *getAsString() {
+    // This method wraps `getWrapped`, and logs the report request to the database
+
+    try {
+      const report = await this.get();
+
+      let responseBytes = 0;
+      for await (const chunk of this.buildStringResponse(report.data, report.schema, report.executionId)) {
+        responseBytes += chunk.length;
+        yield chunk;
+      }
+
+      await this.updateLog({
+        status: 200,
+        responseBytes,
+      });
+    } catch (e) {
+      await this.updateLog({
+        status: e.code,
+        error: e.message,
+      });
+
+      throw e;
+    }
+  }
+
   async getData() {
     const extra = this.extraReportParameters();
 
     if (this.schema.requestSchema.length === 0 || this.params.dateRange.end < this.params.dateRange.start) {
       return [extra]; // Just the columns we can show the user
     }
+
+    // Separate between main table schema and join tables
     let mainTableSchema = this.schema.requestSchema;
-    if(this.connector.fallbackReport?.type !== this.report.type) {
+    if (this.connector.fallbackReport?.type !== this.report.type) {
       mainTableSchema = mainTableSchema.filter(f => f.tables.includes(this.report.type));
     }
     const mainColumnNames = mainTableSchema.map(c => String(c.requestColumn));

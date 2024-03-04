@@ -77,6 +77,16 @@ export class HubspotAPIClient {
   }
 
   private async request(path: string, otherParams = {}, body = null, method = 'GET') {
+    // https://developers.hubspot.com/docs/api/usage-details#rate-limits
+    // each report might have a few nested requests, but we should limit only search request's
+    if (path.endsWith('/search')) {
+      let timeToWait;
+      do {
+        timeToWait = await this.APILockRetryTime(this.account.token.access_token);
+        await wait(timeToWait);
+      } while (timeToWait);
+    }
+
     const url = `${this.apiUrl}${path}?${new URLSearchParams(otherParams)}`;
     const headers = {
       authorization: 'Bearer ' + this.account.token.access_token,
@@ -173,12 +183,6 @@ export class HubspotAPIClient {
 
   async customObject(customObjectId: string, config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
     const body: any = createBody(config, dateRange, properties, 'hs_createdate');
-    // lock, 4 requests per second per authentication token.
-    let timeToWait;
-    do {
-      timeToWait = await this.APILockRetryTime(this.account.token.access_token);
-      await wait(timeToWait);
-    } while (timeToWait);
 
     // https://developers.hubspot.com/docs/api/crm/search
     const req = await this.request(`crm/v3/objects/${customObjectId}/search`, {}, body, 'POST');

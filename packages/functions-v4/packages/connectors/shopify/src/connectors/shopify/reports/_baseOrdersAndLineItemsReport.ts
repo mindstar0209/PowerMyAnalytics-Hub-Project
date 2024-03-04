@@ -328,8 +328,8 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
           sku: datum.id + line_item_id,
         });
 
-        let totalShippingRefundAmount = 0;
         datum.refunds.forEach((refund: any) => {
+          let totalShippingRefundAmount = 0;
           refund.order_adjustments.forEach((orderAdj: any) => {
             if (orderAdj.kind === 'shipping_refund') {
               totalShippingRefundAmount += Number(orderAdj.amount_set.shop_money.amount);

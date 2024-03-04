@@ -333,11 +333,11 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
           refund.order_adjustments.forEach((orderAdj: any) => {
             if (orderAdj.kind === 'shipping_refund') {
               totalShippingRefundAmount += Number(orderAdj.amount_set.shop_money.amount);
+              line_item_id = orderAdj.id;
             }
           });
 
           if (totalShippingRefundAmount) {
-            line_item_id = refund.id;
             line_items.push({
               date: refund.processed_at.substring(0, 19),
               order_id,

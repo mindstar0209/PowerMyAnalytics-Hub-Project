@@ -1,8 +1,7 @@
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {Dictionary} from 'firebase-admin/lib/utils/jwt';
-import {otherParams} from './_baseSalesAndTrafficReport';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {AmazonMWSByMarketplaceReportConfig} from './util';
+import {AmazonMWSByMarketplaceReportConfig, otherParams, queriesByMarketplace} from './util';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import md5 from 'js-md5';
 import {Bucket, Storage} from '@google-cloud/storage';
@@ -90,29 +89,30 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
     return new DataResponse(sales_and_traffic_by_asin);
   }
 
+  private async generateData(file: any) {
+    const data = await file.download();
+    return JSON.parse(String(data));
+  }
+
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSByMarketplaceReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
     const params = otherParams(dateRange);
     const file = this.reportFile(account, params, config.marketplace_id);
     const [exists] = await file.exists();
     if (exists) {
-      const data = await file.download();
-      let json = JSON.parse(String(data));
-      if (json) {
+      let json = await this.generateData(file);
+      if (json !== 'pending') {
         return new DataResponse(json);
       } else {
-        while (!json) {
-          const data = await file.download();
-          json = JSON.parse(String(data));
-          if (!json) {
-            console.log('Invalid JSON, waiting for valid data...');
-            await new Promise(resolve => setTimeout(resolve, 10000));
-          }
+        while (json === 'pending') {
+          json = await this.generateData(file);
+          console.log('Waiting for valid data...');
+          await new Promise(resolve => setTimeout(resolve, 10000));
         }
         return new DataResponse(json);
       }
     }
-    await file.save(JSON.stringify(''), {gzip: true, metadata: {'Content-Encoding': 'gzip'}});
+    await file.save(JSON.stringify('pending'));
     // build data saves async response in bucket
     return client.spByMarketplaceReport(this.reportType, config.marketplace_id, params, this.type);
   }
@@ -122,6 +122,6 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
   }
 
   reportQueries(account: AmazonMWSAccount): Dictionary[] {
-    return super.queries(account);
+    return queriesByMarketplace(account, '');
   }
 }

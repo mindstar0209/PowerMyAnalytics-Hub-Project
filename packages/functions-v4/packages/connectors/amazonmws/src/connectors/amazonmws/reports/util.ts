@@ -77,6 +77,17 @@ export function verifyReportStructure(res: DataResponse, fields: string[] = ['Bu
   });
 }
 
+export function otherParams(dateRange: DateRange) {
+  return {
+    dataStartTime: dateRange.start,
+    dataEndTime: dateRange.end,
+    reportOptions: {
+      dateGranularity: 'DAY',
+      asinGranularity: 'SKU',
+    },
+  };
+}
+
 export function isAccountReportsFBA(account: AmazonMWSAccount) {
   return account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
 }

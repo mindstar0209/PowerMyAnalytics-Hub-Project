@@ -9,8 +9,15 @@ import fs from 'fs';
 import path from 'path';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {beforeEach} from 'node:test';
+import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
+import {FirebaseDatabase} from '@firebase/database-types';
+import fetch from 'node-fetch';
+import {Bucket, Storage} from '@google-cloud/storage';
+import {servicesInitFirebase} from '@pma-functions/core/src/services';
+import {SystemLogEntry, SystemLogsService} from '@pma-functions/core/src/services/system-logs/system-logs.service';
 import {AmazonMWSConnector} from '../amazonmws.connector';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 
 class MockAmazonMWSBaseReport extends BaseReports {
   type = 'mock';
@@ -161,22 +168,97 @@ describe('Base Report', () => {
   });
 });
 
+const firestoreRules = `
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}`;
+
+const storageRules = `
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if true;
+    }
+  }
+}`;
+
 export async function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, data: any, config?: any) {
   const reportStatus = {processingStatus: 'DONE'};
-  setupFirebaseTestEnvironment().then(testEnvironment => {
-    report = new report(testEnvironment.storage);
+  let testEnvironment = setupFirebaseTestEnvironment();
+  const connector = new AmazonMWSConnector(
+    testEnvironment.database,
+    testEnvironment.firestore,
+    testEnvironment.auth,
+    testEnvironment.storage
+  );
+
+  describe('test4444', () => {
     jest.spyOn(report, 'report').mockResolvedValue(new AsyncDataResponse('some-token'));
     jest.spyOn(report, 'asyncReportStatus').mockResolvedValue(reportStatus);
 
+    beforeAll(async () => {
+      const testEnvironmentContext: any = {};
+      testEnvironmentContext.env = await initializeTestEnvironment({
+        projectId: 'test',
+        firestore: {host: '127.0.0.1', port: 5010, rules: firestoreRules},
+        database: {host: '127.0.0.1', port: 5011},
+        storage: {host: '127.0.0.1', port: 5012, rules: storageRules},
+      });
+      const context = testEnvironmentContext.env.unauthenticatedContext();
+      testEnvironmentContext.auth = null as any;
+      testEnvironmentContext.database = context.database() as FirebaseDatabase;
+      testEnvironmentContext.firestore = context.firestore();
+      const storage = context.storage(); // Need to mock firebase storage object
+      testEnvironmentContext.bucket = {
+        file: (p: string) => {
+          const ref = storage.ref(p);
+          let isExists = false;
+          return {
+            exists: () => {
+              return [isExists];
+            },
+            save: (data: any) => {
+              isExists = true;
+              if (typeof data === 'string') {
+                return ref.putString(data);
+              }
+              return ref.put(data);
+            },
+            publicUrl: () => ref.getDownloadURL(),
+            download: async () => {
+              const url = await ref.getDownloadURL();
+              const req = await fetch(url);
+              const buffer = await req.buffer();
+              return [buffer];
+            },
+            delete: () => ref.delete(),
+          };
+        },
+      } as any as Bucket;
+
+      testEnvironmentContext.storage = {
+        bucket: () => testEnvironmentContext.bucket,
+      } as any as Storage;
+
+      servicesInitFirebase(testEnvironmentContext.firestore);
+
+      // Disable logs during testing
+      const logEntry = {insert: () => null, update: () => null} as unknown as SystemLogEntry;
+      jest.spyOn(SystemLogsService, 'log').mockReturnValue(Promise.resolve(logEntry));
+      if (report.type === 'sales_and_traffic_by_asin') {
+        report.setStorage(testEnvironmentContext.storage);
+      }
+      testEnvironment = testEnvironmentContext;
+    });
     // Setup mock report
     testConnectorReport(
       account,
-      new AmazonMWSConnector(
-        testEnvironment.database,
-        testEnvironment.firestore,
-        testEnvironment.auth,
-        testEnvironment.storage
-      ),
+      connector,
       report,
       () => setupMockReportDownload(() => new DataResponse(data)),
       undefined,

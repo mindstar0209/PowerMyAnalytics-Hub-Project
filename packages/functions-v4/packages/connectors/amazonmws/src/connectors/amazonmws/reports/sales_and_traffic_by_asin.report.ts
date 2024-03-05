@@ -16,12 +16,18 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
 
   isLive = true;
   bucket!: Bucket;
+  storage!: Storage;
 
-  constructor(protected storage: Storage) {
+  constructor() {
     super();
+  }
+
+  setStorage(storage: Storage) {
+    this.storage = storage;
     if ('bucket' in this.storage) {
       this.bucket = this.storage.bucket('live-reports-buckets') as unknown as Bucket;
     }
+    return this;
   }
 
   createHash(otherParams: any, marketplace_id: string) {

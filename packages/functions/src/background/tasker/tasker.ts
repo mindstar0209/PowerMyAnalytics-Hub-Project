@@ -28,6 +28,7 @@ import {Resource} from '@opentelemetry/resources';
 import {ExplicitBucketHistogramAggregation, InstrumentType, View} from '@opentelemetry/sdk-metrics';
 import {Meter, Histogram, Counter, ValueType, ObservableGauge} from '@opentelemetry/api';
 import {Reference} from 'firebase-admin/database';
+import {augmentConsole} from '../../../../shared/utils/logger';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');
@@ -42,6 +43,8 @@ export const taskerApp = admin.initializeApp(
   },
   RTDBInstance
 );
+
+const shouldReport = (chance = 0.02) => (Math.random() < chance ? chance : false);
 
 export class TaskerLock {
   ref: admin.database.Reference = admin.database(taskerApp).ref().child('tasks').child('lock');
@@ -176,17 +179,17 @@ export class Tasker {
 
   // record how many tasks are pending (in queue or in run) at any given time,  to alert if there are too many tasks pending,
   // and to show a chart of these values over time, to detect if the the tasking keeps up with the demand
-  private pendingTasksUpDownCounter: Counter;
+  // private pendingTasksUpDownCounter: Counter;
 
   // record how much time a task is waiting in the system, from the time it was created until it was processed
-  private taskTimeSinceCreationCounter: Histogram;
+  // private taskTimeSinceCreationCounter: Histogram;
   // record how much time a job is waiting in the system, from the time it was created until it was processed
   private jobTimeSinceCreationCounter: Histogram;
   // record how many jobs are pending (in queue or in run) at any given time,  to alert if there are too many jobs pending,
   private pendingJobsUpDownCounter: Counter;
 
   // record how many tasks are currently running
-  private runUpDownCounter: Counter;
+  // private runUpDownCounter: Counter;
 
   // record how many tasks starts to run per second
   private runPerSecondCounter: Counter;
@@ -224,12 +227,12 @@ export class Tasker {
 
     // record how many tasks are pending (in queue or in run) at any given time,  to alert if there are too many tasks pending,
     // and to show a chart of these values over time, to detect if the the tasking keeps up with the demand
-    this.pendingTasksUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_tasks');
+    // this.pendingTasksUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_tasks');
 
     // record how much time a task is waiting in the system, from the time it was created until it was processed
-    this.taskTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_task_total_lifetime_s', {
-      unit: 's',
-    });
+    // this.taskTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_task_total_lifetime_s', {
+    //   unit: 's',
+    // });
 
     // record how much time a job is waiting in the system, from the time it was created until it was processed
     this.jobTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_job_total_lifetime_s', {
@@ -239,7 +242,7 @@ export class Tasker {
     this.pendingJobsUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_jobs');
 
     // record how many tasks are currently running
-    this.runUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_run_up_down_counter');
+    // this.runUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_run_up_down_counter');
 
     // record how many tasks starts to run per second
     this.runPerSecondCounter = this.taskerMetric.createCounter('tasker_run_per_second_counter');
@@ -492,7 +495,10 @@ export class Tasker {
       const manageRef = this.manageRef.child(task.type);
       promises.push(runner.preRun(task, manageRef));
       const taskMeta = Tasker.getTaskMeta(task);
-      this.taskerDequeudTasksCounter.add(1, taskMeta);
+      const chance = shouldReport();
+      if (chance) {
+        this.taskerDequeudTasksCounter.add(1 / chance, taskMeta);
+      }
       this.taskerRunEnqueudTasksCounter.add(1, taskMeta);
     }
 
@@ -631,9 +637,12 @@ export class Tasker {
     console.log('Found task', task);
 
     const taskMeta = Tasker.getTaskMeta(task);
+    augmentConsole(taskMeta);
     this.taskerRunDequeudTasksCounter.add(1, taskMeta);
-    this.pendingTasksUpDownCounter.add(-1, taskMeta);
-    this.timeInQueueCounter.record((startTime - task.time) / 60_1000, taskMeta);
+    // this.pendingTasksUpDownCounter.add(-1, taskMeta);
+    if (shouldReport()) {
+      this.timeInQueueCounter.record((startTime - task.time) / 60_1000, taskMeta);
+    }
 
     const log = await SystemLogsService.log(
       'jobs_tasks',
@@ -651,7 +660,7 @@ export class Tasker {
     let updatePayload: Dictionary = {};
 
     try {
-      this.runUpDownCounter.add(1, taskMeta);
+      // this.runUpDownCounter.add(1, taskMeta);
       this.runPerSecondCounter.add(1, taskMeta);
       const taskInfo = await this.execTask(context.params.taskId, task);
       updatePayload = {...updatePayload, ...taskInfo};
@@ -719,11 +728,13 @@ export class Tasker {
     updatePayload.executionTime = (Date.now() - startTime) / 1000;
     await log.update(updatePayload);
 
-    this.runUpDownCounter.add(-1, taskMeta);
-    this.runTimeCounter.record(updatePayload.executionTime, taskMeta);
-    if (task.taskCreationTime) {
-      this.taskTimeSinceCreationCounter.record((Date.now() - task.taskCreationTime) / 1000, taskMeta);
+    // this.runUpDownCounter.add(-1, taskMeta);
+    if (shouldReport()) {
+      this.runTimeCounter.record(updatePayload.executionTime, taskMeta);
     }
+    // if (task.taskCreationTime) {
+    //   this.taskTimeSinceCreationCounter.record((Date.now() - task.taskCreationTime) / 1000, taskMeta);
+    // }
 
     return snapshot.ref.remove();
   }
@@ -961,8 +972,11 @@ export class Tasker {
         task.jobCreationTime = task.jobCreationTime ?? task.taskCreationTime;
         this.pendingJobsUpDownCounter.add(1, taskMeta);
       }
-      this.pendingTasksUpDownCounter.add(1, taskMeta);
-      this.taskerEnqueudTasksCounter.add(1, {...taskMeta, refId: task.refId});
+      // this.pendingTasksUpDownCounter.add(1, taskMeta);
+      const chance = shouldReport();
+      if (chance) {
+        this.taskerEnqueudTasksCounter.add(1 / chance, taskMeta);
+      }
     });
 
     console.log('Creating chunks');
@@ -1114,7 +1128,9 @@ export class Tasker {
           timeGroup: waitinTime < 5 * 60000 ? '0-5' : waitinTime < 10 * 60000 ? '5-10' : '10+',
           tries: val.tries || 0 < 5 ? val.tries : val.tries || 0 < 10 ? '5-10' : '10+',
         };
-        counters.timeInQueueCounter.record(waitinTime / 1000 / 60, meta);
+        if (shouldReport()) {
+          counters.timeInQueueCounter.record(waitinTime / 1000 / 60, meta);
+        }
         counters.retriesMeter?.record(val.tries ?? 0, meta);
       }
       console.log(`${name} - count`, count);

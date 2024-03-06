@@ -196,8 +196,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
 
   async account(token: Token) {
     // scopes and domain
-    const accessReq = await this.request(`oauth/v1/access-tokens/${token.access_token}`, token, 'access token data');
-    const access = accessReq.data as any;
+    const access = await this.accessAndScopes(token);
 
     // account data
     const ownerReq = await this.request('owners/v2/owners', token, 'owners');
@@ -220,6 +219,11 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
       currency: me.currency,
       ...(owner ? {...owner} : {...access}),
     };
+  }
+
+  async accessAndScopes(token: Token) {
+    const accessReq = await this.request(`oauth/v1/access-tokens/${token.access_token}`, token, 'access token data');
+    return accessReq.data as any;
   }
 
   async getScopes(

@@ -201,8 +201,9 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
 
     // account data
     const ownerReq = await this.request('owners/v2/owners', token, 'owners');
-    const owner = (ownerReq.data as any).find((e: any) => e.email === access.user.toLowerCase());
-    delete owner.portalId;
+    // owner might be not found by email
+    let owner = (ownerReq.data as any).find((e: any) => e.email === access.user.toLowerCase());
+    if (owner) delete owner.portalId;
 
     // timezone and currency
     const meReq = await this.request('integrations/v1/me', token, 'me');
@@ -210,14 +211,14 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
 
     return {
       id: String(access.hub_id),
-      name: owner.firstName + ' ' + owner.lastName + ' - ' + access.hub_domain,
-      email: owner.email,
+      name: `${owner ? owner.firstName + ' ' + owner.lastName : access.user} - ${access.hub_domain}`,
+      email: owner ? owner.email : access.user,
       photoURL: null,
       domain: access.hub_domain,
       scopes: access.scopes,
       timezone: me.timeZone,
       currency: me.currency,
-      ...owner,
+      ...(owner ? {...owner} : {...access}),
     };
   }
 

@@ -31,7 +31,6 @@ function getCallerFileName() {
   const callerLine = stackLines?.[callerIndex] ?? '';
   const regex = /\s*at (?:new )?(?:[^()\s]+ \(?)?([^:\s]+):(\d+):(\d+)/;
   const match = regex.exec(callerLine);
-  console.log('callerline: ', callerLine);
   // Return the extracted file name or an indication that it couldn't be determined
   return match ? match[1] : callerLine ?? 'Could not determine caller file';
 }
@@ -47,7 +46,6 @@ export class Telemetry {
         'service.instance.id': options.executionId ?? process.pid,
       }).merge(new GcpDetectorSync().detect());
 
-    console.log('in Telemetry, getOrCreateMeter', resource);
     const meterProvider = new MeterProvider({
       // Create a resource. Fill the `service.*` attributes in with real values for your service.
       // if you want to override the default monitored resource.
@@ -66,7 +64,6 @@ export class Telemetry {
       ],
       views: options.views ?? [],
     });
-    console.log('in Telemetry, getOrCreateMeter', meterProvider);
     return meterProvider.getMeter(options.name, options.version ?? '0.0.1');
   }
 }

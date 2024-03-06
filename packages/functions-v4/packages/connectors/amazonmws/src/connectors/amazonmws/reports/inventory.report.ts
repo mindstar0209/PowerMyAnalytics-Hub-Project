@@ -1,10 +1,10 @@
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {BaseDataInvariantReports} from './_baseDateInvariantReports';
 import {amazonMWSInventoryDictionary, amazonMWSMarketplaces} from '../constants';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import * as httpErrors from 'http-errors';
 import {verifyReportStructure, currentDateTime, queriesByMarketplace} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {BaseDataInvariantReports} from './_amazonMWSBaseDateInvariantReports';
 
 export class AmazonMWSInventoryReport extends BaseDataInvariantReports {
   type = 'inventory';

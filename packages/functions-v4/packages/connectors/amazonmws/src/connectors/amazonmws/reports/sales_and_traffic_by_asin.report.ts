@@ -7,16 +7,21 @@ import md5 from 'js-md5';
 import {Bucket, Storage} from '@google-cloud/storage';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {BaseReports} from './_baseReports';
 import {sql} from '@pma-functions/core/src/services';
+import {BaseReports} from './_amazonMWSBaseReports';
 
 export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
   type = 'sales_and_traffic_by_asin';
   reportType = 'GET_SALES_AND_TRAFFIC_REPORT';
+  isJSON = true;
 
   isLive = true;
   bucket!: Bucket;
   storage!: Storage;
+  dataAvailabilityDescription = 'This report is available for the past 2 years';
+  dataAvailabilityDays = {start: 0, end: 729};
+  maxReportDays = 729;
+  isDateRangeExclusive = false;
 
   constructor() {
     super();

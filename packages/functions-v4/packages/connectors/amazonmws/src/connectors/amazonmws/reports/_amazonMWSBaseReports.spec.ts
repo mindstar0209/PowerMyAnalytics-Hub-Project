@@ -1,4 +1,3 @@
-import {AmazonMWSReportConfig, BaseReports} from './_baseReports';
 import {AsyncDataResponse, DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
@@ -9,7 +8,6 @@ import fs from 'fs';
 import path from 'path';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {beforeEach} from 'node:test';
 import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
 import {FirebaseDatabase} from '@firebase/database-types';
 import fetch from 'node-fetch';
@@ -18,6 +16,7 @@ import {servicesInitFirebase} from '@pma-functions/core/src/services';
 import {SystemLogEntry, SystemLogsService} from '@pma-functions/core/src/services/system-logs/system-logs.service';
 import {AmazonMWSConnector} from '../amazonmws.connector';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {AmazonMWSReportConfig, BaseReports} from './_amazonMWSBaseReports';
 
 class MockAmazonMWSBaseReport extends BaseReports {
   type = 'mock';
@@ -42,17 +41,11 @@ describe('Base Report', () => {
   let reportSpy: jest.SpyInstance;
   let data: any[];
 
-  beforeEach(() => {
+  beforeAll(async () => {
     report = new MockAmazonMWSBaseReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'returns_FBA'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/returnsFbaReport.json'))));
-  });
-
-  it('should get the correct report queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -67,6 +60,12 @@ describe('Base Report', () => {
     reportSpy = jest.spyOn(api, 'spReport');
     return reportSpy;
   }
+
+  it('should get the correct report queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([{account_id: '123'}]);
+  });
 
   it('should create async report', async () => {
     setupMockReport(() => new AsyncDataResponse('some-token'));
@@ -188,6 +187,7 @@ service firebase.storage {
 }`;
 
 export async function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, data: any, config?: any) {
+  report.asyncPollingWait = 1000; // do not wait long time as with actual online requests
   const reportStatus = {processingStatus: 'DONE'};
   let testEnvironment = setupFirebaseTestEnvironment();
   const connector = new AmazonMWSConnector(
@@ -196,11 +196,10 @@ export async function testAmazonMWSBaseReport(account: AmazonMWSAccount, report:
     testEnvironment.auth,
     testEnvironment.storage
   );
+  jest.spyOn(report, 'report').mockResolvedValue(new AsyncDataResponse('some-token'));
+  jest.spyOn(report, 'asyncReportStatus').mockResolvedValue(reportStatus);
 
-  describe('test4444', () => {
-    jest.spyOn(report, 'report').mockResolvedValue(new AsyncDataResponse('some-token'));
-    jest.spyOn(report, 'asyncReportStatus').mockResolvedValue(reportStatus);
-
+  describe('extended tests', () => {
     beforeAll(async () => {
       const testEnvironmentContext: any = {};
       testEnvironmentContext.env = await initializeTestEnvironment({

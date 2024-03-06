@@ -3,9 +3,9 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {AmazonMWSReportConfig} from './_baseReports';
 import {amazonMWSMarketplaces} from '../constants';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {AmazonMWSReportConfig} from './_amazonMWSBaseReports';
 
 export interface AmazonMWSByMarketplaceReportConfig extends ReportDataConfig {
   marketplace_id: string;

@@ -1,14 +1,15 @@
-import {BaseReports} from './_baseReports';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {AmazonMWSByMarketplaceReportConfig, otherParams} from './util';
+import {AmazonMWSByMarketplaceReportConfig, otherParams, queriesByMarketplace} from './util';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
+import {BaseReports} from './_amazonMWSBaseReports';
 
 export class AmazonMWSSalesAndTraffic extends BaseReports {
   type = 'sales_and_traffic';
   reportType = 'GET_SALES_AND_TRAFFIC_REPORT';
   isJSON = true;
+
   dataAvailabilityDescription = 'This report is available for the past 2 years';
   dataAvailabilityDays = {start: 0, end: 729};
   maxReportDays = 729;
@@ -39,5 +40,9 @@ export class AmazonMWSSalesAndTraffic extends BaseReports {
       });
       return new DataResponse(sales_and_traffic);
     }
+  }
+
+  queries(account: AmazonMWSAccount) {
+    return queriesByMarketplace(account, '');
   }
 }

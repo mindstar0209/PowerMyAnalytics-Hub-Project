@@ -201,7 +201,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     // account data
     const ownerReq = await this.request('owners/v2/owners', token, 'owners');
     // owner might be not found by email
-    let owner = (ownerReq.data as any).find((e: any) => e.email === access.user.toLowerCase());
+    const owner = (ownerReq.data as any).find((e: any) => e.email === access.user.toLowerCase());
     if (owner) delete owner.portalId;
 
     // timezone and currency

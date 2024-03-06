@@ -66,7 +66,7 @@ export function testConnectorReport(
 
       if (reportQueries.length) {
         const queriesKeys = new Set(Object.keys(reportQueries[0]));
-        console.log(11111,connector);
+
         for (const otherReport of connector.reports) {
           if (report.type in otherReport.joins) {
             const joinFields = otherReport.joins[report.type].keys;

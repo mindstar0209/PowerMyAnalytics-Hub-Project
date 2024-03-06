@@ -4,7 +4,7 @@ import {CodedError} from '@pma-functions/shared/src/errors';
 import {yearTime} from '@pma/shared/utils/date/date';
 import * as httpErrors from 'http-errors';
 
-const Mailchimp = require('mailchimp-api-v3');
+const Mailchimp = require('node-mailchimp');
 
 interface MailchimpEntity {
   id: string;

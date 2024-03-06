@@ -211,7 +211,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
             p.customMetrics[cm.apiName] = cm.uiName;
           });
         } catch (error) {
-          console.error(`Error fetching custom dimensions for property ${p.id}:`, error);
+          console.error(`Error fetching custom fields for property ${p.id}:`, error);
         }
       })
     );

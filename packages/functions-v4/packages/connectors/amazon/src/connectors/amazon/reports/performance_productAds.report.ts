@@ -9,8 +9,8 @@ export class AmazonPerformanceProductAdsReport extends AmazonBasePerformanceRepo
   type = 'performance_productAds';
 
   joins = {
-    adGroups: {canUseQuery: true, isUnique: true, keys: ['adGroupId']},
-    campaigns: {canUseQuery: true, isUnique: true, keys: ['campaignId']},
+    adGroups: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'profile_id']},
+    campaigns: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'profile_id']},
   };
 
   recordType = 'productAds';

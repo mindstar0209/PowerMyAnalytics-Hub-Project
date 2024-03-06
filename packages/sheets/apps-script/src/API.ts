@@ -92,6 +92,7 @@ class API extends OAuth {
       const email: string = Session.getEffectiveUser().getEmail();
       return (
         [
+          'assaf.bokobza@powermyanalytics.com',
           'brian.diloreto@powermyanalytics.com',
           'morgan.jones@powermyanalytics.com',
           'amit.moryossef@powermyanalytics.com',

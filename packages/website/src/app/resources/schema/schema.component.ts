@@ -472,11 +472,13 @@ export class SchemaComponent extends BaseComponent implements OnInit {
               return 'a';
             } else if (data.fieldType === 'METRIC') {
               return 'b';
-            } else {
+            } else if (data.fieldType === 'BOOLEAN') {
               return 'c';
+            } else {
+              return 'd';
             }
           } else {
-            return 'd';
+            return 'e';
           }
         case 'competitor':
           return data.competitorInfoSelected ? data.competitorInfoSelected.label : '';

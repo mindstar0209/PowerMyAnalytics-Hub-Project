@@ -743,7 +743,6 @@
   "organizations.organization.admin.affiliates.description": "Manage affiliates and their commission rates.",
   "organizations.organization.admin.affiliates.form.affiliate.type": "Transaction Type",
 
-
   "organizations.organization.admin.title": "Administrator Tools",
   "organizations.organization.admin.titleLookup": "Organization Lookup",
   "organizations.organization.admin.lookupGroup": "Group",

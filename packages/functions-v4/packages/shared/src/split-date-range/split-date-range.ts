@@ -1,6 +1,6 @@
 const moment = require('moment-timezone');
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {dayTime} from '@pma/shared/utils/date/date';
+import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 
 export function splitDateRange(
   dateRange: DateRange,
@@ -90,4 +90,10 @@ export function canSplitTime(dateRange: DateRange<string | Date>) {
   const additionalBuffer = 2000; // 2sec between the 'datetime's
 
   return new Date(dateRange.end).getTime() - new Date(dateRange.start).getTime() >= additionalBuffer;
+}
+
+export function validateDateRange(dateRange: DateRange<string | Date>) {
+  if (new Date(dateRange.start) > new Date(dateRange.end)) {
+    throw new Error(`Invalid date range (${toShortISO(dateRange.start)}, ${toShortISO(dateRange.end)})`);
+  }
 }

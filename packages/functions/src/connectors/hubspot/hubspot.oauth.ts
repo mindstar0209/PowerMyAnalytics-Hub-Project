@@ -25,6 +25,7 @@ export interface HubSpotAccount extends ProviderAccountDocument {
   dealOwners?: Dictionary;
   dealStages?: Dictionary;
   ticketStages?: Dictionary;
+  contactStages?: Dictionary;
   scopes: string[];
   timezone: string;
   currency: string;
@@ -73,8 +74,9 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     body: any = null,
     method = 'GET'
   ): Promise<DataResponse<any[]>> {
-    if (type.startsWith('custom_obj_')) {
-      // lock, 4 requests per second per authentication token.
+    // https://developers.hubspot.com/docs/api/usage-details#rate-limits
+    // each report might have a few nested requests, but we should limit only search request's
+    if (path.endsWith('/search')) {
       let timeToWait;
       do {
         timeToWait = await this.APILockRetryTime(token.access_token);
@@ -175,6 +177,10 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
           extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));
         }
         break;
+      case 'analytics':
+        if (json.offset < json.total) {
+          extras.push(new PaginationComplexResponse({offset: json.offset}));
+        }
     }
 
     // pagination CRM

@@ -21,7 +21,7 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
   isLive = false; // no live reports because of the bulk operations limit (only 1 at time)
   isDateRangeExclusive = false;
 
-  // firstCronDays = 90; TODO should implement in v4 connector.report
+  firstBackfillDays = 90;
 
   async asyncReportStatus(
     account: ShopifyAccount,

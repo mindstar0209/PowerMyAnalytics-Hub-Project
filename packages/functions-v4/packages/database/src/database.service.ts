@@ -53,15 +53,15 @@ export class DatabaseService {
     this.database = config.database;
   }
 
-  private manageOpenConnections() {
-    process.on('exit', async () => {
-      try {
-        (await this.db).end();
-      } catch (err) {
-        console.warn('Connection pool is already closed');
-      }
-    });
-  }
+  // private manageOpenConnections() {
+  //   process.on('exit', async () => {
+  //     try {
+  //       (await this.db).end();
+  //     } catch (err) {
+  //       console.warn('Connection pool is already closed');
+  //     }
+  //   });
+  // }
 
   static async getOrganizationDatabase(organizationId: string) {
     const organization = await DatabaseService.organizationsService.get(organizationId);

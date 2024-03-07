@@ -196,13 +196,13 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
 
   async account(token: Token) {
     // scopes and domain
-    const accessReq = await this.request(`oauth/v1/access-tokens/${token.access_token}`, token, 'access token data');
-    const access = accessReq.data as any;
+    const access = await this.accessAndScopes(token);
 
     // account data
     const ownerReq = await this.request('owners/v2/owners', token, 'owners');
+    // owner might be not found by email
     const owner = (ownerReq.data as any).find((e: any) => e.email === access.user.toLowerCase());
-    delete owner.portalId;
+    if (owner) delete owner.portalId;
 
     // timezone and currency
     const meReq = await this.request('integrations/v1/me', token, 'me');
@@ -210,15 +210,20 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
 
     return {
       id: String(access.hub_id),
-      name: owner.firstName + ' ' + owner.lastName + ' - ' + access.hub_domain,
-      email: owner.email,
+      name: `${owner ? owner.firstName + ' ' + owner.lastName : access.user} - ${access.hub_domain}`,
+      email: owner ? owner.email : access.user,
       photoURL: null,
       domain: access.hub_domain,
       scopes: access.scopes,
       timezone: me.timeZone,
       currency: me.currency,
-      ...owner,
+      ...(owner ? {...owner} : {...access}),
     };
+  }
+
+  async accessAndScopes(token: Token) {
+    const accessReq = await this.request(`oauth/v1/access-tokens/${token.access_token}`, token, 'access token data');
+    return accessReq.data as any;
   }
 
   async getScopes(

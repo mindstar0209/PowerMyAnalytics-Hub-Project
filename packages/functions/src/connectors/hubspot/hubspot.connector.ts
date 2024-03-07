@@ -452,7 +452,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         }));
       })
     );
-    const accessAndScopes = await this.provider.accessAndScopes(account.token);
+    const {scopes} = await this.provider.accessAndScopes(account.token);
     const customObjects = await this.customObjects(account);
 
     await accountsService.update(this.provider.id(account), {
@@ -463,7 +463,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       customproperties,
       customObjects,
       contactStages,
-      scopes: accessAndScopes.scopes,
+      scopes,
     });
 
     return super.accountConfig(account);

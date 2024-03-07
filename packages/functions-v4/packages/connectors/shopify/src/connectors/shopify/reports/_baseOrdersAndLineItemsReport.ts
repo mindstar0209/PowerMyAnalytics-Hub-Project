@@ -161,6 +161,9 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
         const {taxable, quantity, sku, title, vendor} = line;
         const product_id = line.product_id;
 
+        if (line.name === 'Tip' || line.title === 'Tip') {
+          return; // Skip further processing for 'Tip' line
+        }
         if (line.gift_card) {
           line_items.push({
             date,
@@ -244,8 +247,8 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
             returns -= taxReturn;
           }
           line_items.push({
-            date: datum.refunds[0].processed_at.substring(0, 19),
-            order_id: datum.refunds[0].order_id,
+            date: refund.processed_at.substring(0, 19),
+            order_id: refund.order_id,
             line_item_id: rl.id,
             line_item_amount: rl.line_item.price_set.shop_money.amount,
             line_item_return: returns,
@@ -266,19 +269,21 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
           }
         });
 
-        line_items.push({
-          date: refund.processed_at.substring(0, 19),
-          order_id: refund.order_id,
-          line_item_id: refund.id,
-          line_item_amount: 0,
-          line_item_gross_amount: 0,
-          line_item_return: refundsOrderAdjustments,
-          line_item_net_amount: refundsOrderAdjustments,
-          line_item_total_amount: refundsOrderAdjustments,
-          line_item_taxes: 0,
-          product_id: refund.id + refund.order_id,
-          sku: refund.id + refund.order_id,
-        });
+        if (refundsOrderAdjustments) {
+          line_items.push({
+            date: refund.processed_at.substring(0, 19),
+            order_id: refund.order_id,
+            line_item_id: refund.id,
+            line_item_amount: 0,
+            line_item_gross_amount: 0,
+            line_item_return: refundsOrderAdjustments,
+            line_item_net_amount: refundsOrderAdjustments,
+            line_item_total_amount: refundsOrderAdjustments,
+            line_item_taxes: 0,
+            product_id: refund.id + refund.order_id,
+            sku: refund.id + refund.order_id,
+          });
+        }
       });
 
       if (datum.shipping_lines.length) {
@@ -307,12 +312,11 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
         }
 
         // shipping row
-        const line_item_id = datum.shipping_lines[0].id;
-
+        let line_item_id = datum.shipping_lines[0].id;
         line_items.push({
           date,
           order_id,
-          line_item_id,
+          line_item_id: datum.shipping_lines[0].id,
           line_item_total_amount,
           line_item_gross_amount: 0,
           line_item_net_amount: 0,
@@ -324,22 +328,32 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
           sku: datum.id + line_item_id,
         });
 
-        if (datum.refunds[0]?.order_adjustments[0]?.kind === 'shipping_refund') {
-          line_items.push({
-            date,
-            order_id,
-            line_item_id,
-            line_item_total_amount: -line_item_total_amount,
-            line_item_gross_amount: 0,
-            line_item_net_amount: 0,
-            orders: 0,
-            line_item_shipping: -line_item_shipping,
-            line_item_discount: 0,
-            line_item_taxes: -lineItemShippingTaxes,
-            product_id: datum.id + line_item_id,
-            sku: datum.id + line_item_id,
+        datum.refunds.forEach((refund: any) => {
+          let totalShippingRefundAmount = 0;
+          refund.order_adjustments.forEach((orderAdj: any) => {
+            if (orderAdj.kind === 'shipping_refund') {
+              totalShippingRefundAmount += Number(orderAdj.amount_set.shop_money.amount);
+              line_item_id = orderAdj.id;
+            }
           });
-        }
+
+          if (totalShippingRefundAmount) {
+            line_items.push({
+              date: refund.processed_at.substring(0, 19),
+              order_id,
+              line_item_id,
+              line_item_total_amount: totalShippingRefundAmount - lineItemShippingTaxes,
+              line_item_gross_amount: 0,
+              line_item_net_amount: 0,
+              orders: 0,
+              line_item_shipping: totalShippingRefundAmount,
+              line_item_discount: 0,
+              line_item_taxes: -lineItemShippingTaxes,
+              product_id: datum.id + line_item_id,
+              sku: datum.id + line_item_id,
+            });
+          }
+        });
       }
     });
 

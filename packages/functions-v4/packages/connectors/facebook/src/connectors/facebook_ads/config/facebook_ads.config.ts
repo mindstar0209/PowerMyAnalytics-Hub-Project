@@ -6,6 +6,7 @@ import {ConfigItem} from '@pma/shared/types/connector';
 
 export class FacebookAdsConnectorConfig extends ConnectorConfig {
   mainKeys = ['account'];
+  isCurrencySupported = true;
 
   async config(account: FacebookAccount): Promise<ConfigItem[]> {
     const client = FacebookAuth.getClient(account);

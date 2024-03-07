@@ -1,4 +1,4 @@
-import {DataConnector, GoogleAnalyticsConnectorConfig, ReportDataConfig} from '../base/base.connector';
+import {GoogleAnalyticsConnectorConfig, MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
@@ -88,7 +88,7 @@ export interface FacebookAdsReportDataConfig extends ReportDataConfig {
   };
 }
 
-export class FacebookAdsConnector extends DataConnector<
+export class FacebookAdsConnector extends MigratedDataConnector<
   FacebookAccount,
   FacebookOAuthProvider,
   FacebookAdsReportDataConfig

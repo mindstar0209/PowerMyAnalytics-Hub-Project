@@ -101,10 +101,10 @@ describe('ShopifyLineItemsReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    expect(res.data[8].orders).toEqual(1);
-    expect(res.data[8].line_item_id).toEqual(4331582783651);
-    expect(res.data[8].line_item_total_amount).toEqual(6.2);
-    expect(res.data[8].line_item_discount).toEqual(0);
+    expect(res.data[6].orders).toEqual(1);
+    expect(res.data[6].line_item_id).toEqual(4331582783651);
+    expect(res.data[6].line_item_total_amount).toEqual(6.2);
+    expect(res.data[6].line_item_discount).toEqual(0);
   });
 
   it('should get zero values for all fields except product price if order has only gift cards', async () => {

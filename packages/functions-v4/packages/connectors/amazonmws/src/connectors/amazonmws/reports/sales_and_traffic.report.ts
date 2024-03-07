@@ -1,5 +1,5 @@
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {AmazonMWSByMarketplaceReportConfig, otherParams, queriesByMarketplace} from './util';
+import {AmazonMWSByMarketplaceReportConfig, SATParams, queriesByMarketplace} from './util';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
@@ -19,7 +19,7 @@ export class AmazonMWSSalesAndTraffic extends BaseReports {
     const client = AmazonMWSAuth.getClient(account);
 
     // https://developer-docs.amazon.com/sp-api/docs/report-type-values-analytics
-    return client.spByMarketplaceReport(this.reportType, config.marketplace_id, otherParams, this.type);
+    return client.spByMarketplaceReport(this.reportType, config.marketplace_id, SATParams, this.type);
   }
 
   async buildData(

@@ -8,7 +8,7 @@ import fetch from 'node-fetch';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
 
-const firestoreRules = `
+export const firestoreRules = `
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{document=**} {
@@ -17,7 +17,7 @@ service cloud.firestore {
   }
 }`;
 
-const storageRules = `
+export const storageRules = `
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {

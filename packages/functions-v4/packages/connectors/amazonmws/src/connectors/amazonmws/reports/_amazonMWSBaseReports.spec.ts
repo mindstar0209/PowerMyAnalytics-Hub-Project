@@ -7,7 +7,7 @@ import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors'
 import fs from 'fs';
 import path from 'path';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {setupFirebaseTestEnvironment, firestoreRules, storageRules} from '@pma-functions/core/src/firebase.extend-spec';
 import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
 import {FirebaseDatabase} from '@firebase/database-types';
 import fetch from 'node-fetch';
@@ -166,25 +166,6 @@ describe('Base Report', () => {
     });
   });
 });
-
-const firestoreRules = `
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
-    }
-  }
-}`;
-
-const storageRules = `
-rules_version = '2';
-service firebase.storage {
-  match /b/{bucket}/o {
-    match /{allPaths=**} {
-      allow read, write: if true;
-    }
-  }
-}`;
 
 export async function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, data: any, config?: any) {
   report.asyncPollingWait = 1000; // do not wait long time as with actual online requests

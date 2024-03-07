@@ -1,7 +1,7 @@
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {Dictionary} from 'firebase-admin/lib/utils/jwt';
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {AmazonMWSByMarketplaceReportConfig, otherParams, queriesByMarketplace} from './util';
+import {AmazonMWSByMarketplaceReportConfig, SATParams, queriesByMarketplace} from './util';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import md5 from 'js-md5';
 import {Bucket, Storage} from '@google-cloud/storage';
@@ -22,10 +22,6 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
   dataAvailabilityDays = {start: 0, end: 729};
   maxReportDays = 729;
   isDateRangeExclusive = false;
-
-  constructor() {
-    super();
-  }
 
   setStorage(storage: Storage) {
     this.storage = storage;
@@ -92,7 +88,7 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
       })
     );
 
-    const params = otherParams(dateRange);
+    const params = SATParams(dateRange);
     const file = this.reportFile(account, params, config.marketplace_id);
     const dataStr = JSON.stringify(sales_and_traffic_by_asin);
     await file.save(dataStr, {gzip: true, metadata: {'Content-Encoding': 'gzip'}});
@@ -107,7 +103,7 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
 
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSByMarketplaceReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
-    const params = otherParams(dateRange);
+    const params = SATParams(dateRange);
     const file = this.reportFile(account, params, config.marketplace_id);
     const [exists] = await file.exists();
     if (exists) {

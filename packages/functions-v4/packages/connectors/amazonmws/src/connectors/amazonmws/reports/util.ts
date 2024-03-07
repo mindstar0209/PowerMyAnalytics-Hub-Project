@@ -77,7 +77,7 @@ export function verifyReportStructure(res: DataResponse, fields: string[] = ['Bu
   });
 }
 
-export function otherParams(dateRange: DateRange) {
+export function SATParams(dateRange: DateRange) {
   return {
     dataStartTime: dateRange.start,
     dataEndTime: dateRange.end,

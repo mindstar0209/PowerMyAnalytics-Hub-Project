@@ -11,7 +11,6 @@ import {UserModel} from '@pma/shared/types/user';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {ProgressComponent} from 'src/app/components/progress/progress.component';
 import {SheetsFilterService} from '@core/services/sheets-filter/sheets-filter.service';
-import {SheetsInitializationService} from '@core/services/sheets-initialization/sheets-initialization.service';
 
 @Component({
   selector: 'app-google-sheets',
@@ -27,7 +26,6 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
   loaderDialog: MatDialogRef<ProgressComponent>;
   user: UserModel;
   userIsOwner = false;
-  sheetType = 'sheets';
 
   sheets: SheetModel[] = [];
   sheetsFiltered: SheetModel[] = [];
@@ -43,16 +41,56 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
     {name: 'Not used by me', value: 'userNot'},
   ];
 
-  constructor(
-    private dialog: MatDialog,
-    private sheetsFilterService: SheetsFilterService,
-    private sheetsInitializationService: SheetsInitializationService
-  ) {
+  constructor(private dialog: MatDialog, private sheetsFilterService: SheetsFilterService) {
     super();
   }
 
   ngOnInit() {
-    this.sheetsInitializationService.initializeComponent(this, this.sheetType);
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      disableClose: true,
+      panelClass: 'custom-loading-dialog',
+    });
+    // Get current user
+    this.user$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((user: UserModel) => {
+          this.user = user;
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
+
+    // Check for connections for organization user
+    this.organization$
+      .pipe(
+        filter(Boolean),
+        distinctUntilChanged(),
+        tap((organization: OrganizationModel) => {
+          this.connectionsCount = organization.connections.size;
+
+          if (this.user && this.user.uid in organization.users) {
+            if (organization.users[this.user.uid] === 'owner') {
+              this.userIsOwner = true;
+            }
+          }
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
+
+    this.sheetsData$
+      .pipe(
+        filter((state: SheetsStateModel) => state && state.isInitialized),
+        tap((state: SheetsStateModel) => {
+          this.sheets = state.sheets;
+          this.filterSheets();
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
+    this.loaderDialog.close();
   }
 
   filterSheets() {

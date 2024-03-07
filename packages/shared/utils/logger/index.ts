@@ -1,7 +1,12 @@
 import {createLogger, format, transports} from 'winston';
 
 export const augmentConsole = (meta: any): void => {
-  const conf = JSON.parse(process.env.FIREBASE_CONFIG ?? '{}');
+  let conf: any = {};
+  try {
+    conf = JSON.parse(process.env.FIREBASE_CONFIG ?? '{}');
+  } catch (e) {
+    console.error('Error parsing FIREBASE_CONFIG, assuming dev', e);
+  }
   if (conf.locationId || process.env.USE_WINSTON_LOGGER) {
     console.log(`Using winston logger ${conf.locationId} ${process.env.USE_WINSTON_LOGGER}`);
     const logger = createLogger({
@@ -12,15 +17,11 @@ export const augmentConsole = (meta: any): void => {
         format.timestamp({
           format: 'YYYY-MM-DD HH:mm:ss',
         }),
-        // format.errors({ stack: true }),
-        // format.errors({stack: true}),
         format.splat(),
         format.json(),
         format.colorize()
       ),
     });
-    // const orgConsoleLog = console.log;
-    // const orgConsoleError = console.error;
     const join = (args: any[]): string =>
       args
         .map(arg => {

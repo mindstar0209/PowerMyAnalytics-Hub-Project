@@ -290,12 +290,14 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           requestMetrics = GA4CachedFields[config.type]['metrics'];
           datesDimensions = GA4CachedFields[config.type]['datesDimensions'];
         } else {
-          if (config.fields && (GA4Property.customDimensions || GA4Property.customDimensions)) {
+          if (config.fields && (GA4Property.customDimensions || GA4Property.customMetrics)) {
             const fieldsSet = new Set(config.fields);
             requestedCustomDimensions = Object.keys(GA4Property.customDimensions).filter(key =>
               fieldsSet.has(fixKey(key))
             );
-            requestedCustomMetrics = Object.keys(GA4Property.customMetrics).filter(key => fieldsSet.has(fixKey(key)));
+            requestedCustomMetrics = GA4Property.customMetrics
+              ? Object.keys(GA4Property.customMetrics).filter(key => fieldsSet.has(fixKey(key)))
+              : [];
           }
 
           requestDimensions = subsetFields(GA4Fields['dimensions'], config.fields).concat(requestedCustomDimensions);

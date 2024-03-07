@@ -225,6 +225,8 @@ export class Tasker {
     this.taskerRunEnqueudTasksCounter = this.taskerMetric.createCounter('tasker_run_enqueud_tasks');
     this.taskerRunDequeudTasksCounter = this.taskerMetric.createCounter('tasker_run_dequeud_tasks');
 
+    // the following commented out metrics are expensive, so we'll enable them only when we need them
+
     // record how many tasks are pending (in queue or in run) at any given time,  to alert if there are too many tasks pending,
     // and to show a chart of these values over time, to detect if the the tasking keeps up with the demand
     // this.pendingTasksUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_tasks');
@@ -1133,7 +1135,7 @@ export class Tasker {
         }
         counters.retriesMeter?.record(val.tries ?? 0, meta);
       }
-      console.log(`${name} - count`, count);
+      console.log(`${name} - count: ${count}`);
       let reported = false;
       return new Promise(resolve => {
         const cb = async (o: any) => {

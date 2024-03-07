@@ -59,6 +59,7 @@ require('esbuild')
       /^.*/,
       // Failing packages
       'uuid', // Failing due to missing `crypto`
+      'tunnel-ssh',
       'puppeteer', // Requires external download of Chrome. super slow :(
       // Firebase modules
       'firebase-admin',

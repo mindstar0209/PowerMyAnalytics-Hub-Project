@@ -1,6 +1,6 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
-import {Observable} from 'rxjs';
+import {Observable, forkJoin} from 'rxjs';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {dayTime} from '@pma/shared/utils/date/date';
 import {BaseComponent} from '@shared/components/base/base.component';
@@ -58,63 +58,71 @@ export class DowntimeStatusComponent extends BaseComponent implements OnInit, On
       disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
+
+    setTimeout(() => {
+      if (this.loaderDialog) {
+        this.loaderDialog.close();
+      }
+    }, 5000);
+
     this.store.dispatch(new SyncTemplateStatuses());
 
-    this.connectorsState$
-      .pipe(
-        filter(state => Boolean(state.historicStatuses)),
-        tap(({historicStatuses, templateStatus, collection}) => {
-          this.logBuckets = {};
-          collection.forEach(c => (this.logBuckets[c.type] = []));
+    const connectorsLoaded$ = this.connectorsState$.pipe(
+      filter(state => Boolean(state.historicStatuses)),
+      tap(({historicStatuses, templateStatus, collection}) => {
+        this.logBuckets = {};
+        collection.forEach(c => (this.logBuckets[c.type] = []));
 
-          historicStatuses.forEach(log => {
-            if (log.params.connector in this.logBuckets) {
-              this.logBuckets[log.params.connector].push(log);
-            }
-          });
+        historicStatuses.forEach(log => {
+          if (log.params.connector in this.logBuckets) {
+            this.logBuckets[log.params.connector].push(log);
+          }
+        });
 
-          Object.keys(this.logBuckets).forEach(k => {
-            this.logBuckets[k] = this.logBuckets[k].sort((a, b) => (a.createdAt > b.createdAt ? 1 : -1));
-          });
+        Object.keys(this.logBuckets).forEach(k => {
+          this.logBuckets[k] = this.logBuckets[k].sort((a, b) => (a.createdAt > b.createdAt ? 1 : -1));
+        });
 
-          // Get latest status for each connector. A connector is experiencing an outage when the template status is false and logs exist
-          this.connectorsOutage = {};
-          collection.forEach(connnector => {
-            const logsCount = this.logBuckets[connnector.type].length;
+        // Get latest status for each connector. A connector is experiencing an outage when the template status is false and logs exist
+        this.connectorsOutage = {};
+        collection.forEach(connnector => {
+          const logsCount = this.logBuckets[connnector.type].length;
 
-            if (!templateStatus[connnector.type] && logsCount > 0) {
-              // Determine type of outage from last log
-              let outageIsPma = false;
-              let message = '';
-              const logLast = this.logBuckets[connnector.type][logsCount - 1];
+          if (!templateStatus[connnector.type] && logsCount > 0) {
+            // Determine type of outage from last log
+            let outageIsPma = false;
+            let message = '';
+            const logLast = this.logBuckets[connnector.type][logsCount - 1];
 
-              if (logLast.params.messages) {
-                message = logLast.params.messages.join('');
-                if (message.indexOf('"executionId"') > -1) {
-                  outageIsPma = true;
-                }
+            if (logLast.params.messages) {
+              message = logLast.params.messages.join('');
+              if (message.indexOf('"executionId"') > -1) {
+                outageIsPma = true;
               }
-
-              this.connectorsOutage[connnector.type] = outageIsPma;
             }
-            // console.log('Connector outage:', connnector.type, templateStatus[connnector.type], logsCount);
-          });
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
 
-    this.user$
-      .pipe(
-        filter(Boolean),
-        map((user: UserModel) => Boolean(user.isAdmin)),
-        tap(isAdmin => {
-          this.isAdmin = isAdmin;
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
-    this.loaderDialog.close();
+            this.connectorsOutage[connnector.type] = outageIsPma;
+          }
+          // console.log('Connector outage:', connnector.type, templateStatus[connnector.type], logsCount);
+        });
+      }),
+      takeUntil(this.ngUnsubscribe)
+    );
+
+    const userLoaded$ = this.user$.pipe(
+      filter(Boolean),
+      map((user: UserModel) => Boolean(user.isAdmin)),
+      tap(isAdmin => {
+        this.isAdmin = isAdmin;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    );
+
+    forkJoin([connectorsLoaded$, userLoaded$]).subscribe({
+      complete: () => {
+        this.loaderDialog.close();
+      },
+    });
   }
 
   ngOnDestroy() {

@@ -77,6 +77,11 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
               disableClose: true,
               panelClass: 'custom-loading-dialog',
             });
+            setTimeout(() => {
+              if (this.loaderDialog) {
+                this.loaderDialog.close();
+              }
+            }, 5000);
           } else if (this.loaderDialog) {
             this.loaderDialog.close();
           }

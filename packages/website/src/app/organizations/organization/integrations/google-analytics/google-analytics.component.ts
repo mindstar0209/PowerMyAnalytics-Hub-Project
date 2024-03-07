@@ -33,10 +33,6 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
-      panelClass: 'custom-loading-dialog',
-    });
     this.onQueryParams();
     this.onNoImports();
 
@@ -45,13 +41,41 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
       .pipe(
         filter((state: GoogleAnalyticsStateModel) => state && state.isImportsInitialized),
         tap((state: GoogleAnalyticsStateModel) => {
-          this.imports = state.imports;
-          this.filterImports();
+          if (!state.isAccountsInitialized || !state.isImportsInitialized) {
+            this.showLoaderDialog();
+          } else {
+            this.closeLoaderDialog();
+          }
+
+          if (state.isImportsInitialized) {
+            this.imports = state.imports;
+            this.filterImports();
+          }
         }),
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
-    this.loaderDialog.close();
+  }
+
+  private showLoaderDialog() {
+    // Only open the dialog if it's not already opened.
+    if (!this.loaderDialog || !this.loaderDialog.componentInstance) {
+      this.loaderDialog = this.dialog.open(ProgressComponent, {
+        disableClose: true,
+        panelClass: 'custom-loading-dialog',
+      });
+      setTimeout(() => {
+        if (this.loaderDialog) {
+          this.loaderDialog.close();
+        }
+      }, 5000);
+    }
+  }
+
+  private closeLoaderDialog() {
+    if (this.loaderDialog) {
+      this.loaderDialog.close();
+    }
   }
 
   filterImports() {

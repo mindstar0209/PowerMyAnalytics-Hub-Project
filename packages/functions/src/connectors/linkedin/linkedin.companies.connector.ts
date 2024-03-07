@@ -336,7 +336,7 @@ export class LinkedInCompaniesConnector extends DataConnector<
       ) {
         return new DataResponse([]);
       }
-      if (res.status === 500 && (type === 'video' || type === 'posts')) {
+      if (json.status === 500) {
         // #3939 - 500 error might cause by the LinkedIn API temporary downtime
         throw new TryAgainSoonError();
       }

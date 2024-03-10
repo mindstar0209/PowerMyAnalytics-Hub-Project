@@ -116,7 +116,7 @@ export class SubscriptionsController {
         '/' +
         subscription.status +
         (previousStatus ? '/' + previousStatus : '');
-      const extraParams = {cd8: subscriptionId, cd10: eventId};
+      const extraParams = {cd8: subscriptionId, cd10: eventId, subscription_id: subscriptionId, event_id: eventId};
       await Analytics.pageView(
         clientId,
         null,

@@ -21,6 +21,7 @@ export class ShopifyInventoryVariationsReport extends ShopifyDateInvariantBaseRe
     const today = new Date();
     let productId: any;
     let sku: any;
+    let variantTitle: string;
 
     // filter only Variants from JSONL
     return mapGenerator(
@@ -33,6 +34,7 @@ export class ShopifyInventoryVariationsReport extends ShopifyDateInvariantBaseRe
           delete datum.id;
 
           datum.variantTitle = datum.title;
+          variantTitle = datum.title;
           delete datum.title;
 
           productId = datum.product_id;
@@ -40,10 +42,12 @@ export class ShopifyInventoryVariationsReport extends ShopifyDateInvariantBaseRe
 
           return datum;
         } else if ('location' in datum) {
+          datum.date = today;
           datum.committed = datum.quantities[0].quantity;
           datum.on_hand = datum.available + datum.committed;
           datum.product_id = productId;
           datum.sku = sku;
+          datum.variantTitle = variantTitle;
           delete datum.quantities;
           delete datum.location.id;
           delete datum.__parentId;

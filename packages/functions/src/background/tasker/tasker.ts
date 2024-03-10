@@ -164,18 +164,18 @@ export class Tasker {
   private readonly splitTaskErrors = new Set(['Something went wrong']);
   private runnersByType: Dictionary<TaskManager> = {};
   // private retriesMeter: Histogram;
-  private taskerMetric: Meter;
+  private taskerMetric!: Meter;
 
   // record an histogram of time in queue, so we'll be able to see average time in queue, and 95th percentile, etc of time in queue
-  private timeInQueueCounter: Histogram; // = this.taskerMetric.createHistogram('tasker_time_in_queue_s', {
+  private timeInQueueCounter!: Histogram; // = this.taskerMetric.createHistogram('tasker_time_in_queue_s', {
 
   // record how many tasks are enqueued and dequeued per second (to show a chart of these values over time,
   // and to alert if there are too many tasks enqueued or dequeued per second)
-  private taskerEnqueudTasksCounter: Counter;
-  private taskerDequeudTasksCounter: Counter;
+  private taskerEnqueudTasksCounter!: Counter;
+  private taskerDequeudTasksCounter!: Counter;
 
-  private taskerRunEnqueudTasksCounter: Counter;
-  private taskerRunDequeudTasksCounter: Counter;
+  private taskerRunEnqueudTasksCounter!: Counter;
+  private taskerRunDequeudTasksCounter!: Counter;
 
   // record how many tasks are pending (in queue or in run) at any given time,  to alert if there are too many tasks pending,
   // and to show a chart of these values over time, to detect if the the tasking keeps up with the demand
@@ -184,31 +184,34 @@ export class Tasker {
   // record how much time a task is waiting in the system, from the time it was created until it was processed
   // private taskTimeSinceCreationCounter: Histogram;
   // record how much time a job is waiting in the system, from the time it was created until it was processed
-  private jobTimeSinceCreationCounter: Histogram;
+  private jobTimeSinceCreationCounter!: Histogram;
   // record how many jobs are pending (in queue or in run) at any given time,  to alert if there are too many jobs pending,
-  private pendingJobsUpDownCounter: Counter;
+  private pendingJobsUpDownCounter!: Counter;
 
   // record how many tasks are currently running
   // private runUpDownCounter: Counter;
 
   // record how many tasks starts to run per second
-  private runPerSecondCounter: Counter;
+  private runPerSecondCounter!: Counter;
 
   // record how much time a task is running
-  private runTimeCounter: Histogram;
+  private runTimeCounter!: Histogram;
 
   // record how many tasks are added to the queue from the failed queue
-  private addRunFromFailedCounter: Counter;
+  private addRunFromFailedCounter!: Counter;
   constructor(private runners: TaskManager[]) {
     this.runners.forEach(runner => {
       this.runnersByType[runner.type] = runner;
     });
 
-    const {meter} = Tasker.createOrGetMeter(5 * 60_000);
+    this.initMetricCounters();
+  }
+
+  private initMetricCounters() {
+    const {meter} = Tasker.createOrGetMeter(5 * 60000);
     this.taskerMetric = meter;
 
     // this.retriesMeter = this.taskerMetric.createHistogram('tasker_retries', {valueType: ValueType.INT});
-
     // record how many tasks are added to the queue from the failed queue
     this.addRunFromFailedCounter = this.taskerMetric.createCounter('tasker_add_run_from_failed_counter');
 
@@ -226,16 +229,13 @@ export class Tasker {
     this.taskerRunDequeudTasksCounter = this.taskerMetric.createCounter('tasker_run_dequeud_tasks');
 
     // the following commented out metrics are expensive, so we'll enable them only when we need them
-
     // record how many tasks are pending (in queue or in run) at any given time,  to alert if there are too many tasks pending,
     // and to show a chart of these values over time, to detect if the the tasking keeps up with the demand
     // this.pendingTasksUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_pending_tasks');
-
     // record how much time a task is waiting in the system, from the time it was created until it was processed
     // this.taskTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_task_total_lifetime_s', {
     //   unit: 's',
     // });
-
     // record how much time a job is waiting in the system, from the time it was created until it was processed
     this.jobTimeSinceCreationCounter = this.taskerMetric.createHistogram('tasker_job_total_lifetime_s', {
       unit: 's',
@@ -245,7 +245,6 @@ export class Tasker {
 
     // record how many tasks are currently running
     // this.runUpDownCounter = this.taskerMetric.createUpDownCounter('tasker_run_up_down_counter');
-
     // record how many tasks starts to run per second
     this.runPerSecondCounter = this.taskerMetric.createCounter('tasker_run_per_second_counter');
 

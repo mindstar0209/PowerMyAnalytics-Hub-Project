@@ -1,13 +1,14 @@
 import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
-import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {linkedinRARAuthenticationConfig, LinkedInRARAuthenticationConfig} from './linkedinrar.config';
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {AuthorizationError} from '../../utils/errors/errors';
 import * as express from 'express';
-import {LinkedInRARSubAccount} from './linkedinrar.connector';
+import {builtParams, formatDates, LinkedInRARReportDataConfig, LinkedInRARSubAccount} from './linkedinrar.connector';
 import * as fs from 'fs';
+import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 
 export interface LinkedInRARAccount extends ProviderAccountDocument {
   accounts?: LinkedInRARSubAccount[]; // TODO
@@ -112,11 +113,28 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
     return new DataResponse(json, extras);
   }
 
+  async getId(token: Token) {
+    const dateRange: DateRange = {
+      start: new Date(Date.now()),
+      end: new Date(Date.now()),
+    };
+    const config = {type: 'campaign'} as LinkedInRARReportDataConfig;
+    const date = formatDates(dateRange, config.type);
+    const otherParams = builtParams(date, config);
+
+    const req = await this.request('/rest/revenueAttributionMetrics', token, 'campaign', {
+      ...otherParams,
+    });
+    const res = req.data.elements[0].groupByValues[0].businessManagerAccount;
+    return res.substring(res.lastIndexOf(':') + 1);
+  }
+
   async account(token: Token, organizationRef?: FirebaseFirestore.DocumentReference) {
     // TODO should force LInkedIn to provide us some relevant endpoints
+    const numberId = await this.getId(token);
     return {
-      id: '7150201969515626496',
-      name: 'PowerMyAnalytics-PartnerTesting',
+      id: numberId,
+      name: 'null',
       email: null,
       photoURL: null,
     };

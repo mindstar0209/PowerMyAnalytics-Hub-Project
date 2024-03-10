@@ -22,7 +22,7 @@ export interface LinkedInRARSubAccount {
   name: string;
 }
 
-function formatDates(dateRange: DateRange, type: string) {
+export function formatDates(dateRange: DateRange, type: string) {
   let startDate;
   const endDate = {
     day: dateRange.end.getDate(),
@@ -37,7 +37,7 @@ function formatDates(dateRange: DateRange, type: string) {
     };
   } else {
     startDate = {
-      day: dateRange.start.getDate(),
+      day: dateRange.start.getDate() + 1,
       month: dateRange.start.getMonth() + 1,
       year: dateRange.start.getFullYear() - 1,
     };
@@ -47,8 +47,7 @@ function formatDates(dateRange: DateRange, type: string) {
   },month:${endDate.month.toString()},year:${endDate.year}))`;
 }
 
-function builtParams(date: any, config: LinkedInRARReportDataConfig) {
-  console.log();
+export function builtParams(date: any, config: LinkedInRARReportDataConfig) {
   const dimensions =
     config.type === 'businessManagerAccount'
       ? 'List(BUSINESS_MANAGER_ACCOUNT)'
@@ -156,8 +155,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
   }
 
   async accounts(token: Token): Promise<LinkedInRARSubAccount[]> {
-    const accounts = await this.provider.requestSync('/rest/adAccounts', token, 'accounts', {}, {});
-    return accounts;
+    return this.provider.requestSync('/rest/adAccounts', token, 'accounts', {}, {});
   }
 
   buildAttributionWindows() {

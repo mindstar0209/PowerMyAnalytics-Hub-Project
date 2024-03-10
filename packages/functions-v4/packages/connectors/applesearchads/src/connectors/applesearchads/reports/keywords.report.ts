@@ -29,6 +29,7 @@ export class AppleSearchAdsKeywordsReport extends AppleSearchAdsBaseInsightsRepo
         const keyword = campaign.metadata.keyword;
         const keywordStatus = campaign.metadata.keywordStatus;
         const keywordDisplayStatus = campaign.metadata.keywordDisplayStatus;
+        const bidAmount = campaign.metadata.bidAmount.amount;
         // When no data provided by the API only the date field return
         if (Object.keys(campaign.granularity[0]).length > 1) {
           return campaign.granularity.map((datum: any) => {
@@ -48,8 +49,8 @@ export class AppleSearchAdsKeywordsReport extends AppleSearchAdsBaseInsightsRepo
         } else {
           // padding only on first page with start and end date
           return [
-            {date: toShortISO(dateRange.start), campaignId, adGroupId, orgId, keywordId},
-            {date: toShortISO(dateRange.end), campaignId, adGroupId, orgId, keywordId},
+            {date: toShortISO(dateRange.start), campaignId, adGroupId, orgId, keyword, keywordId, bidAmount},
+            {date: toShortISO(dateRange.end), campaignId, adGroupId, orgId, keyword, keywordId, bidAmount},
           ];
         }
       })

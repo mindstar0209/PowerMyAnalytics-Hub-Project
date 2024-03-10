@@ -334,7 +334,8 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           token: account.token,
         });
 
-        const [job] = await bigquery.dataset(datasetId).table(tableId).load(filename);
+        // allow_quoted_newlines was added due to issue #3898
+        const [job] = await bigquery.dataset(datasetId).table(tableId).load(filename, {allow_quoted_newlines: true});
 
         console.log('Table insert data from file success:', filename, job.id);
       } catch (e) {

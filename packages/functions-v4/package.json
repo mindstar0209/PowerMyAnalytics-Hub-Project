@@ -48,6 +48,7 @@
     "puppeteer": "21.6.1",
     "simple-oauth2": "^3.4.0",
     "supertest": "^6.3.4",
+    "tunnel-ssh": "^5.1.2",
     "twitter": "^1.7.1",
     "twitter-ads": "^0.2.1",
     "uuid": "^9.0.1"

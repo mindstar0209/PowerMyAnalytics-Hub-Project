@@ -452,7 +452,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         }));
       })
     );
-
+    const {scopes} = await this.provider.accessAndScopes(account.token);
     const customObjects = await this.customObjects(account);
 
     await accountsService.update(this.provider.id(account), {
@@ -463,6 +463,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       customproperties,
       customObjects,
       contactStages,
+      scopes,
     });
 
     return super.accountConfig(account);
@@ -1045,6 +1046,10 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         return new DataResponse(report, req.extras, account.timezone);
 
       case 'line_items':
+        // #4385 https://legacydocs.hubspot.com/docs/methods/line-items/get-all-line-items
+        if (!account.scopes.includes('e-commerce')) {
+          return new DataResponse([]);
+        }
         // TODO handling with line items custom properties
         properties = HubSpotDefaultProperties[config.type] as string[];
         body = this.creatBody(config, dateRange, properties);

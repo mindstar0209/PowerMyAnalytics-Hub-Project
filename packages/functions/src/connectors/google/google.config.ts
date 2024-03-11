@@ -1211,6 +1211,7 @@ export const GA4customPrefixes = [
   'sessionCustomChannelGroup:',
   'firstUserCustomChannelGroup:',
   'customChannelGroup:',
+  'conversions:',
 ];
 
 // Google Search Console

@@ -624,9 +624,8 @@ export class Tasker {
     console.log('Found task', task);
 
     const taskMeta = Tasker.getTaskMeta(task);
-    augmentConsole(taskMeta);
     this.monitor.taskerRunDequeudTasksCounter.add(1, taskMeta);
-    // this.pendingTasksUpDownCounter.add(-1, taskMeta);
+
     if (shouldReport()) {
       this.monitor.timeInQueueCounter.record((startTime - task.time) / 60_1000, taskMeta);
     }
@@ -647,7 +646,6 @@ export class Tasker {
     let updatePayload: Dictionary = {};
 
     try {
-      // this.runUpDownCounter.add(1, taskMeta);
       this.monitor.runPerSecondCounter.add(1, taskMeta);
       const taskInfo = await this.execTask(context.params.taskId, task);
       updatePayload = {...updatePayload, ...taskInfo};
@@ -715,13 +713,9 @@ export class Tasker {
     updatePayload.executionTime = (Date.now() - startTime) / 1000;
     await log.update(updatePayload);
 
-    // this.runUpDownCounter.add(-1, taskMeta);
     if (shouldReport()) {
       this.monitor.runTimeCounter.record(updatePayload.executionTime, taskMeta);
     }
-    // if (task.taskCreationTime) {
-    //   this.taskTimeSinceCreationCounter.record((Date.now() - task.taskCreationTime) / 1000, taskMeta);
-    // }
 
     return snapshot.ref.remove();
   }
@@ -959,7 +953,6 @@ export class Tasker {
         task.jobCreationTime = task.jobCreationTime ?? task.taskCreationTime;
         this.monitor.pendingJobsUpDownCounter.add(1, taskMeta);
       }
-      // this.pendingTasksUpDownCounter.add(1, taskMeta);
       const chance = shouldReport();
       if (chance) {
         this.monitor.taskerEnqueudTasksCounter.add(1 / chance, taskMeta);

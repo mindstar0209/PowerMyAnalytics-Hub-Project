@@ -28,7 +28,6 @@ import {Resource} from '@opentelemetry/resources';
 import {ExplicitBucketHistogramAggregation, InstrumentType, View} from '@opentelemetry/sdk-metrics';
 import {Meter, Histogram, Counter, ValueType, ObservableGauge} from '@opentelemetry/api';
 import {Reference} from 'firebase-admin/database';
-import {augmentConsole} from '../../../../shared/utils/logger';
 
 const md5 = require('js-md5');
 const moment = require('moment-timezone');

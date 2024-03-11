@@ -1,4 +1,4 @@
-import {Telemetry} from '../../../../shared/utils/monitoring/Telemetry';
+import {Telemetry} from '@pma/shared/utils/monitoring/Telemetry';
 import {Resource} from '@opentelemetry/resources';
 import {ExplicitBucketHistogramAggregation, InstrumentType, View} from '@opentelemetry/sdk-metrics';
 import {Meter, Histogram, Counter} from '@opentelemetry/api';

@@ -105,7 +105,6 @@
     "universal-analytics": "^0.5.3",
     "util.promisify": "^1.1.2",
     "uuid": "^9.0.1",
-    "winston": "^3.12.0",
     "xml-formatter": "^3.2.0",
     "xml-js": "^1.6.11",
     "xregexp": "^5.1.1",

@@ -57,13 +57,11 @@ export class AmazonMWSBaseSalesAndTraffic extends BaseReports {
           const parent_asin = item.parentAsin;
           const asin = item.childAsin;
           const currencyCode = item.salesByAsin.orderedProductSales.currencyCode;
+          const orderedProductSales = item.salesByAsin.orderedProductSales.amount;
 
           delete salesByAsin.orderedProductSales;
-          // TODO check if can translate currency to marketplace_id
           const orders = await this.getOrdersRows(account, asin, currencyCode, dateRange);
-          const orderedProductSales = orders.reduce((accumulator: any, currentPrice: any) => {
-            return accumulator + currentPrice.item_price;
-          }, 0);
+
           const title = orders[0]?.product_name;
 
           return {

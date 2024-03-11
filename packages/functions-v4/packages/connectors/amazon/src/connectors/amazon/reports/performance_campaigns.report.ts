@@ -14,7 +14,7 @@ import {AmazonAdsReportDataConfig} from './_baseDimensionsReport';
 export class AmazonPerformanceCampaignsReport extends AmazonBasePerformanceReport {
   type = 'performance_campaigns';
 
-  joins = {campaigns: {canUseQuery: true, isUnique: true, keys: ['campaignId']}};
+  joins = {campaigns: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'profile_id']}};
 
   recordType = 'campaigns';
 
@@ -42,7 +42,7 @@ export class AmazonPerformanceCampaignsReport extends AmazonBasePerformanceRepor
     if (campaignType === 'sp') {
       report.forEach((datum: any) => {
         datum.campaignStrategy = campaignBiddingStrategy[datum.biddingStrategy];
-        delete datum.campaignBiddingStrategy;
+        delete datum.biddingStrategy;
       });
     }
   }

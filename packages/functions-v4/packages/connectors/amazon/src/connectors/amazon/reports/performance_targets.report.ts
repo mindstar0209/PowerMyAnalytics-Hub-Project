@@ -9,8 +9,8 @@ export class AmazonPerformanceTargetsReport extends AmazonBasePerformanceReport 
   type = 'performance_targets';
 
   joins = {
-    adGroups: {canUseQuery: true, isUnique: true, keys: ['adGroupId']},
-    campaigns: {canUseQuery: true, isUnique: true, keys: ['campaignId']},
+    adGroups: {canUseQuery: true, isUnique: true, keys: ['adGroupId', 'profile_id']},
+    campaigns: {canUseQuery: true, isUnique: true, keys: ['campaignId', 'profile_id']},
   };
 
   recordType = 'targets';

@@ -334,7 +334,8 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           token: account.token,
         });
 
-        const [job] = await bigquery.dataset(datasetId).table(tableId).load(filename);
+        // allow_quoted_newlines was added due to issue #3898
+        const [job] = await bigquery.dataset(datasetId).table(tableId).load(filename, {allow_quoted_newlines: true});
 
         console.log('Table insert data from file success:', filename, job.id);
       } catch (e) {
@@ -599,6 +600,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       // Decide if the field is integer or numeric
       typeBq = 'INT64';
 
+      // TODO: this is a temporary fix for the issue with bq types are being switched between INT64 and NUMERIC #4357
       if (
         connector &&
         ((connector === 'google_ads' &&
@@ -606,8 +608,12 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
             field.name === 'video_quartile_p100_rate' ||
             field.name === 'video_quartile_p25_rate' ||
             field.name === 'video_quartile_p50_rate' ||
-            field.name === 'video_quartile_p75_rate')) ||
-          (connector === 'amazonmws' && (field.name === 'item_promotion_discount' || field.name === 'item_tax')))
+            field.name === 'video_quartile_p75_rate' ||
+            field.name === 'targetCPA')) ||
+          (connector === 'amazonmws' && (field.name === 'item_promotion_discount' || field.name === 'item_tax')) ||
+          (connector === 'facebook_ads' &&
+            (field.name === 'action_values_offsite_conversion__fb_pixel_purchase' ||
+              field.name === 'action_values_1019233951617809')))
       ) {
         typeBq = 'NUMERIC';
       } else if (field.semantics.semanticGroup === 'PERCENT') {

@@ -140,13 +140,22 @@ export class AuthState implements NgxsOnInit {
             dispatch(CreatedOrganization);
 
             // Change to requested plan for new user
-            const signUpPlan = sessionStorage.getItem('signUpPlan');
-            if (signUpPlan) {
-              sessionStorage.removeItem('signUpPlan');
+            // TODO - make all the plans available using the referral link
+            const signUpPlan23 = () => {
+              const signUpPlan = (sessionStorage.getItem('signUpPlan') || '').toUpperCase();
+              const isYearly = signUpPlan.includes('YRLY');
+              if (signUpPlan.includes('BIZ')) {
+                return 'BIZ23' + (isYearly ? '-YRLY' : '');
+              } else if (signUpPlan.includes('PRO')) {
+                return 'PRO23' + (isYearly ? '-YRLY' : '');
+              } else {
+                return 'BIZ23' + (isYearly ? '-YRLY' : '');
+              }
+            };
+            sessionStorage.removeItem('signUpPlan');
 
-              // console.log('Sign up plan:', signUpPlan);
-              this.store.dispatch(new ChangeOrganizationBillingCode(signUpPlan));
-            }
+            // console.log('Sign up plan:', signUpPlan23());
+            this.store.dispatch(new ChangeOrganizationBillingCode(signUpPlan23()));
           }
         })
       )

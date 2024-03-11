@@ -43,7 +43,11 @@ export const taskerApp = admin.initializeApp(
   RTDBInstance
 );
 
-const shouldReport = (chance = 0.02) => (Math.random() < chance ? chance : false);
+const callMeMaybe = (fn: (chance: number) => void, chance = 0.01) => {
+  if (Math.random() < chance) {
+    fn(chance);
+  }
+};
 
 export class TaskerLock {
   ref: admin.database.Reference = admin.database(taskerApp).ref().child('tasks').child('lock');
@@ -478,11 +482,10 @@ export class Tasker {
       const manageRef = this.manageRef.child(task.type);
       promises.push(runner.preRun(task, manageRef));
       const taskMeta = Tasker.getTaskMeta(task);
-      const chance = shouldReport();
-      if (chance) {
+      callMeMaybe(chance => {
         this.monitor.taskerDequeudTasksCounter.add(1 / chance, taskMeta);
-      }
-      this.monitor.taskerRunEnqueudTasksCounter.add(1, taskMeta);
+        this.monitor.taskerRunEnqueudTasksCounter.add(1 / chance, taskMeta);
+      });
     }
 
     promises.push(this.queueRef.update(queueUpdate)); // Remove all from queue
@@ -624,11 +627,11 @@ export class Tasker {
     console.log('Found task', task);
 
     const taskMeta = Tasker.getTaskMeta(task);
-    this.monitor.taskerRunDequeudTasksCounter.add(1, taskMeta);
 
-    if (shouldReport()) {
+    callMeMaybe(chance => {
+      this.monitor.taskerRunDequeudTasksCounter.add(1 / chance, taskMeta);
       this.monitor.timeInQueueCounter.record((startTime - task.time) / 60_1000, taskMeta);
-    }
+    });
 
     const log = await SystemLogsService.log(
       'jobs_tasks',
@@ -713,9 +716,9 @@ export class Tasker {
     updatePayload.executionTime = (Date.now() - startTime) / 1000;
     await log.update(updatePayload);
 
-    if (shouldReport()) {
+    callMeMaybe(() => {
       this.monitor.runTimeCounter.record(updatePayload.executionTime, taskMeta);
-    }
+    });
 
     return snapshot.ref.remove();
   }
@@ -953,10 +956,7 @@ export class Tasker {
         task.jobCreationTime = task.jobCreationTime ?? task.taskCreationTime;
         this.monitor.pendingJobsUpDownCounter.add(1, taskMeta);
       }
-      const chance = shouldReport();
-      if (chance) {
-        this.monitor.taskerEnqueudTasksCounter.add(1 / chance, taskMeta);
-      }
+      callMeMaybe(chance => this.monitor.taskerEnqueudTasksCounter.add(1 / chance, taskMeta));
     });
 
     console.log('Creating chunks');
@@ -1107,10 +1107,11 @@ export class Tasker {
           timeGroup: waitingTime < 5 * 60000 ? '0-5' : waitingTime < 10 * 60000 ? '5-10' : '10+',
           tries: val.tries || 0 < 5 ? val.tries : val.tries || 0 < 10 ? '5-10' : '10+',
         };
-        if (shouldReport()) {
+
+        callMeMaybe(chance => {
           counters.timeInQueueCounter.record(waitingTime / 1000 / 60, meta);
-        }
-        counters.retriesMeter?.record(val.tries ?? 0, meta);
+          counters.retriesMeter?.record(val.tries ?? 0 / chance, meta);
+        });
       }
       console.log(`${name} - count: ${count}`);
       let reported = false;

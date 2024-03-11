@@ -56,11 +56,13 @@ export class TaskerLock {
   lockMetric = Telemetry.getOrCreateMeter({
     name: 'taskerLock',
   });
+  // Measures the time taken for locks in seconds
   lockTimeCounter = this.lockMetric.meter.createHistogram('tasker_memory_lock_time_s', {
     unit: 's',
   });
-  lockWaitersCounter = this.lockMetric.meter.createCounter('tasker_memory_lock_waiters');
 
+  // Counts the number of waiters for the lock
+  lockWaitersCounter = this.lockMetric.meter.createCounter('tasker_memory_lock_waiters');
   isLocked(ms: number) {
     return Date.now() - ms < 60 * 1000;
   }
@@ -185,7 +187,7 @@ class TaskerMonitor {
   public addRunFromFailedCounter!: Counter;
 
   constructor() {
-    const {meter} = Tasker.createOrGetMeter(5 * 60000);
+    const {meter} = TaskerMonitor.createOrGetMeter(5 * 60000);
     this.taskerMetric = meter;
 
     // record how many tasks are added to the queue from the failed queue
@@ -219,27 +221,7 @@ class TaskerMonitor {
       unit: 's',
     });
   }
-}
-export class Tasker {
-  lock: TaskerLock = new TaskerLock();
-  readonly tasksRef: admin.database.Reference = admin.database(taskerApp).ref().child('tasks');
-  readonly counterRef: admin.database.Reference = this.tasksRef.child('counter');
-  readonly trackerRef: admin.database.Reference = this.tasksRef.child('tracker');
-  readonly manageRef: admin.database.Reference = this.tasksRef.child('management');
-  readonly failedRef: admin.database.Reference = this.tasksRef.child('failed');
-  readonly unrecoverableRef: admin.database.Reference = this.tasksRef.child('unrecoverable');
-  readonly queueRef: admin.database.Reference = this.tasksRef.child('queue');
-  readonly runRef: admin.database.Reference = this.tasksRef.child('run');
-  private readonly splitTaskErrors = new Set(['Something went wrong']);
-  private runnersByType: Dictionary<TaskManager> = {};
-
-  private monitor: TaskerMonitor = new TaskerMonitor();
-  constructor(private runners: TaskManager[]) {
-    this.runners.forEach(runner => {
-      this.runnersByType[runner.type] = runner;
-    });
-  }
-
+  // Creates or retrieves a meter with custom configurations for enhanced metric tracking
   static createOrGetMeter(exportFrequency: number) {
     const buckets = [0];
 
@@ -274,6 +256,26 @@ export class Tasker {
           aggregation: new ExplicitBucketHistogramAggregation(buckets, true),
         }),
       ],
+    });
+  }
+}
+export class Tasker {
+  lock: TaskerLock = new TaskerLock();
+  readonly tasksRef: admin.database.Reference = admin.database(taskerApp).ref().child('tasks');
+  readonly counterRef: admin.database.Reference = this.tasksRef.child('counter');
+  readonly trackerRef: admin.database.Reference = this.tasksRef.child('tracker');
+  readonly manageRef: admin.database.Reference = this.tasksRef.child('management');
+  readonly failedRef: admin.database.Reference = this.tasksRef.child('failed');
+  readonly unrecoverableRef: admin.database.Reference = this.tasksRef.child('unrecoverable');
+  readonly queueRef: admin.database.Reference = this.tasksRef.child('queue');
+  readonly runRef: admin.database.Reference = this.tasksRef.child('run');
+  private readonly splitTaskErrors = new Set(['Something went wrong']);
+  private runnersByType: Dictionary<TaskManager> = {};
+
+  private monitor: TaskerMonitor = new TaskerMonitor();
+  constructor(private runners: TaskManager[]) {
+    this.runners.forEach(runner => {
+      this.runnersByType[runner.type] = runner;
     });
   }
 
@@ -954,7 +956,7 @@ export class Tasker {
       task.taskCreationTime = task.taskCreationTime ?? Date.now();
       if (isNewTasks) {
         task.jobCreationTime = task.jobCreationTime ?? task.taskCreationTime;
-        this.monitor.pendingJobsUpDownCounter.add(1, taskMeta);
+        callMeMaybe(chance => this.monitor.pendingJobsUpDownCounter.add(1 / chance, taskMeta));
       }
       callMeMaybe(chance => this.monitor.taskerEnqueudTasksCounter.add(1 / chance, taskMeta));
     });
@@ -1053,7 +1055,7 @@ export class Tasker {
     }
     const now = Date.now();
 
-    const {meter, shutdown} = Tasker.createOrGetMeter(500);
+    const {meter, shutdown} = TaskerMonitor.createOrGetMeter(500);
     const queueSizeGauge = meter.createObservableGauge('tasker_queue_size');
     const retriesMeter = meter.createHistogram('tasker_retries', {valueType: ValueType.INT});
 
@@ -1135,6 +1137,7 @@ export class Tasker {
     }
   }
 
+  // Properly shuts down all Firebase admin apps to ensure clean resource management
   static async shutdown() {
     for (const app of admin.apps) {
       console.log('deleting app ', app?.name);

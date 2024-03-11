@@ -11,7 +11,7 @@ export class HubspotPostsReport extends LifetimeConnectorReport<HubspotAccount, 
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     // TODO may need pagination
-    if (account.scopes.includes('social')) {
+    if (account.scopes?.includes('social')) {
       const client = HubSpotAuth.getClient(account);
 
       const posts = await client.posts();
@@ -31,8 +31,8 @@ export class HubspotPostsReport extends LifetimeConnectorReport<HubspotAccount, 
       });
 
       return new DataResponse(report);
-    } else {
-      return new DataResponse([]);
     }
+
+    return new DataResponse([]);
   }
 }

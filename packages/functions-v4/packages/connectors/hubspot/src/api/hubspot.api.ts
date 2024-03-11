@@ -36,37 +36,33 @@ export class HubspotAPIClient {
 
     // account data
     const ownerReq = await this.owners();
+    // owner might be not found by email
     const owner = ownerReq.find((e: any) => e.email === access.user.toLowerCase());
+    if (owner) delete owner.portalId;
 
     // timezone and currency
     const me = await this.accountDetails();
-    if (owner) {
-      delete owner.portalId;
 
-      return {
-        id: String(access.hub_id),
-        name: `${owner.firstName} ${owner.lastName} - ${access.hub_domain}`,
-        email: owner.email,
-        photoURL: null,
-        domain: access.hub_domain,
-        scopes: access.scopes,
-        timezone: me.timeZone,
-        currency: me.currency,
-        ...owner,
-      };
-    }
-    // Token belongs to someone else
     return {
       id: String(access.hub_id),
-      name: `${access.user} - ${access.hub_domain}`,
-      email: access.user,
+      name: `${owner ? owner.firstName + ' ' + owner.lastName : access.user} - ${access.hub_domain}`,
+      email: owner ? owner.email : access.user,
       photoURL: null,
       domain: access.hub_domain,
       scopes: access.scopes,
       timezone: me.timeZone,
       currency: me.currency,
-      ...access,
+      ...(owner ? {...owner} : {...access}),
     };
+  }
+
+  async accessAndScopes() {
+    const accessReq = await this.request(
+      `oauth/v1/access-tokens/${this.account.token.access_token}`,
+      'access token data'
+    );
+
+    return accessReq.data;
   }
 
   private async accountDetails() {

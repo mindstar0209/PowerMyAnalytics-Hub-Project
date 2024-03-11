@@ -21,6 +21,7 @@ describe('HubspotLineItemsReport', () => {
     id: '123456',
     timezone: 'Europe/London',
     customproperties: {line_items: [{name: 'lineItemId'}]},
+    scopes: ['e-commerce'],
   } as unknown as HubspotAccount;
 
   let report: HubspotLineItemsReport;
@@ -34,6 +35,7 @@ describe('HubspotLineItemsReport', () => {
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'line_items'};
     data = dataFromFile(path.resolve(__dirname, 'test-assets/line_items.json'));
+    account.scopes = ['e-commerce'];
   });
 
   function setupMockReport(func: CallableFunction, secondFunc: CallableFunction) {
@@ -117,6 +119,17 @@ describe('HubspotLineItemsReport', () => {
         filter: 'modified',
       },
     ]);
+  });
+
+  it('should get an empty report in case of missing scopes', async () => {
+    setupMockReport(
+      () => new DataResponse({results: []}),
+      () => {}
+    );
+    account.scopes = [];
+    const res = await report.report(account, dateRange, config);
+
+    expect(res).toEqual(new DataResponse([]));
   });
 
   it('should get an empty report', async () => {

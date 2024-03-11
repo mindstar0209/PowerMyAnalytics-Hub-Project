@@ -30,7 +30,7 @@ export class HubspotConnectorConfig extends ConnectorConfig {
         }));
       })
     );
-
+    const {scopes} = await client.accessAndScopes();
     const customObjects = await client.accountCustomObjects(account);
 
     await accountsService.update(accountsService.id(account), {
@@ -41,6 +41,7 @@ export class HubspotConnectorConfig extends ConnectorConfig {
       customproperties,
       customObjects,
       contactStages,
+      scopes,
     });
 
     return super.config(account);

@@ -50,8 +50,26 @@ export class AppleSearchAdsKeywordsReport extends AppleSearchAdsBaseInsightsRepo
         } else {
           // returns only dimensions data when no daily data
           return [
-            {date: toShortISO(dateRange.start), campaignId, adGroupId, orgId, keyword, keywordId, bidAmount},
-            {date: toShortISO(dateRange.end), campaignId, adGroupId, orgId, keyword, keywordId, bidAmount},
+            {
+              date: toShortISO(dateRange.start),
+              campaignId,
+              adGroupId,
+              orgId,
+              keyword,
+              keywordId,
+              keywordStatus,
+              bidAmount,
+            },
+            {
+              date: toShortISO(dateRange.end),
+              campaignId,
+              adGroupId,
+              orgId,
+              keyword,
+              keywordId,
+              keywordStatus,
+              bidAmount,
+            },
           ];
         }
       })

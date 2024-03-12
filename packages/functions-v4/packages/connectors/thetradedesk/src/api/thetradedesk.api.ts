@@ -95,10 +95,10 @@ export class TheTradeDeskAPIClient {
     return new DataResponse(req.data, req.extras);
   }
 
-  async insightsReport(advertiser: TheTradeDeskAdvertiser) {
+  async insightsReport(campaignIds: string[]) {
     // https://partner.thetradedesk.com/v3/portal/api/ref/get-campaign-campaignid-metrics
     let data: any = [];
-    for (const campaignId of advertiser.campaignIds) {
+    for (const campaignId of campaignIds) {
       const response = await this.insightsRequest(campaignId);
       data = data.concat(response.data);
     }

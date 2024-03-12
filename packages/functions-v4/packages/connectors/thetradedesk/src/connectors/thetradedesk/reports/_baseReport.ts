@@ -1,7 +1,7 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {TheTradeDeskAccount} from '../../../thetradedesk.account';
 import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
 import * as httpErrors from 'http-errors';
@@ -18,7 +18,7 @@ export interface TheTradeDeskBody {
   PageStartIndex: number;
 }
 
-export abstract class TheTradeDeskBaseReport extends ConnectorReport<TheTradeDeskAccount> {
+export abstract class TheTradeDeskBaseReport extends LifetimeConnectorReport<TheTradeDeskAccount> {
   abstract path: string;
 
   abstract buildData(res: DataResponse): DataResponse;

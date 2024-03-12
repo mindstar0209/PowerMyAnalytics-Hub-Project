@@ -38,14 +38,14 @@ describe('HubspotLineItemsReport', () => {
     account.scopes = ['e-commerce'];
   });
 
-  function setupMockReport(func: CallableFunction, secondFunc: CallableFunction) {
+  function setupMockReport(func: CallableFunction, secondFunc?: CallableFunction) {
     class MockHubspotAPI {
       async searchByType(...args: any[]) {
         return func(...args);
       }
 
       async associations(...args: any[]) {
-        return secondFunc(...args);
+        return secondFunc!(...args);
       }
     }
 
@@ -122,10 +122,7 @@ describe('HubspotLineItemsReport', () => {
   });
 
   it('should get an empty report in case of missing scopes', async () => {
-    setupMockReport(
-      () => new DataResponse({results: []}),
-      () => {}
-    );
+    setupMockReport(() => new DataResponse({results: []}));
     account.scopes = [];
     const res = await report.report(account, dateRange, config);
 
@@ -133,10 +130,7 @@ describe('HubspotLineItemsReport', () => {
   });
 
   it('should get an empty report', async () => {
-    setupMockReport(
-      () => new DataResponse({results: []}),
-      () => {}
-    );
+    setupMockReport(() => new DataResponse({results: []}));
 
     const res = await report.report(account, dateRange, config);
 
@@ -146,10 +140,7 @@ describe('HubspotLineItemsReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(
-      () => new DataResponse([], extras),
-      () => {}
-    );
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 

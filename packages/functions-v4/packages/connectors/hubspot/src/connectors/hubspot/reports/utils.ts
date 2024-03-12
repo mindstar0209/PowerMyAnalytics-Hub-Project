@@ -29,7 +29,7 @@ export function createBody(
   config: HubSpotReportDataConfig,
   dateRange: DateRange,
   properties: any,
-  createdDate: string = 'createdate'
+  createdDate = 'createdate'
 ) {
   let filter = {};
   switch (config.filter) {

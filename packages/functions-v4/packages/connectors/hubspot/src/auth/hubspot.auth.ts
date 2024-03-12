@@ -3,12 +3,16 @@ import {Token} from '@pma-functions/connectors-base/src/account.document';
 import {HubspotAccount} from '../hubspot.account';
 import {HubspotAPIClient} from '../api/hubspot.api';
 
-export class HubspotAuth extends UserGrantAuth<HubspotAccount> {
+export class HubSpotAuth extends UserGrantAuth<HubspotAccount> {
   /***
-   * Authentication App: TODO url for app management
-   * Admin Users: TODO admin user name and login email address
-   * Can emulate redirect: TODO (example: No, app can only set up 1 redirect)
+   * Authentication App: https://app.hubspot.com/developer/4707539/application/212478
+   * Admin Users: morgan.jones@powermyanalytics.com
+   * Can emulate redirect: only 1 redirectUri per app - production
    */
+  additionalRedirectAuthFields = {
+    // Warning Optional scopes should not be update it the UI app settings
+    optional_scope: 'social tickets e-commerce crm.objects.custom.read',
+  };
 
   constructor() {
     super('hubspot', {
@@ -18,9 +22,9 @@ export class HubspotAuth extends UserGrantAuth<HubspotAccount> {
       tokenPath: 'token',
       authorizationHost: 'https://app.hubspot.com/oauth/',
       authorizationPath: 'authorize',
+      // Warning When changing scopes you must update it also in the UI app settings, or it will break our authorization flow
       authScope:
         'crm.schemas.deals.read crm.objects.owners.read crm.objects.companies.read crm.lists.read crm.objects.deals.read crm.schemas.contacts.read crm.objects.contacts.read crm.schemas.companies.read content business-intelligence forms',
-      apiUrl: 'https://api.hubapi.com/',
     });
   }
 
@@ -33,30 +37,8 @@ export class HubspotAuth extends UserGrantAuth<HubspotAccount> {
   }
 
   async account(token: Token) {
-    const client = HubspotAuth.getClient({token});
-    // TODO fix account method if needed
-    // scopes and domain
-    const accessReq = await this.request(`oauth/v1/access-tokens/${token.access_token}`, token, 'access token data');
-    const access = accessReq.data;
-    // account data
-    const ownerReq = await this.request('owners/v2/owners', token, 'owners');
-    const owner = ownerReq.data.find(e => e.email === access.user.toLowerCase());
-    delete owner.portalId;
-    // timezone and currency
-    const meReq = await this.request('integrations/v1/me', token, 'me');
-    const me = meReq.data;
-    return Object.assign(
-      {
-        id: String(access.hub_id),
-        name: owner.firstName + ' ' + owner.lastName + ' - ' + access.hub_domain,
-        email: owner.email,
-        photoURL: null,
-        domain: access.hub_domain,
-        scopes: access.scopes,
-        timezone: me.timeZone,
-        currency: me.currency,
-      },
-      owner
-    );
+    const client = HubSpotAuth.getClient({token});
+
+    return await client.me(token.access_token);
   }
 }

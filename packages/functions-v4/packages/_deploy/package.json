@@ -32,6 +32,7 @@
     "@pma-functions/connectors-twitter": "file:../connectors/twitter",
     "@pma-functions/connectors-snapchat": "file:../connectors/snapchat",
     "@pma-functions/connectors-applesearchads": "file:../connectors/applesearchads",
-    "@pma-functions/connectors-facebook": "file:../connectors/facebook"
+    "@pma-functions/connectors-facebook": "file:../connectors/facebook",
+    "@pma-functions/connectors-hubspot": "file:../connectors/hubspot"
   }
 }

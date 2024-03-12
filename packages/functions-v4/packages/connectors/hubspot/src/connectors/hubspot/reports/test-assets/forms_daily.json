@@ -1,0 +1,38 @@
+{
+  "2021-04-28": [
+    {
+      "formViews": 82,
+      "clickThroughPerFormView": 0.5609756097560976,
+      "submissionsPerFormView": 0.012195121951219513,
+      "submissions": 1,
+      "submissionsPerClickThrough": 0.021739130434782608,
+      "visibles": 46,
+      "nonContactSubmissions": 1,
+      "installs": 11,
+      "interactions": 1
+    }
+  ],
+  "2021-04-29": [
+    {
+      "formViews": 83,
+      "clickThroughPerFormView": 0.6265060240963856,
+      "submissionsPerFormView": 0.012048192771084338,
+      "submissions": 1,
+      "submissionsPerClickThrough": 0.019230769230769232,
+      "visibles": 52,
+      "nonContactSubmissions": 0,
+      "installs": 7,
+      "contactSubmissions": 1,
+      "interactions": 4
+    }
+  ],
+  "2021-04-30": [
+    {
+      "formViews": 49,
+      "clickThroughPerFormView": 0.6530612244897959,
+      "visibles": 32,
+      "installs": 2,
+      "interactions": 4
+    }
+  ]
+}

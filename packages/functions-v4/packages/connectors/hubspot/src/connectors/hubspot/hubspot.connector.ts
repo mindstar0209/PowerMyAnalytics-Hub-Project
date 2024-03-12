@@ -6,7 +6,6 @@ import {FirebaseDatabase} from '@firebase/database-types';
 import {HubspotProvider} from '../../provider/hubspot.provider';
 import {HubspotConnectorConfig} from './config/hubspot.config';
 import {HubspotConnectorSchema} from './schema/hubspot.schema';
-
 import {HubspotAccount} from '../../hubspot.account';
 import {HubspotSourcesReport} from './reports/sources.report';
 import {HubspotFormsDailyReport} from './reports/forms_daily.report';
@@ -28,6 +27,10 @@ import {HubspotTicketsReport} from './reports/tickets.report';
 import {HubspotPostsReport} from './reports/posts.report';
 import {HubspotLandingPagesDimensionsReport} from './reports/landing_pages_dimensions.report';
 import {HubspotLineItemsReport} from './reports/line_items.report';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {HubSpotTrafficSource} from './constants';
+import {HubspotCustomObjectsReport} from './reports/custom_obj.report';
+import {Storage} from '@google-cloud/storage';
 
 export class HubspotConnector extends Connector<HubspotAccount> {
   type = 'hubspot';
@@ -70,8 +73,24 @@ export class HubspotConnector extends Connector<HubspotAccount> {
     templateId: 'f714814e-74d4-4c01-a722-44a0dd66a7ce',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, store: Storage) {
+    super(database, firestore, auth, store);
     this.init();
+    this.fallbackReport = new HubspotCustomObjectsReport();
+  }
+
+  async formatReportData(data: Dictionary[]) {
+    if (data.length > 0) {
+      const source = 'hs_analytics_source';
+      if (source in data[0]) {
+        // if field in requested fields
+        data.forEach(
+          datum =>
+            (datum[source] = HubSpotTrafficSource[datum[source]] ? HubSpotTrafficSource[datum[source]] : datum[source])
+        ); // make readable source
+      }
+    }
+
+    return data;
   }
 }

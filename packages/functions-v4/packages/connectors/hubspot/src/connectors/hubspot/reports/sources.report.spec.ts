@@ -1,43 +1,60 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubspotConnector} from '../hubspot.connector';
-import {HubspotSourcesReport, HubspotSourcesReportConfig} from './sources.report';
+import {HubspotSourcesReport} from './sources.report';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {HubspotAPIClient} from '../../../api/hubspot.api';
+import {HubSpotAuth} from '../../../auth/hubspot.auth';
+import {HubSpotReportDataConfig} from '../constants';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
 
 describe('HubspotSourcesReport', () => {
   const account = {id: '123456'} as unknown as HubspotAccount;
 
   let report: HubspotSourcesReport;
   let dateRange: DateRange;
-  let config: HubspotSourcesReportConfig;
-  let data: any[];
+  let config: HubSpotReportDataConfig;
+  let data: Dictionary;
+  let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
     report = new HubspotSourcesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'sources'};
-    data = []; // TODO automate
-  });
-
-  it('should get the correct queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123456'}]);
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/sources.json'));
   });
 
   function setupMockReport(func: CallableFunction) {
-    // TODO: setup a mock response, spyOn the request or API method
+    class MockHubspotAPI {
+      async sources(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
+    jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'sources');
+
+    return reportSpy;
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new HubspotConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new HubspotConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new HubspotSourcesReport(),
-    () => setupMockReport(() => new DataResponse(data)),
-    'some_date_field_affected_by_timezone' // TODO
+    () => setupMockReport(() => data),
+    undefined,
+    {type: 'sources'}
   );
 
   it('should get an empty report', async () => {
@@ -48,15 +65,13 @@ describe('HubspotSourcesReport', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  it('should pass extras', async () => {
-    const extras = [new PaginationComplexResponse(2000)];
+  it('should get expected data', async () => {
+    setupMockReport(() => data);
 
-    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
+    const res = await report.report(account, dateRange, config);
+    const source = res.data[0];
 
-    const res = await report.report(account, dateRange, {...config, page: 1000});
-
-    expect(reportSpyOn).toHaveBeenCalledWith(1000);
-
-    expect(res).toEqual(new DataResponse([], extras));
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(source.date).toEqual('2021-04-27');
   });
 });

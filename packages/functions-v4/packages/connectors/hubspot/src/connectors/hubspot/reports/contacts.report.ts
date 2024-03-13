@@ -86,14 +86,60 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
 
     return new DataResponse(report, req.extras, account.timezone);
   }
+
   datesConfig() {
     return {
-      type: 'SELECT_MULTIPLE',
+      type: 'SELECT_SINGLE',
       name: `date_${this.type}`,
-      displayName: `Contacts dates based on`,
-      helpText: `What date to go by when reporting ${this.title}`,
+      displayName: 'Contacts dates based on',
+      helpText: 'Contacts dates based on',
       integrations: {ga: false},
-      options: this.dateColumns.map((field, i) => ({label: field, value: i == 0 ? '' : field})),
+      options: [
+        {
+          label: 'Create Date',
+          value: 'createdate',
+        },
+        {
+          label: 'Lifecycle Stage Lead Date',
+          value: 'hs_lifecyclestage_lead_date',
+        },
+        {
+          label: 'Lifecycle Stage Marketing Qualified Lead Date',
+          value: 'hs_lifecyclestage_marketingqualifiedlead_date',
+        },
+        {
+          label: 'Lifecycle Stage Opportunity Date',
+          value: 'hs_lifecyclestage_opportunity_date',
+        },
+        {
+          label: 'Lifecycle Stage Sales Qualified Lead Date',
+          value: 'hs_lifecyclestage_salesqualifiedlead_date',
+        },
+        {
+          label: 'Lifecycle Stage Evangelist Date',
+          value: 'hs_lifecyclestage_evangelist_date',
+        },
+        {
+          label: 'Lifecycle Stage Customer Date',
+          value: 'hs_lifecyclestage_customer_date',
+        },
+        {
+          label: 'Lifecycle Stage Subscriber Date',
+          value: 'hs_lifecyclestage_subscriber_date',
+        },
+        {
+          label: 'Lifecycle Stage Other Date',
+          value: 'hs_lifecyclestage_other_date',
+        },
+        {
+          label: 'First Conversion Date',
+          value: 'first_conversion_date',
+        },
+        {
+          label: 'Recent Conversion Date',
+          value: 'recent_conversion_date',
+        },
+      ],
       parameterControl: {allowOverride: true},
     } as ConfigItem;
   }

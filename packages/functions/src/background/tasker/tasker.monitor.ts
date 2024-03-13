@@ -79,7 +79,7 @@ export class TaskerMonitor {
     return Telemetry.getOrCreateMeter({
       resource: new Resource({
         'service.name': 'tasker',
-        'service.namespace': 'v3' + Math.random().toFixed(1),
+        'service.namespace': 'v3', //+ Math.random().toFixed(1),
         'service.instance.id': process.pid,
       }),
       name: 'tasker-meter',

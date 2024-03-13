@@ -20,56 +20,6 @@ export interface LinkedInRARSubAccount {
   name: string;
 }
 
-export function formatDates(dateRange: DateRange, type: string) {
-  let endDate: any;
-  let startDate: any;
-  if (type === 'businessManagerAccount') {
-    // The number of days must be between 30 and 366
-    endDate = new Date(dateRange.end.getTime());
-    startDate = new Date(dateRange.start.getTime());
-
-    const daysDifference = endDate - startDate;
-    if (daysDifference < 30) {
-      startDate = new Date(dateRange.end.getTime() - 30 * 24 * 60 * 60 * 1000);
-    } else if (daysDifference > 365) {
-      // TODO split date range
-      startDate = new Date(endDate.getTime() - 365 * 24 * 60 * 60 * 1000);
-    }
-  } else {
-    // For campaign level metrics, the date range must be exact 365 days
-    endDate = new Date(Date.now());
-    startDate = new Date(endDate.getTime() - 365 * 24 * 60 * 60 * 1000);
-  }
-  const formattedStartDate = `start:(day:${startDate.getDate()},month:${
-    startDate.getMonth() + 1
-  },year:${startDate.getFullYear()})`;
-  const formattedEndDate = `end:(day:${endDate.getDate()},month:${
-    endDate.getMonth() + 1
-  },year:${endDate.getFullYear()})`;
-
-  return `(${formattedStartDate},${formattedEndDate})`;
-}
-
-export function buildParams(date: any, config: LinkedInRARReportDataConfig) {
-  const dimensions =
-    config.type === 'businessManagerAccount'
-      ? 'List(BUSINESS_MANAGER_ACCOUNT)'
-      : 'List(BUSINESS_MANAGER_ACCOUNT,ACCOUNT,CAMPAIGN_GROUP,CAMPAIGN)';
-  const timeGranularity = config.type === 'businessManagerAccount' ? 'DAILY' : 'ALL';
-
-  return {
-    q: 'loggedInBusinessManagerAccount',
-    dateRange: date,
-    dimensions,
-    timeGranularity,
-    influenceLevel: 'ANY',
-    attributionLookbackWindow:
-      config.attributionLookBackWindow === undefined ? 'LAST_30_DAYS' : config.attributionLookBackWindow,
-    engagementType: config.engagementType === undefined ? 'IMPRESSION' : config.engagementType,
-    // account: TODO need to add this option when is available (15.3.24)
-  };
-}
-
 export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, LinkedInRAROAuthProvider> {
   title = 'LinkedIn Enterprise';
 
@@ -153,12 +103,12 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
     config: LinkedInRARReportDataConfig
   ): Promise<DataResponse> {
     let otherParams: any, res: any, req: any, report: any[];
-    const date = formatDates(dateRange, config.type);
+    const date = this.provider.formatDates(dateRange, config.type);
     const path = '/rest/revenueAttributionMetrics';
 
     switch (config.type) {
       case 'businessManagerAccount':
-        otherParams = buildParams(date, config);
+        otherParams = this.provider.buildParams(date, config);
         req = await this.provider.request(path, account.token, config.type, otherParams);
         res = req.data.elements;
 
@@ -181,7 +131,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
 
         return new DataResponse(report);
       case 'campaigns':
-        otherParams = buildParams(date, config);
+        otherParams = this.provider.buildParams(date, config);
         req = await this.provider.request(path, account.token, config.type, otherParams);
         res = req.data.elements;
 

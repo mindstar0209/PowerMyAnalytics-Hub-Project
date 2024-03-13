@@ -5,7 +5,7 @@ import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {AuthorizationError} from '../../utils/errors/errors';
 import * as express from 'express';
-import {builtParams, formatDates, LinkedInRARReportDataConfig, LinkedInRARSubAccount} from './linkedinrar.connector';
+import {buildParams, formatDates, LinkedInRARReportDataConfig, LinkedInRARSubAccount} from './linkedinrar.connector';
 import * as fs from 'fs';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {DateRange} from '@pma/shared/interfaces/date-range';
@@ -18,7 +18,7 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
   LinkedInRARAccount,
   LinkedInRARAuthenticationConfig
 > {
-  title = 'LinkedIn RAR';
+  title = 'LinkedIn Enterprise';
   color = {base: '#0077b5', contrast: 'white'};
 
   additionalRedirectAuthFields = {
@@ -34,27 +34,6 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
     const redirectUri = await super.getAuthorizeURL(req, res);
 
     return redirectUri.replace('&scope=', '');
-  }
-
-  // support regular pagination for non-report entities
-  async requestSync(
-    path: string,
-    token: Token,
-    type: string,
-    otherParams: any = {},
-    headers: any = {}
-  ): Promise<any[]> {
-    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
-    let data: any[] = [];
-    while (pagination) {
-      const req: DataResponse = await this.request(path, token, type, pagination.page || otherParams, headers);
-      const response = req.data;
-      data = data.concat(response.elements);
-
-      pagination = req.extras.length > 0 ? (req.extras[0] as PaginationComplexResponse) : null;
-    }
-
-    return data;
   }
 
   async request(
@@ -118,19 +97,21 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
       start: new Date(Date.now()),
       end: new Date(Date.now()),
     };
-    const config = {type: 'campaign'} as LinkedInRARReportDataConfig;
+    const config = {type: 'campaigns'} as LinkedInRARReportDataConfig;
     const date = formatDates(dateRange, config.type);
-    const otherParams = builtParams(date, config);
+    const otherParams = buildParams(date, config);
 
     const req = await this.request('/rest/revenueAttributionMetrics', token, 'campaign', {
       ...otherParams,
     });
+
     const res = req.data.elements[0].groupByValues[0].businessManagerAccount;
+    // TODO spilt instead lastIndexOf
     return res.substring(res.lastIndexOf(':') + 1);
   }
 
   async account(token: Token, organizationRef?: FirebaseFirestore.DocumentReference) {
-    // TODO should force LInkedIn to provide us some relevant endpoints
+    // TODO should force LInkedIn to provide us some relevant endpoints currently we obtain client id from report
     const numberId = await this.getId(token);
     return {
       id: numberId,

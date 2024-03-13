@@ -108,6 +108,8 @@ import {TwitterAdsOAuthProvider} from './twitterads/twitterads.oauth';
 import {AppleSearchAdsOAuthProvider} from './applesearchads/applesearchads.oauth';
 import {AppleSearchAdsConnector} from './applesearchads/applesearchads.connector';
 import {MySqlDestination} from './mysql/mysql.destination';
+import {LinkedInRAROAuthProvider} from './linkedinrar/linkedinrar.oauth';
+import {LinkedInRARConnector} from './linkedinrar/linkedinrar.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -147,6 +149,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new BigCommerceOAuthProvider(),
   new ShipStationOAuthProvider(),
   new AppleSearchAdsOAuthProvider(),
+  new LinkedInRAROAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -196,6 +199,7 @@ export const ConnectorsList: DataConnector[] = [
   new ShipStationConnector(),
   new PinterestV5AnalyticsConnector(),
   new AppleSearchAdsConnector(),
+  new LinkedInRARConnector(),
 
   // free google connectors
   new GoogleBigQueryConnector(),

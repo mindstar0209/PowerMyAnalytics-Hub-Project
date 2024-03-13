@@ -2,7 +2,7 @@ import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {linkedinRARAuthenticationConfig, LinkedInRARAuthenticationConfig} from './linkedinrar.config';
 import fetch from 'node-fetch';
-import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {DataResponse} from '../base/data-response/data-response';
 import {AuthorizationError} from '../../utils/errors/errors';
 import * as express from 'express';
 import {buildParams, formatDates, LinkedInRARReportDataConfig, LinkedInRARSubAccount} from './linkedinrar.connector';
@@ -68,26 +68,7 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
       throw new Error(json.message);
     }
 
-    const extras = [];
-    if ('metadata' in json) {
-      if (json.metadata.nextPageToken) {
-        console.log('in nexPageToken pagination');
-        otherParams.pageToken = json.metadata.nextPageToken;
-
-        extras.push(new PaginationComplexResponse(otherParams));
-      }
-    } else if ('paging' in json) {
-      if (json.elements.length === json.paging.count) {
-        // regular pagination
-        console.log('in pagination');
-        otherParams.count = json.paging.count;
-        otherParams.start = json.paging.start + json.paging.count;
-
-        extras.push(new PaginationComplexResponse(otherParams));
-      }
-    }
-
-    return new DataResponse(json, extras);
+    return new DataResponse(json);
   }
 
   async getId(token: Token) {

@@ -94,12 +94,25 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
 
   datesConfig() {
     return {
-      type: 'SELECT_MULTIPLE',
+      type: 'SELECT_SINGLE',
       name: `date_${this.type}`,
-      displayName: `Deals dates based on`,
-      helpText: `What date to go by when reporting ${this.title}`,
+      displayName: 'Deals dates based on',
+      helpText: 'Deals dates based on',
       integrations: {ga: false},
-      options: this.dateColumns.map((field, i) => ({label: field, value: i == 0 ? '' : field})),
+      options: [
+        {
+          label: 'Create Date',
+          value: 'createdate',
+        },
+        {
+          label: 'Last Modified Date',
+          value: 'hs_lastmodifieddate',
+        },
+        {
+          label: 'Closed Date',
+          value: 'closedate',
+        },
+      ],
       parameterControl: {allowOverride: true},
     } as ConfigItem;
   }

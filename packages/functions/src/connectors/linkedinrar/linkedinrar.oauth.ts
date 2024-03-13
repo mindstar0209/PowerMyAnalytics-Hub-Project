@@ -80,12 +80,9 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
     const date = formatDates(dateRange, config.type);
     const otherParams = buildParams(date, config);
 
-    const req = await this.request('/rest/revenueAttributionMetrics', token, 'campaign', {
-      ...otherParams,
-    });
+    const req = await this.request('/rest/revenueAttributionMetrics', token, 'campaign', otherParams);
 
     const res = req.data.elements[0].groupByValues[0].businessManagerAccount;
-    // TODO spilt instead lastIndexOf
     return res.split(':').pop();
   }
 

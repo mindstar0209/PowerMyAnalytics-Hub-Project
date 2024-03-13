@@ -6,12 +6,11 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {AuthorizationError} from '../../utils/errors/errors';
 import * as express from 'express';
 import {buildParams, formatDates, LinkedInRARReportDataConfig, LinkedInRARSubAccount} from './linkedinrar.connector';
-import * as fs from 'fs';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 
 export interface LinkedInRARAccount extends ProviderAccountDocument {
-  accounts?: LinkedInRARSubAccount[]; // TODO
+  accounts?: LinkedInRARSubAccount[]; // this lines of code are irrelevant right now
 }
 
 export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
@@ -43,13 +42,13 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
     otherParams: any = {},
     headers: any = {}
   ): Promise<DataResponse> {
-    const other_params = Object.keys(otherParams)
+    const queryParams = Object.keys(otherParams)
       .map(key => `${key}=${otherParams[key]}`)
       .join('&');
 
-    const url = `${this.config.apiUrl}${path}?${other_params}`;
+    const url = `${this.config.apiUrl}${path}?${queryParams}`;
 
-    console.info('requesting LinkedInRAR', url, token, type, other_params, headers);
+    console.info('requesting LinkedInRAR', url, token, type, queryParams, headers);
 
     const res = await fetch(url, {
       headers: {
@@ -60,7 +59,6 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
       },
     });
     const json = await res.json();
-    fs.writeFileSync('./playgroundRunResult.json', JSON.stringify(json));
     if ('serviceErrorCode' in json) {
       console.error(json);
       if (json.serviceErrorCode === 65601 || json.serviceErrorCode === 65608) {
@@ -107,14 +105,14 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
 
     const res = req.data.elements[0].groupByValues[0].businessManagerAccount;
     // TODO spilt instead lastIndexOf
-    return res.substring(res.lastIndexOf(':') + 1);
+    return res.split(':').pop();
   }
 
   async account(token: Token, organizationRef?: FirebaseFirestore.DocumentReference) {
     // TODO should force LInkedIn to provide us some relevant endpoints currently we obtain client id from report
-    const numberId = await this.getId(token);
+    const accountId = await this.getId(token);
     return {
-      id: numberId,
+      id: accountId,
       name: 'null',
       email: null,
       photoURL: null,

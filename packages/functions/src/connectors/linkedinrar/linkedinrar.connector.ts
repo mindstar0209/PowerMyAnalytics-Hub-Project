@@ -95,76 +95,6 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
     return `${year}-${d_month}-${d_day}`;
   }
 
-  async reportData(
-    account: LinkedInAccount,
-    dateRange: DateRange,
-    config: LinkedInRARReportDataConfig
-  ): Promise<DataResponse> {
-    let otherParams: any, res: any, req: any, report: any[];
-    const date = formatDates(dateRange, config.type);
-    const path = '/rest/revenueAttributionMetrics';
-
-    switch (config.type) {
-      case 'businessManagerAccount':
-        otherParams = buildParams(date, config);
-        req = await this.provider.request(path, account.token, config.type, otherParams);
-        res = req.data.elements;
-
-        report = res.map((datum: any) => {
-          datum.startDate = this.dateString(datum.dateRange.start);
-          datum.endDate = this.dateString(datum.dateRange.end);
-          datum.currencyCode = datum.averageDealSize.currencyCode;
-          datum.averageDealSize = Number(datum.averageDealSize.amount);
-          datum.opportunityAmount = Number(datum.opportunityAmount.amount);
-          datum.revenueWon = Number(datum.revenueWon.amount);
-          datum.adSpend = Number(datum.adSpend.amount);
-
-          delete datum.dateRange;
-          delete datum.revenueAttributionMetricErrors;
-          delete datum.revenueAttributionMetricWarnings;
-          delete datum.groupByValues;
-
-          return datum;
-        });
-
-        return new DataResponse(report);
-      case 'campaigns':
-        otherParams = buildParams(date, config);
-        req = await this.provider.request(path, account.token, config.type, otherParams);
-        res = req.data.elements;
-
-        report = res.map((datum: any) => {
-          datum.startDate = this.dateString(datum.dateRange.start);
-          datum.endDate = this.dateString(datum.dateRange.end);
-
-          datum.groupByValues.forEach((obj: any) => {
-            const key = Object.keys(obj)[0];
-            datum[key] = obj[key];
-          });
-          datum.currencyCode = datum.averageDealSize.currencyCode;
-          datum.averageDealSize = Number(datum.averageDealSize.amount);
-          datum.opportunityAmount = Number(datum.opportunityAmount.amount);
-          datum.revenueWon = Number(datum.revenueWon.amount);
-          datum.adSpend = Number(datum.adSpend.amount);
-
-          delete datum.dateRange;
-          delete datum.groupByValues;
-          delete datum.revenueAttributionMetricErrors;
-          delete datum.revenueAttributionMetricWarnings;
-
-          return datum;
-        });
-        return new DataResponse(report);
-      default:
-        throw new Error('Must supply type');
-    }
-  }
-
-  // TODO implement when be relevant
-  // async accounts(token: Token): Promise<LinkedInRARSubAccount[]> {
-  //   return this.provider.requestSync('/rest/adAccounts', token, 'accounts', {}, {});
-  // }
-
   buildAttributionWindows() {
     const attributionLookBackWindow: Dictionary<string> = {
       LAST_30_DAYS: '30 Day',
@@ -216,6 +146,76 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
       },
     ];
   }
+
+  async reportData(
+    account: LinkedInAccount,
+    dateRange: DateRange,
+    config: LinkedInRARReportDataConfig
+  ): Promise<DataResponse> {
+    let otherParams: any, res: any, req: any, report: any[];
+    const date = formatDates(dateRange, config.type);
+    const path = '/rest/revenueAttributionMetrics';
+
+    switch (config.type) {
+      case 'businessManagerAccount':
+        otherParams = buildParams(date, config);
+        req = await this.provider.request(path, account.token, config.type, otherParams);
+        res = req.data.elements;
+
+        report = res.map((datum: any) => {
+          datum.date = this.dateString(datum.dateRange.start);
+          datum.endDate = this.dateString(datum.dateRange.end);
+          datum.currencyCode = datum.averageDealSize.currencyCode;
+          datum.averageDealSize = Number(datum.averageDealSize.amount);
+          datum.opportunityAmount = Number(datum.opportunityAmount.amount);
+          datum.revenueWon = Number(datum.revenueWon.amount);
+          datum.adSpend = Number(datum.adSpend.amount);
+
+          delete datum.dateRange;
+          delete datum.revenueAttributionMetricErrors;
+          delete datum.revenueAttributionMetricWarnings;
+          delete datum.groupByValues;
+
+          return datum;
+        });
+
+        return new DataResponse(report);
+      case 'campaigns':
+        otherParams = buildParams(date, config);
+        req = await this.provider.request(path, account.token, config.type, otherParams);
+        res = req.data.elements;
+
+        report = res.map((datum: any) => {
+          datum.date = this.dateString(datum.dateRange.start);
+          datum.endDate = this.dateString(datum.dateRange.end);
+
+          datum.groupByValues.forEach((obj: any) => {
+            const key = Object.keys(obj)[0];
+            datum[key] = obj[key];
+          });
+          datum.currencyCode = datum.averageDealSize.currencyCode;
+          datum.averageDealSize = Number(datum.averageDealSize.amount);
+          datum.opportunityAmount = Number(datum.opportunityAmount.amount);
+          datum.revenueWon = Number(datum.revenueWon.amount);
+          datum.adSpend = Number(datum.adSpend.amount);
+
+          delete datum.dateRange;
+          delete datum.groupByValues;
+          delete datum.revenueAttributionMetricErrors;
+          delete datum.revenueAttributionMetricWarnings;
+
+          return datum;
+        });
+        return new DataResponse(report);
+      default:
+        throw new Error('Must supply type');
+    }
+  }
+
+  // TODO implement when be relevant
+  // async accounts(token: Token): Promise<LinkedInRARSubAccount[]> {
+  //   return this.provider.requestSync('/rest/adAccounts', token, 'accounts', {}, {});
+  // }
 
   queries(account: LinkedInRARAccount) {
     const configs = {[this.mainKey]: account.id, attribution_windows: '', engagementType: ''};

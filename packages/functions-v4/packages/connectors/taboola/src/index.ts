@@ -6,7 +6,7 @@ import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/c
 
 const providerAuth = new TaboolaAuth();
 
-const taboolaConnector = new TaboolaConnector(database(), firestore(), auth());
+const taboolaConnector = new TaboolaConnector(database(), firestore(), auth(), storage());
 const taboolaConnectorScheduler = new ConnectorScheduler(taboolaConnector, database(), firestore(), storage());
 
 export const taboola: Dictionary = {

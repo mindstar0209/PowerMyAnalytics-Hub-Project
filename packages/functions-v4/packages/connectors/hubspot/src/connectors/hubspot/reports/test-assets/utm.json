@@ -1,0 +1,95 @@
+{
+  "offset": 6,
+  "total": 6,
+  "totals": {
+    "rawViews": 10709,
+    "visits": 4430,
+    "visitors": 1779,
+    "leads": 956,
+    "contacts": 7328,
+    "subscribers": 3779,
+    "marketingQualifiedLeads": 6,
+    "salesQualifiedLeads": 6,
+    "opportunities": 1860,
+    "customers": 53,
+    "pageviewsPerSession": 2.4173814898419863,
+    "bounceRate": 0.6419864559819413,
+    "timePerSession": 245.64672686230247,
+    "newVisitorSessionRate": 0.40158013544018056,
+    "sessionToContactRate": 1.654176072234763,
+    "contactToCustomerRate": 0.0072325327510917034
+  },
+  "breakdowns": [
+    {
+      "breakdown": "direct",
+      "rawViews": 8142,
+      "visits": 3179,
+      "visitors": 1008,
+      "leads": 498,
+      "contacts": 543,
+      "subscribers": 4,
+      "opportunities": 39,
+      "customers": 2,
+      "pageviewsPerSession": 2.5611827618748033,
+      "bounceRate": 0.6247247562126454,
+      "timePerSession": 296.14878892733566,
+      "newVisitorSessionRate": 0.31708084303240014,
+      "sessionToContactRate": 0.17080843032400125,
+      "contactToCustomerRate": 0.003683241252302026
+    },
+    {
+      "breakdown": "paid",
+      "rawViews": 1000,
+      "visits": 648,
+      "visitors": 604,
+      "pageviewsPerSession": 1.5432098765432098,
+      "bounceRate": 0.7947530864197531,
+      "timePerSession": 45.53086419753087,
+      "newVisitorSessionRate": 0.9320987654320988
+    },
+    {
+      "breakdown": "referrals",
+      "rawViews": 1526,
+      "visits": 567,
+      "visitors": 137,
+      "contacts": 1,
+      "subscribers": 1,
+      "pageviewsPerSession": 2.691358024691358,
+      "bounceRate": 0.5502645502645502,
+      "timePerSession": 205.9241622574956,
+      "newVisitorSessionRate": 0.24162257495590828,
+      "sessionToContactRate": 0.001763668430335097
+    },
+    {
+      "breakdown": "organic",
+      "rawViews": 26,
+      "visits": 25,
+      "visitors": 21,
+      "pageviewsPerSession": 1.04,
+      "bounceRate": 0.96,
+      "timePerSession": 18.8,
+      "newVisitorSessionRate": 0.84
+    },
+    {
+      "breakdown": "other",
+      "rawViews": 15,
+      "visits": 11,
+      "visitors": 9,
+      "pageviewsPerSession": 1.3636363636363635,
+      "bounceRate": 0.6363636363636364,
+      "timePerSession": 2.272727272727273,
+      "newVisitorSessionRate": 0.8181818181818182
+    },
+    {
+      "breakdown": "offline",
+      "leads": 458,
+      "contacts": 6784,
+      "subscribers": 3774,
+      "marketingQualifiedLeads": 6,
+      "salesQualifiedLeads": 6,
+      "opportunities": 1821,
+      "customers": 51,
+      "contactToCustomerRate": 0.007517688679245283
+    }
+  ]
+}

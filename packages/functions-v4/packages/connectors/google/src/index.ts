@@ -10,7 +10,7 @@ export const google: Dictionary = {
   auth: providerAuth.exports(),
 };
 
-const googleSearchConsoleConnector = new GoogleSearchConsoleConnector(database(), firestore(), auth());
+const googleSearchConsoleConnector = new GoogleSearchConsoleConnector(database(), firestore(), auth(), storage());
 const googleSearchConsoleConnectorScheduler = new ConnectorScheduler(
   googleSearchConsoleConnector,
   database(),

@@ -14,6 +14,7 @@ import {TaboolaSummarySitesReport} from './reports/summary_sites.report';
 import {TaboolaSummaryPlatformsReport} from './reports/summary_platforms.report';
 import {TaboolaSummaryAudienceReport} from './reports/summary_audience.report';
 import {TaboolaTopContentReport} from './reports/top_content.report';
+import {Storage} from '@google-cloud/storage';
 
 export class TaboolaConnector extends Connector<TaboolaAccount> {
   type = 'taboola';
@@ -42,8 +43,8 @@ export class TaboolaConnector extends Connector<TaboolaAccount> {
     templateId: '6887acce-f08a-4d5b-b7df-08604821b425',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

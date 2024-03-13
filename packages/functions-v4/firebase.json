@@ -1,6 +1,6 @@
 {
   "functions": {
-    "predeploy": ["rm -rf lib", "npm run build:v4"],
+    "predeploy": ["rm -rf lib", "rm -rf .cache", "npm run build:v4"],
     "runtime": "nodejs18",
     "source": "."
   },

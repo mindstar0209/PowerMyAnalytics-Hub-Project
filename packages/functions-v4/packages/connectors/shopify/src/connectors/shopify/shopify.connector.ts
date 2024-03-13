@@ -12,6 +12,8 @@ import {ShopifyOrdersReport} from './reports/orders.report';
 import {ShopifyLineItemsReport} from './reports/line_items.report';
 import {ShopifyInventoryReport} from './reports/inventory.report';
 import {ShopifyInventoryVariationsReport} from './reports/inventory_variations.report';
+import {Storage} from '@google-cloud/storage';
+import {BaseShopifyOrdersAndLineItemsReport} from './reports/_baseOrdersAndLineItemsReport';
 
 export class ShopifyConnector extends Connector<ShopifyAccount> {
   type = 'shopify';
@@ -27,6 +29,7 @@ export class ShopifyConnector extends Connector<ShopifyAccount> {
 
   reports = [
     new ShopifyOrdersReport(),
+    new BaseShopifyOrdersAndLineItemsReport(),
     new ShopifyOrdersDimensionsReport(),
     new ShopifyInventoryReport(),
     new ShopifyInventoryVariationsReport(),
@@ -39,8 +42,8 @@ export class ShopifyConnector extends Connector<ShopifyAccount> {
     templateId: '9cf0fb91-39c3-4dfb-9e32-be46348a8d45',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 

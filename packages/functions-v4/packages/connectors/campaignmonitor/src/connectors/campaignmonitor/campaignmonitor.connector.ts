@@ -14,6 +14,7 @@ import {CampaignMonitorAutomationsReport} from './reports/automations.report';
 import {CampaignMonitorListsDimensionsReport} from './reports/lists_dimensions.report';
 import {CampaignMonitorCampaignsDimensionsReport} from './reports/campaigns_dimensions.report';
 import {CampaignMonitorAutomationsDimensionsReport} from './reports/automations_dimensions.report';
+import {Storage} from '@google-cloud/storage';
 
 export class CampaignMonitorConnector extends Connector<CampaignMonitorAccount> {
   type = 'campaignmonitor';
@@ -43,8 +44,8 @@ export class CampaignMonitorConnector extends Connector<CampaignMonitorAccount> 
     templateId: 'a59d12a1-ebbd-4762-a6bf-71a40ccd41e6',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

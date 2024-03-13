@@ -11,7 +11,8 @@ describe('Criteo Connector', () => {
     testEnvironment.connector = new CriteoConnector(
       testEnvironment.database,
       testEnvironment.firestore,
-      testEnvironment.auth
+      testEnvironment.auth,
+      testEnvironment.storage
     );
   });
 

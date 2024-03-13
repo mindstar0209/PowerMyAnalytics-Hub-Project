@@ -9,6 +9,7 @@ import {QuoraConnectorSchema} from './schema/quora.schema';
 import {QuoraAccount} from '../../quora.account';
 import {QuoraDailyReport} from './reports/daily.report';
 import {QuoraNonDailyReport} from './reports/non_daily.report';
+import {Storage} from '@google-cloud/storage';
 
 export class QuoraConnector extends Connector<QuoraAccount> {
   type = 'quora';
@@ -30,8 +31,8 @@ export class QuoraConnector extends Connector<QuoraAccount> {
     templateId: '0a4ce4e2-380e-41c4-9e6c-1a48965cec4a',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

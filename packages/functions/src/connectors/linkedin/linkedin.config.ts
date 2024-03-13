@@ -25,8 +25,9 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
   apiUrl: 'https://api.linkedin.com',
 };
 
+// fix version #4273
 export const LinkedInApiVersionHeaders = {
-  'Linkedin-Version': '202311',
+  'Linkedin-Version': '202401',
 };
 
 // Ads: used for reports: campaign, company  added to fix#4266 IMPORTANT: newer api versions does not support projection from version 202305 and above
@@ -40,6 +41,11 @@ export const LinkedInApiProtocolVersionHeaders = {
 };
 
 // LinkedIn Ads
+// Preserve legacy fields names -> API new names
+export const linkedInAdsFieldsLegacyToAPI: Dictionary<string> = {
+  approximateUniqueImpressions: 'approximateMemberReach',
+};
+
 export const LinkedInAdsMetrics = [
   'actionClicks',
   'adUnitClicks',

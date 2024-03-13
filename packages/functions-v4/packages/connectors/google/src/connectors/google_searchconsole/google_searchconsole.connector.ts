@@ -7,6 +7,7 @@ import {GoogleSearchConsoleConnectorConfig} from './config/google_searchconsole.
 import {GoogleSearchConsoleSitemapsReport} from './reports/sitemaps.report';
 import {GoogleSearchConsoleInsightsReport} from './reports/insights.report';
 import {GoogleConnector} from '../../google.connector';
+import {Storage} from '@google-cloud/storage';
 
 export class GoogleSearchConsoleConnector extends GoogleConnector {
   type = 'google_searchconsole';
@@ -32,8 +33,8 @@ export class GoogleSearchConsoleConnector extends GoogleConnector {
     templateId: '27ce8dd3-4720-458d-b4a4-b72d27359d4a',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

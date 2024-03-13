@@ -162,6 +162,8 @@ describe('Base Report', () => {
 });
 
 export function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, data: any, config?: any) {
+  report.asyncPollingWait = 1000; // do not wait long time as with actual online requests
+
   const reportStatus = {processingStatus: 'DONE'};
 
   jest.spyOn(report, 'report').mockResolvedValue(new AsyncDataResponse('some-token'));
@@ -171,7 +173,12 @@ export function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, 
   // Setup mock report
   testConnectorReport(
     account,
-    new AmazonMWSConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new AmazonMWSConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     report,
     () => setupMockReportDownload(() => new DataResponse(data)),
     undefined,

@@ -11,6 +11,7 @@ export interface DatabaseServiceConfigModel {
     key: string;
     cert: string;
   };
+  port?: number;
 }
 
 // const getKey = (key: string) => {

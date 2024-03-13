@@ -10,6 +10,7 @@ import {BigCommerceAccount} from '../../bigcommerce.account';
 import {BigCommerceOrdersReport} from './reports/orders.report';
 import {BigCommerceCustomersReport} from './reports/customers.report';
 import {BigCommerceInventoryReport} from './reports/inventory.report';
+import {Storage} from '@google-cloud/storage';
 
 export class BigCommerceConnector extends Connector<BigCommerceAccount> {
   type = 'bigcommerce';
@@ -30,8 +31,8 @@ export class BigCommerceConnector extends Connector<BigCommerceAccount> {
     templateId: '98683cb2-7890-4d86-98e8-925123278c15',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

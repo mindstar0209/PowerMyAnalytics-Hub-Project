@@ -17,6 +17,34 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {Provider} from '../../base.provider';
 import {ClientCredentialsAuth} from '../../auth/client-credentials.auth';
+import {Storage} from '@google-cloud/storage';
+import {ReportQuery} from './connector.reporter.query';
+import {SchemaItem} from '@pma/shared/types/connector';
+
+class MockReportQuery extends ReportQuery {
+  queryData: any[];
+
+  constructor(reporter: ConnectorReporter, public query: any, public data: any[]) {
+    super(reporter, query);
+    this.queryData = data;
+  }
+
+  async getData(uniqueMainColumnNames: string[], joinTablesSchema: SchemaItem[]): Promise<any[]> {
+    return this.queryData;
+  }
+}
+
+const COLUM_THAT_NOT_EXIST = 'column_that_doesnt_exist';
+const liveSchemaItem: SchemaItem = {
+  name: COLUM_THAT_NOT_EXIST,
+  requestColumn: COLUM_THAT_NOT_EXIST,
+  label: 'test',
+  tables: ['table_that_doesnt_exist'],
+  dataType: 'STRING',
+  semantics: {conceptType: 'DIMENSION', semanticType: 'URL'},
+  description: 'test',
+  live: true,
+};
 
 function reportMaker(
   type: string,
@@ -24,12 +52,14 @@ function reportMaker(
   dataAvailabilityDays: DateRange<number> = {
     start: 0,
     end: Infinity,
-  }
+  },
+  kind?: 'daily' | 'lifetime' | 'invariant'
 ) {
   class MockReport extends ConnectorReport {
     type = type;
     joins = joins;
     dataAvailabilityDays = dataAvailabilityDays;
+    kind = kind || 'daily';
   }
 
   return MockReport;
@@ -73,8 +103,8 @@ class DummyConnector extends Connector {
   dataStudioConfig = {} as any;
   reports = [new (reportMaker('mock'))()];
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }
@@ -95,7 +125,12 @@ describe('ConnectorReporter V3 Compatability', () => {
   }
 
   beforeEach(async () => {
-    connector = new DummyConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth);
+    connector = new DummyConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    );
     setupSchemaSpies();
 
     params = {
@@ -349,5 +384,102 @@ describe('ConnectorReporter V3 Compatability', () => {
     const accountSnapshotAfter = await accountsService.get('mock-test');
     account = await connector.provider.auth.getAccount(accountSnapshotAfter);
     expect(account.usage).toBeDefined();
+  });
+
+  it('Generator should return that same response', async () => {
+    const data = [
+      {date: '2024-01-11', clicks: 102, impressions: 200},
+      {date: '2024-01-10', clicks: 20, impressions: 54},
+    ];
+
+    const schema = [{name: 'date'}, {name: 'clicks'}, {name: 'impressions'}] as SchemaItem[];
+
+    const report = new ConnectorReporter(connector, organization, account, params, reqParams, schema);
+
+    // should use Array.fromAsync when we move to ES2022
+    // const response = report.buildStringResponse(data, schema, null)
+    // const responseString = (await Array.fromAsync(response)).join()
+    let responseString = '';
+    for await (const jsonChunk of report.buildStringResponse(data, schema, null)) {
+      responseString += jsonChunk;
+    }
+
+    // Parse the response string into a JSON object
+    const reportResponse = JSON.parse(responseString);
+    expect(reportResponse).toEqual({schema, executionId: null, data});
+  });
+
+  it('sharedTables should work for unknown reports', async () => {
+    const report = new ConnectorReporter(connector, organization, account, params, reqParams, []);
+
+    report.connector.fallbackReport = new (reportMaker('fallback'))();
+    await report.init();
+
+    // Initialize two fields that come from a custom table we don't have a report of
+    const customTableName = 'custom_table_name_that_doesnt_exist';
+    const fieldsTables = [[customTableName], [customTableName]];
+
+    const sharedTables = report.sharedTables(fieldsTables);
+    expect(sharedTables).toEqual(customTableName);
+  });
+
+  it('getData should not filter request columns by report type', async () => {
+    const mockReportData = [{other_live_field: 41, column_that_doesnt_exist: 'test'}];
+    const mockReportConfig = [liveSchemaItem] as SchemaItem[];
+    const report = new ConnectorReporter(
+      connector,
+      organization,
+      account,
+      {...params, fields: new Set([COLUM_THAT_NOT_EXIST])},
+      reqParams,
+      mockReportConfig
+    );
+
+    report.connector.fallbackReport = new (reportMaker('fallback'))();
+    await report.init();
+    const query = new MockReportQuery(report, {}, mockReportData);
+    report.queries = [query];
+
+    const data = await report.getData();
+
+    expect(data.length).toBeGreaterThan(0);
+    expect(data[0]).toHaveProperty(COLUM_THAT_NOT_EXIST);
+  });
+
+  it('getData should filter request columns by report type', async () => {
+    const expectedData = [{send_time: '1708346560'}];
+    const expectedRequestField = 'send_time';
+    const mockReportConfig = [liveSchemaItem, SIMPLE_MAILCHIMP_SCHEMA[expectedRequestField]] as SchemaItem[];
+
+    connector.reports.pop();
+    connector.reports.push(
+      new (reportMaker(
+        'campaigns_dimensions',
+        {},
+        {
+          start: 0,
+          end: 0,
+        },
+        'invariant'
+      ))()
+    );
+    const report = new ConnectorReporter(
+      connector,
+      organization,
+      account,
+      {...params, fields: new Set([expectedRequestField])},
+      reqParams,
+      mockReportConfig
+    );
+
+    report.connector.fallbackReport = new (reportMaker('fallback'))();
+    await report.init();
+    const query = new MockReportQuery(report, {}, expectedData);
+    report.queries = [query];
+
+    const data = await report.getData();
+
+    expect(data.length).toBeGreaterThan(0);
+    expect(data[0]).toHaveProperty(expectedRequestField);
   });
 });

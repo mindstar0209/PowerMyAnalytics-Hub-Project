@@ -1,7 +1,7 @@
 import {DummyConnector} from './connector/dummy.connector';
-import {auth, database, firestore} from '@pma-functions/core/src/firebase';
+import {auth, database, firestore, storage} from '@pma-functions/core/src/firebase';
 
-const dummyConnector = new DummyConnector(database(), firestore(), auth());
+const dummyConnector = new DummyConnector(database(), firestore(), auth(), storage());
 
 export const dummy = {
   http: dummyConnector.exports(),

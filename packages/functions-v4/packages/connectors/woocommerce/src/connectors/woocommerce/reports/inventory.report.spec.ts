@@ -46,7 +46,12 @@ describe('WooCommerceInventoryReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new WooCommerceConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new WooCommerceConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new WooCommerceInventoryReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'date_created'
@@ -73,6 +78,7 @@ describe('WooCommerceInventoryReport', () => {
     expect(inventory[0].image).toBe('https://realconservera.com/wp-content/uploads/2022/05/3394.png');
     expect(inventory[0].categories).toBe('Agujas, Novedades, Real Conservera');
     expect(inventory[0].categoriesIds).toBe('245, 255, 15');
+    expect(inventory[0].date_created).toBeNull();
   });
 
   it('should pass extras', async () => {

@@ -45,7 +45,12 @@ describe('ShareASaleProgressLifetimeReport', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
   testConnectorReport(
     account,
-    new ShareASaleConnector(testEnvironment.database, testEnvironment.firestore, testEnvironment.auth),
+    new ShareASaleConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
     new ShareASaleProgressLifetimeReport(),
     () => setupMockReport(() => new DataResponse(data))
   );

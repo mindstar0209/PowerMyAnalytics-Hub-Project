@@ -28,7 +28,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-MM-DD',
     apiUrl: 'mws.amazonservices.ca',
     sales_channel: 'Amazon.ca',
-    unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: true,
   },
   A1AM78C64UM0Y8: {
@@ -47,7 +46,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     region: 'na',
     format: 'XXYY-MM-DD',
     apiUrl: 'mws.amazonservices.com',
-    unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: true,
   },
   A1F83G8C2ARO7P: {
@@ -57,7 +55,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.co.uk',
-    unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: true,
   },
   A1PA6795UKMFR9: {
@@ -67,7 +64,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.de',
-    unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: true,
   },
   A13V1IB3VIYZZH: {
@@ -77,7 +73,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.fr',
-    unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: true,
   },
   A1RKKUPIHCS9HS: {
@@ -87,7 +82,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.es',
-    unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: true,
   },
   APJ6JRA9NG5V4: {
@@ -97,7 +91,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.it',
-    unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: true,
   },
   A1805IZSGTT6HS: {
@@ -107,7 +100,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-MM-DD',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.nl',
-    unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: true,
   },
   A21TJRUUN4KGV: {
@@ -125,7 +117,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     region: 'eu',
     format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
-    unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: false,
   },
   A39IBJ37TRP1C6: {
@@ -135,7 +126,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-MM-DD',
     apiUrl: 'mws.amazonservices.com.au',
     sales_channel: 'Amazon.com.au',
-    unSupportedReports: new Set(['excess_inventory_FBA', 'estimated_fee_FBA']),
+    unSupportedReports: new Set(['estimated_fee_FBA']),
     supportSponsoredDisplayAds: true,
   },
   A1VC38T7YXB528: {
@@ -154,7 +145,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-DD-MM',
     apiUrl: 'mws.amazonservices.ae',
     sales_channel: 'Amazon.ae',
-    unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: true,
   },
   A19VAU5U5O7RUS: {
@@ -163,7 +153,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     region: 'fe',
     format: 'XXYY-MM-DD',
     apiUrl: 'mws-fe.amazonservices.com',
-    unSupportedReports: new Set(['excess_inventory_FBA', 'estimated_fee_FBA']),
+    unSupportedReports: new Set(['estimated_fee_FBA']),
     supportSponsoredDisplayAds: false,
   },
   A2NODRKZP88ZB9: {
@@ -173,7 +163,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-MM-DD',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.se',
-    unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: false,
   },
   A1C3SOZRARQ6R3: {
@@ -183,7 +172,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-MM-DD',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.pl',
-    unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: false,
   },
   AMEN7PMS3EDWL: {
@@ -193,7 +181,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.be',
-    unSupportedReports: new Set(['excess_inventory_FBA']),
     supportSponsoredDisplayAds: false,
   },
 };

@@ -32,13 +32,13 @@ export class AmazonMWSBaseSalesAndTraffic extends BaseReports {
     return client.spByMarketplaceReport(this.reportType, config.marketplace_id, otherParams);
   }
 
-  async getOrdersRows(account: AmazonMWSAccount, asin: string, dateRange: DateRange) {
+  async getOrdersRows(account: AmazonMWSAccount, asin: string, currencyCode: string, dateRange: DateRange) {
     return await sql.query(
       `SELECT item_price,product_name FROM amazonmws_orders WHERE account_id="${
         account.id
-      }" AND asin="${asin}" AND date BETWEEN "${toShortISO(dateRange.start)}" AND "${toShortISO(
-        dateRange.end
-      )} 23:59:59"`
+      }" AND asin="${asin}" AND currency="${currencyCode}" AND date BETWEEN "${toShortISO(
+        dateRange.start
+      )}" AND "${toShortISO(dateRange.end)} 23:59:59"`
     );
   }
 
@@ -56,13 +56,12 @@ export class AmazonMWSBaseSalesAndTraffic extends BaseReports {
           const {sku, salesByAsin, trafficByAsin} = item;
           const parent_asin = item.parentAsin;
           const asin = item.childAsin;
+          const currencyCode = item.salesByAsin.orderedProductSales.currencyCode;
+          const orderedProductSales = item.salesByAsin.orderedProductSales.amount;
 
           delete salesByAsin.orderedProductSales;
+          const orders = await this.getOrdersRows(account, asin, currencyCode, dateRange);
 
-          const orders = await this.getOrdersRows(account, asin, dateRange);
-          const orderedProductSales = orders.reduce((accumulator: any, currentPrice: any) => {
-            return accumulator + currentPrice.item_price;
-          }, 0);
           const title = orders[0]?.product_name;
 
           return {

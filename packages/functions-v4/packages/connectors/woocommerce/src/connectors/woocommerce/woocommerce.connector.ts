@@ -12,6 +12,7 @@ import {WooCommerceOrdersDimensionsReport} from './reports/orders_dimensions.rep
 import {WooCommerceLineItemsReport} from './reports/line_items.report';
 import {WooCommerceCustomersReport} from './reports/customers.report';
 import {WooCommerceInventoryReport} from './reports/inventory.report';
+import {Storage} from '@google-cloud/storage';
 
 export class WooCommerceConnector extends Connector<WooCommerceAccount> {
   type = 'woocommerce';
@@ -38,8 +39,8 @@ export class WooCommerceConnector extends Connector<WooCommerceAccount> {
     templateId: '9ee1eb7d-604a-4ec6-b78f-498800bc76f5',
   };
 
-  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth) {
-    super(database, firestore, auth);
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
     this.init();
   }
 }

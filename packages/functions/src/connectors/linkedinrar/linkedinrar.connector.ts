@@ -6,7 +6,7 @@ import {LinkedInRARAccount, LinkedInRAROAuthProvider} from './linkedinrar.oauth'
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConfigItem} from '../../../../shared/types/connector';
 
-type LinkedinRARType = 'businessManagerAccount' | 'campaigns';
+export type LinkedinRARType = 'businessManagerAccount' | 'campaigns';
 
 export interface LinkedInRARReportDataConfig extends ReportDataConfig {
   type: LinkedinRARType;
@@ -31,6 +31,8 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
     deploymentId: 'AKfycbymHWL1imzyVH8UbcwQIPC3MOVYiypUPiyILgbLEO_TkTbX3fWNPe9KWWqixMlsTjs',
     templateId: '',
   };
+
+  reportTypes: LinkedinRARType[] = ['businessManagerAccount', 'campaigns'];
 
   constructor() {
     super('linkedinrar', new LinkedInRAROAuthProvider());

@@ -27,6 +27,7 @@ import {TemplateFileUploadService} from '@core/services/template-file-upload/tem
 })
 export class TemplatesComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.auth.user) user$: Observable<any>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
   @Select(state => state.templates) templatesState$: Observable<TemplatesStateModel>;
 
@@ -34,6 +35,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   isLoadedTemplates = false;
   isLoadedImages = false;
   isLoadedAll = false;
+  isAdmin = false;
 
   // Templates list
   templates: TemplateModel[] = [];
@@ -95,6 +97,10 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   ngOnInit(): void {
     // Get template images from storage
     this.getTemplateImages();
+
+    this.user$.subscribe(user => {
+      this.isAdmin = user?.isAdmin || false;
+    });
 
     // Get connectors
     this.connectors$

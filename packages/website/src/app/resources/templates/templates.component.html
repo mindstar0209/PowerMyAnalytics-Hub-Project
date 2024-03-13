@@ -88,7 +88,7 @@
     </div>
 
     <!-- Add Template Data Modal -->
-    <div class="template-add" *ngIf="isLoadedAll">
+    <div class="template-add" *ngIf="isLoadedAll && isAdmin === true">
       <button mat-raised-button (click)="addTemplate()" matIconPrefix>
         <mat-icon fontIcon="add"></mat-icon>
         {{ t('addTemplate') }}

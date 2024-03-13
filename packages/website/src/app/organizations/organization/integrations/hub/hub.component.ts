@@ -61,7 +61,7 @@ import {
   SetOptionsAction,
   SetOrganizationAction,
   SubTitlesModel,
-} from '@sheets';
+} from '@pma/sheets';
 import {ProgressComponent} from 'src/app/components/progress/progress.component';
 import {ExportsStateModel} from '@core/store/exports/exports.state';
 import {ExportModel} from '@pma/shared/types/exports';

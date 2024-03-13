@@ -36,7 +36,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {HubSheetsComponent} from './hub.component';
 import {ReportPreviewComponent} from './components/preview/preview.component';
 
-import {DataExplorerModule, APIDataState, ReportState, SubTitlesState, TemplateState} from '@sheets';
+import {DataExplorerModule, APIDataState, ReportState, SubTitlesState, TemplateState} from '@pma/sheets';
 import {ReportsState} from '@store/reports/reports.state';
 import {ExportsState} from '@store/exports/exports.state';
 

@@ -169,8 +169,7 @@
                   placeholder="Select field"
                   formControlName="fieldInput"
                   style="width: 60px"
-                  [matAutocomplete]="auto"
-                  [matChipInputFor]="chipList" />
+                  [matAutocomplete]="auto" />
               </mat-chip-set>
 
               <mat-autocomplete #auto="matAutocomplete" (optionSelected)="addField($event)">

@@ -13,6 +13,7 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {memoryLog} from '@pma/shared/utils/inspect/memory';
+import blueBird from 'bluebird';
 
 const md5 = require('js-md5');
 
@@ -41,7 +42,7 @@ export class DbScheduler extends Scheduler {
   }
 
   async getFilesMetadata(files: File[]): Promise<FileMetadata[]> {
-    return (await Promise.all(files.map(f => f.getMetadata()))).map(m => ({
+    return (await blueBird.map(files, (f: File) => f.getMetadata(), {concurrency: 2500})).map(m => ({
       ...m[0].metadata,
       size: m[0].size,
     })) as FileMetadata[];
@@ -168,7 +169,7 @@ export class DbScheduler extends Scheduler {
     if (tracker === null && trackerPath) {
       console.log('Deleting files');
       const trackerFiles = await this.getTrackerFiles(trackerPath);
-      await Promise.all(trackerFiles.map(f => f.delete().catch()));
+      await blueBird.map(trackerFiles, (f: File) => f.delete().catch(), {concurrency: 2500});
     }
 
     return [];
@@ -178,7 +179,7 @@ export class DbScheduler extends Scheduler {
     const fileNames = files.map(({name}) => name);
     console.log('File names', fileNames);
 
-    return Promise.all(fileNames.map(async name => String(await this.bucket.file(name).download())));
+    return blueBird.map(fileNames, async name => String(await this.bucket.file(name).download()), {concurrency: 2500});
   }
 
   getFilesData(filesText: string[]): Generator {
@@ -199,7 +200,7 @@ export class DbScheduler extends Scheduler {
     return mapGenerator(data, (d: Dictionary) => flatten(d));
   }
 
-  async getTrackerFiles(directory: string, pageSize = 1000): Promise<File[]> {
+  async getTrackerFiles(directory: string, pageSize = 5000): Promise<File[]> {
     const query = {prefix: `${directory}/`, maxResults: pageSize, autoPaginate: true, startOffset: ''};
 
     const files: File[][] = [];

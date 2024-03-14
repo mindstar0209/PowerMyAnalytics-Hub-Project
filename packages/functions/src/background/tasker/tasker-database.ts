@@ -13,6 +13,7 @@ import {flatArrayList, mapGenerator} from '../../utils/flat-array/flat-array';
 import {organizationsService, sql} from '../../services';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {GetFilesOptions, File} from '@google-cloud/storage';
+import * as blueBird from 'bluebird';
 
 export class TaskerSQLDatabase implements TaskManager {
   readonly type: string = 'db';
@@ -61,7 +62,7 @@ export class TaskerSQLDatabase implements TaskManager {
     if (tracker === null && task.tracker) {
       console.log('Deleting files');
       const trackerFiles = await this.getTrackerFiles(task.query.tracker);
-      await Promise.all(trackerFiles.map(f => f.delete().catch()));
+      await blueBird.map(trackerFiles, (f: File) => f.delete().catch(), {concurrency: 2500});
 
       // Update the jobs log for a finished job
       const jobLogEntry = new SystemLogEntry(sql, 'jobs');
@@ -216,7 +217,9 @@ export class TaskerSQLDatabase implements TaskManager {
     const fileNames = files.map(({name}) => name);
     console.log('File names', fileNames);
 
-    const filesText = await Promise.all(fileNames.map(async name => String(await tasksBucket.file(name).download())));
+    const filesText = await blueBird.map(fileNames, async name => String(await tasksBucket.file(name).download()), {
+      concurrency: 2500,
+    });
 
     const filesJson = filesText.map(text => JSON.parse(text));
     filesJson.forEach(json => {
@@ -237,7 +240,7 @@ export class TaskerSQLDatabase implements TaskManager {
   }
 
   private async getTrackerFiles(tracker: string): Promise<File[]> {
-    const maxResults = 1000;
+    const maxResults = 5000;
     const query: GetFilesOptions = {prefix: `${tracker}/`, maxResults, autoPaginate: true, startOffset: ''};
 
     const files: File[][] = [];

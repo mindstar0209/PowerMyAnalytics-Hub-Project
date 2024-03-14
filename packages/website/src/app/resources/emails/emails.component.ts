@@ -69,7 +69,6 @@ export class EmailsComponent extends BaseComponent implements OnInit {
 
   ngOnInit(): void {
     this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
     // Get email templates

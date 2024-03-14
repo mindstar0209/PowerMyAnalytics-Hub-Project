@@ -96,7 +96,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loaderDialog = this.dialog.open(ProgressComponent, {disableClose: true, panelClass: 'custom-loading-dialog'});
+    this.loaderDialog = this.dialog.open(ProgressComponent, {panelClass: 'custom-loading-dialog'});
 
     // Get template images from storage
     this.getTemplateImages();

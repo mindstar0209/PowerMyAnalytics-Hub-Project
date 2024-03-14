@@ -46,7 +46,6 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
     // Get current user

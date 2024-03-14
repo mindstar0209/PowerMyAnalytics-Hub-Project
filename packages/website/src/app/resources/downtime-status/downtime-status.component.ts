@@ -55,7 +55,6 @@ export class DowntimeStatusComponent extends BaseComponent implements OnInit, On
 
   ngOnInit() {
     this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
 

@@ -323,21 +323,18 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
     this.initSubscribeReports();
     this.initSubscribeReportEdit();
-    // this.initSubscribeReportEditIframe();
+
     this.initSubscibeExports();
 
     this.pmaService.snackbar = this.snackBar;
-    this.loaderDialog.close();
   }
 
   initSubscribeReportEditIframe() {
     this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
     // Observable of sanitized iframe URL
@@ -358,8 +355,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     window.addEventListener(
       'message',
       event => {
-        // console.log('Received message from iframe (JSON):', event);
-
         // Only trust data from a specific sender
         if (event.origin !== this.iframeUrlOrigin) {
           console.log('Received message from untrusted source:', event.origin);
@@ -368,7 +363,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
         // Handle message from iframe, either a status update or report data
         const messageData = JSON.parse(event.data);
-        // console.log('Received message from iframe (OBJECT):', messageData);
 
         if ('status' in messageData) {
           switch (messageData.status) {
@@ -397,7 +391,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       },
       false
     );
-    this.loaderDialog.close();
   }
 
   initSubscribeReports() {
@@ -1092,7 +1085,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.reportEditId = report.id;
     this.validateReportName();
     this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
 
@@ -1240,7 +1232,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
   async reportAddOrUpdate() {
     this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
     // Get friendly report summary
@@ -1463,7 +1454,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
   async reportRefresh(report: ReportDefinitionModel, isFullScreen: boolean) {
     this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
     // Refresh the report

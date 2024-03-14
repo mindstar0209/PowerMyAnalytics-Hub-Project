@@ -129,7 +129,6 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
   ngOnInit(): void {
     this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
     this.getData();

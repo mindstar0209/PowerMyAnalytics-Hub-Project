@@ -61,7 +61,6 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
     // Only open the dialog if it's not already opened.
     if (!this.loaderDialog || !this.loaderDialog.componentInstance) {
       this.loaderDialog = this.dialog.open(ProgressComponent, {
-        disableClose: true,
         panelClass: 'custom-loading-dialog',
       });
       setTimeout(() => {

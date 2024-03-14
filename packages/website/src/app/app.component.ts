@@ -218,12 +218,13 @@ export class AppComponent implements OnInit {
         tap(isLoading => {
           if (isLoading) {
             this.loaderDialog = this.dialog.open(ProgressComponent, {
-              disableClose: true,
               panelClass: 'custom-loading-dialog',
             });
           } else {
-            this.loaderDialog.close();
-            delete this.loaderDialog;
+            if (this.loaderDialog) {
+              this.loaderDialog.close();
+              delete this.loaderDialog;
+            }
           }
         })
       )

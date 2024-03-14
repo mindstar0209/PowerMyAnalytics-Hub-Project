@@ -55,7 +55,6 @@ export class ApiComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
     setTimeout(() => {

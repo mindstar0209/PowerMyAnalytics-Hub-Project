@@ -11,8 +11,6 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 import {RemoveOrganizationDirect, SelectOrganization} from '@store/organizations/organizations.actions';
 import {Navigate} from '@ngxs/router-plugin';
 import {UserModel} from '@pma/shared/types/user';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatButtonModule} from '@angular/material/button';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {ProgressComponent} from '../../progress/progress.component';
 
@@ -74,7 +72,6 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
         tap(authState => {
           if (authState.isLoggedIn === undefined && !this.loaderDialog) {
             this.loaderDialog = this.dialog.open(ProgressComponent, {
-              disableClose: true,
               panelClass: 'custom-loading-dialog',
             });
             setTimeout(() => {
@@ -82,8 +79,10 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
                 this.loaderDialog.close();
               }
             }, 5000);
-          } else if (this.loaderDialog) {
-            this.loaderDialog.close();
+          } else {
+            if (this.loaderDialog) {
+              this.loaderDialog.close();
+            }
           }
         })
       )

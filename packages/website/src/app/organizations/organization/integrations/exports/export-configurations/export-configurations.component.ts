@@ -82,7 +82,6 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
 
   ngOnInit() {
     this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
     // Get destination type from route

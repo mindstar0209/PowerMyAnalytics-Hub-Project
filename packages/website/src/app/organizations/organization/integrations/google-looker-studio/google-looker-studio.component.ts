@@ -33,7 +33,6 @@ export class GoogleLookerStudioComponent extends BaseComponent implements OnInit
 
   ngOnInit() {
     this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
     // Get connectors for filtering

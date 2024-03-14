@@ -92,7 +92,6 @@ export class OverviewComponent extends BaseComponent implements OnInit {
 
   ngOnInit(): void {
     this.loaderDialog = this.dialog.open(ProgressComponent, {
-      disableClose: true,
       panelClass: 'custom-loading-dialog',
     });
 

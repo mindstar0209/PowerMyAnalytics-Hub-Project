@@ -8,7 +8,7 @@ import {Observable, Subject} from 'rxjs';
 import {filter, takeWhile, tap, takeUntil, catchError} from 'rxjs/operators';
 import {Template, TemplateModel} from '@pma/shared/types/template';
 import {v4} from 'uuid';
-import {FileUpload, FileUploadService} from '@core/services/file-upload/file-upload.service';
+import {FileUploadService} from '@core/services/file-upload/file-upload.service';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {DisplayError} from '@core/store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';

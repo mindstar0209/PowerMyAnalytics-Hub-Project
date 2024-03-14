@@ -8,6 +8,7 @@ export type AffiliateTransaction = {
   amount?: number;
   type?: string;
 };
+
 export class AffiliatesController {
   static readonly getClickId = async (req: Request, res: Response) => {
     const affiliateId = req.query.affiliateId as string;
@@ -31,20 +32,27 @@ export class AffiliatesController {
   };
 
   static async logForOrg(params: AffiliateTransaction) {
-    const type = params.type;
-    const affiliateId = params.affiliateId;
-    const createdAt = new Date();
-    const organizationsCollection = admin.firestore().collection('organizations');
-    const snapshot = await organizationsCollection.where('billing.subscriptionId', '==', params.subscriptionId).get();
-    const doc = snapshot.docs[0];
-    const orgId = doc.id;
-
-    await admin
-      .firestore()
-      .collection('organizations')
-      .doc(orgId)
-      .set({billing: {affiliates: {createdManuallyFor: {affiliateId, type, createdAt}}}}, {merge: true});
+    try {
+      const type = params.type;
+      const affiliateId = params.affiliateId;
+      const createdAt = new Date();
+      const organizationsCollection = admin.firestore().collection('organizations');
+      const snapshot = await organizationsCollection.where('billing.subscriptionId', '==', params.subscriptionId).get();
+      const doc = snapshot.docs[0];
+      const orgId = doc.id;
+      if (snapshot.empty) {
+        throw new Error('No organization found for the given subscriptionId');
+      }
+      await admin
+        .firestore()
+        .collection('organizations')
+        .doc(orgId)
+        .set({billing: {affiliates: {createdManuallyFor: {affiliateId, type, createdAt}}}}, {merge: true});
+    } catch (error) {
+      console.error('Error logging affiliate transaction', error);
+    }
   }
+
   static readonly newTransaction = async (req: Request, res: Response) => {
     const subscriptionId = req.body.subscriptionId;
     const sscid = req.body.sscid;

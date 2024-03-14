@@ -1,6 +1,13 @@
 import {Request, Response} from 'express';
 import fetch from 'node-fetch';
+import {admin} from '../../firebase';
 
+export type AffiliateTransaction = {
+  subscriptionId: string;
+  affiliateId: string;
+  amount?: number;
+  type?: string;
+};
 export class AffiliatesController {
   static readonly getClickId = async (req: Request, res: Response) => {
     const affiliateId = req.query.affiliateId as string;
@@ -22,15 +29,37 @@ export class AffiliatesController {
       return res.status(500).json({error: 'Error fetching affiliate link'});
     }
   };
+
+  static async logForOrg(params: AffiliateTransaction) {
+    const type = params.type;
+    const affiliateId = params.affiliateId;
+    const createdAt = new Date();
+    const organizationsCollection = admin.firestore().collection('organizations');
+    const snapshot = await organizationsCollection.where('billing.subscriptionId', '==', params.subscriptionId).get();
+    const doc = snapshot.docs[0];
+    const orgId = doc.id;
+
+    await admin
+      .firestore()
+      .collection('organizations')
+      .doc(orgId)
+      .set({billing: {affiliates: {createdManuallyFor: {affiliateId, type, createdAt}}}}, {merge: true});
+  }
   static readonly newTransaction = async (req: Request, res: Response) => {
     const subscriptionId = req.body.subscriptionId;
     const sscid = req.body.sscid;
     const amount = req.body.amount || 0.0;
     const transtype = req.body.transtype || 'lead';
-    const url = `https://www.shareasale.com/sale.cfm?tracking=${subscriptionId}&amount=${amount}&merchantID=29056&transtype=${transtype}&sscid=${sscid}`; // &sscidmode=6 - works without sscidmode but could be affecting 'locking' of leads when they made purchase, so try adding it back in if there are issues
+    const affiliateId = req.body.affiliateId || '';
+    const url = `https://www.shareasale.com/sale.cfm?tracking=${subscriptionId}&amount=${amount}&merchantID=29056&transtype=${transtype}&sscid=${sscid}&sscidmode=6`;
+
     try {
       const response = await fetch(url);
+      console.log(
+        `New manual transaction for: subId: ${subscriptionId} , sscid: ${sscid}, amount: ${amount}, type: ${transtype}`
+      );
       res.send(response);
+      await this.logForOrg({subscriptionId, affiliateId, amount, type: transtype});
     } catch (error) {
       res.status(500).json({error: 'Error fetching affiliate link'});
     }

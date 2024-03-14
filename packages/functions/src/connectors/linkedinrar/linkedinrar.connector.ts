@@ -24,12 +24,12 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
   title = 'LinkedIn Enterprise';
 
   dontFetch = new Set<LinkedinRARType>(['campaigns']);
-  tablesPriority = ['businessManagerAccount'];
+  tablesPriority = ['businessManagerAccount', 'campaigns'];
 
   dataStudioConfig = {
     appsScriptId: '1sLVmrorJoLYD2dRsLV8k8C2gnrfklF-7tq_fZN1G8Dpx3vWfYGxkYK5C',
     deploymentId: 'AKfycbymHWL1imzyVH8UbcwQIPC3MOVYiypUPiyILgbLEO_TkTbX3fWNPe9KWWqixMlsTjs',
-    templateId: '',
+    templateId: 'd0148240-6b7a-4225-9cd7-a96199faeee7',
   };
 
   reportTypes: LinkedinRARType[] = ['businessManagerAccount', 'campaigns'];

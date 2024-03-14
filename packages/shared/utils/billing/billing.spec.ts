@@ -89,11 +89,9 @@ describe('Billing', () => {
     describe(`Plan ${plan.id}`, () => {
       for (const [code, price] of Object.entries(codes)) {
         const isYearly = code.includes('YRLY');
-
         const priceCode = isYearly ? 'yearlyPrice' : 'monthlyPrice';
         const memberPrice = pricing.addons.find(addon => addon.id === 'member')![priceCode];
         const dataSourceAddon = pricing.addons.find(addon => addon.id === plan.dataSourceAddonId)!;
-        console.log('dataSourceAddon', code, isYearly, dataSourceAddon);
 
         describe(`Code ${code}`, () => {
           const newBaseOrganization = deepCopy(organization);

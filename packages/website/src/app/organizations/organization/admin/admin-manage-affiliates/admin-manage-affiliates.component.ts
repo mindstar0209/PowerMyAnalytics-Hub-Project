@@ -24,6 +24,7 @@ export interface AffiliateTransaction {
   sscid: string;
   amount?: number;
   transtype?: string;
+  affiliateId: string;
 }
 
 @Component({

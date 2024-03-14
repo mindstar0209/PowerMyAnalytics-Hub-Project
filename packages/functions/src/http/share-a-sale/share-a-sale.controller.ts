@@ -14,10 +14,9 @@ export class ShareASaleController {
     const subscriptionId = body.data.subscription.subscription_id;
     const requestTimeStamp = body.created_time;
     const ref = rtdb.ref(path).child(`/${subscriptionId}`);
-
+    const APIToken = process.env.SHARE_A_SALE_AFFILIATE_API_TOKEN;
     const myMerchantID = '29056';
-    const APIToken = 'RIa4vc0v2STbya8a';
-    const APISecretKey = 'UZi4oc2x1EZwuf6rKIu7wd2p0BNkoc7g';
+    const APISecretKey = process.env.SHARE_A_SALE_AFFILIATE_API_SECRET_KEY;
     const myTimeStamp = new Date().toUTCString();
     const APIVersion = 2.9;
     const actionVerb = 'reference';

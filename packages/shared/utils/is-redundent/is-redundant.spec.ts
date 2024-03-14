@@ -1,4 +1,3 @@
-import expect from 'expect';
 import {isRedundant} from './is-redundant';
 
 describe('Is Redundant', () => {

@@ -30,8 +30,8 @@ type PurchaseParams = {
 
 export class Analytics {
   static visitor(clientId: string | null, organizationId: string | null): VisitFunc {
-    const measurement_id = `G-3EJ6ZMHZSQ`;
-    const api_secret = `xlk3sp4uTjGmJfrfjcTEag`;
+    const measurement_id = `G-1EF54TQWLX`;
+    const api_secret = `4JOdZaDfS-OZWathU-Bb0A`;
 
     return async (name: string, params: any): Promise<any> => {
       try {

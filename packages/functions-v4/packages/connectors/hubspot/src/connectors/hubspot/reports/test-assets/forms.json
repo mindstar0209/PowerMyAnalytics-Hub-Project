@@ -1,0 +1,78 @@
+{
+  "offset": 25,
+  "total": 25,
+  "totals": {
+    "formViews": 9911,
+    "clickThroughPerFormView": 0.5738068812430632,
+    "submissionsPerFormView": 0.012107759055594794,
+    "submissions": 120,
+    "submissionsPerClickThrough": 0.02110075611042729,
+    "visibles": 5687,
+    "nonContactSubmissions": 85,
+    "installs": 3108,
+    "contactSubmissions": 35,
+    "interactions": 324
+  },
+  "breakdowns": [
+    {
+      "breakdown": "c13c4a76-bfa5-43bc-9dd8-9ccb1a98538e",
+      "formViews": 1135,
+      "installs": 1352,
+      "interactions": 8
+    },
+    {
+      "breakdown": "26260908-4cbc-4cc2-8991-12f38b03cfea",
+      "formViews": 32,
+      "clickThroughPerFormView": 0.96875,
+      "submissionsPerFormView": 0.4375,
+      "submissions": 14,
+      "submissionsPerClickThrough": 0.45161290322580644,
+      "visibles": 31,
+      "nonContactSubmissions": 1,
+      "contactSubmissions": 13,
+      "interactions": 16
+    },
+    {
+      "breakdown": "c103ac6b-fc29-40d7-80c1-3fda1c710b09",
+      "formViews": 73,
+      "clickThroughPerFormView": 0.7808219178082192,
+      "submissionsPerFormView": 0.2328767123287671,
+      "submissions": 17,
+      "submissionsPerClickThrough": 0.2982456140350877,
+      "visibles": 57,
+      "nonContactSubmissions": 7,
+      "contactSubmissions": 10,
+      "interactions": 20
+    },
+    {
+      "breakdown": "041d045f-d57d-40af-8119-dd5cf570bd12",
+      "formViews": 3,
+      "visibles": 2,
+      "clickThroughPerFormView": 0.6666666666666666
+    },
+    {
+      "breakdown": "26d3e22e-e9b6-4a80-a98c-3d5458841a06",
+      "nonContactSubmissions": 0,
+      "submissions": 3,
+      "contactSubmissions": 3
+    },
+    {
+      "breakdown": "6884df88-cfed-4695-88ba-311a4ac5d982",
+      "formViews": 1182,
+      "installs": 1413,
+      "interactions": 88
+    },
+    {
+      "breakdown": "db9bc721-e6f4-495f-b32e-7e52588845af",
+      "formViews": 6363,
+      "clickThroughPerFormView": 0.8022945151658023,
+      "submissionsPerFormView": 0.00015715857300015716,
+      "submissions": 1,
+      "submissionsPerClickThrough": 0.0001958863858961802,
+      "visibles": 5105,
+      "nonContactSubmissions": 0,
+      "contactSubmissions": 1,
+      "interactions": 4
+    }
+  ]
+}

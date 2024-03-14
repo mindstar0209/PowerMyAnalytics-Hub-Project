@@ -3,7 +3,7 @@ import {Resource} from '@opentelemetry/resources';
 import {MetricExporter} from '@google-cloud/opentelemetry-cloud-monitoring-exporter';
 import {GcpDetectorSync} from '@google-cloud/opentelemetry-resource-util';
 export {InstrumentType, View, Aggregation} from '@opentelemetry/sdk-metrics';
-
+export {Meter, MetricOptions, MetricAttributes, Histogram, Counter} from '@opentelemetry/api';
 export interface PMAMeterOptions {
   resource?: Resource;
   executionId?: string;
@@ -31,13 +31,14 @@ function getCallerFileName() {
   const callerLine = stackLines?.[callerIndex] ?? '';
   const regex = /\s*at (?:new )?(?:[^()\s]+ \(?)?([^:\s]+):(\d+):(\d+)/;
   const match = regex.exec(callerLine);
-  console.log('callerline: ', callerLine);
+  // console.log('callerline: ', callerLine);
   // Return the extracted file name or an indication that it couldn't be determined
   return match ? match[1] : callerLine ?? 'Could not determine caller file';
 }
 
 export class Telemetry {
   static getOrCreateMeter(options: PMAMeterOptions) {
+    const exporter = new MetricExporter();
     const resource =
       options.resource ||
       new Resource({
@@ -47,7 +48,7 @@ export class Telemetry {
         'service.instance.id': options.executionId ?? process.pid,
       }).merge(new GcpDetectorSync().detect());
 
-    console.log('in Telemetry, getOrCreateMeter', resource);
+    // console.log('in Telemetry, getOrCreateMeter', resource);
     const meterProvider = new MeterProvider({
       // Create a resource. Fill the `service.*` attributes in with real values for your service.
       // if you want to override the default monitored resource.
@@ -61,12 +62,23 @@ export class Telemetry {
           // By default, export metrics every 30 seconds. 5 seconds is the smallest sample period allowed by
           // Cloud Monitoring.
           exportIntervalMillis: options.exportIntervalMillis ?? 60_000,
-          exporter: new MetricExporter(),
+          exporter,
         }),
       ],
       views: options.views ?? [],
     });
     console.log('in Telemetry, getOrCreateMeter', meterProvider);
-    return meterProvider.getMeter(options.name, options.version ?? '0.0.1');
+    const meter = meterProvider.getMeter(options.name, options.version ?? '0.0.1');
+
+    return {
+      meter,
+      exporter,
+      meterProvider,
+      shutdown: async () => {
+        await exporter.forceFlush();
+        await exporter.shutdown();
+        await meterProvider.shutdown();
+      },
+    };
   }
 }

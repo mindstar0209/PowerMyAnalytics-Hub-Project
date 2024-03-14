@@ -1,0 +1,688 @@
+{
+  "limit": 300,
+  "objects": [
+    {
+      "ab": false,
+      "abHoursToWait": 4,
+      "abSampleSizeDefault": null,
+      "abSamplingDefault": null,
+      "abSuccessMetric": null,
+      "abTestPercentage": 50,
+      "abVariation": false,
+      "absoluteUrl": "https://nieuws.presult.nl/-temporary-slug-0e51a294-af15-444c-bd2a-cccaa4980dbf",
+      "allEmailCampaignIds": [272155544],
+      "analyticsPageId": "132043710268",
+      "analyticsPageType": "email",
+      "archivedAt": 0,
+      "archivedInDashboard": false,
+      "audienceAccess": "PUBLIC",
+      "author": "vincent@presult.nl",
+      "authorName": "Vincent Verboom",
+      "blogRssSettings": null,
+      "campaign": "3fab1689-a3a5-4ff3-9b36-78a0262a20f8",
+      "campaignName": "Nieuwsbrief",
+      "campaignUtm": "Nieuwsbrief",
+      "canSpamSettingsId": 5370302028,
+      "categoryId": 2,
+      "clonedFrom": 122639029332,
+      "contentAccessRuleIds": [],
+      "contentAccessRuleTypes": [],
+      "contentTypeCategory": 2,
+      "createPage": false,
+      "created": 1693232750552,
+      "createdById": 1603495,
+      "currentState": "PUBLISHED",
+      "currentlyPublished": true,
+      "customReplyTo": "",
+      "customReplyToEnabled": false,
+      "domain": "",
+      "emailBody": "{% content_attribute \"email_body\" %}{{ default_email_body }}{% end_content_attribute %}",
+      "emailNote": "",
+      "emailTemplateMode": "DRAG_AND_DROP",
+      "emailType": "BATCH_EMAIL",
+      "emailbodyPlaintext": "",
+      "feedbackSurveyId": null,
+      "flexAreas": {
+        "main": {
+          "boxed": false,
+          "isSingleColumnFullWidth": false,
+          "sections": [
+            {
+              "columns": [
+                {
+                  "id": "column-0-1",
+                  "widgets": ["module-0-1-1", "module_16063127897268"],
+                  "width": 12
+                }
+              ],
+              "id": "section-0",
+              "style": {
+                "backgroundType": "CONTENT",
+                "paddingBottom": "0px",
+                "paddingTop": "0px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "module_1655976844222_0",
+                  "widgets": ["module_16559768442021"],
+                  "width": 6
+                },
+                {
+                  "id": "module_1655976844222_1",
+                  "widgets": ["module_16559768442022", "module_16559768442023"],
+                  "width": 6
+                }
+              ],
+              "id": "module_1655976844222",
+              "style": {
+                "backgroundColor": "#2088ca",
+                "backgroundType": "CONTENT",
+                "paddingBottom": "0px",
+                "paddingTop": "0px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "module_1687854812271_0",
+                  "widgets": ["module_16878548122416"],
+                  "width": 12
+                }
+              ],
+              "id": "module_1687854812271",
+              "style": {
+                "backgroundColor": "#ffffff",
+                "backgroundType": "CONTENT",
+                "paddingBottom": "0px",
+                "paddingTop": "0px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "module_1652685454263_0",
+                  "widgets": ["module_16526854542311", "module_16526854542312"],
+                  "width": 6
+                },
+                {
+                  "id": "module_1652685454263_1",
+                  "widgets": ["module_16526854542313"],
+                  "width": 6
+                }
+              ],
+              "id": "module_1652685454263",
+              "style": {
+                "backgroundColor": "#2088ca",
+                "backgroundType": "CONTENT",
+                "paddingBottom": "0px",
+                "paddingTop": "0px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "column_1687854806910_0",
+                  "widgets": ["module_16526854735794"],
+                  "width": 12
+                }
+              ],
+              "id": "module_1652685473592",
+              "style": {
+                "backgroundColor": "#ffffff",
+                "backgroundType": "CONTENT",
+                "paddingBottom": "0px",
+                "paddingTop": "0px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "module_1690385153265_0",
+                  "widgets": ["module_16903851532303"],
+                  "width": 6
+                },
+                {
+                  "id": "module_1690385153265_1",
+                  "widgets": ["module_16903851532304", "module_16903851532305"],
+                  "width": 6
+                }
+              ],
+              "id": "module_1690385153265",
+              "style": {
+                "backgroundColor": "#2088ca",
+                "backgroundType": "CONTENT",
+                "paddingBottom": "0px",
+                "paddingTop": "0px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "module_1655977789920_0",
+                  "widgets": ["module_16559777899111"],
+                  "width": 12
+                }
+              ],
+              "id": "module_1655977789920",
+              "style": {
+                "backgroundColor": "#ffffff",
+                "backgroundType": "CONTENT",
+                "paddingBottom": "0px",
+                "paddingTop": "0px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "module_1693233545077_0",
+                  "widgets": ["module_16932335450331", "module_16932335450332"],
+                  "width": 6
+                },
+                {
+                  "id": "module_1693233545077_1",
+                  "widgets": ["module_16932335450333"],
+                  "width": 6
+                }
+              ],
+              "id": "module_1693233545077",
+              "style": {
+                "backgroundColor": "#2088ca",
+                "backgroundType": "CONTENT",
+                "paddingBottom": "0px",
+                "paddingTop": "0px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "module_1693233552288_0",
+                  "widgets": ["module_16932335522464"],
+                  "width": 12
+                }
+              ],
+              "id": "module_1693233552288",
+              "style": {
+                "backgroundColor": "#ffffff",
+                "backgroundType": "CONTENT",
+                "paddingBottom": "0px",
+                "paddingTop": "0px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "column_1605804038316_0",
+                  "widgets": ["module_16062974701022", "module_16063137410614"],
+                  "width": 12
+                }
+              ],
+              "id": "section_1605804038316",
+              "style": {
+                "backgroundColor": "#2088ca",
+                "backgroundType": "CONTENT",
+                "paddingBottom": "0px",
+                "paddingTop": "0px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "module_1610035636007_0",
+                  "widgets": ["module_161003563590117"],
+                  "width": 12
+                }
+              ],
+              "id": "module_1610035636007",
+              "style": {
+                "backgroundColor": "#ffffff",
+                "backgroundType": "CONTENT",
+                "paddingBottom": "0px",
+                "paddingTop": "0px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "column_1610035431211_0",
+                  "widgets": ["module_16100354311209"],
+                  "width": 12
+                }
+              ],
+              "id": "section_1610035431210",
+              "style": {
+                "backgroundType": "CONTENT",
+                "paddingBottom": "0px",
+                "paddingTop": "0px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "column_1606299965109_0",
+                  "widgets": ["module_160629996503215"],
+                  "width": 12
+                }
+              ],
+              "id": "section_1606299965108",
+              "style": {
+                "backgroundColor": "#efefef",
+                "backgroundType": "CONTENT",
+                "paddingBottom": "0px",
+                "paddingTop": "50px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "column-3-1",
+                  "widgets": ["module_16062993777618", "module-3-1-1"],
+                  "width": 4
+                },
+                {
+                  "id": "column-3-3",
+                  "widgets": ["module_160629967655510", "module_160630052751918"],
+                  "width": 4
+                },
+                {
+                  "id": "column-3-5",
+                  "widgets": ["module_160629969425612", "module-3-5-1"],
+                  "width": 4
+                }
+              ],
+              "id": "section-3",
+              "style": {
+                "backgroundColor": "#efefef",
+                "backgroundType": "CONTENT",
+                "paddingBottom": "50px",
+                "paddingTop": "20px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "module_1606300167959_0",
+                  "widgets": ["module_160630016786316", "module_160630016786317"],
+                  "width": 12
+                }
+              ],
+              "id": "module_1606300167959",
+              "style": {
+                "backgroundColor": "#2F87CF",
+                "backgroundImage": "",
+                "backgroundImageType": "REPEAT",
+                "backgroundType": "CONTENT",
+                "paddingBottom": "59px",
+                "paddingTop": "50px"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "id": "column-5-1",
+                  "widgets": ["module_160630133817420", "module-5-1-1"],
+                  "width": 12
+                }
+              ],
+              "id": "section-5",
+              "style": {
+                "backgroundColor": "#ffffff",
+                "backgroundType": "FULL",
+                "paddingBottom": "10px",
+                "paddingTop": "10px"
+              }
+            }
+          ]
+        }
+      },
+      "freezeDate": 1693321347432,
+      "fromName": "Patrick Riemers",
+      "hasContentAccessRules": false,
+      "htmlTitle": "",
+      "id": 132043710268,
+      "isCreatedFomSandboxSync": false,
+      "isGraymailSuppressionEnabled": false,
+      "isInstanceLayoutPage": false,
+      "isPublished": true,
+      "isRecipientFatigueSuppressionEnabled": null,
+      "language": "nl-nl",
+      "layoutSections": {},
+      "liveDomain": "nieuws.presult.nl",
+      "mailingListsExcluded": [65],
+      "mailingListsIncluded": [236],
+      "maxRssEntries": 5,
+      "metaDescription": "",
+      "name": "Nieuwsbrief Augustus",
+      "pageExpiryEnabled": false,
+      "pageRedirected": false,
+      "pastMabExperimentIds": [],
+      "portalId": 1162114,
+      "previewKey": "uzFXGigl",
+      "primaryEmailCampaignId": 272155544,
+      "processingStatus": "PUBLISHED",
+      "publishDate": 1693386120000,
+      "publishImmediately": false,
+      "publishedAt": 1693321348084,
+      "publishedByEmail": "vincent@presult.nl",
+      "publishedById": 5501108,
+      "publishedByName": "Vincent Verboom",
+      "publishedUrl": "https://nieuws.presult.nl/-temporary-slug-0e51a294-af15-444c-bd2a-cccaa4980dbf",
+      "replyTo": "patrick@presult.nl",
+      "resolvedDomain": "nieuws.presult.nl",
+      "rssEmailByText": "By",
+      "rssEmailClickThroughText": "Read more &raquo;",
+      "rssEmailCommentText": "Comment &raquo;",
+      "rssEmailEntryTemplateEnabled": false,
+      "rssEmailImageMaxWidth": 0,
+      "rssEmailUrl": "",
+      "sections": {},
+      "securityState": "NONE",
+      "selected": 335,
+      "slug": "-temporary-slug-0e51a294-af15-444c-bd2a-cccaa4980dbf",
+      "smartEmailFields": {},
+      "state": "PUBLISHED",
+      "stats": {
+        "counters": {
+          "sent": 335,
+          "open": 52,
+          "delivered": 334,
+          "bounce": 1,
+          "unsubscribed": 5,
+          "click": 8,
+          "reply": 0,
+          "dropped": 4,
+          "selected": 339,
+          "spamreport": 0,
+          "suppressed": 0,
+          "hardbounced": 0,
+          "softbounced": 1,
+          "pending": 0,
+          "contactslost": 5,
+          "notsent": 4
+        },
+        "deviceBreakdown": {
+          "open_device_type": {
+            "computer": 24,
+            "mobile": 5,
+            "unknown": 23
+          },
+          "click_device_type": {
+            "computer": 5,
+            "mobile": 3,
+            "unknown": 0
+          }
+        },
+        "failedToLoad": false,
+        "qualifierStats": {},
+        "ratios": {
+          "clickratio": 2.395,
+          "clickthroughratio": 15.385,
+          "deliveredratio": 99.701,
+          "openratio": 15.569,
+          "replyratio": 0,
+          "unsubscribedratio": 1.497,
+          "spamreportratio": 0,
+          "bounceratio": 0.299,
+          "hardbounceratio": 0,
+          "softbounceratio": 0.299,
+          "contactslostratio": 1.493,
+          "pendingratio": 0,
+          "notsentratio": 1.18
+        }
+      },
+      "styleSettings": {
+        "background_color": "#FFFFFF",
+        "background_image": null,
+        "background_image_type": null,
+        "body_border_color": null,
+        "body_border_color_choice": null,
+        "body_border_width": "1",
+        "body_color": "#ffffff",
+        "color_picker_favorite1": null,
+        "color_picker_favorite2": null,
+        "color_picker_favorite3": null,
+        "color_picker_favorite4": null,
+        "color_picker_favorite5": null,
+        "color_picker_favorite6": null,
+        "email_body_padding": null,
+        "email_body_width": null,
+        "heading_one_font": {
+          "bold": null,
+          "color": null,
+          "font": null,
+          "font_style": {},
+          "italic": null,
+          "size": "30",
+          "underline": null
+        },
+        "heading_two_font": {
+          "bold": null,
+          "color": null,
+          "font": null,
+          "font_style": {},
+          "italic": null,
+          "size": "22",
+          "underline": null
+        },
+        "links_font": {
+          "bold": false,
+          "color": "#d68225",
+          "font": null,
+          "font_style": {},
+          "italic": false,
+          "size": null,
+          "underline": true
+        },
+        "primary_accent_color": null,
+        "primary_font": "Verdana, sans-serif",
+        "primary_font_color": "#FFFFFF",
+        "primary_font_line_height": "125%",
+        "primary_font_size": "13",
+        "secondary_accent_color": null,
+        "secondary_font": "Verdana, sans-serif",
+        "secondary_font_color": "#23496d",
+        "secondary_font_line_height": null,
+        "secondary_font_size": "12",
+        "use_email_client_default_settings": false,
+        "user_module_defaults": {
+          "button_email": {
+            "background_color": "#d68225",
+            "corner_radius": 0,
+            "font": "Verdana, sans-serif",
+            "font_color": "#ffffff",
+            "font_size": 16,
+            "font_style": {
+              "color": "#ffffff",
+              "font": "Verdana, sans-serif",
+              "size": {
+                "units": "px",
+                "value": 16
+              },
+              "styles": {
+                "bold": false,
+                "italic": false,
+                "underline": false
+              }
+            }
+          },
+          "email_divider": {
+            "color": {
+              "color": "#FFFFFF",
+              "opacity": 100
+            },
+            "height": 1,
+            "line_type": "solid"
+          }
+        }
+      },
+      "subcategory": "batch",
+      "subject": "5 lessen uit 10 jaar ondernemen",
+      "subscription": 4916943,
+      "subscriptionName": "Marketing Informatie",
+      "teamPerms": [],
+      "templatePath": "@hubspot/email/dnd/informational.html",
+      "transactional": false,
+      "translations": {},
+      "unpublishedAt": 0,
+      "updated": 1693386285401,
+      "updatedById": 5501108,
+      "url": "https://nieuws.presult.nl/-temporary-slug-0e51a294-af15-444c-bd2a-cccaa4980dbf",
+      "useRssHeadlineAsSubject": false,
+      "userPerms": [],
+      "vidsExcluded": [1220251, 1956401, 1327051, 1837401],
+      "vidsIncluded": []
+    },
+    {
+      "ab": false,
+      "abHoursToWait": 4,
+      "abSampleSizeDefault": null,
+      "abSamplingDefault": null,
+      "abSuccessMetric": null,
+      "abTestPercentage": 50,
+      "abVariation": false,
+      "absoluteUrl": "https://nieuws.presult.nl/-temporary-slug-2adb41d9-c472-4b5a-b0a3-ce02a312b31b",
+      "allEmailCampaignIds": [269914967, 269915010],
+      "analyticsPageId": "129566368102",
+      "analyticsPageType": "email",
+      "archivedAt": 0,
+      "archivedInDashboard": false,
+      "audienceAccess": "PUBLIC",
+      "author": "patrick@presult.nl",
+      "authorName": "Patrick Riemers",
+      "blogRssSettings": null,
+      "canSpamSettingsId": 5370302028,
+      "categoryId": 2,
+      "contentAccessRuleIds": [],
+      "contentAccessRuleTypes": [],
+      "contentTypeCategory": 2,
+      "createPage": false,
+      "created": 1691756070656,
+      "createdById": 1603495,
+      "currentState": "AUTOMATED",
+      "currentlyPublished": true,
+      "customReplyTo": "",
+      "customReplyToEnabled": false,
+      "domain": "",
+      "emailBody": "{% content_attribute \"email_body\" %}{{ default_email_body }}{% end_content_attribute %}",
+      "emailCampaignGroupId": 269915011,
+      "emailNote": "",
+      "emailTemplateMode": "DRAG_AND_DROP",
+      "emailType": "AUTOMATED_EMAIL",
+      "feedbackSurveyId": null,
+      "flexAreas": {
+        "main": {
+          "boxFirstElementIndex": 0,
+          "boxLastElementIndex": 0,
+          "boxed": false,
+          "isSingleColumnFullWidth": true,
+          "sections": [
+            {
+              "columns": [
+                {
+                  "id": "builtin_column_0-0",
+                  "widgets": ["primary_rich_text_module", "footer_module"],
+                  "width": 12
+                }
+              ],
+              "id": "builtin_section-0",
+              "style": {
+                "backgroundType": "FULL",
+                "paddingBottom": "0px",
+                "paddingTop": "0px"
+              }
+            }
+          ]
+        }
+      },
+      "freezeDate": 1691756071000,
+      "fromName": "Patrick Riemers",
+      "hasContentAccessRules": false,
+      "htmlTitle": "",
+      "id": 129566368102,
+      "isCreatedFomSandboxSync": false,
+      "isGraymailSuppressionEnabled": false,
+      "isInstanceLayoutPage": false,
+      "isPublished": true,
+      "isRecipientFatigueSuppressionEnabled": null,
+      "language": "nl",
+      "layoutSections": {},
+      "liveDomain": "nieuws.presult.nl",
+      "mailingListsExcluded": [],
+      "mailingListsIncluded": [],
+      "maxRssEntries": 5,
+      "metaDescription": "",
+      "name": "WF - PatrickMailing - 1",
+      "pageExpiryEnabled": false,
+      "pageRedirected": false,
+      "pastMabExperimentIds": [],
+      "portalId": 1162114,
+      "previewKey": "wGiobSpH",
+      "primaryEmailCampaignId": 269915010,
+      "processingStatus": "",
+      "publishDate": 1691756092415,
+      "publishedAt": 1691756092358,
+      "publishedByEmail": "patrick@presult.nl",
+      "publishedById": 1603495,
+      "publishedByName": "Patrick Riemers",
+      "publishedUrl": "https://nieuws.presult.nl/-temporary-slug-2adb41d9-c472-4b5a-b0a3-ce02a312b31b",
+      "replyTo": "patrick@presult.nl",
+      "resolvedDomain": "nieuws.presult.nl",
+      "rssEmailByText": "By",
+      "rssEmailClickThroughText": "Read more &raquo;",
+      "rssEmailCommentText": "Comment &raquo;",
+      "rssEmailEntryTemplateEnabled": false,
+      "rssEmailImageMaxWidth": 0,
+      "rssEmailUrl": "",
+      "sections": {},
+      "securityState": "NONE",
+      "selected": 0,
+      "slug": "-temporary-slug-2adb41d9-c472-4b5a-b0a3-ce02a312b31b",
+      "smartEmailFields": null,
+      "state": "AUTOMATED",
+      "stats": {
+        "counters": {
+          "sent": 0
+        },
+        "deviceBreakdown": {},
+        "failedToLoad": false,
+        "qualifierStats": {},
+        "ratios": {
+          "clickratio": 0,
+          "clickthroughratio": 0,
+          "deliveredratio": 0,
+          "openratio": 0,
+          "replyratio": 0,
+          "unsubscribedratio": 0,
+          "spamreportratio": 0,
+          "bounceratio": 0,
+          "hardbounceratio": 0,
+          "softbounceratio": 0,
+          "contactslostratio": 0,
+          "pendingratio": 0,
+          "notsentratio": 0
+        }
+      },
+      "styleSettings": null,
+      "subcategory": "automated",
+      "subject": "{{ contact.hubspot_owner_id.firstname }}, wat is je grootste B2B sales uitdaging? ",
+      "subscription": 4916943,
+      "subscriptionName": "Marketing Informatie",
+      "teamPerms": [],
+      "templatePath": "@hubspot/email/dnd/Plain_email.html",
+      "transactional": false,
+      "translations": {},
+      "unpublishedAt": 0,
+      "updated": 1691756092426,
+      "updatedById": 1603495,
+      "url": "https://nieuws.presult.nl/-temporary-slug-2adb41d9-c472-4b5a-b0a3-ce02a312b31b",
+      "useRssHeadlineAsSubject": false,
+      "userPerms": [],
+      "vidsExcluded": [],
+      "vidsIncluded": []
+    }
+  ],
+  "offset": 0,
+  "total": 133,
+  "totalCount": 133
+}

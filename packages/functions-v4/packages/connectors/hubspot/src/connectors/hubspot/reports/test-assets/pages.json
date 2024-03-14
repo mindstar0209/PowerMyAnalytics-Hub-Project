@@ -1,0 +1,66 @@
+{
+  "offset": 220,
+  "total": 220,
+  "totals": {
+    "newVisitorRawViews": 10305,
+    "ctaViews": 10207,
+    "exitsPerPageview": 0.74794957472661,
+    "rawViews": 13168,
+    "pageTime": 443066,
+    "standardViews": 12506,
+    "ctaClicks": 140,
+    "ctaRate": 0.013716077201920251,
+    "pageBounceRate": 0.8562886388973345,
+    "ampViews": 662,
+    "exits": 9849,
+    "pageviewsMinusExits": 3319,
+    "pageBounces": 8449,
+    "timePerPageview": 133.4938234407954,
+    "entrances": 9867
+  },
+  "breakdowns": [
+    {
+      "meta": "Pinterest Checklist - Presult Academy",
+      "breakdown": "academy.presult.nl/pinterest-checklist-checkout",
+      "exits": 1,
+      "pageviewsMinusExits": 0,
+      "exitsPerPageview": 1,
+      "rawViews": 1,
+      "standardViews": 1
+    },
+    {
+      "meta": "Online marketing trainingen voor B2B marketeers - Presult Academy",
+      "breakdown": "academy.presult.nl/products/b2b-seo/categories/2147709150",
+      "pageviewsMinusExits": 1,
+      "rawViews": 1,
+      "pageTime": 17,
+      "timePerPageview": 17,
+      "standardViews": 1
+    },
+    {
+      "meta": "Online marketing trainingen voor B2B marketeers - Presult Academy",
+      "breakdown": "academy.presult.nl/products/b2b-seo/categories/2147709149",
+      "pageviewsMinusExits": 1,
+      "rawViews": 1,
+      "pageTime": 4,
+      "timePerPageview": 4,
+      "standardViews": 1
+    },
+    {
+      "meta": "[Vacature] Digital B2B Marketeer (37,5 uur)",
+      "breakdown": "blog.presult.nl/vacature-digital-b2b-marketeer",
+      "newVisitorRawViews": 225,
+      "exits": 222,
+      "pageviewsMinusExits": 15,
+      "exitsPerPageview": 0.9367088607594937,
+      "rawViews": 237,
+      "pageBounces": 209,
+      "pageTime": 1207,
+      "timePerPageview": 80.46666666666667,
+      "standardViews": 231,
+      "entrances": 221,
+      "pageBounceRate": 0.9457013574660633,
+      "ampViews": 6
+    }
+  ]
+}

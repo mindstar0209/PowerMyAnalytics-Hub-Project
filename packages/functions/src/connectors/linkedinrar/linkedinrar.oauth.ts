@@ -122,8 +122,8 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
       timeGranularity,
       influenceLevel: 'ANY',
       attributionLookbackWindow:
-        config.attributionLookBackWindow === undefined ? 'LAST_30_DAYS' : config.attributionLookBackWindow,
-      engagementType: config.engagementType === undefined ? 'IMPRESSION' : config.engagementType,
+        config.attributionLookBackWindow === '' ? 'LAST_30_DAYS' : config.attributionLookBackWindow,
+      engagementType: config.engagementType === '' ? 'IMPRESSION' : config.engagementType,
       // account: TODO need to add this option when is available (15.3.24)
     };
   }

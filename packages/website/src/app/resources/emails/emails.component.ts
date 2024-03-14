@@ -10,8 +10,8 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {DeleteEmailTemplate, TestEmailTemplate, UpdateEmailTemplate} from '@store/emails/emails.actions';
 import {EmailsStateModel, EmailTemplate, EmailTemplates} from '@store/emails/emails.state';
 import {UserModel} from '@pma/shared/types/user';
-import {ProgressComponent} from 'src/app/components/progress/progress.component';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 
 interface EmailTemplateExtended extends EmailTemplate {
   group: string;

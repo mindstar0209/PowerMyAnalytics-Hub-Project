@@ -11,6 +11,7 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {UserModel} from '@pma/shared/types/user';
@@ -22,7 +23,6 @@ import {RemoveExport, UpdateExportStatus, RunExportTask} from '@core/store/expor
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
 import {ExportScheduleParsed, parseExportSchedule} from '@shared/utils/schedule';
 import {ExportsService} from '../../../../../core/services/exports/exports.service';
-import {ProgressComponent} from 'src/app/components/progress/progress.component';
 
 @Component({
   selector: 'app-export-configuration',

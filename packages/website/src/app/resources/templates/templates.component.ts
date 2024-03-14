@@ -11,6 +11,7 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 import {TemplateImage, TemplateModel} from '../../../../../shared/types/template';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 import {AngularFireStorage} from '@angular/fire/compat/storage';
 import {cloneDeep} from 'lodash';
 import {TemplateDialogComponent} from './components/template-dialog/template-dialog.component';
@@ -19,7 +20,6 @@ import {TemplateAddDialogComponent} from './components/template-add-dialog/templ
 import {AddTemplate} from '@core/store/templates/templates.actions';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TemplateFileUploadService} from '@core/services/template-file-upload/templatefileupload.service';
-import {ProgressComponent} from 'src/app/components/progress/progress.component';
 
 @Component({
   selector: 'app-templates',

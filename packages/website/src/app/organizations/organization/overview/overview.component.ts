@@ -15,8 +15,8 @@ import {SyncTemplateStatuses} from '@core/store/connectors/connectors.actions';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {EntityLogModel} from '@pma/shared/types/logs';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
-import {ProgressComponent} from 'src/app/components/progress/progress.component';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 
 interface Step {
   isCompleted: boolean;

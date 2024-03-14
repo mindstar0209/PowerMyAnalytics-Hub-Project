@@ -18,6 +18,7 @@ import {
   effectiveStatus,
   imagesFields,
   insightsFields,
+  lengthLimitedFields,
   liveBreakdowns,
   liveBreakdownsFields,
   liveBreakdownsFieldsSemanticType,
@@ -1189,6 +1190,22 @@ export class FacebookAdsConnector extends MigratedDataConnector<
 
       filteredData.forEach(datum => (datum.account_status = accountStatus[statuses[datum[this.configMainKey]]]));
     }
+
+    // validate the data not excited predefined length of fields
+    filteredData = filteredData.map(datum => {
+      for (const key in lengthLimitedFields) {
+        if (key in datum) {
+          if (datum[key].length > lengthLimitedFields[key]) {
+            console.error(
+              `Field "${key}" exceeds the limit (${lengthLimitedFields[key]} characters). Value "${datum[key]}" cropped.`
+            );
+            datum[key] = datum[key].substring(0, lengthLimitedFields[key]);
+          }
+        }
+      }
+
+      return datum;
+    });
 
     return filteredData;
   }

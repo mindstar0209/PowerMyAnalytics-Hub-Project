@@ -191,7 +191,7 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
     const accountId = await this.getId(token);
     return {
       id: accountId,
-      name: 'null',
+      name: `Business Manager - ${accountId}`,
       email: null,
       photoURL: null,
     };

@@ -173,7 +173,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
     const configs = {[this.mainKey]: account.id, attributionLookBackWindow: '', engagementType: ''};
 
     const tasks: Dictionary<Omit<LinkedInRARReportDataConfig, keyof ReportDataConfig>[]> = {};
-    tasks['businessManagerAccount'] = [configs];
+    this.reportTypes.forEach(t => (tasks[t] = [configs]));
 
     return tasks;
   }

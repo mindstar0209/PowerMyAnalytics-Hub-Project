@@ -154,6 +154,7 @@ export class FacebookAdsConnector extends Connector<FacebookAccount> {
       filteredData.forEach(datum => (datum.account_status = accountStatus[statuses[datum[this.config.mainKeys[0]]]]));
     }
 
+    // validate the data not excited predefined length of fields
     filteredData = filteredData.map(datum => {
       for (const key in lengthLimitedFields) {
         if (key in datum) {

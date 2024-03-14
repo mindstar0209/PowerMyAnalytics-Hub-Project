@@ -149,7 +149,8 @@ describe('Billing', () => {
 
             const result = calculateBilling(newOrganization, newPricing);
 
-            const billedDataSources = dataSources - (plan.dataSources || 0);
+            // When plan.dataSources is not defined, the organization is not billed for data sources
+            const billedDataSources = dataSources - (plan.dataSources || dataSources);
             const estimatedDataSourcesPrice =
               billedDataSources * calculateAddonPrice(billedDataSources, dataSourceAddon, isYearly);
             const estimatedPrice = plan.dataSources ? price + estimatedDataSourcesPrice : price;

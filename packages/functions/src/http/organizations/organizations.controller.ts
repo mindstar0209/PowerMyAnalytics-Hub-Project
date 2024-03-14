@@ -342,12 +342,15 @@ export class OrganizationsController {
   }
 
   static async accountJobs(req: Request, res: Response) {
-    const connector = req.query.connector;
+    const connector = [
+      req.query.connector,
+      `connectors-${(req.query.connector as string).replace(/_/g, '-')}-scheduler`,
+    ];
     const accountId = req.accountSnapshot.id;
 
     // Google My Business tasks are created in the account level, not the organization level;
     let usageKey = req.query.key as string;
-    if (connector === 'google_mybusiness') {
+    if (connector.includes('google_mybusiness')) {
       const myBusinessAccounts =
         (req.accountSnapshot.get('myBusinessAccounts') as GoogleAccount['myBusinessAccounts']) || [];
       const relevantAccount = myBusinessAccounts.find((a: any) => usageKey in a.locations);
@@ -360,7 +363,7 @@ export class OrganizationsController {
 
     const querySearch = `%${usageKey}%`;
     const query =
-      'SELECT `date`, `start`, `end`, `subType`, `finishDate`, `status` FROM `pma-meta`.`jobs` WHERE refId = ? AND type = ? AND subType NOT IN ("config", "converage", "report") AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
+      'SELECT `date`, `start`, `end`, `subType`, `finishDate`, `status` FROM `pma-meta`.`jobs` WHERE refId = ? AND type IN ? AND subType NOT IN ("config", "coverage", "report") AND `query` LIKE ? ORDER BY `jobs`.`id` DESC';
     const rows = await sql.query(query, [[accountId], [connector], [querySearch]]);
 
     res.json(rows);

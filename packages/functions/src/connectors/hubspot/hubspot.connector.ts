@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
@@ -62,7 +62,7 @@ export interface HubSpotCustomObject {
   properties: HubSpotCustomProperty[];
 }
 
-export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuthProvider> {
+export class HubSpotConnector extends MigratedDataConnector<HubSpotAccount, HubSpotOAuthProvider> {
   lifetimeReporting: any = {
     lists: ['date', ['list_id']],
     emails_stats: ['date', ['reportId']],

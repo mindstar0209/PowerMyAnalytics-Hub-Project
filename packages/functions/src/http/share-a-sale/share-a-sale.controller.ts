@@ -36,7 +36,7 @@ export class ShareASaleController {
     try {
       await ref.transaction(
         (currentData: any) => {
-          if (currentData && currentData.time === requestTimeStamp) {
+          if (currentData?.time === requestTimeStamp) {
             return;
           } else {
             return {subscriptionId: subscriptionId, time: requestTimeStamp};

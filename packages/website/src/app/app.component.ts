@@ -220,11 +220,9 @@ export class AppComponent implements OnInit {
             this.loaderDialog = this.dialog.open(ProgressComponent, {
               panelClass: 'custom-loading-dialog',
             });
-          } else {
-            if (this.loaderDialog) {
-              this.loaderDialog.close();
-              delete this.loaderDialog;
-            }
+          } else if (this.loaderDialog) {
+            this.loaderDialog.close();
+            delete this.loaderDialog;
           }
         })
       )

@@ -79,10 +79,8 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
                 this.loaderDialog.close();
               }
             }, 5000);
-          } else {
-            if (this.loaderDialog) {
-              this.loaderDialog.close();
-            }
+          } else if (this.loaderDialog) {
+            this.loaderDialog.close();
           }
         })
       )

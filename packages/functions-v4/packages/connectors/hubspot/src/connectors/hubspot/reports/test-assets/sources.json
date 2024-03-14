@@ -1,0 +1,108 @@
+{
+  "2021-04-27": [
+    {
+      "breakdown": "direct",
+      "visits": 7,
+      "visitors": 4,
+      "pageviewsMinusExits": 13,
+      "returningVisits": 3,
+      "rawViews": 13,
+      "standardViews": 13,
+      "bounces": 5,
+      "time": 1963,
+      "timePerSession": 280.42857142857144,
+      "pageviewsPerSession": 1.8571428571428572,
+      "bounceRate": 0.7142857142857143,
+      "newVisitorSessionRate": 0.5714285714285714
+    },
+    {
+      "breakdown": "organic",
+      "visits": 14,
+      "visitors": 14,
+      "pageviewsMinusExits": 18,
+      "returningVisits": 0,
+      "rawViews": 18,
+      "standardViews": 18,
+      "bounces": 10,
+      "time": 3177,
+      "timePerSession": 226.92857142857142,
+      "pageviewsPerSession": 1.2857142857142858,
+      "bounceRate": 0.7142857142857143,
+      "newVisitorSessionRate": 1
+    }
+  ],
+  "2021-04-28": [
+    {
+      "breakdown": "direct",
+      "visits": 11,
+      "visitors": 3,
+      "pageviewsMinusExits": 29,
+      "returningVisits": 8,
+      "rawViews": 29,
+      "standardViews": 29,
+      "bounces": 6,
+      "time": 1968,
+      "timePerSession": 178.9090909090909,
+      "pageviewsPerSession": 2.6363636363636362,
+      "bounceRate": 0.5454545454545454,
+      "newVisitorSessionRate": 0.2727272727272727
+    },
+    {
+      "breakdown": "email",
+      "visits": 1,
+      "pageviewsMinusExits": 2,
+      "returningVisits": 1,
+      "rawViews": 2,
+      "standardViews": 2,
+      "time": 3,
+      "timePerSession": 3,
+      "pageviewsPerSession": 2
+    },
+    {
+      "breakdown": "offline",
+      "subscribers": 1,
+      "contacts": 1
+    },
+    {
+      "breakdown": "organic",
+      "visits": 26,
+      "visitors": 21,
+      "pageviewsMinusExits": 29,
+      "returningVisits": 5,
+      "rawViews": 29,
+      "standardViews": 29,
+      "bounces": 24,
+      "time": 1984,
+      "timePerSession": 76.3076923076923,
+      "pageviewsPerSession": 1.1153846153846154,
+      "bounceRate": 0.9230769230769231,
+      "newVisitorSessionRate": 0.8076923076923077
+    },
+    {
+      "breakdown": "paid-social",
+      "visits": 1,
+      "visitors": 1,
+      "pageviewsMinusExits": 1,
+      "returningVisits": 0,
+      "rawViews": 1,
+      "standardViews": 1,
+      "bounces": 1,
+      "pageviewsPerSession": 1,
+      "bounceRate": 1,
+      "newVisitorSessionRate": 1
+    },
+    {
+      "breakdown": "referrals",
+      "visits": 1,
+      "visitors": 1,
+      "pageviewsMinusExits": 1,
+      "returningVisits": 0,
+      "rawViews": 1,
+      "standardViews": 1,
+      "bounces": 1,
+      "pageviewsPerSession": 1,
+      "bounceRate": 1,
+      "newVisitorSessionRate": 1
+    }
+  ]
+}

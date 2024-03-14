@@ -62,12 +62,12 @@ export class AffiliateDialogComponent extends BaseComponent implements OnInit {
         amountControl?.setValidators([
           Validators.required,
           Validators.pattern(/^\d+(\.\d{1,2})?$/),
-          Validators.min(0.0),
+          Validators.min(0.1),
           Validators.max(3000),
         ]);
       } else {
         // Set the amount to 0.00 and remove validators for 'lead' type
-        amountControl?.setValue(0.0);
+        amountControl?.setValue('0.0');
         amountControl?.setValidators(null);
       }
       amountControl?.updateValueAndValidity(); // Update the validity of the 'amount' control
@@ -86,11 +86,12 @@ export class AffiliateDialogComponent extends BaseComponent implements OnInit {
       sscid: this.form.get('clickId.sscid')?.value,
       amount: this.form.get('subscription.amount')?.value,
       transtype: this.form.get('affiliate.type')?.value,
+      affiliateId: this.form.get('affiliate.affiliateId')?.value,
     };
 
     try {
-      const response: any = await this.affiliateService.newTransaction(params);
-      if (response.status === 200) {
+      const response = await this.affiliateService.newTransaction(params);
+      if (response) {
         this.snackBar.open(`Successfully submitted`, 'Close', {
           duration: 3000,
         });

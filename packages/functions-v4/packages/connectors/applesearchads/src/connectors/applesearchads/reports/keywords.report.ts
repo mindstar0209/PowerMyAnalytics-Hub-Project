@@ -21,17 +21,18 @@ export class AppleSearchAdsKeywordsReport extends AppleSearchAdsBaseInsightsRepo
     }
 
     return res
-      .map((campaign: any) => {
-        const campaignId = campaign.metadata.campaignId;
-        const adGroupId = campaign.metadata.adGroupId;
-        const orgId = campaign.metadata.orgId;
-        const keywordId = campaign.metadata.keywordId;
-        const keyword = campaign.metadata.keyword;
-        const keywordStatus = campaign.metadata.keywordStatus;
-        const keywordDisplayStatus = campaign.metadata.keywordDisplayStatus;
+      .map((ck: any) => {
+        const campaignId = ck.metadata.campaignId;
+        const adGroupId = ck.metadata.adGroupId;
+        const orgId = ck.metadata.orgId;
+        const keywordId = ck.metadata.keywordId;
+        const keyword = ck.metadata.keyword;
+        const keywordStatus = ck.metadata.keywordStatus;
+        const keywordDisplayStatus = ck.metadata.keywordDisplayStatus;
+        const bidAmount = ck.metadata.bidAmount.amount;
         // When no data provided by the API only the date field return
-        if (Object.keys(campaign.granularity[0]).length > 1) {
-          return campaign.granularity.map((datum: any) => {
+        if (Object.keys(ck.granularity[0]).length > 1) {
+          return ck.granularity.map((datum: any) => {
             datum.campaignId = campaignId;
             datum.adGroupId = adGroupId;
             datum.orgId = orgId;
@@ -39,6 +40,7 @@ export class AppleSearchAdsKeywordsReport extends AppleSearchAdsBaseInsightsRepo
             datum.keyword = keyword;
             datum.keywordStatus = keywordStatus;
             datum.keywordDisplayStatus = keywordDisplayStatus;
+            datum.bidAmount = bidAmount;
             delete datum.avgCPT;
             delete datum.avgCPA;
             delete datum.conversionRate;
@@ -46,10 +48,26 @@ export class AppleSearchAdsKeywordsReport extends AppleSearchAdsBaseInsightsRepo
             return datum;
           });
         } else {
-          // padding only on first page with start and end date
+          // returns only dimensions data when no daily data
+          const keywordDimension = {
+            campaignId,
+            adGroupId,
+            orgId,
+            keyword,
+            keywordId,
+            keywordStatus,
+            keywordDisplayStatus,
+            bidAmount,
+          };
           return [
-            {date: toShortISO(dateRange.start), campaignId, adGroupId, orgId, keywordId},
-            {date: toShortISO(dateRange.end), campaignId, adGroupId, orgId, keywordId},
+            {
+              date: toShortISO(dateRange.start),
+              ...keywordDimension,
+            },
+            {
+              date: toShortISO(dateRange.end),
+              ...keywordDimension,
+            },
           ];
         }
       })

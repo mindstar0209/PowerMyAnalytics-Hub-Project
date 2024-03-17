@@ -146,7 +146,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
             datum[key] = obj[key];
           });
           datum.currencyCode = datum.averageDealSize.currencyCode;
-          datum.pipelineAmountg = Number(datum.opportunityAmount.amount);
+          datum.pipelineAmount = Number(datum.opportunityAmount.amount);
           datum.revenueWon = Number(datum.revenueWon.amount);
           datum.adSpend = Number(datum.adSpend.amount);
 

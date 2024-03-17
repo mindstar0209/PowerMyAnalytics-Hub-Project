@@ -1,0 +1,28 @@
+[
+  {
+    "name": "averageDealSize",
+    "tables": ["businessManagerAccount, campaigns"],
+    "label": "Average Deal Size",
+    "description": "",
+    "formula": "AVG(revenueWon / closedWonOpportunities)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "averageDaysToClose",
+    "tables": ["businessManagerAccount, campaigns"],
+    "label": "Average Days Close",
+    "description": "",
+    "formula": "AVG(averageDaysToClose)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  }
+]

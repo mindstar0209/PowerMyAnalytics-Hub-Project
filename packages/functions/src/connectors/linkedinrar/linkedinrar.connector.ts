@@ -21,7 +21,7 @@ export interface LinkedInRARSubAccount {
 }
 
 export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, LinkedInRAROAuthProvider> {
-  title = 'LinkedIn Enterprise';
+  title = 'LinkedIn Business Manager';
 
   dontFetch = new Set<LinkedinRARType>(['campaigns']);
   tablesPriority = ['businessManagerAccount', 'campaigns'];
@@ -54,7 +54,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
       LAST_90_DAYS: '90 Days',
       LAST_180_DAYS: '180 Days',
     };
-    const windows: Dictionary<string> = {'': 'Default - 30 Day', ...attributionLookBackWindow};
+    const windows: Dictionary<string> = {'': 'Default - 180 Days', ...attributionLookBackWindow};
 
     return windows;
   }
@@ -118,12 +118,12 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
           datum.date = this.dateString(datum.dateRange.start);
           datum.endDate = this.dateString(datum.dateRange.end);
           datum.currencyCode = datum.averageDealSize.currencyCode;
-          datum.averageDealSize = Number(datum.averageDealSize.amount);
-          datum.opportunityAmount = Number(datum.opportunityAmount.amount);
+          datum.pipelineAmount = Number(datum.opportunityAmount.amount);
           datum.revenueWon = Number(datum.revenueWon.amount);
           datum.adSpend = Number(datum.adSpend.amount);
 
           delete datum.dateRange;
+          delete datum.averageDealSize;
           delete datum.revenueAttributionMetricErrors;
           delete datum.revenueAttributionMetricWarnings;
           delete datum.groupByValues;
@@ -146,12 +146,12 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
             datum[key] = obj[key];
           });
           datum.currencyCode = datum.averageDealSize.currencyCode;
-          datum.averageDealSize = Number(datum.averageDealSize.amount);
-          datum.opportunityAmount = Number(datum.opportunityAmount.amount);
+          datum.pipelineAmount = Number(datum.opportunityAmount.amount);
           datum.revenueWon = Number(datum.revenueWon.amount);
           datum.adSpend = Number(datum.adSpend.amount);
 
           delete datum.dateRange;
+          delete datum.averageDealSize;
           delete datum.groupByValues;
           delete datum.revenueAttributionMetricErrors;
           delete datum.revenueAttributionMetricWarnings;

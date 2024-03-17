@@ -5,6 +5,12 @@ export interface DatabaseServiceConfigModel {
   password: string;
   connectionLimit?: number;
   connectTimeout?: number;
+  ssl?: {
+    ca: string;
+    key: string;
+    cert: string;
+  };
+  port?: number;
 }
 
 export const DatabaseServiceConfig: DatabaseServiceConfigModel = {

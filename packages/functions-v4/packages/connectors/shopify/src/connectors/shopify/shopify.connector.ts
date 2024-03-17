@@ -13,6 +13,7 @@ import {ShopifyLineItemsReport} from './reports/line_items.report';
 import {ShopifyInventoryReport} from './reports/inventory.report';
 import {ShopifyInventoryVariationsReport} from './reports/inventory_variations.report';
 import {Storage} from '@google-cloud/storage';
+import {BaseShopifyOrdersAndLineItemsReport} from './reports/_baseOrdersAndLineItemsReport';
 
 export class ShopifyConnector extends Connector<ShopifyAccount> {
   type = 'shopify';
@@ -28,6 +29,7 @@ export class ShopifyConnector extends Connector<ShopifyAccount> {
 
   reports = [
     new ShopifyOrdersReport(),
+    new BaseShopifyOrdersAndLineItemsReport(),
     new ShopifyOrdersDimensionsReport(),
     new ShopifyInventoryReport(),
     new ShopifyInventoryVariationsReport(),

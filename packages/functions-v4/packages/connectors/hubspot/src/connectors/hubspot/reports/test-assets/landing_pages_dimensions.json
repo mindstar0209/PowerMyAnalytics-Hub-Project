@@ -1,0 +1,919 @@
+{
+  "limit": 1000,
+  "objects": [
+    {
+      "ab": false,
+      "ab_variation": false,
+      "absolute_url": "https://grow.presult.nl/lp-mailinglijst-patrick",
+      "analytics_page_id": "129566392332",
+      "analytics_page_type": "landing-page",
+      "archived_at": 0,
+      "archived_in_dashboard": false,
+      "attached_stylesheets": [],
+      "audience_access": "PUBLIC",
+      "author": "patrick@presult.nl",
+      "author_name": "Patrick Riemers",
+      "author_username": "patrick@presult.nl",
+      "blueprint_type_id": 0,
+      "campaign": "2e09aaeb-40c6-43e5-baa5-625c9a1ae8f8",
+      "campaign_name": "PR-Social-Selling",
+      "campaign_utm": "PR-Social-Selling",
+      "category": 1,
+      "category_id": 1,
+      "cloned_from": 115727955015,
+      "content_access_rule_ids": [],
+      "content_access_rule_types": [],
+      "content_type_category": 1,
+      "content_type_category_id": 1,
+      "created": 1691755233243,
+      "created_by_id": 1603495,
+      "created_time": 1691755233243,
+      "css": {},
+      "css_text": "",
+      "current_state": "PUBLISHED",
+      "currently_published": true,
+      "domain": "",
+      "featured_image": "",
+      "featured_image_alt_text": "",
+      "featured_image_height": 0,
+      "featured_image_length": 0,
+      "featured_image_width": 0,
+      "flex_areas": {},
+      "freeze_date": 1691756159899,
+      "has_content_access_rules": false,
+      "has_user_changes": true,
+      "html_title": "Mailinglijst Patrick",
+      "id": 129566392332,
+      "is_draft": false,
+      "is_instance_layout_page": false,
+      "is_published": true,
+      "keywords": [],
+      "label": "LP - Mailinglijst Patrick",
+      "landing_page": true,
+      "layout_sections": {
+        "body_dnd_area": {
+          "cell": false,
+          "cells": [],
+          "css_class": "",
+          "css_id": "",
+          "css_id_str": "",
+          "css_style": "",
+          "editable": false,
+          "id": "body_dnd_area",
+          "is_container": false,
+          "is_content_overridden": false,
+          "is_in_container": false,
+          "label": "Main Content",
+          "language_overrides_deprecated": {},
+          "name": "body_dnd_area",
+          "order": 0,
+          "params": {},
+          "root": false,
+          "row": false,
+          "row_meta_data": [
+            {
+              "css_class": "dnd-section",
+              "styles": {
+                "force_full_width_section": false
+              }
+            },
+            {
+              "css_class": "dnd-section",
+              "styles": {
+                "force_full_width_section": false
+              }
+            },
+            {
+              "css_class": "dnd-section",
+              "styles": {
+                "breakpoint_styles": {
+                  "default": {
+                    "hidden": false
+                  }
+                },
+                "force_full_width_section": false
+              }
+            },
+            {
+              "css_class": "dnd-section"
+            },
+            {
+              "css_class": "dnd-section"
+            },
+            {
+              "css_class": "dnd-section"
+            },
+            {
+              "css_class": "dnd-section",
+              "styles": {
+                "force_full_width_section": false
+              }
+            },
+            {
+              "css_class": "dnd-section"
+            },
+            {
+              "css_class": "dnd-section",
+              "styles": {
+                "breakpoint_styles": {
+                  "default": {
+                    "padding": {
+                      "bottom": {
+                        "units": "px",
+                        "value": 20
+                      },
+                      "top": {
+                        "units": "px",
+                        "value": 40
+                      }
+                    }
+                  },
+                  "mobile": {
+                    "padding": {
+                      "left": {
+                        "units": "px",
+                        "value": 20
+                      },
+                      "right": {
+                        "units": "px",
+                        "value": 20
+                      }
+                    }
+                  }
+                },
+                "max_width_section_centering": 1000
+              }
+            },
+            {
+              "css_class": "dnd-section",
+              "styles": {
+                "breakpoint_styles": {
+                  "default": {
+                    "padding": {
+                      "bottom": {
+                        "units": "px",
+                        "value": 20
+                      }
+                    }
+                  }
+                },
+                "force_full_width_section": false
+              }
+            },
+            {
+              "css_class": "dnd-section",
+              "styles": {
+                "force_full_width_section": false
+              }
+            }
+          ],
+          "rows": [
+            {
+              "0": {
+                "cell": false,
+                "cells": [],
+                "css_class": "",
+                "css_id": "",
+                "css_id_str": "",
+                "css_style": "",
+                "editable": false,
+                "id": "body_dnd_area-column-1",
+                "is_container": false,
+                "is_content_overridden": false,
+                "is_in_container": false,
+                "language_overrides_deprecated": {},
+                "name": "body_dnd_area-column-1",
+                "order": 0,
+                "params": {
+                  "css_class": "dnd-column"
+                },
+                "root": false,
+                "row": false,
+                "row_meta_data": [
+                  {
+                    "css_class": "dnd-row"
+                  }
+                ],
+                "rows": [
+                  {
+                    "0": {
+                      "cell": false,
+                      "cells": [],
+                      "css_class": "",
+                      "css_id": "",
+                      "css_id_str": "",
+                      "css_style": "",
+                      "editable": false,
+                      "id": "body_dnd_area-module-2",
+                      "is_container": false,
+                      "is_content_overridden": false,
+                      "is_in_container": false,
+                      "language_overrides_deprecated": {},
+                      "name": "body_dnd_area-module-2",
+                      "order": 0,
+                      "params": {
+                        "css_class": "dnd-module",
+                        "ctas": [],
+                        "fixed": true,
+                        "logo_default": {
+                          "alt": "PR_logo_pay-off2",
+                          "height": 400,
+                          "loading": "disabled",
+                          "max_height": 200,
+                          "max_width": 200,
+                          "size_type": "auto_custom_max",
+                          "src": "https://grow.presult.nl/hubfs/PR_logo_pay-off2.svg",
+                          "width": 400
+                        },
+                        "logo_link": {
+                          "no_follow": false,
+                          "open_in_new_tab": false,
+                          "url": {
+                            "href": "https://www.presult.nl",
+                            "type": "EXTERNAL"
+                          }
+                        },
+                        "logo_scroll": {
+                          "alt": "PR_logo_pay-off2",
+                          "height": 400,
+                          "loading": "lazy",
+                          "max_height": 200,
+                          "max_width": 200,
+                          "size_type": "auto_custom_max",
+                          "src": "https://1162114.fs1.hubspotusercontent-na1.net/hubfs/1162114/PR_logo_pay-off2.svg",
+                          "width": 400
+                        },
+                        "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Nav Min 01",
+                        "schema_version": 2,
+                        "smart_objects": [],
+                        "smart_type": "NOT_SMART",
+                        "transparent": false,
+                        "wrap_field_tag": "div"
+                      },
+                      "root": false,
+                      "row": false,
+                      "row_meta_data": [],
+                      "rows": [],
+                      "type": "custom_widget",
+                      "w": 12,
+                      "widgets": [],
+                      "x": 0
+                    }
+                  }
+                ],
+                "type": "cell",
+                "w": 12,
+                "widgets": [],
+                "x": 0
+              }
+            },
+            {
+              "0": {
+                "cell": false,
+                "cells": [],
+                "css_class": "",
+                "css_id": "",
+                "css_id_str": "",
+                "css_style": "",
+                "editable": false,
+                "id": "body_dnd_area-module-3",
+                "is_container": false,
+                "is_content_overridden": false,
+                "is_in_container": false,
+                "label": "SR Hero 01",
+                "language_overrides_deprecated": {},
+                "name": "body_dnd_area-module-3",
+                "order": 0,
+                "params": {
+                  "css_class": "dnd-module",
+                  "design_settings": {
+                    "background_image": {
+                      "background_position": "MIDDLE_CENTER",
+                      "background_size": "cover",
+                      "src": "https://1162114.fs1.hubspotusercontent-na1.net/hubfs/1162114/Landing%20pages/Sales%20enablement%20header.jpg"
+                    },
+                    "background_overlay_color": {
+                      "color": "#33323D",
+                      "opacity": 10
+                    }
+                  },
+                  "height": "small",
+                  "overrideable": true,
+                  "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Hero 01",
+                  "schema_version": 2,
+                  "smart_objects": [],
+                  "smart_type": "NOT_SMART",
+                  "widget_name": "SR Hero 01",
+                  "wrap_field_tag": "div"
+                },
+                "root": false,
+                "row": false,
+                "row_meta_data": [],
+                "rows": [],
+                "styles": {
+                  "breakpoint_styles": {
+                    "default": {
+                      "hidden": true
+                    }
+                  }
+                },
+                "type": "custom_widget",
+                "w": 12,
+                "widgets": [],
+                "x": 0
+              }
+            },
+            {
+              "0": {
+                "cell": false,
+                "cells": [],
+                "css_class": "",
+                "css_id": "",
+                "css_id_str": "",
+                "css_style": "",
+                "editable": false,
+                "id": "cell_1676387806455",
+                "is_container": false,
+                "is_content_overridden": false,
+                "is_in_container": false,
+                "language_overrides_deprecated": {},
+                "name": "cell_1676387806455",
+                "order": 0,
+                "params": {
+                  "css_class": "dnd-column"
+                },
+                "root": false,
+                "row": false,
+                "row_meta_data": [
+                  {
+                    "css_class": "dnd-row"
+                  }
+                ],
+                "rows": [
+                  {
+                    "0": {
+                      "cell": false,
+                      "cells": [],
+                      "css_class": "",
+                      "css_id": "",
+                      "css_id_str": "",
+                      "css_style": "",
+                      "editable": false,
+                      "id": "body_dnd_area-module-4",
+                      "is_container": false,
+                      "is_content_overridden": false,
+                      "is_in_container": false,
+                      "label": "SR Clients Carousel 01",
+                      "language_overrides_deprecated": {},
+                      "name": "body_dnd_area-module-4",
+                      "order": 0,
+                      "params": {
+                        "css_class": "dnd-module",
+                        "heading": [
+                          {
+                            "heading": "Tevreden B2B klanten",
+                            "heading_align": "auto",
+                            "heading_color": "auto",
+                            "heading_color_custom": {
+                              "color": "#30343b",
+                              "opacity": 100
+                            },
+                            "heading_display_size": "auto",
+                            "heading_size": "2"
+                          }
+                        ],
+                        "overrideable": true,
+                        "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Clients Carousel 01",
+                        "schema_version": 2,
+                        "smart_objects": [],
+                        "smart_type": "NOT_SMART",
+                        "widget_name": "SR Clients Carousel 01",
+                        "wrap_field_tag": "div"
+                      },
+                      "root": false,
+                      "row": false,
+                      "row_meta_data": [],
+                      "rows": [],
+                      "styles": {
+                        "breakpoint_styles": {
+                          "default": {
+                            "hidden": true
+                          }
+                        }
+                      },
+                      "type": "custom_widget",
+                      "w": 12,
+                      "widgets": [],
+                      "x": 0
+                    }
+                  }
+                ],
+                "type": "cell",
+                "w": 12,
+                "widgets": [],
+                "x": 0
+              }
+            }
+          ],
+          "type": "cell",
+          "w": 12,
+          "widgets": [],
+          "x": 0
+        },
+        "site_footer": {
+          "cell": false,
+          "cells": [],
+          "css_class": "",
+          "css_id": "",
+          "css_id_str": "",
+          "css_style": "",
+          "editable": false,
+          "id": "site_footer",
+          "is_container": false,
+          "is_content_overridden": false,
+          "is_in_container": false,
+          "label": "Modules here will appear on the bottom of every page",
+          "language_overrides_deprecated": {},
+          "name": "site_footer",
+          "order": 0,
+          "params": {},
+          "root": false,
+          "row": false,
+          "row_meta_data": [],
+          "rows": [],
+          "type": "cell",
+          "w": 12,
+          "widgets": [],
+          "x": 0
+        }
+      },
+      "live_domain": "grow.presult.nl",
+      "mab": false,
+      "mab_master": false,
+      "mab_variant": false,
+      "meta_description": "mock meta description",
+      "meta": {
+        "keywords": [],
+        "page_redirected": false,
+        "header": null,
+        "published_by_id": 1603495,
+        "allowed_slug_conflict": false,
+        "link_rel_canonical_url": null,
+        "page_expiry_enabled": false,
+        "page_expiry_date": null,
+        "page_expiry_redirect_id": null,
+        "page_expiry_redirect_url": null,
+        "deleted_by": null,
+        "state_when_deleted": null,
+        "cloned_from": 115727955015,
+        "staged_from": null,
+        "personas": [],
+        "compose_body": null,
+        "featured_image": "",
+        "use_featured_image": false,
+        "featured_image_alt_text": "",
+        "featured_image_width": 0,
+        "featured_image_height": 0,
+        "publish_timezone_offset": null,
+        "theme_settings_values": null,
+        "layout_sections": {
+          "body_dnd_area": {
+            "cell": false,
+            "cells": [],
+            "css_class": "",
+            "css_id": "",
+            "css_id_str": "",
+            "css_style": "",
+            "editable": false,
+            "id": "body_dnd_area",
+            "is_container": false,
+            "is_content_overridden": false,
+            "is_in_container": false,
+            "label": "Main Content",
+            "language_overrides": {},
+            "name": "body_dnd_area",
+            "order": 0,
+            "params": {},
+            "root": false,
+            "row": false,
+            "row_meta_data": [
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "force_full_width_section": false
+                }
+              },
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "force_full_width_section": false
+                }
+              },
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "breakpoint_styles": {
+                    "default": {
+                      "background_layers": [],
+                      "hidden": false
+                    }
+                  },
+                  "force_full_width_section": false
+                }
+              },
+              {
+                "css_class": "dnd-section"
+              },
+              {
+                "css_class": "dnd-section"
+              },
+              {
+                "css_class": "dnd-section"
+              },
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "force_full_width_section": false
+                }
+              },
+              {
+                "css_class": "dnd-section"
+              },
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "breakpoint_styles": {
+                    "default": {
+                      "background_layers": [],
+                      "padding": {
+                        "bottom": {
+                          "units": "px",
+                          "value": 20
+                        },
+                        "top": {
+                          "units": "px",
+                          "value": 40
+                        }
+                      }
+                    },
+                    "mobile": {
+                      "background_layers": [],
+                      "padding": {
+                        "left": {
+                          "units": "px",
+                          "value": 20
+                        },
+                        "right": {
+                          "units": "px",
+                          "value": 20
+                        }
+                      }
+                    }
+                  },
+                  "max_width_section_centering": 1000
+                }
+              },
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "breakpoint_styles": {
+                    "default": {
+                      "background_layers": [],
+                      "padding": {
+                        "bottom": {
+                          "units": "px",
+                          "value": 20
+                        }
+                      }
+                    }
+                  },
+                  "force_full_width_section": false
+                }
+              },
+              {
+                "css_class": "dnd-section",
+                "styles": {
+                  "force_full_width_section": false
+                }
+              }
+            ],
+            "rows": [
+              {
+                "0": {
+                  "cell": false,
+                  "cells": [],
+                  "css_class": "",
+                  "css_id": "",
+                  "css_id_str": "",
+                  "css_style": "",
+                  "editable": false,
+                  "id": "body_dnd_area-column-1",
+                  "is_container": false,
+                  "is_content_overridden": false,
+                  "is_in_container": false,
+                  "language_overrides": {},
+                  "name": "body_dnd_area-column-1",
+                  "order": 0,
+                  "params": {
+                    "css_class": "dnd-column"
+                  },
+                  "root": false,
+                  "row": false,
+                  "row_meta_data": [
+                    {
+                      "css_class": "dnd-row"
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "0": {
+                        "cell": false,
+                        "cells": [],
+                        "css_class": "",
+                        "css_id": "",
+                        "css_id_str": "",
+                        "css_style": "",
+                        "editable": false,
+                        "id": "body_dnd_area-module-2",
+                        "is_container": false,
+                        "is_content_overridden": false,
+                        "is_in_container": false,
+                        "language_overrides": {},
+                        "name": "body_dnd_area-module-2",
+                        "order": 0,
+                        "params": {
+                          "css_class": "dnd-module",
+                          "ctas": [],
+                          "fixed": true,
+                          "logo_default": {
+                            "alt": "PR_logo_pay-off2",
+                            "height": 400,
+                            "loading": "disabled",
+                            "max_height": 200,
+                            "max_width": 200,
+                            "size_type": "auto_custom_max",
+                            "src": "https://grow.presult.nl/hubfs/PR_logo_pay-off2.svg",
+                            "width": 400
+                          },
+                          "logo_link": {
+                            "no_follow": false,
+                            "open_in_new_tab": false,
+                            "url": {
+                              "href": "https://www.presult.nl",
+                              "type": "EXTERNAL"
+                            }
+                          },
+                          "logo_scroll": {
+                            "alt": "PR_logo_pay-off2",
+                            "height": 400,
+                            "loading": "lazy",
+                            "max_height": 200,
+                            "max_width": 200,
+                            "size_type": "auto_custom_max",
+                            "src": "https://1162114.fs1.hubspotusercontent-na1.net/hubfs/1162114/PR_logo_pay-off2.svg",
+                            "width": 400
+                          },
+                          "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Nav Min 01",
+                          "schema_version": 2,
+                          "smart_objects": [],
+                          "smart_type": "NOT_SMART",
+                          "transparent": false,
+                          "wrap_field_tag": "div"
+                        },
+                        "root": false,
+                        "row": false,
+                        "row_meta_data": [],
+                        "rows": [],
+                        "type": "custom_widget",
+                        "w": 12,
+                        "widgets": [],
+                        "x": 0
+                      }
+                    }
+                  ],
+                  "type": "cell",
+                  "w": 12,
+                  "widgets": [],
+                  "x": 0
+                }
+              },
+              {
+                "0": {
+                  "cell": false,
+                  "cells": [],
+                  "css_class": "",
+                  "css_id": "",
+                  "css_id_str": "",
+                  "css_style": "",
+                  "editable": false,
+                  "id": "body_dnd_area-module-3",
+                  "is_container": false,
+                  "is_content_overridden": false,
+                  "is_in_container": false,
+                  "label": "SR Hero 01",
+                  "language_overrides": {},
+                  "name": "body_dnd_area-module-3",
+                  "order": 0,
+                  "params": {
+                    "css_class": "dnd-module",
+                    "design_settings": {
+                      "background_image": {
+                        "background_position": "MIDDLE_CENTER",
+                        "background_size": "cover",
+                        "src": "https://1162114.fs1.hubspotusercontent-na1.net/hubfs/1162114/Landing%20pages/Sales%20enablement%20header.jpg"
+                      },
+                      "background_overlay_color": {
+                        "color": "#33323D",
+                        "opacity": 10
+                      }
+                    },
+                    "height": "small",
+                    "overrideable": true,
+                    "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Hero 01",
+                    "schema_version": 2,
+                    "smart_objects": [],
+                    "smart_type": "NOT_SMART",
+                    "widget_name": "SR Hero 01",
+                    "wrap_field_tag": "div"
+                  },
+                  "root": false,
+                  "row": false,
+                  "row_meta_data": [],
+                  "rows": [],
+                  "styles": {
+                    "breakpoint_styles": {
+                      "default": {
+                        "background_layers": [],
+                        "hidden": true
+                      }
+                    }
+                  },
+                  "type": "custom_widget",
+                  "w": 12,
+                  "widgets": [],
+                  "x": 0
+                }
+              },
+              {
+                "0": {
+                  "cell": false,
+                  "cells": [],
+                  "css_class": "",
+                  "css_id": "",
+                  "css_id_str": "",
+                  "css_style": "",
+                  "editable": false,
+                  "id": "body_dnd_area-module-8",
+                  "is_container": false,
+                  "is_content_overridden": false,
+                  "is_in_container": false,
+                  "label": "SR Footer Min 01",
+                  "language_overrides": {},
+                  "name": "body_dnd_area-module-8",
+                  "order": 0,
+                  "params": {
+                    "content": "<p class=\"small\">©{{ year }} Presult B.V.&nbsp; <a href=\"https://www.presult.nl/privacypolicy\" rel=\"noopener\" target=\"_blank\">Privacy Policy</a></p>",
+                    "css_class": "dnd-module",
+                    "overrideable": true,
+                    "path": "@marketplace/Sprocket_Rocket/sr-theme/custom-modules/SR Footer Min 01",
+                    "schema_version": 2,
+                    "smart_objects": [],
+                    "smart_type": "NOT_SMART",
+                    "widget_name": "SR Footer Min 01",
+                    "wrap_field_tag": "div"
+                  },
+                  "root": false,
+                  "row": false,
+                  "row_meta_data": [],
+                  "rows": [],
+                  "type": "custom_widget",
+                  "w": 12,
+                  "widgets": [],
+                  "x": 0
+                }
+              }
+            ],
+            "type": "cell",
+            "w": 12,
+            "widgets": [],
+            "x": 0
+          },
+          "site_footer": {
+            "cell": false,
+            "cells": [],
+            "css_class": "",
+            "css_id": "",
+            "css_id_str": "",
+            "css_style": "",
+            "editable": false,
+            "id": "site_footer",
+            "is_container": false,
+            "is_content_overridden": false,
+            "is_in_container": false,
+            "label": "Modules here will appear on the bottom of every page",
+            "language_overrides": {},
+            "name": "site_footer",
+            "order": 0,
+            "params": {},
+            "root": false,
+            "row": false,
+            "row_meta_data": [],
+            "rows": [],
+            "type": "cell",
+            "w": 12,
+            "widgets": [],
+            "x": 0
+          }
+        },
+        "public_access_rules_enabled": false,
+        "public_access_rules": [],
+        "enable_layout_stylesheets": null,
+        "tweet": null,
+        "tweet_at": null,
+        "campaign_name": "PR-Social-Selling",
+        "campaign_utm": "PR-Social-Selling",
+        "meta_keywords": null,
+        "meta_description": null,
+        "tweet_immediately": false,
+        "publish_immediately": true,
+        "security_state": "NONE",
+        "scheduled_update_date": 0,
+        "placement_guids": [],
+        "property_for_dynamic_page_title": null,
+        "property_for_dynamic_page_slug": null,
+        "property_for_dynamic_page_meta_description": null,
+        "property_for_dynamic_page_featured_image": null,
+        "property_for_dynamic_page_canonical_url": null,
+        "preview_image_src": null,
+        "legacy_blog_tabid": null,
+        "legacy_post_guid": null,
+        "performable_variation_letter": null,
+        "style_override_id": null,
+        "has_user_changes": true,
+        "css": {},
+        "css_text": "",
+        "unpublished_at": 0,
+        "html_title": "Mailinglijst Patrick",
+        "head_html": null,
+        "footer_html": null,
+        "attached_stylesheets": [],
+        "enable_domain_stylesheets": null,
+        "include_default_custom_css": null,
+        "past_mab_experiment_ids": [],
+        "password": null,
+        "published_at": 1691756159899,
+        "last_edit_session_id": null,
+        "last_edit_update_id": null
+      },
+      "name": "LP - Mailinglijst Patrick",
+      "page_expiry_enabled": false,
+      "page_redirected": false,
+      "page_title": "Mailinglijst Patrick",
+      "past_mab_experiment_ids": [],
+      "personas": [],
+      "placement_guids": [],
+      "portal_id": 1162114,
+      "preview_key": "PFRcvJWB",
+      "processing_status": "UNDEFINED",
+      "public_access_rules": [],
+      "public_access_rules_enabled": false,
+      "publish_date": 1691756159899,
+      "publish_date_local_time": 1691756159899,
+      "publish_immediately": true,
+      "published_at": 1691756159899,
+      "published_by_email": "patrick@presult.nl",
+      "published_by_id": 1603495,
+      "published_by_name": "Patrick Riemers",
+      "published_url": "https://grow.presult.nl/lp-mailinglijst-patrick",
+      "resolved_domain": "grow.presult.nl",
+      "scheduled_update_date": 0,
+      "screenshot_preview_taken_at": 1691756160161,
+      "screenshot_preview_url": "https://cdn1.hubspot.net/hubshotv3/prod/e/0/f6fec634-cae3-4c11-a10c-87a38a9f1bd8.png",
+      "sections": {},
+      "security_state": "NONE",
+      "site_page": false,
+      "slug": "lp-mailinglijst-patrick",
+      "state": "PUBLISHED_OR_SCHEDULED",
+      "subcategory": "landing_page",
+      "team_perms": [],
+      "template_path": "sr pro child/templates/dnd_page.html",
+      "template_path_for_render": "sr pro child/templates/dnd_page.html",
+      "title": "Mailinglijst Patrick",
+      "translated_content": {},
+      "translations": {},
+      "tweet_immediately": false,
+      "unpublished_at": 0,
+      "updated": 1691756159904,
+      "updated_by_id": 1603495,
+      "upsize_featured_image": false,
+      "url": "https://grow.presult.nl/lp-mailinglijst-patrick",
+      "use_featured_image": false,
+      "user_perms": [],
+      "widget_containers": {},
+      "widgetcontainers": {},
+      "widgets": {}
+    }
+  ],
+  "offset": 0,
+  "total": 101
+}

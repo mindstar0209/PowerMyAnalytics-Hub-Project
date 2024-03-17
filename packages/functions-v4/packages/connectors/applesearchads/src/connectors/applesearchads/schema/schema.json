@@ -1,7 +1,7 @@
 [
   {
     "name": "conversionRate",
-    "tables": ["ads", "adgroups", "campaigns"],
+    "tables": ["ads", "adgroups", "campaigns", "keywords", "searchterms"],
     "label": "Conversion Rate",
     "formula": "SUM(installs) / SUM(taps)",
     "dataType": "NUMBER",
@@ -25,7 +25,7 @@
   },
   {
     "name": "avgCPT",
-    "tables": ["ads", "adgroups", "campaigns"],
+    "tables": ["ads", "adgroups", "campaigns", "keywords", "searchterms"],
     "label": "avg CPT",
     "formula": "SUM(localSpend_amount) / SUM(taps)",
     "dataType": "NUMBER",
@@ -37,7 +37,7 @@
   },
   {
     "name": "avgCPA",
-    "tables": ["ads", "adgroups", "campaigns"],
+    "tables": ["ads", "adgroups", "campaigns", "keywords", "searchterms"],
     "label": "avg CPA",
     "formula": "SUM(localSpend_amount) / SUM(installs)",
     "dataType": "NUMBER",

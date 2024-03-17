@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
@@ -62,7 +62,7 @@ export interface HubSpotCustomObject {
   properties: HubSpotCustomProperty[];
 }
 
-export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuthProvider> {
+export class HubSpotConnector extends MigratedDataConnector<HubSpotAccount, HubSpotOAuthProvider> {
   lifetimeReporting: any = {
     lists: ['date', ['list_id']],
     emails_stats: ['date', ['reportId']],
@@ -452,7 +452,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         }));
       })
     );
-
+    const {scopes} = await this.provider.accessAndScopes(account.token);
     const customObjects = await this.customObjects(account);
 
     await accountsService.update(this.provider.id(account), {
@@ -463,6 +463,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       customproperties,
       customObjects,
       contactStages,
+      scopes,
     });
 
     return super.accountConfig(account);
@@ -1045,6 +1046,10 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         return new DataResponse(report, req.extras, account.timezone);
 
       case 'line_items':
+        // #4385 https://legacydocs.hubspot.com/docs/methods/line-items/get-all-line-items
+        if (!account.scopes.includes('e-commerce')) {
+          return new DataResponse([]);
+        }
         // TODO handling with line items custom properties
         properties = HubSpotDefaultProperties[config.type] as string[];
         body = this.creatBody(config, dateRange, properties);

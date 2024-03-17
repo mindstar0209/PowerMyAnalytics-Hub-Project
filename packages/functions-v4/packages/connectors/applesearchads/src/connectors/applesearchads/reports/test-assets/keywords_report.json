@@ -1,0 +1,137 @@
+[
+  {
+    "other": false,
+    "granularity": [
+      {
+        "date": "2023-02-18"
+      },
+      {
+        "date": "2023-02-19"
+      }
+    ],
+    "total": {
+      "impressions": 0,
+      "taps": 0,
+      "installs": 0,
+      "newDownloads": 0,
+      "redownloads": 0,
+      "latOnInstalls": 0,
+      "latOffInstalls": 0,
+      "ttr": 0.0,
+      "avgCPA": {
+        "amount": "0",
+        "currency": "EUR"
+      },
+      "avgCPT": {
+        "amount": "0",
+        "currency": "EUR"
+      },
+      "localSpend": {
+        "amount": "0",
+        "currency": "EUR"
+      },
+      "conversionRate": 0.0
+    },
+    "metadata": {
+      "keywordId": 523141952,
+      "keyword": "vakantieveilingen",
+      "keywordStatus": "ACTIVE",
+      "matchType": "EXACT",
+      "bidAmount": {
+        "amount": "0.7",
+        "currency": "EUR"
+      },
+      "deleted": false,
+      "keywordDisplayStatus": "CAMPAIGN_ON_HOLD",
+      "adGroupId": 523127477,
+      "adGroupName": "TUI NL - Competitors - Exact - new users",
+      "adGroupDeleted": false,
+      "modificationTime": "2021-02-17T13:10:47.254",
+      "orgId": 1610640,
+      "campaignId": 307784511
+    },
+    "insights": {
+      "bidRecommendation": {
+        "bidMin": null,
+        "bidMax": null
+      }
+    }
+  },
+  {
+    "other": false,
+    "granularity": [
+      {
+        "impressions": 227,
+        "taps": 2,
+        "installs": 1,
+        "newDownloads": 1,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0.0088,
+        "avgCPA": {
+          "amount": "1.1833",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0.5917",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "1.1833",
+          "currency": "EUR"
+        },
+        "conversionRate": 0.5,
+        "date": "2023-02-18"
+      },
+      {
+        "impressions": 272,
+        "taps": 5,
+        "installs": 4,
+        "newDownloads": 1,
+        "redownloads": 3,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0.0184,
+        "avgCPA": {
+          "amount": "0.5823",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0.4658",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "2.3291",
+          "currency": "EUR"
+        },
+        "conversionRate": 0.8,
+        "date": "2023-02-19"
+      }
+    ],
+    "metadata": {
+      "keywordId": 523141946,
+      "keyword": "klm",
+      "keywordStatus": "ACTIVE",
+      "matchType": "EXACT",
+      "bidAmount": {
+        "amount": "1.21",
+        "currency": "EUR"
+      },
+      "deleted": false,
+      "keywordDisplayStatus": "CAMPAIGN_ON_HOLD",
+      "adGroupId": 523127477,
+      "adGroupName": "TUI NL - Competitors - Exact - new users",
+      "adGroupDeleted": false,
+      "modificationTime": "2021-02-17T13:10:47.254",
+      "orgId": 1610640,
+      "campaignId": 307784511
+    },
+    "insights": {
+      "bidRecommendation": {
+        "bidMin": null,
+        "bidMax": null
+      }
+    }
+  }
+]

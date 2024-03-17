@@ -3,7 +3,7 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {OrganizationDocumentSQLDatabase} from '@pma/shared/types/organization';
 import {mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
-
+import tunnel from './ssh-tunnel.service';
 import {DatabaseServiceConfigModel} from './database.config';
 import {SQLGenerator} from './database.service.utils';
 import {decrypt} from '@pma-functions/encryption/src/encryption';
@@ -15,7 +15,7 @@ const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOC
 const SCIENTIFIC_NUMBER = /^-?[1-9](?:\.\d+)?[Ee][-+]?\d+$/g;
 
 export class DatabaseService {
-  db: Pool;
+  db: Promise<Pool>;
   database: string;
 
   private static organizationsService: OrganizationsService;
@@ -24,29 +24,44 @@ export class DatabaseService {
     DatabaseService.organizationsService = organizationsService;
   }
 
-  constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction) {
-    this.db = mysqlCreatePool({
-      connectionLimit: 5, // Per cloud function, this might be too many.
-      connectTimeout: 60000,
-      ...this.config,
-      charset: 'utf8mb4_unicode_ci',
-      multipleStatements: true,
-    });
+  constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction, useTunnel = false) {
+    this.db = new Promise(async (resolve, reject) => {
+      try {
+        let port = config.port ?? 3306;
+        if (useTunnel) {
+          const {tunnelPort} = await tunnel.getTunnel(config.host, port);
+          port = tunnelPort;
+        }
 
-    this.manageOpenConnections();
+        const pool = mysqlCreatePool({
+          connectionLimit: 5, // Per cloud function, this might be too many.
+          connectTimeout: 60000,
+          ...this.config,
+          host: useTunnel ? '127.0.0.1' : config.host, // if we use tunnel, we need to connect to localhost
+          port,
+          charset: 'utf8mb4_unicode_ci',
+          multipleStatements: true,
+        });
+        process.on('exit', () => pool.end());
+        resolve(pool);
+      } catch (err) {
+        console.error(err);
+        reject(err);
+      }
+    });
 
     this.database = config.database;
   }
 
-  private manageOpenConnections() {
-    process.on('exit', () => {
-      try {
-        this.db.end();
-      } catch (err) {
-        console.warn('Connection pool is already closed');
-      }
-    });
-  }
+  // private manageOpenConnections() {
+  //   process.on('exit', async () => {
+  //     try {
+  //       (await this.db).end();
+  //     } catch (err) {
+  //       console.warn('Connection pool is already closed');
+  //     }
+  //   });
+  // }
 
   static async getOrganizationDatabase(organizationId: string) {
     const organization = await DatabaseService.organizationsService.get(organizationId);
@@ -97,7 +112,8 @@ export class DatabaseService {
         password: decrypt(config.password),
         connectionLimit: 1,
       },
-      destructor
+      destructor,
+      true
     );
 
     let flagsQuery = "SET sql_mode = 'STRICT_TRANS_TABLES';";
@@ -157,7 +173,7 @@ export class DatabaseService {
 
   async *streamQuery(sql: string, log = true, options: Partial<QueryOptions> = {}): AsyncGenerator<any> {
     const currentDate = Date.now();
-    const query = this.db.query({...options, sql: sql});
+    const query = (await this.db).query({...options, sql: sql});
     const recordStream = query.stream({highWaterMark: 1000});
     let recordsNumber = 0;
 
@@ -194,12 +210,12 @@ export class DatabaseService {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this;
 
-    return new Promise((resolve, reject) => {
+    return new Promise(async (resolve, reject) => {
       const now = Date.now();
       if (log) {
         console.info('SQL Executing', rawSql.slice(0, 1000));
       }
-      this.db.query({...options, sql: rawSql, values}, function (err: QueryError | null, res?: any) {
+      (await this.db).query({...options, sql: rawSql, values}, function (err: QueryError | null, res?: any) {
         if (log) {
           // @ts-ignore
           const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.
@@ -415,7 +431,7 @@ export class DatabaseService {
 
   async destroy(isConnected = true) {
     try {
-      this.db.end();
+      (await this.db).end();
     } catch (err) {
       console.warn('Connection pool is already closed');
     }

@@ -1186,7 +1186,11 @@ export abstract class DataConnector<
       configTasks = configAccounts.map(account => this.getConfigTask(account));
     }
 
-    const coverageTasks = coverageAccounts.map(account => this.getCoverageTask(account));
+    let coverageTasks: InitialTask[] = [];
+    if (!this.isV4Migrated) {
+      // disable coverage tasks for v4 migrated connectors
+      coverageTasks = coverageAccounts.map(account => this.getCoverageTask(account));
+    }
 
     // Filter out accounts that have no usage, for no config tasks
     reportAccounts = reportAccounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);

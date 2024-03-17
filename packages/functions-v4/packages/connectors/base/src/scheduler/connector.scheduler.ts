@@ -31,6 +31,7 @@ import {anyAuthMiddleware} from '@pma-functions/http/src/auth.middleware';
 import {organizationMiddleware} from '@pma-functions/http/src/organization.middleware';
 import {accountMiddleware} from '@pma-functions/http/src/account.middleware';
 import {pageViewMiddleware} from '@pma-functions/http/src/pageview.middleware';
+import {getAccountNonCoverage, getLastRange} from "./coverage-gaps-finder/coverage-gaps-finder";
 
 export interface ConnectorReportTask extends Task {
   collection: string;
@@ -103,6 +104,10 @@ export class ConnectorScheduler extends Scheduler {
       return this.runConfigTask(task, account);
     }
 
+    if (task.type === 'coverage') {
+      return this.runCoverageTask(task, account);
+    }
+
     const reporter = this.getReporter(task.type);
 
     const report: DataResponse = await this.runDataTask(reporter, task, account);
@@ -127,6 +132,50 @@ export class ConnectorScheduler extends Scheduler {
       } else {
         throw e;
       }
+    }
+
+    return [];
+  }
+
+  async getMissingCoverageJobs(accounts: ProviderAccountDocument[]) {
+    let jobs: Job[] = [];
+
+    const allNonCoverage = await getAccountNonCoverage(this.connector.type, accounts);
+
+    for (const account of accounts) {
+      const accountId = accountsService.id(account);
+      const nonCoverage = allNonCoverage[accountId];
+
+      for (const report of this.connector.reports) {
+        if (
+          !(report.type in nonCoverage) ||
+          report.kind === 'lifetime' ||
+          report.isOverrideQueryDays ||
+          report.kind === 'invariant'
+        ) {
+          continue;
+        }
+
+        // Create a job for the last gap of a query that in use
+        const usage = this.usage(account);
+        const queries = report.usageQueries(account, usage, this.connector.config.mainKeys);
+        for (const query of queries) {
+          const nc = nonCoverage[report.type][JSON.stringify(query)];
+          if (nc && nc.size > 0) {
+            const dateRange = getLastRange(nc);
+            jobs = jobs.concat(this.accountReportJobs(account, report, dateRange, query));
+          }
+        }
+      }
+    }
+
+    return jobs;
+  }
+
+  async runCoverageTask(task: ConnectorReportTask, account: ProviderAccountDocument) {
+    const jobs = await this.getMissingCoverageJobs([account]);
+    if (jobs.length > 0) {
+      await this.createTasks(jobs, true);
     }
 
     return [];
@@ -233,6 +282,14 @@ export class ConnectorScheduler extends Scheduler {
     };
   }
 
+  private accountCoverageJob(account: ProviderAccountDocument): Job {
+    return {
+      type: 'coverage',
+      refId: accountsService.id(account),
+      collection: 'accounts',
+    };
+  }
+
   accountReportJobs(
     account: ProviderAccountDocument,
     report: ConnectorReport,
@@ -318,6 +375,7 @@ export class ConnectorScheduler extends Scheduler {
   async periodicJobs() {
     const accounts = await accountsService.listActiveAccounts(this.connector.provider.type);
 
+    console.log('Build periodic jobs');
     const jobs: Job[] = [];
     for (const account of accounts) {
       // Add config tasks
@@ -327,7 +385,10 @@ export class ConnectorScheduler extends Scheduler {
         jobs.push(this.accountConfigJob(account));
       }
 
-      // TODO support coverage tasks
+      // Add coverage tasks
+      if (accountHours === 16) {
+        jobs.push(this.accountCoverageJob(account));
+      }
 
       const usage = this.usage(account);
       for (const report of this.connector.reports) {

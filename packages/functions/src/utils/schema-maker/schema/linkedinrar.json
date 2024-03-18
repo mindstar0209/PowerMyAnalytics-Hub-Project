@@ -13,7 +13,7 @@
     }
   },
   {
-    "name": "averageDaysToClose",
+    "name": "average_Days_To_Close",
     "tables": ["businessManagerAccount, campaigns"],
     "label": "Average Days Close",
     "description": "",

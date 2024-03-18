@@ -10,6 +10,7 @@ export type LinkedinRARType = 'businessManagerAccount' | 'campaigns';
 
 export interface LinkedInRARReportDataConfig extends ReportDataConfig {
   type: LinkedinRARType;
+  account_id: string;
   attributionLookBackWindow?: string;
   engagementType?: string;
   page?: string | number;
@@ -22,7 +23,7 @@ export interface LinkedInRARSubAccount {
 
 export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, LinkedInRAROAuthProvider> {
   title = 'LinkedIn Business Manager';
-
+  configMainKey = 'account_id';
   dontFetch = new Set<LinkedinRARType>(['campaigns']);
   tablesPriority = ['businessManagerAccount', 'campaigns'];
 
@@ -71,7 +72,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
 
   async accountConfig(account: LinkedInRARAccount): Promise<ConfigItem[]> {
     // TODO implement when sub account will be available
-    // const accounts = await this.accounts(account.token);
+    const accounts = [await this.provider.account(account.token)];
     // update database with ad accounts with list of campaigns ids
     // await accountsService.update(this.provider.id(account), {accounts});
 
@@ -79,6 +80,13 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
     const engagementType = this.engagementType();
 
     return [
+      {
+        type: 'SELECT_SINGLE',
+        name: this.configMainKey,
+        displayName: 'Accounts',
+        helpText: 'Select the account you want to report on',
+        options: accounts.map(a => ({label: a.name, value: a.id})),
+      },
       {
         type: 'SELECT_SINGLE',
         name: 'engagementType',
@@ -170,7 +178,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
   // }
 
   queries(account: LinkedInRARAccount) {
-    const configs = {[this.mainKey]: account.id, attributionLookBackWindow: '', engagementType: ''};
+    const configs = {account_id: account.id, attributionLookBackWindow: '', engagementType: ''};
 
     const tasks: Dictionary<Omit<LinkedInRARReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => (tasks[t] = [configs]));

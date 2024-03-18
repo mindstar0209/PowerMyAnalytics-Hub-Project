@@ -170,7 +170,11 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
       start: new Date(Date.now()),
       end: new Date(Date.now()),
     };
-    const config = {type: 'campaigns'} as LinkedInRARReportDataConfig;
+    const config = {
+      type: 'campaigns',
+      attributionLookBackWindow: '',
+      engagementType: '',
+    } as LinkedInRARReportDataConfig;
     const date = formatDates(dateRange, config.type);
     const otherParams = this.buildParams(date, config);
 

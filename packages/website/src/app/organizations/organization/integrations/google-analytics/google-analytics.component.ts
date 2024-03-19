@@ -59,7 +59,7 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
 
   private showLoaderDialog() {
     // Only open the dialog if it's not already opened.
-    if (!(this.loaderDialog && this.loaderDialog.componentInstance)) {
+    if (!(this.loaderDialog && this.loaderDialog?.componentInstance)) {
       this.loaderDialog = this.dialog.open(ProgressComponent, {
         panelClass: 'custom-loading-dialog',
       });

@@ -10,7 +10,8 @@ import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatDialog} from '@angular/material/dialog';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {UserModel} from '@pma/shared/types/user';
@@ -33,6 +34,8 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
   @Select(state => state.auth.user) user$: Observable<UserModel>;
   @Select(state => state.exports) exportsData$: Observable<ExportsStateModel>;
   @Select(state => state.reports) reportsData$: Observable<ReportsStateModel>;
+
+  loaderDialog: MatDialogRef<ProgressComponent>;
 
   translationPathRoot = 'organizations.organization.integrations.exports.';
 
@@ -78,6 +81,9 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
   }
 
   ngOnInit() {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      panelClass: 'custom-loading-dialog',
+    });
     // Get destination type from route
     this.activatedRoute.paramMap
       .pipe(
@@ -193,6 +199,7 @@ export class ExportConfigurationsComponent extends BaseComponent implements OnIn
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+    this.loaderDialog.close();
   }
 
   parseDestinationConfig(destinationConfig: any): string {

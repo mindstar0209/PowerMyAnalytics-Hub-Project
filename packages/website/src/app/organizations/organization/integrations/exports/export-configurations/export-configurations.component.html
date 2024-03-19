@@ -17,11 +17,6 @@
 
   <div class="container-vertical">
     <div *ngIf="exportsData$ | async as exportsData">
-      <!-- Loading -->
-      <ng-container *ngIf="!exportsData.isInitialized">
-        <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
-      </ng-container>
-
       <ng-container *ngIf="exportsData.isInitialized">
         <!-- Header -->
         <div class="flex-row-between flex-row-align-center list-header">

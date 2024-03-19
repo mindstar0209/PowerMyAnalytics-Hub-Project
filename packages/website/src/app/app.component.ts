@@ -217,8 +217,10 @@ export class AppComponent implements OnInit {
         filter(isLoading => isLoading || Boolean(this.loaderDialog)),
         tap(isLoading => {
           if (isLoading) {
-            this.loaderDialog = this.dialog.open(ProgressComponent, {panelClass: 'app-loader-dialog'});
-          } else {
+            this.loaderDialog = this.dialog.open(ProgressComponent, {
+              panelClass: 'custom-loading-dialog',
+            });
+          } else if (this.loaderDialog) {
             this.loaderDialog.close();
             delete this.loaderDialog;
           }

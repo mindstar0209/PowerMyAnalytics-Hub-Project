@@ -10,7 +10,8 @@ import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {TemplateImage, TemplateModel} from '../../../../../shared/types/template';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {MatDialog} from '@angular/material/dialog';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 import {AngularFireStorage} from '@angular/fire/compat/storage';
 import {cloneDeep, orderBy} from 'lodash';
 import {TemplateDialogComponent} from './components/template-dialog/template-dialog.component';
@@ -30,6 +31,8 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<any>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
   @Select(state => state.templates) templatesState$: Observable<TemplatesStateModel>;
+
+  loaderDialog: MatDialogRef<ProgressComponent>;
 
   // State
   isLoadedTemplates = false;
@@ -95,6 +98,8 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {panelClass: 'custom-loading-dialog'});
+
     // Get template images from storage
     this.getTemplateImages();
 
@@ -221,6 +226,10 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     });
 
     this.isLoadedAll = true;
+
+    if (this.isLoadedAll && this.loaderDialog) {
+      this.loaderDialog.close();
+    }
   }
 
   openTemplateDirect(template: TemplateModel) {

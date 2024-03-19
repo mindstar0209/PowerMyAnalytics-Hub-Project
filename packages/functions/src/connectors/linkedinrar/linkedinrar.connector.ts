@@ -72,7 +72,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
 
   async accountConfig(account: LinkedInRARAccount): Promise<ConfigItem[]> {
     // TODO implement when sub account will be available
-    const accounts = [await this.provider.account(account.token)];
+    const accounts = this.provider.id(account).split('-').pop();
     // update database with ad accounts with list of campaigns ids
     // await accountsService.update(this.provider.id(account), {accounts});
 
@@ -85,7 +85,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
         name: this.configMainKey,
         displayName: 'Accounts',
         helpText: 'Select the account you want to report on',
-        options: accounts.map(a => ({label: a.name, value: a.id})),
+        options: [accounts].map((a: any) => ({label: 'LinkedIn Account', value: a})),
       },
       {
         type: 'SELECT_SINGLE',

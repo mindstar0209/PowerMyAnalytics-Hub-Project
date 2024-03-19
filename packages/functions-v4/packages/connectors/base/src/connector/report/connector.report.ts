@@ -61,6 +61,7 @@ export abstract class ConnectorReport<
   readonly maxReportDaysSecondaryKey?: string; // What is the secondary key for maxReportDays dictionary, should match one of the queries keys
   readonly maxReportDays: number | TypedDictionary<string, number> = 60; // Date range longer than this number of days will cause a split
   readonly defaultBackfillDays: number = 7; // To override the system wide task days default
+  readonly isOverrideQueryDays: boolean = false; // Does report is limited to fetching only a constant amount of days from today?
   readonly firstBackfillDays: number = 365 + 30; // 13 months Initial backfill for new accounts
   readonly taskTimes = new Set<number>([0]);
 

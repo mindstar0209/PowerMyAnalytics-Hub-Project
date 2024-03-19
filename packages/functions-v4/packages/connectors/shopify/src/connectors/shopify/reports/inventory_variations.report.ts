@@ -43,7 +43,7 @@ export class ShopifyInventoryVariationsReport extends ShopifyDateInvariantBaseRe
           return datum;
         } else if ('location' in datum) {
           datum.date = today;
-          datum.committed = datum.quantities[0].quantity;
+          datum.committed = datum.quantities[0]?.quantity;
           datum.on_hand = datum.available + datum.committed;
           datum.product_id = productId;
           datum.sku = sku;

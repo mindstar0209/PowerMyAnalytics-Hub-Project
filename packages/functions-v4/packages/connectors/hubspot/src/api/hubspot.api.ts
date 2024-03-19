@@ -126,10 +126,18 @@ export class HubspotAPIClient {
       throw new Error(json.message);
     }
     const extras = [];
-    if (json.offset < json.total) {
+    if (json?.paging?.next?.after) {
+      // For CRM: contacts, companies, deals, tickets, line_items, and custom objects
+      extras.push(new PaginationComplexResponse(json.paging.next.after));
+    } else if ('has-more' in json && json['has-more']) {
+      // For lists
       extras.push(new PaginationComplexResponse({offset: json.offset}));
+    } else if (json.offset < json.total) {
+      // For analytics (forms, geo, etc...)
+      extras.push(new PaginationComplexResponse({offset: json.offset}));
+    } else {
+      // emails_stats, landing_pages_dimensions are handled in their functions
     }
-
     return new DataResponse(json, extras);
   }
 
@@ -168,13 +176,7 @@ export class HubspotAPIClient {
 
   async searchByType(type: string, config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
     const body: any = createBody(config, dateRange, properties);
-    const req = await this.request(`crm/v3/objects/${type}/search`, {}, body, 'POST');
-    // pagination
-    if (req.data.paging) {
-      return this.paginationData(req.data);
-    }
-
-    return req;
+    return this.request(`crm/v3/objects/${type}/search`, {}, body, 'POST');
   }
 
   async customObject(customObjectId: string, config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
@@ -188,20 +190,7 @@ export class HubspotAPIClient {
       return this.splitDateRange(req.data, body);
     }
 
-    // pagination CRM
-    if (req.data.paging) {
-      return this.paginationCRM(req.data);
-    }
-
-    return new DataResponse(req.data.results);
-  }
-
-  private paginationData(json: any): DataResponse {
-    return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
-  }
-
-  private paginationCRM(json: any): DataResponse {
-    return new DataResponse(json.results, [new PaginationComplexResponse(json.paging.next.after)]);
+    return new DataResponse(req.data.results, req.extras);
   }
 
   async associations(body: any) {
@@ -211,20 +200,11 @@ export class HubspotAPIClient {
 
   async companies(properties: any, page: any) {
     // https://developers.hubspot.com/docs/api/crm/companies
-    const req = await this.request('crm/v3/objects/companies', {
+    return this.request('crm/v3/objects/companies', {
       properties: properties,
       limit: 100,
       after: page || 0,
     });
-
-    const json = req.data;
-
-    // pagination CRM
-    if (json.paging) {
-      return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
-    }
-
-    return req;
   }
 
   async emailStatistics(page: any) {
@@ -234,29 +214,25 @@ export class HubspotAPIClient {
       ...page,
     });
 
-    const json = req.data;
+    return this.fixEmailStatsAndLandingPageDimensionsPagination(req);
+  }
 
-    if (json.offset + json.limit < json.total) {
-      req.extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));
+  private fixEmailStatsAndLandingPageDimensionsPagination(req: DataResponse) {
+    // Special case! Response includes *current offset*, not *next offset*
+    const extras = [];
+    if (req.data.offset + req.data.limit < req.data.total) {
+      extras.push(new PaginationComplexResponse({offset: req.data.offset + req.data.limit}));
     }
-
-    return req;
+    return new DataResponse(req.data, extras);
   }
 
   async formsTotal(start: string, end: string, page: any) {
     // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-by-object
-    const req = await this.request('analytics/v2/reports/forms/total', {
+    return await this.request('analytics/v2/reports/forms/total', {
       start,
       end,
       ...page,
     });
-
-    const extras = [];
-    if (req.data.offset < req.data.total) {
-      extras.push(new PaginationComplexResponse({offset: req.data.offset}));
-    }
-
-    return new DataResponse(req.data, extras);
   }
 
   async formsDaily(start: string, end: string) {
@@ -291,12 +267,7 @@ export class HubspotAPIClient {
       ...page,
     });
 
-    const json = req.data;
-
-    if (json.offset + json.limit < json.total) {
-      req.extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));
-    }
-    return req;
+    return this.fixEmailStatsAndLandingPageDimensionsPagination(req);
   }
 
   async formsDimensions() {
@@ -313,20 +284,11 @@ export class HubspotAPIClient {
 
   async contacts(properties: any, page: any) {
     // https://developers.hubspot.com/docs/api/crm/contacts
-    const req = await this.request('crm/v3/objects/contacts', {
+    return this.request('crm/v3/objects/contacts', {
       properties: properties,
       limit: 100,
       ...page,
     });
-
-    const json = req.data;
-
-    // pagination CRM
-    if (json.paging) {
-      return new DataResponse(json, [new PaginationComplexResponse(json.paging.next.after)]);
-    }
-
-    return req;
   }
 
   async pagesTotal(start: string, end: string) {
@@ -341,18 +303,10 @@ export class HubspotAPIClient {
 
   async contactLists(page: any) {
     // https://legacydocs.hubspot.com/docs/methods/lists/get_lists
-    const res = await this.request('contacts/v1/lists', {
+    return this.request('contacts/v1/lists', {
       count: 250,
       ...page,
     });
-
-    const json = res.data;
-    // pagination
-    if ('has-more' in json && json['has-more'] === true) {
-      res.extras.push(new PaginationComplexResponse({offset: json.offset}));
-    }
-
-    return res;
   }
 
   async utm(type: string, start: string, end: string) {

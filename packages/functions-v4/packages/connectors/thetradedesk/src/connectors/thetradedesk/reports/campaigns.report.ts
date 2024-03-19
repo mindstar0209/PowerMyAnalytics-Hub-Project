@@ -8,6 +8,8 @@ export class TheTradeDeskCampaignsReport extends TheTradeDeskBaseReport {
   type = 'campaigns';
   path = 'campaign';
 
+  groupKeys = ['advertiser_id'];
+
   async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskReportConfig) {
     return await super.report(account, dateRange, config);
   }

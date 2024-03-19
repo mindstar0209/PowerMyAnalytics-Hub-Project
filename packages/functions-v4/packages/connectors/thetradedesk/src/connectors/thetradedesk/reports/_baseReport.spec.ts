@@ -8,6 +8,7 @@ import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
 class MockTheTradeDeskBaseReport extends TheTradeDeskBaseReport {
   type = 'mock';
   path = 'campaigns';
+  groupKeys = ['advertiser_id'];
 
   buildData(): any {
     return new DataResponse([]);

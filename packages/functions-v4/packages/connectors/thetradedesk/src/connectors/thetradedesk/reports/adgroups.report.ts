@@ -8,6 +8,8 @@ export class TheTradeDeskAdGroupsReport extends TheTradeDeskBaseReport {
   type = 'adgroups';
   path = 'adgroup';
 
+  groupKeys = ['advertiser_id'];
+
   joins = {
     campaigns: {canUseQuery: true, isUnique: true, keys: ['CampaignId', 'advertiser_id']},
   };

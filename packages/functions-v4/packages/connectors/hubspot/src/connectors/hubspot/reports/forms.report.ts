@@ -19,7 +19,7 @@ export class HubspotFormsReport extends ConnectorReport<HubspotAccount, HubSpotR
     const {start, end} = formatDateRange(dateRange);
     const dateStart = toShortISO(dateRange.start);
 
-    const forms = await client.formsTotal(start, end, config.page);
+    const forms = await client.formsTotal(start, end, config?.page);
     // get form dimensions (can become dateRangeInv table if live request will make problems)
     const formsDimensionsMap: Dictionary = {};
     if (

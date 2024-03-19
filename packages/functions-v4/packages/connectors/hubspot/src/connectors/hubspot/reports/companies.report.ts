@@ -21,7 +21,7 @@ export class HubspotCompaniesReport extends LifetimeConnectorReport<HubspotAccou
 
     const properties: string[] = HubSpotDefaultProperties[this.type].concat(customProperties);
 
-    const req = await client.companies(properties, config.page);
+    const req = await client.companies(properties, config?.page);
 
     const companies = req.data.results;
     const customPropertiesSet: Set<string> = new Set(customProperties);

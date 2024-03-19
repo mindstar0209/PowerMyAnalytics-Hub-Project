@@ -14,7 +14,7 @@ export class HubspotLandingPagesDimensionsReport extends DateInvariantConnectorR
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);
 
-    const req = await client.landingPagesDimensions(config.page);
+    const req = await client.landingPagesDimensions(config?.page);
     const res = req.data.objects;
 
     const report = res

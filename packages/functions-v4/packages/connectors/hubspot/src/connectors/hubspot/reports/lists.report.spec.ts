@@ -54,8 +54,7 @@ describe('HubspotListsReport', () => {
     ),
     new HubspotListsReport(),
     () => setupMockReport(() => data),
-    undefined,
-    {type: 'lists'}
+    undefined
   );
 
   it('should get an empty report', async () => {

@@ -44,7 +44,7 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
       properties = HubSpotDefaultProperties[this.type].concat(customProperties);
     }
 
-    const req = await client.contacts(properties.join(','), config.page);
+    const req = await client.contacts(properties.join(','), config?.page);
 
     const contacts = req.data.results;
     const customPropertiesSet = new Set(customProperties);

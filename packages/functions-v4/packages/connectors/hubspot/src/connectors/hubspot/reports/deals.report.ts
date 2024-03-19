@@ -27,11 +27,11 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
     const dealOwners = account.dealOwners || {};
     const dealStages = account.dealStages || {};
 
-    const customProperties = account.customproperties ? account.customproperties[config.type].map(p => p.name) : [];
-    const properties = HubSpotDefaultProperties[config.type].concat(customProperties);
+    const customProperties = account.customproperties ? account.customproperties[this.type].map(p => p.name) : [];
+    const properties = HubSpotDefaultProperties[this.type].concat(customProperties);
 
     // make 2 reports with different queries - for created and modified reports. if modified failed at list we got the created
-    const req = await client.searchByType(config.type, config, dateRange, properties);
+    const req = await client.searchByType(this.type, config, dateRange, properties);
 
     if (Array.isArray(req.data)) {
       // case of split date range

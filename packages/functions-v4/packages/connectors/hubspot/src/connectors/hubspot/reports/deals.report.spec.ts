@@ -29,7 +29,6 @@ describe('HubspotDealsReport', () => {
   beforeEach(() => {
     report = new HubspotDealsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'deals'};
     data = dataFromFile(path.resolve(__dirname, 'test-assets/deals.json'));
   });
 
@@ -59,7 +58,7 @@ describe('HubspotDealsReport', () => {
     new HubspotDealsReport(),
     () => setupMockReport(() => new DataResponse(data)),
     'createdate',
-    {type: 'deals', page: 0}
+    {page: 0}
   );
 
   it('should get the correct queries', () => {
@@ -95,15 +94,7 @@ describe('HubspotDealsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      'deals',
-      {
-        page: 1000,
-        type: 'deals',
-      },
-      dateRange,
-      expect.any(Array)
-    );
+    expect(reportSpyOn).toHaveBeenCalledWith('deals', {page: 1000}, dateRange, expect.any(Array));
 
     expect(res).toEqual(new DataResponse([], extras));
   });

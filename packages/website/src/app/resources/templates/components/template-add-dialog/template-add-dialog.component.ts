@@ -13,12 +13,14 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {DisplayError} from '@core/store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {Store} from '@ngxs/store';
+import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 
 const EDIT_TITLE = 'editTitle';
 
 export interface DialogData {
   name: string;
   description: string;
+  number?: number;
   url?: string;
   devices: Devices[];
   modes: Modes[];
@@ -71,6 +73,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
   @Output() action: Subject<boolean> = new Subject();
   @Output() newTemplate: Template;
   @Output() currentFile: File[] = [];
+  @Output() updateCurrentFile: File[] = [];
   @Output() existedImages: string[] = [];
   @Input() actions?: AddDialogAction[] = [
     {
@@ -92,6 +95,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
   data: DialogData;
   dialogTitle: string;
   previewImages: string[] = [];
+  orderedFileNames: string[] = [];
   formGroup: FormGroup;
 
   rows: number;
@@ -108,6 +112,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
     this.rows = 3;
     this.dialogTitle = input.title;
     this.currentFile = [];
+    this.updateCurrentFile = [];
     this.actions = (input && input.actions) || this.actions;
 
     this.formGroup = new FormGroup({
@@ -115,6 +120,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
       categoryCtrl: new FormControl('', Validators.required),
       connectorCtrl: new FormControl('', Validators.required),
       nameCtrl: new FormControl('', Validators.required),
+      numberCtrl: new FormControl(1),
       urlCtrl: new FormControl('', Validators.required),
       descriptionCtrl: new FormControl('', Validators.required),
     });
@@ -124,10 +130,18 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
     this.isSaving = false;
     this.getConnectors({dispatch: () => {}});
     this.currentFile = [];
+    this.updateCurrentFile = [];
+
+    this.formGroup.get('numberCtrl').valueChanges.subscribe(value => {
+      if (value < 1) {
+        this.formGroup.get('numberCtrl').setValue(1);
+      }
+    });
 
     this.data = {
       name: '',
       description: '',
+      number: 1,
       devices: [],
       modes: [],
       platformList: [],
@@ -157,6 +171,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
       this.data = {
         url: url,
         name: template.title,
+        number: template.number,
         description: template.description,
         devices: [],
         modes: [],
@@ -169,6 +184,7 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
       this.formGroup.get('categoryCtrl').patchValue(template.categories);
       this.formGroup.get('connectorCtrl').patchValue(template.connectors);
       this.formGroup.get('urlCtrl').patchValue(url);
+      this.formGroup.get('numberCtrl').patchValue(template.number);
       this.formGroup.get('nameCtrl').patchValue(template.title);
       this.formGroup.get('descriptionCtrl').patchValue(template.description);
 
@@ -320,6 +336,14 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
     this.dialogRef.close();
   }
 
+  drop(event: CdkDragDrop<string[]>) {
+    moveItemInArray(this.previewImages, event.previousIndex, event.currentIndex);
+    moveItemInArray(this.currentFile, event.previousIndex, event.currentIndex);
+    moveItemInArray(this.existedImages, event.previousIndex, event.currentIndex);
+    moveItemInArray(this.updateCurrentFile, event.previousIndex, event.currentIndex);
+    this.updateOrderedFileNames();
+  }
+
   selectFile(event: Event): void {
     try {
       const fileCounts = Object.keys((<HTMLInputElement>event.target).files).length;
@@ -335,16 +359,23 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
 
           reader.readAsDataURL(file);
         }
+        this.updateOrderedFileNames();
       }
     } catch (error) {
       this.store.dispatch(new DisplayError(error));
     }
   }
 
+  updateOrderedFileNames() {
+    this.orderedFileNames = this.currentFile.map(file => file.name);
+    this.orderedFileNames = this.updateCurrentFile.map(file => file.name);
+  }
+
   deletePreview(index: number) {
     try {
       this.previewImages = this.previewImages.filter((item, idx) => idx !== index);
       this.currentFile = this.currentFile.filter((item, idx) => idx !== index);
+      this.updateCurrentFile = this.updateCurrentFile.filter((item, idx) => idx !== index);
     } catch (error) {
       this.store.dispatch(new DisplayError(error));
     }
@@ -381,12 +412,15 @@ export class TemplateAddDialogComponent extends BaseComponent implements OnInit 
         categories: this.formGroup.get('categoryCtrl').value,
         connectors: this.formGroup.get('connectorCtrl').value,
         description: this.formGroup.get('descriptionCtrl').value,
+        number: this.formGroup.get('numberCtrl').value,
         url: this.formGroup.get('urlCtrl').value,
         devices: data.devices.map(state => state.name.toLowerCase()),
         modes: data.modes.map(state => state.name.toLowerCase()),
         status: this.platforms.value === 'sheets' ? 'hidden' : 'active',
         icon: 'none',
+        screenshotNameOrderList: this.orderedFileNames,
       } as Template;
+      this.orderedFileNames = [];
       return val.callback ? val.callback() : null;
     } catch (error) {
       this.store.dispatch(new DisplayError(error));

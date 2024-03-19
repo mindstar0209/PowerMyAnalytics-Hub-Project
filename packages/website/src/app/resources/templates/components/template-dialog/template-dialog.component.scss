@@ -92,7 +92,7 @@
 .description {
   font-size: 16px;
   white-space: pre-line;
-  max-width: 75%;
+  max-width: 70%;
   max-height: 125px;
   overflow: auto;
 
@@ -176,8 +176,13 @@
 
 .dialog-wrapper {
   overflow: hidden;
+  max-height: 90vh;
+  overflow-y: scroll;
 }
 
 .padding-16 {
   padding: 0 16px;
+}
+.template-bottom-button {
+  margin: 30px 40px;
 }

@@ -10,6 +10,7 @@ export type LinkedinRARType = 'businessManagerAccount' | 'campaigns';
 
 export interface LinkedInRARReportDataConfig extends ReportDataConfig {
   type: LinkedinRARType;
+  account_id: string;
   attributionLookBackWindow?: string;
   engagementType?: string;
   page?: string | number;
@@ -21,8 +22,8 @@ export interface LinkedInRARSubAccount {
 }
 
 export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, LinkedInRAROAuthProvider> {
-  title = 'LinkedIn Enterprise';
-
+  title = 'LinkedIn Business Manager';
+  configMainKey = 'account_id';
   dontFetch = new Set<LinkedinRARType>(['campaigns']);
   tablesPriority = ['businessManagerAccount', 'campaigns'];
 
@@ -54,7 +55,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
       LAST_90_DAYS: '90 Days',
       LAST_180_DAYS: '180 Days',
     };
-    const windows: Dictionary<string> = {'': 'Default - 30 Day', ...attributionLookBackWindow};
+    const windows: Dictionary<string> = {'': 'Default - 180 Days', ...attributionLookBackWindow};
 
     return windows;
   }
@@ -71,7 +72,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
 
   async accountConfig(account: LinkedInRARAccount): Promise<ConfigItem[]> {
     // TODO implement when sub account will be available
-    // const accounts = await this.accounts(account.token);
+    const accounts = this.provider.id(account).split('-').pop();
     // update database with ad accounts with list of campaigns ids
     // await accountsService.update(this.provider.id(account), {accounts});
 
@@ -79,6 +80,13 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
     const engagementType = this.engagementType();
 
     return [
+      {
+        type: 'SELECT_SINGLE',
+        name: this.configMainKey,
+        displayName: 'Accounts',
+        helpText: 'Select the account you want to report on',
+        options: [accounts].map((a: any) => ({label: 'LinkedIn Account', value: a})),
+      },
       {
         type: 'SELECT_SINGLE',
         name: 'engagementType',
@@ -118,12 +126,12 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
           datum.date = this.dateString(datum.dateRange.start);
           datum.endDate = this.dateString(datum.dateRange.end);
           datum.currencyCode = datum.averageDealSize.currencyCode;
-          datum.averageDealSize = Number(datum.averageDealSize.amount);
-          datum.opportunityAmount = Number(datum.opportunityAmount.amount);
+          datum.pipelineAmount = Number(datum.opportunityAmount.amount);
           datum.revenueWon = Number(datum.revenueWon.amount);
           datum.adSpend = Number(datum.adSpend.amount);
 
           delete datum.dateRange;
+          delete datum.averageDealSize;
           delete datum.revenueAttributionMetricErrors;
           delete datum.revenueAttributionMetricWarnings;
           delete datum.groupByValues;
@@ -146,12 +154,12 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
             datum[key] = obj[key];
           });
           datum.currencyCode = datum.averageDealSize.currencyCode;
-          datum.averageDealSize = Number(datum.averageDealSize.amount);
-          datum.opportunityAmount = Number(datum.opportunityAmount.amount);
+          datum.pipelineAmount = Number(datum.opportunityAmount.amount);
           datum.revenueWon = Number(datum.revenueWon.amount);
           datum.adSpend = Number(datum.adSpend.amount);
 
           delete datum.dateRange;
+          delete datum.averageDealSize;
           delete datum.groupByValues;
           delete datum.revenueAttributionMetricErrors;
           delete datum.revenueAttributionMetricWarnings;
@@ -170,7 +178,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
   // }
 
   queries(account: LinkedInRARAccount) {
-    const configs = {[this.mainKey]: account.id, attributionLookBackWindow: '', engagementType: ''};
+    const configs = {account_id: account.id, attributionLookBackWindow: '', engagementType: ''};
 
     const tasks: Dictionary<Omit<LinkedInRARReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => (tasks[t] = [configs]));

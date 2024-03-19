@@ -13,7 +13,7 @@
     }
   },
   {
-    "name": "average_Days_To_Close",
+    "name": "average_days_to_close",
     "tables": ["businessManagerAccount, campaigns"],
     "label": "Average Days Close",
     "description": "",
@@ -26,7 +26,7 @@
     }
   },
   {
-    "name": "opportunity_Win_Rate",
+    "name": "opportunity_win_rate",
     "tables": ["businessManagerAccount, campaigns"],
     "label": "Opportunity Win Rate",
     "description": "",

@@ -249,6 +249,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<
           }
           break;
         case 'returns':
+        case 'inventory':
           if (json.meta.nextCursor) {
             extras.push(new PaginationComplexResponse(json.meta.nextCursor));
           }
@@ -277,6 +278,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<
       if (timezone) {
         account.timezone = timezone;
       }
+      account.shipNode = shipNodes.length > 0 ? shipNodes[0].shipNode : null;
     } catch (e) {
       throw new AuthorizationError('API Key is missing the view_only permission for the shipping scope');
     }

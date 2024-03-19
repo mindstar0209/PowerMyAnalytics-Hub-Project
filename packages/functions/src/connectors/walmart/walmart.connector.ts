@@ -11,6 +11,8 @@ import {walmartAsyncReportType, walmartOrderStatuses} from './walmart.config';
 import {ServerError} from '../../utils/errors/errors';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
+import * as fs from 'fs';
+import {accountsService} from '../../services';
 
 type WalmartType = 'inventory' | 'inventory_performance' | 'orders' | 'returns' | 'recon';
 
@@ -54,6 +56,15 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   }
 
   async accountConfig(account: WalmartAccount): Promise<ConfigItem[]> {
+    const shipNodesReq = await this.provider.request(
+      '/v3/settings/shipping/shipnodes',
+      account.token,
+      'shipNodes',
+      'GET'
+    );
+    const shipNode = shipNodesReq.data[0].shipNode; // TODO: add shipNodes selection to the account
+    await accountsService.update(this.provider.id(account), {shipNode});
+
     return [
       {
         type: 'SELECT_MULTIPLE',
@@ -222,7 +233,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
 
   buildInventory(data: DataResponse) {
     const res = data.data.filter((item: any) => item['Item ID']);
-
+    fs.writeFileSync('./walmartInventoryReport.json', JSON.stringify(res));
     return res.map((item: any) => {
       const fixed = fixKeysName(item);
 

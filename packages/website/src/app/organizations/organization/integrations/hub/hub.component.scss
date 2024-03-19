@@ -2,7 +2,7 @@
 @import 'variables';
 
 ::ng-deep app-hub-sheets {
-  @import '../../../../../../sheets/src/styles.scss';
+  @import '@pma/sheets/src/styles.scss';
 }
 
 /* Use larger fonts in hub */

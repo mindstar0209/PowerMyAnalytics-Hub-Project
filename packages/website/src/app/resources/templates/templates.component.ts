@@ -12,7 +12,7 @@ import {TemplateImage, TemplateModel} from '../../../../../shared/types/template
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MatDialog} from '@angular/material/dialog';
 import {AngularFireStorage} from '@angular/fire/compat/storage';
-import {cloneDeep} from 'lodash';
+import {cloneDeep, orderBy} from 'lodash';
 import {TemplateDialogComponent} from './components/template-dialog/template-dialog.component';
 import {connectorsGoogle} from '@pma/shared/utils/connectors/connectors';
 import {TemplateAddDialogComponent} from './components/template-add-dialog/template-add-dialog.component';
@@ -27,6 +27,7 @@ import {TemplateFileUploadService} from '@core/services/template-file-upload/tem
 })
 export class TemplatesComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.auth.user) user$: Observable<any>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
   @Select(state => state.templates) templatesState$: Observable<TemplatesStateModel>;
 
@@ -34,6 +35,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   isLoadedTemplates = false;
   isLoadedImages = false;
   isLoadedAll = false;
+  isAdmin = false;
 
   // Templates list
   templates: TemplateModel[] = [];
@@ -96,6 +98,10 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     // Get template images from storage
     this.getTemplateImages();
 
+    this.user$.subscribe(user => {
+      this.isAdmin = user?.isAdmin || false;
+    });
+
     // Get connectors
     this.connectors$
       .pipe(
@@ -119,6 +125,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
         filter(state => state && state.isInitialized),
         tap((state: TemplatesStateModel) => {
           this.templates = cloneDeep(state.templates.filter(t => !t.version || t.version >= 2)); // Need to modify these objects
+          this.templates = orderBy(this.templates, ['number'], ['asc']);
           this.updateTemplatesList();
 
           this.isLoadedTemplates = true;
@@ -138,6 +145,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
 
   updateTemplatesList() {
     this.filterTemplates();
+    this.templatesFiltered = orderBy(this.templatesFiltered, ['number'], ['asc']);
   }
 
   filterTemplates() {
@@ -198,7 +206,18 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     // Assign images to templates
     this.templates.forEach(template => {
       template.images = this.templateImages.filter(i => i.templateId === template.id);
-      template.images.sort((a, b) => (a.number > b.number ? 1 : -1));
+
+      // Assuming screenshotNameOrderList is available in the template
+      if (template.screenshotNameOrderList) {
+        template.images.sort((a, b) => {
+          return (
+            template.screenshotNameOrderList.indexOf(a.title + '.png') -
+            template.screenshotNameOrderList.indexOf(b.title + '.png')
+          );
+        });
+      } else {
+        template.images.sort((a, b) => (a.number > b.number ? 1 : -1));
+      }
     });
 
     this.isLoadedAll = true;

@@ -27,7 +27,6 @@ export class FileUploadService {
   addFile(fileUpload: FileUpload, folderName: string): Promise<FileUpload> {
     return new Promise((resolve, reject) => {
       const filePath = `${this.basePath + folderName}/${fileUpload.file.name}`;
-      // console.log("filePath - ",filePath);
       const storageRef = this.storage.ref(filePath);
       const uploadTask = this.storage.upload(filePath, fileUpload.file);
 

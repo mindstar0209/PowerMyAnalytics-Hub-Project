@@ -24,7 +24,6 @@ describe('HubspotEmailsStatsReport', () => {
   beforeEach(() => {
     report = new HubspotEmailsStatsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'emails_stats'};
     data = dataFromFile(path.resolve(__dirname, 'test-assets/emails_stats.json'));
   });
 

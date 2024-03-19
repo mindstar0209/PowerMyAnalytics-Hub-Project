@@ -24,7 +24,6 @@ describe('HubspotLandingPagesDimensionsReport', () => {
   beforeEach(() => {
     report = new HubspotLandingPagesDimensionsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'landing_pages_dimensions'};
     data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/landing_pages_dimensions.json')));
   });
 
@@ -53,8 +52,7 @@ describe('HubspotLandingPagesDimensionsReport', () => {
     ),
     new HubspotLandingPagesDimensionsReport(),
     () => setupMockReport(() => data),
-    undefined,
-    {type: 'landing_pages_dimensions'}
+    undefined
   );
 
   it('should get an empty report', async () => {

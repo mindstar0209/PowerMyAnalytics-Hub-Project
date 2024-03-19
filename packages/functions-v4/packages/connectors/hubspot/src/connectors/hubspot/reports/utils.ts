@@ -72,6 +72,8 @@ export function createBody(
       break;
   }
 
+  console.log(`requesting HubSpot page  ${config.page || 0}`);
+
   return {
     filterGroups: [filter],
     properties: properties,

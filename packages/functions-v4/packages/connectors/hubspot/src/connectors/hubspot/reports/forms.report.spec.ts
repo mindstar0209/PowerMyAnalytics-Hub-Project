@@ -25,7 +25,6 @@ describe('HubspotFormsReport', () => {
   beforeEach(() => {
     report = new HubspotFormsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'forms'};
     data = dataFromFile(path.resolve(__dirname, 'test-assets/forms.json'));
   });
 
@@ -54,8 +53,7 @@ describe('HubspotFormsReport', () => {
     ),
     new HubspotFormsReport(),
     () => setupMockReport(() => new DataResponse(data)),
-    undefined,
-    {type: 'forms'}
+    undefined
   );
 
   it('should get an empty report', async () => {

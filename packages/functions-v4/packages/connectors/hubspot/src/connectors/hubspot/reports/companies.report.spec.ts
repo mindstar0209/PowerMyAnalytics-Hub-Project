@@ -29,7 +29,6 @@ describe('HubspotCompaniesReport', () => {
   beforeEach(() => {
     report = new HubspotCompaniesReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'companies'};
     data = new DataResponse(dataFromFile(path.resolve(__dirname, 'test-assets/companies.json')));
   });
 
@@ -59,7 +58,7 @@ describe('HubspotCompaniesReport', () => {
     new HubspotCompaniesReport(),
     () => setupMockReport(() => data),
     'createdate',
-    {type: 'companies', page: 0}
+    {page: 0}
   );
 
   it('should get an empty report', async () => {

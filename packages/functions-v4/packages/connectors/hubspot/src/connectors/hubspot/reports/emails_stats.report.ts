@@ -15,7 +15,7 @@ export class HubspotEmailsStatsReport extends LifetimeConnectorReport<HubspotAcc
 
     const today = toShortISO(new Date());
 
-    const req = await client.emailStatistics(config.page);
+    const req = await client.emailStatistics(config?.page);
 
     const res = req.data.objects.filter((r: any) => r.stats);
     const report = res.map((datum: any) => ({

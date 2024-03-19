@@ -23,7 +23,7 @@ export abstract class HubspotBaseUtmContentReport extends ConnectorReport<Hubspo
 
     const report = utm.map((datum: any) => {
       datum.date = dateStart;
-      datum[config.type] = datum.breakdown;
+      datum[this.type] = datum.breakdown;
 
       delete datum.breakdown;
 

@@ -287,7 +287,7 @@ export class HubspotAPIClient {
     return this.request('crm/v3/objects/contacts', {
       properties: properties,
       limit: 100,
-      ...page,
+      after: page || 0,
     });
   }
 

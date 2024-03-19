@@ -15,7 +15,7 @@ export class HubspotListsReport extends LifetimeConnectorReport<HubspotAccount, 
 
     const today = toShortISO(new Date());
 
-    const contactLists = await client.contactLists(config.page);
+    const contactLists = await client.contactLists(config?.page);
 
     const res = contactLists.data.lists;
 

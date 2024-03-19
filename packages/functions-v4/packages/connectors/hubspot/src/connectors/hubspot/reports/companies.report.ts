@@ -16,12 +16,12 @@ export class HubspotCompaniesReport extends LifetimeConnectorReport<HubspotAccou
     const client = HubSpotAuth.getClient(account);
 
     const customProperties: string[] = account.customproperties
-      ? account.customproperties[config.type].map(p => p.name)
+      ? account.customproperties[this.type].map(p => p.name)
       : [];
 
     const properties: string[] = HubSpotDefaultProperties[this.type].concat(customProperties);
 
-    const req = await client.companies(properties, config.page);
+    const req = await client.companies(properties, config?.page);
 
     const companies = req.data.results;
     const customPropertiesSet: Set<string> = new Set(customProperties);

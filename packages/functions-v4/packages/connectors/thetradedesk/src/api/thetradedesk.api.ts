@@ -59,8 +59,9 @@ export class TheTradeDeskAPIClient {
 
   async partner() {
     // https://partner.thetradedesk.com/v3/portal/api/ref/post-partner-query
-    const res = await this.request('partner/query');
-    return res.data;
+    const res = await this.request('partner/query', {PageStartIndex: 0, PageSize: 1000});
+    console.log(res);
+    return res.data[0];
   }
 
   async getAdvertisers(account: TheTradeDeskAccount): Promise<TheTradeDeskAdvertiser[]> {
@@ -72,12 +73,13 @@ export class TheTradeDeskAPIClient {
 
     const advertiserIdsMap: any = {};
     for (const advertiser of advertisers) {
-      const advertiserCampaigns = await this.request('campaign/query/advertiser', {
+      const advertiserCampaigns = await this.requestSync('campaign/query/advertiser', {
         PageStartIndex: 0,
         PageSize: 10000,
-        AdvertiserId: advertiser.id,
+        AdvertiserId: advertiser.AdvertiserId,
       });
-      advertiserIdsMap[advertiser.id] = advertiserCampaigns.map((c: any) => c.CampaignId);
+
+      advertiserIdsMap[advertiser.AdvertiserId] = advertiserCampaigns.map((c: any) => c.CampaignId);
     }
 
     return advertisers.map((a: any) => ({

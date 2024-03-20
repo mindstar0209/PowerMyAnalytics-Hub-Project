@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "name": "Clicks",
+    "requestColumn": "Clicks",
+    "tables": ["insights"],
+    "label": "",
+    "description": "",
+    "formula": "CASE  WHEN CPC > 0 THEN (Spend / CPC) ELSE 0 END",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  }
+]

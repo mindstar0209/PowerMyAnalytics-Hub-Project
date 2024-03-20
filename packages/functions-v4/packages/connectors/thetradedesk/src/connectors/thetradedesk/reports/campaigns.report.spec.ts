@@ -52,7 +52,9 @@ describe('TheTradeDeskCampaignsReport', () => {
       testEnvironment.storage
     ),
     new TheTradeDeskCampaignsReport(),
-    () => setupMockReport(() => new DataResponse(data))
+    () => setupMockReport(() => new DataResponse(data)),
+    undefined,
+    {advertiser_id: 'abc'}
   );
 
   it('should get an empty report', async () => {
@@ -69,7 +71,7 @@ describe('TheTradeDeskCampaignsReport', () => {
     const campaigns = (await report.report(account, dateRange, config)).data;
 
     expect(campaigns[0].date).toEqual(data[0].StartDate);
-    expect(campaigns[0].CampaignId).toEqual('v9l243h');
+    expect(campaigns[0].CampaignId).toEqual('3727e08');
   });
 
   it('should pass extras', async () => {
@@ -77,7 +79,7 @@ describe('TheTradeDeskCampaignsReport', () => {
     const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
     const res = await report.report(account, dateRange, {...config, page: {PageStartIndex: 1000}});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(expect.objectContaining({PageStartIndex: 1000}));
+    expect(reportSpyOn).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({PageStartIndex: 1000}));
     expect(res).toEqual(new DataResponse([], extras));
   });
 });

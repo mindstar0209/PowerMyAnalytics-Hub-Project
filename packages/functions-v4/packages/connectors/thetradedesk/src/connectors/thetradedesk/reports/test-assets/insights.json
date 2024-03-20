@@ -1,0 +1,43 @@
+[
+  {
+    "CampaignId": "3727e08",
+    "CampaignFlightId": 6434117,
+    "Pacing": {
+      "FlightBudgetInAdvertiserCurrency": 750,
+      "ProjectedSpendInAdvertiserCurrency": 750,
+      "LastCalculatedAt": "2024-03-20T08:12:13.68",
+      "CurrentSpendInAdvertiserCurrency": 510.8373660608411,
+      "AdvertiserCurrency": "USD"
+    },
+    "GoalInfo": {
+      "Impressions": 167383,
+      "CPMInAdvertiserCurrency": {
+        "Amount": 3.049323301699353,
+        "CurrencyCode": "USD"
+      },
+      "CPCInAdvertiserCurrency": {
+        "Amount": 4.598242182057142,
+        "Target": 0.5,
+        "CurrencyCode": "USD"
+      },
+      "LastCalculatedAt": "2024-03-20T08:00:00.7"
+    }
+  },
+  {
+    "CampaignId": "v9l243h",
+    "CampaignFlightId": 5911252,
+    "GoalInfo": {
+      "Impressions": 1351,
+      "CPMInAdvertiserCurrency": {
+        "Amount": 2.592318447663026,
+        "CurrencyCode": "USD"
+      },
+      "CPCInAdvertiserCurrency": {
+        "Amount": 0.08144702843704064,
+        "Target": 0.75,
+        "CurrencyCode": "USD"
+      },
+      "LastCalculatedAt": "2023-12-15T12:00:00.92"
+    }
+  }
+]

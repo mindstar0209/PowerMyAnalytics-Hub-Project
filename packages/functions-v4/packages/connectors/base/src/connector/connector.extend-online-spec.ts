@@ -83,7 +83,7 @@ export function testConnectorOnline(
       const body: any = {config: {}};
       for (const item of config) {
         if (item.type.startsWith('SELECT') && item.options!.length > 0) {
-          body.config[item.name] = item.options![0].value;
+          body.config[item.name] = item.options!.find(o => o.value === '')?.value ?? item.options![0].value; // we want to use the default configuration in this test, generally '' represent the default value
         }
       }
 

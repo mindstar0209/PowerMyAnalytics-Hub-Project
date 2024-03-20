@@ -263,7 +263,7 @@ export class AmazonMWSConnector extends MigratedDataConnector<
         if (item.ItemFeeList) {
           const feeArray = Array.isArray(item.ItemFeeList) ? item.ItemFeeList : [item.ItemFeeList];
           feeArray.forEach((e: any) => {
-            if (e.FeeAmount.CurrencyAmount !== 0) {
+            if (e && e.FeeAmount?.CurrencyAmount !== 0) {
               report.push({
                 ...data,
                 category: 'ItemFees',

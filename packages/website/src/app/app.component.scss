@@ -136,3 +136,15 @@ causes <mat-sidenav-content> to act as our scrolling element for desktop layouts
 .mat-mdc-progress-spinner circle {
   stroke: $color-accent;
 }
+
+::ng-deep .custom-loading-dialog {
+  ::ng-deep mat-dialog-container {
+    ::ng-deep .mat-mdc-dialog-surface.mdc-dialog__surface {
+      background-color: transparent !important;
+    }
+  }
+}
+
+::ng-deep .custom-loading-dialog mat-dialog-container {
+  border: 0px !important;
+}

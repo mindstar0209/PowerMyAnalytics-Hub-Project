@@ -8,6 +8,8 @@ import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {OpenConnectorInLookerStudio} from '@store/providers/providers.actions';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 
 @Component({
   selector: 'app-google-looker-studio',
@@ -18,17 +20,21 @@ export class GoogleLookerStudioComponent extends BaseComponent implements OnInit
   @Select(state => state.connectors) connectorsState$: Observable<ConnectorsStateModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
+  loaderDialog: MatDialogRef<ProgressComponent>;
   connectors: ConnectorModel[] = [];
   connectorsFiltered: ConnectorModel[] = [];
   organizationConnectionProviders: string[] = [];
   filterSearch = '';
   filterForConnections = true;
 
-  constructor(private store: Store) {
+  constructor(private store: Store, private dialog: MatDialog) {
     super();
   }
 
   ngOnInit() {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      panelClass: 'custom-loading-dialog',
+    });
     // Get connectors for filtering
     this.connectorsState$
       .pipe(
@@ -55,6 +61,7 @@ export class GoogleLookerStudioComponent extends BaseComponent implements OnInit
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+    this.loaderDialog.close();
   }
 
   filterConnectors() {

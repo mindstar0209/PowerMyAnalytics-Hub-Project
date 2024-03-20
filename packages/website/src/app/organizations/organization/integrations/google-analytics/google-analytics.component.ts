@@ -1,5 +1,5 @@
 import {Component, OnInit} from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {ActivatedRoute, Router} from '@angular/router';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
@@ -11,6 +11,7 @@ import {distinctUntilChanged, filter, first, map, takeUntil, tap} from 'rxjs/ope
 import {ImportDialogComponent} from './components/import-dialog/import-dialog.component';
 import {OpenOAuthWindow} from '@store/providers/providers.actions';
 import {GoogleAnalyticsImportModel} from '@pma/shared/types/import';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 
 @Component({
   selector: 'app-google-analytics',
@@ -20,6 +21,8 @@ import {GoogleAnalyticsImportModel} from '@pma/shared/types/import';
 export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.googleAnalytics) googleAnalytics$: Observable<GoogleAnalyticsStateModel>;
+
+  loaderDialog: MatDialogRef<ProgressComponent>;
 
   imports: GoogleAnalyticsImportModel[] = [];
   importsFiltered: GoogleAnalyticsImportModel[] = [];
@@ -38,12 +41,40 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
       .pipe(
         filter((state: GoogleAnalyticsStateModel) => state && state.isImportsInitialized),
         tap((state: GoogleAnalyticsStateModel) => {
-          this.imports = state.imports;
-          this.filterImports();
+          if (!state.isAccountsInitialized || !state.isImportsInitialized) {
+            this.showLoaderDialog();
+          } else {
+            this.closeLoaderDialog();
+          }
+
+          if (state.isImportsInitialized) {
+            this.imports = state.imports;
+            this.filterImports();
+          }
         }),
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+  }
+
+  private showLoaderDialog() {
+    // Only open the dialog if it's not already opened.
+    if (!this?.loaderDialog?.componentInstance) {
+      this.loaderDialog = this.dialog.open(ProgressComponent, {
+        panelClass: 'custom-loading-dialog',
+      });
+      setTimeout(() => {
+        if (this.loaderDialog) {
+          this.loaderDialog.close();
+        }
+      }, 5000);
+    }
+  }
+
+  private closeLoaderDialog() {
+    if (this.loaderDialog) {
+      this.loaderDialog.close();
+    }
   }
 
   filterImports() {

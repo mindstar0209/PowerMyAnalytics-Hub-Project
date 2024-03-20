@@ -88,7 +88,7 @@
     </div>
 
     <!-- Add Template Data Modal -->
-    <div class="template-add" *ngIf="isLoadedAll">
+    <div class="template-add" *ngIf="isLoadedAll && isAdmin">
       <button mat-raised-button (click)="addTemplate()" matIconPrefix>
         <mat-icon fontIcon="add"></mat-icon>
         {{ t('addTemplate') }}
@@ -96,7 +96,6 @@
     </div>
 
     <!-- Loading -->
-    <mat-progress-bar *ngIf="!isLoadedAll" mode="indeterminate" color="accent"></mat-progress-bar>
 
     <!-- Templates -->
     <div *ngIf="isLoadedAll" id="templates-grid">

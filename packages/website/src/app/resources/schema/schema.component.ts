@@ -28,6 +28,8 @@ import autoTable from 'jspdf-autotable';
 import * as ExcelJS from 'exceljs';
 import {DisplayError} from '@core/store/app/app.actions';
 import {CompetitorInfo} from '@pma/shared/interfaces/competitor-info';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 
 interface ExtendedSchemaItem extends SchemaItem {
   dependents: Set<string>;
@@ -77,6 +79,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
+
+  loaderDialog: MatDialogRef<ProgressComponent>;
 
   // Filter options
   connectorsFiltered: ConnectorModel[] = [];
@@ -201,7 +205,8 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     private store: Store,
     private activatedRoute: ActivatedRoute,
     private router: Router,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private dialog: MatDialog
   ) {
     super();
 
@@ -216,6 +221,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      panelClass: 'custom-loading-dialog',
+    });
     // Check if user is admin
     this.user$
       .pipe(
@@ -380,6 +388,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+    this.loaderDialog.close();
   }
 
   isCommonField(item: SchemaItem): boolean {
@@ -462,11 +471,13 @@ export class SchemaComponent extends BaseComponent implements OnInit {
               return 'a';
             } else if (data.fieldType === 'METRIC') {
               return 'b';
-            } else {
+            } else if (data.fieldType === 'BOOLEAN') {
               return 'c';
+            } else {
+              return 'd';
             }
           } else {
-            return 'd';
+            return 'e';
           }
         case 'competitor':
           return data.competitorInfoSelected ? data.competitorInfoSelected.label : '';

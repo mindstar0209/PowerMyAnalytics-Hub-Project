@@ -1,0 +1,503 @@
+[
+  {
+    "other": true,
+    "granularity": [
+      {
+        "impressions": 3,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-20"
+      },
+      {
+        "impressions": 4,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-21"
+      },
+      {
+        "impressions": 8,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-22"
+      },
+      {
+        "impressions": 0,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-23"
+      },
+      {
+        "impressions": 3,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-24"
+      },
+      {
+        "impressions": 2,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-25"
+      }
+    ],
+    "metadata": {
+      "keywordId": 1058734855,
+      "keyword": "bryllup",
+      "matchType": "BROAD",
+      "bidAmount": {
+        "amount": "5.8",
+        "currency": "EUR"
+      },
+      "deleted": false,
+      "keywordDisplayStatus": "RUNNING",
+      "adGroupId": 1058678929,
+      "adGroupName": "Bryllup",
+      "adGroupDeleted": false,
+      "orgId": 2308780,
+      "campaignId": 1058620906,
+      "searchTermText": null,
+      "searchTermSource": "TARGETED"
+    }
+  },
+  {
+    "other": true,
+    "granularity": [
+      {
+        "impressions": 0,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-20"
+      },
+      {
+        "impressions": 0,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-21"
+      },
+      {
+        "impressions": 1,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-22"
+      },
+      {
+        "impressions": 1,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-23"
+      },
+      {
+        "impressions": 0,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-24"
+      },
+      {
+        "impressions": 2,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-25"
+      }
+    ],
+    "metadata": {
+      "keywordId": 1058734853,
+      "keyword": "wedding",
+      "matchType": "BROAD",
+      "bidAmount": {
+        "amount": "5.8",
+        "currency": "EUR"
+      },
+      "deleted": false,
+      "keywordDisplayStatus": "RUNNING",
+      "adGroupId": 1058678929,
+      "adGroupName": "Bryllup",
+      "adGroupDeleted": false,
+      "orgId": 2308780,
+      "campaignId": 1058620906,
+      "searchTermText": null,
+      "searchTermSource": "TARGETED"
+    }
+  },
+  {
+    "other": true,
+    "granularity": [
+      {
+        "impressions": 0,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-20"
+      },
+      {
+        "impressions": 0,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-21"
+      },
+      {
+        "impressions": 0,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-22"
+      },
+      {
+        "impressions": 0,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-23"
+      },
+      {
+        "impressions": 0,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-24"
+      },
+      {
+        "impressions": 1,
+        "taps": 0,
+        "installs": 0,
+        "newDownloads": 0,
+        "redownloads": 0,
+        "latOnInstalls": 0,
+        "latOffInstalls": 0,
+        "ttr": 0,
+        "avgCPA": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "avgCPT": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "localSpend": {
+          "amount": "0",
+          "currency": "EUR"
+        },
+        "conversionRate": 0,
+        "date": "2024-02-25"
+      }
+    ],
+    "metadata": {
+      "keywordId": 1058727446,
+      "keyword": "fødselsdags app",
+      "matchType": "EXACT",
+      "bidAmount": {
+        "amount": "5.8",
+        "currency": "EUR"
+      },
+      "deleted": false,
+      "keywordDisplayStatus": "RUNNING",
+      "adGroupId": 1058647969,
+      "adGroupName": "Fødselsdag",
+      "adGroupDeleted": false,
+      "orgId": 2308780,
+      "campaignId": 1058620906,
+      "searchTermText": null,
+      "searchTermSource": "TARGETED"
+    }
+  }
+]

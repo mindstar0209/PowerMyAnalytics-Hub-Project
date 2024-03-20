@@ -23,6 +23,8 @@ import {destinationsHttp} from './http/destinations';
 import {exportsHttp} from './http/exports';
 import {cronCleanupYouTubeData} from './background/scheduled/cleanup-youtube-data';
 import {samlHttp} from './http/saml/app';
+import {shareASaleHttp} from './http/share-a-sale';
+import {affiliatesHttp} from './http/affiliates';
 
 module.exports = {
   auth: {
@@ -40,6 +42,7 @@ module.exports = {
     onWrite: onWriteNotification,
   },
   http: {
+    affiliates: affiliatesHttp,
     organizations: organizationsHttp,
     accounts: accountsHttp,
     connectors: connectorsHttp,
@@ -52,6 +55,7 @@ module.exports = {
     emails: emailsHttp,
     exports: exportsHttp,
     saml: samlHttp,
+    shareASale: shareASaleHttp,
   },
   connectors: connectorsFunctions,
   destinations: destinationsFunctions,

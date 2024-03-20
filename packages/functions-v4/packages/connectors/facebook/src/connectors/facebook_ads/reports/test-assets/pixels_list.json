@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Diva Boutique Hyros",
+    "creation_time": "2021-03-10T20:56:17+0100",
+    "creator": {
+      "name": "Mario Breser",
+      "id": "10219518854956883"
+    },
+    "enable_automatic_matching": true,
+    "id": "189244819300334",
+    "last_fired_time": "2023-04-11T11:02:51+0200",
+    "can_proxy": false
+  },
+  {
+    "name": "Diva Boutique Pixel",
+    "creation_time": "2016-07-06T21:39:33+0200",
+    "creator": {
+      "name": "Vanessa Prado Gonzalez",
+      "id": "10227180452870047"
+    },
+    "enable_automatic_matching": true,
+    "id": "1259077350777926",
+    "last_fired_time": "2023-12-20T10:25:13+0100",
+    "can_proxy": false
+  }
+]

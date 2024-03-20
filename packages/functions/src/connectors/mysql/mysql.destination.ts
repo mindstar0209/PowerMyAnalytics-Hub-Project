@@ -12,7 +12,7 @@ import {ConfigItem} from '@pma/shared/types/connector';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 
 export class MySqlDestination extends DataImporter<SQLAccount, SQLOAuthProvider> {
-  title = 'MySql';
+  title = 'MySQL';
   unSupportedExportTypes = ['MSSQL'];
 
   constructor() {
@@ -107,6 +107,7 @@ export class MySqlDestination extends DataImporter<SQLAccount, SQLOAuthProvider>
       user: account.token.user,
       password: decrypt(account.token.password),
       database: exportData.destinationConfig.database,
+      port: Number(account.token.port),
     };
     if (this.unSupportedExportTypes.includes(account.token.type)) {
       throw new ExportError([`Unsupported destination type ${account.token.type}`]);

@@ -12,8 +12,8 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
   clientId: '1459933777609153',
   clientSecret: 'a6be4a19730bdf78285f0bebc0a8298a',
   tokenHost: 'https://graph.facebook.com/',
-  tokenPath: 'v16.0/oauth/access_token',
-  authorizationHost: 'https://www.facebook.com/v16.0/',
+  tokenPath: 'v17.0/oauth/access_token',
+  authorizationHost: 'https://www.facebook.com/v17.0/',
   authorizationPath: 'dialog/oauth',
   authScope: [
     'email',
@@ -29,7 +29,7 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
     'pages_show_list',
   ],
   appAccessToken: '1459933777609153|ZqaLanxl5aZSk_6ZRBIOjVD_0pw',
-  apiUrl: 'https://graph.facebook.com/v16.0/',
+  apiUrl: 'https://graph.facebook.com/v17.0/',
 };
 
 // For facebook ads
@@ -1004,4 +1004,16 @@ export const instagramFields = {
 
 export const instagramRequiredFields: Dictionary<string[]> = {
   media_insights: ['media_type', 'media_product_type'],
+};
+
+export const lengthLimitedFields: Dictionary = {
+  account: 30,
+  account_id: 30,
+  ad_id: 30,
+  adset_id: 30,
+  campaign_id: 30,
+  creative_id: 30,
+  image_hash: 32,
+  month: 6,
+  pixel_id: 20,
 };

@@ -1,0 +1,82 @@
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {HubspotAccount} from '../../../hubspot.account';
+import {HubspotConnector} from '../hubspot.connector';
+import {HubspotGeoReport} from './geo.report';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {HubspotAPIClient} from '../../../api/hubspot.api';
+import {HubSpotAuth} from '../../../auth/hubspot.auth';
+import {toShortISO} from '@pma/shared/utils/date/date';
+import {HubSpotReportDataConfig} from '../constants';
+import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
+import path from 'path';
+
+describe('HubspotGeoReport', () => {
+  const account = {id: '123456'} as unknown as HubspotAccount;
+
+  let report: HubspotGeoReport;
+  let dateRange: DateRange;
+  let config: HubSpotReportDataConfig;
+  let data: Dictionary;
+  let reportSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    report = new HubspotGeoReport();
+    dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
+    config = {type: 'geo'};
+    data = dataFromFile(path.resolve(__dirname, 'test-assets/geo.json')).breakdowns;
+  });
+
+  function setupMockReport(func: CallableFunction) {
+    class MockHubspotAPI {
+      async geo(...args: any[]) {
+        return func(...args);
+      }
+    }
+
+    const api = new MockHubspotAPI() as unknown as HubspotAPIClient;
+    jest.spyOn(HubSpotAuth, 'getClient').mockImplementation(() => api);
+    reportSpy = jest.spyOn(api, 'geo');
+
+    return reportSpy;
+  }
+
+  const testEnvironment = setupFirebaseTestEnvironment();
+  testConnectorReport(
+    account,
+    new HubspotConnector(
+      testEnvironment.database,
+      testEnvironment.firestore,
+      testEnvironment.auth,
+      testEnvironment.storage
+    ),
+    new HubspotGeoReport(),
+    () => setupMockReport(() => data),
+    undefined,
+    {type: 'geo'}
+  );
+
+  it('should get an empty report', async () => {
+    setupMockReport(() => []);
+
+    const res = await report.report(account, dateRange, config);
+
+    expect(res).toEqual(new DataResponse([]));
+  });
+
+  it('should get expected data', async () => {
+    setupMockReport(() => data);
+
+    const res = await report.report(account, dateRange, config);
+    const geo = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(geo.date).toEqual(toShortISO(new Date()));
+    expect(geo.country).toEqual('nl');
+    expect(geo.geo_visits).toEqual(41535);
+    expect(geo.geo_visitors).toEqual(33657);
+    expect(geo.geo_newVisitorSessionRate).toEqual(0.8103286384976526);
+  });
+});

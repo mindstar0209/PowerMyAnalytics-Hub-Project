@@ -13,7 +13,8 @@ import {StreamApiTokens, CreateApiToken, DeleteApiToken} from '@core/store/organ
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatDialog} from '@angular/material/dialog';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 
 interface APIEndpoint {
   type: 'GET' | 'POST';
@@ -30,6 +31,8 @@ export class ApiComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) userState$: Observable<UserModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.organizations.tokens) organizationTokens$: Observable<OrganizationTokenModel[]>;
+
+  loaderDialog: MatDialogRef<ProgressComponent>;
 
   translationPathRoot = 'organizations.organization.integrations.api.';
   organizationId: string;
@@ -51,6 +54,14 @@ export class ApiComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      panelClass: 'custom-loading-dialog',
+    });
+    setTimeout(() => {
+      if (this.loaderDialog) {
+        this.loaderDialog.close();
+      }
+    }, 5000);
     this.organization$
       .pipe(
         filter(Boolean),
@@ -80,6 +91,7 @@ export class ApiComponent extends BaseComponent implements OnInit {
         takeUntil(this.ngUnsubscribe)
       )
       .subscribe();
+    this.loaderDialog.close();
   }
 
   private getSortingDataAccessor() {

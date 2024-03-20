@@ -1,0 +1,34 @@
+[
+  {
+    "targetId": 144331048100288860,
+    "cost": 0,
+    "attributedConversions14d": 0,
+    "campaignId": 144349056773504860,
+    "newCampaignId": "144349056773504878",
+    "matchType": "PHRASE",
+    "clicks": 0,
+    "placement": "Other Placements",
+    "impressions": 46,
+    "attributedSales14d": 0,
+    "adGroupId": 144330104241478700,
+    "newAdGroupId": "144330104241478683",
+    "keywordText": "choking poster",
+    "date": "2024-02-09"
+  },
+  {
+    "targetId": 144331048100288860,
+    "cost": 0.28,
+    "attributedConversions14d": 1,
+    "campaignId": 144349056773504860,
+    "newCampaignId": "144349056773504878",
+    "matchType": "PHRASE",
+    "clicks": 2,
+    "placement": "Top of Search",
+    "impressions": 45,
+    "attributedSales14d": 51.56,
+    "adGroupId": 144330104241478700,
+    "newAdGroupId": "144330104241478683",
+    "keywordText": "choking poster",
+    "date": "2024-02-09"
+  }
+]

@@ -14,6 +14,7 @@ export interface Template {
   connectors: Array<string>;
   isSingleConnector: boolean;
   url?: string;
+  number?: number;
 
   // Data Studio template
   templateId?: string;
@@ -25,6 +26,7 @@ export interface Template {
   icon?: string; // Addon menu icon
   tabs?: string[]; // Screenshot info: 'tabID,clipX,clipY'
   version?: number;
+  screenshotNameOrderList?: string[]; // Screenshots name Order list
 }
 
 export interface TemplateDataExplorerReport {

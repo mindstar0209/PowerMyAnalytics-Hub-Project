@@ -148,6 +148,7 @@ export class MailchimpListService {
       updatePayload.executionTime = (Date.now() - startTime) / 1000;
       updatePayload.error = error.message;
       await log.update(updatePayload);
+      console.log('Mailchimp Error: ', error);
       throw error;
     }
     updatePayload.executionTime = (Date.now() - startTime) / 1000;

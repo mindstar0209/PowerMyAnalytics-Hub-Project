@@ -19,7 +19,7 @@ import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-
 import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
-import {MatDialog} from '@angular/material/dialog';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {ConnectorModel} from '../../../../../../shared/types/connector/connector.model';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -32,6 +32,7 @@ import {ScopesDialogComponent} from '@shared/components/scopes-dialog/scopes-dia
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {getTimezoneNames} from '@pma/shared/utils/date/date';
 import {time} from 'console';
+import {ProgressComponent} from 'src/app/components/progress/progress.component';
 
 export interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
   accountId: string;
@@ -54,6 +55,8 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
   @Select(state => state.connectorsProviders) providersState$: Observable<ProvidersStateModel>;
   @Select(state => state.organizations.usageHistoric) usageHistoric$: Observable<any[]>;
+
+  loaderDialog: MatDialogRef<ProgressComponent>;
 
   organizationId: string;
   isAdmin = false;
@@ -125,11 +128,15 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   ngOnInit(): void {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      panelClass: 'custom-loading-dialog',
+    });
     this.getData();
     this.onQueryParams();
 
     this.timezones = getTimezoneNames();
     this.timezonesFiltered = this.timezones;
+    this.loaderDialog.close();
     // console.log('Timezones:', this.timezones);
   }
 

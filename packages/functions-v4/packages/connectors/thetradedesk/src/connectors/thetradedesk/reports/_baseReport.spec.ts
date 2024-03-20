@@ -16,7 +16,7 @@ class MockTheTradeDeskBaseReport extends TheTradeDeskBaseReport {
 }
 
 describe('Base Report', () => {
-  const account = {id: '123456', advertisers: [{id: '123'}, {id: '456'}]} as unknown as TheTradeDeskAccount;
+  const account = {id: 'partner-id', advertisers: [{id: 'xyz'}, {id: 'abc'}]} as unknown as TheTradeDeskAccount;
 
   let report: TheTradeDeskBaseReport;
   let data: any[];
@@ -28,13 +28,12 @@ describe('Base Report', () => {
     report = new MockTheTradeDeskBaseReport();
     dateRange = {start: new Date('2023-04-20'), end: new Date('2023-05-22')};
     config = {type: 'campaigns', advertiser_id: 'xyz'};
-    // data ;
   });
 
   it('should get the correct queries', async () => {
     const queries = report.queries(account as any);
 
-    expect(queries).toEqual([{advertiser_id: 'abc'}, {advertiser_id: 'xyz'}]);
+    expect(queries).toEqual([{advertiser_id: 'xyz'}, {advertiser_id: 'abc'}]);
   });
 
   function setupMockReport(func: CallableFunction) {

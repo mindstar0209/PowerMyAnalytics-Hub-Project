@@ -34,7 +34,6 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
       campaign.CPCV = campaign.GoalInfo?.CPCVInAdvertiserCurrency?.Amount ?? 0;
       campaign.VCR = campaign.GoalInfo?.VCRInPercent?.Amount ?? 0; // TODO add comment in the db - percent
       campaign.Spend = campaign.Pacing?.CurrentSpendInAdvertiserCurrency ?? 0;
-      campaign.Clicks = campaign.CPC > 0 ? campaign.Spend / campaign.CPC : 0;
 
       delete campaign.CampaignFlightId;
       // TODO delete only when we know how to fetch all of the metrics the displayed in the UI
@@ -51,9 +50,5 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
     const advertisers = account.advertisers ?? [];
 
     return advertisers.map(a => ({advertiser_id: a.id}));
-  }
-
-  reportQueries(account: TheTradeDeskAccount): Dictionary[] {
-    return this.queries(account);
   }
 }

@@ -25,7 +25,7 @@ describe('TheTradeDesk API', () => {
     const advertisers = await client.getAdvertisers(account);
 
     expect(advertisers).toBeDefined();
-  }, 10000);
+  }, 150000);
 
   it('should get account partner details', async () => {
     const partner = await client.partner();
@@ -50,7 +50,7 @@ describe('TheTradeDesk API', () => {
     });
 
     it('should get ad groups report', async () => {
-      const res = await client.baseReport('adgruop', body);
+      const res = await client.baseReport('adgroup', body);
 
       expect(res.data).toBeDefined();
     });

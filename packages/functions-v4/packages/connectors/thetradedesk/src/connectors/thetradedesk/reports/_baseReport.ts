@@ -5,7 +5,6 @@ import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connec
 import {TheTradeDeskAccount} from '../../../thetradedesk.account';
 import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
 import * as httpErrors from 'http-errors';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 export interface TheTradeDeskReportConfig extends ReportDataConfig {
   advertiser_id: string;
@@ -48,9 +47,5 @@ export abstract class TheTradeDeskBaseReport extends LifetimeConnectorReport<The
     const advertisers = account.advertisers ?? [];
 
     return advertisers.map(a => ({advertiser_id: a.id}));
-  }
-
-  reportQueries(account: TheTradeDeskAccount): Dictionary[] {
-    return [];
   }
 }

@@ -1,4 +1,8 @@
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {
+  DataResponse,
+  DateSplitComplexResponse,
+  PaginationComplexResponse,
+} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
@@ -11,6 +15,7 @@ import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
 import {HubspotCustomObjectsReport} from './custom_obj.report';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {equallySplitTime} from '@pma-functions/shared/src/split-date-range/split-date-range';
 
 describe('CustomObjectsReport', () => {
   const account = {
@@ -109,6 +114,15 @@ describe('CustomObjectsReport', () => {
       dateRange,
       ['auction_id']
     );
+
+    expect(res).toEqual(new DataResponse([], extras));
+  });
+
+  it('extras should be DateSplitComplexResponse', async () => {
+    const extras = equallySplitTime(dateRange).map((dr: DateRange) => new DateSplitComplexResponse(dr.start, dr.end));
+    setupMockReport(() => new DataResponse([], extras));
+
+    const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([], extras));
   });

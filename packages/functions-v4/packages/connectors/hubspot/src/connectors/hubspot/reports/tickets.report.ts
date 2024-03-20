@@ -35,6 +35,12 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
 
     // make 2 reports with different queries - for created and modified reports. if modified failed at list we got the created
     const req = await client.searchByType(this.type, config, dateRange, properties);
+
+    if (Array.isArray(req.data)) {
+      // case of split date range
+      return req;
+    }
+
     const customPropertiesSet = new Set(customProperties);
     const report = req.data.results.map((entity: any) => entity.properties);
 

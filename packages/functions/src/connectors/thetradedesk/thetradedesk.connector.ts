@@ -23,8 +23,8 @@ export interface TheTradeDeskAdvertiser {
 
 export class TheTradeDeskConnector extends DataConnector<TheTradeDeskAccount, TheTradeDeskOAuthProvider> {
   dataStudioConfig = {
-    appsScriptId: '', // TODO
-    deploymentId: '', // TODO
+    appsScriptId: '1qZ0jljx8oHgvJo8GR8kiWFmZUcmvtCYtmgkQHHjPz6F9tUnP-BNixVpH',
+    deploymentId: 'AKfycbyjf6DP6s9T2RszJMVAoAusek0qyRcp7d1O4OuBpm01pLEFNADwQskx1W6omIlbItIS',
     templateId: '', // TODO
   };
 

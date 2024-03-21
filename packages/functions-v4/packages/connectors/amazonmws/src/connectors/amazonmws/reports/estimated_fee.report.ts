@@ -1,9 +1,9 @@
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
-import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {amazonMWSMarketplaces} from '../constants';
 import {verifyReportStructure, currentDateTime, queriesByMarketplace} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {BaseLifeTimeReports} from './_amazonMWSBaseLifeTimeReports';
 
 export class AmazonMWSEstimatedFeeReport extends BaseLifeTimeReports {
   type = 'estimated_fee';

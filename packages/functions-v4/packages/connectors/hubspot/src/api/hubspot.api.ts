@@ -175,22 +175,33 @@ export class HubspotAPIClient {
   }
 
   async searchByType(type: string, config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
-    const body: any = createBody(config, dateRange, properties);
-    return this.request(`crm/v3/objects/${type}/search`, {}, body, 'POST');
+    return this.searchByTypeOrCustomObject(type, {...config, type}, dateRange, properties);
   }
 
   async customObject(customObjectId: string, config: HubSpotReportDataConfig, dateRange: DateRange, properties: any) {
-    const body: any = createBody(config, dateRange, properties, 'hs_createdate');
+    return this.searchByTypeOrCustomObject(customObjectId, config, dateRange, properties, 'hs_createdate');
+  }
+
+  async searchByTypeOrCustomObject(
+    objectType: string,
+    config: HubSpotReportDataConfig,
+    dateRange: DateRange,
+    properties: any,
+    createDateProperty?: string
+  ) {
+    const body: any = createDateProperty
+      ? createBody(config, dateRange, properties, createDateProperty)
+      : createBody(config, dateRange, properties);
 
     // https://developers.hubspot.com/docs/api/crm/search
-    const req = await this.request(`crm/v3/objects/${customObjectId}/search`, {}, body, 'POST');
+    const req = await this.request(`crm/v3/objects/${objectType}/search`, {}, body, 'POST');
 
-    //split date range - search CRM 10,000 entities limit per request
+    // Split date range - search CRM 10,000 entities limit per request
     if (req.data.total > 10000) {
       return this.splitDateRange(req.data, body);
     }
 
-    return new DataResponse(req.data.results, req.extras);
+    return new DataResponse(req.data, req.extras);
   }
 
   async associations(body: any) {

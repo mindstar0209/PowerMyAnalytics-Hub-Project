@@ -15,6 +15,7 @@ import {HubSpotAuth} from '../../../auth/hubspot.auth';
 import {HubSpotReportDataConfig} from '../constants';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
+import {equallySplitTime} from '@pma-functions/shared/src/split-date-range/split-date-range';
 
 describe('HubspotLineItemsReport', () => {
   const account = {
@@ -33,7 +34,6 @@ describe('HubspotLineItemsReport', () => {
   beforeEach(() => {
     report = new HubspotLineItemsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'line_items'};
     data = dataFromFile(path.resolve(__dirname, 'test-assets/line_items.json'));
     account.scopes = ['e-commerce'];
   });
@@ -144,15 +144,16 @@ describe('HubspotLineItemsReport', () => {
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
-    expect(reportSpyOn).toHaveBeenCalledWith(
-      'line_items',
-      {
-        page: 1000,
-        type: 'line_items',
-      },
-      dateRange,
-      expect.any(Array)
-    );
+    expect(reportSpyOn).toHaveBeenCalledWith('line_items', {page: 1000}, dateRange, expect.any(Array));
+
+    expect(res).toEqual(new DataResponse([], extras));
+  });
+
+  it('extras should be DateSplitComplexResponse', async () => {
+    const extras = equallySplitTime(dateRange).map((dr: DateRange) => new DateSplitComplexResponse(dr.start, dr.end));
+    setupMockReport(() => new DataResponse([], extras));
+
+    const res = await report.report(account, dateRange, config);
 
     expect(res).toEqual(new DataResponse([], extras));
   });

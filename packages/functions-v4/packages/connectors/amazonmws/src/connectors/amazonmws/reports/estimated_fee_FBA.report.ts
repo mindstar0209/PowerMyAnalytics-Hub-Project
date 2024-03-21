@@ -1,11 +1,11 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {AmazonMWSByMarketplaceReportConfig, currentDateTime, isAccountReportsFBA} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {BaseLifeTimeReports} from './_amazonMWSBaseLifeTimeReports';
 
 export class AmazonMWSEstimatedFeeFBAReport extends BaseLifeTimeReports {
   type = 'estimated_fee_FBA';

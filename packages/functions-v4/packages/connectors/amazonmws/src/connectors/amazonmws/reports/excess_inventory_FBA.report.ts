@@ -1,10 +1,10 @@
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {amazonMWSFieldsLegacyToAPI, amazonMWSMarketplaces} from '../constants';
 import {FieldsMapper} from '@pma-functions/shared/src/fields-mapper/fields-mapper';
 import {isAccountReportsFBA, queriesByMarketplace} from './util';
+import {BaseLifeTimeReports} from './_amazonMWSBaseLifeTimeReports';
 
 export interface AmazonMWSExcessInventoryFBAReportConfig extends ReportDataConfig {
   marketplace_id: string;

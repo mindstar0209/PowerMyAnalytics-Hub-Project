@@ -322,15 +322,24 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      panelClass: 'custom-loading-dialog',
+    });
     this.initSubscribeReports();
     this.initSubscribeReportEdit();
-    // this.initSubscribeReportEditIframe();
+
     this.initSubscibeExports();
 
     this.pmaService.snackbar = this.snackBar;
+    this.reportsData$.subscribe(state => {
+      if (state.isInitialized) this.loaderDialog.close();
+    });
   }
 
   initSubscribeReportEditIframe() {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      panelClass: 'custom-loading-dialog',
+    });
     // Observable of sanitized iframe URL
     this.sanitizedIframeUrl$ = this.user$.pipe(
       filter(Boolean),
@@ -349,8 +358,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     window.addEventListener(
       'message',
       event => {
-        // console.log('Received message from iframe (JSON):', event);
-
         // Only trust data from a specific sender
         if (event.origin !== this.iframeUrlOrigin) {
           console.log('Received message from untrusted source:', event.origin);
@@ -359,7 +366,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
         // Handle message from iframe, either a status update or report data
         const messageData = JSON.parse(event.data);
-        // console.log('Received message from iframe (OBJECT):', messageData);
 
         if ('status' in messageData) {
           switch (messageData.status) {
@@ -1081,7 +1087,9 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.reportEditState = 'edit';
     this.reportEditId = report.id;
     this.validateReportName();
-    this.loaderDialog = this.dialog.open(ProgressComponent, {disableClose: true});
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      panelClass: 'custom-loading-dialog',
+    });
 
     this.store
       .dispatch(new SetConnectorAction(connector))
@@ -1226,6 +1234,9 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
 
   async reportAddOrUpdate() {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      panelClass: 'custom-loading-dialog',
+    });
     // Get friendly report summary
     const friendly = this.reportsService.getReportFriendly(
       false,
@@ -1295,6 +1306,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
     this.snackBar.open(message, null, {duration: 3000});
     this.reportListBack();
+    this.loaderDialog.close();
   }
   validateReportName() {
     this.reportNameError = false;
@@ -1444,12 +1456,14 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
 
   async reportRefresh(report: ReportDefinitionModel, isFullScreen: boolean) {
+    this.loaderDialog = this.dialog.open(ProgressComponent, {
+      panelClass: 'custom-loading-dialog',
+    });
     // Refresh the report
     this.isReportPreview = true;
     this.isReportPreviewFullScreen = isFullScreen;
     this.requestState = 'requestStarted';
     this.reportCsvName = report.name;
-    // console.log('Refresh report:', report);
 
     // First update the report date range
     if (report.dateRange.dateRangeName !== 'Custom') {
@@ -1536,6 +1550,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         this.prepareData(report);
       }
     }
+    this.loaderDialog.close();
   }
 
   prepareErrorMessage(message: string) {

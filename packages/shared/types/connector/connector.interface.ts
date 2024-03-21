@@ -76,7 +76,7 @@ export interface SchemaItem {
   formula?: string; // https://support.google.com/datastudio/topic/7583292?hl=en&ref_topic=7019880
   hidden?: boolean;
   semantics: {
-    conceptType?: 'METRIC' | 'DIMENSION';
+    conceptType?: 'METRIC' | 'DIMENSION' | 'BOOLEAN';
     // https://developers.google.com/datastudio/connector/reference#semantictype
     semanticType?:
       | 'YEAR'
@@ -116,7 +116,7 @@ export interface SchemaItem {
       | 'IMAGE'
       | 'IMAGELINK'
       | 'CURRENCY_USD';
-    semanticGroup?: 'NUMERIC' | 'DATETIME' | 'GEO' | 'CURRENCY' | 'TEXT';
+    semanticGroup?: 'NUMERIC' | 'DATETIME' | 'GEO' | 'CURRENCY' | 'TEXT' | 'BOOLEAN';
   };
   isPII?: boolean;
   faker?: FakerType;

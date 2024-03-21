@@ -46,6 +46,19 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
     super('google_bigquery', new GoogleOAuthProvider());
   }
 
+  async runRequest(
+    account: GoogleAccount,
+    requestFunction: CallableFunction
+  ): Promise<{account: GoogleAccount; results: any}> {
+    // Verify account token and update if necessary
+    if (this.provider.isTokenExpired({token: account.token})) {
+      const accountSnapshot = await accountsService.accountRef(`google-${account.id}`).get();
+      account = await this.provider.getAccount(accountSnapshot);
+    }
+
+    return {account, results: await requestFunction(account)};
+  }
+
   async getProjects(account: GoogleAccount): Promise<any[]> {
     let res;
     try {
@@ -321,7 +334,8 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           token: account.token,
         });
 
-        const [job] = await bigquery.dataset(datasetId).table(tableId).load(filename);
+        // allow_quoted_newlines was added due to issue #3898
+        const [job] = await bigquery.dataset(datasetId).table(tableId).load(filename, {allow_quoted_newlines: true});
 
         console.log('Table insert data from file success:', filename, job.id);
       } catch (e) {
@@ -586,6 +600,7 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
       // Decide if the field is integer or numeric
       typeBq = 'INT64';
 
+      // TODO: this is a temporary fix for the issue with bq types are being switched between INT64 and NUMERIC #4357
       if (
         connector &&
         ((connector === 'google_ads' &&
@@ -593,8 +608,12 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
             field.name === 'video_quartile_p100_rate' ||
             field.name === 'video_quartile_p25_rate' ||
             field.name === 'video_quartile_p50_rate' ||
-            field.name === 'video_quartile_p75_rate')) ||
-          (connector === 'amazonmws' && (field.name === 'item_promotion_discount' || field.name === 'item_tax')))
+            field.name === 'video_quartile_p75_rate' ||
+            field.name === 'targetCPA')) ||
+          (connector === 'amazonmws' && (field.name === 'item_promotion_discount' || field.name === 'item_tax')) ||
+          (connector === 'facebook_ads' &&
+            (field.name === 'action_values_offsite_conversion__fb_pixel_purchase' ||
+              field.name === 'action_values_1019233951617809')))
       ) {
         typeBq = 'NUMERIC';
       } else if (field.semantics.semanticGroup === 'PERCENT') {
@@ -675,7 +694,9 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
 
     try {
       // Clean up unwanted tables for the report
-      existingTables = await this.tableCleanup(tablesData, existingTables, projectId, datasetId, account);
+      ({account, results: existingTables} = await this.runRequest(account, async (updatedAccount: GoogleAccount) => {
+        return await this.tableCleanup(tablesData, existingTables, projectId, datasetId, updatedAccount);
+      }));
 
       // Create tables
       for (const tableName of Object.keys(tablesData)) {
@@ -683,7 +704,9 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         tableIdFull = tableIdPrefix + tableName;
 
         if (existingTables.find(t => t.id === tableIdFull)) {
-          await this.tableDelete(projectId, datasetId, tableName, account);
+          ({account} = await this.runRequest(account, async (updatedAccount: GoogleAccount) => {
+            return await this.tableDelete(projectId, datasetId, tableName, updatedAccount);
+          }));
         }
 
         // Create table
@@ -698,7 +721,9 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
             tableId: tableName, // The ID must contain only letters (a-z, A-Z), numbers (0-9), or underscores (_)
           },
         };
-        await this.tableCreate(projectId, datasetId, tableDefinition, account);
+        ({account} = await this.runRequest(account, async (updatedAccount: GoogleAccount) => {
+          return await this.tableCreate(projectId, datasetId, tableDefinition, updatedAccount);
+        }));
       }
 
       // Insert data into tables
@@ -722,19 +747,14 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
         console.log('Table insert data begin:', tableIdFull);
 
         while (waitDuration < waitDurationSecondsMax) {
-          // console.log('Table existence check:', projectId, datasetId, tableName, waitDuration);
-          const results = await this.tableGet(projectId, datasetId, tableName, account);
+          let results;
+          ({account, results} = await this.runRequest(account, async (updatedAccount: GoogleAccount) => {
+            return await this.tableGet(projectId, datasetId, tableName, updatedAccount);
+          }));
 
           tableExists = results.exists;
           if (tableExists) {
             break;
-          }
-
-          // Refresh access token during export if necessary
-          if (!results.isTokenValid) {
-            console.log('Account token expired during export. Refreshing token for account:', `google-${account.id}`);
-            const accountSnapshot = await accountsService.accountRef(`google-${account.id}`).get();
-            account = await this.provider.getAccount(accountSnapshot);
           }
 
           await wait(waitDurationSeconds * 1000);
@@ -781,7 +801,13 @@ export class GoogleBigQueryDestination extends DataImporter<GoogleAccount, Googl
           let isSuccessfulInsert = false;
 
           while (!isSuccessfulInsert && retries <= retriesMax) {
-            const insertErrors = await this.tableInsertData(projectId, datasetId, tableName, tableInsert, account);
+            let insertErrors;
+            ({account, results: insertErrors} = await this.runRequest(
+              account,
+              async (updatedAccount: GoogleAccount) => {
+                return await this.tableInsertData(projectId, datasetId, tableName, tableInsert, updatedAccount);
+              }
+            ));
 
             if (insertErrors.length === 0) {
               isSuccessfulInsert = true;

@@ -239,7 +239,14 @@ export class GoogleAnalyticsConnector extends DataConnector<
           : [];
         const responseMetrics = responseFields.metricHeader.metricHeaderEntries.map((m: any) => m.name.substr(3));
 
-        const responseData = res.reports.map((r: any) => r.data.rows || []).reduce((a: any, b: any) => a.concat(b), []);
+        const responseData = res.reports
+          .map((r: any) => {
+            const rows = r.data.rows || [];
+            const isContainsSampledData = r.data.samplesReadCounts || r.data.samplingSpaceSize ? 1 : 0;
+
+            return rows.map((row: any) => ({...row, isContainsSampledData}));
+          })
+          .reduce((a: any, b: any) => a.concat(b), []);
 
         report = responseData.map((datum: any) => {
           const fixed: Dictionary = {};
@@ -257,6 +264,7 @@ export class GoogleAnalyticsConnector extends DataConnector<
             }
           });
 
+          fixed.isContainsSampledData = datum.isContainsSampledData;
           return fixed;
         });
 
@@ -282,7 +290,7 @@ export class GoogleAnalyticsConnector extends DataConnector<
 
         // Figure out response dimensions and metrics order
         const fields = res.columnHeaders.map((obj: any) => obj.name.substr(4));
-
+        const isContainsSampledData = res.containsSampledData ? 1 : 0;
         report = (res.rows || []).map((datum: any) => {
           const fixed: Dictionary = {};
           fields.forEach(
@@ -294,6 +302,7 @@ export class GoogleAnalyticsConnector extends DataConnector<
           }
 
           fixed.date = start;
+          fixed.isContainsSampledData = isContainsSampledData;
 
           return fixed;
         });

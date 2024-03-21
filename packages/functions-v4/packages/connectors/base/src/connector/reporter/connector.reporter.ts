@@ -237,14 +237,31 @@ export class ConnectorReporter {
       table = this.sharedTables(reqSchemaJoins, true);
     }
     const report = this.connector.reports.find(r => r.type === table);
-    if (!report) {
-      throw new Error(`Reporter doesn't exist for table '${table}'`);
+    if (report) {
+      return report;
     }
-    return report;
+
+    // Use fallback report if exists, as it might be a custom report type
+    if (this.connector.fallbackReport) {
+      return this.connector.fallbackReport;
+    }
+
+    throw new Error(`Reporter doesn't exist for table '${table}'`);
   }
 
   sharedTables(tables: string[][], isJoin = false) {
     const paths = this.connector.joinPaths();
+
+    if (this.connector.fallbackReport) {
+      // Add all tables to paths, to avoid error on custom report types (fallbackReport)
+      const uniqueTables = new Set(tables.flat());
+      for (const table of uniqueTables) {
+        if (!(table in paths)) {
+          paths[table] = [table]; // Custom tables can only join with themselves
+        }
+      }
+    }
+
     for (const [reportType, path] of Object.entries(paths)) {
       const pathTables = isJoin ? path : [path[0]];
       const isPossible = tables.every(ts => intersect(pathTables, ts).length > 0);
@@ -460,6 +477,46 @@ export class ConnectorReporter {
     return this.collection.extract(data);
   }
 
+  async *buildStringResponse(data: any[], schema: Schema, executionId: string | null) {
+    const startChunk = JSON.stringify({schema, executionId, data: []}).slice(0, -2);
+    yield startChunk;
+
+    let isPrev = false;
+    for await (const row of data) {
+      const chunk = (isPrev ? ',' : '') + JSON.stringify(row);
+      yield chunk;
+      isPrev = true;
+    }
+    const endChunk = ']}';
+    yield endChunk;
+  }
+
+  async *getAsString() {
+    // This method wraps `getWrapped`, and logs the report request to the database
+
+    try {
+      const report = await this.get();
+
+      let responseBytes = 0;
+      for await (const chunk of this.buildStringResponse(report.data, report.schema, report.executionId)) {
+        responseBytes += chunk.length;
+        yield chunk;
+      }
+
+      await this.updateLog({
+        status: 200,
+        responseBytes,
+      });
+    } catch (e) {
+      await this.updateLog({
+        status: e.code,
+        error: e.message,
+      });
+
+      throw e;
+    }
+  }
+
   async getData() {
     const extra = this.extraReportParameters();
 
@@ -468,7 +525,10 @@ export class ConnectorReporter {
     }
 
     // Separate between main table schema and join tables
-    const mainTableSchema = this.schema.requestSchema.filter(f => f.tables.includes(this.report.type));
+    let mainTableSchema = this.schema.requestSchema;
+    if (this.connector.fallbackReport?.type !== this.report.type) {
+      mainTableSchema = mainTableSchema.filter(f => f.tables.includes(this.report.type));
+    }
     const mainColumnNames = mainTableSchema.map(c => String(c.requestColumn));
 
     const tablesJoin = this.report.joins;

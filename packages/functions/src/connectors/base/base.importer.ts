@@ -294,15 +294,7 @@ export abstract class DataImporter<
         throw new ExportError(['Destination account is not defined for export']);
       }
 
-      // Get destination account
-      const accountSnapshot: any = await exportData.destinationAccount.get();
-      if (!accountSnapshot.exists) {
-        throw new ExportError(['Export destination account does not exist']);
-      }
-
-      const account = await this.provider.getAccount(accountSnapshot);
       const accessToken = await this.organizationAccessToken(exportData.organization);
-      console.log('Export account:', account.id, account.name);
 
       // Get reports to export
       let reports: AdminDocumentReference[] = [];
@@ -365,6 +357,19 @@ export abstract class DataImporter<
             });
         })
       );
+
+      let account: T;
+      try {
+        // Get destination account
+        const accountSnapshot: any = await exportData.destinationAccount.get();
+        if (!accountSnapshot.exists) {
+          throw new ExportError(['Export destination account does not exist']);
+        }
+        account = await this.provider.getAccount(accountSnapshot); // Refresh token if needed
+        console.log('Export account:', account.id, account.name);
+      } catch (e) {
+        throw new ExportError([`Unable to get account ${e.message}`]);
+      }
 
       // Export reports
       await this.exportReports(account, exportData, reportsData);

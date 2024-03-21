@@ -1,14 +1,13 @@
 import {OrganizationDocument, SubscriptionPlan} from '../../types/organization';
 import {calculateAddonPrice, calculateBilling, calculateUsageBreakdown} from './billing';
-import expect from 'expect';
-import 'jest';
 import 'lodash';
+
 function deepCopy<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));
 }
 
 describe('Billing', () => {
-  const organization: OrganizationDocument = {
+  const organization = {
     connections: new Map(),
     billing: {
       planCode: 'testPlanCode',
@@ -26,12 +25,12 @@ describe('Billing', () => {
       users: [],
     },
     integrations: {},
-  } as Partial<OrganizationDocument> as OrganizationDocument;
+  } as unknown as OrganizationDocument;
 
   const pricing: {
     addons: SubscriptionPlan[];
     plans: SubscriptionPlan[];
-  } = require('../../../../local scripts/pricing_2023_03_20.json');
+  } = require('./pricing_2024_02_28.json');
 
   it(`should get no data sources for empty organization`, () => {
     const newOrganization = deepCopy(organization);
@@ -91,9 +90,8 @@ describe('Billing', () => {
       for (const [code, price] of Object.entries(codes)) {
         const isYearly = code.includes('YRLY');
         const priceCode = isYearly ? 'yearlyPrice' : 'monthlyPrice';
-        const memberPrice = pricing.addons.find(addon => addon.id === 'member')[priceCode];
-        const dataSourceAddon = pricing.addons.find(addon => addon.id === plan.dataSourceAddonId);
-        const accountAddon = pricing.addons.find(addon => addon.id === plan.accountAddonId);
+        const memberPrice = pricing.addons.find(addon => addon.id === 'member')![priceCode];
+        const dataSourceAddon = pricing.addons.find(addon => addon.id === plan.dataSourceAddonId)!;
 
         describe(`Code ${code}`, () => {
           const newBaseOrganization = deepCopy(organization);
@@ -149,7 +147,8 @@ describe('Billing', () => {
 
             const result = calculateBilling(newOrganization, newPricing);
 
-            const billedDataSources = dataSources - plan.dataSources;
+            // When plan.dataSources is not defined, the organization is not billed for data sources
+            const billedDataSources = dataSources - (plan.dataSources || dataSources);
             const estimatedDataSourcesPrice =
               billedDataSources * calculateAddonPrice(billedDataSources, dataSourceAddon, isYearly);
             const estimatedPrice = plan.dataSources ? price + estimatedDataSourcesPrice : price;

@@ -56,7 +56,10 @@ export function testConnectorReport(
         for (const joinFields of joinsFields) {
           const joinFieldsNotInQueries = joinFields.filter(j => !queriesKeys.has(j));
 
-          expect(data.every((datum: any) => joinFieldsNotInQueries.every(key => key in datum))).toBeTruthy();
+          const isPaddingRow = (datum: any) => Object.keys(datum).length === 1 && report.dateColumns[0] in datum;
+          expect(
+            data.every((datum: any) => joinFieldsNotInQueries.every(key => key in datum) || isPaddingRow)
+          ).toBeTruthy();
         }
       }
     });
@@ -112,7 +115,11 @@ export function testConnectorReport(
         for (const timezone of ['Asia/Jerusalem', 'America/New_York', 'Europe/London']) {
           it(`should apply timezone settings (${timezone})`, async () => {
             const noTimezone = data[0][dateField];
-            const newRes = await report.syncData({timezone} as ProviderAccountDocument, {} as any, {} as any);
+            const newRes = await report.syncData(
+              {...account, timezone} as ProviderAccountDocument,
+              {} as any,
+              {} as any
+            );
 
             expect(newRes[0][dateField].substring(0, 13)).toEqual(
               moment.tz(noTimezone, timezone).format().substring(0, 13)
@@ -120,6 +127,18 @@ export function testConnectorReport(
           });
         }
       }
+    }
+
+    if (report.dateColumns.length > 1) {
+      it('dates config should contain all report dates columns', async () => {
+        const datesConfig = report.datesConfig();
+
+        expect(datesConfig).not.toBeNull();
+        expect(datesConfig!.options!.length).toEqual(report.dateColumns.length);
+        for (const column of report.dateColumns) {
+          expect(report.dateColumns).toContain(column);
+        }
+      });
     }
   });
 }

@@ -4,11 +4,6 @@
 
   <div class="container-vertical">
     <div *ngIf="reportsData$ | async as reportsData">
-      <!-- Loading -->
-      <ng-container *ngIf="!reportsData.isInitialized">
-        <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
-      </ng-container>
-
       <ng-container *ngIf="reportsData.isInitialized">
         <!-- Page header -->
         <div class="flex-row-between flex-row-align-center list-header">

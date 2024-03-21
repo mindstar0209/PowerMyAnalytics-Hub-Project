@@ -25,6 +25,9 @@ import * as twitterAnalyticsConnectorFunctions from '@pma-functions/connectors-t
 import * as amazonConnectorFunctions from '@pma-functions/connectors-amazon';
 import * as snapchatConnectorFunctions from '@pma-functions/connectors-snapchat';
 import * as applesearchadsConnectorFunctions from '@pma-functions/connectors-applesearchads';
+import * as facebookConnectorFunctions from '@pma-functions/connectors-facebook';
+import * as hubspotConnectorFunctions from '@pma-functions/connectors-hubspot';
+import * as thetradedeskConnectorFunctions from '@pma-functions/connectors-thetradedesk';
 
 servicesInitFirebase(firestore());
 
@@ -32,6 +35,7 @@ export * from '@pma-functions/templates';
 export * from '@pma-functions/monitoring';
 export * from '@pma-functions/warehouse';
 // export * from '@pma-functions/aggregators';
+export * from '@pma-functions/background';
 
 export const connectors = {
   ...adrollConnectorsFunctions,
@@ -58,4 +62,7 @@ export const connectors = {
   ...amazonConnectorFunctions,
   ...snapchatConnectorFunctions,
   ...applesearchadsConnectorFunctions,
+  ...facebookConnectorFunctions,
+  ...hubspotConnectorFunctions,
+  ...thetradedeskConnectorFunctions,
 };

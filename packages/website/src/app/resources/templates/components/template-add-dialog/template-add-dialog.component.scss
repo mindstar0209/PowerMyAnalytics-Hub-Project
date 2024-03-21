@@ -9,7 +9,7 @@
   flex-flow: row;
   justify-content: end;
   gap: 10px;
-  margin-right: 40px;
+  margin: 20px 40px;
 }
 
 ul {
@@ -106,8 +106,8 @@ ul {
 
 .mat-button-close {
   position: absolute;
-  right: -10px;
-  top: -10px;
+  right: 10px;
+  top: 10px;
   width: 25px;
   height: 25px;
 }
@@ -116,4 +116,53 @@ ul {
   width: 100%;
   height: auto;
   border-radius: 4px;
+}
+
+.screenshot-wrapper {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  width: 100%;
+  overflow-x: auto; /* Enable horizontal scrolling */
+  overflow-y: hidden; /* Disable vertical scrolling */
+  white-space: nowrap; /* Prevent wrapping of child elements */
+  padding-bottom: 10px; /* Optional: to ensure scrollbar doesn't overlap content */
+}
+
+.screenshot-box {
+  flex: 0 0 auto;
+  padding: 20px 10px;
+  color: rgba(0, 0, 0, 0.87);
+  display: flex;
+  position: relative;
+  flex-direction: row;
+  align-items: start;
+  justify-content: space-between;
+  box-sizing: border-box;
+  cursor: move;
+  font-size: 14px;
+  width: 200px;
+}
+
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 4px;
+}
+
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.screenshot-box:last-child {
+  border: none;
+}
+
+.screenshot-wrapper.cdk-drop-list-dragging .screenshot-box:not(.cdk-drag-placeholder) {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.number-input::-webkit-inner-spin-button,
+.number-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }

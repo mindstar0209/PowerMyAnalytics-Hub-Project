@@ -375,6 +375,7 @@ export const googleAdsShoppingFields: Dictionary = {
 
 export const googleAdsDemographicsFields: Dictionary = {
   fields: [
+    'segments.date',
     'campaign.id',
     'ad_group.id',
     'metrics.all_conversions',
@@ -1210,6 +1211,7 @@ export const GA4customPrefixes = [
   'sessionCustomChannelGroup:',
   'firstUserCustomChannelGroup:',
   'customChannelGroup:',
+  'conversions:',
 ];
 
 // Google Search Console

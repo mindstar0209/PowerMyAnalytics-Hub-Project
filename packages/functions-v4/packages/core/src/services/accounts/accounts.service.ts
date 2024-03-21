@@ -94,6 +94,7 @@ export class AccountsService extends CollectionService<ProviderAccountClientDocu
   }
 
   async listActiveAccounts(type: string) {
+    console.log('List active accounts');
     let accounts: ProviderAccountDocument[] = await accountsService.listBy('type', type);
 
     // Filter out accounts not belonging to any active organization

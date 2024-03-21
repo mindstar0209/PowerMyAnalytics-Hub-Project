@@ -1,9 +1,5 @@
 <ng-container *transloco="let t; read: 'app.nav'">
   <ng-container *ngIf="authState$ | async as authState">
-    <ng-container *ngIf="authState.isLoggedIn == undefined">
-      <mat-spinner diameter="32"></mat-spinner>
-    </ng-container>
-
     <ng-container *ngIf="authState.isLoggedIn">
       <!-- Notifications (only on larger screens) -->
       <app-notifications *ngIf="screenSize == 'md' || screenSize == 'lg' || screenSize == 'xl'"></app-notifications>

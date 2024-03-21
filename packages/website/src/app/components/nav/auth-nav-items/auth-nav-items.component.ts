@@ -11,8 +11,8 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 import {RemoveOrganizationDirect, SelectOrganization} from '@store/organizations/organizations.actions';
 import {Navigate} from '@ngxs/router-plugin';
 import {UserModel} from '@pma/shared/types/user';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatButtonModule} from '@angular/material/button';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {ProgressComponent} from '../../progress/progress.component';
 
 interface NavItemAuth {
   titleKey: string;
@@ -33,6 +33,7 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
 
   @Input() screenSize: string;
 
+  loaderDialog: MatDialogRef<ProgressComponent>;
   isHubnavOpen = false;
   isAdmin = false;
 
@@ -61,11 +62,30 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
     },
   ];
 
-  constructor(private store: Store, private router: Router) {
+  constructor(private dialog: MatDialog, private store: Store, private router: Router) {
     super();
   }
 
   ngOnInit() {
+    this.authState$
+      .pipe(
+        tap(authState => {
+          if (authState.isLoggedIn === undefined && !this.loaderDialog) {
+            this.loaderDialog = this.dialog.open(ProgressComponent, {
+              panelClass: 'custom-loading-dialog',
+            });
+            setTimeout(() => {
+              if (this.loaderDialog) {
+                this.loaderDialog.close();
+              }
+            }, 5000);
+          } else if (this.loaderDialog) {
+            this.loaderDialog.close();
+          }
+        })
+      )
+      .subscribe();
+
     this.user$
       .pipe(
         filter(Boolean),
@@ -79,6 +99,9 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
               route: 'admin',
               icon: 'admin_panel_settings',
             });
+          }
+          if (!isAdmin && this.menuItems.find(m => m.titleKey === 'hub.admin')) {
+            this.menuItems = this.menuItems.filter(m => m.titleKey !== 'hub.admin');
           }
         })
       )

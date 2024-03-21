@@ -1,4 +1,3 @@
-import {expect} from 'expect';
 import {chunkArray, chunkArrayIterator} from './chunk-array';
 
 describe('Chunk Array', () => {

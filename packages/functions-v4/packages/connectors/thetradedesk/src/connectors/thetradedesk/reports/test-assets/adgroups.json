@@ -1,0 +1,952 @@
+[
+  {
+    "CampaignId": "3727e08",
+    "AdGroupId": "kenxf09",
+    "AdGroupName": "Brand - InMarket/Owners",
+    "Description": "The seed audience you uploaded on the campaign wizard Seed Audience page.",
+    "IsEnabled": true,
+    "IsHighFillRate": false,
+    "IndustryCategoryId": null,
+    "RTBAttributes": {
+      "BudgetSettings": {
+        "Budget": {
+          "Amount": 2250,
+          "CurrencyCode": "USD"
+        },
+        "BudgetInImpressions": null,
+        "DailyBudget": null,
+        "DailyBudgetInImpressions": null,
+        "AdGroupFlights": [
+          {
+            "AdGroupId": "kenxf09",
+            "CampaignFlightId": 5908193,
+            "BudgetInAdvertiserCurrency": 250,
+            "BudgetInImpressions": null,
+            "DailyTargetInAdvertiserCurrency": 12.030075,
+            "DailyTargetInImpressions": null
+          },
+          {
+            "AdGroupId": "kenxf09",
+            "CampaignFlightId": 5988496,
+            "BudgetInAdvertiserCurrency": 500,
+            "BudgetInImpressions": null,
+            "DailyTargetInAdvertiserCurrency": 12.030075,
+            "DailyTargetInImpressions": null
+          },
+          {
+            "AdGroupId": "kenxf09",
+            "CampaignFlightId": 6137135,
+            "BudgetInAdvertiserCurrency": 750,
+            "BudgetInImpressions": null,
+            "DailyTargetInAdvertiserCurrency": 12.030075,
+            "DailyTargetInImpressions": null
+          },
+          {
+            "AdGroupId": "kenxf09",
+            "CampaignFlightId": 6288593,
+            "BudgetInAdvertiserCurrency": 750,
+            "BudgetInImpressions": null,
+            "DailyTargetInAdvertiserCurrency": 26.392962,
+            "DailyTargetInImpressions": null
+          }
+        ],
+        "PacingEnabled": true,
+        "PacingMode": "PaceAhead",
+        "AutoAllocatorPriority": 2
+      },
+      "BaseBidCPM": {
+        "Amount": 1.5,
+        "CurrencyCode": "USD"
+      },
+      "MaxBidCPM": {
+        "Amount": 6.5,
+        "CurrencyCode": "USD"
+      },
+      "AudienceTargeting": {
+        "AudienceBoosterEnabled": false,
+        "AudienceExcluderEnabled": false,
+        "AudienceRetargetingEnabled": false,
+        "AudienceRetargetingSettings": {
+          "CustomizeRetargetingAudience": false,
+          "FirstPartyDataIds": []
+        },
+        "AudienceExcluderFee": {
+          "PercentOfMediaCostRate": 0.035,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.2,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.2,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "TargetTrackableUsersEnabled": false,
+        "TargetDemographicSettings": null,
+        "TargetInterestSettingsEnabled": false,
+        "TargetInterestSettings": null,
+        "TargetTrackableUsersFee": {
+          "PercentOfMediaCostRate": 0.035,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.15,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.15,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "CrossDeviceVendorListForAudience": [
+          {
+            "AdjustBidsOnConfidence": false,
+            "CrossDeviceVendorId": 10,
+            "CrossDeviceVendorName": "Identity Alliance",
+            "CrossDeviceVendorFee": {
+              "PercentOfMediaCostRate": 0.17,
+              "PercentOfDataCostRate": null,
+              "CPMRate": {
+                "Amount": 0.95,
+                "CurrencyCode": "USD"
+              },
+              "CPMRateInAdvertiserCurrency": {
+                "Amount": 0.95,
+                "CurrencyCode": "USD"
+              },
+              "CPCRate": null,
+              "CPCRateInAdvertiserCurrency": null
+            }
+          }
+        ],
+        "UseMcIdAsPrimary": false,
+        "AudienceId": "jssz27r",
+        "RecencyExclusionWindowInMinutes": 2147483647,
+        "AudiencePredictorEnabled": false
+      },
+      "ROIGoal": {
+        "CPCInAdvertiserCurrency": {
+          "Amount": 0.5,
+          "CurrencyCode": "USD"
+        }
+      },
+      "CreativeIds": ["47nabguh", "gehu58c3", "pqsb0y7c", "pu6h1xrq"],
+      "IsUseClicksAsConversionsEnabled": false,
+      "IsUseSecondaryConversionsEnabled": false,
+      "DimensionalBiddingAutoOptimizationSettings": [],
+      "KoaOptimizationSettings": {
+        "IsEnabled": true,
+        "OptionalDimensions": ["HasAdFormatId", "HasGeoSegmentId"],
+        "IsBiddingUpEnabled": true
+      },
+      "KoaOptimizationsVersion": "V3",
+      "ContractTargeting": {
+        "AllowOpenMarketBiddingWhenTargetingContracts": false,
+        "DeliveryProfileAdjustments": [],
+        "UseContractFloorPriceAsBaseBid": false
+      },
+      "NielsenSettings": {
+        "Fee": {
+          "PercentOfMediaCostRate": null,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.25,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.25,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "NielsenTrackingAttributes": null
+      },
+      "ComscoreSettings": {
+        "Fee": {
+          "PercentOfMediaCostRate": null,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.09,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.09,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "Enabled": false,
+        "PopulationId": null,
+        "DemographicMemberIds": null,
+        "MobileDemographicMemberIds": null
+      },
+      "QualityAllianceViewabilityProfile": "IAB",
+      "DisplayViewabilityStandardIntegral": "IAB",
+      "VideoViewabilityStandardIntegral": "IAB"
+    },
+    "Availability": "Available",
+    "CreatedAtUTC": "2023-11-14T17:01:53.193",
+    "LastUpdatedAtUTC": "2024-02-06T08:11:27.213",
+    "AssociatedBidLists": [
+      {
+        "BidListId": "313852441",
+        "IsEnabled": true,
+        "IsDefaultForDimension": false,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasFrequencyV2AdjustmentId"]
+      },
+      {
+        "BidListId": "313852442",
+        "IsEnabled": true,
+        "IsDefaultForDimension": true,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasGeoSegmentId"]
+      },
+      {
+        "BidListId": "313942732",
+        "IsEnabled": true,
+        "IsDefaultForDimension": true,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasDeviceTypeId"]
+      },
+      {
+        "BidListId": "337025493",
+        "IsEnabled": true,
+        "IsDefaultForDimension": false,
+        "BidListSource": "AutoAppliedRecommendation",
+        "BidListAdjustmentType": "Optimized",
+        "BidListDimensions": ["HasAdFormatId", "HasPlacementPositionRelativeToFoldId", "HasBrowserId"]
+      },
+      {
+        "BidListId": "337025495",
+        "IsEnabled": true,
+        "IsDefaultForDimension": false,
+        "BidListSource": "AutoAppliedRecommendation",
+        "BidListAdjustmentType": "Optimized",
+        "BidListDimensions": ["HasAdFormatId", "HasPlacementPositionRelativeToFoldId", "HasBrowserId"]
+      },
+      {
+        "BidListId": "337025497",
+        "IsEnabled": true,
+        "IsDefaultForDimension": false,
+        "BidListSource": "AutoAppliedRecommendation",
+        "BidListAdjustmentType": "Optimized",
+        "BidListDimensions": ["HasPlacementPositionRelativeToFoldId", "HasBrowserId", "HasDeviceTypeId"]
+      }
+    ],
+    "CustomLabels": ["123", "456"],
+    "AreFutureKoaFeaturesEnabled": true,
+    "FunnelLocation": "None",
+    "PredictiveClearingEnabled": true,
+    "UseIdentityAlliance": true,
+    "CurrentAndFutureAdditionalFeeCards": [],
+    "AdBrainHouseholdCrossDeviceEnabled": false,
+    "Increments": ["g26y1pi", "evnqtoc"],
+    "ChannelId": "Display"
+  },
+  {
+    "CampaignId": "3727e08",
+    "AdGroupId": "bxeog38",
+    "AdGroupName": "Brand - Retargeting",
+    "Description": "The seed audience you uploaded on the campaign wizard Seed Audience page.",
+    "IsEnabled": true,
+    "IsHighFillRate": false,
+    "IndustryCategoryId": 7150,
+    "RTBAttributes": {
+      "BudgetSettings": {
+        "Budget": {
+          "Amount": 2200,
+          "CurrencyCode": "USD"
+        },
+        "BudgetInImpressions": null,
+        "DailyBudget": null,
+        "DailyBudgetInImpressions": null,
+        "AdGroupFlights": [
+          {
+            "AdGroupId": "bxeog38",
+            "CampaignFlightId": 5908193,
+            "BudgetInAdvertiserCurrency": 200,
+            "BudgetInImpressions": null,
+            "DailyTargetInAdvertiserCurrency": 12.030075,
+            "DailyTargetInImpressions": null
+          },
+          {
+            "AdGroupId": "bxeog38",
+            "CampaignFlightId": 5988496,
+            "BudgetInAdvertiserCurrency": 500,
+            "BudgetInImpressions": null,
+            "DailyTargetInAdvertiserCurrency": 12.030075,
+            "DailyTargetInImpressions": null
+          },
+          {
+            "AdGroupId": "bxeog38",
+            "CampaignFlightId": 6137135,
+            "BudgetInAdvertiserCurrency": 750,
+            "BudgetInImpressions": null,
+            "DailyTargetInAdvertiserCurrency": 12.030075,
+            "DailyTargetInImpressions": null
+          },
+          {
+            "AdGroupId": "bxeog38",
+            "CampaignFlightId": 6288593,
+            "BudgetInAdvertiserCurrency": 750,
+            "BudgetInImpressions": null,
+            "DailyTargetInAdvertiserCurrency": 26.392962,
+            "DailyTargetInImpressions": null
+          }
+        ],
+        "PacingEnabled": true,
+        "PacingMode": "PaceAhead",
+        "AutoAllocatorPriority": 1
+      },
+      "BaseBidCPM": {
+        "Amount": 1.5,
+        "CurrencyCode": "USD"
+      },
+      "MaxBidCPM": {
+        "Amount": 6.5,
+        "CurrencyCode": "USD"
+      },
+      "AudienceTargeting": {
+        "AudienceBoosterEnabled": false,
+        "AudienceExcluderEnabled": false,
+        "AudienceRetargetingEnabled": false,
+        "AudienceRetargetingSettings": {
+          "CustomizeRetargetingAudience": false,
+          "FirstPartyDataIds": []
+        },
+        "AudienceExcluderFee": {
+          "PercentOfMediaCostRate": 0.035,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.2,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.2,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "TargetTrackableUsersEnabled": false,
+        "TargetDemographicSettings": null,
+        "TargetInterestSettingsEnabled": false,
+        "TargetInterestSettings": null,
+        "TargetTrackableUsersFee": {
+          "PercentOfMediaCostRate": 0.035,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.15,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.15,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "CrossDeviceVendorListForAudience": [
+          {
+            "AdjustBidsOnConfidence": false,
+            "CrossDeviceVendorId": 10,
+            "CrossDeviceVendorName": "Identity Alliance",
+            "CrossDeviceVendorFee": {
+              "PercentOfMediaCostRate": 0.17,
+              "PercentOfDataCostRate": null,
+              "CPMRate": {
+                "Amount": 0.95,
+                "CurrencyCode": "USD"
+              },
+              "CPMRateInAdvertiserCurrency": {
+                "Amount": 0.95,
+                "CurrencyCode": "USD"
+              },
+              "CPCRate": null,
+              "CPCRateInAdvertiserCurrency": null
+            }
+          }
+        ],
+        "UseMcIdAsPrimary": false,
+        "AudienceId": "ytlosiw",
+        "RecencyExclusionWindowInMinutes": 2147483647,
+        "AudiencePredictorEnabled": false
+      },
+      "ROIGoal": {
+        "CPCInAdvertiserCurrency": {
+          "Amount": 0.5,
+          "CurrencyCode": "USD"
+        }
+      },
+      "CreativeIds": ["47nabguh", "gehu58c3", "pqsb0y7c", "pu6h1xrq"],
+      "IsUseClicksAsConversionsEnabled": false,
+      "IsUseSecondaryConversionsEnabled": false,
+      "DimensionalBiddingAutoOptimizationSettings": [],
+      "KoaOptimizationSettings": {
+        "IsEnabled": true,
+        "OptionalDimensions": ["HasAdFormatId", "HasGeoSegmentId"],
+        "IsBiddingUpEnabled": true
+      },
+      "KoaOptimizationsVersion": "V3",
+      "ContractTargeting": {
+        "AllowOpenMarketBiddingWhenTargetingContracts": false,
+        "DeliveryProfileAdjustments": [],
+        "UseContractFloorPriceAsBaseBid": false
+      },
+      "NielsenSettings": {
+        "Fee": {
+          "PercentOfMediaCostRate": null,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.25,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.25,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "NielsenTrackingAttributes": null
+      },
+      "ComscoreSettings": {
+        "Fee": {
+          "PercentOfMediaCostRate": null,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.09,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.09,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "Enabled": false,
+        "PopulationId": null,
+        "DemographicMemberIds": null,
+        "MobileDemographicMemberIds": null
+      },
+      "QualityAllianceViewabilityProfile": "IAB",
+      "DisplayViewabilityStandardIntegral": "IAB",
+      "VideoViewabilityStandardIntegral": "IAB"
+    },
+    "Availability": "Available",
+    "CreatedAtUTC": "2023-11-13T21:17:19.93",
+    "LastUpdatedAtUTC": "2024-02-06T14:54:41.79",
+    "AssociatedBidLists": [
+      {
+        "BidListId": "313758870",
+        "IsEnabled": true,
+        "IsDefaultForDimension": false,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasFrequencyV2AdjustmentId"]
+      },
+      {
+        "BidListId": "313758906",
+        "IsEnabled": true,
+        "IsDefaultForDimension": true,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasGeoSegmentId"]
+      },
+      {
+        "BidListId": "313942729",
+        "IsEnabled": true,
+        "IsDefaultForDimension": true,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasDeviceTypeId"]
+      }
+    ],
+    "CustomLabels": [],
+    "AreFutureKoaFeaturesEnabled": true,
+    "FunnelLocation": "None",
+    "PredictiveClearingEnabled": true,
+    "UseIdentityAlliance": true,
+    "CurrentAndFutureAdditionalFeeCards": [],
+    "AdBrainHouseholdCrossDeviceEnabled": false,
+    "Increments": ["7q99suy", "77i259f"],
+    "ChannelId": "Display"
+  },
+  {
+    "CampaignId": "v9l243h",
+    "AdGroupId": "ir364fl",
+    "AdGroupName": "New - Behavioral",
+    "Description": null,
+    "IsEnabled": false,
+    "IsHighFillRate": false,
+    "IndustryCategoryId": null,
+    "RTBAttributes": {
+      "BudgetSettings": {
+        "Budget": {
+          "Amount": 10000000,
+          "CurrencyCode": "USD"
+        },
+        "BudgetInImpressions": null,
+        "DailyBudget": {
+          "Amount": 1,
+          "CurrencyCode": "USD"
+        },
+        "DailyBudgetInImpressions": null,
+        "AdGroupFlights": [
+          {
+            "AdGroupId": "ir364fl",
+            "CampaignFlightId": 5911252,
+            "BudgetInAdvertiserCurrency": 10000000,
+            "BudgetInImpressions": null,
+            "DailyTargetInAdvertiserCurrency": 1,
+            "DailyTargetInImpressions": null
+          }
+        ],
+        "PacingEnabled": true,
+        "PacingMode": "PaceToEndOfDay",
+        "AutoAllocatorPriority": 1
+      },
+      "BaseBidCPM": {
+        "Amount": 2,
+        "CurrencyCode": "USD"
+      },
+      "MaxBidCPM": {
+        "Amount": 5,
+        "CurrencyCode": "USD"
+      },
+      "AudienceTargeting": {
+        "AudienceBoosterEnabled": false,
+        "AudienceExcluderEnabled": false,
+        "AudienceRetargetingEnabled": false,
+        "AudienceRetargetingSettings": {
+          "CustomizeRetargetingAudience": false,
+          "FirstPartyDataIds": []
+        },
+        "AudienceExcluderFee": {
+          "PercentOfMediaCostRate": 0.035,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.2,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.2,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "TargetTrackableUsersEnabled": false,
+        "TargetDemographicSettings": null,
+        "TargetInterestSettingsEnabled": false,
+        "TargetInterestSettings": null,
+        "TargetTrackableUsersFee": {
+          "PercentOfMediaCostRate": 0.035,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.15,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.15,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "CrossDeviceVendorListForAudience": [
+          {
+            "AdjustBidsOnConfidence": false,
+            "CrossDeviceVendorId": 10,
+            "CrossDeviceVendorName": "Identity Alliance",
+            "CrossDeviceVendorFee": {
+              "PercentOfMediaCostRate": 0.17,
+              "PercentOfDataCostRate": null,
+              "CPMRate": {
+                "Amount": 0.95,
+                "CurrencyCode": "USD"
+              },
+              "CPMRateInAdvertiserCurrency": {
+                "Amount": 0.95,
+                "CurrencyCode": "USD"
+              },
+              "CPCRate": null,
+              "CPCRateInAdvertiserCurrency": null
+            }
+          }
+        ],
+        "UseMcIdAsPrimary": false,
+        "AudienceId": "08qdvvu",
+        "RecencyExclusionWindowInMinutes": 2147483647,
+        "AudiencePredictorEnabled": false
+      },
+      "ROIGoal": {
+        "CPCInAdvertiserCurrency": {
+          "Amount": 0.75,
+          "CurrencyCode": "USD"
+        }
+      },
+      "CreativeIds": ["c30ux4x2", "ltlz8b0y", "tr6ssqlh", "vt7z6pi2"],
+      "IsUseClicksAsConversionsEnabled": false,
+      "IsUseSecondaryConversionsEnabled": false,
+      "DimensionalBiddingAutoOptimizationSettings": [],
+      "KoaOptimizationSettings": {
+        "IsEnabled": true,
+        "OptionalDimensions": ["HasAdFormatId"],
+        "IsBiddingUpEnabled": true
+      },
+      "KoaOptimizationsVersion": "V3",
+      "ContractTargeting": {
+        "AllowOpenMarketBiddingWhenTargetingContracts": false,
+        "DeliveryProfileAdjustments": [],
+        "UseContractFloorPriceAsBaseBid": false
+      },
+      "NielsenSettings": {
+        "Fee": {
+          "PercentOfMediaCostRate": null,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.25,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.25,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "NielsenTrackingAttributes": null
+      },
+      "ComscoreSettings": {
+        "Fee": {
+          "PercentOfMediaCostRate": null,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.09,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.09,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "Enabled": false,
+        "PopulationId": null,
+        "DemographicMemberIds": null,
+        "MobileDemographicMemberIds": null
+      },
+      "QualityAllianceViewabilityProfile": "IAB",
+      "DisplayViewabilityStandardIntegral": "IAB",
+      "VideoViewabilityStandardIntegral": "IAB"
+    },
+    "Availability": "Available",
+    "CreatedAtUTC": "2023-11-14T15:31:48.447",
+    "LastUpdatedAtUTC": "2023-11-14T15:31:48.447",
+    "AssociatedBidLists": [
+      {
+        "BidListId": "95484361",
+        "IsEnabled": true,
+        "IsDefaultForDimension": false,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "BlockList",
+        "BidListDimensions": ["HasDomainFragmentId"]
+      },
+      {
+        "BidListId": "313839508",
+        "IsEnabled": true,
+        "IsDefaultForDimension": true,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasDeviceTypeId"]
+      },
+      {
+        "BidListId": "313839509",
+        "IsEnabled": true,
+        "IsDefaultForDimension": true,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasRenderingContextId"]
+      },
+      {
+        "BidListId": "313839510",
+        "IsEnabled": true,
+        "IsDefaultForDimension": true,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasAdsTxtSellerTypeId"]
+      },
+      {
+        "BidListId": "313840086",
+        "IsEnabled": true,
+        "IsDefaultForDimension": false,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasFrequencyV2AdjustmentId"]
+      },
+      {
+        "BidListId": "313840264",
+        "IsEnabled": true,
+        "IsDefaultForDimension": false,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasGeoSegmentId"]
+      }
+    ],
+    "CustomLabels": [],
+    "AreFutureKoaFeaturesEnabled": true,
+    "FunnelLocation": "None",
+    "PredictiveClearingEnabled": true,
+    "UseIdentityAlliance": true,
+    "CurrentAndFutureAdditionalFeeCards": [],
+    "AdBrainHouseholdCrossDeviceEnabled": false,
+    "Increments": ["qyo28sm"],
+    "ChannelId": "Display"
+  },
+  {
+    "CampaignId": "v9l243h",
+    "AdGroupId": "jwgdw3h",
+    "AdGroupName": "New - Retargeting",
+    "Description": null,
+    "IsEnabled": false,
+    "IsHighFillRate": false,
+    "IndustryCategoryId": null,
+    "RTBAttributes": {
+      "BudgetSettings": {
+        "Budget": {
+          "Amount": 10000000,
+          "CurrencyCode": "USD"
+        },
+        "BudgetInImpressions": null,
+        "DailyBudget": {
+          "Amount": 1,
+          "CurrencyCode": "USD"
+        },
+        "DailyBudgetInImpressions": null,
+        "AdGroupFlights": [
+          {
+            "AdGroupId": "jwgdw3h",
+            "CampaignFlightId": 5911252,
+            "BudgetInAdvertiserCurrency": 10000000,
+            "BudgetInImpressions": null,
+            "DailyTargetInAdvertiserCurrency": 1,
+            "DailyTargetInImpressions": null
+          }
+        ],
+        "PacingEnabled": true,
+        "PacingMode": "PaceToEndOfDay",
+        "AutoAllocatorPriority": 1
+      },
+      "BaseBidCPM": {
+        "Amount": 2,
+        "CurrencyCode": "USD"
+      },
+      "MaxBidCPM": {
+        "Amount": 5,
+        "CurrencyCode": "USD"
+      },
+      "AudienceTargeting": {
+        "AudienceBoosterEnabled": false,
+        "AudienceExcluderEnabled": false,
+        "AudienceRetargetingEnabled": false,
+        "AudienceRetargetingSettings": {
+          "CustomizeRetargetingAudience": false,
+          "FirstPartyDataIds": []
+        },
+        "AudienceExcluderFee": {
+          "PercentOfMediaCostRate": 0.035,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.2,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.2,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "TargetTrackableUsersEnabled": false,
+        "TargetDemographicSettings": null,
+        "TargetInterestSettingsEnabled": false,
+        "TargetInterestSettings": null,
+        "TargetTrackableUsersFee": {
+          "PercentOfMediaCostRate": 0.035,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.15,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.15,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "CrossDeviceVendorListForAudience": [
+          {
+            "AdjustBidsOnConfidence": false,
+            "CrossDeviceVendorId": 10,
+            "CrossDeviceVendorName": "Identity Alliance",
+            "CrossDeviceVendorFee": {
+              "PercentOfMediaCostRate": 0.17,
+              "PercentOfDataCostRate": null,
+              "CPMRate": {
+                "Amount": 0.95,
+                "CurrencyCode": "USD"
+              },
+              "CPMRateInAdvertiserCurrency": {
+                "Amount": 0.95,
+                "CurrencyCode": "USD"
+              },
+              "CPCRate": null,
+              "CPCRateInAdvertiserCurrency": null
+            }
+          }
+        ],
+        "UseMcIdAsPrimary": false,
+        "AudienceId": "1ak4l5o",
+        "RecencyExclusionWindowInMinutes": 2147483647,
+        "AudiencePredictorEnabled": false
+      },
+      "ROIGoal": {
+        "CPCInAdvertiserCurrency": {
+          "Amount": 0.75,
+          "CurrencyCode": "USD"
+        }
+      },
+      "CreativeIds": ["2733miuf", "6fw0zayy", "i9iyp67o", "vy3x2bid"],
+      "IsUseClicksAsConversionsEnabled": false,
+      "IsUseSecondaryConversionsEnabled": false,
+      "DimensionalBiddingAutoOptimizationSettings": [],
+      "KoaOptimizationSettings": {
+        "IsEnabled": true,
+        "OptionalDimensions": ["HasAdFormatId"],
+        "IsBiddingUpEnabled": true
+      },
+      "KoaOptimizationsVersion": "V3",
+      "ContractTargeting": {
+        "AllowOpenMarketBiddingWhenTargetingContracts": false,
+        "DeliveryProfileAdjustments": [],
+        "UseContractFloorPriceAsBaseBid": false
+      },
+      "NielsenSettings": {
+        "Fee": {
+          "PercentOfMediaCostRate": null,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.25,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.25,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "NielsenTrackingAttributes": null
+      },
+      "ComscoreSettings": {
+        "Fee": {
+          "PercentOfMediaCostRate": null,
+          "PercentOfDataCostRate": null,
+          "CPMRate": {
+            "Amount": 0.09,
+            "CurrencyCode": "USD"
+          },
+          "CPMRateInAdvertiserCurrency": {
+            "Amount": 0.09,
+            "CurrencyCode": "USD"
+          },
+          "CPCRate": null,
+          "CPCRateInAdvertiserCurrency": null
+        },
+        "Enabled": false,
+        "PopulationId": null,
+        "DemographicMemberIds": null,
+        "MobileDemographicMemberIds": null
+      },
+      "QualityAllianceViewabilityProfile": "IAB",
+      "DisplayViewabilityStandardIntegral": "IAB",
+      "VideoViewabilityStandardIntegral": "IAB"
+    },
+    "Availability": "Available",
+    "CreatedAtUTC": "2023-11-14T15:31:48.413",
+    "LastUpdatedAtUTC": "2023-11-14T15:31:48.413",
+    "AssociatedBidLists": [
+      {
+        "BidListId": "95484361",
+        "IsEnabled": true,
+        "IsDefaultForDimension": false,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "BlockList",
+        "BidListDimensions": ["HasDomainFragmentId"]
+      },
+      {
+        "BidListId": "313839502",
+        "IsEnabled": true,
+        "IsDefaultForDimension": true,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasDeviceTypeId"]
+      },
+      {
+        "BidListId": "313839503",
+        "IsEnabled": true,
+        "IsDefaultForDimension": true,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasRenderingContextId"]
+      },
+      {
+        "BidListId": "313839505",
+        "IsEnabled": true,
+        "IsDefaultForDimension": true,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasAdsTxtSellerTypeId"]
+      },
+      {
+        "BidListId": "313840324",
+        "IsEnabled": true,
+        "IsDefaultForDimension": false,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasFrequencyV2AdjustmentId"]
+      },
+      {
+        "BidListId": "314490667",
+        "IsEnabled": true,
+        "IsDefaultForDimension": true,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasGeoSegmentId"]
+      }
+    ],
+    "CustomLabels": [],
+    "AreFutureKoaFeaturesEnabled": true,
+    "FunnelLocation": "None",
+    "PredictiveClearingEnabled": true,
+    "UseIdentityAlliance": true,
+    "CurrentAndFutureAdditionalFeeCards": [],
+    "AdBrainHouseholdCrossDeviceEnabled": false,
+    "Increments": ["2voddz7"],
+    "ChannelId": "Display"
+  }
+]

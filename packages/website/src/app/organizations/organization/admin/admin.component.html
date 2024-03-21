@@ -1,113 +1,30 @@
-<ng-container *transloco="let t; read: 'organizations.organization.admin'">
+<ng-container *transloco="let t; read: 'organizations.organization.admin.nav'">
   <app-page-title [title]="t('title')" [icon]="'admin_panel_settings'"></app-page-title>
   <app-page-header [page]="'admin'"></app-page-header>
-
-  <div class="container-vertical">
-    <!-- Organization lookup -->
-    <div class="flex-row-between flex-row-align-center list-header input-smaller">
-      <div class="flex-row-start flex-row-align-center">
-        <span class="list-title">{{ t('titleLookup') }}</span>
-      </div>
-
-      <div class="flex-row-start flex-row-align-center filter-input-font">
-        <!-- Search field -->
-        <mat-form-field appearance="outline" class="list-header-element filter-input-sm" *ngIf="isEntitiesLoaded">
-          <mat-label>{{ t('search') }}</mat-label>
-          <input [(ngModel)]="search" matInput (keyup)="lookup()" />
-
-          <button mat-icon-button matSuffix aria-label="Clear" *ngIf="search != ''" (click)="search = ''; lookup()">
-            <mat-icon fontSet="material-icons-outlined">close</mat-icon>
-          </button>
-        </mat-form-field>
-
-        <!-- Which group of organizations -->
-        <mat-form-field appearance="outline" class="list-header-element filter-input-lg">
-          <mat-label>{{ t('lookupGroup') }}</mat-label>
-          <mat-select [(ngModel)]="lookupGroupSelected">
-            <mat-option *ngFor="let lookupGroup of lookupGroups" [value]="lookupGroup.value">{{
-              lookupGroup.name
-            }}</mat-option>
-          </mat-select>
-        </mat-form-field>
-
-        <!-- Use cached data -->
-        <mat-checkbox [(ngModel)]="lookupIsCached" class="lookup-cache">{{ t('lookupCached') }}</mat-checkbox>
-
-        <!-- Fetch ogranizations list -->
-        <button
-          mat-flat-button
-          class="button-standard button-large"
-          (click)="fetchOrganizationsLookup()"
-          [disabled]="isEntitiesLoading">
-          {{ t('lookupFetch') }}
-        </button>
-      </div>
+  <ng-container *transloco="let t; read: 'organizations.organization.admin.nav'">
+    <div class="admin-button-group flex-row-end">
+      <mat-button-toggle-group class="billing-button">
+        <mat-button-toggle
+          class="admin-button"
+          value="organization-lookup"
+          [routerLink]="'lookup'"
+          routerLinkActive="admin-button-active">
+          {{ t('organizationLookup') }}
+        </mat-button-toggle>
+        <mat-button-toggle
+          class="admin-button"
+          value="plans"
+          [routerLink]="'affiliates'"
+          routerLinkActive="admin-button-active">
+          {{ t('manageAffiliates') }}
+        </mat-button-toggle>
+      </mat-button-toggle-group>
     </div>
-
-    <!-- Loading lookup data -->
-    <br />
-    <mat-progress-bar *ngIf="isEntitiesLoading" mode="indeterminate" color="accent"></mat-progress-bar>
-
-    <!-- Organizations in lookup -->
-    <div *ngIf="isEntitiesLoaded && search == ''" class="lookup-results">
-      {{ entities.length }} {{ t('lookupCount') }}
-    </div>
-
-    <!-- Organization lookup no results -->
-    <div *ngIf="isEntitiesLoaded && search !== '' && searchResults.length == 0" class="lookup-results">
-      {{ t('resultsNone') }}
-    </div>
-
-    <!-- Organization lookup results -->
-    <div *ngIf="searchResults.length > 0">
-      <div class="lookup-results">{{ t('resultsFound') }} {{ searchResultsCount }} {{ t('resultsFoundOrg') }}</div>
-
-      <table>
-        <tr>
-          <th scope="col" class="column-header">{{ t('lookupColumns.organizationName') }}</th>
-          <th scope="col" class="column-header">{{ t('lookupColumns.organizationId') }}</th>
-          <th scope="col" class="column-header">{{ t('lookupColumns.subscriptionId') }}</th>
-          <th scope="col" class="column-header">{{ t('lookupColumns.emails') }}</th>
-        </tr>
-        <tr *ngFor="let result of searchResults" class="lookup-row">
-          <td>
-            <div class="lookup-info lookup-organization">{{ result.name }}</div>
-          </td>
-          <td>
-            <div class="lookup-info lookup-ids">{{ result.id }}</div>
-          </td>
-          <td>
-            <div class="lookup-info lookup-ids">{{ result.subscriptionId }}</div>
-          </td>
-          <td>
-            <div class="lookup-info">{{ result.emails.join(', ') }}</div>
-          </td>
-          <td>
-            <div class="flex-row-between flex-row-align-center lookup-actions">
-              <button mat-flat-button class="button-standard button-large" (click)="useOrganization(result.id)">
-                <mat-icon class="button-icon">fingerprint</mat-icon>
-                {{ t('useOrganization') }}
-              </button>
-              <button
-                mat-flat-button
-                *ngIf="canAddSelfToOrganization(result.id)"
-                class="button-standard button-large"
-                (click)="addSelfToOrganization(result.id)">
-                <mat-icon class="button-icon">person_add</mat-icon>
-                {{ t('addSelfToOrganization') }}
-              </button>
-              <button
-                mat-flat-button
-                *ngIf="canRemoveSelfFromOrganization(result.id)"
-                class="button-warn button-large"
-                (click)="removeSelfFromOrganization(result.id)">
-                <mat-icon class="button-icon">person_remove</mat-icon>
-                {{ t('removeSelfToOrganization') }}
-              </button>
-            </div>
-          </td>
-        </tr>
-      </table>
-    </div>
-  </div>
+  </ng-container>
+  <br />
+  <br />
 </ng-container>
+
+<div id="admin-outlet">
+  <router-outlet></router-outlet>
+</div>

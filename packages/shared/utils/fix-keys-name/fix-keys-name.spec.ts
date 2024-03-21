@@ -1,4 +1,3 @@
-import {expect} from 'expect';
 import {fixKeysName} from './fix-keys-name';
 
 describe('Data Object keys', () => {

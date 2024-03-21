@@ -6,7 +6,7 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {AuthorizationError, CodedError, ForbiddenError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 
-const Mailchimp = require('mailchimp-api-v3');
+const Mailchimp = require('node-mailchimp');
 
 export interface MailChimpAccount extends ProviderAccountDocument {
   metadata: {

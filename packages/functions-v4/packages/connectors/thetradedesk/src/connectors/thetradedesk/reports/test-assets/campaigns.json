@@ -1,0 +1,329 @@
+[
+  {
+    "AdvertiserId": "kymqvpi",
+    "CampaignId": "3727e08",
+    "Budget": {
+      "Amount": 2250,
+      "CurrencyCode": "USD"
+    },
+    "BudgetInImpressions": null,
+    "DailyBudget": {
+      "Amount": 26.392962,
+      "CurrencyCode": "USD"
+    },
+    "DailyBudgetInImpressions": null,
+    "StartDate": "2023-11-14T06:00:00",
+    "EndDate": "2024-02-29T21:00:00",
+    "AutoAllocatorEnabled": true,
+    "AutoPrioritizationEnabled": true,
+    "MinimumAdGroupSpendInAdvertiserCurrency": 0,
+    "PacingMode": "PaceToEndOfFlight",
+    "CampaignFlights": [
+      {
+        "CampaignFlightId": 5908193,
+        "CampaignId": "3727e08",
+        "StartDateInclusiveUTC": "2023-11-14T06:00:00",
+        "EndDateExclusiveUTC": "2023-11-30T21:00:00",
+        "BudgetInAdvertiserCurrency": 250,
+        "BudgetInImpressions": null,
+        "DailyTargetInAdvertiserCurrency": 12.030075,
+        "DailyTargetInImpressions": null
+      },
+      {
+        "CampaignFlightId": 5988496,
+        "CampaignId": "3727e08",
+        "StartDateInclusiveUTC": "2023-12-02T06:00:00",
+        "EndDateExclusiveUTC": "2023-12-31T21:00:00",
+        "BudgetInAdvertiserCurrency": 500,
+        "BudgetInImpressions": null,
+        "DailyTargetInAdvertiserCurrency": 16.877637,
+        "DailyTargetInImpressions": null
+      },
+      {
+        "CampaignFlightId": 6137135,
+        "CampaignId": "3727e08",
+        "StartDateInclusiveUTC": "2024-01-02T06:00:00",
+        "EndDateExclusiveUTC": "2024-01-31T21:00:00",
+        "BudgetInAdvertiserCurrency": 750,
+        "BudgetInImpressions": null,
+        "DailyTargetInAdvertiserCurrency": 25.316456,
+        "DailyTargetInImpressions": null
+      },
+      {
+        "CampaignFlightId": 6288593,
+        "CampaignId": "3727e08",
+        "StartDateInclusiveUTC": "2024-02-01T11:00:00",
+        "EndDateExclusiveUTC": "2024-02-29T21:00:00",
+        "BudgetInAdvertiserCurrency": 750,
+        "BudgetInImpressions": null,
+        "DailyTargetInAdvertiserCurrency": 26.392962,
+        "DailyTargetInImpressions": null
+      }
+    ],
+    "CustomLabels": [],
+    "CustomCPAType": "Disabled",
+    "CustomCPAClickWeight": null,
+    "CustomCPAViewthroughWeight": null,
+    "CustomROASType": "Disabled",
+    "AssociatedBidLists": [
+      {
+        "BidListId": "313758818",
+        "IsEnabled": true,
+        "IsDefaultForDimension": false,
+        "BidListSource": "User",
+        "BidListAdjustmentType": "TargetList",
+        "BidListDimensions": ["HasFrequencyV2AdjustmentId"]
+      }
+    ],
+    "CurrentAndFutureAdditionalFeeCards": [
+      {
+        "StartDateUtc": "2023-11-13T23:25:00",
+        "Fees": [
+          {
+            "Description": "Display Fee (Kayleigh Added)",
+            "Amount": 35,
+            "FeeType": "PartnerCostPercentage"
+          }
+        ],
+        "OwnerId": "3727e08",
+        "OwnerType": "campaign"
+      }
+    ],
+    "CampaignType": "Standard",
+    "IsBallotMeasure": false,
+    "Increments": ["4fsinah", "lg9c2re", "yfbi5kc"],
+    "Objective": "Awareness",
+    "PrimaryGoal": {
+      "CPCInAdvertiserCurrency": {
+        "Amount": 0.5,
+        "CurrencyCode": "USD"
+      }
+    },
+    "PrimaryChannel": "Display",
+    "CampaignName": "Display - Brand",
+    "Description": null,
+    "PartnerCostPercentageFee": 0,
+    "PartnerCPMFee": {
+      "Amount": 0,
+      "CurrencyCode": "USD"
+    },
+    "PartnerCPCFee": {
+      "Amount": 0,
+      "CurrencyCode": "USD"
+    },
+    "CampaignConversionReportingColumns": [
+      {
+        "TrackingTagId": "454x65i",
+        "TrackingTagName": "Aston Martin Dallas - Universal Pixel - Default",
+        "ReportingColumnId": 1,
+        "CrossDeviceAttributionModelId": "IdentityAlliance",
+        "IncludeInCustomCPA": false,
+        "Weight": 1,
+        "ProductListInfo": null,
+        "CustomROASConfig": {
+          "IncludeInCustomROAS": false,
+          "CustomROASWeight": 1,
+          "CustomROASClickWeight": 1,
+          "CustomROASViewthroughWeight": 1
+        }
+      },
+      {
+        "TrackingTagId": "6ud7v24",
+        "TrackingTagName": "New VDP",
+        "ReportingColumnId": 2,
+        "CrossDeviceAttributionModelId": "IdentityAlliance",
+        "IncludeInCustomCPA": false,
+        "Weight": 1,
+        "ProductListInfo": null,
+        "CustomROASConfig": {
+          "IncludeInCustomROAS": false,
+          "CustomROASWeight": 1,
+          "CustomROASClickWeight": 1,
+          "CustomROASViewthroughWeight": 1
+        }
+      },
+      {
+        "TrackingTagId": "a2i79cr",
+        "TrackingTagName": "Used VDP",
+        "ReportingColumnId": 3,
+        "CrossDeviceAttributionModelId": "IdentityAlliance",
+        "IncludeInCustomCPA": false,
+        "Weight": 1,
+        "ProductListInfo": null,
+        "CustomROASConfig": {
+          "IncludeInCustomROAS": false,
+          "CustomROASWeight": 1,
+          "CustomROASClickWeight": 1,
+          "CustomROASViewthroughWeight": 1
+        }
+      },
+      {
+        "TrackingTagId": "ri0o37g",
+        "TrackingTagName": "Certified VDP",
+        "ReportingColumnId": 4,
+        "CrossDeviceAttributionModelId": "IdentityAlliance",
+        "IncludeInCustomCPA": false,
+        "Weight": 1,
+        "ProductListInfo": null,
+        "CustomROASConfig": {
+          "IncludeInCustomROAS": false,
+          "CustomROASWeight": 1,
+          "CustomROASClickWeight": 1,
+          "CustomROASViewthroughWeight": 1
+        }
+      }
+    ],
+    "Availability": "Available",
+    "CtvTargetingAndAttribution": false,
+    "CreatedAtUTC": "2023-11-13T21:15:53.883",
+    "LastUpdatedAtUTC": "2024-02-01T18:20:41.3",
+    "FrequencySettings": {
+      "LifetimeFrequencyCap": null,
+      "FrequencyCap": null,
+      "FrequencyPeriodInMinutes": 44640
+    },
+    "PurchaseOrderNumber": null,
+    "TimeZone": "America/Chicago"
+  },
+  {
+    "AdvertiserId": "kymqvpi",
+    "CampaignId": "v9l243h",
+    "Budget": {
+      "Amount": 10000000,
+      "CurrencyCode": "USD"
+    },
+    "BudgetInImpressions": null,
+    "DailyBudget": {
+      "Amount": 0.2,
+      "CurrencyCode": "USD"
+    },
+    "DailyBudgetInImpressions": null,
+    "StartDate": "2023-11-15T00:00:00",
+    "EndDate": null,
+    "AutoAllocatorEnabled": false,
+    "AutoPrioritizationEnabled": false,
+    "MinimumAdGroupSpendInAdvertiserCurrency": 0,
+    "PacingMode": "Off",
+    "CampaignFlights": [
+      {
+        "CampaignFlightId": 5911252,
+        "CampaignId": "v9l243h",
+        "StartDateInclusiveUTC": "2023-11-15T00:00:00",
+        "EndDateExclusiveUTC": null,
+        "BudgetInAdvertiserCurrency": 10000000,
+        "BudgetInImpressions": null,
+        "DailyTargetInAdvertiserCurrency": 0.2,
+        "DailyTargetInImpressions": null
+      }
+    ],
+    "CustomLabels": [],
+    "CustomCPAType": "Disabled",
+    "CustomCPAClickWeight": null,
+    "CustomCPAViewthroughWeight": null,
+    "CustomROASType": "Disabled",
+    "AssociatedBidLists": [],
+    "CurrentAndFutureAdditionalFeeCards": [
+      {
+        "StartDateUtc": "2023-11-14T16:31:00",
+        "Fees": [],
+        "OwnerId": "v9l243h",
+        "OwnerType": "campaign"
+      }
+    ],
+    "CampaignType": "Standard",
+    "IsBallotMeasure": false,
+    "Increments": [],
+    "Objective": "Conversion",
+    "PrimaryGoal": {
+      "CPCInAdvertiserCurrency": {
+        "Amount": 0.75,
+        "CurrencyCode": "USD"
+      }
+    },
+    "PrimaryChannel": "Display",
+    "CampaignName": "VinFuel - New",
+    "Description": null,
+    "PartnerCostPercentageFee": 0,
+    "PartnerCPMFee": {
+      "Amount": 0,
+      "CurrencyCode": "USD"
+    },
+    "PartnerCPCFee": {
+      "Amount": 0,
+      "CurrencyCode": "USD"
+    },
+    "CampaignConversionReportingColumns": [
+      {
+        "TrackingTagId": "454x65i",
+        "TrackingTagName": "Aston Martin Dallas - Universal Pixel - Default",
+        "ReportingColumnId": 1,
+        "CrossDeviceAttributionModelId": "IdentityAlliance",
+        "IncludeInCustomCPA": false,
+        "Weight": 1,
+        "ProductListInfo": null,
+        "CustomROASConfig": {
+          "IncludeInCustomROAS": false,
+          "CustomROASWeight": 1,
+          "CustomROASClickWeight": 1,
+          "CustomROASViewthroughWeight": 1
+        }
+      },
+      {
+        "TrackingTagId": "6ud7v24",
+        "TrackingTagName": "New VDP",
+        "ReportingColumnId": 2,
+        "CrossDeviceAttributionModelId": "IdentityAlliance",
+        "IncludeInCustomCPA": false,
+        "Weight": 1,
+        "ProductListInfo": null,
+        "CustomROASConfig": {
+          "IncludeInCustomROAS": false,
+          "CustomROASWeight": 1,
+          "CustomROASClickWeight": 1,
+          "CustomROASViewthroughWeight": 1
+        }
+      },
+      {
+        "TrackingTagId": "a2i79cr",
+        "TrackingTagName": "Used VDP",
+        "ReportingColumnId": 3,
+        "CrossDeviceAttributionModelId": "IdentityAlliance",
+        "IncludeInCustomCPA": false,
+        "Weight": 1,
+        "ProductListInfo": null,
+        "CustomROASConfig": {
+          "IncludeInCustomROAS": false,
+          "CustomROASWeight": 1,
+          "CustomROASClickWeight": 1,
+          "CustomROASViewthroughWeight": 1
+        }
+      },
+      {
+        "TrackingTagId": "ri0o37g",
+        "TrackingTagName": "Certified VDP",
+        "ReportingColumnId": 4,
+        "CrossDeviceAttributionModelId": "IdentityAlliance",
+        "IncludeInCustomCPA": false,
+        "Weight": 1,
+        "ProductListInfo": null,
+        "CustomROASConfig": {
+          "IncludeInCustomROAS": false,
+          "CustomROASWeight": 1,
+          "CustomROASClickWeight": 1,
+          "CustomROASViewthroughWeight": 1
+        }
+      }
+    ],
+    "Availability": "Available",
+    "CtvTargetingAndAttribution": false,
+    "CreatedAtUTC": "2023-11-14T15:31:47.913",
+    "LastUpdatedAtUTC": "2023-12-14T15:18:03.943",
+    "FrequencySettings": {
+      "LifetimeFrequencyCap": null,
+      "FrequencyCap": null,
+      "FrequencyPeriodInMinutes": 44640
+    },
+    "PurchaseOrderNumber": null,
+    "TimeZone": "America/Chicago"
+  }
+]

@@ -1,4 +1,3 @@
-import {expect} from 'expect';
 import {base64encode} from './base64';
 import {Dictionary} from '../../interfaces/dictionary.interface';
 

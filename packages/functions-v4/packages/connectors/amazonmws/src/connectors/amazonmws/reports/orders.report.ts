@@ -1,11 +1,11 @@
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {AmazonMWSReportConfig, BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {amazonMWSMarketplaces} from '../constants';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportFilter, ReportFilterConditionGroup} from '@pma/shared/types/filter/filter';
+import {AmazonMWSReportConfig, BaseReports} from './_amazonMWSBaseReports';
 
 export class AmazonMWSOrdersReport extends BaseReports {
   type = 'orders';

@@ -7,7 +7,7 @@ import {
 } from './excess_inventory_FBA.report';
 import fs from 'fs';
 import path from 'path';
-import {setupMockReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
+import {setupMockReportDownload, testAmazonMWSBaseReport} from './_amazonMWSBaseReports.spec';
 
 describe('AmazonMWSExcessInventoryFBAReport', () => {
   const account = {

@@ -15,3 +15,4 @@ node_modules
 **/local scripts
 .vscode/
 ./remove_node_modules.zsh
+cors_file.json

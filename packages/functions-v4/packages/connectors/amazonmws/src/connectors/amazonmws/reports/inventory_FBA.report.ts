@@ -1,9 +1,9 @@
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {BaseDataInvariantReports} from './_baseDateInvariantReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {amazonMWSMarketplaces} from '../constants';
 import {isAccountReportsFBA, currentDateTime, queriesByMarketplace} from './util';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {BaseDataInvariantReports} from './_amazonMWSBaseDateInvariantReports';
 
 export class AmazonMWSInventoryFBAReport extends BaseDataInvariantReports {
   type = 'inventory_FBA';

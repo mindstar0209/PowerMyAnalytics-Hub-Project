@@ -3,9 +3,9 @@ import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-r
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import fs from 'fs';
 import path from 'path';
-import {setupMockReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 import {AmazonMWSByMarketplaceReportConfig} from './util';
 import {AmazonMWSSalesAndTraffic} from './sales_and_traffic.report';
+import {setupMockReportDownload, testAmazonMWSBaseReport} from './_amazonMWSBaseReports.spec';
 
 describe('AmazonMWSSalesAndTraffic', () => {
   const account = {

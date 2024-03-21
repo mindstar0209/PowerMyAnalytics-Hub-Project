@@ -3,31 +3,30 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
-import {BaseLifeTimeReports} from './_baseLifeTimeReports';
 import {AmazonMWSByMarketplaceReportConfig} from './util';
+import {BaseDataInvariantReports} from './_amazonMWSBaseDateInvariantReports';
 
-class MockAmazonMWSLifeTimeBaseReport extends BaseLifeTimeReports {
+class MockAmazonMWSDataInvariantBaseReport extends BaseDataInvariantReports {
   type = 'mock';
   reportType = 'mock';
 
-  groupKeys = ['mock'];
   buildData(): any {
     return new DataResponse([]);
   }
 }
 
-describe('Base Lifetime Report', () => {
+describe('Base Insights Report', () => {
   const account = {id: '123'} as unknown as AmazonMWSAccount;
 
-  let report: BaseLifeTimeReports;
+  let report: BaseDataInvariantReports;
   let dateRange: DateRange;
   let config: AmazonMWSByMarketplaceReportConfig;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    report = new MockAmazonMWSLifeTimeBaseReport();
+    report = new MockAmazonMWSDataInvariantBaseReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'estimated_fee', marketplace_id: 'A1AM78C64UM0Y8'};
+    config = {type: 'inventory', marketplace_id: 'A1AM78C64UM0Y8'};
   });
 
   function setupMockReport(func: CallableFunction) {

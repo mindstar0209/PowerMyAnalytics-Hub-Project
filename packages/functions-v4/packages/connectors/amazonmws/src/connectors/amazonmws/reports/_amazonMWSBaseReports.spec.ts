@@ -1,4 +1,3 @@
-import {AmazonMWSReportConfig, BaseReports} from './_baseReports';
 import {AsyncDataResponse, DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
@@ -8,9 +7,16 @@ import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors'
 import fs from 'fs';
 import path from 'path';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
-import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {setupFirebaseTestEnvironment, firestoreRules, storageRules} from '@pma-functions/core/src/firebase.extend-spec';
+import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
+import {FirebaseDatabase} from '@firebase/database-types';
+import fetch from 'node-fetch';
+import {Bucket, Storage} from '@google-cloud/storage';
+import {servicesInitFirebase} from '@pma-functions/core/src/services';
+import {SystemLogEntry, SystemLogsService} from '@pma-functions/core/src/services/system-logs/system-logs.service';
 import {AmazonMWSConnector} from '../amazonmws.connector';
+import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
+import {AmazonMWSReportConfig, BaseReports} from './_amazonMWSBaseReports';
 
 class MockAmazonMWSBaseReport extends BaseReports {
   type = 'mock';
@@ -35,17 +41,11 @@ describe('Base Report', () => {
   let reportSpy: jest.SpyInstance;
   let data: any[];
 
-  beforeEach(() => {
+  beforeAll(async () => {
     report = new MockAmazonMWSBaseReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     config = {type: 'returns_FBA'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/returnsFbaReport.json'))));
-  });
-
-  it('should get the correct report queries', async () => {
-    const queries = report.queries(account as any);
-
-    expect(queries).toEqual([{account_id: '123'}]);
   });
 
   function setupMockReport(func: CallableFunction) {
@@ -60,6 +60,12 @@ describe('Base Report', () => {
     reportSpy = jest.spyOn(api, 'spReport');
     return reportSpy;
   }
+
+  it('should get the correct report queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([{account_id: '123'}]);
+  });
 
   it('should create async report', async () => {
     setupMockReport(() => new AsyncDataResponse('some-token'));
@@ -161,29 +167,85 @@ describe('Base Report', () => {
   });
 });
 
-export function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, data: any, config?: any) {
+export async function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, data: any, config?: any) {
   report.asyncPollingWait = 1000; // do not wait long time as with actual online requests
 
   const reportStatus = {processingStatus: 'DONE'};
-
+  let testEnvironment = setupFirebaseTestEnvironment();
+  const connector = new AmazonMWSConnector(
+    testEnvironment.database,
+    testEnvironment.firestore,
+    testEnvironment.auth,
+    testEnvironment.storage
+  );
   jest.spyOn(report, 'report').mockResolvedValue(new AsyncDataResponse('some-token'));
   jest.spyOn(report, 'asyncReportStatus').mockResolvedValue(reportStatus);
 
-  const testEnvironment = setupFirebaseTestEnvironment();
-  // Setup mock report
-  testConnectorReport(
-    account,
-    new AmazonMWSConnector(
-      testEnvironment.database,
-      testEnvironment.firestore,
-      testEnvironment.auth,
-      testEnvironment.storage
-    ),
-    report,
-    () => setupMockReportDownload(() => new DataResponse(data)),
-    undefined,
-    config
-  );
+  describe('extended tests', () => {
+    beforeAll(async () => {
+      const testEnvironmentContext: any = {};
+      testEnvironmentContext.env = await initializeTestEnvironment({
+        projectId: 'test',
+        firestore: {host: '127.0.0.1', port: 5010, rules: firestoreRules},
+        database: {host: '127.0.0.1', port: 5011},
+        storage: {host: '127.0.0.1', port: 5012, rules: storageRules},
+      });
+      const context = testEnvironmentContext.env.unauthenticatedContext();
+      testEnvironmentContext.auth = null as any;
+      testEnvironmentContext.database = context.database() as FirebaseDatabase;
+      testEnvironmentContext.firestore = context.firestore();
+      const storage = context.storage(); // Need to mock firebase storage object
+      testEnvironmentContext.bucket = {
+        file: (p: string) => {
+          const ref = storage.ref(p);
+          let isExists = false;
+          return {
+            exists: () => {
+              return [isExists];
+            },
+            save: (data: any) => {
+              isExists = true;
+              if (typeof data === 'string') {
+                return ref.putString(data);
+              }
+              return ref.put(data);
+            },
+            publicUrl: () => ref.getDownloadURL(),
+            download: async () => {
+              const url = await ref.getDownloadURL();
+              const req = await fetch(url);
+              const buffer = await req.buffer();
+              return [buffer];
+            },
+            delete: () => ref.delete(),
+          };
+        },
+      } as any as Bucket;
+
+      testEnvironmentContext.storage = {
+        bucket: () => testEnvironmentContext.bucket,
+      } as any as Storage;
+
+      servicesInitFirebase(testEnvironmentContext.firestore);
+
+      // Disable logs during testing
+      const logEntry = {insert: () => null, update: () => null} as unknown as SystemLogEntry;
+      jest.spyOn(SystemLogsService, 'log').mockReturnValue(Promise.resolve(logEntry));
+      if (report.type === 'sales_and_traffic_by_asin') {
+        report.setStorage(testEnvironmentContext.storage);
+      }
+      testEnvironment = testEnvironmentContext;
+    });
+    // Setup mock report
+    testConnectorReport(
+      account,
+      connector,
+      report,
+      () => setupMockReportDownload(() => new DataResponse(data)),
+      undefined,
+      config
+    );
+  });
 }
 
 export function setupMockReportDownload(func: CallableFunction) {

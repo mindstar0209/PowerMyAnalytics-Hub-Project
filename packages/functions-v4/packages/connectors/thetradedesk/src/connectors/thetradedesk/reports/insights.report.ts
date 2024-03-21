@@ -26,7 +26,6 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
 
     const report = res.map((campaign: any) => {
       campaign.date = campaign.GoalInfo?.LastCalculatedAt ?? toShortISO(new Date());
-      campaign.campaign_id = campaign.CampaignId;
       campaign.Impressions = campaign.GoalInfo?.Impressions ?? 0;
       campaign.CPM = campaign.GoalInfo?.CPMInAdvertiserCurrency?.Amount ?? 0;
       campaign.CPC = campaign.GoalInfo?.CPCInAdvertiserCurrency?.Amount ?? 0;

@@ -1145,6 +1145,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         }
 
         const shoppingFields: string[] = subsetFields(googleAdsShoppingFields['fields'], this.rewriting(config.fields));
+        if (config.fields.includes('country_id')) {
+          shoppingFields.push('segments.product_country');
+        }
         req = await reportQuery(
           `SELECT ${shoppingFields} FROM shopping_performance_view WHERE segments.date BETWEEN '${start}' AND '${end}'`
         );

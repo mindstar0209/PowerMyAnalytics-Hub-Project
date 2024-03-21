@@ -188,7 +188,7 @@ export class AmazonMWSAPIClient {
     return req;
   }
 
-  async spByMarketplaceReport(reportType: string, marketplace_id: string, otherParams = {}, type?: string) {
+  async spByMarketplaceReport(reportType: string, marketplace_id: string, otherParams = {}) {
     const body = {
       reportType,
       marketplaceIds: [marketplace_id],

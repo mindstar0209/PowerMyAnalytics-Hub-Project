@@ -19,7 +19,7 @@ export class AmazonMWSSalesAndTraffic extends BaseReports {
     const client = AmazonMWSAuth.getClient(account);
 
     // https://developer-docs.amazon.com/sp-api/docs/report-type-values-analytics
-    return client.spByMarketplaceReport(this.reportType, config.marketplace_id, SATParams, this.type);
+    return client.spByMarketplaceReport(this.reportType, config.marketplace_id, SATParams);
   }
 
   async buildData(

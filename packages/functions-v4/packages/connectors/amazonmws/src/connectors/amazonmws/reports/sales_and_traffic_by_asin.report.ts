@@ -121,7 +121,7 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
     }
     await file.save(JSON.stringify('pending'));
     // build data saves async response in bucket
-    return client.spByMarketplaceReport(this.reportType, config.marketplace_id, params, this.type);
+    return client.spByMarketplaceReport(this.reportType, config.marketplace_id, params);
   }
 
   queries(account: AmazonMWSAccount) {

@@ -169,6 +169,7 @@ describe('Base Report', () => {
 
 export async function testAmazonMWSBaseReport(account: AmazonMWSAccount, report: any, data: any, config?: any) {
   report.asyncPollingWait = 1000; // do not wait long time as with actual online requests
+
   const reportStatus = {processingStatus: 'DONE'};
   let testEnvironment = setupFirebaseTestEnvironment();
   const connector = new AmazonMWSConnector(

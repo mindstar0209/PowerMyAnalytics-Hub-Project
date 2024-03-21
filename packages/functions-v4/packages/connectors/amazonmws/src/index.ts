@@ -3,9 +3,6 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AmazonMWSAuth} from './auth/amazonmws.auth';
 import {AmazonMWSConnector} from './connectors/amazonmws/amazonmws.connector';
 import {AmazonMWSConnectorScheduler} from './connectors/amazonmws/scheduler/amazonmws.scheduler';
-import {AmazonMWSAPIClient} from './api/amazonmws.api';
-
-AmazonMWSAPIClient.rtdb = database();
 
 const providerAuth = new AmazonMWSAuth();
 

@@ -65,7 +65,6 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
       config: this.redirectExpress('config'),
       schema: this.redirectExpress('schema'),
       report: this.redirectExpress('report'),
-      template: this.templateTester.exports(runTimeOpts),
     };
   }
 }

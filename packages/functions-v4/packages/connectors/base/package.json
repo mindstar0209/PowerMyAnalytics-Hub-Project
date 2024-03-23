@@ -38,6 +38,8 @@
     "@types/moment-timezone": "0.5.30",
     "@types/oauth": "0.9.4",
     "@types/simple-oauth2": "2.5.4",
-    "@types/uuid": "9.0.8"
+    "@types/uuid": "9.0.8",
+    "@types/supertest": "6.0.2",
+    "supertest": "6.3.4"
   }
 }

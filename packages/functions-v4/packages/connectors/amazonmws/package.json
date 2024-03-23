@@ -12,6 +12,7 @@
     "@pma-functions/core": "file:../../core",
     "@pma/shared": "file:../../shared",
     "node-fetch": "2.6.7",
+    "amazon-sp-api": "1.0.6",
     "js-md5": "0.8.3"
   },
   "devDependencies": {

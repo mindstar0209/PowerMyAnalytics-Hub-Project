@@ -12,7 +12,10 @@
     "@pma-functions/shared": "file:../shared",
     "@pma/shared": "file:../../../shared",
     "uuid": "9.0.1",
-    "luxon": "3.4.4"
+    "luxon": "3.4.4",
+    "@aws-sdk/client-s3": "3.540.0",
+    "@aws-sdk/lib-storage": "3.540.0",
+    "parquets": "0.10.10"
   },
   "devDependencies": {
     "@google-cloud/storage": "7.9.0",

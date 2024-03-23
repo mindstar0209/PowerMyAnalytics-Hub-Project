@@ -2,6 +2,7 @@ import {getAccountNonCoverage, getDaysArray, getLastRange} from "./coverage-gaps
 import {sql} from "@pma-functions/core/src/services";
 import {toShortISO} from "@pma/shared/utils/date/date";
 import {ProviderAccountDocument} from "../../account.document";
+import {arrayToAsyncGenerator} from '@pma-functions/shared/src/generator/generator';
 
 describe('CoverageFindGaps', () => {
   it('should generate array of days', async () => {
@@ -65,7 +66,7 @@ describe('CoverageFindGaps', () => {
       start: date,
       end: date
     }];
-    const sqlSpy = jest.spyOn(sql, 'query').mockReturnValue(Promise.resolve(rows));
+    const sqlSpy = jest.spyOn(sql, 'streamQuery').mockReturnValue(arrayToAsyncGenerator(rows));
 
     const nonCoverageDictionary = await getAccountNonCoverage('some-connector', [] as ProviderAccountDocument[]);
 

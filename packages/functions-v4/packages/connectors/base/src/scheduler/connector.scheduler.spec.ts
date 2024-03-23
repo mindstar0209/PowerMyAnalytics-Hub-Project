@@ -1,8 +1,11 @@
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {ConnectorReportTask, ConnectorScheduler} from './connector.scheduler';
 import {MailchimpConnector} from '@pma-functions/connectors-mailchimp/src/connectors/mailchimp/mailchimp.connector';
-import {MailchimpConnectorScheduler} from '@pma-functions/connectors-mailchimp/src/connectors/mailchimp/scheduler/mailchimp.scheduler';
 import {Connector} from '../connector/connector';
+
+export class DummyConnectorScheduler extends ConnectorScheduler {
+  accountParallelCounter = 10;
+}
 
 describe('ConnectorScheduler', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -16,7 +19,7 @@ describe('ConnectorScheduler', () => {
       testEnvironment.auth,
       testEnvironment.storage
     );
-    scheduler = new MailchimpConnectorScheduler(
+    scheduler = new DummyConnectorScheduler(
       connector,
       testEnvironment.database,
       testEnvironment.firestore,

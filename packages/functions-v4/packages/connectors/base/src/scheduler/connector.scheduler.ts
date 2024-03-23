@@ -373,7 +373,7 @@ export class ConnectorScheduler extends Scheduler {
   }
 
   async periodicJobs() {
-    const accounts = await accountsService.listActiveAccounts(this.connector.provider.type);
+    const accounts: ProviderAccountDocument[] = await accountsService.listActiveAccounts(this.connector.provider.type);
 
     console.log('Build periodic jobs');
     const jobs: Job[] = [];

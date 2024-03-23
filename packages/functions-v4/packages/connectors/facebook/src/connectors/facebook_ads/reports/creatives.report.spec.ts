@@ -174,4 +174,14 @@ describe('FacebookAdsCreativesReport', () => {
 
     expect(res).toEqual(new DataResponse([], extras));
   });
+
+  it('should not contain deleted fields', async () => {
+    data[0].image_hash = 'EMPTY_CHILD_ATTACHMENTS_PLACEHOLDER';
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+    const creative = res.data[0];
+
+    expect(creative).not.toHaveProperty('image_hash');
+  });
 });

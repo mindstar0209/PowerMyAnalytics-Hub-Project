@@ -21,7 +21,8 @@ export class FacebookAdsImagesReport extends DateInvariantConnectorReport<
     const report = await client.images(config.account, fields, {limit}, after);
 
     return report.map((d: any) => ({
-      image_hash: d.hash,
+      // #4434
+      image_hash: d.hash === 'EMPTY_CHILD_ATTACHMENTS_PLACEHOLDER' ? null : d.hash,
       image_url: d.permalink_url,
     }));
   }

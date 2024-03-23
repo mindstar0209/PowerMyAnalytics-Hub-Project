@@ -616,15 +616,3 @@ export const effectiveStatus = [
   'IN_PROCESS',
   'WITH_ISSUES',
 ];
-
-export const lengthLimitedFields: Dictionary = {
-  account: 30,
-  account_id: 30,
-  ad_id: 30,
-  adset_id: 30,
-  campaign_id: 30,
-  creative_id: 30,
-  image_hash: 32,
-  month: 6,
-  pixel_id: 20,
-};

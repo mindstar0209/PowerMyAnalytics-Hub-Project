@@ -10,14 +10,14 @@
     "@pma-functions/core": "file:../core",
     "@pma-functions/shared": "file:../shared",
     "@pma/shared": "file:../../../shared",
-    "express-async-errors": "^3.1.1",
-    "@firebase/firestore-types": "^3.0.0",
-    "@firebase/auth-types": "^0.12.0",
-    "http-errors": "^2.0.0",
-    "firebase-admin": "^11.11.1"
+    "express-async-errors": "3.1.1",
+    "@firebase/firestore-types": "3.0.0",
+    "@firebase/auth-types": "0.12.0",
+    "http-errors": "2.0.0",
+    "firebase-admin": "12.0.0"
   },
   "devDependencies": {
     "typescript": "4.9.5",
-    "@types/http-errors": "^2.0.1"
+    "@types/http-errors": "2.0.4"
   }
 }

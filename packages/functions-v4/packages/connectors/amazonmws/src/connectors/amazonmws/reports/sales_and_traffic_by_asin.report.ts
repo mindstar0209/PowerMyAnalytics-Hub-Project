@@ -3,7 +3,7 @@ import {Dictionary} from 'firebase-admin/lib/utils/jwt';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonMWSByMarketplaceReportConfig, SATParams, queriesByMarketplace} from './util';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
-import md5 from 'js-md5';
+import { md5 } from 'js-md5';
 import {Bucket, Storage} from '@google-cloud/storage';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {toShortISO} from '@pma/shared/utils/date/date';

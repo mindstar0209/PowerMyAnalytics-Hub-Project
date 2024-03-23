@@ -8,15 +8,15 @@
   "main": "src/index.ts",
   "dependencies": {
     "@pma/shared": "file:../../../../shared",
-    "util.promisify": "^1.0.1",
-    "yauzl": "^2.10.0",
-    "node-fetch": "^2.6.7",
-    "uuid": "^9.0.1"
+    "util.promisify": "1.1.2",
+    "yauzl": "2.10.0",
+    "node-fetch": "2.6.7",
+    "uuid": "9.0.1"
   },
   "devDependencies": {
     "typescript": "4.9.5",
-    "@types/util.promisify": "^1.0.4",
-    "@types/yauzl": "^2.10.0",
-    "@types/node-fetch": "^2.6.2"
+    "@types/util.promisify": "1.0.8",
+    "@types/yauzl": "2.10.3",
+    "@types/node-fetch": "2.6.11"
   }
 }

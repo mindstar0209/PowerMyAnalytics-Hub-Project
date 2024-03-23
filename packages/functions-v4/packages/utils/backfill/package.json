@@ -1,0 +1,16 @@
+{
+  "name": "@pma-functions/utils-backfill",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "jest --collect-coverage --silent --detectOpenHandles --passWithNoTests",
+    "build": "tsc --build tsconfig.json"
+  },
+  "main": "src/index.ts",
+  "dependencies": {
+    "@pma-functions/core": "file:../../core",
+    "@pma/shared": "file:../../../../shared"
+  },
+  "devDependencies": {
+    "typescript": "4.9.5"
+  }
+}

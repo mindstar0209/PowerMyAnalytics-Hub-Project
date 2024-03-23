@@ -32,7 +32,7 @@ export class ShopifyAPIClient {
     console.info('Requesting Shopify async', query);
 
     const graphQLClient = new GraphQLClient(`https://${token.shop_id}.myshopify.com/admin/api/2024-01/graphql.json`, {
-      fetch, // fix for serve:functions failed with "XMLHttpRequest is not defined" -> https://github.com/prisma-labs/graphql-request/issues/399#issuecomment-1278272186
+      fetch: fetch as any, // fix for serve:functions failed with "XMLHttpRequest is not defined" -> https://github.com/prisma-labs/graphql-request/issues/399#issuecomment-1278272186
       headers: this.headers(),
     });
 

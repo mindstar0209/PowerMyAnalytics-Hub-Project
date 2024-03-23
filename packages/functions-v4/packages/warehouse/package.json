@@ -10,11 +10,13 @@
     "@pma-functions/core": "file:../core",
     "@pma-functions/database": "file:../database",
     "@pma-functions/shared": "file:../shared",
-    "@pma/shared": "file:../../../shared"
+    "@pma/shared": "file:../../../shared",
+    "bluebird": "3.7.2"
   },
   "devDependencies": {
-    "@google-cloud/storage": "^7.7.0",
-    "@types/jest": "^29.2.5",
+    "@google-cloud/storage": "7.9.0",
+    "@types/bluebird": "3.5.42",
+    "@types/jest": "29.5.12",
     "typescript": "4.9.5"
   }
 }

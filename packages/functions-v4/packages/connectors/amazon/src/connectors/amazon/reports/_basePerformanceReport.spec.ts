@@ -10,8 +10,8 @@ import {AmazonAuth} from '../../../auth/amazon.auth';
 import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {AmazonAdsReportDataConfig} from './_baseDimensionsReport';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
-import {AmazonMWSConnector} from '@pma-functions/connectors-amazonmws/src/connectors/amazonmws/amazonmws.connector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {AmazonConnector} from '../amazon.connector';
 
 class MockAmazonBaseReport extends AmazonBasePerformanceReport {
   type = 'mock';
@@ -236,7 +236,7 @@ export function testAmazonBaseReport(account: AmazonAdsAccount, report: any, dat
   // Setup mock report
   testConnectorReport(
     account,
-    new AmazonMWSConnector(
+    new AmazonConnector(
       testEnvironment.database,
       testEnvironment.firestore,
       testEnvironment.auth,

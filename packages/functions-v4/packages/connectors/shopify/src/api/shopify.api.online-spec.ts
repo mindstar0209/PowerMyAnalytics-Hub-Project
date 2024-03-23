@@ -8,8 +8,8 @@ describe('Shopify API', () => {
   // shopify-59352383651
   const account = {
     token: {
-      access_token: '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',
-      shop_id: 'the-laundress-ny',
+      access_token: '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',
+      shop_id: 'greek-market-3761',
     },
   } as unknown as ShopifyAccount;
 
@@ -50,8 +50,8 @@ describe('Shopify API', () => {
   it('should get shop information', async () => {
     const shop = await client.shop();
 
-    expect(shop.id).toEqual(59352383651);
-    expect(shop.name).toEqual('The Laundress');
+    expect(shop.id).toEqual(75330617626);
+    expect(shop.name).toEqual('Greek Market');
 
     expect(shop.currency).toEqual('USD');
     expect(shop.iana_timezone).toEqual('America/New_York');

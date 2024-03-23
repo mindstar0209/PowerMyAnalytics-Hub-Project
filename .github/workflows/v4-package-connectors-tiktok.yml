@@ -1,0 +1,112 @@
+name: pma-functions/connectors-tiktok
+
+# act -W ".github/workflows/v4-package-connectors-tiktok.yml" --container-architecture linux/amd64
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/v4.yml'
+      - 'packages/shared/**'
+      - 'packages/functions-v4/**'
+  pull_request:
+    branches: [master]
+    paths:
+      - '.github/workflows/v4-package-connectors-tiktok.yml'
+      - 'packages/functions-v4/packages/connectors/tiktok/**'
+      - 'packages/functions-v4/packages/connectors/base/**'
+      - 'packages/functions-v4/packages/core/**'
+      - 'packages/functions-v4/packages/database/**'
+      - 'packages/functions-v4/packages/encryption/**'
+      - 'packages/functions-v4/packages/shared/**'
+      - 'packages/shared/**'
+      - 'packages/functions-v4/packages/logs/**'
+      - 'packages/functions-v4/packages/http/**'
+
+jobs:
+  build:
+    name: Build Code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # We don't care for installing functions, website, sheets, etc
+      - name: Remove unrelated packages
+        working-directory: ./
+        run: |
+          rm package.json
+          rm packages/functions-v4/packages/aggregators/package.json
+          rm packages/functions-v4/packages/background/package.json
+          rm packages/functions-v4/packages/connectors/adroll/package.json
+          rm packages/functions-v4/packages/connectors/amazon/package.json
+          rm packages/functions-v4/packages/connectors/amazonmws/package.json
+          rm packages/functions-v4/packages/connectors/applesearchads/package.json
+          rm packages/functions-v4/packages/connectors/bigcommerce/package.json
+          rm packages/functions-v4/packages/connectors/campaignmonitor/package.json
+          rm packages/functions-v4/packages/connectors/cartstack/package.json
+          rm packages/functions-v4/packages/connectors/criteo/package.json
+          rm packages/functions-v4/packages/connectors/dummy/package.json
+          rm packages/functions-v4/packages/connectors/ebay/package.json
+          rm packages/functions-v4/packages/connectors/facebook/package.json
+          rm packages/functions-v4/packages/connectors/google/package.json
+          rm packages/functions-v4/packages/connectors/hubspot/package.json
+          rm packages/functions-v4/packages/connectors/mailchimp/package.json
+          rm packages/functions-v4/packages/connectors/microsoft/package.json
+          rm packages/functions-v4/packages/connectors/outbrain/package.json
+          rm packages/functions-v4/packages/connectors/pinterest/package.json
+          rm packages/functions-v4/packages/connectors/quora/package.json
+          rm packages/functions-v4/packages/connectors/shareasale/package.json
+          rm packages/functions-v4/packages/connectors/shipstation/package.json
+          rm packages/functions-v4/packages/connectors/shopify/package.json
+          rm packages/functions-v4/packages/connectors/snapchat/package.json
+          rm packages/functions-v4/packages/connectors/taboola/package.json
+          rm packages/functions-v4/packages/connectors/thetradedesk/package.json
+          rm packages/functions-v4/packages/connectors/twitter/package.json
+          rm packages/functions-v4/packages/connectors/woocommerce/package.json
+          rm packages/functions-v4/packages/_deploy/package.json
+          rm packages/functions-v4/packages/monitoring/package.json
+          rm packages/functions-v4/packages/templates/package.json
+          rm packages/functions-v4/packages/utils/backfill/package.json
+          rm packages/functions-v4/packages/utils/zip/package.json
+          rm packages/functions-v4/packages/warehouse/package.json
+
+      - name: Install dependencies
+        working-directory: packages/functions-v4
+        run: |
+          rm -f package-lock.json
+          npm install --legacy-peer-deps
+
+      - name: Install @pma/shared dependencies
+        working-directory: packages/shared
+        run: |
+          rm -f package-lock.json
+          npm install --legacy-peer-deps
+
+      # check out and java installation is for running the workflow manually using act
+      # This required when running the firebase emulators
+      # see https://firebase.google.com/docs/emulator-suite/install_and_configure
+      # https://github.com/nektos/act
+      # https://github.com/actions/setup-java
+      - name: Install JAVA
+        if: ${{ env.ACT }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+
+
+      - name: Cache firebase emulators
+        uses: actions/cache@v4
+        with:
+          path: /root/.cache/firebase/emulators
+          key: ${{ runner.os }}-firebase-emulators-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-firebase-emulators-
+
+      - name: Install Firebase Tools
+        run: npm install -g firebase-tools
+
+      - name: Run Tests
+        working-directory: packages/functions-v4/packages/connectors/tiktok
+        run: firebase emulators:exec --project=power-my-analytics --only database,firestore,storage "npm run test"

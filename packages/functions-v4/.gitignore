@@ -2,6 +2,7 @@
 **/*.js
 **/*.js.map
 !link-dependencies.js
+!scripts/generate-github-actions.js
 
 **/*.d.ts
 !packages/http/src/http.type.d.ts

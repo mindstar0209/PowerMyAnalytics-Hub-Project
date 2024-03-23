@@ -35,12 +35,6 @@ RM_UNRELATED_PACKAGES
           rm -f package-lock.json
           npm install --legacy-peer-deps
 
-      - name: Install @pma/shared dependencies
-        working-directory: packages/shared
-        run: |
-          rm -f package-lock.json
-          npm install --legacy-peer-deps
-
       # check out and java installation is for running the workflow manually using act
       # This required when running the firebase emulators
       # see https://firebase.google.com/docs/emulator-suite/install_and_configure

@@ -43,7 +43,8 @@ async function getTestScripts() {
       }
     }
 
-    const paths = recursiveSubPackages(name, workspace).map(subPackage => packagePaths[subPackage])
+    const subPackages = recursiveSubPackages(name, workspace);
+    const paths = subPackages.map(subPackage => packagePaths[subPackage])
     const allDependencies = paths.map(p => `      - '${p}/**'`).join('\n');
 
     const otherPaths = Object.values(packagePaths).filter(p => !paths.includes(p))
@@ -59,8 +60,19 @@ async function getTestScripts() {
       RM_UNRELATED_PACKAGES: removeOtherPackages.join('\n'),
     };
 
+    // Special case: npm install does not recursively install non-workspace local dependencies
+    if (subPackages.includes('@pma/shared')) {
+      VARS.EXTRA_STEPS += `
+      - name: Install @pma/shared dependencies
+        working-directory: packages/shared
+        run: |
+          rm -f package-lock.json
+          npm install --legacy-peer-deps
+      `;
+    }
+
     if (name === '@pma-functions/templates') {
-      VARS.EXTRA_STEPS = `
+      VARS.EXTRA_STEPS += `
       - name: Download Chrome for puppeteer
         run: npx puppeteer browsers install chrome
       `;

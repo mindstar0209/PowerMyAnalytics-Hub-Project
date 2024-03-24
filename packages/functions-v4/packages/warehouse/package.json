@@ -10,6 +10,7 @@
     "@pma-functions/core": "file:../core",
     "@pma-functions/database": "file:../database",
     "@pma-functions/shared": "file:../shared",
+    "@pma-functions/connectors-base": "file:../connectors/base",
     "@pma/shared": "file:../../../shared",
     "bluebird": "3.7.2"
   },

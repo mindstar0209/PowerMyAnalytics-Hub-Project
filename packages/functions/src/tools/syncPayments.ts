@@ -4,7 +4,7 @@ import {OrganizationDocumentBilling} from '@pma/shared/types/organization';
 import {organizationsService, subscriptionService} from '../services';
 import {admin} from '../firebase';
 import {DateTime} from 'luxon';
-const blueBird = require('bluebird'); // bluebird is used for concurrency
+const blueBird = require('bluebird');
 export function wait(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }

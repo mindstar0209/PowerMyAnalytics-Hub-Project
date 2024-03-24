@@ -13,7 +13,7 @@ import {flatArrayList, mapGenerator} from '../../utils/flat-array/flat-array';
 import {organizationsService, sql} from '../../services';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {GetFilesOptions, File} from '@google-cloud/storage';
-import * as blueBird from 'bluebird';
+const blueBird = require('bluebird');
 
 export class TaskerSQLDatabase implements TaskManager {
   readonly type: string = 'db';

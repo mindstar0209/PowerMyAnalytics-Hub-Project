@@ -12,7 +12,7 @@ async function listWorkspace() {
 
 function recursiveSubPackages(packageName, workspace) {
   const subPackages = [];
-  if(packageName.startsWith('@pma')) {
+  if (packageName.startsWith('@pma')) {
     subPackages.push(packageName);
   }
   if (packageName in workspace) {
@@ -37,17 +37,17 @@ async function getTestScripts() {
     const packageSubName = name.split('/')[1];
     const workingDirectory = packagePaths[name];
 
-    for(const test of recursiveSubPackages(name, workspace)) {
+    for (const test of recursiveSubPackages(name, workspace)) {
       if (!(test in packagePaths)) {
         console.error(`Missing package named: ${test}`);
       }
     }
 
     const subPackages = recursiveSubPackages(name, workspace);
-    const paths = subPackages.map(subPackage => packagePaths[subPackage])
+    const paths = subPackages.map(subPackage => packagePaths[subPackage]);
     const allDependencies = paths.map(p => `      - '${p}/**'`).join('\n');
 
-    const otherPaths = Object.values(packagePaths).filter(p => !paths.includes(p))
+    const otherPaths = Object.values(packagePaths).filter(p => !paths.includes(p));
     const removeOtherPackages = otherPaths.map(p => `          rm ${p}/package.json`);
 
     const VARS = {
@@ -86,7 +86,6 @@ async function getTestScripts() {
     const outputPath = path.join(__dirname, '..', '..', '..', VARS.GITHUB_ACTIONS_FILE_PATH);
     await fs.writeFile(outputPath, fileContent);
   }
-
 }
 
 getTestScripts().then(() => {

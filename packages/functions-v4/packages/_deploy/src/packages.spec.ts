@@ -45,12 +45,12 @@ describe('Packages', () => {
   // (makes sure update-dependencies runs on all packages)
   it('should not have multiple packages targeting the same dependency with different versions', async () => {
     const dependencies: {[key: string]: string} = {};
-    for (const {packagePath,json} of packages) {
+    for (const {packagePath, json} of packages) {
       for (const type of ['dependencies', 'devDependencies']) {
         if (json[type]) {
           for (const [dependency, version] of Object.entries(json[type]) as [string, string][]) {
             let resolvedVersion = version;
-            if(version.startsWith('file:')) {
+            if (version.startsWith('file:')) {
               // Make sure local dependencies point to the same places
               const relativePath = version.slice('file:'.length);
               resolvedVersion = path.resolve(path.join(packagePath, relativePath));
@@ -58,7 +58,7 @@ describe('Packages', () => {
             if (!dependencies[dependency]) {
               dependencies[dependency] = resolvedVersion;
             }
-            if(dependencies[dependency] !== resolvedVersion) {
+            if (dependencies[dependency] !== resolvedVersion) {
               console.log(`Multiple packages target the same dependency with different versions: ${dependency}`);
             }
             expect(dependencies[dependency]).toEqual(resolvedVersion);

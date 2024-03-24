@@ -10,7 +10,7 @@
   "dependencies": {
     "@pma-functions/connectors-base": "file:../base",
     "@pma-functions/core": "file:../../core",
-"@pma/shared": "file:../../../../shared",
+    "@pma/shared": "file:../../../../shared",
     "node-fetch": "2.6.7",
     "graphql": "16.8.1",
     "graphql-request": "6.1.0",

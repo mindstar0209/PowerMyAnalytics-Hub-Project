@@ -28,6 +28,13 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Install @pma/shared dependencies
+        working-directory: packages/shared
+        run: |
+          rm -f ../../package.json
+          rm -f package-lock.json
+          npm install --legacy-peer-deps
+
       - name: Analyze code style
         if: ${{ !env.ACT }} # This step excluded when running the workflow manually using nektos/act/
         run: npm run lint

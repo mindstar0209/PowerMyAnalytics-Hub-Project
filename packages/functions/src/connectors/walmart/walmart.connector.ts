@@ -237,7 +237,6 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
       limit: 50,
       shipNode: account.shipNode,
     });
-    console.info('inventory_count', inventory_count);
 
     // Map SKU and shipNode to their respective amounts for quick lookup
     const amountsMap: {[key: string]: number} = {};

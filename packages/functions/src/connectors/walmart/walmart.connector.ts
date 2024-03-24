@@ -233,7 +233,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   async buildInventory(data: DataResponse, account: WalmartAccount) {
     // issue #4446
     // https://developer.walmart.com/api/us/mp/inventory#operation/getMultiNodeInventoryForAllSkuAndAllShipNodes
-    const inventory_count = await this.provider.request('/v3/inventories', account.token, 'inventory', '', {
+    const inventory_count = await this.provider.request('/v3/inventories', account.token, 'inventory', 'GET', {
       limit: 50,
       shipNode: account.shipNode,
     });

@@ -11,7 +11,6 @@ import {walmartAsyncReportType, walmartOrderStatuses} from './walmart.config';
 import {ServerError} from '../../utils/errors/errors';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
-import * as fs from 'fs';
 import {accountsService} from '../../services';
 
 type WalmartType = 'inventory' | 'inventory_performance' | 'orders' | 'returns' | 'recon';
@@ -218,7 +217,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
 
     switch (config.type) {
       case 'inventory':
-        return new DataResponse(this.buildInventory(res));
+        return new DataResponse(await this.buildInventory(res, account));
       case 'inventory_performance':
         return new DataResponse(this.buildInventoryPerformance(res));
       default:
@@ -231,11 +230,28 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
     return new DataResponse(CSV2JSON(fileContent));
   }
 
-  buildInventory(data: DataResponse) {
-    const res = data.data.filter((item: any) => item['Item ID']);
-    fs.writeFileSync('./walmartInventoryReport.json', JSON.stringify(res));
+  async buildInventory(data: DataResponse, account: WalmartAccount) {
+    const inventory_count = await this.provider.request('/v3/inventories', account.token, 'inventory', '', {
+      limit: 50,
+      shipNode: account.shipNode,
+    });
+    console.info('inventory_count', inventory_count);
+
+    // Map SKU and shipNode to their respective amounts for quick lookup
+    const amountsMap: {[key: string]: number} = {};
+    inventory_count.data.elements.inventories.forEach((inventory: any) => {
+      inventory.nodes.forEach((node: any) => {
+        amountsMap[`${inventory.sku}_${node.shipNode}`] = node.inputQty.amount; // we have inputQty and availToSellQty may need to change to availToSellQty
+      });
+    });
+
+    const res = data.data.filter((item: any) => item['SKU']);
+
     return res.map((item: any) => {
       const fixed = fixKeysName(item);
+      const sku = item['SKU'];
+      const shipNode = account.shipNode;
+      const amountKey = `${sku}_${shipNode}`;
 
       fixed.date = new Date();
       fixed.OFFER_START_DATE = this.buildWalmartDay(fixed.Offer_Start_Date);
@@ -243,6 +259,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
       fixed.ITEM_CREATION_DATE = this.buildWalmartDay(fixed.Item_Creation_Date);
       fixed.ITEM_LAST_UPDATED = this.buildWalmartDay(fixed.Item_Last_Updated);
       fixed.PRIMARY_CAT_PATH = fixed.Primary_Category_Path;
+      fixed.INVENTORY_COUNT = amountsMap[amountKey] || 0;
       delete fixed.Offer_Start_Date;
       delete fixed.Offer_End_Date;
       delete fixed.Item_Creation_Date;

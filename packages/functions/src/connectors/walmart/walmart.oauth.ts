@@ -19,6 +19,7 @@ import {Token} from 'simple-oauth2';
 
 export interface WalmartAccount extends ProviderAccountDocument {
   timezone?: string;
+  shipNode?: string;
 }
 
 export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<

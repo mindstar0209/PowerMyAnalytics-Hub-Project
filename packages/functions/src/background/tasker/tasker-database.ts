@@ -13,7 +13,7 @@ import {flatArrayList, mapGenerator} from '../../utils/flat-array/flat-array';
 import {organizationsService, sql} from '../../services';
 import {chunkArray} from '../../../../shared/utils/chunk-array/chunk-array';
 import {GetFilesOptions, File} from '@google-cloud/storage';
-import * as blueBird from 'bluebird';
+const blueBird = require('bluebird');
 
 export class TaskerSQLDatabase implements TaskManager {
   readonly type: string = 'db';
@@ -217,12 +217,12 @@ export class TaskerSQLDatabase implements TaskManager {
     const fileNames = files.map(({name}) => name);
     console.log('File names', fileNames);
 
-    const filesText = await blueBird.map(fileNames, async name => String(await tasksBucket.file(name).download()), {
+    const filesText = await blueBird.map(fileNames, async (name: string) => String(await tasksBucket.file(name).download()), {
       concurrency: 2500,
     });
 
-    const filesJson = filesText.map(text => JSON.parse(text));
-    filesJson.forEach(json => {
+    const filesJson = filesText.map((text: string) => JSON.parse(text));
+    filesJson.forEach((json: any) => {
       if (!Array.isArray(json)) {
         throw new UnrecoverableError('File must contain an array');
       }

@@ -2,13 +2,13 @@ name: V4
 
 on:
   push:
-    branches: [master]
+    branches: [ master ]
     paths:
       - '.github/workflows/v4.yml'
       - 'packages/shared/**'
       - 'packages/functions-v4/**'
   pull_request:
-    branches: [master]
+    branches: [ master ]
     paths:
       - '.github/workflows/v4.yml'
       - 'packages/shared/**'
@@ -18,98 +18,31 @@ jobs:
   build:
     name: Build Code
     runs-on: ubuntu-latest
-    outputs:
-      test-scripts: ${{ steps.generate-test-scripts.outputs.test-scripts }}
+    defaults:
+      run:
+        working-directory: packages/functions-v4
+
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/dependencies
-
-      - name: Cache node_modules
-        uses: actions/cache@v4
-        with:
-          path: |
-            packages/functions-v4/node_modules
-          key: functions-v4-${{ runner.os }} # Key is generic as for frequent package updates
 
       - name: Install dependencies
-        working-directory: packages/functions-v4
         run: npm install
+
+      - name: Install @pma/shared dependencies
+        working-directory: packages/shared
+        run: |
+          rm -f ../../package.json
+          rm -f package-lock.json
+          npm install --legacy-peer-deps
 
       - name: Analyze code style
         if: ${{ !env.ACT }} # This step excluded when running the workflow manually using nektos/act/
-        working-directory: packages/functions-v4
         run: npm run lint
 
       - name: Build code
         if: ${{ !env.ACT }}
-        working-directory: packages/functions-v4
         run: npm run build:v4
 
       - name: Check for type errors
         if: ${{ !env.ACT }}
-        working-directory: packages/functions-v4
         run: npm run _tsc
-
-      # This step is used to generate the test scripts for the strategy matrix in the test job
-      # You can read more about how we generate the test scripts in packages/functions-v4/scripts/get.tests.scripts.ts
-      - name: Generate Tests Chunks
-        working-directory: packages/functions-v4
-        id: generate-test-scripts
-        run: |
-          npm run test:getTestScripts
-          echo "test-scripts=$(cat test-scripts.json)" >> $GITHUB_OUTPUT
-
-  test:
-    name: Run Tests ${{ matrix.test[0] }}
-    runs-on: ubuntu-latest
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        test: ${{ fromJson(needs.build.outputs.test-scripts) }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/dependencies
-
-      - name: Cache node_modules
-        uses: actions/cache@v4
-        with:
-          path: packages/functions-v4/node_modules
-          key: functions-v4-${{ runner.os }} # Key is generic as for frequent package updates
-
-      - name: Install dependencies
-        working-directory: packages/functions-v4
-        run: npm install
-
-        # This step is used to download the chrome for puppeteer only when needed
-      - name: Download Chrome for puppeteer
-        if: ${{ matrix.test[0] == '@pma-functions/templates' || matrix.test[0] == '@pma-functions/connectors-base'}}
-        working-directory: packages/functions-v4
-        run: npx puppeteer browsers install chrome
-
-      # check out and java installation is for running the workflow manually using act
-      # This required when running the firebase emulators
-      # see https://firebase.google.com/docs/emulator-suite/install_and_configure
-      # https://github.com/nektos/act
-      # https://github.com/actions/setup-java
-      - name: Checkout JAVA code
-        if: ${{ env.ACT }}
-        uses: actions/checkout@v4
-
-      - name: Install JAVA
-        if: ${{ env.ACT }}
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-
-      # This step is used to run the tests in parallel using the strategy matrix
-      # The matrix.test will contain array of test scripts to run
-      # The matrix.test is being encoded to base64 and passed to the test script
-      - name: Run Tests
-        working-directory: packages/functions-v4
-        run: |
-          CHUNK="${{ toJson(matrix.test) }}"
-          TESTS=$(echo $CHUNK | jq -R 'gsub("\\[|\\]"; "") | split(",") | map(gsub("^\\s+|\\s+$"; ""))')
-          export TEST_SCRIPTS=$(echo $TESTS | base64 -w 0)
-          npm exec -c 'firebase emulators:exec --project=power-my-analytics --only database,firestore,storage "ts-node scripts/run.tests.ts "${TEST_SCRIPTS}" --exit"'

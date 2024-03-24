@@ -1,12 +1,12 @@
 import * as fs from 'fs';
+import * as os from 'os';
 import fetch from 'node-fetch';
 import {v4 as uuid} from 'uuid';
 import * as yauzl from 'yauzl';
 import * as zlib from 'zlib';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-const promisify = require('util.promisify');
-const os = require('os');
+import {promisify} from 'util';
 
 export class RemoteUnZipper {
   path: string;

@@ -10,8 +10,9 @@
   "dependencies": {
     "@pma-functions/connectors-base": "file:../base",
     "@pma-functions/core": "file:../../core",
-    "@pma/shared": "file:../../shared",
+    "@pma/shared": "file:../../../../shared",
     "mailchimp-api-v3": "1.15.0",
+    "node-mailchimp": "github:Power-My-Analytics/node-mailchimp",
     "node-fetch": "2.6.7"
   },
   "devDependencies": {

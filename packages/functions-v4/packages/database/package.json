@@ -9,6 +9,7 @@
   "main": "src/index.ts",
   "dependencies": {
     "@databases/mysql": "6.0.0",
+    "@pma-functions/core": "file:../core",
     "@pma-functions/encryption": "file:../encryption",
     "@pma-functions/logs": "file:../logs",
     "@pma/shared": "file:../../../shared",

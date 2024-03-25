@@ -10,14 +10,18 @@ async function listWorkspace() {
   return JSON.parse(stdout).dependencies;
 }
 
-function recursiveSubPackages(packageName, workspace) {
+function recursiveSubPackages(packageName, workspace, processed = new Set()) {
   const subPackages = [];
+  if (processed.has(packageName)) {
+    return subPackages;
+  }
+  processed.add(packageName);
   if (packageName.startsWith('@pma')) {
     subPackages.push(packageName);
   }
   if (packageName in workspace) {
     for (const dependency of Object.keys(workspace[packageName].dependencies)) {
-      subPackages.push(...recursiveSubPackages(dependency, workspace));
+      subPackages.push(...recursiveSubPackages(dependency, workspace, processed));
     }
   }
   return Array.from(new Set(subPackages));

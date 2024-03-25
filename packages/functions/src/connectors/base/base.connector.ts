@@ -42,7 +42,6 @@ import {
 import {v4 as uuid} from 'uuid';
 import {cloneDeep} from 'lodash';
 import {admin, functionsURL, tasksBucket} from '../../firebase';
-import {DataConnectorTemplateTester} from './base.connector.template-tester';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
 import {chunkArrayIterator} from '../../../../shared/utils/chunk-array/chunk-array';
@@ -153,7 +152,6 @@ export abstract class DataConnector<
   readonly reportTypes: S['type'][] = [];
   readonly optionalQueries: Set<string> = new Set();
   readonly noQueriesCustomErrors: TypedDictionary<S['type'], string> = {};
-  readonly templateTester: DataConnectorTemplateTester = new DataConnectorTemplateTester(this);
   readonly schemaMaker: ConnectorSchema = new ConnectorSchema(this, hourTime);
   readonly datesConfig: DatesConfig<S['type']> = {};
   protected readonly tasksCollection: string = 'accounts';
@@ -1282,7 +1280,6 @@ export abstract class DataConnector<
       config: this.exportConfig(runTimeOpts),
       schema: this.exportSchema(runTimeOpts),
       report: this.exportReport(runTimeOpts),
-      template: this.templateTester.exports(runTimeOpts),
     };
   }
 }

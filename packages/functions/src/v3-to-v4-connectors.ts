@@ -128,13 +128,9 @@ class ConnectorGenerator {
 
     const functionsName = `${snakeToLowerCamelCase}ConnectorFunctions`;
     if (!deployIndex.includes(functionsName)) {
-      const regex1 = /(export const connectors = {)([\s\S]*)(})/gm;
-      const subst1 = `$1$2  ...${functionsName},\n$3`;
-      deployIndex = deployIndex.replace(regex1, subst1);
-
-      const regex2 = /(import \* as .*ConnectorFunctions from [\s\S]*@pma-functions\/connectors-.*)/gm;
-      const subst2 = `$1\nimport * as ${functionsName} from '@pma-functions/connectors-${this.providerType}';`;
-      deployIndex = deployIndex.replace(regex2, subst2);
+      deployIndex += `\nif (!functionTarget || functionTarget.includes('${this.providerType}')) {
+            Object.assign(module.exports.connectors, require('@pma-functions/connectors-${this.providerType}'));
+          }`;
 
       fs.writeFileSync(indexPath, deployIndex);
     }

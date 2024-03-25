@@ -60,6 +60,9 @@ export class FacebookAdsCreativesReport extends DateInvariantConnectorReport<
         }
       }
 
+      // #4434
+      if (d.image_hash === 'EMPTY_CHILD_ATTACHMENTS_PLACEHOLDER') delete d.image_hash;
+
       // add post link
       if (d.effective_object_story_id) {
         // #2443

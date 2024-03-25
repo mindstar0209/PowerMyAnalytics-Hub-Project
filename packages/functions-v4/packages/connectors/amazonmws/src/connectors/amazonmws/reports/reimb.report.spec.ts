@@ -4,8 +4,8 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMWSReimbReport} from './reimb.report';
 import fs from 'fs';
 import path from 'path';
-import {AmazonMWSReportConfig} from './_baseReports';
-import {setupMockReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
+import {AmazonMWSReportConfig} from './_amazonMWSBaseReports';
+import {setupMockReportDownload, testAmazonMWSBaseReport} from './_amazonMWSBaseReports.spec';
 
 describe('AmazonMWSReimbReport', () => {
   const account = {id: '123'} as unknown as AmazonMWSAccount;

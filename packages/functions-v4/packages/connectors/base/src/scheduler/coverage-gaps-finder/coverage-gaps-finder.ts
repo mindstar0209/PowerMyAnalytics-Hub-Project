@@ -22,23 +22,27 @@ endDate.setDate(endDate.getDate() - 5);
 
 const ALL_DATES = new Set(getDaysArray(startDate, endDate));
 
-async function queryLoggedJobs(connectorType: string, accounts: ProviderAccountDocument[]) {
+function queryLoggedJobs(connectorType: string, accounts: ProviderAccountDocument[]) {
   const ids = '"' + accounts.map(a => accountsService.id(a)).join('", "') + '"';
   const query = `
   SELECT refId, subType, query, start, end
   FROM \`pma-meta\`.jobs
-  WHERE refId IN (${ids}) AND (type = '${connectorType}' OR type = 'connectors-${connectorType.replace(/_/g,'-')}-scheduler') AND finishDate IS NOT NULL AND subType NOT IN ('report', 'config', 'coverage')`;
+  WHERE refId IN (${ids}) 
+  AND (type = '${connectorType}' OR type = 'connectors-${connectorType.replace(/_/g,'-')}-scheduler')
+  AND start >= '${toShortISO(startDate)}'
+  AND finishDate IS NOT NULL 
+  AND subType NOT IN ('report', 'config', 'coverage')`;
 
-  return sql.query(query);
+  return sql.streamQuery(query);
 }
 
 export async function getAccountNonCoverage(connectorType: string, accounts: ProviderAccountDocument[]) {
-  const rows = await queryLoggedJobs(connectorType, accounts);
+  const rows = queryLoggedJobs(connectorType, accounts);
 
   // refId -> subType -> query
   const queries: Dictionary<Dictionary<Dictionary<Set<string>>>> = {};
 
-  for (const row of rows) {
+  for await (const row of rows) {
     if (!(row.refId in queries)) {
       queries[row.refId] = {};
     }

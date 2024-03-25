@@ -86,4 +86,14 @@ describe('FacebookAdsImagesReport', () => {
 
     expect(res).toEqual(new DataResponse([], extras));
   });
+
+  it('should replace invalid hash', async () => {
+    data[0].hash = 'EMPTY_CHILD_ATTACHMENTS_PLACEHOLDER';
+    setupMockReport(() => new DataResponse(data));
+
+    const res = await report.report(account, dateRange, config);
+    const image = res.data[0];
+
+    expect(image.image_hash).toBeNull();
+  });
 });

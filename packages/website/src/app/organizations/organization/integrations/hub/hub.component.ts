@@ -331,6 +331,9 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.initSubscibeExports();
 
     this.pmaService.snackbar = this.snackBar;
+    this.reportsData$.subscribe(state => {
+      if (state.isInitialized) this.loaderDialog.close();
+    });
   }
 
   initSubscribeReportEditIframe() {
@@ -1461,7 +1464,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.isReportPreviewFullScreen = isFullScreen;
     this.requestState = 'requestStarted';
     this.reportCsvName = report.name;
-    // console.log('Refresh report:', report);
 
     // First update the report date range
     if (report.dateRange.dateRangeName !== 'Custom') {

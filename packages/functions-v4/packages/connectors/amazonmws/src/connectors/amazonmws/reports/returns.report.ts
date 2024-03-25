@@ -1,8 +1,8 @@
 import {AmazonMWSAccount} from '../../../amazonmws.account';
-import {BaseReports} from './_baseReports';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {BaseReports} from './_amazonMWSBaseReports';
 
 const amazonMWSReturnsDictionary: Dictionary<string> = {
   'Item Name': 'Item name',

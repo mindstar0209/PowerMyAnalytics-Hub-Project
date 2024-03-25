@@ -2,10 +2,10 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMWSReturnsReport} from './returns.report';
-import {AmazonMWSReportConfig} from './_baseReports';
 import fs from 'fs';
 import path from 'path';
-import {setupMockReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
+import {AmazonMWSReportConfig} from './_amazonMWSBaseReports';
+import {setupMockReportDownload, testAmazonMWSBaseReport} from './_amazonMWSBaseReports.spec';
 
 describe('AmazonMWSReturnsReport', () => {
   const account = {id: '123'} as unknown as AmazonMWSAccount;

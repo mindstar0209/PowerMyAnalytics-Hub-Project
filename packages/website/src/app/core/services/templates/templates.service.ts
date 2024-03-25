@@ -33,18 +33,21 @@ export class TemplatesService {
   }
 
   createTemplateDefinition(template: Template): Promise<DocumentReference> {
-    const number = template.number || 1;
-    return this.afs.collection(this.dbPathTemplates).add({...template, number});
+    return this.afs.collection(this.dbPathTemplates).add(template);
+    // TODO drew code in comment is new code before review
+    // const number = template.number || 1;
+    // return this.afs.collection(this.dbPathTemplates).add({...template, number});
   }
 
   updateTemplateDefinition(id: string, template: Template): Promise<void> {
-    const number = template.number || 1;
+    // TODO drew code in comment is new code before review
+    // const templateOrder = template.number || 1;
     return this.afs
       .collection(this.dbPathTemplates)
       .doc(id)
       .update({
         ...template,
-        number,
+        // templateOrder,
       });
   }
 

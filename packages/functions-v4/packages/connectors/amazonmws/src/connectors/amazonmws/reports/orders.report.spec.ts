@@ -2,7 +2,6 @@ import {AsyncDataResponse, DataResponse} from '@pma-functions/connectors-base/sr
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMWSOrdersReport} from './orders.report';
-import {AmazonMWSReportConfig} from './_baseReports';
 import fs from 'fs';
 import path from 'path';
 import {AmazonMWSAPIClient} from '../../../api/amazonmws.api';
@@ -10,6 +9,7 @@ import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {AmazonMWSConnector} from '../amazonmws.connector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
+import {AmazonMWSReportConfig} from './_amazonMWSBaseReports';
 
 describe('AmazonMWSOrdersReport', () => {
   const account = {id: '123'} as unknown as AmazonMWSAccount;
@@ -51,7 +51,8 @@ describe('AmazonMWSOrdersReport', () => {
   }
 
   const testEnvironment = setupFirebaseTestEnvironment();
-
+  report = new AmazonMWSOrdersReport();
+  report.asyncPollingWait = 1000; // do not wait long time as with actual online requests
   testConnectorReport(
     account,
     new AmazonMWSConnector(
@@ -60,7 +61,7 @@ describe('AmazonMWSOrdersReport', () => {
       testEnvironment.auth,
       testEnvironment.storage
     ),
-    new AmazonMWSOrdersReport(),
+    report,
     () => setupMockReportDownload(() => new DataResponse(data))
   );
 

@@ -10,13 +10,13 @@
   "dependencies": {
     "@pma-functions/connectors-base": "file:../base",
     "@pma-functions/core": "file:../../core",
-    "@pma/shared": "file:../../shared",
-    "md5": "^2.3.0",
+    "@pma/shared": "file:../../../../shared",
+    "md5": "2.3.0",
     "node-fetch": "2.6.7"
   },
   "devDependencies": {
-    "@types/jest": "^29.4.0",
-    "@types/node-fetch": "^2.6.2",
+    "@types/jest": "29.5.12",
+    "@types/node-fetch": "2.6.11",
     "typescript": "4.9.5"
   }
 }

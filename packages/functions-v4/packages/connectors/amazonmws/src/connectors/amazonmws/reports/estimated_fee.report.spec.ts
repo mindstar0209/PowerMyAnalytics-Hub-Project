@@ -4,8 +4,8 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMWSEstimatedFeeReport} from './estimated_fee.report';
 import fs from 'fs';
 import path from 'path';
-import {setupMockReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 import {AmazonMWSByMarketplaceReportConfig} from './util';
+import {setupMockReportDownload, testAmazonMWSBaseReport} from './_amazonMWSBaseReports.spec';
 
 describe('AmazonMWSEstimatedFeeReport', () => {
   const account = {

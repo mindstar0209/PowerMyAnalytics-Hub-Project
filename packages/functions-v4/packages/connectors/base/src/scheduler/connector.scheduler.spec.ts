@@ -1,8 +1,46 @@
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {ConnectorReportTask, ConnectorScheduler} from './connector.scheduler';
-import {MailchimpConnector} from '@pma-functions/connectors-mailchimp/src/connectors/mailchimp/mailchimp.connector';
-import {MailchimpConnectorScheduler} from '@pma-functions/connectors-mailchimp/src/connectors/mailchimp/scheduler/mailchimp.scheduler';
 import {Connector} from '../connector/connector';
+import {Metadata, MetadataColor} from '../metadata/metadata';
+import {FirebaseDatabase} from '@firebase/database-types';
+import {FirebaseFirestore} from '@firebase/firestore-types';
+import {FirebaseAuth} from '@firebase/auth-types';
+import {Storage} from '@google-cloud/storage';
+import {Provider} from '../base.provider';
+
+class DummyConnectorScheduler extends ConnectorScheduler {
+  accountParallelCounter = 10;
+}
+
+class DummyProvider extends Provider<any> {
+  type = 'dummy-test';
+
+  metadata = new Metadata(this.type, 'Dummy Test',
+    new MetadataColor('#111111', 'white'));
+  auth = null as any;
+}
+
+class DummyConnector extends Connector<any> {
+  type = 'dummy-test';
+
+  provider = new DummyProvider();
+  metadata = new Metadata(this.type, 'Dummy Test');
+
+  config = null as any;
+
+  reports = [];
+
+  dataStudioConfig = {
+    appsScriptId: '',
+    deploymentId: '',
+    templateId: '',
+  };
+
+  constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {
+    super(database, firestore, auth, storage);
+    this.init();
+  }
+}
 
 describe('ConnectorScheduler', () => {
   const testEnvironment = setupFirebaseTestEnvironment();
@@ -10,13 +48,13 @@ describe('ConnectorScheduler', () => {
   let connector: Connector;
   let scheduler: ConnectorScheduler;
   beforeEach(async () => {
-    connector = new MailchimpConnector(
+    connector = new DummyConnector(
       testEnvironment.database,
       testEnvironment.firestore,
       testEnvironment.auth,
       testEnvironment.storage
     );
-    scheduler = new MailchimpConnectorScheduler(
+    scheduler = new DummyConnectorScheduler(
       connector,
       testEnvironment.database,
       testEnvironment.firestore,

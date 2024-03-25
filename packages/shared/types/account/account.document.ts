@@ -1,6 +1,6 @@
 import {BaseModel} from '../base';
 import {ProviderAccount} from './account.interface';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../interfaces/dictionary.interface';
 
 export interface ProviderAccountClientDocument extends BaseModel, ProviderAccount {
   token: any;

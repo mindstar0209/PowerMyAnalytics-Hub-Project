@@ -27,17 +27,18 @@ async function getAccountNonCoverage(connector: DataConnector, accounts: Provide
   const query = `
   SELECT refId, subType, query, start, end
   FROM \`pma-meta\`.jobs
-  WHERE refId IN (${ids}) AND (type = '${connector.type}' OR type = 'connectors-${connector.type.replace(
-    /_/g,
-    '-'
-  )}-scheduler') AND finishDate IS NOT NULL AND subType NOT IN ('report', 'config', 'coverage')`;
+  WHERE refId IN (${ids}) 
+  AND (type = '${connector.type}' OR type = 'connectors-${connector.type.replace(/_/g, '-')}-scheduler')
+  AND start >= '${toShortISO(startDate)}'
+  AND finishDate IS NOT NULL 
+  AND subType NOT IN ('report', 'config', 'coverage')`;
 
-  const rows = await sql.query(query);
+  const rows = sql.streamQuery(query);
 
   // refId -> subType -> query
   const queries: Dictionary<Dictionary<Dictionary<Set<string>>>> = {};
 
-  for (const row of rows) {
+  for await (const row of rows) {
     if (!(row.refId in queries)) {
       queries[row.refId] = {};
     }

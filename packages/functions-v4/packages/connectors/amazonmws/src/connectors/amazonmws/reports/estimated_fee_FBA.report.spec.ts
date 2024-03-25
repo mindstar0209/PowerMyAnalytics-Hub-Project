@@ -5,7 +5,7 @@ import {AmazonMWSEstimatedFeeFBAReport} from './estimated_fee_FBA.report';
 import fs from 'fs';
 import path from 'path';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {setupMockReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
+import {setupMockReportDownload, testAmazonMWSBaseReport} from './_amazonMWSBaseReports.spec';
 
 describe('AmazonMWSEstimatedFeeFBAReport', () => {
   const account = {id: '123'} as unknown as AmazonMWSAccount;

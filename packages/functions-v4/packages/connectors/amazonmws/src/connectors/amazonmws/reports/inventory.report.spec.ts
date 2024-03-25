@@ -4,8 +4,8 @@ import {AmazonMWSAccount} from '../../../amazonmws.account';
 import {AmazonMWSInventoryReport} from './inventory.report';
 import fs from 'fs';
 import path from 'path';
-import {setupMockReportDownload, testAmazonMWSBaseReport} from './_baseReports.spec';
 import {AmazonMWSByMarketplaceReportConfig} from './util';
+import {setupMockReportDownload, testAmazonMWSBaseReport} from './_amazonMWSBaseReports.spec';
 
 describe('AmazonMWSInventoryReport', () => {
   const account = {

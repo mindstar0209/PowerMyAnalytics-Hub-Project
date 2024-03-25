@@ -228,7 +228,6 @@ export class FacebookAdsConnector extends MigratedDataConnector<
   constructor() {
     super('facebook_ads', new FacebookOAuthProvider());
     this.init();
-    this.templateTester.memoryRequired = '4GB'; // Facebook ads template is large and requires a lot of memory
   }
 
   async getAdAccounts(token: Token, businessFields = true): Promise<FacebookAdAccount[]> {

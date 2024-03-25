@@ -52,6 +52,7 @@ require('esbuild')
     logLevel: 'error',
     // minify: true,
     target: 'node18',
+    platform: 'node',
     format: 'cjs',
     external: [
       // Builtin node modules

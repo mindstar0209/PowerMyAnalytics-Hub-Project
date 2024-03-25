@@ -3,9 +3,9 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {AmazonAdsAccount} from '../../../amazon.account';
 import {AmazonAuth} from '../../../auth/amazon.auth';
-import {amazonMWSMarketplaces} from '../constants';
 import * as httpErrors from 'http-errors';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
+import {amazonMWSMarketplaces} from '@pma-functions/connectors-amazonmws/src/connectors/amazonmws/constants';
 
 export type AmazonAdsCampaignType = 'sp' | 'sb' | 'sd'; // Sponsored Products, Sponsored Brands, Sponsored Displays
 

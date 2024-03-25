@@ -14,12 +14,14 @@ on:
     paths:
       - '.github/workflows/v4-package-warehouse.yml'
       - 'packages/functions-v4/packages/warehouse/**'
+      - 'packages/functions-v4/packages/connectors/base/**'
       - 'packages/functions-v4/packages/core/**'
       - 'packages/functions-v4/packages/database/**'
       - 'packages/functions-v4/packages/encryption/**'
       - 'packages/functions-v4/packages/shared/**'
       - 'packages/shared/**'
       - 'packages/functions-v4/packages/logs/**'
+      - 'packages/functions-v4/packages/http/**'
 
 jobs:
   build:
@@ -39,7 +41,6 @@ jobs:
           rm packages/functions-v4/packages/connectors/amazon/package.json
           rm packages/functions-v4/packages/connectors/amazonmws/package.json
           rm packages/functions-v4/packages/connectors/applesearchads/package.json
-          rm packages/functions-v4/packages/connectors/base/package.json
           rm packages/functions-v4/packages/connectors/bigcommerce/package.json
           rm packages/functions-v4/packages/connectors/campaignmonitor/package.json
           rm packages/functions-v4/packages/connectors/cartstack/package.json
@@ -64,7 +65,6 @@ jobs:
           rm packages/functions-v4/packages/connectors/twitter/package.json
           rm packages/functions-v4/packages/connectors/woocommerce/package.json
           rm packages/functions-v4/packages/_deploy/package.json
-          rm packages/functions-v4/packages/http/package.json
           rm packages/functions-v4/packages/monitoring/package.json
           rm packages/functions-v4/packages/templates/package.json
           rm packages/functions-v4/packages/utils/backfill/package.json

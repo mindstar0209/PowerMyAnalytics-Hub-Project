@@ -14,10 +14,11 @@ on:
     paths:
       - '.github/workflows/v4-package-database.yml'
       - 'packages/functions-v4/packages/database/**'
-      - 'packages/functions-v4/packages/encryption/**'
+      - 'packages/functions-v4/packages/core/**'
+      - 'packages/functions-v4/packages/logs/**'
       - 'packages/functions-v4/packages/shared/**'
       - 'packages/shared/**'
-      - 'packages/functions-v4/packages/logs/**'
+      - 'packages/functions-v4/packages/encryption/**'
 
 jobs:
   build:
@@ -61,7 +62,6 @@ jobs:
           rm packages/functions-v4/packages/connectors/tiktok/package.json
           rm packages/functions-v4/packages/connectors/twitter/package.json
           rm packages/functions-v4/packages/connectors/woocommerce/package.json
-          rm packages/functions-v4/packages/core/package.json
           rm packages/functions-v4/packages/_deploy/package.json
           rm packages/functions-v4/packages/http/package.json
           rm packages/functions-v4/packages/monitoring/package.json

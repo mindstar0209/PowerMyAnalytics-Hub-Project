@@ -22,6 +22,7 @@ on:
       - 'packages/shared/**'
       - 'packages/functions-v4/packages/logs/**'
       - 'packages/functions-v4/packages/http/**'
+      - 'packages/functions-v4/packages/warehouse/**'
       - 'packages/functions-v4/packages/utils/zip/**'
 
 jobs:
@@ -68,7 +69,6 @@ jobs:
           rm packages/functions-v4/packages/monitoring/package.json
           rm packages/functions-v4/packages/templates/package.json
           rm packages/functions-v4/packages/utils/backfill/package.json
-          rm packages/functions-v4/packages/warehouse/package.json
 
       - name: Install dependencies
         working-directory: packages/functions-v4

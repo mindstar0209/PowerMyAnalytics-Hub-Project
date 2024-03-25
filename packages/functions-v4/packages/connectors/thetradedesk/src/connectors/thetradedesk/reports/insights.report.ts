@@ -1,7 +1,7 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {TheTradeDeskAccount} from '../../../thetradedesk.account';
 import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
@@ -12,8 +12,10 @@ export interface TheTradeDeskReportConfig extends ReportDataConfig {
   advertiser_id: string;
 }
 
-export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAccount> {
+export class TheTradeDeskInsightsReport extends LifetimeConnectorReport<TheTradeDeskAccount> {
   type = 'insights';
+
+  groupKeys = ['advertiser_id'];
 
   async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskReportConfig) {
     const adAccount = (account.advertisers || []).find(a => a.id === config.advertiser_id);
@@ -31,7 +33,7 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
       campaign.CPC = campaign.GoalInfo?.CPCInAdvertiserCurrency?.Amount ?? 0;
       campaign.CPA = campaign.GoalInfo?.CPAInAdvertiserCurrency?.Amount ?? 0;
       campaign.CPCV = campaign.GoalInfo?.CPCVInAdvertiserCurrency?.Amount ?? 0;
-      campaign.VCR = campaign.GoalInfo?.VCRInPercent?.Amount ?? 0; // TODO add comment in the db - percent
+      campaign.VCR = campaign.GoalInfo?.VCRInPercent?.Amount ?? 0;
       campaign.Spend = campaign.Pacing?.CurrentSpendInAdvertiserCurrency ?? 0;
 
       delete campaign.CampaignFlightId;

@@ -18,11 +18,11 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
   async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyBaseReportConfig): Promise<DataResponse> {
     const client = ShopifyAuth.getClient(account);
 
-    const ordersAndLineItems = await client.ordersAndLineItemsRequest(dateRange);
+    const ordersAndLineItems = await client.ordersAndLineItemsRequest(dateRange, config?.page);
 
     const orders: any = [];
     const line_items: any = [];
-    ordersAndLineItems.map((datum: any) => {
+    ordersAndLineItems.data.map((datum: any) => {
       const date = datum.processed_at.substring(0, 19);
       const order_id = datum.id;
       const onlyGiftCards = datum.line_items.every((li: any) => li.gift_card === true);
@@ -357,10 +357,13 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
       }
     });
 
-    return new DataResponse({
-      orders,
-      line_items,
-    });
+    return new DataResponse(
+      {
+        orders,
+        line_items,
+      },
+      ordersAndLineItems.extras
+    );
   }
 
   queries(account: ShopifyAccount) {

@@ -66,7 +66,7 @@ describe('ShopifyOrdersReport', () => {
   );
 
   it('should get an empty report', async () => {
-    setupMockReport(() => []);
+    setupMockReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 
@@ -74,34 +74,34 @@ describe('ShopifyOrdersReport', () => {
   });
 
   it('should get report with VAT inconsiderate', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
-    const res = await report.report(account, dateRange, config);
+    const res = (await report.report(account, dateRange, config)).data;
 
-    expect(res.data[0].order_discount_amount).toEqual(-0);
-    expect(res.data[0].order_discount_amount).toEqual(-0);
-    expect(res.data[0].order_total_discount_amount).toEqual(-0);
-    expect(res.data[0].order_shipping_amount).toEqual(7.5);
-    expect(res.data[0].subtotalLineItemsQuantity).toEqual(4);
-    expect(res.data[0].order_gross_amount).toEqual(52.5);
-    expect(res.data[0].order_net_amount).toEqual(52.5);
-    expect(res.data[0].order_refunded_amount).toEqual(0);
-    expect(res.data[0].order_tax_amount).toEqual(3.98);
+    expect(res[0].order_discount_amount).toEqual(-0);
+    expect(res[0].order_discount_amount).toEqual(-0);
+    expect(res[0].order_total_discount_amount).toEqual(-0);
+    expect(res[0].order_shipping_amount).toEqual(7.5);
+    expect(res[0].subtotalLineItemsQuantity).toEqual(4);
+    expect(res[0].order_gross_amount).toEqual(52.5);
+    expect(res[0].order_net_amount).toEqual(52.5);
+    expect(res[0].order_refunded_amount).toEqual(0);
+    expect(res[0].order_tax_amount).toEqual(3.98);
   });
 
   it('should get report with VAT considerate', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
-    const res = await report.report(account, dateRange, config);
+    const res = (await report.report(account, dateRange, config)).data;
 
-    expect(res.data[1].order_total_discount_amount).toEqual(-5.12);
-    expect(res.data[1].order_shipping_amount).toEqual(5.95);
-    expect(res.data[1].order_gross_amount).toEqual(31.119999999999994);
-    expect(res.data[1].order_net_amount).toEqual(25.999999999999993);
+    expect(res[1].order_total_discount_amount).toEqual(-5.12);
+    expect(res[1].order_shipping_amount).toEqual(5.95);
+    expect(res[1].order_gross_amount).toEqual(31.119999999999994);
+    expect(res[1].order_net_amount).toEqual(25.999999999999993);
   });
 
   it('should not build data if order includes only gift cards', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
     data[0].line_items[0].gift_card = true;
     data[0].line_items[1].gift_card = true;
 

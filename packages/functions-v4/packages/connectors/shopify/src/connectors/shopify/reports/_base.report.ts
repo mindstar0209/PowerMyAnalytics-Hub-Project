@@ -14,6 +14,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {canSplitDateRange, equallySplitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import {ProviderAccount} from '@pma/shared/types/account';
+import {wait} from '@pma/shared/utils/wait/wait';
 
 export type ShopifyBaseReportConfig = ReportDataConfig;
 
@@ -61,6 +62,9 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
         throw new TryAgainSoonResetAuxiliaryError();
     }
 
+    // report is not yet ready
+    // https://community.shopify.com/c/authentication-and-access/surge-in-430-status-code-inspite-of-using-buy-identity-header/td-p/2178930
+    await wait(5000);
     return false;
   }
 

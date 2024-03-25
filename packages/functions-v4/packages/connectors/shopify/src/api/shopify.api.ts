@@ -144,7 +144,7 @@ export class ShopifyAPIClient {
     } else {
       const message = res.bulkOperationRunQuery.userErrors[0].message;
       if (message) {
-        if (message.indexOf('is already in progress') > -1) {
+        if (message.indexOf('is already in progress') > -1 || message.indexOf('is not ready yet') > -1) {
           // A bulk operation for this app and shop is already in progress
           throw new TryAgainSoonError(message);
         } else {

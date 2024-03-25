@@ -1,5 +1,9 @@
 import fetch from 'node-fetch';
-import {AsyncDataResponse, DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {
+  AsyncDataResponse,
+  DataResponse,
+  PaginationComplexResponse,
+} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import {ShopifyAccount} from '../shopify.account';
 import {GraphQLClient} from 'graphql-request';
@@ -66,7 +70,7 @@ export class ShopifyAPIClient {
     const res = await fetch(url, {
       headers: this.headers(),
     });
-    const json = await res.json();
+    let json = await res.json();
 
     if ('errors' in json) {
       console.error(json);
@@ -76,23 +80,23 @@ export class ShopifyAPIClient {
       throw new Error(json.errors);
     }
 
+    // Pagination
+    const extras = [];
     if (path.includes('orders')) {
-      // Pagination
+      json = json.orders;
       const nextLink = res.headers.get('Link');
       if (nextLink) {
         const pattern = /<([^>]+)>;\s*rel="next"/;
         const match = nextLink.match(pattern);
-
         if (match) {
           const nextPage = match[1];
           console.log('In pagination');
-          const next = await this.request(nextPage, this.account.token);
-          json['orders'] = json['orders'].concat(next.data['orders']);
+          extras.push(new PaginationComplexResponse(nextPage));
         }
       }
     }
 
-    return new DataResponse(json);
+    return new DataResponse(json, extras);
   }
 
   async shop() {
@@ -549,7 +553,7 @@ export class ShopifyAPIClient {
     return requestStatus;
   }
 
-  async ordersAndLineItemsRequest(dateRange: DateRange) {
+  async ordersAndLineItemsRequest(dateRange: DateRange, page?: string) {
     const path = this.account.token.shop_id + '.myshopify.com/admin/api/2023-10/orders.json';
 
     const start = this.formatDate(dateRange.start);
@@ -562,7 +566,6 @@ export class ShopifyAPIClient {
       processed_at_max: end,
     };
 
-    const orders = await this.request(path, params);
-    return orders.data.orders;
+    return await this.request(page || path, params);
   }
 }

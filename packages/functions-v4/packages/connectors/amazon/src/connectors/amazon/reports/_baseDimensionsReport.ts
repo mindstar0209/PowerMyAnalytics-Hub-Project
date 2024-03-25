@@ -5,7 +5,7 @@ import {AmazonAdsAccount} from '../../../amazon.account';
 import {AmazonAuth} from '../../../auth/amazon.auth';
 import * as httpErrors from 'http-errors';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {amazonMWSMarketplaces} from '@pma-functions/connectors-amazonmws/src/connectors/amazonmws/constants';
+import {amazonMWSMarketplaces} from '../../../../../amazonmws/src/connectors/amazonmws/constants';
 
 export type AmazonAdsCampaignType = 'sp' | 'sb' | 'sd'; // Sponsored Products, Sponsored Brands, Sponsored Displays
 

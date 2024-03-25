@@ -4,7 +4,7 @@ import {AmazonBody, campaignBiddingStrategy, spCampaignReportIdFields, V2Body} f
 import {AmazonBasePerformanceReport, buildV2Body, buildV3Body} from './_basePerformanceReport';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AmazonAdsReportDataConfig} from './_baseDimensionsReport';
-import {amazonMWSMarketplaces} from '@pma-functions/connectors-amazonmws/src/connectors/amazonmws/constants';
+import {amazonMWSMarketplaces} from '../../../../../amazonmws/src/connectors/amazonmws/constants';
 
 export class AmazonPerformanceCampaignsReport extends AmazonBasePerformanceReport {
   type = 'performance_campaigns';

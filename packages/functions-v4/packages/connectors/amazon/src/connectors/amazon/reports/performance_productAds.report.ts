@@ -4,7 +4,7 @@ import {AmazonBasePerformanceReport, buildV2Body, buildV3Body} from './_basePerf
 import {AmazonBody, V2Body} from '../constants';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AmazonAdsReportDataConfig} from './_baseDimensionsReport';
-import {amazonMWSMarketplaces} from '@pma-functions/connectors-amazonmws/src/connectors/amazonmws/constants';
+import {amazonMWSMarketplaces} from '../../../../../amazonmws/src/connectors/amazonmws/constants';
 
 export class AmazonPerformanceProductAdsReport extends AmazonBasePerformanceReport {
   type = 'performance_productAds';

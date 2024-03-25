@@ -2,3 +2,4 @@ lib/
 **/*.js
 **/coverage/**/*
 packages/connectors/base/template
+scripts/github-actions-template.yml

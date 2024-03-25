@@ -14,10 +14,11 @@ on:
     paths:
       - '.github/workflows/v4-package-database.yml'
       - 'packages/functions-v4/packages/database/**'
-      - 'packages/functions-v4/packages/encryption/**'
+      - 'packages/functions-v4/packages/core/**'
+      - 'packages/functions-v4/packages/logs/**'
       - 'packages/functions-v4/packages/shared/**'
       - 'packages/shared/**'
-      - 'packages/functions-v4/packages/logs/**'
+      - 'packages/functions-v4/packages/encryption/**'
 
 jobs:
   build:
@@ -61,7 +62,6 @@ jobs:
           rm packages/functions-v4/packages/connectors/tiktok/package.json
           rm packages/functions-v4/packages/connectors/twitter/package.json
           rm packages/functions-v4/packages/connectors/woocommerce/package.json
-          rm packages/functions-v4/packages/core/package.json
           rm packages/functions-v4/packages/_deploy/package.json
           rm packages/functions-v4/packages/http/package.json
           rm packages/functions-v4/packages/monitoring/package.json
@@ -88,13 +88,11 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-
       - name: Install @pma/shared dependencies
         working-directory: packages/shared
         run: |
           rm -f package-lock.json
           npm install --legacy-peer-deps
-      
 
       - name: Cache firebase emulators
         uses: actions/cache@v4

@@ -136,9 +136,11 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
       ret.returnOrderLines.forEach((orderLine: any) => {
         const chargeTotals = orderLine.chargeTotals.find((charge: any) => charge.name === 'lineTotal').value;
         // find relevant return's label
-        const labels = ret.returnLineGroups.find((group: any) =>
-          group.returnLines.find((lineNum: any) => lineNum.returnOrderLineNumber === orderLine.returnOrderLineNumber)
-        ).labels;
+        const labelsArray =
+          ret.returnLineGroups.find((group: any) =>
+            group.returnLines.find((lineNum: any) => lineNum.returnOrderLineNumber === orderLine.returnOrderLineNumber)
+          ) ?? [];
+        const labels = labelsArray.length ? labelsArray.returnLines : [];
         const label = labels.length > 0 ? labels[0].labelImageURL : undefined;
 
         report.push({

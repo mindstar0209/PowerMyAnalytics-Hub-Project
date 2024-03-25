@@ -53,9 +53,9 @@ export class TheTradeDeskAPIClient {
     console.info('requesting The Trade Desk', this.account.token, url);
 
     if (backoffPower > -1) {
-      const waitSeconds = Math.pow(2, backoffPower) + Math.random();
+      const waitSeconds = Math.pow(2, backoffPower) * 1000;
       console.log('Waiting', waitSeconds, 'seconds');
-      await wait(Math.round(waitSeconds * 1000)); // Exponential backoff https://partner.thetradedesk.com/v3/portal/api/doc/RateLimits
+      await wait(waitSeconds); // Exponential backoff https://partner.thetradedesk.com/v3/portal/api/doc/RateLimits
     }
 
     const res = await fetch(url, {headers: {'TTD-Auth': this.account.token.Token}});

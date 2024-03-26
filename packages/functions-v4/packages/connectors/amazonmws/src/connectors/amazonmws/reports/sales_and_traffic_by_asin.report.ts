@@ -67,7 +67,6 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
         const {sku, salesByAsin, trafficByAsin} = item;
         const parent_asin = item.parentAsin;
         const asin = item.childAsin;
-        console.log('orderedProductSalesorderedProductSales', salesByAsin);
 
         const propertiesToDivideBy100 = [
           'browserSessionPercentage',

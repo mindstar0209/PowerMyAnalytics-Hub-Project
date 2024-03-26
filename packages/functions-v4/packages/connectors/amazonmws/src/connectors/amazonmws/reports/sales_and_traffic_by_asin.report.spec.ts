@@ -18,7 +18,7 @@ describe('AmazonMWSSalesAndTrafficByAsin', () => {
 
   let dateRange: DateRange;
   let config: AmazonMWSByMarketplaceReportConfig;
-  let data: any;
+  let data: any[];
   const reportInfo = 'mock';
   let report: AmazonMWSSalesAndTrafficByAsin;
 

@@ -1,4 +1,5 @@
 import {createTunnel} from 'tunnel-ssh';
+import {TryAgainSoonError} from '../../utils/errors/errors';
 
 const tunnelOptions = {
   autoClose: false,
@@ -45,7 +46,10 @@ class Tunnel {
         tunnelPort,
       };
     } catch (err) {
-      console.error(err);
+      console.error('tunnel error: ', err);
+      if (err.message.includes('Connection lost before handshake')) {
+        throw new TryAgainSoonError(err.message);
+      }
       throw err;
     }
   }

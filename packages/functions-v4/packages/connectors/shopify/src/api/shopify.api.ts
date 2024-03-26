@@ -75,7 +75,8 @@ export class ShopifyAPIClient {
     try {
       json = await res.json();
     } catch (e) {
-      console.error('Received error from Shopify', e);
+      const text = await res.text();
+      console.error('Received error from Shopify', e, text);
     }
 
     if ('errors' in json) {

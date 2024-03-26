@@ -3,12 +3,13 @@ import {Dictionary} from 'firebase-admin/lib/utils/jwt';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AmazonMWSByMarketplaceReportConfig, SATParams, queriesByMarketplace} from './util';
 import {AmazonMWSAuth} from '../../../auth/amazonmws.auth';
-import { md5 } from 'js-md5';
+import {md5} from 'js-md5';
 import {Bucket, Storage} from '@google-cloud/storage';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {sql} from '@pma-functions/core/src/services';
 import {BaseReports} from './_amazonMWSBaseReports';
+import {wait} from '@pma/shared/utils/wait/wait';
 
 export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
   type = 'sales_and_traffic_by_asin';
@@ -66,13 +67,24 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
         const {sku, salesByAsin, trafficByAsin} = item;
         const parent_asin = item.parentAsin;
         const asin = item.childAsin;
+        const orderedProductSales = salesByAsin.orderedProductSales.amount;
 
         delete salesByAsin.orderedProductSales;
 
+        const propertiesToDivideBy100 = [
+          'browserSessionPercentage',
+          'mobileAppSessionPercentage',
+          'sessionPercentage',
+          'browserPageViewsPercentage',
+          'mobileAppPageViewsPercentage',
+          'pageViewsPercentage',
+          'buyBoxPercentage',
+        ];
+        propertiesToDivideBy100.forEach(property => {
+          trafficByAsin[property] /= 100;
+        });
+
         const orders = await this.getOrdersRows(account, asin, dateRange);
-        const orderedProductSales = orders.reduce((accumulator: any, currentPrice: any) => {
-          return accumulator + currentPrice.item_price;
-        }, 0);
         const title = orders[0]?.product_name;
 
         return {
@@ -114,7 +126,7 @@ export class AmazonMWSSalesAndTrafficByAsin extends BaseReports {
         while (json === 'pending') {
           json = await this.generateData(file);
           console.log('Waiting for valid data...');
-          await new Promise(resolve => setTimeout(resolve, 10000));
+          await wait(10000);
         }
         return new DataResponse(json);
       }

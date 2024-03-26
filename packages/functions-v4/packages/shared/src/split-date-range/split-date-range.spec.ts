@@ -184,14 +184,30 @@ describe('Date Validation', () => {
     ];
     dateRanges.forEach(dateRange => {
       const result = equallySplitTime(dateRange);
+
       const first = result[0];
       const second = result[1];
 
       expect(first.start).toEqual(dateRange.start);
       expect(first.end).toEqual(new Date('2024-03-19T12:00:00.000Z'));
-
       expect(second.start).toEqual(new Date('2024-03-19T12:00:00.000Z'));
       expect(second.end).toEqual(new Date('2024-03-20T00:00:00.000Z'));
     });
+  });
+
+  it('should equally split the time for same day without time', () => {
+    const dateRange = {
+      start: new Date('2024-03-19'),
+      end: new Date('2024-03-19'),
+    };
+
+    const result = equallySplitTime(dateRange);
+    const first = result[0];
+    const second = result[1];
+
+    expect(first.start).toEqual(dateRange.start);
+    expect(first.end).toEqual(new Date('2024-03-19T12:00:00.000Z'));
+    expect(second.start).toEqual(new Date('2024-03-19T12:00:00.000Z'));
+    expect(second.end).toEqual(new Date('2024-03-19T23:59:59.999Z'));
   });
 });

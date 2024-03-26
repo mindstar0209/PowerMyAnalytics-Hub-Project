@@ -121,7 +121,7 @@ export class DateSplitComplexResponse {
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
-    const dateSensitive = isStartOfTheDay(this.end) || isStartOfTheDay(this.start);
+    const dateSensitive = !isStartOfTheDay(this.end) || !isStartOfTheDay(this.start);
 
     newTask.dates = {
       start: dateSensitive ? moment(this.start).format() : toShortISO(this.start),

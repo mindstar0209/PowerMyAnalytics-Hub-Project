@@ -227,7 +227,7 @@ export class Tasker {
       await this.addRunsFromQueue();
       maxRunTime = Math.max(Date.now() - addStart, maxRunTime);
       // Run until 1 minute passes roughly
-      if (Date.now() + waitTime + maxRunTime > startTime + 60000) {
+      if (Date.now() + waitTime + maxRunTime > startTime + 540000) {
         break;
       }
       await wait(waitTime);
@@ -1156,7 +1156,7 @@ export class Tasker {
     };
 
     const runFromQueueOpts: functions.RuntimeOptions = {
-      timeoutSeconds: 60,
+      timeoutSeconds: 540,
       memory: '4GB',
       maxInstances: 1,
     };
@@ -1177,14 +1177,14 @@ export class Tasker {
       resetFailed: functions.runWith(opts).https.onRequest(this.resetFailedTasks.bind(this) as any),
       reset: functions.https.onRequest(this.resetTasker.bind(this) as any),
       cronRemoveTimedoutRuns: functions.pubsub
-        .schedule('every 5 minutes')
+        .schedule('every 5 minutes')``
         .timeZone('Europe/London')
         .onRun(this.removeTimedoutRuns.bind(this)),
 
       onQueueCreate: functions.database.instance(RTDBInstance).ref('tasks/queue').onCreate(runTasks),
       cronRunFromQueue: functions
         .runWith(runFromQueueOpts)
-        .pubsub.schedule('* * * * *')
+        .pubsub.schedule('every 10 minutes')
         .timeZone('Europe/London')
         .onRun(() => this.addRunsForever()),
       onRunsFinish: functions

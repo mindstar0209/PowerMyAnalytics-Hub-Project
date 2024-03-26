@@ -11,6 +11,8 @@ import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/e
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import moment from 'moment-timezone';
+import {admin} from '@pma-functions/core/src/firebase';
+import {FirebaseDatabase} from '@firebase/database-types';
 
 export interface ShopifyRequestStatus {
   status: 'CREATED' | 'RUNNING' | 'COMPLETED' | 'CANCELLED' | 'CANCELED' | 'FAILED' | 'EXPIRED';
@@ -19,7 +21,32 @@ export interface ShopifyRequestStatus {
 }
 
 export class ShopifyAPIClient {
+  static rtdb: FirebaseDatabase;
+
+  ref: admin.database.Reference = ShopifyAPIClient.rtdb.ref().child('requests').child('shopify');
   constructor(private account: ShopifyAccount) {}
+
+  async APILockRetryTime(account_id: string): Promise<number> {
+    return new Promise<number>(async (resolve, reject) => {
+      await this.ref.child(account_id).transaction(lock => {
+        const currentSec = Math.floor(Date.now() / 1000);
+        if (lock) {
+          const maxCallsPerSec = this.account.plan_name === 'shopify_plus' ? 20 : 2;
+          if (currentSec === lock.sec) {
+            if (lock.count < maxCallsPerSec) {
+              return {sec: lock.sec, count: ++lock.count};
+            } else {
+              resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
+              return; // Abort transaction
+            }
+          }
+        }
+
+        return {sec: currentSec, count: 1};
+      });
+      resolve(0);
+    });
+  }
 
   private headers() {
     const token = this.account.token;
@@ -67,15 +94,22 @@ export class ShopifyAPIClient {
     }
     console.info('Requesting Shopify', url, this.account.token, params);
 
+    let timeToWait: any;
+    do {
+      timeToWait = await this.APILockRetryTime(this.account.id);
+      await new Promise(resolve => setTimeout(resolve, timeToWait));
+    } while (timeToWait);
+
     const res = await fetch(url, {
       headers: this.headers(),
     });
 
     let json: any;
+    let text: any;
     try {
-      json = await res.json();
+      text = await res.text();
+      json = JSON.parse(text);
     } catch (e) {
-      const text = await res.text();
       console.error('Received error from Shopify', e, text);
     }
 

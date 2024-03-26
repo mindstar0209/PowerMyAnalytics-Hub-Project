@@ -1,6 +1,6 @@
 import {Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {flatArrayList, isIterable, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
-import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
+import {dayTime, isStartOfTheDay, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
 
 const moment = require('moment-timezone');
@@ -121,10 +121,11 @@ export class DateSplitComplexResponse {
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
+    const dateSensitive = !isStartOfTheDay(this.end) || !isStartOfTheDay(this.start);
 
     newTask.dates = {
-      start: toShortISO(this.start),
-      end: toShortISO(this.end),
+      start: dateSensitive ? moment(this.start).format() : toShortISO(this.start),
+      end: dateSensitive ? moment(this.end).format() : toShortISO(this.end),
       exclusive: newTask.dates?.exclusive || false,
     };
 

@@ -67,7 +67,11 @@ export function equallySplitTime(dateRange_: DateRange<string | Date>) {
   };
 
   const startTime = newDateRange.start.getTime();
-  const endTime = newDateRange.end.getTime();
+  let endTime = newDateRange.end.getTime();
+  if (startTime === endTime) {
+    newDateRange.end.setUTCHours(23, 59, 59, 999);
+    endTime = newDateRange.end.getTime();
+  }
   const diff = endTime - startTime;
 
   const mid = new Date(startTime + Math.round(diff / 2));

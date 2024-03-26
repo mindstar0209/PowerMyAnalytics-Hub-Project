@@ -335,3 +335,7 @@ export function getDateConvertTimezone(dateString: string, timezoneStart: string
   const activityDateMomentEnd = activityDateMomentStart.clone().tz(timezoneEnd);
   return activityDateMomentEnd.format();
 }
+
+export function isStartOfTheDay(date: Date): boolean {
+  return date.getUTCHours() !== 0 && date.getUTCMinutes() !== 0 && date.getUTCSeconds() !== 0;
+}

@@ -70,7 +70,13 @@ export class ShopifyAPIClient {
     const res = await fetch(url, {
       headers: this.headers(),
     });
-    let json = await res.json();
+
+    let json: any;
+    try {
+      json = await res.json();
+    } catch (e) {
+      console.error('Received error from Shopify', e);
+    }
 
     if ('errors' in json) {
       console.error(json);

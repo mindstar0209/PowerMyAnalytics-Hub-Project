@@ -171,7 +171,7 @@ describe('Date Validation', () => {
     );
   });
 
-  it('should equally split the time in one day', () => {
+  it('should equally split the time in one day exclusive', () => {
     const dateRanges = [
       {
         start: new Date('2024-03-19T00:00:00.000Z'),

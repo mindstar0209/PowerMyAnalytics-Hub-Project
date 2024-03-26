@@ -18,9 +18,14 @@ describe('AmazonMWSSalesAndTrafficByAsin', () => {
 
   let dateRange: DateRange;
   let config: AmazonMWSByMarketplaceReportConfig;
-  let data: any[];
+  let data: any;
   const reportInfo = 'mock';
   let report: AmazonMWSSalesAndTrafficByAsin;
+
+  describe('extended tests', () => {
+    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/sales_and_traffic_report.json'))));
+    testAmazonMWSBaseReport(account, new AmazonMWSSalesAndTrafficByAsin(), data);
+  });
 
   beforeEach(async () => {
     report = new AmazonMWSSalesAndTrafficByAsin();
@@ -54,11 +59,6 @@ describe('AmazonMWSSalesAndTrafficByAsin', () => {
     expect(res).toEqual(new DataResponse([]));
   });
 
-  describe('async', () => {
-    data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets/sales_and_traffic_report.json'))));
-    testAmazonMWSBaseReport(account, new AmazonMWSSalesAndTrafficByAsin(), data);
-  });
-
   it('should build data', async () => {
     setupMockReportDownload(() => new DataResponse(data));
 
@@ -70,6 +70,5 @@ describe('AmazonMWSSalesAndTrafficByAsin', () => {
     expect(res.data[0]).toHaveProperty('asin');
     expect(res.data[0]).not.toHaveProperty('parentAsin');
     expect(res.data[0]).not.toHaveProperty('childAsin');
-    expect(res.data[0].salesByAsin).not.toHaveProperty('orderedProductSales');
   });
 });

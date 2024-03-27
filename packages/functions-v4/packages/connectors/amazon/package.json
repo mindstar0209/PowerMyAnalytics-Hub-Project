@@ -16,6 +16,7 @@
     "node-fetch": "2.6.7"
   },
   "devDependencies": {
+    "@firebase/database-types": "0.10.4",
     "@types/jest": "29.5.12",
     "@types/luxon": "3.4.2",
     "@types/node-fetch": "2.6.11",

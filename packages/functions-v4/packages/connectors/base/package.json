@@ -30,6 +30,7 @@
     "dotenv": "16.4.5"
   },
   "devDependencies": {
+    "@firebase/database-types": "0.10.4",
     "@types/compression": "1.7.5",
     "@types/cookie-parser": "1.4.7",
     "@types/cors": "2.8.17",

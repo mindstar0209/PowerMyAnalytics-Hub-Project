@@ -1,6 +1,6 @@
 #rm -rf node_modules **/node_modules
 
-REJECT=node-fetch,faker,simple-oauth2,@types/simple-oauth2,typescript,soap,esbuild,yauzl,firebase-admin
+REJECT=node-fetch,faker,simple-oauth2,@types/simple-oauth2,typescript,soap,esbuild,yauzl,firebase-admin,@firebase/database-types
 npx npm-check-updates --cwd . -u --reject $REJECT
 npx npm-check-updates --cwd packages/_deploy -u --reject $REJECT
 npx npm-check-updates --cwd packages/aggregators -u --reject $REJECT

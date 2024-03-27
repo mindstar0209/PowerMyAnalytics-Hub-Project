@@ -13,6 +13,7 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {memoryLog} from '@pma/shared/utils/inspect/memory';
+import {VALID_MEMORY_OPTIONS} from 'firebase-functions';
 
 const blueBird = require('bluebird');
 const md5 = require('js-md5');
@@ -25,6 +26,7 @@ interface FileMetadata {
 
 export class DbScheduler extends Scheduler {
   schedule = null; // Database does not have a periodic schedule for new tasks
+  memory: (typeof VALID_MEMORY_OPTIONS)[5] = '4GB';
   constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
     super('db', rtdb, firestore, storage);
   }
@@ -41,20 +43,24 @@ export class DbScheduler extends Scheduler {
   }
 
   async getFilesMetadata(files: File[]): Promise<FileMetadata[]> {
-    return blueBird.map(files, async (f: File) => {
-      const [metadata] = await f.getMetadata();
-      return {
-        ...metadata.metadata,
-        size: metadata.size,
-      } as FileMetadata;
-    }, {concurrency: 2500});
+    return blueBird.map(
+      files,
+      async (f: File) => {
+        const [metadata] = await f.getMetadata();
+        return {
+          ...metadata.metadata,
+          size: metadata.size,
+        } as FileMetadata;
+      },
+      {concurrency: 2500}
+    );
   }
 
   async deleteExistingData(
     db: DatabaseService,
     params: DbTaskParams,
     metadata: FileMetadata[],
-    query: Dictionary,
+    query: Dictionary
   ): Promise<void> {
     const deletionDateRange: DateRange = {
       start: new Date(metadata.map(r => r.start).reduce((a, b) => (a < b ? a : b), 'z')),
@@ -65,8 +71,8 @@ export class DbScheduler extends Scheduler {
         params.override === 'all'
           ? undefined
           : `${params.dateColumn} BETWEEN "${mysqlDate(deletionDateRange.start)}" AND "${mysqlDate(
-            deletionDateRange.end,
-          )}"`;
+              deletionDateRange.end
+            )}"`;
 
       await db.remove(params.table, flatten(query, true), where);
     } catch (e) {
@@ -90,7 +96,7 @@ export class DbScheduler extends Scheduler {
       console.log('Updated the database');
     } catch (e) {
       if (e.code === 'ER_DATA_TOO_LONG') {
-        const field = e.message.split('\'')[1];
+        const field = e.message.split("'")[1];
         const maxLength = data.map(d => String(d[field]).length).reduce((a, b) => Math.max(a, b), 0);
         throw new CodedError(e.code, e.message + ' - Max length found - ' + maxLength);
       }
@@ -171,9 +177,7 @@ export class DbScheduler extends Scheduler {
     if (tracker === null && trackerPath) {
       console.log('Deleting files');
       const trackerFiles = await this.getTrackerFiles(trackerPath);
-      await blueBird.map(trackerFiles,
-        (f: File) => f.delete().catch(),
-        {concurrency: 2500});
+      await blueBird.map(trackerFiles, (f: File) => f.delete().catch(), {concurrency: 2500});
     }
 
     return [];
@@ -183,9 +187,9 @@ export class DbScheduler extends Scheduler {
     const fileNames = files.map(({name}) => name);
     console.log('File names', fileNames);
 
-    return blueBird.map(fileNames,
-      async (name: string) => String(await this.bucket.file(name).download()),
-      {concurrency: 2500});
+    return blueBird.map(fileNames, async (name: string) => String(await this.bucket.file(name).download()), {
+      concurrency: 2500,
+    });
   }
 
   getFilesData(filesText: string[]): Generator {
@@ -199,7 +203,7 @@ export class DbScheduler extends Scheduler {
     const data = flatArrayList(filesJson);
     data.forEach((datum: any) => {
       if ('id' in datum) {
-        throw new UnrecoverableError('File can\'t contain `id`');
+        throw new UnrecoverableError("File can't contain `id`");
       }
     });
 

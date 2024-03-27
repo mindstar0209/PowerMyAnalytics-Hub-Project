@@ -17,6 +17,7 @@
     "simple-oauth2": "3.4.0"
   },
   "devDependencies": {
+    "@firebase/database-types": "0.10.4",
     "@types/jest": "29.5.12",
     "@types/node-fetch": "2.6.11",
     "@types/simple-oauth2": "2.5.4",

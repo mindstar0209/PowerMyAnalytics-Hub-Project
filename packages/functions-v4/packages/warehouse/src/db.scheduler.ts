@@ -13,6 +13,7 @@ import {FirebaseFirestore} from '@firebase/firestore-types';
 import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {memoryLog} from '@pma/shared/utils/inspect/memory';
+import {VALID_MEMORY_OPTIONS} from 'firebase-functions';
 
 const blueBird = require('bluebird');
 const md5 = require('js-md5');
@@ -25,6 +26,7 @@ interface FileMetadata {
 
 export class DbScheduler extends Scheduler {
   schedule = null; // Database does not have a periodic schedule for new tasks
+  memory: (typeof VALID_MEMORY_OPTIONS)[5] = '4GB';
   constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
     super('db', rtdb, firestore, storage);
   }

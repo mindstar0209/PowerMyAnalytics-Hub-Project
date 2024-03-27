@@ -166,5 +166,18 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "trafficByAsin_unitSessionPercentage",
+    "tables": ["sales_and_traffic_by_asin"],
+    "label": "Unit Session Percentage",
+    "description": "",
+    "formula": "SUM(salesByAsin_unitsOrdered)/SUM(trafficByAsin_sessions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

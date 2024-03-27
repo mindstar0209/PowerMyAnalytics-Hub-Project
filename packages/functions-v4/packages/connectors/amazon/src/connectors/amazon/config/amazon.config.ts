@@ -1,9 +1,9 @@
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
 import {AmazonAdsAccount, AmazonAdsSubAccount} from '../../../amazon.account';
-import {amazonMWSMarketplaces} from '../constants';
 import {AmazonAPIClient} from '../../../api/amazon.api';
 import {accountsService} from '@pma-functions/core/src/services';
 import {ConfigItem} from '@pma/shared/types/connector';
+import {amazonMWSMarketplaces} from '../../../../../amazonmws/src/connectors/amazonmws/constants';
 
 export class AmazonConnectorConfig extends ConnectorConfig {
   mainKeys = ['profile_id'];

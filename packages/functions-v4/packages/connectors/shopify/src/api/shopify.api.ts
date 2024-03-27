@@ -121,7 +121,7 @@ export class ShopifyAPIClient {
 
     if ('errors' in json) {
       console.error(json);
-      if (json.errors.includes('Invalid API key')) {
+      if (json.errors.includes('Invalid API key') || json.errors.includes('Unavailable Shop')) {
         throw new httpErrors.Unauthorized(json.errors);
       }
       throw new Error(json.errors);

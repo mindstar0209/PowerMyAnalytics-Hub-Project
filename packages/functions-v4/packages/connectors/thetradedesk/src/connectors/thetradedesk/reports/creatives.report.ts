@@ -11,13 +11,7 @@ export class TheTradeDeskCreativesReport extends TheTradeDeskBaseReport {
 
   buildData(data: DataResponse): DataResponse {
     return data.map((datum: any) => {
-      const creativeData: any = pick(datum, [
-        'CreativeId',
-        'CreativeName',
-        'CreativeType',
-        'ShareLink',
-        'WillThisBeServedInChina',
-      ]);
+      const creativeData: any = pick(datum, ['CreativeId', 'CreativeName', 'CreativeType', 'ShareLink']);
       creativeData.date = datum.CreatedAtUTC;
       creativeData.Creative = {
         Description: datum.Description,
@@ -28,6 +22,7 @@ export class TheTradeDeskCreativesReport extends TheTradeDeskBaseReport {
         CreatedAtUTC: datum.CreatedAtUTC,
         LastUpdatedAtUTC: datum.LastUpdatedAtUTC,
         AdServerName: datum.ImageAttributes?.AdServerName,
+        WillThisBeServedInChina: datum.WillThisBeServedInChina ? 1 : 0,
       };
 
       return creativeData;

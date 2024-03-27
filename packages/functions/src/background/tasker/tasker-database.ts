@@ -217,9 +217,13 @@ export class TaskerSQLDatabase implements TaskManager {
     const fileNames = files.map(({name}) => name);
     console.log('File names', fileNames);
 
-    const filesText = await blueBird.map(fileNames, async (name: string) => String(await tasksBucket.file(name).download()), {
-      concurrency: 2500,
-    });
+    const filesText = await blueBird.map(
+      fileNames,
+      async (name: string) => String(await tasksBucket.file(name).download()),
+      {
+        concurrency: 2500,
+      }
+    );
 
     const filesJson = filesText.map((text: string) => JSON.parse(text));
     filesJson.forEach((json: any) => {

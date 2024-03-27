@@ -61,12 +61,12 @@ export class AccountsService extends CollectionService<ProviderAccountClientDocu
     const account: any = accountSnapshot.data();
 
     if (!account.organizations.length) {
-      throw new Error('Account doesn\'t matched to an organization');
+      throw new Error("Account doesn't matched to an organization");
     }
 
     if (onlyActive) {
       const activeOrganizationsDocs = await organizationsService.filterActive(
-        account.organizations.map((org: any) => org.id),
+        account.organizations.map((org: any) => org.id)
       );
       return activeOrganizationsDocs.map((org: any) => org.ref);
     }
@@ -99,9 +99,8 @@ export class AccountsService extends CollectionService<ProviderAccountClientDocu
 
     // Filter out accounts not belonging to any active organization
     const activateOrganizations = new Set(await organizationsService.listActiveIds());
-    accounts = accounts.filter(
-      a => a.organizations?.map((org: DocumentReference) => org.id)
-        .some((id: string) => activateOrganizations.has(id)),
+    accounts = accounts.filter(a =>
+      a.organizations?.map((org: DocumentReference) => org.id).some((id: string) => activateOrganizations.has(id))
     );
 
     accounts = accounts.filter(account => !account.token.invalid);

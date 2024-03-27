@@ -64,6 +64,8 @@ const dateRangeSensitiveByCampaignType: Dictionary<number> = {sp: 30, sb: 1, sd:
 
 export abstract class AmazonBasePerformanceReport extends ConnectorReport<AmazonAdsAccount, AmazonAdsReportDataConfig> {
   isLive = false;
+  defaultBackfillDays = 14; //#4428
+
   maxReportDaysSecondaryKey = 'campaignType';
   maxReportDays = dateRangeSensitiveByCampaignType;
   dataAvailabilityDescription = 'For api v2 date is 60 days and for api v3 date is 95 days';

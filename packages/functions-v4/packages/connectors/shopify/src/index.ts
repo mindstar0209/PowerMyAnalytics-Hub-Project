@@ -2,6 +2,9 @@ import {auth, database, firestore, storage} from '@pma-functions/core/src/fireba
 import {ShopifyConnector} from './connectors/shopify/shopify.connector';
 import {ShopifyAuth} from './auth/shopify.auth';
 import {ShopifyConnectorScheduler} from '@pma-functions/connectors-shopify/src/connectors/shopify/scheduler/shopify.scheduler';
+import {ShopifyAPIClient} from './api/shopify.api';
+
+ShopifyAPIClient.rtdb = database();
 
 const providerAuth = new ShopifyAuth();
 

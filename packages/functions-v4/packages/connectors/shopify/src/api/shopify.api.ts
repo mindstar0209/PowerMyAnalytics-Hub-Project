@@ -13,6 +13,8 @@ import {DateRange} from '@pma/shared/interfaces/date-range';
 import moment from 'moment-timezone';
 import {admin} from '@pma-functions/core/src/firebase';
 import {FirebaseDatabase} from '@firebase/database-types';
+import {wait} from '@pma/shared/utils/wait/wait';
+import {md5} from 'js-md5';
 
 export interface ShopifyRequestStatus {
   status: 'CREATED' | 'RUNNING' | 'COMPLETED' | 'CANCELLED' | 'CANCELED' | 'FAILED' | 'EXPIRED';
@@ -26,23 +28,19 @@ export class ShopifyAPIClient {
   ref: admin.database.Reference = ShopifyAPIClient.rtdb.ref().child('requests').child('shopify');
   constructor(private account: ShopifyAccount) {}
 
-  async APILockRetryTime(account_id: string): Promise<number> {
+  async APILockRetryTime(key: string): Promise<number> {
     return new Promise<number>(async (resolve, reject) => {
-      await this.ref.child(account_id).transaction(lock => {
-        const currentSec = Math.floor(Date.now() / 1000);
-        if (lock) {
-          const maxCallsPerSec = this.account.plan_name === 'shopify_plus' ? 20 : 2;
-          if (currentSec === lock.sec) {
-            if (lock.count < maxCallsPerSec) {
-              return {sec: lock.sec, count: ++lock.count};
-            } else {
-              resolve(1000 - (Date.now() % 1000)); // wait the rest of the second
-              return; // Abort transaction
-            }
-          }
-        }
+      await this.ref.child(key ?? 'shopify').transaction(lock => {
+        const currentTime = Date.now();
+        const maxCallsPerSec = this.account.plan_name === 'shopify_plus' ? 20 : 2;
+        const callEvery = 1000 / maxCallsPerSec;
+        if (!lock || currentTime - callEvery > lock.time) {
+          return {time: currentTime};
+        } else {
+          resolve(callEvery - (currentTime - lock.time));
 
-        return {sec: currentSec, count: 1};
+          return;
+        }
       });
       resolve(0);
     });
@@ -96,8 +94,9 @@ export class ShopifyAPIClient {
 
     let timeToWait: any;
     do {
-      timeToWait = await this.APILockRetryTime(this.account.id);
-      await new Promise(resolve => setTimeout(resolve, timeToWait));
+      const tokenHash = md5(JSON.stringify(this.account.token));
+      timeToWait = await this.APILockRetryTime(tokenHash);
+      await wait(timeToWait);
     } while (timeToWait);
 
     const res = await fetch(url, {

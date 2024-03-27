@@ -35,7 +35,7 @@ function getCallerFileName() {
   // Return the extracted file name or an indication that it couldn't be determined
   return match ? match[1] : callerLine ?? 'Could not determine caller file';
 }
-//
+
 export class Telemetry {
   static getOrCreateMeter(options: PMAMeterOptions) {
     const exporter = new MetricExporter();

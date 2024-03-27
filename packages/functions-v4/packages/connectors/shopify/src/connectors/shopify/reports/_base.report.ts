@@ -14,13 +14,17 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {canSplitDateRange, equallySplitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import {ProviderAccount} from '@pma/shared/types/account';
-import {wait} from '@pma/shared/utils/wait/wait';
 
 export type ShopifyBaseReportConfig = ReportDataConfig;
 
 export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, ShopifyBaseReportConfig> {
   isLive = false; // no live reports because of the bulk operations limit (only 1 at time)
   isDateRangeExclusive = false;
+
+  // To avoid exceeding the rate limits set by Shopify's API, which results in a 430 status code - Shopify Security Rejection. This usually happens when Shopify classifies our requests as potentially malicious.
+  // https://community.shopify.com/c/authentication-and-access/surge-in-430-status-code-inspite-of-using-buy-identity-header/td-p/2178930
+  // Checking if the bulk report is ready every 5 seconds to reduce the number of API requests.
+  asyncPollingWait = 5000; // #4379
 
   firstBackfillDays = 90;
 
@@ -62,9 +66,6 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
         throw new TryAgainSoonResetAuxiliaryError();
     }
 
-    // report is not yet ready
-    // https://community.shopify.com/c/authentication-and-access/surge-in-430-status-code-inspite-of-using-buy-identity-header/td-p/2178930
-    await wait(5000);
     return false;
   }
 

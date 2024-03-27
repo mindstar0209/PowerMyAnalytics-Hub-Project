@@ -40,13 +40,13 @@ describe('ShopifyOrdersReport', () => {
   });
 
   function setupMockReport(func: CallableFunction) {
-    class MockShopifyAPIClientAPIClient extends ShopifyAPIClient {
+    class MockShopifyAPIClient {
       async ordersAndLineItemsRequest(...args: any[]) {
         return func(...args);
       }
     }
 
-    const api = new MockShopifyAPIClientAPIClient(account) as unknown as ShopifyAPIClient;
+    const api = new MockShopifyAPIClient() as unknown as ShopifyAPIClient;
     jest.spyOn(ShopifyAuth, 'getClient').mockImplementation(() => api);
     reportSpy = jest.spyOn(api, 'ordersAndLineItemsRequest');
     return reportSpy;

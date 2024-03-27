@@ -3,6 +3,8 @@ import {ShopifyAccount} from '../shopify.account';
 import * as httpErrors from 'http-errors';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AsyncComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {servicesInitFirebase} from '@pma-functions/core/src/services';
+import {database, firestore} from '@pma-functions/core/src/firebase';
 
 describe('Shopify API', () => {
   // shopify-59352383651
@@ -11,10 +13,15 @@ describe('Shopify API', () => {
       access_token: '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',
       shop_id: 'greek-market-3761',
     },
+    id: '59352383651',
   } as unknown as ShopifyAccount;
 
   let client: ShopifyAPIClient;
   let dateRange: DateRange;
+  beforeAll(async () => {
+    servicesInitFirebase(firestore());
+    ShopifyAPIClient.rtdb = database();
+  });
 
   beforeEach(() => {
     client = new ShopifyAPIClient(account);
@@ -31,6 +38,7 @@ describe('Shopify API', () => {
         access_token: 'xyz',
         shop_id: account.token.shop_id,
       },
+      id: '123456789',
     } as unknown as ShopifyAccount);
     await expect(badClient.shop()).rejects.toThrow(
       new httpErrors.Unauthorized('[API] Invalid API key or access token (unrecognized login or wrong password)')
@@ -43,6 +51,7 @@ describe('Shopify API', () => {
         access_token: account.token.access_token,
         shop_id: 'xys',
       },
+      id: '123456789',
     } as unknown as ShopifyAccount);
     await expect(badClient.shop()).rejects.toThrow(new httpErrors.BadRequest('Not Found'));
   });

@@ -26,6 +26,7 @@ export class ShopifyAPIClient {
   static rtdb: FirebaseDatabase;
 
   ref: admin.database.Reference = ShopifyAPIClient.rtdb.ref().child('requests').child('shopify');
+
   constructor(private account: ShopifyAccount) {}
 
   async APILockRetryTime(key: string): Promise<number> {
@@ -109,7 +110,13 @@ export class ShopifyAPIClient {
       text = await res.text();
       json = JSON.parse(text);
     } catch (e) {
-      console.error('Received error from Shopify', e, text);
+      const pattern = /Please try again in a couple minutes by refreshing the page/;
+      if (text.match(pattern)) {
+        throw new TryAgainSoonError(); // #4379
+      } else {
+        console.error('Received error from Shopify', text);
+        throw new Error(e);
+      }
     }
 
     if ('errors' in json) {

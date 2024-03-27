@@ -21,9 +21,10 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
   isLive = false; // no live reports because of the bulk operations limit (only 1 at time)
   isDateRangeExclusive = false;
 
-  // report is not yet ready
+  // To avoid exceeding the rate limits set by Shopify's API, which results in a 430 status code - Shopify Security Rejection. This usually happens when Shopify classifies our requests as potentially malicious.
   // https://community.shopify.com/c/authentication-and-access/surge-in-430-status-code-inspite-of-using-buy-identity-header/td-p/2178930
-  asyncPollingWait = 5000;
+  // Checking if the bulk report is ready every 5 seconds to reduce the number of API requests.
+  asyncPollingWait = 5000; // #4379
 
   firstBackfillDays = 90;
 

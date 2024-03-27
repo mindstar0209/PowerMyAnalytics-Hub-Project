@@ -100,7 +100,7 @@ export class TheTradeDeskAPIClient {
       id: a.AdvertiserId,
       name: a.AdvertiserName,
       currency: a.CurrencyCode,
-      campaignIds: advertiserIdsMap[a.id],
+      campaignIds: advertiserIdsMap[a.AdvertiserId],
     }));
   }
 

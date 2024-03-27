@@ -1,5 +1,5 @@
 import {HttpClient} from '@angular/common/http';
-import {Component, ViewChild} from '@angular/core';
+import {Component, OnInit, ViewChild} from '@angular/core';
 import {environment} from '../../../environments/environment';
 import {Router, ActivatedRoute} from '@angular/router';
 import {FormBuilder} from '@angular/forms';
@@ -10,7 +10,7 @@ import {NgForm} from '@angular/forms';
   templateUrl: './saml.component.html',
   styleUrls: ['./saml.component.scss'],
 })
-export class SamlComponent {
+export class SamlComponent implements OnInit {
   @ViewChild('SAML') samlForm: NgForm;
   submitURL = '';
   SAMLResponse = '';

@@ -5,6 +5,7 @@
   display: block;
   width: constants.$sidenav-width;
   height: 100%;
+  color: $font-color-default;
 }
 
 /* Side navigation */
@@ -13,14 +14,24 @@
   width: constants.$sidenav-width;
   overflow-y: auto;
   height: 100%;
+  padding: 16px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
+.nav-content-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
 .nav-item {
   display: flex;
   flex-direction: row;
+  border-radius: 8px;
   justify-content: flex-start;
   align-items: center;
   padding: 6px 0 6px 0;
@@ -28,21 +39,21 @@
 
 .nav-item-child {
   font-size: 14px;
-  margin-left: 35px;
+  margin-left: 50px;
 }
 
 .nav-item-child-current-route {
-  margin-left: 30px !important;
+  border-radius: 8px;
 }
 
 .nav-item-group {
-  padding: 16px 0 16px 16px;
+  padding: 10px 12px;
+  justify-content: space-between;
 }
 
 .nav-item-group-title {
   font-size: 16px;
-  font-weight: 500;
-  /*font-family: 'Eina03', Roboto, sans-serif;*/
+  font-weight: var(--nav-item-group-title-font-weight, 500); // Default to light theme weight
 }
 
 /* Social media */
@@ -106,4 +117,41 @@
 .info-enterprise {
   font-size: 14px;
   margin-left: 6px;
+}
+
+.nav-item-content {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+.nav-group-icon {
+  color: $font-color-default;
+}
+
+.nav-item-routed.color-background-nav-active.dark-mode {
+  color: $font-color-dark; // Font color for dark mode
+}
+
+.nav-item-routed.color-background-nav-active.light-mode {
+  color: $font-color-light; // Font color for light mode
+}
+
+.nav-item-group-routed.color-background-nav-active {
+  &.nav-overview {
+    color: $color-blue; // Overview selected color
+  }
+  &.nav-sources {
+    color: $color-violet; // Sources selected color
+  }
+  &.nav-reports {
+    color: $color-green; // Reports selected color
+  }
+  &.nav-exports {
+    color: $color-pink; // Exports selected color
+  }
+}
+
+.nav-item,
+.nav-item-group-title {
+  color: var(--font-color-default);
 }

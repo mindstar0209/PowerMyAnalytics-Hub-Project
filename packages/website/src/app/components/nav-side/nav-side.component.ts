@@ -18,11 +18,13 @@ export class NavSideComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
 
   @Input() params: Observable<Params> | undefined;
+  @Input() isDarkMode: boolean = false;
 
   organizationId: string;
   isAdmin = false;
   isPlanEnterprise = false;
   menuGroups: NavItemGroup[] = [];
+  expands: string[] = [];
 
   socials: Array<{icon: string; href: string}> = [
     {icon: 'linkedin-in', href: 'https://www.linkedin.com/company/power-my-analytics/'},
@@ -32,6 +34,7 @@ export class NavSideComponent implements OnInit {
 
   constructor() {
     this.menuGroups = menuGroups;
+    this.expands = localStorage.getItem('expands') ? JSON.parse(localStorage.getItem('expands')) : [];
   }
 
   ngOnInit(): void {
@@ -71,5 +74,20 @@ export class NavSideComponent implements OnInit {
     } else {
       return [menuGroup.groupRoute, groupItem.route];
     }
+  }
+  updateExpands(groupTitleKey: string): void {
+    const menuGroup = this.menuGroups.find(group => group.groupTitleKey === groupTitleKey);
+
+    if (!menuGroup || menuGroup.groupItems.length === 0) {
+      return;
+    }
+
+    if (this.expands.includes(groupTitleKey)) {
+      this.expands = this.expands.filter(expand => expand !== groupTitleKey);
+    } else {
+      this.expands.push(groupTitleKey);
+    }
+    localStorage.clear();
+    localStorage.setItem('expands', JSON.stringify(this.expands));
   }
 }

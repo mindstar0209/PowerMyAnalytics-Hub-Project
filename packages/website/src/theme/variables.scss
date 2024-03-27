@@ -148,13 +148,20 @@ $color-gray-background: mat.get-color-from-palette(mat.$gray-palette, 600, 0.1);
 $color-yellow: #ffe000;
 $color-green: #10bb66;
 $color-green-background: #10bb661a;
-$color-pink: #ff005c;
-$color-pink-background: #ff005c1a;
-$color-violet: #c566ff; // #9A00FF;
-$color-violet-background: #c566ff1a;
+$color-pink: #fb5110;
+$color-pink-background: #fb51101a;
+$color-violet: #9f00ff; // #9A00FF;
+$color-violet-background: #9f00ff1a;
 $color-turquoise: #00c2ff;
 $color-iron: #dee1e2;
 $color-iron-background: #dee1e21a;
+$color-blue: #0066ff;
+$color-blue-background: #0066ff1a;
+
+// Define font colors for light, dark modes and default in nav-side
+$font-color-light: #131318;
+$font-color-dark: #dee1e2;
+$font-color-default: #8f8f8f;
 
 // Theme mixins
 @mixin custom-theme($theme) {

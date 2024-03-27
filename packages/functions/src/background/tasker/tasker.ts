@@ -1177,14 +1177,14 @@ export class Tasker {
       resetFailed: functions.runWith(opts).https.onRequest(this.resetFailedTasks.bind(this) as any),
       reset: functions.https.onRequest(this.resetTasker.bind(this) as any),
       cronRemoveTimedoutRuns: functions.pubsub
-        .schedule('every 5 minutes')``
+        .schedule('every 5 minutes')
         .timeZone('Europe/London')
         .onRun(this.removeTimedoutRuns.bind(this)),
 
       onQueueCreate: functions.database.instance(RTDBInstance).ref('tasks/queue').onCreate(runTasks),
       cronRunFromQueue: functions
         .runWith(runFromQueueOpts)
-        .pubsub.schedule('every 10 minutes')
+        .pubsub.schedule('every 9 minutes')
         .timeZone('Europe/London')
         .onRun(() => this.addRunsForever()),
       onRunsFinish: functions

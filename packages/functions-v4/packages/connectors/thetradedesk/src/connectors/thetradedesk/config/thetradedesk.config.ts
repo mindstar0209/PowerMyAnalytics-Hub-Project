@@ -5,6 +5,8 @@ import {TheTradeDeskAPIClient} from '../../../api/thetradedesk.api';
 import {ConfigItem} from '@pma/shared/types/connector';
 
 export class TheTradeDeskConnectorConfig extends ConnectorConfig {
+  mainKeys = ['advertiser_id'];
+
   async config(account: TheTradeDeskAccount, live = false) {
     const client = new TheTradeDeskAPIClient(account);
 

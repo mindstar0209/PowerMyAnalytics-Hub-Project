@@ -20,7 +20,15 @@ describe('Packages', () => {
     packages = [];
 
     for (const workspace of Object.values(workspaces.dependencies) as any[]) {
-      const packagePath = path.join('..', '..', '..', '..', 'packages', 'functions-v4', workspace.resolved.slice('file:../../'.length));
+      const packagePath = path.join(
+        '..',
+        '..',
+        '..',
+        '..',
+        'packages',
+        'functions-v4',
+        workspace.resolved.slice('file:../../'.length)
+      );
       const packageJsonPath = path.join(packagePath, 'package.json');
 
       const data = String(await fs.readFile(packageJsonPath, 'utf8'));

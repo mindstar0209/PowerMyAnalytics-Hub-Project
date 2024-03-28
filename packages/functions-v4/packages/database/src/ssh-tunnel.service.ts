@@ -1,3 +1,4 @@
+import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import {createTunnel} from 'tunnel-ssh';
 
 const tunnelOptions = {
@@ -45,7 +46,10 @@ class Tunnel {
         tunnelPort,
       };
     } catch (err) {
-      console.error(err);
+      console.error('tunnel error: ', err);
+      if (err.message.includes('Connection lost before handshake')) {
+        throw new TryAgainSoonError(err.message);
+      }
       throw err;
     }
   }

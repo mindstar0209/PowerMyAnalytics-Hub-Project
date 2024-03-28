@@ -15,17 +15,7 @@ export class TheTradeDeskAdGroupsReport extends TheTradeDeskBaseReport {
 
   buildData(data: DataResponse): DataResponse {
     return data.map((datum: any) => {
-      const adgroupData: any = pick(datum, [
-        'CampaignId',
-        'AdGroupId',
-        'AdGroupName',
-        'CampaignType',
-        'IsEnabled',
-        'IsHighFillRate',
-        'AreFutureKoaFeaturesEnabled',
-        'PredictiveClearingEnabled',
-        'UseIdentityAlliance',
-      ]);
+      const adgroupData: any = pick(datum, ['CampaignId', 'AdGroupId', 'AdGroupName', 'CampaignType']);
       adgroupData.date = datum.CreatedAtUTC;
       adgroupData.AdGroup = {
         Description: datum.Description,
@@ -35,6 +25,11 @@ export class TheTradeDeskAdGroupsReport extends TheTradeDeskBaseReport {
         BudgetInImpressions: datum.BudgetInImpressions,
         BudgetInAdvertiserCurrency: datum.BudgetInAdvertiserCurrency,
         CustomLabels: datum.CustomLabels.join(','),
+        IsEnabled: datum.IsEnabled ? 1 : 0,
+        PredictiveClearingEnabled: datum.PredictiveClearingEnabled ? 1 : 0,
+        AreFutureKoaFeaturesEnabled: datum.AreFutureKoaFeaturesEnabled ? 1 : 0,
+        UseIdentityAlliance: datum.UseIdentityAlliance ? 1 : 0,
+        IsHighFillRate: datum.IsHighFillRate ? 1 : 0,
       };
 
       return adgroupData;

@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {TheTradeDeskAccount, TheTradeDeskOAuthProvider} from './thetradedesk.oauth';
@@ -21,11 +21,11 @@ export interface TheTradeDeskAdvertiser {
   campaignIds: string[];
 }
 
-export class TheTradeDeskConnector extends DataConnector<TheTradeDeskAccount, TheTradeDeskOAuthProvider> {
+export class TheTradeDeskConnector extends MigratedDataConnector<TheTradeDeskAccount, TheTradeDeskOAuthProvider> {
   dataStudioConfig = {
     appsScriptId: '1qZ0jljx8oHgvJo8GR8kiWFmZUcmvtCYtmgkQHHjPz6F9tUnP-BNixVpH',
     deploymentId: 'AKfycbyjf6DP6s9T2RszJMVAoAusek0qyRcp7d1O4OuBpm01pLEFNADwQskx1W6omIlbItIS',
-    templateId: '', // TODO
+    templateId: 'a4bfb9ef-c4c3-48f5-aef6-4c18278c7624',
   };
 
   reportTypes: TheTradeDeskType[] = ['campaigns'];

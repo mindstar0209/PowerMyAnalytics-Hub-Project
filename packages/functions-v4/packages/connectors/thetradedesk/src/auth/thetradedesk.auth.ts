@@ -40,7 +40,6 @@ export class TheTradeDeskAuth extends ClientCredentialsAuth<TheTradeDeskAccount>
     });
   }
 
-  // TODO check that the refresh token works
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
     console.info('userName', code.userName);
     console.info('password', code.password);

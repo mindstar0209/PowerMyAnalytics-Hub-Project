@@ -161,7 +161,7 @@
   "app.nav.auth.notifications.lookerStudioTemplateError.title": "Template Error",
   "app.nav.auth.notifications.lookerStudioTemplateError.contents": "Looker Studio Connector '{{connector_title}}' in page {{page}} has {{errors}} errors.",
   "app.nav.side": {
-    "overview": "Overview",
+    "overview": "Dashboard",
     "reports": "Reports",
     "reports.dataExplorer": "Data Explorer",
     "reports.lookerStudio": "Looker Studio",
@@ -273,7 +273,7 @@
   "organizations.organization.dialogs.setName.form.placeholder": "Your hub name",
   "organizations.organization.dialogs.setName.button.value": "Continue",
   "organizations.organization.dialogs.setName.form.value": "My Organization",
-  "organizations.organization.overview.title": "Overview",
+  "organizations.organization.overview.title": "Dashboard",
   "organizations.organization.overview.trialEnding": "Your free trial will end in {{days}} days",
   "organizations.organization.overview.trialEnded": "Your free trial has ended. Add payment information or",
   "organizations.organization.overview.trialExtensionRequest": "request a trial extension.",

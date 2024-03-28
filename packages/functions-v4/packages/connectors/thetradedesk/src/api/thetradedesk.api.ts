@@ -1,6 +1,7 @@
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {TheTradeDeskAccount, TheTradeDeskAdvertiser} from '../thetradedesk.account';
+import {wait} from '@pma/shared/utils/wait/wait';
 
 export class TheTradeDeskAPIClient {
   apiUrl = 'https://api.thetradedesk.com/v3/';
@@ -47,12 +48,25 @@ export class TheTradeDeskAPIClient {
     return data;
   }
 
-  async insightsRequest(campaignId: string) {
+  async insightsRequest(campaignId: string, backoffPower = -1): Promise<any> {
     const url = `${this.apiUrl}campaign/${campaignId}/metrics`;
     console.info('requesting The Trade Desk', this.account.token, url);
 
+    if (backoffPower > -1) {
+      const waitSeconds = Math.pow(2, backoffPower) * 1000;
+      console.log('Waiting', waitSeconds, 'seconds');
+      await wait(waitSeconds); // Exponential backoff https://partner.thetradedesk.com/v3/portal/api/doc/RateLimits
+    }
+
     const res = await fetch(url, {headers: {'TTD-Auth': this.account.token.Token}});
     const json = await res.json();
+
+    const shouldRetry = json.Message === 'Too Many Requests';
+    if (shouldRetry && backoffPower <= 4) {
+      // Try again
+      console.warn('Retrying -', json.Message);
+      return this.insightsRequest(campaignId, backoffPower + 1);
+    }
 
     return new DataResponse(json);
   }
@@ -86,7 +100,7 @@ export class TheTradeDeskAPIClient {
       id: a.AdvertiserId,
       name: a.AdvertiserName,
       currency: a.CurrencyCode,
-      campaignIds: advertiserIdsMap[a.id],
+      campaignIds: advertiserIdsMap[a.AdvertiserId],
     }));
   }
 

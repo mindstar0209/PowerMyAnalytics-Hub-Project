@@ -14,9 +14,10 @@
     "@firebase/firestore-types": "3.0.0",
     "@firebase/auth-types": "0.12.0",
     "http-errors": "2.0.0",
-    "firebase-admin": "12.0.0"
+    "firebase-admin": "11.11.1"
   },
   "devDependencies": {
+    "@firebase/database-types": "0.10.4",
     "typescript": "4.9.5",
     "@types/http-errors": "2.0.4"
   }

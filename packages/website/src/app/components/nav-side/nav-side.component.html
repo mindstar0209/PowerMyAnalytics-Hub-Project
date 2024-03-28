@@ -1,7 +1,7 @@
 <ng-container *transloco="let t; read: 'app.nav.side'">
   <div class="nav-content">
     <!-- Side nav menu -->
-    <div>
+    <div class="nav-content-container">
       <ng-container *ngFor="let menuGroup of menuGroups; index as i">
         <!-- Group -->
         <div
@@ -14,69 +14,84 @@
             'nav-tools nav-tools-group': menuGroup.groupTitleKey === 'tools'
           }"
           [routerLink]="
-            menuGroup.groupRouteNav !== ''
+            menuGroup.groupTitleKey === 'reports' ||
+            menuGroup.groupTitleKey === 'exports' ||
+            menuGroup.groupTitleKey === 'tools'
+              ? null
+              : menuGroup.groupRouteNav !== ''
               ? ['resources', 'navigation', menuGroup.groupRouteNav]
               : ['organizations', organizationId, menuGroup.groupRoute]
           "
-          routerLinkActive="color-background-nav-active">
-          <mat-icon *ngIf="menuGroup.groupIcon" fontSet="material-icons-outlined" class="nav-icon-group">{{
-            menuGroup.groupIcon
-          }}</mat-icon>
-          <img
-            *ngIf="menuGroup.groupIconImage"
-            class="nav-icon-image-group"
-            [src]="'assets/icons/' + menuGroup.groupIconImage" />
-
-          <span class="nav-item-group-title">{{ t(menuGroup.groupTitleKey) }}</span>
+          routerLinkActive="color-background-nav-active"
+          (click)="updateExpands(menuGroup.groupTitleKey)">
+          <div class="nav-item-content">
+            <mat-icon *ngIf="menuGroup.groupIcon" fontSet="material-icons-outlined" class="nav-icon-group">{{
+              menuGroup.groupIcon
+            }}</mat-icon>
+            <img
+              *ngIf="menuGroup.groupIconImage"
+              class="nav-icon-image-group"
+              [src]="
+                menuGroup.groupTitleKey === 'tools' && isDarkMode
+                  ? 'assets/icons/' + menuGroup.groupIconImage.replace('.svg', '_dark.svg')
+                  : 'assets/icons/' + menuGroup.groupIconImage
+              " />
+            <span class="nav-item-group-title">{{ t(menuGroup.groupTitleKey) }}</span>
+          </div>
+          <mat-icon
+            [fontIcon]="expands.includes(menuGroup.groupTitleKey) ? 'keyboard_arrow_up' : 'keyboard_arrow_down'"
+            class="nav-group-icon"
+            *ngIf="menuGroup.groupItems.length"></mat-icon>
         </div>
 
         <!-- Group children -->
-        <ng-container *ngFor="let groupItem of menuGroup.groupItems">
-          <div
-            *ngIf="!groupItem.isAdmin || (groupItem.isAdmin && isAdmin)"
-            class="nav-item-routed"
-            [ngClass]="{
-              'nav-overview': menuGroup.groupTitleKey === 'overview',
-              'nav-reports': menuGroup.groupTitleKey === 'reports',
-              'nav-sources': menuGroup.groupTitleKey === 'sources',
-              'nav-exports': menuGroup.groupTitleKey === 'exports',
-              'nav-tools': menuGroup.groupTitleKey === 'tools'
-            }"
-            [routerLink]="getRoute(menuGroup, groupItem)"
-            routerLinkActive="color-background-nav-active">
-            <div class="nav-item nav-item-child" routerLinkActive="nav-item-child-current-route">
-              <!-- Material icon or symbol, or image -->
-              <img
-                *ngIf="groupItem.iconImage"
-                [src]="'assets/icons/' + groupItem.iconImage"
-                class="nav-icon-image grayscale"
-                [class.nav-enterprise]="groupItem.isEnterprise && !isPlanEnterprise" />
-              <span
-                *ngIf="groupItem.symbol"
-                class="nav-icon-image grayscale material-symbols-outlined"
-                [class.nav-enterprise]="groupItem.isEnterprise && !isPlanEnterprise"
-                >{{ groupItem.symbol }}</span
-              >
-              <mat-icon
-                *ngIf="groupItem.icon"
-                fontSet="material-icons-outlined"
-                class="nav-icon color-gray"
-                [class.nav-enterprise]="groupItem.isEnterprise && !isPlanEnterprise"
-                >{{ groupItem.icon }}</mat-icon
-              >
-              <span [class.nav-enterprise]="groupItem.isEnterprise && !isPlanEnterprise">{{
-                t(groupItem.titleKey)
-              }}</span>
+        <div *ngIf="expands.includes(menuGroup.groupTitleKey)">
+          <ng-container *ngFor="let groupItem of menuGroup.groupItems">
+            <div
+              *ngIf="
+                ((!groupItem.isAdmin || (groupItem.isAdmin && isAdmin)) && groupItem.textKey !== 'mysql') ||
+                (groupItem.textKey === 'mysql' &&
+                  (this.organizationId === 'LythOlpWZHzQFv6XPeRV' || this.organizationId === 'NOAXisoSU0PFRauI0ffm'))
+              "
+              class="nav-item-routed"
+              [ngClass]="{
+                'nav-overview': menuGroup.groupTitleKey === 'overview',
+                'nav-reports': menuGroup.groupTitleKey === 'reports',
+                'nav-sources': menuGroup.groupTitleKey === 'sources',
+                'nav-exports': menuGroup.groupTitleKey === 'exports',
+                'nav-tools': menuGroup.groupTitleKey === 'tools',
+                'dark-mode': isDarkMode,
+                'light-mode': !isDarkMode
+              }"
+              [routerLink]="getRoute(menuGroup, groupItem)"
+              routerLinkActive="color-background-nav-active">
+              <div class="nav-item nav-item-child" routerLinkActive="nav-item-child-current-route">
+                <!-- Material icon or symbol, or image -->
+                <img
+                  *ngIf="groupItem.iconImage"
+                  [src]="'assets/icons/' + groupItem.iconImage"
+                  class="nav-icon-image grayscale"
+                  [class.nav-enterprise]="groupItem.isEnterprise && !isPlanEnterprise" />
+                <span
+                  *ngIf="groupItem.symbol"
+                  class="nav-icon-image grayscale material-symbols-outlined"
+                  [class.nav-enterprise]="groupItem.isEnterprise && !isPlanEnterprise"
+                  >{{ groupItem.symbol }}</span
+                >
+                <mat-icon
+                  *ngIf="groupItem.icon"
+                  fontSet="material-icons-outlined"
+                  class="nav-icon color-gray"
+                  [class.nav-enterprise]="groupItem.isEnterprise && !isPlanEnterprise"
+                  >{{ groupItem.icon }}</mat-icon
+                >
+                <span [class.nav-enterprise]="groupItem.isEnterprise && !isPlanEnterprise">{{
+                  t(groupItem.titleKey)
+                }}</span>
+              </div>
             </div>
-          </div>
-        </ng-container>
-
-        <!-- Group divider -->
-        <mat-divider
-          *ngIf="
-            i < menuGroups.length - 1 &&
-            (!menuGroup.groupRouteIsOrganization || (menuGroup.groupRouteIsOrganization && organizationId))
-          "></mat-divider>
+          </ng-container>
+        </div>
       </ng-container>
     </div>
 

@@ -67,7 +67,6 @@ export class Telemetry {
       ],
       views: options.views ?? [],
     });
-    console.log('in Telemetry, getOrCreateMeter', meterProvider);
     const meter = meterProvider.getMeter(options.name, options.version ?? '0.0.1');
 
     return {

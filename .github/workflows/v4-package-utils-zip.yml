@@ -88,13 +88,11 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-
       - name: Install @pma/shared dependencies
         working-directory: packages/shared
         run: |
           rm -f package-lock.json
           npm install --legacy-peer-deps
-      
 
       - name: Cache firebase emulators
         uses: actions/cache@v4

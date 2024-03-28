@@ -1,7 +1,7 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {TheTradeDeskAccount} from '../../../thetradedesk.account';
 import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
@@ -12,10 +12,8 @@ export interface TheTradeDeskReportConfig extends ReportDataConfig {
   advertiser_id: string;
 }
 
-export class TheTradeDeskInsightsReport extends LifetimeConnectorReport<TheTradeDeskAccount> {
+export class TheTradeDeskInsightsReport extends DateInvariantConnectorReport<TheTradeDeskAccount> {
   type = 'insights';
-
-  groupKeys = ['advertiser_id'];
 
   async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskReportConfig) {
     const adAccount = (account.advertisers || []).find(a => a.id === config.advertiser_id);

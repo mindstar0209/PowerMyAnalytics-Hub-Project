@@ -15,6 +15,10 @@ export interface TheTradeDeskReportConfig extends ReportDataConfig {
 export class TheTradeDeskInsightsReport extends DateInvariantConnectorReport<TheTradeDeskAccount> {
   type = 'insights';
 
+  joins = {
+    campaigns: {canUseQuery: true, isUnique: true, keys: ['CampaignId', 'advertiser_id']},
+  };
+
   async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskReportConfig) {
     const adAccount = (account.advertisers || []).find(a => a.id === config.advertiser_id);
     if (!adAccount) {

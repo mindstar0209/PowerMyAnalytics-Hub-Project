@@ -15,7 +15,7 @@
   {
     "name": "average_days_to_close",
     "tables": ["businessManagerAccount, campaigns"],
-    "label": "Average Days Close",
+    "label": "Average Days To Close",
     "description": "",
     "formula": "AVG(averageDaysToClose)",
     "dataType": "NUMBER",

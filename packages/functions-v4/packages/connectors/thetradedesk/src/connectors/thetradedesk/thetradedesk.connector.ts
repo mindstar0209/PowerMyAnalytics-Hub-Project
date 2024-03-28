@@ -34,7 +34,7 @@ export class TheTradeDeskConnector extends Connector<TheTradeDeskAccount> {
   dataStudioConfig = {
     appsScriptId: '1qZ0jljx8oHgvJo8GR8kiWFmZUcmvtCYtmgkQHHjPz6F9tUnP-BNixVpH',
     deploymentId: 'AKfycbyjf6DP6s9T2RszJMVAoAusek0qyRcp7d1O4OuBpm01pLEFNADwQskx1W6omIlbItIS',
-    templateId: '', // TODO
+    templateId: 'a4bfb9ef-c4c3-48f5-aef6-4c18278c7624',
   };
 
   constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, storage: Storage) {

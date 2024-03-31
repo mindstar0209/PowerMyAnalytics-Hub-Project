@@ -3,6 +3,7 @@ import {Template} from '@pma/shared/types/template/template.interface';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {BoundingBox, ElementHandle, Page, Viewport} from 'puppeteer';
 import {Task} from '@pma-functions/core/src/scheduler/scheduler';
+import {inspectDeviceMemory, memoryLog} from '@pma/shared/utils/inspect/memory';
 
 const DATA_STUDIO_REPORT = 'https://datastudio.google.com/u/0/reporting/';
 
@@ -17,13 +18,20 @@ export class DataStudioTemplateTester extends TemplateTester {
   `;
 
   async test(template: Template, task: Task): Promise<Task[]> {
+    await inspectDeviceMemory();
+
     const browser = await this.getBrowser();
     const page = await browser.newPage();
     await page.setViewport({width: this.pageDim, height: this.pageDim}); // Must set this for Chrome to figure out the size
+    memoryLog('Browser page created');
+    await inspectDeviceMemory();
 
     const url = DATA_STUDIO_REPORT + template.templateId;
+    console.log('Opening', url);
     await page.goto(url, {timeout: 60000});
     await page.waitForSelector('.xap-nav-menu-content'); // Wait for full page load
+    memoryLog('Page opened');
+    await inspectDeviceMemory();
 
     const navPages = await page.$$('.xap-nav-item-label');
 

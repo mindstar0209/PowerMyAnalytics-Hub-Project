@@ -3,6 +3,7 @@ import {Template} from '@pma/shared/types/template/template.interface';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {BoundingBox, ElementHandle, Page, Viewport} from 'puppeteer';
 import {Task} from '@pma-functions/core/src/scheduler/scheduler';
+import {inspectDeviceMemory, memoryLog} from '@pma/shared/utils/inspect/memory';
 
 export class GoogleSheetsTemplateTester extends TemplateTester {
   types = ['sheets'];
@@ -12,14 +13,21 @@ export class GoogleSheetsTemplateTester extends TemplateTester {
   linkGoogleSheetsSuffixPage = '/edit#gid=';
 
   async test(template: Template, task: Task): Promise<Task[]> {
+    await inspectDeviceMemory();
+
     const browser = await this.getBrowser();
     const page = await browser.newPage();
     await page.setViewport({width: this.pageDim, height: this.pageDim}); // Must set this for Chrome to figure out the size
+    memoryLog('Browser page created');
+    await inspectDeviceMemory();
 
     // If not requesting a specific page, create separate tasks for each page in the spreadsheet
     if (!('page' in task)) {
       const url = this.linkGoogleSheets + template.spreadsheetId + this.linkGoogleSheetsSuffix;
+      console.log('Opening', url);
       await page.goto(url, {timeout: 60000});
+      memoryLog('Page opened');
+      await inspectDeviceMemory();
 
       // Wait for sheet tabs
       await page.waitForSelector('.docs-sheet-tab-name', {visible: true});
@@ -45,7 +53,10 @@ export class GoogleSheetsTemplateTester extends TemplateTester {
     if (template.tabs && template.tabs.length > pageIndex) {
       const url =
         this.linkGoogleSheets + template.spreadsheetId + this.linkGoogleSheetsSuffixPage + template.tabs[pageIndex];
+      console.log('Opening', url);
       await page.goto(url, {timeout: 60000});
+      memoryLog('Page opened');
+      await inspectDeviceMemory();
     } else {
       await page.close();
       return [];

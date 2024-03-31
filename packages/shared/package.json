@@ -14,7 +14,8 @@
     "moment-timezone": "^0.5.43",
     "node-ts": "^6.0.1",
     "tslib": "^2.4.1",
-    "uuid": "^9.0.1"
+    "uuid": "^9.0.1",
+    "systeminformation": "5.22.6"
   },
   "devDependencies": {
     "expect": "^29.7.0",

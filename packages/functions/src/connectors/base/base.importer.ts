@@ -405,6 +405,10 @@ export abstract class DataImporter<
     const now = new Date();
     now.setMinutes(0);
 
+    // This should handle special timezone such as 'Asia/Calcutta' which is 5:30 hours ahead of UTC #4427
+    const nowPlus = new Date();
+    nowPlus.setMinutes(30);
+
     const almostNow = new Date();
     almostNow.setMinutes(-1); // Last hour at 59 minutes
 
@@ -421,7 +425,10 @@ export abstract class DataImporter<
     exports = exports.filter(e => {
       const next = parser.parseExpression(e.schedule, {currentDate: almostNow, tz: e.timezone}).next();
       const nextDate = new Date((next as any)._date.ts);
-      return Math.abs(nextDate.getTime() - now.getTime()) < 60 * 1000;
+      return (
+        Math.abs(nextDate.getTime() - now.getTime()) < 60 * 1000 ||
+        Math.abs(nextDate.getTime() - nowPlus.getTime()) < 60 * 1000
+      );
     });
 
     return exports.map(e => ({

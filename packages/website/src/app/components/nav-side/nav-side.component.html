@@ -48,11 +48,7 @@
         <div *ngIf="expands.includes(menuGroup.groupTitleKey)">
           <ng-container *ngFor="let groupItem of menuGroup.groupItems">
             <div
-              *ngIf="
-                ((!groupItem.isAdmin || (groupItem.isAdmin && isAdmin)) && groupItem.textKey !== 'mysql') ||
-                (groupItem.textKey === 'mysql' &&
-                  (this.organizationId === 'LythOlpWZHzQFv6XPeRV' || this.organizationId === 'NOAXisoSU0PFRauI0ffm'))
-              "
+              *ngIf="!groupItem.isAdmin || (groupItem.isAdmin && isAdmin)"
               class="nav-item-routed"
               [ngClass]="{
                 'nav-overview': menuGroup.groupTitleKey === 'overview',

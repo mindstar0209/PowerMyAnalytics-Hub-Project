@@ -509,7 +509,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   async refreshToken(providerType: string) {
-    await this.router.navigate(['organizations', this.organizationId, 'providers'], {
+    return this.router.navigate(['organizations', this.organizationId, 'providers'], {
       queryParams: {
         provider: providerType,
       },

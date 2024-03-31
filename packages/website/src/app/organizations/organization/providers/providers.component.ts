@@ -123,7 +123,7 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
     }
   }
 
-  private async onQueryParams() {
+  private onQueryParams() {
     this.route.queryParams
       .pipe(
         distinctUntilChanged(),

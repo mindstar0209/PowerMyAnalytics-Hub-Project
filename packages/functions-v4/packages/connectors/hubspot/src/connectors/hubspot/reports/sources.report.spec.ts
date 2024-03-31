@@ -52,7 +52,7 @@ describe('HubspotSourcesReport', () => {
       testEnvironment.storage
     ),
     new HubspotSourcesReport(),
-    () => setupMockReport(() => data),
+    () => setupMockReport(() => new DataResponse(data)),
     undefined,
     {type: 'sources'}
   );
@@ -66,7 +66,7 @@ describe('HubspotSourcesReport', () => {
   });
 
   it('should get expected data', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
     const source = res.data[0];

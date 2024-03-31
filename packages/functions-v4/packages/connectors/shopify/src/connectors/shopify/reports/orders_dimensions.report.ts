@@ -1,8 +1,8 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ShopifyAccount} from '../../../shopify.account';
 import {ShopifyBaseReport, ShopifyBaseReportConfig} from './_base.report';
-import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
+import {mapAsyncGenerator} from '@pma/shared/utils/generator/generator';
 
 export class ShopifyOrdersDimensionsReport extends ShopifyBaseReport {
   type = 'orders_dimensions';
@@ -17,8 +17,8 @@ export class ShopifyOrdersDimensionsReport extends ShopifyBaseReport {
     return client.createOrdersDimensionsBulkOperation(dateRange);
   }
 
-  buildData(res: Generator) {
-    return mapGenerator(res, (o: any) => {
+  buildData(res: AsyncGenerator) {
+    return mapAsyncGenerator(res, (o: any) => {
       o.date = o.processedAt;
       o.order_id = this.extractId(o.id);
       delete o.id;
@@ -55,8 +55,8 @@ export class ShopifyOrdersDimensionsReport extends ShopifyBaseReport {
           ? o.customerJourneySummary.lastVisit.sourceType
             ? o.customerJourneySummary.lastVisit.sourceType
             : o.customerJourneySummary.lastVisit.source === 'direct'
-            ? o.referrer_source
-            : 'Unknown'
+              ? o.referrer_source
+              : 'Unknown'
           : 'Unknown';
       }
 

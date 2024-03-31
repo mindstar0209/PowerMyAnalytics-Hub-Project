@@ -111,7 +111,7 @@ export class ConnectorScheduler extends Scheduler {
     const reporter = this.getReporter(task.type);
 
     const report: DataResponse = await this.runDataTask(reporter, task, account);
-    memoryLog('After getting report data');
+    memoryLog(`After getting report data (${report.type})`);
 
     const groupKeys = reporter instanceof LifetimeConnectorReport ? reporter.groupKeys : undefined; // for lifetime report chunkId calculation
     await saveToFile(report, task, this.bucket, groupKeys);

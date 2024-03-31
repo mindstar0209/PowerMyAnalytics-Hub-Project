@@ -329,19 +329,13 @@ export class HubspotAPIClient {
 
   async posts() {
     // https://legacydocs.hubspot.com/docs/methods/social_media/get_broadcasts
-    const req = await this.request('broadcast/v1/broadcasts');
-
-    return req.data;
+    return this.request('broadcast/v1/broadcasts');
   }
 
   async sources(start: string, end: string) {
     // https://legacydocs.hubspot.com/docs/methods/analytics/get-analytics-data-breakdowns
-    const req = await this.request('analytics/v2/reports/sources/daily', {
-      start,
-      end,
-    });
-
-    return req.data;
+    const dateRange = {start, end};
+    return this.request('analytics/v2/reports/sources/daily', dateRange);
   }
 
   async owners() {

@@ -5,7 +5,7 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';
 import url from 'url';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-import {flatArrayList} from '@pma-functions/shared/src/generator/generator';
+import {flatArrayList} from '@pma/shared/utils/generator/generator';
 
 export class QuoraNonDailyReport extends BaseQuoraReport {
   type = 'non_daily';

@@ -1,5 +1,4 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
@@ -15,24 +14,11 @@ export class HubspotSourcesReport extends ConnectorReport<HubspotAccount, HubSpo
     const {start, end} = formatDateRange(dateRange);
 
     // New Contacts By Source, Marketing Performance - Sessions (visits), Contacts and Customers, Contact Performance, Sessions By Source (visits)
-    const req = await client.sources(start, end);
+    const sources = await client.sources(start, end);
 
-    const report = this.buildData(req);
-
-    return new DataResponse(report);
-  }
-
-  private buildData(res: any): any[] {
-    const report: any[] = [];
-    Object.keys(res).forEach((date: any) => {
-      res[date].forEach((datum: any) => {
-        report.push({
-          date: date,
-          ...datum,
-        });
-      });
-    });
-
-    return report;
+    return sources // An object with dates as keys and an array of objects as values
+      .objectEntries()
+      .map(([date, values]: [string, any[]]) => values.map(d => ({date, ...d})))
+      .flatten();
   }
 }

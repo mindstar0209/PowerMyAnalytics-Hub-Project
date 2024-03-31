@@ -106,8 +106,7 @@ export abstract class DataConnector<
   T extends ProviderAccountDocument = ProviderAccountDocument,
   R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>,
   S extends ReportDataConfig = ReportDataConfig
-> implements TaskManager
-{
+> implements TaskManager {
   readonly isV4Migrated: boolean = false;
 
   // Connector Metadata
@@ -161,7 +160,8 @@ export abstract class DataConnector<
 
   private tasker!: Tasker;
 
-  protected constructor(public type: string, public provider: R) {}
+  protected constructor(public type: string, public provider: R) {
+  }
 
   attachTasker(tasker: Tasker) {
     this.tasker = tasker;
@@ -195,7 +195,7 @@ export abstract class DataConnector<
     dateRange: DateRange,
     config: S,
     reportInfo: any,
-    reportStatus: any
+    reportStatus: any,
   ): Promise<DataResponse> {
     return this.provider.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
   }
@@ -259,7 +259,7 @@ export abstract class DataConnector<
         } else {
           throw new ServerError('Unhandled async response type');
         }
-      })
+      }),
     );
 
     return data.concat(...extraData);
@@ -328,7 +328,7 @@ export abstract class DataConnector<
         helpText: displayName,
         integrations: {ga: false},
         options: options.map(({label, value}: any) => ({label, value: value === this.dateColumn ? '' : value})),
-      }))
+      })),
     );
 
     for (const item of config) {
@@ -361,7 +361,7 @@ export abstract class DataConnector<
     const possibleConfigKeys = [this.configMainKey, this.configSecondaryKey].filter(Boolean) as string[];
     for (const cmk of possibleConfigKeys) {
       if (!(cmk in config)) {
-        throw new InvalidConfigRequestError("Missing '" + cmk + "'");
+        throw new InvalidConfigRequestError(`Missing '${cmk}'`);
       }
       config[cmk] = new Set(config[cmk].toString().split(','));
     }
@@ -519,7 +519,7 @@ export abstract class DataConnector<
     req: express.Request,
     report: DataConnectorReport,
     accountId: string,
-    organizationId: string
+    organizationId: string,
   ): InitialTask {
     report.params.dateRange.exclusive = false;
 
@@ -560,7 +560,7 @@ export abstract class DataConnector<
     if (req.userSnapshot && !req.query.source) {
       throw new BadRequestError(
         'API requests are no longer supported using a user access token. Please create an organization access token here. | ' +
-          urlTokenGeneration
+        urlTokenGeneration,
       );
     }
 
@@ -790,7 +790,7 @@ export abstract class DataConnector<
   async run(task: Task): Promise<Task[]> {
     const snapshot: DocumentSnapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
     if (!snapshot.exists) {
-      throw new UnrecoverableError("Reference for task doesn't exist");
+      throw new UnrecoverableError('Reference for task doesn\'t exist');
     }
 
     let account: T;
@@ -825,7 +825,7 @@ export abstract class DataConnector<
 
       console.log('Saving data to file', currentTotalMemory());
       const chunks = chunkArrayIterator(data, 10000);
-      for (const fullChunk of chunks) {
+      for await (const fullChunk of chunks) {
         console.log('Saving data to file');
 
         const subType = task.subType as S['type'];
@@ -929,8 +929,8 @@ export abstract class DataConnector<
           childTables.map(c => {
             const fakeTask = {...task, subType: c, tracker: task.tracker + '/' + c};
             return dbTask(fakeTask, db);
-          })
-        )
+          }),
+        ),
       );
     }
 
@@ -947,7 +947,7 @@ export abstract class DataConnector<
     dateRange: DateRange,
     fields: Set<string>,
     config: any,
-    mainData: Dictionary[]
+    mainData: Dictionary[],
   ): Promise<Dictionary[]> {
     return mainData;
   }
@@ -974,7 +974,7 @@ export abstract class DataConnector<
   // What reports exist for this connector
   async reportQueries(
     account: T,
-    dateRange?: DateRange
+    dateRange?: DateRange,
   ): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
     if (dateRange) {
       return this.queries(account, dateRange);
@@ -1058,7 +1058,7 @@ export abstract class DataConnector<
     account: T,
     dateRange: DateRange<string>,
     queries: TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>,
-    isUsage = true
+    isUsage = true,
   ): InitialTask[] {
     // Remove don't fetch types
     this.dontFetch.forEach(type => delete queries[type]);
@@ -1109,7 +1109,7 @@ export abstract class DataConnector<
       const secondaryKey = this.dateRangeSensitiveSecondaryKey;
       const secondaryValue = secondaryKey ? task.query[secondaryKey] : undefined;
       splitDateRange(task.dates, this.dateRangeSensitive, task.subType, secondaryValue).forEach(dates =>
-        splitTasks.push({...task, dates})
+        splitTasks.push({...task, dates}),
       );
     });
 
@@ -1126,7 +1126,7 @@ export abstract class DataConnector<
     from?: string,
     subType?: string,
     refId?: string,
-    isUsage?: boolean
+    isUsage?: boolean,
   ): Promise<InitialTask[]> {
     let accounts: T[] = [];
     if (refId) {
@@ -1148,7 +1148,7 @@ export abstract class DataConnector<
       a =>
         a.organizations &&
         a.organizations.length > 0 &&
-        a.organizations.map(org => org.id).some(id => organizations.has(id))
+        a.organizations.map(org => org.id).some(id => organizations.has(id)),
     );
 
     accounts = accounts.filter(account => !account.token.invalid || this.provider.type === 'facebook'); // TODO remove specific rule

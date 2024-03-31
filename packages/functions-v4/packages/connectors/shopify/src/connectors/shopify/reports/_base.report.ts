@@ -8,12 +8,18 @@ import {DataResponse, DateSplitComplexResponse} from '@pma-functions/connectors-
 import * as httpErrors from 'http-errors';
 import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
 import fetch from 'node-fetch';
-import {filterGenerator, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ShopifyAccount} from '../../../shopify.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {canSplitDateRange, equallySplitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import {ProviderAccount} from '@pma/shared/types/account';
+import {Readable} from 'node:stream';
+import {createInterface} from 'node:readline';
+import {
+  filterAsyncGenerator,
+  interfaceGenerator,
+  mapAsyncGenerator,
+} from '@pma/shared/utils/generator/generator';
 
 export type ShopifyBaseReportConfig = ReportDataConfig;
 
@@ -47,7 +53,7 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
       case 'CANCELED':
         throw new httpErrors.InternalServerError('Report Cancelled');
       case 'FAILED':
-        console.error(`${status} - ${reportStatus.errorCode}`);
+        console.info(`${status} - ${reportStatus.errorCode}`);
 
         const dRange = {...dateRange, exclusive: this.isDateRangeExclusive};
 
@@ -69,13 +75,22 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
     return false;
   }
 
-  async downloadReport(url: string): Promise<Generator> {
-    const r = await fetch(url);
-    const t = await r.text();
-    return mapGenerator(
-      filterGenerator(t.split('\n'), (row: any) => Boolean(row)),
-      (row: any) => JSON.parse(row)
-    );
+  async downloadReport(url: string): Promise<AsyncGenerator> {
+    const response = await fetch(url);
+    if (!response.body) {
+      throw new Error('Failed to get a readable stream from the response');
+    }
+
+    // Create a Readable stream from the response body
+    const reader = Readable.from(response.body);
+    const lines = createInterface({
+      input: reader,
+      crlfDelay: Infinity, // Handle CRLF and LF the same way
+    });
+    const linesGenerator = interfaceGenerator(lines);
+
+    const nonEmptyLines = filterAsyncGenerator(linesGenerator, (row: any) => Boolean(row));
+    return mapAsyncGenerator(nonEmptyLines, (row: any) => JSON.parse(row));
   }
 
   async asyncReportData(
@@ -91,7 +106,6 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
     }
 
     const data = await this.downloadReport(reportStatus.url);
-    console.info('done downloading');
 
     const report = this.buildData(data);
 
@@ -102,7 +116,7 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
     return id.split('/')[4];
   }
 
-  abstract buildData(res: Generator): Generator;
+  abstract buildData(res: AsyncGenerator): AsyncGenerator;
 
   queries(account: ProviderAccount): Dictionary[] {
     return [{shop_id: account.id}];

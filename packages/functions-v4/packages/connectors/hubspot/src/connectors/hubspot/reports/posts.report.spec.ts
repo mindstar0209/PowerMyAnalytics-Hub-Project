@@ -52,13 +52,13 @@ describe('HubspotPostsReport', () => {
       testEnvironment.storage
     ),
     new HubspotPostsReport(),
-    () => setupMockReport(() => data),
+    () => setupMockReport(() => new DataResponse(data)),
     undefined,
     {type: 'posts'}
   );
 
   it('should get an empty report', async () => {
-    setupMockReport(() => []);
+    setupMockReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 
@@ -72,7 +72,7 @@ describe('HubspotPostsReport', () => {
   });
 
   it('should get expected data', async () => {
-    setupMockReport(() => data);
+    setupMockReport(() => new DataResponse(data));
 
     const res = await report.report(account, dateRange, config);
     const post = res.data[0];

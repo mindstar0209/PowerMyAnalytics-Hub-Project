@@ -1,5 +1,5 @@
 import {GoogleAnalyticsConfig} from './ga.config';
-import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
 type VisitFunc = (name: string, params: Dictionary<any>) => Promise<any>;
 type ItemParams = {

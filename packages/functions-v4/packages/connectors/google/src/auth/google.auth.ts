@@ -2,7 +2,7 @@ import {UserGrantAuth} from '@pma-functions/connectors-base/src/auth/user-grant.
 import {Token} from '@pma-functions/connectors-base/src/account.document';
 import {GoogleAccount} from '../google.account';
 import {GoogleAPIClient} from '../api/google.api';
-import {flatArrayList} from '@pma-functions/shared/src/generator/generator';
+import {flatArrayList} from '@pma/shared/utils/generator/generator';
 import {CONNECTOR_AUTH_SCOPES} from '../google.connector';
 
 export class GoogleAuth extends UserGrantAuth<GoogleAccount> {

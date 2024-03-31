@@ -2,9 +2,9 @@ export function chunkArray(arr: any[], n: number): any[][] {
   return Array.from(Array(Math.ceil(arr.length / n)), (_, i) => arr.slice(i * n, i * n + n));
 }
 
-export function* chunkArrayIterator(arr: any[] | Generator, n: number): Generator<any[]> {
+export async function* chunkArrayIterator(arr: any[] | Generator, n: number): AsyncGenerator<any[]> {
   let chunk = [];
-  for (const v of arr) {
+  for await (const v of arr) {
     chunk.push(v);
     if (chunk.length === n) {
       yield chunk;

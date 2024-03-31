@@ -1,7 +1,7 @@
 import {DummyDataMonitor} from './dummy-data.monitor';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {SchemaItem} from '@pma/shared/types/connector';
-import {arrayToAsyncGenerator} from '@pma-functions/shared/src/generator/generator';
+import {arrayToAsyncGenerator} from '@pma/shared/utils/generator/generator';
 
 const mockSchema = [
   {

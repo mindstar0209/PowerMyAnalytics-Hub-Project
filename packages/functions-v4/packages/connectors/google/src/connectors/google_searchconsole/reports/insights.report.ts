@@ -3,7 +3,7 @@ import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/rep
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {GoogleAccount} from '../../../google.account';
 import {GoogleAuth} from '../../../auth/google.auth';
-import {flatArrayList} from '@pma-functions/shared/src/generator/generator';
+import {flatArrayList} from '@pma/shared/utils/generator/generator';
 import {GoogleSearchConsoleAggregationTypes, GoogleSearchConsoleSearchTypes} from '../constants';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {subsetFields} from '@pma-functions/shared/src/subset-fields/subset-fields';

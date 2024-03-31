@@ -1,8 +1,8 @@
 import {ShopifyBaseReportConfig, ShopifyDateInvariantBaseReport} from './_base.report';
-import {filterGenerator, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ShopifyAccount} from '../../../shopify.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
+import {filterAsyncGenerator, mapAsyncGenerator} from '@pma/shared/utils/generator/generator';
 
 export class ShopifyInventoryVariationsReport extends ShopifyDateInvariantBaseReport {
   type = 'inventory_variations';
@@ -17,15 +17,15 @@ export class ShopifyInventoryVariationsReport extends ShopifyDateInvariantBaseRe
     return client.createInventoryVariationsBulkOperation();
   }
 
-  buildData(res: Generator): Generator {
+  buildData(res: AsyncGenerator) {
     const today = new Date();
     let productId: any;
     let sku: any;
     let variantTitle: string;
 
     // filter only Variants from JSONL
-    return mapGenerator(
-      filterGenerator(res, (variant: any) => variant.__parentId),
+    return mapAsyncGenerator(
+      filterAsyncGenerator(res, (variant: any) => variant.__parentId),
       (datum: any) => {
         if ('sku' in datum) {
           datum.date = today;

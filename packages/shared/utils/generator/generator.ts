@@ -48,14 +48,23 @@ export function* filterGenerator(generator: Generator | Array<any>, filter: (d: 
 export async function* filterAsyncGenerator(generator: AsyncGenerator<any>, filter: (d: any) => boolean) {
   for await (const val of generator) {
     if (filter(val)) {
-      console.log('filterAsyncGenerator', val);
       yield val;
     }
   }
 }
 
+export async function* interfaceGenerator(obj: {[Symbol.asyncIterator](): AsyncIterableIterator<string>}) {
+  for await (const val of obj) {
+    yield val;
+  }
+}
+
 export function isIterable(obj: any) {
   return typeof obj[Symbol.iterator] === 'function';
+}
+
+export function isAsyncIterable(obj: any) {
+  return typeof obj[Symbol.asyncIterator] === 'function';
 }
 
 export async function* combineGenerators(...iterators: (Iterable<any> | AsyncGenerator<any>)[]): AsyncGenerator<any> {

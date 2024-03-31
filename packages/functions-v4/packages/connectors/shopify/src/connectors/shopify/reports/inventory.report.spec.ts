@@ -4,9 +4,9 @@ import {ShopifyAccount} from '../../../shopify.account';
 import {ShopifyInventoryReport} from './inventory.report';
 import {ShopifyAPIClient} from '../../../api/shopify.api';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
-import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ShopifyBaseReportConfig} from './_base.report';
 import {testShopifyBaseReport} from './_base.report.extend-spec';
+import {arrayToAsyncGenerator, asyncGeneratorToArray} from '@pma/shared/utils/generator/generator';
 
 describe('ShopifyInventoryReport', () => {
   let report: ShopifyInventoryReport;
@@ -52,12 +52,9 @@ describe('ShopifyInventoryReport', () => {
 
   describe('build data', () => {
     it('should have product id and tags fields', async () => {
-      const generator = mapGenerator(
-        [{id: 'gid://shopify/Product/108828309', tags: ['tag1', 'tag2']}],
-        (row: any) => row
-      );
-      const req = await report.buildData(generator);
-      const res: any[] = Array.from(req);
+      const generator = arrayToAsyncGenerator([{id: 'gid://shopify/Product/108828309', tags: ['tag1', 'tag2']}]);
+      const req = report.buildData(generator);
+      const res: any[] = await asyncGeneratorToArray(req);
 
       expect(res[0].product_id).toBeDefined();
       expect(res[0].product_id).toEqual('108828309');
@@ -68,7 +65,7 @@ describe('ShopifyInventoryReport', () => {
   describe('asyncReportData', () => {
     testShopifyBaseReport(
       new ShopifyInventoryReport(),
-      '{"id": "gid://shopify/Product/123", "date": "2022-04-27T22:05:07", "tags": ["tag1"]}\n{"id": "gid://shopify/Product/456", "date": "2022-10-27T22:05:07", "tags": ["tag2"]}'
+      '{"id": "gid://shopify/Product/123", "date": "2022-04-27T22:05:07", "tags": ["tag1"]}\n{"id": "gid://shopify/Product/456", "date": "2022-10-27T22:05:07", "tags": ["tag2"]}',
     );
   });
 });

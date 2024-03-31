@@ -2,7 +2,7 @@ import {getAccountNonCoverage, getDaysArray, getLastRange} from "./coverage-gaps
 import {sql} from "@pma-functions/core/src/services";
 import {toShortISO} from "@pma/shared/utils/date/date";
 import {ProviderAccountDocument} from "../../account.document";
-import {arrayToAsyncGenerator} from '@pma-functions/shared/src/generator/generator';
+import {arrayToAsyncGenerator} from '@pma/shared/utils/generator/generator';
 
 describe('CoverageFindGaps', () => {
   it('should generate array of days', async () => {

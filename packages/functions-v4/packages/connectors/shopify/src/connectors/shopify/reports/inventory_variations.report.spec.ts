@@ -4,9 +4,9 @@ import {ShopifyAccount} from '../../../shopify.account';
 import {ShopifyAPIClient} from '../../../api/shopify.api';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {ShopifyInventoryVariationsReport} from './inventory_variations.report';
-import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ShopifyBaseReportConfig} from './_base.report';
 import {testShopifyBaseReport} from './_base.report.extend-spec';
+import {arrayToAsyncGenerator, asyncGeneratorToArray} from '@pma/shared/utils/generator/generator';
 
 describe('ShopifyInventoryVariationsReport', () => {
   let report: ShopifyInventoryVariationsReport;
@@ -52,13 +52,9 @@ describe('ShopifyInventoryVariationsReport', () => {
 
   describe('build data', () => {
     it('should have product id field', async () => {
-      const generator = mapGenerator(
-        [{__parentId: 'gid://shopify/Product/108828309', sku: 'some-sku'}],
-        (row: any) => row
-      );
-      const req = await report.buildData(generator);
-
-      const res: any[] = Array.from(req);
+      const generator = arrayToAsyncGenerator([{__parentId: 'gid://shopify/Product/108828309', sku: 'some-sku'}]);
+      const req = report.buildData(generator);
+      const res: any[] = await asyncGeneratorToArray(req);
 
       expect(res[0].product_id).toBeDefined();
       expect(res[0].product_id).toEqual('108828309');
@@ -66,49 +62,43 @@ describe('ShopifyInventoryVariationsReport', () => {
     });
 
     it('should have variant title field', async () => {
-      const generator = mapGenerator(
-        [
-          {
-            __parentId: 'gid://shopify/Product/108828309',
-            title: 'some-title',
-            sku: 'some-sku',
-          },
-        ],
-        (row: any) => row
-      );
-      const req = await report.buildData(generator);
-      const res: any[] = Array.from(req);
+      const generator = arrayToAsyncGenerator([
+        {
+          __parentId: 'gid://shopify/Product/108828309',
+          title: 'some-title',
+          sku: 'some-sku',
+        },
+      ]);
+      const req = report.buildData(generator);
+      const res: any[] = await asyncGeneratorToArray(req);
 
       expect(res[0].variantTitle).toEqual('some-title');
       expect(res[0].title).not.toBeDefined();
     });
 
     it('should build location datum', async () => {
-      const generator = mapGenerator(
-        [
-          {
-            __parentId: 'gid://shopify/Product/108828309',
-            title: 'some-title',
-            sku: 'some-sku',
+      const generator = arrayToAsyncGenerator([
+        {
+          __parentId: 'gid://shopify/Product/108828309',
+          title: 'some-title',
+          sku: 'some-sku',
+        },
+        {
+          __parentId: 'gid://shopify/ProductVariant/428998665',
+          location: {
+            name: 'some-name',
+            address: {city: 'some-city', country: 'some-country', province: 'some-province'},
           },
-          {
-            __parentId: 'gid://shopify/ProductVariant/428998665',
-            location: {
-              name: 'some-name',
-              address: {city: 'some-city', country: 'some-country', province: 'some-province'},
+          available: 2,
+          quantities: [
+            {
+              quantity: 2,
             },
-            available: 2,
-            quantities: [
-              {
-                quantity: 2,
-              },
-            ],
-          },
-        ],
-        (row: any) => row
-      );
-      const req = await report.buildData(generator);
-      const res: any[] = Array.from(req);
+          ],
+        },
+      ]);
+      const req = report.buildData(generator);
+      const res: any[] = await asyncGeneratorToArray(req);
 
       expect(res[1].location.name).toEqual('some-name');
       expect(res[1].on_hand).toEqual(4);
@@ -119,7 +109,7 @@ describe('ShopifyInventoryVariationsReport', () => {
   describe('asyncReportData', () => {
     testShopifyBaseReport(
       new ShopifyInventoryVariationsReport(),
-      '{"__parentId": "gid://shopify/Product/123", "sku": "some-sku", "date": "2022-04-27T22:05:07"}\n{"__parentId": "gid://shopify/Product/456", "sku": "some-sku-1", "date": "2022-10-27T22:05:07"}'
+      '{"__parentId": "gid://shopify/Product/123", "sku": "some-sku", "date": "2022-04-27T22:05:07"}\n{"__parentId": "gid://shopify/Product/456", "sku": "some-sku-1", "date": "2022-10-27T22:05:07"}',
     );
   });
 });

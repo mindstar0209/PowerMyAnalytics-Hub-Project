@@ -1,8 +1,8 @@
 import {ShopifyBaseReportConfig, ShopifyDateInvariantBaseReport} from './_base.report';
-import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {ShopifyAccount} from '../../../shopify.account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
+import {mapAsyncGenerator} from '@pma/shared/utils/generator/generator';
 
 export class ShopifyInventoryReport extends ShopifyDateInvariantBaseReport {
   type = 'inventory';
@@ -15,10 +15,10 @@ export class ShopifyInventoryReport extends ShopifyDateInvariantBaseReport {
     return client.createInventoryBulkOperation();
   }
 
-  buildData(res: Generator): Generator {
+  buildData(res: AsyncGenerator) {
     const today = new Date();
 
-    return mapGenerator(res, (datum: any) => {
+    return mapAsyncGenerator(res, (datum: any) => {
       datum.date = today;
       datum.product_id = this.extractId(datum.id);
       delete datum.id;

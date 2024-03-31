@@ -19,20 +19,16 @@ export class HubspotPostsReport extends LifetimeConnectorReport<HubspotAccount, 
 
     const posts = await client.posts();
 
-    const report = posts.map((datum: any) => {
-      return {
-        date: new Date(datum.triggerAt),
-        createdAt: new Date(datum.createdAt),
-        post_id: datum.broadcastGuid,
-        text: datum.messageText,
-        image: datum.content.photoUrl || datum.content.imageUrl,
-        url: datum.messageUrl,
-        status: datum.status,
-        channel: datum.channelKey.split(':')[0],
-        clicks: datum.clicks, // for other social media metrics, submitted: https://community.hubspot.com/t5/APIs-Integrations/Social-media-reports-via-API/m-p/347026#M34039
-      };
-    });
-
-    return new DataResponse(report);
+    return posts.map((datum: any) => ({
+      date: new Date(datum.triggerAt),
+      createdAt: new Date(datum.createdAt),
+      post_id: datum.broadcastGuid,
+      text: datum.messageText,
+      image: datum.content.photoUrl || datum.content.imageUrl,
+      url: datum.messageUrl,
+      status: datum.status,
+      channel: datum.channelKey.split(':')[0],
+      clicks: datum.clicks, // for other social media metrics, submitted: https://community.hubspot.com/t5/APIs-Integrations/Social-media-reports-via-API/m-p/347026#M34039
+    }));
   }
 }

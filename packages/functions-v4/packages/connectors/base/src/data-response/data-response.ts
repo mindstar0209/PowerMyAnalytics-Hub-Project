@@ -2,6 +2,7 @@ import {Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {flatArrayList, isIterable, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {dayTime, isStartOfTheDay, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
+import {isAsyncIterable} from '@pma/shared/utils/generator/generator';
 
 const moment = require('moment-timezone');
 
@@ -17,9 +18,23 @@ export function isDateTimeString(value: any): boolean {
   );
 }
 
+export enum DataTypeEnum {
+  ARRAY='Array',
+  GENERATOR= 'Generator',
+  ASYNC_GENERATOR= 'AsyncGenerator',
+  OBJECT='Object',
+};
+
 export class DataResponse<T = any> {
+  public type: DataTypeEnum;
+
   constructor(public data: T, public extras: ComplexDataResponse[] = [], timezone?: string) {
     // console.info('Created DataResponse', Array.isArray(this.data) ? this.data.length : 'Object', extras);
+
+    this.type = Array.isArray(data) ? DataTypeEnum.ARRAY :
+      isIterable(data) ? DataTypeEnum.GENERATOR :
+        isAsyncIterable(data) ? DataTypeEnum.ASYNC_GENERATOR :
+          DataTypeEnum.OBJECT;
 
     if (timezone) {
       this.tz(timezone);
@@ -61,6 +76,20 @@ export class DataResponse<T = any> {
     return this;
   }
 
+  objectEntries() {
+    const data = this.data as any;
+    this.data = Object.entries(data) as T;
+    this.type = DataTypeEnum.ARRAY;
+    return this;
+  }
+
+  objectValues() {
+    const data = this.data as any;
+    this.data = Object.values(data) as T;
+    this.type = DataTypeEnum.ARRAY;
+    return this;
+  }
+
   forEach(callback: (value: any, index: number) => any): void {
     (this.data as unknown as any[]).forEach(callback);
   }
@@ -96,7 +125,8 @@ export class AsyncDataResponse extends DataResponse {
 }
 
 export class AsyncComplexResponse {
-  constructor(public data: any) {}
+  constructor(public data: any) {
+  }
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
@@ -106,7 +136,8 @@ export class AsyncComplexResponse {
 }
 
 export class PaginationComplexResponse {
-  constructor(public page: any) {}
+  constructor(public page: any) {
+  }
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
@@ -117,7 +148,8 @@ export class PaginationComplexResponse {
 }
 
 export class DateSplitComplexResponse {
-  constructor(public start: Date, public end: Date, public resetAsync = false) {}
+  constructor(public start: Date, public end: Date, public resetAsync = false) {
+  }
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);

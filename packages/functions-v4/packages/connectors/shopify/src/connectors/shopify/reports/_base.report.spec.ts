@@ -6,14 +6,14 @@ import * as httpErrors from 'http-errors';
 import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 import {Bucket} from '@google-cloud/storage';
-import {mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {setupMockReport, setupMockReportURL} from './_base.report.extend-spec';
+import {asyncGeneratorToArray, mapAsyncGenerator} from '@pma/shared/utils/generator/generator';
 
 class MockShopifyBaseReport extends ShopifyBaseReport {
   type = 'mock';
 
-  buildData(res: Generator): Generator {
-    return mapGenerator(res, (datum: any) => {
+  buildData(res: AsyncGenerator) {
+    return mapAsyncGenerator(res, (datum: any) => {
       datum.test_field = 'some-token';
       return datum;
     });
@@ -126,7 +126,7 @@ describe('ShopifyBaseReport', () => {
         status: 'COMPLETED',
       });
 
-      const data = Array.from(res.data); // data is Generator
+      const data = await asyncGeneratorToArray(res.data);
       expect(data.map((datum: any) => datum.product_id)).toEqual(['123', '456']);
       expect(data.every((datum: any) => datum.test_field === 'some-token')).toBeTruthy();
     });

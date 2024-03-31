@@ -152,8 +152,8 @@ export class ConnectorsProvidersService extends BaseService {
   }
 
   async addAccount(providerType: string) {
-    const organizationId = this.store.snapshot().organizations.selectedId;
-    const provider = this.store.snapshot().connectorsProviders.entities[providerType];
+    const organizationId = await this.store.snapshot().organizations.selectedId;
+    const provider = await this.store.snapshot().connectorsProviders.entities[providerType];
 
     const userGrantAction = (extra?: Dictionary) => {
       this.store.dispatch(new OpenOAuthWindow(providerType, organizationId, extra));

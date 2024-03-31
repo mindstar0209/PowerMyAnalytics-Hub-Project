@@ -191,7 +191,9 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
               if (params.reconnect && params.reconnect === 'yes') {
                 const account = this.connectionsWithUsage.find(c => c.accountId === this.filterAccountId);
                 if (account) {
-                  this.refreshToken(account.provider);
+                  this.refreshToken(account.provider).catch(err => {
+                    console.log('Error refreshToken: ', err);
+                  });
                 }
               }
             }
@@ -507,7 +509,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   async refreshToken(providerType: string) {
-    this.router.navigate(['organizations', this.organizationId, 'providers'], {
+    await this.router.navigate(['organizations', this.organizationId, 'providers'], {
       queryParams: {
         provider: providerType,
       },

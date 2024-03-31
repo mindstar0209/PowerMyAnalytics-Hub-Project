@@ -123,12 +123,12 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
     }
   }
 
-  private onQueryParams() {
+  private async onQueryParams() {
     this.route.queryParams
       .pipe(
         distinctUntilChanged(),
         filter(Boolean),
-        tap((params: any) => {
+        tap(async (params: any) => {
           // Add account for given provider
           if (params.provider) {
             const provider = params.provider;
@@ -144,10 +144,14 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
                 this.openProviderDialog(provider);
               } else {
                 // Add account initiated from Hub, when user clicks on provider card
-                this.providersService.addAccount(provider);
+                await this.providersService.addAccount(provider).catch(err => {
+                  console.error('Error adding account:', err);
+                });
 
                 // Remove provider query param so that the oauth dialog will open again
-                this.router.navigate([], {queryParamsHandling: 'merge', queryParams: {provider: null}});
+                this.router.navigate([], {queryParamsHandling: 'merge', queryParams: {provider: null}}).catch(err => {
+                  console.error('Error navigating after account added:', err);
+                });
               }
             }
           }

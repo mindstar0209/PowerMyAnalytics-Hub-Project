@@ -51,7 +51,7 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.onQueryParams().catch(err => console.error('Error onQueryParams:', err));
+    this.onQueryParams();
     this.redirectThirdParty();
     this.manageAccountAdded();
 

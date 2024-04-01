@@ -1175,6 +1175,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             date,
             month: toShortISO(date, 'month').replace('-', ''),
             country_id: countryId,
+            product_country: countryId,
           };
 
           return {...fixed, ...this.camelToSnakeCase(datum.metrics), ...this.camelToSnakeCase(datum.segments)};

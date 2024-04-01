@@ -19,6 +19,7 @@ import * as express from 'express';
 import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {Task} from '../../background/tasker/tasker';
+import {Reference} from 'firebase-admin/database';
 
 const moment = require('moment-timezone');
 
@@ -125,7 +126,7 @@ export class GoogleMybusinessConnector extends DataConnector<
 
   canRun(task: Task, management: any): boolean {
     const counter = management.all || 0;
-    return counter < 3000 / 60; // 3000 requests per minute = 50 per second)
+    return counter < (3000 * 8) / 60; // 3000 requests per minute = 50 per second)   a batch starts every 8 minutes - and we allow 3000 per minute
   }
 
   localPreRun(task: Task, management: any, exists = false): void {

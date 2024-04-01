@@ -13,7 +13,7 @@
     "@pma-functions/encryption": "file:../encryption",
     "@pma-functions/logs": "file:../logs",
     "@pma/shared": "file:../../../shared",
-    "mysql2": "3.9.2",
+    "mysql2": "3.9.3",
     "@slack/web-api": "7.0.2"
   },
   "devDependencies": {

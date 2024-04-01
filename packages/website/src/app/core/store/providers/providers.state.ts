@@ -87,8 +87,8 @@ export class ConnectorsProvidersState implements NgxsOnInit {
       first(),
       switchMap(({uri}) => {
         // Open popup window
-        const height = 500;
-        const width = 500;
+        const height = 800;
+        const width = 1000;
         const left = (window.innerWidth - width) / 2;
         const top = (window.innerHeight - height) / 2;
         const w = window.open(

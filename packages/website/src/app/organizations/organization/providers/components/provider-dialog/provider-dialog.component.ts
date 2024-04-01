@@ -75,7 +75,7 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
   }
 
   async addAccount() {
-    this.providersService.addAccount(this.data.type);
+    return this.providersService.addAccount(this.data.type);
   }
 
   async sampleData() {

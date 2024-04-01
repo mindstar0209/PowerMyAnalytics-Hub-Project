@@ -128,7 +128,7 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
       .pipe(
         distinctUntilChanged(),
         filter(Boolean),
-        tap((params: any) => {
+        tap(async (params: any) => {
           // Add account for given provider
           if (params.provider) {
             const provider = params.provider;
@@ -144,10 +144,14 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
                 this.openProviderDialog(provider);
               } else {
                 // Add account initiated from Hub, when user clicks on provider card
-                this.providersService.addAccount(provider);
+                await this.providersService.addAccount(provider).catch(err => {
+                  console.error('Error adding account:', err);
+                });
 
                 // Remove provider query param so that the oauth dialog will open again
-                this.router.navigate([], {queryParamsHandling: 'merge', queryParams: {provider: null}});
+                this.router.navigate([], {queryParamsHandling: 'merge', queryParams: {provider: null}}).catch(err => {
+                  console.error('Error navigating after account added:', err);
+                });
               }
             }
           }
@@ -182,78 +186,6 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
       )
       .subscribe();
   }
-
-  /* TODO Remove
-  async addAccount(providerType: string) {
-    const organizationId = this.store.snapshot().organizations.selectedId;
-    const provider = this.store.snapshot().connectorsProviders.entities[providerType];
-
-    const userGrantAction = (extra?: Dictionary) => {
-      this.store.dispatch(new OpenOAuthWindow(providerType, organizationId, extra));
-    };
-
-    const clientCredentialsAction = (callback?: CallableFunction) => {
-      this.store.dispatch(new FetchProviderCredentialsFields(providerType));
-
-      const dialogRef = this.dialog.open(ProviderCredentialsDialogComponent, {
-        data: {
-          type: providerType,
-          callback
-        },
-        panelClass: ['main-dialog']
-      });
-    };
-
-    switch (provider.oAuthType) {
-      case OAUTH_TYPES.USER_GRANT:
-        userGrantAction();
-        break;
-      case OAUTH_TYPES.CLIENT_CREDENTIALS:
-        clientCredentialsAction();
-        break;
-      case OAUTH_TYPES.TWO_STEP:
-        clientCredentialsAction((form: Dictionary) => {
-          userGrantAction(form);
-        });
-        break;
-      case OAUTH_TYPES.GRANT_OR_CREDENTIALS:
-        const t = 'organizations.organization.providers.dialogs.selectAuth';
-        const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-          data: {
-            title: this.transloco.translate(t + '.title'),
-            actions: [
-              {
-                primary: false,
-                value: 'USER_GRANT',
-                title: this.transloco.translate(t + '.actions.userGrant', {title: providerType}),
-                callback: () => {
-                  dialogRef.close();
-                  userGrantAction();
-                }
-              },
-              {
-                primary: false,
-                value: 'CLIENT_CREDENTIALS',
-                title: this.transloco.translate(t + '.actions.clientCredentials'),
-                callback: () => {
-                  dialogRef.close();
-                  clientCredentialsAction();
-                }
-              }
-            ]
-          },
-        });
-
-        break;
-
-      default:
-        throw new Error('Unknown oAuthType');
-    }
-
-    // Remove route query params so that the oath dialog will open again
-    this.router.navigate([]);
-  }
-  */
 
   manageAccountAdded() {
     // Detect when an account has been added in order to show an "Account added" dialog

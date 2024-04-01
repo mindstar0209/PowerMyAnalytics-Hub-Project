@@ -24,7 +24,7 @@ import {organizationsService, sql} from '../../services';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {Telemetry} from '../../../../shared/utils/monitoring/Telemetry';
-import {Histogram, ValueType, ObservableGauge} from '@opentelemetry/api';
+import {Histogram, ValueType, ObservableGauge, Counter} from '@opentelemetry/api';
 import {Reference} from 'firebase-admin/database';
 import {TaskerMonitor} from './tasker.monitor';
 
@@ -954,6 +954,7 @@ export class Tasker {
     const {meter, shutdown} = TaskerMonitor.createOrGetMeter(500);
     const queueSizeGauge = meter.createObservableGauge('tasker_queue_size');
     const retriesMeter = meter.createHistogram('tasker_retries', {valueType: ValueType.INT});
+    const tasksInQueueCounter = meter.createCounter('tasker_tasks_in_queue');
 
     // record an histogram of time in queue, so we'll be able to see average time in queue, and 95th percentile, etc of time in queue
     const timeInQueueCounter = meter.createHistogram('tasker_time_in_queue_s', {
@@ -963,6 +964,7 @@ export class Tasker {
       timeInQueueCounter: Histogram;
       retriesMeter?: Histogram;
       queueSizeGauge: ObservableGauge;
+      tasksInQueueCounter?: Counter;
     };
 
     const queue = admin.database(taskerApp).ref().child('tasks').child('queue');
@@ -970,6 +972,7 @@ export class Tasker {
       timeInQueueCounter,
       retriesMeter,
       queueSizeGauge,
+      tasksInQueueCounter,
     });
 
     const runQueueSizeGauge = meter.createObservableGauge('tasker_run_queue_size');
@@ -994,11 +997,14 @@ export class Tasker {
     async function measure(name: string, queue: Reference, counters: Counters) {
       console.log(`in ${name} measure`);
       let count = 0;
+      const countByType: {[key: string]: number} = {};
       for await (const val of iterateTasks(queue, 1500)) {
         if (!val) {
           break;
         }
         count++;
+        const key = val.type + '!' + val.subType;
+        countByType[key] = (countByType[key] || 0) + 1;
         const waitingTime = now - val.time;
         const meta = {
           ...Tasker.getTaskMeta(val),
@@ -1010,6 +1016,12 @@ export class Tasker {
           counters.timeInQueueCounter.record(waitingTime / 1000 / 60, meta);
           counters.retriesMeter?.record(val.tries ?? 0 / chance, meta);
         });
+      }
+
+      for (const [key, value] of Object.entries(countByType)) {
+        console.log(`${name} - count: ${value} - ${key}`);
+        const [type, subType] = key.split('!');
+        counters.tasksInQueueCounter?.add(value, {type, subType});
       }
       console.log(`${name} - count: ${count}`);
       let reported = false;

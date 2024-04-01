@@ -1003,7 +1003,7 @@ export class Tasker {
           break;
         }
         count++;
-        const key = val.type + '!' + val.subType;
+        const key = val.type + '|' + val.subType;
         countByType[key] = (countByType[key] || 0) + 1;
         const waitingTime = now - val.time;
         const meta = {
@@ -1020,7 +1020,7 @@ export class Tasker {
 
       for (const [key, value] of Object.entries(countByType)) {
         console.log(`${name} - count: ${value} - ${key}`);
-        const [type, subType] = key.split('!');
+        const [type, subType] = key.split('|');
         counters.tasksInQueueCounter?.add(value, {type, subType});
       }
       console.log(`${name} - count: ${count}`);

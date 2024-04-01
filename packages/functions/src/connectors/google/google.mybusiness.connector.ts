@@ -19,7 +19,6 @@ import * as express from 'express';
 import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {Task} from '../../background/tasker/tasker';
-import {Reference} from 'firebase-admin/database';
 
 const moment = require('moment-timezone');
 

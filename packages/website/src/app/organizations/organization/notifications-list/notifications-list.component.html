@@ -36,7 +36,6 @@
               <input [(ngModel)]="filterSearch" matInput (keyup)="updateDataSource()" />
 
               <button
-                mat-button
                 *ngIf="filterSearch"
                 matSuffix
                 mat-icon-button
@@ -68,25 +67,25 @@
                   <div class="flex-row-start-nowrap flex-row-align-center">
                     <!-- Icon -->
                     <mat-icon
-                      *ngIf="notification.icon == 'success'"
+                      *ngIf="notification.icon === 'success'"
                       fontSet="material-icons-outlined"
                       class="color-green"
                       >check_circle</mat-icon
                     >
                     <mat-icon
-                      *ngIf="notification.icon == 'warning'"
+                      *ngIf="notification.icon === 'warning'"
                       fontSet="material-icons-outlined"
                       class="color-yellow"
                       >warning</mat-icon
                     >
-                    <mat-icon *ngIf="notification.icon == 'error'" fontSet="material-icons-outlined" class="color-warn"
+                    <mat-icon *ngIf="notification.icon === 'error'" fontSet="material-icons-outlined" class="color-warn"
                       >warning</mat-icon
                     >
-                    <mat-icon *ngIf="notification.icon == 'membership'" fontSet="material-icons-outlined"
+                    <mat-icon *ngIf="notification.icon === 'membership'" fontSet="material-icons-outlined"
                       >groups</mat-icon
                     >
                     <mat-icon
-                      *ngIf="notification.icon == 'announcement'"
+                      *ngIf="notification.icon === 'announcement'"
                       fontSet="material-icons-outlined"
                       class="color-accent"
                       >lightbulb</mat-icon
@@ -133,8 +132,8 @@
                     <ng-container
                       *ngIf="
                         !notification.status ||
-                        notification.type == 'generic' ||
-                        notification.type == 'accountTokenExpired'
+                        notification.type === 'generic' ||
+                        notification.type === 'accountTokenExpired'
                       ">
                       <div class="flex-row-start-nowrap flex-row-align-center">
                         <ng-container *ngFor="let action of notification.actions">
@@ -178,7 +177,7 @@
         </ng-container>
 
         <!-- No notifications -->
-        <div *ngIf="dataSource && dataSource.data && dataSource.data.length == 0" class="list-empty">
+        <div *ngIf="dataSource && dataSource.data && dataSource.data.length === 0" class="list-empty">
           {{ t('noNotificationsFound') }}
         </div>
 

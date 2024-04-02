@@ -5,8 +5,10 @@ import {LogsService} from '@pma-functions/logs/src/logs.service';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {accountsService, organizationsService} from '../index';
+import {organizationsService} from '../index';
 import {DocumentReference} from '@firebase/firestore-types';
+import {memoryLog} from '@pma/shared/utils/inspect/memory';
+import {filterAsyncGenerator} from '@pma/shared/utils/generator/generator';
 
 export class AccountsService extends CollectionService<ProviderAccountClientDocument> {
   constructor() {
@@ -94,16 +96,17 @@ export class AccountsService extends CollectionService<ProviderAccountClientDocu
   }
 
   async listActiveAccounts(type: string) {
-    console.log('List active accounts');
-    let accounts: any[] = await accountsService.listBy('type', type);
-
     // Filter out accounts not belonging to any active organization
     const activateOrganizations = new Set(await organizationsService.listActiveIds());
-    accounts = accounts.filter(a =>
-      a.organizations?.map((org: DocumentReference) => org.id).some((id: string) => activateOrganizations.has(id))
-    );
+    memoryLog('Got active organization IDs', activateOrganizations.size);
 
-    accounts = accounts.filter(account => !account.token.invalid);
+    let accounts = this.listBy('type', '==', type);
+    accounts = filterAsyncGenerator(accounts, account => !account.token.invalid);
+    accounts = filterAsyncGenerator(accounts, account => {
+      const organizations = account.organizations?.map((org: DocumentReference) => org.id);
+      return organizations?.some((id: string) => activateOrganizations.has(id));
+    });
+    memoryLog('Got active accounts');
 
     return accounts;
   }

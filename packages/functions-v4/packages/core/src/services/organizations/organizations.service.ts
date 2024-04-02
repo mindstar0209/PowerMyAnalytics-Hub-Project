@@ -4,8 +4,8 @@ import {toShortISO} from '@pma/shared/utils/date/date';
 import {DocumentSnapshot} from '@firebase/firestore-types';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {LogsService} from '@pma-functions/logs/src/logs.service';
-import * as httpErrors from 'http-errors';
 import * as admin from 'firebase-admin';
+import {asyncGeneratorToArray, mapAsyncGenerator} from '@pma/shared/utils/generator/generator';
 const FieldPath = admin.firestore.FieldPath;
 
 export class OrganizationsService extends CollectionService<OrganizationDocument> {
@@ -70,17 +70,9 @@ export class OrganizationsService extends CollectionService<OrganizationDocument
     return query.docs;
   }
 
-  async listActive(): Promise<DocumentSnapshot<OrganizationDocument>[]> {
-    const query = await this.collection.where('billing.status', 'in', ['live', 'trial']).get();
-
-    if (query.docs.length === 0) {
-      throw new httpErrors.NotFound("Couldn't find any active organization");
-    }
-
-    return query.docs;
-  }
-
-  async listActiveIds(): Promise<string[]> {
-    return (await this.listActive()).map(d => d.id);
+  listActiveIds(): Promise<string[]> {
+    const active = this.listBy('billing.status', 'in', ['live', 'trial']);
+    const ids = mapAsyncGenerator(active, d => d.id);
+    return asyncGeneratorToArray(ids);
   }
 }

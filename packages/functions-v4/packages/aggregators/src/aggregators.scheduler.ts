@@ -332,7 +332,7 @@ export class AggregatorsScheduler extends Scheduler {
       console.log('Creating', connector.type, 'config jobs');
 
       const accounts = await accountsService.listActiveAccounts(connector.provider);
-      for (const account of accounts) {
+      for await (const account of accounts) {
         const refId = accountsService.id(account);
         jobs.push(this.buildConfigJob(connector.type, refId));
       }

@@ -373,11 +373,11 @@ export class ConnectorScheduler extends Scheduler {
   }
 
   async periodicJobs() {
-    const accounts: ProviderAccountDocument[] = await accountsService.listActiveAccounts(this.connector.provider.type);
+    const accounts = await accountsService.listActiveAccounts(this.connector.provider.type);
 
-    console.log('Build periodic jobs');
+    memoryLog('Build periodic jobs');
     const jobs: Job[] = [];
-    for (const account of accounts) {
+    for await (const account of accounts) {
       // Add config tasks
       const accountHours = timezoneDate(account.timezone ?? 'UTC').getHours();
       if (accountHours === 22) {
@@ -400,6 +400,8 @@ export class ConnectorScheduler extends Scheduler {
         }
       }
     }
+
+    memoryLog('Periodic jobs', jobs.length);
 
     return jobs;
   }

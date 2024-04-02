@@ -35,6 +35,6 @@ export function logConsoleMemory() {
   console.log();
 }
 
-export function memoryLog(name: string) {
-  console.log('[Memory]', name, currentTotalMemory());
+export function memoryLog(...args: any[]) {
+  console.log('[Memory]', ...args, currentTotalMemory());
 }

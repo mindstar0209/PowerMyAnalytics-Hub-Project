@@ -1,5 +1,6 @@
 import * as httpErrors from 'http-errors';
-import {CollectionReference, DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
+import {CollectionReference, QueryDocumentSnapshot, DocumentSnapshot, FirebaseFirestore, WhereFilterOp} from '@firebase/firestore-types';
+import {arrayToAsyncGenerator, mapAsyncGenerator} from '@pma/shared/utils/generator/generator';
 
 export class CollectionService<T = any> {
   firestore!: FirebaseFirestore;
@@ -35,14 +36,25 @@ export class CollectionService<T = any> {
     return snapshot as DocumentSnapshot<R & T>;
   }
 
-  async listBy(key: string, value: string): Promise<T[]> {
-    const accountsSnapshot = await this.collection.where(key, '==', value).get();
+  async *listBy(key: string, operator: WhereFilterOp, value: any, pageSize=100): AsyncGenerator<{id: string} & T> {
+    let lastVisible: QueryDocumentSnapshot<any> | null = null;
 
-    if (accountsSnapshot.empty) {
-      return [];
+    while (true) {
+      let query = this.collection.where(key, operator, value).limit(pageSize);
+      if (lastVisible) {
+        query = query.startAfter(lastVisible);
+      }
+
+      const snapshot = await query.get();
+      const docs = arrayToAsyncGenerator(snapshot.docs);
+      yield* mapAsyncGenerator(docs, doc => ({id: doc.id, ...doc.data()}));
+
+      if (snapshot.docs.length < pageSize) {
+        return; // Last page / No more documents or no documents at all
+      }
+
+      lastVisible = snapshot.docs[snapshot.docs.length - 1];
     }
-
-    return accountsSnapshot.docs.map(doc => doc.data()) as T[];
   }
 
   update<R = Partial<T>>(id: string, doc: R) {

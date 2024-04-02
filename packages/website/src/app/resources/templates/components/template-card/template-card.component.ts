@@ -33,6 +33,7 @@ export class TemplateCardComponent {
   @Input() template: TemplateModel;
   templateImages: TemplateImage[] = [];
   @Input() parent;
+  @Input() isAdmin: boolean = false;
 
   deleteTemplate() {
     const dialogTitle = this.transloco.translate('resources.templates.templateDeleteConfirm', {

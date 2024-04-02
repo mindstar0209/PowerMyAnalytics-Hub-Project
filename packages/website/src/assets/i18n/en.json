@@ -1249,7 +1249,7 @@
   "resources.templates.urlLookerStudio": "Open Template in Looker Studio",
   "resources.templates.dialog.title": "Template",
   "resources.templates.dialog.close": "Close",
-  "resources.templates.dialog.useTemplate": "Use This Template",
+  "resources.templates.dialog.useTemplate": "Use Template",
   "resources.templates.templateDeleteDone": "Template Deleted",
   "resources.templates.templateDeleteConfirm": "Are you sure you want to delete template \"{{name}}\"?",
 

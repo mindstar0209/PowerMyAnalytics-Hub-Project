@@ -100,7 +100,7 @@
     <!-- Templates -->
     <div *ngIf="isLoadedAll" id="templates-grid">
       <div *ngFor="let template of templatesFiltered" class="template-grid-item">
-        <app-template-card [template]="template" [parent]="this"></app-template-card>
+        <app-template-card [template]="template" [parent]="this" [isAdmin]="isAdmin"></app-template-card>
       </div>
     </div>
 

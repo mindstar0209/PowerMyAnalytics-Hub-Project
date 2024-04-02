@@ -6,6 +6,9 @@
     (load)="presentImage()"
     [alt]="alt"
     [src]="src || srcset + '.' + formats[formats.length - 1]"
-    [style]="encapsulate == 'width' ? {width: '100%'} : {height: '100%'}"
+    [ngStyle]="{
+      width: encapsulate === 'width' ? '100%' : encapsulate === 'w-auto' ? 'auto' : 'none',
+      height: encapsulate === 'height' ? '100%' : 'auto'
+    }"
     [class.isBorder]="isBorder" />
 </picture>

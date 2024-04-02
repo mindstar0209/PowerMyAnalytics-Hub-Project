@@ -16,7 +16,7 @@
               [src]="'assets/icons/google-looker-studio.svg'" />
             <span class="title-label">{{ template.title }}</span>
           </div>
-          <div class="template-action">
+          <div class="template-action" *ngIf="isAdmin">
             <button mat-icon-button color="primary" class="action-button" (click)="editTemplate(template)">
               <mat-icon>edit</mat-icon>
             </button>

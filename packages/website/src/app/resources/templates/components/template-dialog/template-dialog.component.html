@@ -26,7 +26,7 @@
     <div *ngIf="connectors$ | async as connectors" class="connector-logos-container">
       <div class="connector-logos">
         <ng-container *ngFor="let connector of template.connectors; index as i">
-          <div class="connector-wrapper" [style.left.px]="-15 * i">
+          <div class="connector-wrapper">
             <app-picture
               class="connector-logo"
               [formats]="['svg', 'png']"
@@ -44,7 +44,12 @@
     <div class="template-section screenshot-container-scroll">
       <div *ngIf="template.images.length == 0" class="image-placeholder"></div>
       <div *ngFor="let image of template.images; index as i" class="screenshot-container">
-        <app-picture [src]="image.url" [alt]="image.title" [external]="true" [showSpinner]="false"></app-picture>
+        <app-picture
+          [src]="image.url"
+          [alt]="image.title"
+          [external]="true"
+          [showSpinner]="false"
+          [encapsulate]="'w-auto'"></app-picture>
       </div>
     </div>
     <!-- Theme -->
@@ -62,6 +67,12 @@
           [class.color-accent]="template.devices?.indexOf('mobile') > -1"
           >phone_iphone
         </mat-icon>
+      </div>
+
+      <div class="template-flex-end">
+        <button mat-flat-button class="button-standard button-large template-action" (click)="useTemplate()">
+          {{ t('useTemplate') }}
+        </button>
       </div>
 
       <div class="flex-row-end flex-row-align-center">
@@ -83,13 +94,6 @@
     <!-- Description and actions -->
     <div class="template-section template-bottom-button template-flex-between padding-16">
       <div class="description">{{ template.description }}</div>
-
-      <div class="template-flex-end">
-        <button mat-stroked-button class="button-large template-action" (click)="close()">{{ t('close') }}</button>
-        <button mat-flat-button class="button-standard button-large template-action" (click)="useTemplate()">
-          {{ t('useTemplate') }}
-        </button>
-      </div>
     </div>
   </div>
 </ng-container>

@@ -21,7 +21,7 @@
 
 .diaglog-header {
   height: 48px;
-  padding: 0px 16px;
+  padding: 0px 16px 5px 16px;
   background-color: #dee1e2;
 }
 
@@ -31,7 +31,7 @@
 }
 
 .dialog-body {
-  margin: 16px;
+  margin: 10px;
   display: flex;
   flex-direction: column;
 }
@@ -92,8 +92,6 @@
 .description {
   font-size: 16px;
   white-space: pre-line;
-  max-width: 70%;
-  max-height: 125px;
   overflow: auto;
 
   &::-webkit-scrollbar {
@@ -108,9 +106,9 @@
 /* Connector logos */
 
 .connector-logos-container {
-  position: absolute;
-  width: 80vw;
-  height: 0px;
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
 .connector-logos {
@@ -131,6 +129,11 @@
   border: 1px solid lightgray;
   border-radius: 100%;
   background-color: white;
+  margin-left: -10px;
+}
+
+.connector-wrapper:not(:last-child) {
+  margin-right: -10px; /* Adjust this value to control the overlap */
 }
 
 /* Actions */
@@ -149,14 +152,14 @@
   overflow-x: scroll;
   overflow-y: hidden;
   width: 100%;
+  height: 60vh;
 }
 
 /* Screenshots (width-encapsulated) are sized relative to the dialog width, which is 80vw */
 
 .screenshot-container {
-  min-width: 60vw;
-  max-height: 65vh; /* Handle tall dashboard images */
-  background-color: gray;
+  display: flex;
+  flex-direction: row;
 }
 
 /* Switch to vertical scrolling for mobile */

@@ -20,7 +20,7 @@
         <mat-label>{{ t('templateCategory') }}</mat-label>
         <mat-select formControlName="categoryCtrl" multiple>
           <mat-select-trigger>
-            {{ formGroup.get('categoryCtrl').value?.[0] || '' }}
+            {{formGroup.get('categoryCtrl').value?.[0] || ''}}
             <span *ngIf="(formGroup.get('categoryCtrl').value?.length || 0) > 1">
               (+{{ (formGroup.get('categoryCtrl').value?.length || 0) - 1 }}
               {{ formGroup.get('categoryCtrl').value?.length === 2 ? 'other' : 'others' }})
@@ -37,7 +37,7 @@
         <mat-label>{{ t('templateConnector') }}</mat-label>
         <mat-select formControlName="connectorCtrl" multiple>
           <mat-select-trigger>
-            {{ formGroup.get('connectorCtrl').value?.[0] || '' }}
+            {{formGroup.get('connectorCtrl').value?.[0] || ''}}
             <span *ngIf="(formGroup.get('connectorCtrl').value?.length || 0) > 1">
               (+{{ (formGroup.get('connectorCtrl').value?.length || 0) - 1 }}
               {{ formGroup.get('connectorCtrl').value?.length === 2 ? 'other' : 'others' }})
@@ -68,11 +68,10 @@
       </mat-form-field>
 
       <!-- Template Position Number -->
-      <!--      TODO drew code in comment is new code before review -->
-      <!--      <mat-form-field>-->
-      <!--        <mat-label>{{ t('templateNumber') }}</mat-label>-->
-      <!--        <input matInput formControlName="numberCtrl" type="number" min="1" class="number-input" />-->
-      <!--      </mat-form-field>-->
+      <mat-form-field>
+        <mat-label>{{ t('templateNumber') }}</mat-label>
+        <input matInput formControlName="numberCtrl" type="number" min="1" class="number-input" />
+      </mat-form-field>
 
       <!-- Template Url -->
       <mat-form-field>
@@ -158,64 +157,53 @@
       </div>
 
       <div class="preview-container">
-        <!--       l:162-162 is olbeforew revert  TODO drew code in comment is new code before review -->
-        <ng-container *ngFor="let previewSrc of existedImages; index as i">
-          <div class="preview">
-            <!--        <div-->
-            <!--          cdkDropList-->
-            <!--          class="screenshot-wrapper"-->
-            <!--          (cdkDropListDropped)="drop($event)"-->
-            <!--          cdkDropListOrientation="horizontal">-->
-            <!--          <div *ngFor="let previewSrc of existedImages; index as i" class="screenshot-box" cdkDrag>-->
-            <!--            <button mat-mini-fab class="mat-button-close" matIconPrefix color="warn" (click)="deleteExistedImages(i)">-->
-            <!--              <mat-icon fontIcon="closeSmall"></mat-icon>-->
-            <!--            </button>-->
-            <!--            <img [src]="previewSrc" alt="preview" class="preview-img" />-->
-            <!--          </div>-->
+        <div
+          cdkDropList
+          class="screenshot-wrapper"
+          (cdkDropListDropped)="drop($event)"
+          cdkDropListOrientation="horizontal">
+          <div *ngFor="let previewSrc of existedImages; index as i" class="screenshot-box" cdkDrag>
+            <button mat-mini-fab class="mat-button-close" matIconPrefix color="warn" (click)="deleteExistedImages(i)">
+              <mat-icon fontIcon="closeSmall"></mat-icon>
+            </button>
+            <img [src]="previewSrc" alt="preview" class="preview-img" />
           </div>
-        </ng-container>
-        <!--       l:177-178 is olbeforew revert  TODO drew code in comment is new code before review -->
-        <ng-container *ngFor="let previewSrc of previewImages; index as i">
-          <div class="preview">
-            <!--        <div-->
-            <!--          cdkDropList-->
-            <!--          class="screenshot-wrapper"-->
-            <!--          (cdkDropListDropped)="drop($event)"-->
-            <!--          cdkDropListOrientation="horizontal">-->
-            <!--          <div *ngFor="let previewSrc of previewImages; index as i" class="screenshot-box" cdkDrag>-->
+        </div>
+
+        <div
+          cdkDropList
+          class="screenshot-wrapper"
+          (cdkDropListDropped)="drop($event)"
+          cdkDropListOrientation="horizontal">
+          <div *ngFor="let previewSrc of previewImages; index as i" class="screenshot-box" cdkDrag>
             <button mat-mini-fab class="mat-button-close" matIconPrefix color="warn" (click)="deletePreview(i)">
               <mat-icon fontIcon="closeSmall"></mat-icon>
             </button>
             <img [src]="previewSrc" alt="preview" class="preview-img" />
           </div>
-        </ng-container>
+        </div>
       </div>
-      <!--    </div>-->
-
-      <div mat-dialog-actions class="dialog-bottom">
-        <ng-container *ngFor="let action of actions">
-          <button
-            mat-flat-button
-            color="accent"
-            type="submit"
-            (click)="dispatch(action, data)"
-            *ngIf="action.primary"
-            [disabled]="!templateCanSave()">
-            {{ t('addTemplate') }}
-          </button>
-          <button
-            mat-flat-button
-            color="warn"
-            (click)="action.callback ? action.callback() : null"
-            *ngIf="!action.primary">
-            {{ t('close') }}
-          </button>
-        </ng-container>
-      </div>
-    </div>
-
-    <div [hidden]="!isLoading">
-      <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
     </div>
   </div>
+
+  <div mat-dialog-actions class="dialog-bottom">
+    <ng-container *ngFor="let action of actions">
+      <button
+        mat-flat-button
+        color="accent"
+        type="submit"
+        (click)="dispatch(action, data)"
+        *ngIf="action.primary"
+        [disabled]="!templateCanSave()">
+        {{ t('addTemplate') }}
+      </button>
+      <button mat-flat-button color="warn" (click)="action.callback ? action.callback() : null" *ngIf="!action.primary">
+        {{ t('close') }}
+      </button>
+    </ng-container>
+  </div>
+</div>
+
+<div [hidden]="!isLoading">
+  <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
 </div>

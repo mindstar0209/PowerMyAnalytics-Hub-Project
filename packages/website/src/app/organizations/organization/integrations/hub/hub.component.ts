@@ -238,7 +238,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   private gridApi;
   private gridColumnApi;
 
-  agGridCcolumnDefsDefault = {
+  agGridColumnDefsDefault = {
     flex: 1,
     cellClass: 'number-cell',
     resizable: true,
@@ -284,7 +284,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     // Events
     // onRowClicked: event => console.log('A row was clicked'),
     // onColumnResized: event => console.log('A column was resized'),
-    // cellClicked: event => console.log('A cell was cliked:', event),
+    // cellClicked: event => console.log('A cell was clicked:', event),
   };
 
   // Report data
@@ -302,7 +302,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
   // Exports
   exports: ExportModel[] = [];
-  isDeleteExportsForReport = true; // Wwhether to delete the exports that depend on a deleted report
+  isDeleteExportsForReport = true; // Whether to delete the exports that depend on a deleted report
 
   // Templates
   templates: TemplateDataExplorer[] = [];
@@ -527,7 +527,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       // console.log('Report state:', this.report);
     });
 
-    // Subscribe to report sub-title changes
+    // Subscribe to report subtitle changes
     this.subTitles$.subscribe(subTitles => {
       // Show first field plus a count of remaining fields, handle case of field label "Clicks (All) (insights)"
       let fieldsCleaned =
@@ -562,7 +562,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     });
   }
 
-  initSubscibeExports() {
+  initSubscribeExports() {
     // Get exports
     this.exportsData$
       .pipe(
@@ -620,7 +620,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
       // Custom formatters
       if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
-        // Dates were alredy formatted on Sheets side
+        // Dates were already formatted on Sheets side
       } else if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
         // Format currency
         valueFormatter = this.formatterMetricCurrency.bind(this);
@@ -699,7 +699,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label
     ).replace(' [collection]', '');
 
-    // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visibile
+    // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visible
     if (isShortened) {
       fieldNew = fieldNew.substr(0, 40);
     }
@@ -793,7 +793,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
 
   sortNatural() {
-    // Sort by group when showing all groups, or by name when showing a specfic group
+    // Sort by group when showing all groups, or by name when showing a specific group
     if (this.filterGroupId === '') {
       this.sortBy('group');
     } else {
@@ -1252,7 +1252,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       this.report.filters
     );
 
-    // Keep orginal owner when editing
+    // Keep original owner when editing
     let reportUserId = this.user.uid;
     if (this.reportEditState === 'edit') {
       const reportDefinition = this.reports.find(r => r.id === this.reportEditId);
@@ -1517,7 +1517,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       true
     );
 
-    // Log exeuction
+    // Log execution
     if (report.id) {
       this.store.dispatch(
         new LogReportExecution(

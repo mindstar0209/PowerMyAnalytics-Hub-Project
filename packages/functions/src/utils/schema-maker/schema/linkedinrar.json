@@ -11,44 +11,5 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
-  },
-  {
-    "name": "average_days_to_close",
-    "tables": ["businessManagerAccount, campaigns"],
-    "label": "Average Days To Close",
-    "description": "",
-    "formula": "AVG(averageDaysToClose)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER"
-    }
-  },
-  {
-    "name": "opportunity_win_rate",
-    "tables": ["businessManagerAccount, campaigns"],
-    "label": "Opportunity Win Rate",
-    "description": "",
-    "formula": "AVG(opportunityWinRate)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT"
-    }
-  },
-  {
-    "name": "lead_Conversion_Rate",
-    "tables": ["businessManagerAccount, campaigns"],
-    "label": "Lead Conversion Rate",
-    "description": "",
-    "formula": "AVG(leadConversionRate)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT"
-    }
   }
 ]

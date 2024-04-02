@@ -56,6 +56,8 @@ export class ShopifyAPIClient {
     };
   }
 
+  errorPattern = /Please try again in a couple minutes by refreshing the page/;
+
   private async asyncRequest(query: string): Promise<DataResponse> {
     const token = this.account.token;
 
@@ -76,6 +78,9 @@ export class ShopifyAPIClient {
       }
       if (e.response?.errors && e.response.errors.includes('Invalid API key')) {
         throw new httpErrors.Unauthorized(e.response.errors);
+      }
+      if (JSON.stringify(e).match(this.errorPattern)) {
+        throw new TryAgainSoonError(); // #4379
       }
       throw new Error(JSON.stringify(e));
     }
@@ -110,8 +115,7 @@ export class ShopifyAPIClient {
       text = await res.text();
       json = JSON.parse(text);
     } catch (e) {
-      const pattern = /Please try again in a couple minutes by refreshing the page/;
-      if (text.match(pattern)) {
+      if (text.match(this.errorPattern)) {
         throw new TryAgainSoonError(); // #4379
       } else {
         console.error('Received error from Shopify', text);

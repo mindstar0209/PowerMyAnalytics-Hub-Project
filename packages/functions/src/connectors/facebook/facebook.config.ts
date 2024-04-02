@@ -634,6 +634,7 @@ export const facebookInstagramFieldsV18Api: Dictionary<string> = {
   audience_gender_age: 'audience_age_gender',
 };
 
+// TODO: all commented metrics for facebook pages can be removed after 10-03-2024
 export const pageMetrics: TypedDictionary<FacebookPagesType, string[]> = {
   pages: [
     // 'page_content_activity_by_action_type_unique',

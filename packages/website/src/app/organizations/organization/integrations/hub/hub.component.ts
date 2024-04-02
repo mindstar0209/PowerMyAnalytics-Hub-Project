@@ -532,7 +532,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       // Show first field plus a count of remaining fields, handle case of field label "Clicks (All) (insights)"
       let fieldsCleaned =
         subTitles.fields.indexOf('(') > 0
-          ? subTitles.fields.substr(0, subTitles.fields.indexOf('(') - 1)
+          ? subTitles.fields.slice(0, subTitles.fields.indexOf('(') - 1)
           : subTitles.fields;
       const fieldsCount = subTitles.fields.replace('(All)', '').split('(').length - 2;
 
@@ -548,7 +548,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
         const sort =
           optionsCleaning[0].indexOf('(') > 0
-            ? optionsCleaning[0].substr(0, optionsCleaning[0].indexOf('(') - 1)
+            ? optionsCleaning[0].slice(0, optionsCleaning[0].indexOf('(') - 1)
             : optionsCleaning[0];
         const limit = optionsCleaning[1];
         optionsCleaned = sort + ' | ' + limit;
@@ -701,7 +701,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
     // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visible
     if (isShortened) {
-      fieldNew = fieldNew.substr(0, 40);
+      fieldNew = fieldNew.slice(0, 40);
     }
 
     return fieldNew;
@@ -1561,16 +1561,16 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       urlEnd = message.length - 1;
     }
 
-    this.requestErrorWithLink.url = message.substr(urlStart, urlEnd - urlStart + 1);
+    this.requestErrorWithLink.url = message.slice(urlStart, urlEnd - urlStart + 1);
     this.requestErrorWithLink.urlLabel = 'Click here for more information';
-    this.requestErrorWithLink.textBefore = message.substr(0, urlStart).replace(/ \| /g, '');
+    this.requestErrorWithLink.textBefore = message.slice(0, urlStart).replace(/ \| /g, '');
     this.requestErrorWithLink.textAfter =
-      urlEnd === message.length - 1 ? '' : message.substr(urlEnd, message.length - urlEnd);
+      urlEnd === message.length - 1 ? '' : message.slice(urlEnd, message.length - urlEnd);
 
     // Remove Execution ID
     const indexExecutionId = this.requestErrorWithLink.textAfter.indexOf('(Execution ID');
     if (indexExecutionId > -1) {
-      this.requestErrorWithLink.textAfter = this.requestErrorWithLink.textAfter.substr(0, indexExecutionId);
+      this.requestErrorWithLink.textAfter = this.requestErrorWithLink.textAfter.slice(0, indexExecutionId);
     }
   }
 

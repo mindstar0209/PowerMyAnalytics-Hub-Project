@@ -1,4 +1,4 @@
-import {Component, ElementRef, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, OnInit, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
@@ -103,7 +103,7 @@ interface ReportErrorWithLink {
   templateUrl: './hub.component.html',
   styleUrls: ['./hub.component.scss'],
 })
-export class HubSheetsComponent extends BaseComponent implements OnInit {
+export class HubSheetsComponent extends BaseComponent implements OnInit, AfterViewInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.auth.user) user$: Observable<UserModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
@@ -133,7 +133,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   reportCsvName = 'export';
 
   // Current organization and user
-  organizationId;
+  organizationId: string;
   connectionsCount = 0;
   user: UserModel;
   userIsOwner = false;
@@ -328,74 +328,14 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.initSubscribeReports();
     this.initSubscribeReportEdit();
 
-    this.initSubscibeExports();
-
     this.pmaService.snackbar = this.snackBar;
+  }
+  ngAfterViewInit() {
+    this.initSubscribeExports();
     this.reportsData$.subscribe(state => {
       if (state.isInitialized) this.loaderDialog.close();
     });
   }
-
-  initSubscribeReportEditIframe() {
-    this.loaderDialog = this.dialog.open(ProgressComponent, {
-      panelClass: 'custom-loading-dialog',
-    });
-    // Observable of sanitized iframe URL
-    this.sanitizedIframeUrl$ = this.user$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      map((user: UserModel) => {
-        // Sanitize the iframe URL
-        const url = this.iframeUrlOrigin + '/?platform=hub&apiKey=' + user.apiToken;
-        const urlSanitized = this.sanitizer.bypassSecurityTrustResourceUrl(url);
-        // console.log('iframe URL sanitized:', urlSanitized);
-        return urlSanitized;
-      }),
-      takeUntil(this.ngUnsubscribe)
-    );
-
-    // Listen for data posted by child iframe
-    window.addEventListener(
-      'message',
-      event => {
-        // Only trust data from a specific sender
-        if (event.origin !== this.iframeUrlOrigin) {
-          console.log('Received message from untrusted source:', event.origin);
-          return;
-        }
-
-        // Handle message from iframe, either a status update or report data
-        const messageData = JSON.parse(event.data);
-
-        if ('status' in messageData) {
-          switch (messageData.status) {
-            case 'requestStart':
-              this.requestState = 'requestStarted';
-              break;
-
-            case 'requestError':
-              // Report request error
-              this.requestState = 'requestError';
-              this.requestErrorMessage = 'Error: ' + messageData.message;
-              break;
-
-            case 'requestData':
-              // Report data received, acknowledge receipt
-              // console.log('Acknowledge receipt of report data');
-              (event.source as WindowProxy).postMessage('I received the report data. Thanks.', event.origin);
-
-              // Prepare report data
-              this.reportData = JSON.parse(event.data) as ReportData;
-              this.prepareData({} as ReportDefinitionModel);
-              this.requestState = 'requestData';
-              break;
-          }
-        }
-      },
-      false
-    );
-  }
-
   initSubscribeReports() {
     // Get current user
     this.user$
@@ -439,20 +379,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       )
       .subscribe();
 
-    // Get active connectors sorted alphabetically
-    this.connectors$
-      .pipe(
-        filter(state => state && state.isInitialized),
-        map(state => state.collection),
-        tap((connectors: ConnectorModel[]) => {
-          this.connectorsFiltered = connectors
-            .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
-            .sort((a, b) => (a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1));
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
-
     // Get reports and report groups
     this.reportsData$
       .pipe(
@@ -485,6 +411,20 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
           if (this.pageState === 'reportList') {
             this.filterReports();
           }
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
+
+    // Get active connectors sorted alphabetically
+    this.connectors$
+      .pipe(
+        filter(state => state && state.isInitialized),
+        map(state => state.collection),
+        tap((connectors: ConnectorModel[]) => {
+          this.connectorsFiltered = connectors
+            .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
+            .sort((a, b) => (a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1));
         }),
         takeUntil(this.ngUnsubscribe)
       )

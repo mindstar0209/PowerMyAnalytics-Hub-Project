@@ -635,6 +635,7 @@ export const facebookInstagramFieldsV18Api: Dictionary<string> = {
 };
 
 // TODO: all commented metrics for facebook pages can be removed after 10-03-2024
+// TODO: also revisit facebook.json (formulas)
 export const pageMetrics: TypedDictionary<FacebookPagesType, string[]> = {
   pages: [
     // 'page_content_activity_by_action_type_unique',

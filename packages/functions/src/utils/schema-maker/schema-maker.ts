@@ -78,9 +78,8 @@ const POST_EXTRA_COLUMNS = [
     description: 'Used by Power My Analytics to indicate whether lifetime data might be interpolated',
     dataType: 'BOOLEAN',
     semantics: {
-      conceptType: 'BOOLEAN',
+      conceptType: 'DIMENSION',
       semanticType: 'BOOLEAN',
-      semanticGroup: 'BOOLEAN',
     },
   },
   {
@@ -222,7 +221,7 @@ export class ConnectorSchema {
           column.semantics = {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY_HOUR', semanticGroup: 'DATETIME'};
         } else if (c.comments.has('boolean')) {
           column.dataType = 'BOOLEAN';
-          column.semantics = {conceptType: 'BOOLEAN', semanticType: 'BOOLEAN', semanticGroup: 'BOOLEAN'};
+          column.semantics = {conceptType: 'DIMENSION', semanticType: 'BOOLEAN'};
         } else if (type === 'text' || c.comments.has('dimension') || c.name.toLowerCase().endsWith('_id')) {
           column.semantics = {conceptType: 'DIMENSION', semanticType: type === 'text' ? 'TEXT' : 'NUMBER'};
 

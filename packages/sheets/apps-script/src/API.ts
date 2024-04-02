@@ -219,7 +219,8 @@ class API extends OAuth {
           );
         } else if (
           text.indexOf('Please try again in 30 seconds') > -1 ||
-          text.indexOf('Error: could not handle the request') > -1
+          text.indexOf('Error: could not handle the request') > -1 ||
+          text.indexOf('Query inactivity timeout') > -1
         ) {
           console.log('Sheets: ' + 'Retry request:', resCode, tries, text, url);
           tries++;
@@ -1597,5 +1598,5 @@ function isAdminUser() {
 }
 
 function getAppsScriptVersion() {
-  return '200'; // PRODUCTION: Change to the next deployed version of apps script
+  return '206'; // PRODUCTION: Change to the next deployed version of apps script
 }

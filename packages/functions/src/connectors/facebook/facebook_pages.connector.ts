@@ -278,7 +278,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         if (isCommentsOrShares) {
           fields.push('comments.limit(0).summary(true)');
           fields.push('shares');
-          metrics.push('post_activity_by_action_type');
+          // metrics.push('post_activity_by_action_type'); // deprecated $4485 // TODO: can be removed after 10-03-2024
         }
         const isReactions = !config.fields || config.fields.some(s => s.startsWith('on_post_'));
         if (isReactions) {

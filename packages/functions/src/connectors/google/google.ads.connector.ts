@@ -535,11 +535,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     ];
   }
 
-  utmUpdate(datum: any, finalUrl: string) {
+  utmUpdate(datum: any, utmUrl: string) {
     const utm: any = {};
     // destinationUrl not always contains utm data.
-    if (finalUrl && finalUrl.indexOf('utm_source') > -1) {
-      const params = new url.URLSearchParams(url.parse(finalUrl).query || undefined);
+    if (utmUrl && utmUrl.indexOf('utm_source') > -1) {
+      const queryParams = 'adgroup_name' in datum ? utmUrl : url.parse(utmUrl).query;
+      const params = new url.URLSearchParams(queryParams || undefined);
       utm.source = params.get('utm_source');
       utm.medium = params.get('utm_medium');
       utm.campaign = params.get('utm_campaign');
@@ -745,15 +746,21 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         req = await reportQuery(googleAdsSqlQueries[config.type]);
         res = req.data.results || [];
 
-        report = res.map((datum: any) => ({
-          campaign_id: datum.campaign.id,
-          ad_group_id: datum.adGroup.id,
-          adgroup_name: datum.adGroup.name,
-          adRotationMode: datum.adGroup.adRotationMode,
-          adgroup_status: datum.adGroup.status,
-          adgroup_type: datum.adGroup.type,
-          adGroupLabels: datum.adGroup.labels ? this.buildLabels(datum.adGroup.labels, labelsResources) : null,
-        }));
+        report = res.map((datum: any) => {
+          const adGroupData: any = {
+            campaign_id: datum.campaign.id,
+            ad_group_id: datum.adGroup.id,
+            adgroup_name: datum.adGroup.name,
+            adRotationMode: datum.adGroup.adRotationMode,
+            adgroup_status: datum.adGroup.status,
+            adgroup_type: datum.adGroup.type,
+            trackingUrlTemplate: datum.adGroup.trackingUrlTemplate,
+            adGroupLabels: datum.adGroup.labels ? this.buildLabels(datum.adGroup.labels, labelsResources) : null,
+          };
+
+          this.utmUpdate(adGroupData, adGroupData.trackingUrlTemplate);
+          return adGroupData;
+        });
 
         return new DataResponse(report, req.extras);
 

@@ -281,7 +281,7 @@ export abstract class Scheduler {
       const update = () =>
         trackerRef.transaction(value => {
           value--;
-          tracker = !value || value <= 0 ? null : value;
+          tracker = (!value || value <= 0) ? null : value;
           return tracker;
         });
       await retryPromise(update);

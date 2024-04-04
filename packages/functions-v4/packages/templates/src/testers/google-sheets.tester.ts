@@ -23,7 +23,7 @@ export class GoogleSheetsTemplateTester extends TemplateTester {
 
     // If not requesting a specific page, create separate tasks for each page in the spreadsheet
     if (!('page' in task)) {
-      const url = this.linkGoogleSheets + template.spreadsheetId + this.linkGoogleSheetsSuffix;
+      const url = template.url ?? (this.linkGoogleSheets + template.spreadsheetId + this.linkGoogleSheetsSuffix);
       console.log('Opening', url);
       await page.goto(url, {timeout: 60000});
       memoryLog('Page opened');
@@ -51,8 +51,8 @@ export class GoogleSheetsTemplateTester extends TemplateTester {
 
     // Navigate to sheet tab via URL
     if (template.tabs && template.tabs.length > pageIndex) {
-      const url =
-        this.linkGoogleSheets + template.spreadsheetId + this.linkGoogleSheetsSuffixPage + template.tabs[pageIndex];
+      const url = (template.url ??  this.linkGoogleSheets + template.spreadsheetId) +
+        this.linkGoogleSheetsSuffixPage + template.tabs[pageIndex];
       console.log('Opening', url);
       await page.goto(url, {timeout: 60000});
       memoryLog('Page opened');

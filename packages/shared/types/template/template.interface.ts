@@ -17,7 +17,7 @@ export interface Template {
   number?: number;
 
   // Data Studio template
-  templateId?: string;
+  templateId?: string; // DEPRECATED, now url is used de-facto (by Chris)
 
   // Google Sheets template
   spreadsheetId?: string;

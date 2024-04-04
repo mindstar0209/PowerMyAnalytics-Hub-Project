@@ -26,33 +26,37 @@ export class DataStudioTemplateTester extends TemplateTester {
     memoryLog('Browser page created');
     await inspectDeviceMemory();
 
-    const url = DATA_STUDIO_REPORT + template.templateId;
+    const url = template.url ?? (DATA_STUDIO_REPORT + template.templateId);
     console.log('Opening', url);
     await page.goto(url, {timeout: 60000});
-    await page.waitForSelector('.xap-nav-menu-content'); // Wait for full page load
+    await page.waitForSelector('ng2-report'); // Wait for full page load
     memoryLog('Page opened');
     await inspectDeviceMemory();
 
     const navPages = await page.$$('.xap-nav-item-label');
+    let pageIndex = 1;
+    let pageName = 'Main';
 
-    // If not requesting to screenshot a specific page, create separate tasks for each page in the report
-    if (!('page' in task)) {
-      await page.close();
+    if (navPages.length > 0) {
+      // If not requesting to screenshot a specific page, create separate tasks for each page in the report
+      if (!('page' in task)) {
+        await page.close();
 
-      return navPages.map((_, i) => {
-        const taskClone: Task = {...task};
-        taskClone.page = i;
-        return taskClone;
-      });
+        return navPages.map((_, i) => {
+          const taskClone: Task = {...task};
+          taskClone.page = i;
+          return taskClone;
+        });
+      }
+
+      // When requesting a specific page, navigate to it, and take a screenshot
+      pageName = await this.getInnerText(navPages[task.page]);
+      pageIndex = task.page + 1;
+
+      await page.$eval(`.xap-nav-menu-content div.ng-star-inserted:nth-of-type(${pageIndex})`, nav =>
+        (nav.children[0].children[0] as any).click()
+      );
     }
-
-    // When requesting a specific page, navigate to it, and take a screenshot
-    const pageName = await this.getInnerText(navPages[task.page]);
-    const pageIndex = task.page + 1;
-
-    await page.$eval(`.xap-nav-menu-content div.ng-star-inserted:nth-of-type(${pageIndex})`, nav =>
-      (nav.children[0].children[0] as any).click()
-    );
 
     await page.addStyleTag({content: this.style});
     await wait(5000); // initial wait for angular to load the page

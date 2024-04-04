@@ -1,7 +1,12 @@
 import fetch from 'node-fetch';
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {
+  AsyncDataResponse,
+  DataResponse,
+  PaginationComplexResponse,
+} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {TheTradeDeskAccount, TheTradeDeskAdvertiser} from '../thetradedesk.account';
 import {wait} from '@pma/shared/utils/wait/wait';
+import {RemoteUnZipper} from '@pma-functions/utils-zip/src/remote';
 
 export class TheTradeDeskAPIClient {
   apiUrl = 'https://api.thetradedesk.com/v3/';
@@ -31,7 +36,7 @@ export class TheTradeDeskAPIClient {
         extras.push(new PaginationComplexResponse({PageStartIndex: newOffset}));
       }
     }
-    return new DataResponse(json.Result, extras);
+    return new DataResponse(json, extras);
   }
 
   async requestSync(path: string, body: any = {}) {
@@ -42,7 +47,7 @@ export class TheTradeDeskAPIClient {
         body.PageStartIndex = pagination.page;
       }
       const response = await this.request(path, body);
-      data = data.concat(response.data);
+      data = data.concat(response.data.Result);
       pagination = response.extras.length > 0 ? response.extras[0] : null;
     }
     return data;
@@ -111,13 +116,46 @@ export class TheTradeDeskAPIClient {
     return new DataResponse(req.data, req.extras);
   }
 
-  async insightsReport(campaignIds: string[]) {
+  async insightsReport(body: any) {
     // https://partner.thetradedesk.com/v3/portal/api/ref/get-campaign-campaignid-metrics
-    let data: any = [];
-    for (const campaignId of campaignIds) {
-      const response = await this.insightsRequest(campaignId);
-      data = data.concat(response.data);
-    }
-    return data;
+    const response = await this.request('myreports/reportschedule', body);
+    // response.data.ReportScheduleId = '46205397';
+    return new AsyncDataResponse(response.data.ReportScheduleId);
+  }
+
+  async getReportStatus(reportId: string) {
+    const body = {
+      PageStartIndex: 0,
+      PageSize: 1000,
+      AdvertiserIds: ['kymqvpi'],
+      ReportScheduleIds: [reportId],
+    };
+    await wait(10000);
+    const req = await this.request('myreports/reportexecution/query/advertisers', body);
+    console.log('status', req.data);
+    return req.data.Result[0];
+  }
+
+  async downloadReport(reportStatus: any) {
+    console.log('reportStatusreportStatus', reportStatus);
+
+    const downloadUrl = reportStatus.ReportDeliveries[0].DownloadURL; // v3
+    // if (reportStatus.location) {
+    //   // v2
+    //   const res = await fetch(reportStatus.location, {
+    //     headers: {
+    //       'Amazon-Advertising-API-ClientId': this.account.token.clientId,
+    //       'Amazon-Advertising-API-Scope': config.profile_id,
+    //       Authorization: 'Bearer ' + this.account.token.access_token,
+    //     },
+    //     redirect: 'manual',
+    //   });
+    //
+    //   downloadUrl = res.headers.get('location');
+    // }
+    const content = await new RemoteUnZipper(downloadUrl as string, 'gz').load();
+    console.info('done downloading');
+
+    return JSON.parse(content as string);
   }
 }

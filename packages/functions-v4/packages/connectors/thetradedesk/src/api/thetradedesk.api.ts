@@ -6,7 +6,7 @@ import {
 } from '@pma-functions/connectors-base/src/data-response/data-response';
 import {TheTradeDeskAccount, TheTradeDeskAdvertiser} from '../thetradedesk.account';
 import {wait} from '@pma/shared/utils/wait/wait';
-import {RemoteUnZipper} from '@pma-functions/utils-zip/src/remote';
+import {convertTSVToJSON, reportSchedulerBody} from '../connectors/thetradedesk/constants';
 
 export class TheTradeDeskAPIClient {
   apiUrl = 'https://api.thetradedesk.com/v3/';
@@ -79,7 +79,6 @@ export class TheTradeDeskAPIClient {
   async partner() {
     // https://partner.thetradedesk.com/v3/portal/api/ref/post-partner-query
     const res = await this.request('partner/query', {PageStartIndex: 0, PageSize: 1000});
-    console.log(res);
     return res.data[0];
   }
 
@@ -109,6 +108,13 @@ export class TheTradeDeskAPIClient {
     }));
   }
 
+  async createSchedulerReport(advertiserIds: string[]) {
+    reportSchedulerBody.AdvertiserFilters = advertiserIds;
+    const req = await this.request('/myreports/reportschedule', reportSchedulerBody);
+    console.log('ReportScheduleId', req);
+    return req.data.ReportScheduleId;
+  }
+
   async baseReport(path: string, body: any) {
     // https://partner.thetradedesk.com/v3/portal/api/ref/post-campaign-query-advertiser
     const req = await this.request(path + '/query/advertiser', body);
@@ -116,11 +122,9 @@ export class TheTradeDeskAPIClient {
     return new DataResponse(req.data, req.extras);
   }
 
-  async insightsReport(body: any) {
+  async insightsReport(scheduleId: any) {
     // https://partner.thetradedesk.com/v3/portal/api/ref/get-campaign-campaignid-metrics
-    const response = await this.request('myreports/reportschedule', body);
-    // response.data.ReportScheduleId = '46205397';
-    return new AsyncDataResponse(response.data.ReportScheduleId);
+    return new AsyncDataResponse(scheduleId);
   }
 
   async getReportStatus(reportId: string) {
@@ -130,7 +134,7 @@ export class TheTradeDeskAPIClient {
       AdvertiserIds: ['kymqvpi'],
       ReportScheduleIds: [reportId],
     };
-    await wait(10000);
+    await wait(1000);
     const req = await this.request('myreports/reportexecution/query/advertisers', body);
     console.log('status', req.data);
     return req.data.Result[0];
@@ -139,23 +143,14 @@ export class TheTradeDeskAPIClient {
   async downloadReport(reportStatus: any) {
     console.log('reportStatusreportStatus', reportStatus);
 
-    const downloadUrl = reportStatus.ReportDeliveries[0].DownloadURL; // v3
-    // if (reportStatus.location) {
-    //   // v2
-    //   const res = await fetch(reportStatus.location, {
-    //     headers: {
-    //       'Amazon-Advertising-API-ClientId': this.account.token.clientId,
-    //       'Amazon-Advertising-API-Scope': config.profile_id,
-    //       Authorization: 'Bearer ' + this.account.token.access_token,
-    //     },
-    //     redirect: 'manual',
-    //   });
-    //
-    //   downloadUrl = res.headers.get('location');
-    // }
-    const content = await new RemoteUnZipper(downloadUrl as string, 'gz').load();
-    console.info('done downloading');
+    const downloadUrl = reportStatus.ReportDeliveries[0].DownloadURL;
 
-    return JSON.parse(content as string);
+    const res = await fetch(downloadUrl, {headers: {'TTD-Auth': this.account.token.Token}});
+
+    console.info('done downloading');
+    const text = await res.text();
+    const data = await convertTSVToJSON(text);
+
+    return new DataResponse(data);
   }
 }

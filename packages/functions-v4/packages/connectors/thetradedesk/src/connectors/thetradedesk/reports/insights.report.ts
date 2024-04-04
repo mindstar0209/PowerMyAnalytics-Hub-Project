@@ -6,7 +6,7 @@ import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as httpErrors from 'http-errors';
 import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 export interface TheTradeDeskReportConfig extends ReportDataConfig {
   advertiser_id: string;
 }
@@ -46,7 +46,7 @@ export class TheTradeDeskInsightsReport extends DateInvariantConnectorReport<The
     if (status === 'Complete') {
       return reportStatus;
     }
-    if (status === 'Pending') {
+    if (status === 'Pending' || status === 'InProgress') {
       return false;
     }
 
@@ -61,26 +61,12 @@ export class TheTradeDeskInsightsReport extends DateInvariantConnectorReport<The
     reportStatus: any
   ) {
     const client = TheTradeDeskAuth.getClient(account);
+
     const report = await client.downloadReport(reportStatus);
-    console.log(report);
-    return new DataResponse(report);
-    // return report.map((campaign: any) => {
-    //   campaign.date = campaign.GoalInfo?.LastCalculatedAt ?? toShortISO(new Date());
-    //   campaign.Impressions = campaign.GoalInfo?.Impressions ?? 0;
-    //   campaign.CPM = campaign.GoalInfo?.CPMInAdvertiserCurrency?.Amount ?? 0;
-    //   campaign.CPC = campaign.GoalInfo?.CPCInAdvertiserCurrency?.Amount ?? 0;
-    //   campaign.CPA = campaign.GoalInfo?.CPAInAdvertiserCurrency?.Amount ?? 0;
-    //   campaign.CPCV = campaign.GoalInfo?.CPCVInAdvertiserCurrency?.Amount ?? 0;
-    //   campaign.VCR = campaign.GoalInfo?.VCRInPercent?.Amount ?? 0;
-    //   campaign.Spend = campaign.Pacing?.CurrentSpendInAdvertiserCurrency ?? 0;
-    //
-    //   delete campaign.CampaignFlightId;
-    //   // TODO delete only when we know how to fetch all of the metrics the displayed in the UI
-    //   // if (campaign.GoalInfo) delete campaign.GoalInfo;
-    //   // if (campaign.Pacing) delete campaign.Pacing;
-    //
-    //   return campaign;
-    // });
+    return report.map((datum: any) => {
+      const fixed = fixKeysName(datum);
+      return fixed;
+    });
   }
 
   async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskReportConfig) {
@@ -88,27 +74,9 @@ export class TheTradeDeskInsightsReport extends DateInvariantConnectorReport<The
     if (!adAccount) {
       throw new httpErrors.BadRequest('Advertiser not found');
     }
-
     const client = TheTradeDeskAuth.getClient(account);
-    const body = {
-      ReportDateFormat: 'International',
-      ReportDateRange: 'Last7Days',
-      ReportFileFormat: 'ExcelPivot',
-      ReportFrequency: 'Daily',
-      ReportNumericFormat: 'International',
-      ReportScheduleName: 'PMA - ReportScheduleName',
-      ReportTemplateId: '16353',
-      TimeZone: 'UTC',
-      AdvertiserFilters: ['zozgs26'],
-      reportScheduleId: '77777',
-      reportScheduleStatus: 'Disabled',
-      LookbackDays: 1,
-      IsCompleted: true,
-      IncludeHeaders: true,
-      scheduleStartDate: '2024-03-31',
-    };
 
-    return client.insightsReport(body);
+    return client.insightsReport(account.schedulerId);
   }
 
   queries(account: TheTradeDeskAccount): Dictionary[] {

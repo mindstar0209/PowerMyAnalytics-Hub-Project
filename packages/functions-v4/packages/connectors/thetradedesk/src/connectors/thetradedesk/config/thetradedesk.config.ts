@@ -3,6 +3,7 @@ import {TheTradeDeskAccount} from '../../../thetradedesk.account';
 import {accountsService} from '@pma-functions/core/src/services';
 import {TheTradeDeskAPIClient} from '../../../api/thetradedesk.api';
 import {ConfigItem} from '@pma/shared/types/connector';
+import {md5} from 'js-md5';
 
 export class TheTradeDeskConnectorConfig extends ConnectorConfig {
   mainKeys = ['advertiser_id'];
@@ -13,7 +14,19 @@ export class TheTradeDeskConnectorConfig extends ConnectorConfig {
     let advertisers = account.advertisers ?? [];
     if (live ?? advertisers) {
       advertisers = await client.getAdvertisers(account);
-      await accountsService.update(accountsService.id(account), {advertisers});
+      const advertisersIds = advertisers.map((ad: any) => {
+        return ad.id;
+      });
+
+      const advertisersIdsHash = md5(JSON.stringify(advertisersIds));
+      let schedulerId = account.schedulerId;
+
+      if (advertisersIdsHash !== account.advertisersIdHash || !schedulerId) {
+        schedulerId = await client.createSchedulerReport(advertisersIds);
+        console.log('schedulerId', schedulerId);
+      }
+
+      await accountsService.update(accountsService.id(account), {advertisersIdsHash, schedulerId, advertisers});
     }
     return [
       {

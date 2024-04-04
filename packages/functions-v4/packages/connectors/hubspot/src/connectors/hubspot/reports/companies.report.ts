@@ -1,5 +1,4 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubSpotDefaultProperties, HubSpotReportDataConfig} from '../constants';
@@ -18,15 +17,13 @@ export class HubspotCompaniesReport extends LifetimeConnectorReport<HubspotAccou
     const customProperties: string[] = account.customproperties
       ? account.customproperties[this.type].map(p => p.name)
       : [];
+    const customPropertiesSet: Set<string> = new Set(customProperties);
 
     const properties: string[] = HubSpotDefaultProperties[this.type].concat(customProperties);
 
-    const req = await client.companies(properties, config?.page);
+    const companies = await client.companies(properties, config?.page);
 
-    const companies = req.data.results;
-    const customPropertiesSet: Set<string> = new Set(customProperties);
-
-    const report = companies
+    return companies
       .map((c: any) => c.properties)
       .map((datum: any) => {
         datum.date = datum.createdate;
@@ -35,9 +32,13 @@ export class HubspotCompaniesReport extends LifetimeConnectorReport<HubspotAccou
         delete datum.hs_object_id;
         delete datum.name;
         datum.custom = collectCustomProperties(datum, customPropertiesSet);
-        return datum;
-      });
 
-    return new DataResponse(report, req.extras, account.timezone);
+        // `total_revenue` includes numbers like '2939772.38559827509'
+        if (datum.total_revenue) {
+          datum.total_revenue = parseFloat(datum.total_revenue);
+        }
+
+        return datum;
+      }).tz(account.timezone);
   }
 }

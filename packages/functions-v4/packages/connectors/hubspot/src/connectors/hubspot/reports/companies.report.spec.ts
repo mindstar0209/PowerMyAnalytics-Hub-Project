@@ -62,7 +62,7 @@ describe('HubspotCompaniesReport', () => {
   );
 
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse({results: []}));
+    setupMockReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 
@@ -72,7 +72,7 @@ describe('HubspotCompaniesReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse({results: []}, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
@@ -102,5 +102,15 @@ describe('HubspotCompaniesReport', () => {
 
     expect(company).not.toHaveProperty('hs_object_id');
     expect(company).not.toHaveProperty('name');
+  });
+
+  it('should parse long floats', async () => {
+    setupMockReport(() => new DataResponse([{properties: {total_revenue: '2939772.38559827509'}}]));
+
+    const res = await report.report(account, dateRange, config);
+    const contact = res.data[0];
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(contact.total_revenue).toEqual(2939772.385598275);
   });
 });

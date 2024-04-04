@@ -1,5 +1,4 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {HubspotAccount} from '../../../hubspot.account';
 import {HubSpotAuth} from '../../../auth/hubspot.auth';
@@ -43,14 +42,12 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
     if (customPropertiesLength + propertiesLength <= 15012) {
       properties = HubSpotDefaultProperties[this.type].concat(customProperties);
     }
-
-    const req = await client.contacts(properties.join(','), config?.page);
-
-    const contacts = req.data.results;
     const customPropertiesSet = new Set(customProperties);
     const contactStages = account.contactStages || {};
 
-    const report = contacts
+    const contacts = await client.contacts(properties.join(','), config?.page);
+
+    return contacts
       .map((c: any) => c.properties)
       .map((datum: any, index: number) => {
         const fixed: any = {};
@@ -79,12 +76,8 @@ export class HubspotContactsReport extends LifetimeConnectorReport<HubspotAccoun
         fixed.hubspot_owner = owners[fixed.hubspot_owner_id];
         fixed.hs_persona = contactPersona[fixed.hs_persona];
 
-        delete contacts[index]; // clean memory
-
         return fixed;
-      });
-
-    return new DataResponse(report, req.extras, account.timezone);
+      }).tz(account.timezone);
   }
 
   datesConfig() {

@@ -24,7 +24,7 @@ describe('HubspotContactsReport', () => {
   let report: HubspotContactsReport;
   let dateRange: DateRange;
   let config: HubSpotReportDataConfig;
-  let data: Dictionary;
+  let data: DataResponse;
   let reportSpy: jest.SpyInstance;
 
   beforeEach(() => {
@@ -64,7 +64,7 @@ describe('HubspotContactsReport', () => {
   );
 
   it('should get an empty report', async () => {
-    setupMockReport(() => new DataResponse({results: []}));
+    setupMockReport(() => new DataResponse([]));
 
     const res = await report.report(account, dateRange, config);
 
@@ -74,7 +74,7 @@ describe('HubspotContactsReport', () => {
   it('should pass extras', async () => {
     const extras = [new PaginationComplexResponse(2000)];
 
-    const reportSpyOn = setupMockReport(() => new DataResponse({results: []}, extras));
+    const reportSpyOn = setupMockReport(() => new DataResponse([], extras));
 
     const res = await report.report(account, dateRange, {...config, page: 1000});
 
@@ -87,9 +87,9 @@ describe('HubspotContactsReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    const contact = res.data[0];
-
     expect(res.data.length).toBeGreaterThan(0);
+
+    const contact = res.data[0];
     expect(contact.date).toEqual('2017-12-07T12:27:00.312Z');
     expect(contact.custom).toBeDefined();
     expect(contact.hubspot_owner_id).toEqual('1234');
@@ -101,10 +101,9 @@ describe('HubspotContactsReport', () => {
     setupMockReport(() => data);
 
     const res = await report.report(account, dateRange, config);
-    const contact = res.data[0];
 
     expect(res.data.length).toBeGreaterThan(0);
-    expect(typeof contact.total_revenue).toBe('number');
+    expect(typeof res.data[0].total_revenue).toBe('number');
   });
 
   it('lifecycle stage should replaced with label', async () => {
@@ -112,10 +111,8 @@ describe('HubspotContactsReport', () => {
     account.contactStages = {47026204: 'Audience'};
 
     const res = await report.report(account, dateRange, config);
-    const contact = res.data[0];
-
     expect(res.data.length).toBeGreaterThan(0);
-    expect(contact.lifecyclestage).toEqual('Audience');
+    expect(res.data[0].lifecyclestage).toEqual('Audience');
   });
 
   it('should not contain deleted fields', async () => {

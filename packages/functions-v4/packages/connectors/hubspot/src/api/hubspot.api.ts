@@ -211,11 +211,12 @@ export class HubspotAPIClient {
 
   async companies(properties: any, page: any) {
     // https://developers.hubspot.com/docs/api/crm/companies
-    return this.request('crm/v3/objects/companies', {
+    const companies = await this.request('crm/v3/objects/companies', {
       properties: properties,
       limit: 100,
       after: page || 0,
     });
+    return new DataResponse(companies.data.results, companies.extras);
   }
 
   async emailStatistics(page: any) {
@@ -295,11 +296,12 @@ export class HubspotAPIClient {
 
   async contacts(properties: any, page: any) {
     // https://developers.hubspot.com/docs/api/crm/contacts
-    return this.request('crm/v3/objects/contacts', {
+    const contacts = await this.request('crm/v3/objects/contacts', {
       properties: properties,
       limit: 100,
       after: page || 0,
     });
+    return new DataResponse(contacts.data.results, contacts.extras);
   }
 
   async pagesTotal(start: string, end: string) {

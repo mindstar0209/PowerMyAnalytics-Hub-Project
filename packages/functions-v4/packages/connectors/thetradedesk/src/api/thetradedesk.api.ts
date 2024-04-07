@@ -1,5 +1,9 @@
 import fetch from 'node-fetch';
-import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {
+  AsyncDataResponse,
+  DataResponse,
+  PaginationComplexResponse,
+} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {TheTradeDeskAccount, TheTradeDeskAdvertiser} from '../thetradedesk.account';
 import {convertTSVToJSON, reportSchedulerBody} from '../connectors/thetradedesk/constants';
 import {dayTime} from '@pma/shared/utils/date/date';
@@ -92,6 +96,10 @@ export class TheTradeDeskAPIClient {
     const req = await this.request(path + '/query/advertiser', body);
 
     return new DataResponse(req.data.Result, req.extras);
+  }
+
+  async insightsReport(schedulerId: string) {
+    return new AsyncDataResponse(schedulerId);
   }
 
   async getReportStatus(reportId: string, advertiserId: string) {

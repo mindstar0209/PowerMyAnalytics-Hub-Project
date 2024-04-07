@@ -5,7 +5,6 @@ import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
 import * as httpErrors from 'http-errors';
 import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
-import {AsyncDataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {TheTradeDeskReportConfig} from './_baseReport';
 
@@ -91,7 +90,11 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
 
   async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskReportConfig) {
     // https://partner.thetradedesk.com/v3/portal/api/ref/post-myreports-reportexecution-query-advertisers
-    return new AsyncDataResponse(account.schedulerId);
+    // return new AsyncDataResponse(account.schedulerId);
+    const client = TheTradeDeskAuth.getClient(account);
+    const schedulerId = account.schedulerId ?? '';
+
+    return await client.insightsReport(schedulerId);
   }
 
   // we can create task for all the client advertisers using one advertiser id

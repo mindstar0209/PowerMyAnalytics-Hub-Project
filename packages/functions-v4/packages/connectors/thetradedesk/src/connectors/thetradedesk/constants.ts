@@ -1,7 +1,7 @@
 import csvtojson from 'csvtojson';
 import {toShortISO} from '@pma/shared/utils/date/date';
 
-export async function convertTSVToJSON(text: any) {
+export async function convertTSVToJSON(text: string) {
   try {
     return csvtojson({
       delimiter: '\t', // Specify tab as the delimiter

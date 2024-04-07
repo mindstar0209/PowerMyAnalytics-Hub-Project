@@ -31,12 +31,15 @@ export class TheTradeDeskConnectorConfig extends ConnectorConfig {
       let schedulerId = account.schedulerId;
 
       if (advertisersIdsHash !== account.advertisersIdHash || !schedulerId) {
+        if (schedulerId) {
+          await client.deleteSchedulerReport(schedulerId);
+        }
         schedulerId = await client.createSchedulerReport(advertisersIds);
-        console.log('schedulerId', schedulerId);
       }
 
       await accountsService.update(accountsService.id(account), {advertisersIdsHash, schedulerId, advertisers});
     }
+
     return [
       {
         type: 'SELECT_MULTIPLE',

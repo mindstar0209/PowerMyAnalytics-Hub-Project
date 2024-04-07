@@ -1,5 +1,11 @@
 import expect from 'expect';
-import {equallySplitDateRange, equallySplitTime, splitDateRange, validateDateRange} from './split-date-range';
+import {
+  canSplitTime,
+  equallySplitDateRange,
+  equallySplitTime,
+  splitDateRange,
+  validateDateRange,
+} from './split-date-range';
 import {toShortISO} from '@pma/shared/utils/date/date';
 
 describe('Date Array', () => {
@@ -209,5 +215,30 @@ describe('Date Validation', () => {
     expect(first.end).toEqual(new Date('2024-03-19T12:00:00.000Z'));
     expect(second.start).toEqual(new Date('2024-03-19T12:00:00.000Z'));
     expect(second.end).toEqual(new Date('2024-03-19T23:59:59.999Z'));
+  });
+
+  it('should allow to split time up to 1 mill second', () => {
+    const dateRange = {
+      start: new Date('2024-03-19T12:00:00.000Z'),
+      end: new Date('2024-03-19T12:00:00.001Z'),
+    };
+
+    expect(canSplitTime(dateRange)).toBeTruthy();
+  });
+
+  it('should should split 1 second', () => {
+    const dateRange = {
+      start: new Date('2024-03-19T12:00:01.000Z'),
+      end: new Date('2024-03-19T12:00:02.000Z'),
+    };
+
+    const result = equallySplitTime(dateRange);
+    const first = result[0];
+    const second = result[1];
+
+    expect(first.start).toEqual(dateRange.start);
+    expect(first.end).toEqual(new Date('2024-03-19T12:00:01.500Z'));
+    expect(second.start).toEqual(new Date('2024-03-19T12:00:01.500Z'));
+    expect(second.end).toEqual(new Date('2024-03-19T12:00:02.000Z'));
   });
 });

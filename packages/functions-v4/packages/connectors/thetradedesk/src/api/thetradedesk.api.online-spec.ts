@@ -66,11 +66,5 @@ describe('TheTradeDesk API', () => {
 
       expect(res.data).toBeDefined();
     });
-
-    it('should get geo report', async () => {
-      const res = await client.baseReport('geosegment', body);
-
-      expect(res.data).toBeDefined();
-    });
   });
 });

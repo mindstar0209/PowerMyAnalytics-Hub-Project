@@ -1,7 +1,8 @@
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {TheTradeDeskAccount, TheTradeDeskAdvertiser} from '../thetradedesk.account';
-import {wait} from '@pma/shared/utils/wait/wait';
+import {convertTSVToJSON, reportSchedulerBody} from '../connectors/thetradedesk/constants';
+import {dayTime} from '@pma/shared/utils/date/date';
 
 export class TheTradeDeskAPIClient {
   apiUrl = 'https://api.thetradedesk.com/v3/';
@@ -31,7 +32,7 @@ export class TheTradeDeskAPIClient {
         extras.push(new PaginationComplexResponse({PageStartIndex: newOffset}));
       }
     }
-    return new DataResponse(json.Result, extras);
+    return new DataResponse(json, extras);
   }
 
   async requestSync(path: string, body: any = {}) {
@@ -42,40 +43,16 @@ export class TheTradeDeskAPIClient {
         body.PageStartIndex = pagination.page;
       }
       const response = await this.request(path, body);
-      data = data.concat(response.data);
+      data = data.concat(response.data.Result);
       pagination = response.extras.length > 0 ? response.extras[0] : null;
     }
     return data;
   }
 
-  async insightsRequest(campaignId: string, backoffPower = -1): Promise<any> {
-    const url = `${this.apiUrl}campaign/${campaignId}/metrics`;
-    console.info('requesting The Trade Desk', this.account.token, url);
-
-    if (backoffPower > -1) {
-      const waitSeconds = Math.pow(2, backoffPower) * 1000;
-      console.log('Waiting', waitSeconds, 'seconds');
-      await wait(waitSeconds); // Exponential backoff https://partner.thetradedesk.com/v3/portal/api/doc/RateLimits
-    }
-
-    const res = await fetch(url, {headers: {'TTD-Auth': this.account.token.Token}});
-    const json = await res.json();
-
-    const shouldRetry = json.Message === 'Too Many Requests';
-    if (shouldRetry && backoffPower <= 4) {
-      // Try again
-      console.warn('Retrying -', json.Message);
-      return this.insightsRequest(campaignId, backoffPower + 1);
-    }
-
-    return new DataResponse(json);
-  }
-
   async partner() {
     // https://partner.thetradedesk.com/v3/portal/api/ref/post-partner-query
     const res = await this.request('partner/query', {PageStartIndex: 0, PageSize: 1000});
-    console.log(res);
-    return res.data[0];
+    return res.data.Result[0];
   }
 
   async getAdvertisers(account: TheTradeDeskAccount): Promise<TheTradeDeskAdvertiser[]> {
@@ -85,39 +62,62 @@ export class TheTradeDeskAPIClient {
       PartnerId: account.id,
     });
 
-    const advertiserIdsMap: any = {};
-    for (const advertiser of advertisers) {
-      const advertiserCampaigns = await this.requestSync('campaign/query/advertiser', {
-        PageStartIndex: 0,
-        PageSize: 10000,
-        AdvertiserId: advertiser.AdvertiserId,
-      });
-
-      advertiserIdsMap[advertiser.AdvertiserId] = advertiserCampaigns.map((c: any) => c.CampaignId);
-    }
-
     return advertisers.map((a: any) => ({
       id: a.AdvertiserId,
       name: a.AdvertiserName,
       currency: a.CurrencyCode,
-      campaignIds: advertiserIdsMap[a.AdvertiserId],
     }));
+  }
+
+  async createSchedulerReport(advertiserIds: string[]) {
+    // https://partner.thetradedesk.com/v3/portal/reds/doc/AggregatedReports#create-report-schedules
+    reportSchedulerBody.AdvertiserFilters = advertiserIds;
+    const req = await this.request('/myreports/reportschedule', reportSchedulerBody);
+
+    return req.data.ReportScheduleId;
+  }
+
+  async deleteSchedulerReport(schedulerId: string) {
+    // https://partner.thetradedesk.com/v3/portal/api/ref/delete-myreports-reportschedule-scheduleid
+    await fetch(`https://api.thetradedesk.com/v3/myreports/reportschedule/${schedulerId}`, {
+      headers: {
+        'TTD-Auth': this.account.token.Token,
+      },
+      method: 'DELETE',
+    });
   }
 
   async baseReport(path: string, body: any) {
     // https://partner.thetradedesk.com/v3/portal/api/ref/post-campaign-query-advertiser
     const req = await this.request(path + '/query/advertiser', body);
 
-    return new DataResponse(req.data, req.extras);
+    return new DataResponse(req.data.Result, req.extras);
   }
 
-  async insightsReport(campaignIds: string[]) {
-    // https://partner.thetradedesk.com/v3/portal/api/ref/get-campaign-campaignid-metrics
-    let data: any = [];
-    for (const campaignId of campaignIds) {
-      const response = await this.insightsRequest(campaignId);
-      data = data.concat(response.data);
-    }
-    return data;
+  async getReportStatus(reportId: string, advertiserId: string) {
+    const body = {
+      PageStartIndex: 0,
+      PageSize: 1000,
+      AdvertiserIds: [advertiserId],
+      ReportScheduleIds: [reportId],
+      ExecutionSpansStartDate: new Date(Date.now() - dayTime),
+    };
+
+    // https://partner.thetradedesk.com/v3/portal/api/ref/post-myreports-reportexecution-query-advertisers
+    const req = await this.request('myreports/reportexecution/query/advertisers', body);
+
+    // get the newest report data
+    return req.data.Result[0];
+  }
+
+  async downloadReport(reportStatus: any) {
+    const downloadUrl = reportStatus.ReportDeliveries[0].DownloadURL;
+    const res = await fetch(downloadUrl, {headers: {'TTD-Auth': this.account.token.Token}});
+    console.info('done downloading');
+
+    const text = await res.text();
+    const data = await convertTSVToJSON(text);
+
+    return new DataResponse(data);
   }
 }

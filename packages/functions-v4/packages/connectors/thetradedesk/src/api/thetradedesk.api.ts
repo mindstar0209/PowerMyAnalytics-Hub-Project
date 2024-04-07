@@ -1,12 +1,9 @@
 import fetch from 'node-fetch';
-import {
-  AsyncDataResponse,
-  DataResponse,
-  PaginationComplexResponse,
-} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {TheTradeDeskAccount, TheTradeDeskAdvertiser} from '../thetradedesk.account';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {convertTSVToJSON, reportSchedulerBody} from '../connectors/thetradedesk/constants';
+import {dayTime} from '@pma/shared/utils/date/date';
 
 export class TheTradeDeskAPIClient {
   apiUrl = 'https://api.thetradedesk.com/v3/';
@@ -79,7 +76,7 @@ export class TheTradeDeskAPIClient {
   async partner() {
     // https://partner.thetradedesk.com/v3/portal/api/ref/post-partner-query
     const res = await this.request('partner/query', {PageStartIndex: 0, PageSize: 1000});
-    return res.data[0];
+    return res.data.Result[0];
   }
 
   async getAdvertisers(account: TheTradeDeskAccount): Promise<TheTradeDeskAdvertiser[]> {
@@ -89,22 +86,10 @@ export class TheTradeDeskAPIClient {
       PartnerId: account.id,
     });
 
-    const advertiserIdsMap: any = {};
-    for (const advertiser of advertisers) {
-      const advertiserCampaigns = await this.requestSync('campaign/query/advertiser', {
-        PageStartIndex: 0,
-        PageSize: 10000,
-        AdvertiserId: advertiser.AdvertiserId,
-      });
-
-      advertiserIdsMap[advertiser.AdvertiserId] = advertiserCampaigns.map((c: any) => c.CampaignId);
-    }
-
     return advertisers.map((a: any) => ({
       id: a.AdvertiserId,
       name: a.AdvertiserName,
       currency: a.CurrencyCode,
-      campaignIds: advertiserIdsMap[a.AdvertiserId],
     }));
   }
 
@@ -119,22 +104,18 @@ export class TheTradeDeskAPIClient {
     // https://partner.thetradedesk.com/v3/portal/api/ref/post-campaign-query-advertiser
     const req = await this.request(path + '/query/advertiser', body);
 
-    return new DataResponse(req.data, req.extras);
+    return new DataResponse(req.data.Result, req.extras);
   }
 
-  async insightsReport(scheduleId: any) {
-    // https://partner.thetradedesk.com/v3/portal/api/ref/get-campaign-campaignid-metrics
-    return new AsyncDataResponse(scheduleId);
-  }
-
-  async getReportStatus(reportId: string) {
+  async getReportStatus(reportId: string, advertiserId: string) {
     const body = {
       PageStartIndex: 0,
       PageSize: 1000,
-      AdvertiserIds: ['kymqvpi'],
+      AdvertiserIds: [advertiserId],
       ReportScheduleIds: [reportId],
+      ExecutionSpansStartDate: new Date(Date.now() - dayTime),
     };
-    await wait(1000);
+
     const req = await this.request('myreports/reportexecution/query/advertisers', body);
     console.log('status', req.data);
     return req.data.Result[0];

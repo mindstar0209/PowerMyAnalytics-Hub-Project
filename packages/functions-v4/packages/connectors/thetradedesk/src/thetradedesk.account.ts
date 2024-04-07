@@ -10,5 +10,4 @@ export interface TheTradeDeskAdvertiser {
   id: string;
   name: string;
   currency: string;
-  campaignIds: string[];
 }

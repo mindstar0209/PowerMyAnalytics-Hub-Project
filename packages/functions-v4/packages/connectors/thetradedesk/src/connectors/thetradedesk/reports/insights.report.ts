@@ -1,23 +1,26 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
-import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {TheTradeDeskAccount} from '../../../thetradedesk.account';
 import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
-import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as httpErrors from 'http-errors';
 import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
-export interface TheTradeDeskReportConfig extends ReportDataConfig {
-  advertiser_id: string;
-}
+import {AsyncDataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 
-export class TheTradeDeskInsightsReport extends DateInvariantConnectorReport<TheTradeDeskAccount> {
+export type TheTradeDeskReportConfig = ReportDataConfig;
+
+export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAccount> {
   type = 'insights';
 
   asyncPollingWait = 10000;
+  isBackfill = false;
+  isLive = false;
 
   joins = {
-    campaigns: {canUseQuery: true, isUnique: true, keys: ['CampaignId', 'advertiser_id']},
+    creatives: {canUseQuery: true, isUnique: true, keys: ['CreativeId', 'advertiser_id']},
+    adgroups: {canUseQuery: true, isUnique: true, keys: ['AdGroupId', 'advertiser_id']},
   };
 
   async asyncReportStatus(
@@ -28,8 +31,9 @@ export class TheTradeDeskInsightsReport extends DateInvariantConnectorReport<The
   ): Promise<any> {
     const client = TheTradeDeskAuth.getClient(account);
     let reportStatus;
+    const advertiserId = account.advertisers ? account.advertisers[0].id : '';
     try {
-      reportStatus = await client.getReportStatus(reportInfo);
+      reportStatus = await client.getReportStatus(reportInfo, advertiserId);
     } catch (e) {
       if (e instanceof TryAgainSoonError) {
         return false;
@@ -65,21 +69,43 @@ export class TheTradeDeskInsightsReport extends DateInvariantConnectorReport<The
     const report = await client.downloadReport(reportStatus);
     return report.map((datum: any) => {
       const fixed = fixKeysName(datum);
+      fixed.date = fixed.Date;
+      fixed.advertiser_id = fixed.Advertiser_ID;
+      fixed.CampaignId = fixed.Campaign_ID;
+      fixed.CampaignName = fixed.Campaign;
+      fixed.AdGroupId = fixed.Ad_Group_ID;
+      fixed.AdGroupName = fixed.Ad_Group;
+      fixed.CreativeName = fixed.Creative;
+      fixed.CreativeId = fixed.Creative_ID;
+
+      delete fixed.Date;
+      delete fixed.Advertiser_ID;
+      delete fixed.Campaign_ID;
+      delete fixed.Ad_Group_ID;
+      delete fixed.Partner_ID;
+      delete fixed.Campaign;
+      delete fixed.Ad_Group;
+      delete fixed.Creative;
+      delete fixed.Creative_ID;
+
       return fixed;
     });
   }
 
   async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskReportConfig) {
-    const adAccount = (account.advertisers || []).find(a => a.id === config.advertiser_id);
-    if (!adAccount) {
-      throw new httpErrors.BadRequest('Advertiser not found');
-    }
-    const client = TheTradeDeskAuth.getClient(account);
-
-    return client.insightsReport(account.schedulerId);
+    // https://partner.thetradedesk.com/v3/portal/api/ref/post-myreports-reportexecution-query-advertisers
+    return new AsyncDataResponse(account.schedulerId);
   }
 
+  // we can create task for all the client advertisers using one advertiser id
+  // we create API schedule reports for all the client advertisers and get the report data using one of the client advertisers
   queries(account: TheTradeDeskAccount): Dictionary[] {
+    const advertisers = account.advertisers ?? [];
+
+    return [{advertiser_id: advertisers[0].id}];
+  }
+
+  reportQueries(account: TheTradeDeskAccount): Dictionary[] {
     const advertisers = account.advertisers ?? [];
 
     return advertisers.map(a => ({advertiser_id: a.id}));

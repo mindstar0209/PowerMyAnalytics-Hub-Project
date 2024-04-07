@@ -8,7 +8,8 @@ import path from 'path';
 import {testConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report.extend-spec';
 import {TheTradeDeskConnector} from '../thetradedesk.connector';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
-import {TheTradeDeskInsightsReport, TheTradeDeskReportConfig} from './insights.report';
+import {TheTradeDeskInsightsReport} from './insights.report';
+import {TheTradeDeskReportConfig} from './_baseReport';
 
 describe('TheTradeDeskInsightsReport', () => {
   const account = {id: 'partner-id', advertisers: [{id: 'xyz'}, {id: 'abc'}]} as unknown as TheTradeDeskAccount;
@@ -23,20 +24,20 @@ describe('TheTradeDeskInsightsReport', () => {
   beforeEach(() => {
     report = new TheTradeDeskInsightsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
-    config = {type: 'ads'};
+    config = {type: 'ads', advertiser_id: 'aaa'};
     data = JSON.parse(String(fs.readFileSync(path.join(__dirname, 'test-assets', 'insights.json'))));
   });
 
   const reportStatus = {Result: [{ReportExecutionState: 'Complete'}]};
 
   it('should get correct queries', async () => {
-    const queries = await report.queries(account);
+    const queries = report.queries(account);
 
     expect(queries).toEqual([{advertiser_id: 'xyz'}]);
   });
 
   it('should get correct report queries', async () => {
-    const queries = await report.reportQueries(account);
+    const queries = report.reportQueries(account);
 
     expect(queries).toEqual([{advertiser_id: 'xyz'}, {advertiser_id: 'abc'}]);
   });

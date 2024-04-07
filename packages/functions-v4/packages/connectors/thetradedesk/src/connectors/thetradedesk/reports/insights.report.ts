@@ -1,5 +1,4 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {ReportDataConfig} from '@pma-functions/connectors-base/src/connector/reporter/connector.reporter';
 import {ConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {TheTradeDeskAccount} from '../../../thetradedesk.account';
 import {TheTradeDeskAuth} from '../../../auth/thetradedesk.auth';
@@ -8,8 +7,7 @@ import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {AsyncDataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
-
-export type TheTradeDeskReportConfig = ReportDataConfig;
+import {TheTradeDeskReportConfig} from './_baseReport';
 
 export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAccount> {
   type = 'insights';
@@ -31,9 +29,8 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
   ): Promise<any> {
     const client = TheTradeDeskAuth.getClient(account);
     let reportStatus;
-    const advertiserId = account.advertisers ? account.advertisers[0].id : '';
     try {
-      reportStatus = await client.getReportStatus(reportInfo, advertiserId);
+      reportStatus = await client.getReportStatus(reportInfo, config.advertiser_id);
     } catch (e) {
       if (e instanceof TryAgainSoonError) {
         return false;

@@ -226,7 +226,7 @@ describe('Date Validation', () => {
     expect(canSplitTime(dateRange)).toBeTruthy();
   });
 
-  it('should should split 1 second', () => {
+  it('should split 1 second', () => {
     const dateRange = {
       start: new Date('2024-03-19T12:00:01.000Z'),
       end: new Date('2024-03-19T12:00:02.000Z'),

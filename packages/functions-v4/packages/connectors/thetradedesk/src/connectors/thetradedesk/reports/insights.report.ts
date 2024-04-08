@@ -8,6 +8,7 @@ import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {TheTradeDeskReportConfig} from './_baseReport';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {fixDate} from '../constants';
 
 export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAccount> {
   type = 'insights';
@@ -66,7 +67,7 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
     const req = await client.downloadReport(reportStatus);
     const report = req.map((datum: any) => {
       const fixed = fixKeysName(datum);
-      fixed.date = fixed.Date;
+      fixed.date = fixDate(fixed.Date);
       fixed.advertiser_id = fixed.Advertiser_ID;
       fixed.CampaignId = fixed.Campaign_ID;
       fixed.CampaignName = fixed.Campaign;

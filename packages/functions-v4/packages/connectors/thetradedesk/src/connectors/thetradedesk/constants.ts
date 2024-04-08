@@ -28,3 +28,9 @@ export const reportSchedulerBody: any = {
   IncludeHeaders: true,
   scheduleStartDate: toShortISO(new Date()),
 };
+
+export function fixDate(dateStr: string) {
+  const [day, month, year] = dateStr.split('/');
+  const dateObject: Date = new Date(`${year}-${month}-${day}`);
+  return dateObject;
+}

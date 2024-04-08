@@ -7,6 +7,7 @@ import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import {fixKeysName} from '@pma/shared/utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {TheTradeDeskReportConfig} from './_baseReport';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 
 export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAccount> {
   type = 'insights';
@@ -62,8 +63,8 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
   ) {
     const client = TheTradeDeskAuth.getClient(account);
 
-    const report = await client.downloadReport(reportStatus);
-    return report.map((datum: any) => {
+    const req = await client.downloadReport(reportStatus);
+    const report = req.map((datum: any) => {
       const fixed = fixKeysName(datum);
       fixed.date = fixed.Date;
       fixed.advertiser_id = fixed.Advertiser_ID;
@@ -86,6 +87,7 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
 
       return fixed;
     });
+    return new DataResponse(report);
   }
 
   async report(account: TheTradeDeskAccount, dateRange: DateRange, config: TheTradeDeskReportConfig) {

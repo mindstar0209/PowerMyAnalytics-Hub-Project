@@ -1,11 +1,12 @@
 import {firestore} from '@pma-functions/core/src/firebase';
 import {servicesInitFirebase} from '@pma-functions/core/src/services';
+import {memoryLog} from '@pma/shared/utils/inspect/memory';
 
 servicesInitFirebase(firestore());
 
 const functionTarget = process.env.FUNCTION_TARGET;
 
-console.log('Function target', functionTarget);
+memoryLog('Function target', functionTarget);
 
 if (!functionTarget || functionTarget.startsWith('templates')) {
   Object.assign(module.exports, require('@pma-functions/templates'));

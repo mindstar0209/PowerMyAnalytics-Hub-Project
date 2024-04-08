@@ -16,6 +16,7 @@ import {Bucket, Storage} from '@google-cloud/storage';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {getFunctions} from 'firebase-admin/functions';
 import {admin} from '../firebase';
+const blueBird = require('bluebird');
 
 // firebase gen2 functions
 import {MemoryOption} from 'firebase-functions/v2/options';
@@ -65,7 +66,7 @@ export abstract class Scheduler {
 
   // Prefer as little memory as possible!
   memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB';
-  gen2Memory: MemoryOption = '2GiB';
+  gen2Memory: MemoryOption = '1GiB';
 
   // Scheduler rate limits
   maxConcurrentDispatches = 1000; // Defaults to 1000
@@ -83,7 +84,7 @@ export abstract class Scheduler {
     public path: string,
     protected rtdb: FirebaseDatabase,
     protected firestore: FirebaseFirestore,
-    protected storage: Storage
+    protected storage: Storage,
   ) {
     // Necessary due to storage not being recognized on deployment time, but is on production
     if ('bucket' in this.storage) {
@@ -119,7 +120,7 @@ export abstract class Scheduler {
     }
     const snapshot = await this.firestore.collection(task.collection).doc(task.refId).get();
     if (!snapshot.exists) {
-      throw new UnrecoverableError("Reference for task doesn't exist");
+      throw new UnrecoverableError('Reference for task doesn\'t exist');
     }
     return snapshot;
   }
@@ -315,7 +316,6 @@ export abstract class Scheduler {
 
   async addPeriodicJobs() {
     const tasks = await this.periodicJobs();
-    console.log('tasks', tasks.length);
     return this.createTasks(tasks, true);
   }
 
@@ -329,13 +329,13 @@ export abstract class Scheduler {
       });
 
       const chunks = chunkArray(Object.keys(trackers), 5000);
-      console.log('Updating', chunks.length, 'trackers');
+      console.log('Updating', chunks.length, 'tracker chunks');
       await Promise.all(
         chunks.map(chunk => {
           const chunkTrackers: Dictionary<number> = {};
           chunk.forEach(t => (chunkTrackers[t] = trackers[t]));
           return this.ref.update(chunkTrackers);
-        })
+        }),
       );
     } else {
       const toUpdate: Dictionary<number> = {};
@@ -350,13 +350,13 @@ export abstract class Scheduler {
           const trackerRef = this.ref.child(k);
           const update = () => trackerRef.transaction(value => (value || 0) + v);
           return retryPromise(update);
-        })
+        }),
       );
     }
   }
 
   async createTasks(tasks: TaskLike[], isNewTasks = false, track = true) {
-    console.log('Creating', tasks.length, 'tasks');
+    memoryLog('Creating', tasks.length, 'tasks');
 
     if (tasks.length === 0) {
       return 0;
@@ -370,31 +370,23 @@ export abstract class Scheduler {
       await this.trackTasks(tasks, isNewTasks);
     }
 
-    console.log('Enqueueing tasks', tasks);
+    memoryLog('Enqueueing tasks', tasks.length);
     const queue = (name: string) => getFunctions().taskQueue(`${name}-tasks`);
 
     let succeeded = 0;
-    const tasksChunks = chunkArray(tasks, 1000); // connect EMFILE error, limit open sockets
-    for (const chunk of tasksChunks) {
-      const promises = chunk.map(t => {
-        const queuePath = t.queue ?? this.path;
+    await blueBird.map(tasks, async (t: any) => {
+      const queuePath = t.queue ?? this.path;
+      const enqueue = () => queue(queuePath).enqueue(t, {scheduleDelaySeconds: t.scheduleDelaySeconds || 0});
+      await enqueue()
+        .catch(enqueue)
+        .catch(enqueue) // try to enqueue 3 times
+        .then(() => succeeded++)
+        .catch(e => console.error('Task enqueue error', e));
 
-        const enqueue = () => queue(queuePath).enqueue(t, {scheduleDelaySeconds: t.scheduleDelaySeconds || 0});
-        return enqueue().catch(enqueue).catch(enqueue); // try to enqueue 3 times
-      });
-
-      await Promise.allSettled(promises).then(results => {
-        for (const result of results) {
-          if (result.status === 'fulfilled') {
-            succeeded++;
-          } else {
-            console.error('Task enqueue error', result.reason);
-          }
-        }
-      });
-    }
-
-    console.log('Enqueued', succeeded, 'tasks ot of', tasks.length);
+      if (succeeded % 1000 === 0) {
+        memoryLog('Enqueued', succeeded, 'tasks out of', tasks.length);
+      }
+    }, {concurrency: 1000}); // connect EMFILE error, limit open sockets
 
     return succeeded;
   }
@@ -510,7 +502,7 @@ export abstract class Scheduler {
           schedule: this.schedule,
           timeZone: 'UTC',
         },
-        this.addPeriodicJobs.bind(this)
+        this.addPeriodicJobs.bind(this),
       );
     }
 

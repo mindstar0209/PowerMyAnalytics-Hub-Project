@@ -65,7 +65,7 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
     const client = TheTradeDeskAuth.getClient(account);
 
     const req = await client.downloadReport(reportStatus);
-    const report = req.map((datum: any) => {
+    const report = req.data.map((datum: any) => {
       const fixed = fixKeysName(datum);
       fixed.date = fixDate(fixed.Date);
       fixed.advertiser_id = fixed.Advertiser_ID;

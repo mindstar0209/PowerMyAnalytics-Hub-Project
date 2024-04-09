@@ -8,7 +8,7 @@ const providerAuth = new PinterestAuth();
 const pinterestAdsConnector = new PinterestAdsConnector(database(), firestore(), auth(), storage());
 const pinterestAdsConnectorScheduler = new ConnectorScheduler(
   pinterestAdsConnector,
-  database(),
+  database('scheduler'),
   firestore(),
   storage()
 );

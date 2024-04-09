@@ -9,7 +9,7 @@ import {CampaignMonitorConnector} from './connectors/campaignmonitor/campaignmon
 const campaignmonitorConnector = new CampaignMonitorConnector(database(), firestore(), auth(), storage());
 const campaignmonitorConnectorScheduler = new ConnectorScheduler(
   campaignmonitorConnector,
-  database(),
+  database('scheduler'),
   firestore(),
   storage()
 );

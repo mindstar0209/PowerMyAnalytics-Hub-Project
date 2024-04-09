@@ -29,9 +29,26 @@ const app = admin.initializeApp({
   storageBucket: `${PROJECT_ID}.appspot.com`,
 });
 
+const SchedulerRTDBInstance = `${PROJECT_ID}-scheduler`;
+const schedulerApp = admin.initializeApp({
+  projectId: PROJECT_ID,
+  databaseURL: `https://${SchedulerRTDBInstance}.firebaseio.com`,
+}, SchedulerRTDBInstance);
+
+const apps = {
+  [PROJECT_ID]: app,
+  [SchedulerRTDBInstance]: schedulerApp,
+};
+
 const firestore = () => admin.firestore() as any as FirebaseFirestore;
 const auth = () => admin.auth() as any as FirebaseAuth;
 const storage = () => admin.storage() as any as Storage;
-const database = () => admin.database() as any as FirebaseDatabase;
+const database = (appName?: 'scheduler') => {
+  let app: admin.app.App | undefined = undefined;
+  if (appName) {
+    app = apps[`${PROJECT_ID}-${appName}`];
+  }
+  return admin.database(app) as any as FirebaseDatabase;
+};
 
 export {admin, app, firestore, auth, storage, database};

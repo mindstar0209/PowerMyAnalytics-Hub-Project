@@ -6,7 +6,7 @@ import {ShipStationAuth} from './auth/shipstation.auth';
 const providerAuth = new ShipStationAuth();
 
 const shipstationConnector = new ShipStationConnector(database(), firestore(), auth(), storage());
-const shipstationConnectorScheduler = new ConnectorScheduler(shipstationConnector, database(), firestore(), storage());
+const shipstationConnectorScheduler = new ConnectorScheduler(shipstationConnector, database('scheduler'), firestore(), storage());
 
 export const shipstation = {
   auth: providerAuth.exports(),

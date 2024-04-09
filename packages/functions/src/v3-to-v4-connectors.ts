@@ -101,7 +101,7 @@ class ConnectorGenerator {
       const ${snakeToLowerCamelCase}Connector = new ${this.connectorName}Connector(database(), firestore(), auth());
       const ${snakeToLowerCamelCase}ConnectorScheduler = new ConnectorScheduler(
         ${snakeToLowerCamelCase}Connector,
-        database(),
+        database('scheduler'),
         firestore(),
         storage()
       );

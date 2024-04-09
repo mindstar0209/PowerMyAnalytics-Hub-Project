@@ -9,7 +9,7 @@ const providerAuth = new AmazonMWSAuth();
 const amazonmwsConnector = new AmazonMWSConnector(database(), firestore(), auth(), storage());
 const amazonmwsConnectorScheduler = new AmazonMWSConnectorScheduler(
   amazonmwsConnector,
-  database(),
+  database('scheduler'),
   firestore(),
   storage()
 );

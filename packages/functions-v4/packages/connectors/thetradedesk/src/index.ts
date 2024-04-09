@@ -9,7 +9,7 @@ const providerAuth = new TheTradeDeskAuth();
 const thetradedeskConnector = new TheTradeDeskConnector(database(), firestore(), auth(), storage());
 const thetradedeskConnectorScheduler = new ConnectorScheduler(
   thetradedeskConnector,
-  database(),
+  database('scheduler'),
   firestore(),
   storage()
 );

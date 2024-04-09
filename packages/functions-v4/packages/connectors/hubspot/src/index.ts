@@ -9,7 +9,7 @@ HubspotAPIClient.rtdb = database();
 
 const providerAuth = new HubSpotAuth();
 const hubspotConnector = new HubspotConnector(database(), firestore(), auth(), storage());
-const hubspotConnectorScheduler = new HubspotConnectorScheduler(hubspotConnector, database(), firestore(), storage());
+const hubspotConnectorScheduler = new HubspotConnectorScheduler(hubspotConnector, database('scheduler'), firestore(), storage());
 
 export const hubspot: Dictionary = {
   auth: providerAuth.exports(),

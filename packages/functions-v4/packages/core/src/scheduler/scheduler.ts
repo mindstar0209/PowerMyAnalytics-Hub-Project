@@ -69,8 +69,8 @@ export abstract class Scheduler {
   gen2Memory: MemoryOption = '1GiB';
 
   // Scheduler rate limits
-  maxConcurrentDispatches = 1000; // Defaults to 1000
-  maxDispatchesPerSecond = 500; // Defaults to 500
+  maxConcurrentDispatches = 200; // Defaults to 1000
+  maxDispatchesPerSecond = 100; // Defaults to 500
 
   protected secrets: string[] = [];
 

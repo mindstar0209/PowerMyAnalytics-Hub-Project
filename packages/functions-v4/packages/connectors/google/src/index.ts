@@ -13,7 +13,7 @@ export const google: Dictionary = {
 const googleSearchConsoleConnector = new GoogleSearchConsoleConnector(database(), firestore(), auth(), storage());
 const googleSearchConsoleConnectorScheduler = new ConnectorScheduler(
   googleSearchConsoleConnector,
-  database(),
+  database('scheduler'),
   firestore(),
   storage()
 );

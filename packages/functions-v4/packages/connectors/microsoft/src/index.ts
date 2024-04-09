@@ -6,7 +6,7 @@ import {MicrosoftAuth} from './auth/microsoft.auth';
 const providerAuth = new MicrosoftAuth();
 
 const bingConnector = new BingConnector(database(), firestore(), auth(), storage());
-const bingConnectorScheduler = new ConnectorScheduler(bingConnector, database(), firestore(), storage());
+const bingConnectorScheduler = new ConnectorScheduler(bingConnector, database('scheduler'), firestore(), storage());
 
 export const bing = {
   auth: providerAuth.exports(),

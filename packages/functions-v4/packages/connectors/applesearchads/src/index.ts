@@ -9,7 +9,7 @@ import {AppleSearchAdsConnector} from './connectors/applesearchads/applesearchad
 const applesearchadsConnector = new AppleSearchAdsConnector(database(), firestore(), auth(), storage());
 const applesearchadsConnectorScheduler = new ConnectorScheduler(
   applesearchadsConnector,
-  database(),
+  database('scheduler'),
   firestore(),
   storage()
 );

@@ -6,7 +6,7 @@ import {EbayAuth} from './auth/ebay.auth';
 const providerAuth = new EbayAuth();
 
 const ebayConnector = new EbayConnector(database(), firestore(), auth(), storage());
-const ebayConnectorScheduler = new ConnectorScheduler(ebayConnector, database(), firestore(), storage());
+const ebayConnectorScheduler = new ConnectorScheduler(ebayConnector, database('scheduler'), firestore(), storage());
 
 export const ebay = {
   auth: providerAuth.exports(),

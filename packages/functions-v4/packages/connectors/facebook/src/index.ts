@@ -11,7 +11,7 @@ export const facebook: Dictionary = {
 };
 
 const facebookAdsConnector = new FacebookAdsConnector(database(), firestore(), auth(), storage());
-const facebookAdsConnectorScheduler = new ConnectorScheduler(facebookAdsConnector, database(), firestore(), storage());
+const facebookAdsConnectorScheduler = new ConnectorScheduler(facebookAdsConnector, database('scheduler'), firestore(), storage());
 
 facebook.ads = {
   http: facebookAdsConnector.exports(),

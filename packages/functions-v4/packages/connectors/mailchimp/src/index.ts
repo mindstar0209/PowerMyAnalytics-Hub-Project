@@ -8,7 +8,7 @@ const providerAuth = new MailchimpAuth();
 const mailchimpConnector = new MailchimpConnector(database(), firestore(), auth(), storage());
 const mailchimpConnectorScheduler = new MailchimpConnectorScheduler(
   mailchimpConnector,
-  database(),
+  database('scheduler'),
   firestore(),
   storage()
 );

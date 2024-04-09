@@ -9,7 +9,7 @@ ShopifyAPIClient.rtdb = database();
 const providerAuth = new ShopifyAuth();
 
 const shopifyConnector = new ShopifyConnector(database(), firestore(), auth(), storage());
-const shopifyConnectorScheduler = new ShopifyConnectorScheduler(shopifyConnector, database(), firestore(), storage());
+const shopifyConnectorScheduler = new ShopifyConnectorScheduler(shopifyConnector, database('scheduler'), firestore(), storage());
 
 export const shopify = {
   auth: providerAuth.exports(),

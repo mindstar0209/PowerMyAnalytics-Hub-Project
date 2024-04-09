@@ -6,7 +6,7 @@ import {OutbrainAuth} from './auth/outbrain.auth';
 const providerAuth = new OutbrainAuth();
 
 const outbrainConnector = new OutbrainConnector(database(), firestore(), auth(), storage());
-const outbrainConnectorScheduler = new ConnectorScheduler(outbrainConnector, database(), firestore(), storage());
+const outbrainConnectorScheduler = new ConnectorScheduler(outbrainConnector, database('scheduler'), firestore(), storage());
 
 export const outbrain = {
   auth: providerAuth.exports(),

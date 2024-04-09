@@ -13,7 +13,7 @@ export const twitter: Dictionary = {
 const twitterAnalyticsConnector = new TwitterConnector(database(), firestore(), auth(), storage());
 const twitterAnalyticsConnectorScheduler = new ConnectorScheduler(
   twitterAnalyticsConnector,
-  database(),
+  database('scheduler'),
   firestore(),
   storage()
 );

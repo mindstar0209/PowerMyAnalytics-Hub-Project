@@ -6,7 +6,7 @@ import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/c
 const providerAuth = new AdRollAuth();
 
 const adrollConnector = new AdRollConnector(database(), firestore(), auth(), storage());
-const adrollConnectorScheduler = new ConnectorScheduler(adrollConnector, database(), firestore(), storage());
+const adrollConnectorScheduler = new ConnectorScheduler(adrollConnector, database('scheduler'), firestore(), storage());
 
 export const adroll = {
   auth: providerAuth.exports(),

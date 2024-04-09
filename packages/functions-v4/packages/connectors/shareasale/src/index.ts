@@ -6,7 +6,7 @@ import {ConnectorScheduler} from '@pma-functions/connectors-base/src/scheduler/c
 const providerAuth = new ShareASaleAuth();
 
 const shareasaleConnector = new ShareASaleConnector(database(), firestore(), auth(), storage());
-const shareasaleConnectorScheduler = new ConnectorScheduler(shareasaleConnector, database(), firestore(), storage());
+const shareasaleConnectorScheduler = new ConnectorScheduler(shareasaleConnector, database('scheduler'), firestore(), storage());
 
 export const shareasale = {
   auth: providerAuth.exports(),

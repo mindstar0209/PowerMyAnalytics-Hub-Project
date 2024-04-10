@@ -83,7 +83,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
       {
         type: 'SELECT_SINGLE',
         name: this.configMainKey,
-        displayName: 'Accounts',
+        displayName: 'Ad Accounts',
         helpText: 'Select the account you want to report on',
         options: [accounts].map((a: any) => ({label: 'LinkedIn Account', value: a})),
       },
@@ -97,7 +97,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
       {
         type: 'SELECT_SINGLE',
         name: 'attribution_windows',
-        displayName: 'Action Attribution Windows',
+        displayName: 'Lookback window',
         helpText: 'Select the attribution to report on',
         integrations: {
           ga: false,
@@ -144,7 +144,7 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
         otherParams = this.provider.buildParams(date, config);
         req = await this.provider.request(path, account.token, config.type, otherParams);
         res = req.data.elements;
-
+        console.log(res);
         report = res.map((datum: any) => {
           datum.date = this.dateString(datum.dateRange.start);
           datum.endDate = this.dateString(datum.dateRange.end);

@@ -9,7 +9,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER"
+      "semanticType": "CURRENCY_USD"
     }
   }
 ]

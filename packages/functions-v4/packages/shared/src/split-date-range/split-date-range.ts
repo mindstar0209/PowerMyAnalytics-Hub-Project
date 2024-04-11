@@ -91,9 +91,7 @@ export function equallySplitTime(dateRange_: DateRange<string | Date>) {
 }
 
 export function canSplitTime(dateRange: DateRange<string | Date>) {
-  const additionalBuffer = 2000; // 2sec between the 'datetime's
-
-  return new Date(dateRange.end).getTime() - new Date(dateRange.start).getTime() >= additionalBuffer;
+  return new Date(dateRange.end).getTime() - new Date(dateRange.start).getTime() > 1; // 1 milli sec between the 'datetime's
 }
 
 export function validateDateRange(dateRange: DateRange<string | Date>) {

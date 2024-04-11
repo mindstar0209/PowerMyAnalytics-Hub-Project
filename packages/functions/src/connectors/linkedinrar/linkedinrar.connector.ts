@@ -74,7 +74,6 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
 
   async accountConfig(account: LinkedInRARAccount): Promise<ConfigItem[]> {
     // TODO implement when sub account will be available
-    const accounts = this.provider.id(account).split('-').pop();
     // update database with ad accounts with list of campaigns ids
     // await accountsService.update(this.provider.id(account), {accounts});
 
@@ -86,8 +85,8 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
         type: 'SELECT_SINGLE',
         name: this.configMainKey,
         displayName: 'Ad Accounts',
-        helpText: 'Select the account you want to report on',
-        options: [accounts].map((a: any) => ({label: 'LinkedIn Account', value: a})),
+        helpText: 'Select the ad account you want to report on',
+        options: [account.id].map((a: any) => ({label: 'LinkedIn Account', value: a})),
       },
       {
         type: 'SELECT_SINGLE',
@@ -146,7 +145,6 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
         otherParams = this.provider.buildParams(date, config);
         req = await this.provider.request(path, account.token, config.type, otherParams);
         res = req.data.elements;
-        console.log(res);
         report = res.map((datum: any) => {
           datum.date = this.dateString(datum.dateRange.start);
           datum.endDate = this.dateString(datum.dateRange.end);

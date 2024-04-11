@@ -141,7 +141,9 @@ export class LinkedInRAROAuthProvider extends ConnectorGrantOAuthProvider<
 
   async account(token: Token, organizationRef?: FirebaseFirestore.DocumentReference) {
     const account = await this.me(token);
-    const id = account.data.contractName.match(/(\d+)-Business/)[1];
+    const contractName = account.data.contractName;
+    const index = contractName.indexOf('-Business Manager');
+    const id = contractName.substring(contractName.lastIndexOf('-', index - 1) + 1, index);
 
     return {
       id,

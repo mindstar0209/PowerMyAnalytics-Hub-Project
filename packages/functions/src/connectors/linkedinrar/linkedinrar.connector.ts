@@ -33,6 +33,10 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
     templateId: 'd0148240-6b7a-4225-9cd7-a96199faeee7',
   };
 
+  dateRangeSensitive = {
+    businessManagerAccount: 365,
+  };
+
   reportTypes: LinkedinRARType[] = ['businessManagerAccount', 'campaigns'];
 
   constructor() {
@@ -53,7 +57,6 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
       LAST_30_DAYS: '30 Day',
       LAST_60_DAYS: '60 Days',
       LAST_90_DAYS: '90 Days',
-      LAST_180_DAYS: '180 Days',
     };
     const windows: Dictionary<string> = {'': 'Default - 180 Days', ...attributionLookBackWindow};
 
@@ -62,7 +65,6 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
 
   engagementType() {
     const engagementType: Dictionary<string> = {
-      IMPRESSION: 'per Impression',
       CLICK: 'per Click',
     };
     const engagement: Dictionary<string> = {'': 'Default - IMPRESSION ', ...engagementType};
@@ -90,13 +92,13 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
       {
         type: 'SELECT_SINGLE',
         name: 'engagementType',
-        displayName: 'Engagement For Attribution Windows',
+        displayName: 'Attribution model',
         helpText: 'Select the Engagement for report',
         options: Object.entries(engagementType).map(([value, label]) => ({label: label, value})),
       },
       {
         type: 'SELECT_SINGLE',
-        name: 'attribution_windows',
+        name: 'attributionLookBackWindow',
         displayName: 'Lookback window',
         helpText: 'Select the attribution to report on',
         integrations: {

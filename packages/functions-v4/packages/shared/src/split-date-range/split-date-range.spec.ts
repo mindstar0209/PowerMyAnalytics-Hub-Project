@@ -217,13 +217,22 @@ describe('Date Validation', () => {
     expect(second.end).toEqual(new Date('2024-03-19T23:59:59.999Z'));
   });
 
-  it('should allow to split time up to 1 mill second', () => {
+  it('should allow to split time up to 1 milli second', () => {
+    const dateRange = {
+      start: new Date('2024-03-19T12:00:00.000Z'),
+      end: new Date('2024-03-19T12:00:00.002Z'),
+    };
+
+    expect(canSplitTime(dateRange)).toBeTruthy();
+  });
+
+  it('should reject to split time', () => {
     const dateRange = {
       start: new Date('2024-03-19T12:00:00.000Z'),
       end: new Date('2024-03-19T12:00:00.001Z'),
     };
 
-    expect(canSplitTime(dateRange)).toBeTruthy();
+    expect(canSplitTime(dateRange)).toBeFalsy();
   });
 
   it('should split 1 second', () => {

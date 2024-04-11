@@ -1,11 +1,11 @@
-import csvtojson from 'csvtojson';
 import {toShortISO} from '@pma/shared/utils/date/date';
+import {CSV2JSON} from '@pma-functions/shared/src/csv/csv-parser';
 
 export async function convertTSVToJSON(text: string) {
   try {
-    return await csvtojson({
-      delimiter: '\t', // Specify tab as the delimiter
-    }).fromString(text);
+    // Convert TSV text to CSV format by replacing tabs with commas
+    const csvText = text.replace(/\t/g, ',');
+    return CSV2JSON(csvText);
   } catch (err) {
     console.error('Error converting TSV to JSON:', err);
     return [];

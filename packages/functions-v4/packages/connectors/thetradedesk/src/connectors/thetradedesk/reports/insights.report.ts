@@ -61,11 +61,11 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
     config: TheTradeDeskReportConfig,
     reportInfo: string,
     reportStatus: any
-  ) {
+  ): Promise<DataResponse> {
     const client = TheTradeDeskAuth.getClient(account);
 
     const req = await client.downloadReport(reportStatus);
-    const report = req.data.map((datum: any) => {
+    const report = req.data.slice(0, -1).map((datum: any) => {
       const fixed = fixKeysName(datum);
       fixed.date = fixDate(fixed.Date);
       fixed.advertiser_id = fixed.Advertiser_ID;

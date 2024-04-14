@@ -11,7 +11,7 @@ export type TwitterAccountReportConfig = ReportDataConfig;
 export class TwitterAccountReport extends LifetimeConnectorReport<TwitterAccount, TwitterAccountReportConfig> {
   type = 'account';
 
-  groupKeys = ['accountId'];
+  groupKeys = ['accountId', 'date'];
 
   maxReportDays = Infinity;
 

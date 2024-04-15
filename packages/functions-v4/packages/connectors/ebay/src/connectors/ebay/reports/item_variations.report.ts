@@ -10,6 +10,7 @@ export class EbayItemVariationsReport extends EbayItemsAndVariationReport {
   type = 'item_variations';
   isCache = true;
   groupKeys = ['ItemID', 'variation'];
+  parent = new EbayItemsAndVariationReport();
   joins = {items: {isUnique: true, keys: ['ItemID']}};
 
   async report(account: EbayAccount, dateRange: DateRange, config: EbayItemVariationsReportConfig) {

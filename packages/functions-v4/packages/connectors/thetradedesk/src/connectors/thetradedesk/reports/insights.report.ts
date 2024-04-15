@@ -31,7 +31,9 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
     const client = TheTradeDeskAuth.getClient(account);
     let reportStatus;
     try {
-      reportStatus = await client.getReportStatus(reportInfo, config.advertiser_id);
+      if (account.advertisers && account.advertisers[0].id) {
+        reportStatus = await client.getReportStatus(reportInfo, account.advertisers[0].id);
+      }
     } catch (e) {
       if (e instanceof TryAgainSoonError) {
         return false;
@@ -95,9 +97,11 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
     // https://partner.thetradedesk.com/v3/portal/api/ref/post-myreports-reportexecution-query-advertisers
     // return new AsyncDataResponse(account.schedulerId);
     const client = TheTradeDeskAuth.getClient(account);
-    const schedulerId = account.schedulerId ?? '';
+    if (!account.schedulerId || !account.advertisers) {
+      return new DataResponse([]);
+    }
 
-    return await client.insightsReport(schedulerId);
+    return await client.insightsReport(account.schedulerId);
   }
 
   // we can create task for all the client advertisers using one advertiser id

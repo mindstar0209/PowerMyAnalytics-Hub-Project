@@ -84,7 +84,7 @@ export abstract class Scheduler {
     public path: string,
     protected rtdb: FirebaseDatabase,
     protected firestore: FirebaseFirestore,
-    protected storage: Storage,
+    protected storage: Storage
   ) {
     // Necessary due to storage not being recognized on deployment time, but is on production
     if ('bucket' in this.storage) {
@@ -120,7 +120,7 @@ export abstract class Scheduler {
     }
     const snapshot = await this.firestore.collection(task.collection).doc(task.refId).get();
     if (!snapshot.exists) {
-      throw new UnrecoverableError('Reference for task doesn\'t exist');
+      throw new UnrecoverableError("Reference for task doesn't exist");
     }
     return snapshot;
   }
@@ -151,6 +151,14 @@ export abstract class Scheduler {
     if (task.async) {
       auxiliary.async = task.async;
     }
+
+    let trackerValue: number | null = null;
+    if (task.tracker) {
+      const trackerRef = this.ref.child(task.tracker);
+      const snapshot = await trackerRef.get();
+      trackerValue = snapshot.val();
+    }
+
     const log = await SystemLogsService.log('jobs_tasks', {
       jobId: task.jobId || null,
       date: mysqlDate(new Date(startTime)),
@@ -158,6 +166,7 @@ export abstract class Scheduler {
       start: dates.start ? toShortISO(dates.start) : undefined,
       end: dates.end ? toShortISO(dates.end) : undefined,
       auxiliary: JSON.stringify(auxiliary),
+      trackerValue,
     });
 
     const snapshot = await this.getTaskEntity(task);
@@ -279,13 +288,17 @@ export abstract class Scheduler {
     let tracker;
     if (task.tracker) {
       const trackerRef = this.ref.child(task.tracker);
+      let currentTracker;
       const update = () =>
         trackerRef.transaction(value => {
+          currentTracker = value;
           value--;
-          tracker = (!value || value <= 0) ? null : value;
+          tracker = !value || value <= 0 ? null : value;
           return tracker;
         });
       await retryPromise(update);
+      console.log('Current Tracker', currentTracker);
+      console.log('New Tracker', tracker);
     }
 
     const tasks = await this.postRun(task, tracker, manageRef);
@@ -335,7 +348,7 @@ export abstract class Scheduler {
           const chunkTrackers: Dictionary<number> = {};
           chunk.forEach(t => (chunkTrackers[t] = trackers[t]));
           return this.ref.update(chunkTrackers);
-        }),
+        })
       );
     } else {
       const toUpdate: Dictionary<number> = {};
@@ -348,9 +361,17 @@ export abstract class Scheduler {
       await Promise.all(
         Object.entries(toUpdate).map(async ([k, v]) => {
           const trackerRef = this.ref.child(k);
-          const update = () => trackerRef.transaction(value => (value || 0) + v);
-          return retryPromise(update);
-        }),
+          let currentTracker, newTracker;
+          const update = () =>
+            trackerRef.transaction(value => {
+              currentTracker = value;
+              newTracker = (value || 0) + v;
+              return newTracker;
+            });
+          await retryPromise(update);
+          console.log('Current Tracker', currentTracker);
+          console.log('New Tracker', newTracker);
+        })
       );
     }
   }
@@ -374,19 +395,23 @@ export abstract class Scheduler {
     const queue = (name: string) => getFunctions().taskQueue(`${name}-tasks`);
 
     let succeeded = 0;
-    await blueBird.map(tasks, async (t: any) => {
-      const queuePath = t.queue ?? this.path;
-      const enqueue = () => queue(queuePath).enqueue(t, {scheduleDelaySeconds: t.scheduleDelaySeconds || 0});
-      await enqueue()
-        .catch(enqueue)
-        .catch(enqueue) // try to enqueue 3 times
-        .then(() => succeeded++)
-        .catch(e => console.error('Task enqueue error', e));
+    await blueBird.map(
+      tasks,
+      async (t: any) => {
+        const queuePath = t.queue ?? this.path;
+        const enqueue = () => queue(queuePath).enqueue(t, {scheduleDelaySeconds: t.scheduleDelaySeconds || 0});
+        await enqueue()
+          .catch(enqueue)
+          .catch(enqueue) // try to enqueue 3 times
+          .then(() => succeeded++)
+          .catch(e => console.error('Task enqueue error', e));
 
-      if (succeeded % 1000 === 0) {
-        memoryLog('Enqueued', succeeded, 'tasks out of', tasks.length);
-      }
-    }, {concurrency: 1000}); // connect EMFILE error, limit open sockets
+        if (succeeded % 1000 === 0) {
+          memoryLog('Enqueued', succeeded, 'tasks out of', tasks.length);
+        }
+      },
+      {concurrency: 1000}
+    ); // connect EMFILE error, limit open sockets
 
     return succeeded;
   }
@@ -502,7 +527,7 @@ export abstract class Scheduler {
           schedule: this.schedule,
           timeZone: 'UTC',
         },
-        this.addPeriodicJobs.bind(this),
+        this.addPeriodicJobs.bind(this)
       );
     }
 

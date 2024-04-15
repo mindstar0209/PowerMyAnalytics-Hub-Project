@@ -14,7 +14,7 @@ describe('Ebay API', () => {
 
   beforeAll(async () => {
     servicesInitFirebase(firestore());
-    const accountSnapshot = await accountsService.get<EbayAccount>('ebay-cellularstore');
+    const accountSnapshot = await accountsService.get<EbayAccount>('ebay-greekinternetmarket');
     account = await auth.getAccount(accountSnapshot);
   });
 

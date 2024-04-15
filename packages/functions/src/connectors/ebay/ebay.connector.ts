@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {MigratedDataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {EbayAccount, EbayOAuthProvider} from './ebay.oauth';
@@ -17,7 +17,7 @@ export interface EbayReportDataConfig extends ReportDataConfig {
   page?: string | number;
 }
 
-export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider> {
+export class EbayConnector extends MigratedDataConnector<EbayAccount, EbayOAuthProvider> {
   mainKey = 'ebayId';
 
   isCurrencySupported = true;

@@ -10,6 +10,7 @@ export type EbayItemsReportConfig = ReportDataConfig;
 export class EbayItemsReport extends EbayItemsAndVariationReport {
   type = 'items';
   isCache = true;
+  parent = new EbayItemsAndVariationReport();
 
   async report(account: EbayAccount, dateRange: DateRange, config: EbayItemVariationsReportConfig) {
     const report = await super.report(account, dateRange, config);

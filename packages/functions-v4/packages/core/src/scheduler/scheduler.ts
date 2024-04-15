@@ -52,7 +52,7 @@ export interface Task extends Job {
 
   resets?: number;
   failed?: number;
-  errors?: string[]; // TODO: get this from Google Cloud Tasks
+  errors?: string[]; // TODO: get this from Google Cloud Tasks https://github.com/firebase/firebase-functions/pull/1423
 }
 
 export type TaskLike = Job | Task;
@@ -66,7 +66,7 @@ export abstract class Scheduler {
 
   // Prefer as little memory as possible!
   memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB';
-  gen2Memory: MemoryOption = '1GiB';
+  gen2Memory: MemoryOption = '2GiB';
 
   // Scheduler rate limits
   maxConcurrentDispatches = 200; // Defaults to 1000

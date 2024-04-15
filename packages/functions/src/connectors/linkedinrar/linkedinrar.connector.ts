@@ -33,6 +33,10 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
     templateId: 'd0148240-6b7a-4225-9cd7-a96199faeee7',
   };
 
+  dateRangeSensitive = {
+    businessManagerAccount: 365,
+  };
+
   reportTypes: LinkedinRARType[] = ['businessManagerAccount', 'campaigns'];
 
   constructor() {
@@ -53,7 +57,6 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
       LAST_30_DAYS: '30 Day',
       LAST_60_DAYS: '60 Days',
       LAST_90_DAYS: '90 Days',
-      LAST_180_DAYS: '180 Days',
     };
     const windows: Dictionary<string> = {'': 'Default - 180 Days', ...attributionLookBackWindow};
 
@@ -62,7 +65,6 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
 
   engagementType() {
     const engagementType: Dictionary<string> = {
-      IMPRESSION: 'per Impression',
       CLICK: 'per Click',
     };
     const engagement: Dictionary<string> = {'': 'Default - IMPRESSION ', ...engagementType};
@@ -72,7 +74,6 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
 
   async accountConfig(account: LinkedInRARAccount): Promise<ConfigItem[]> {
     // TODO implement when sub account will be available
-    const accounts = this.provider.id(account).split('-').pop();
     // update database with ad accounts with list of campaigns ids
     // await accountsService.update(this.provider.id(account), {accounts});
 
@@ -83,21 +84,21 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
       {
         type: 'SELECT_SINGLE',
         name: this.configMainKey,
-        displayName: 'Accounts',
-        helpText: 'Select the account you want to report on',
-        options: [accounts].map((a: any) => ({label: 'LinkedIn Account', value: a})),
+        displayName: 'Ad Accounts',
+        helpText: 'Select the ad account you want to report on',
+        options: [account.id].map((a: any) => ({label: 'LinkedIn Account', value: a})),
       },
       {
         type: 'SELECT_SINGLE',
         name: 'engagementType',
-        displayName: 'Engagement For Attribution Windows',
+        displayName: 'Attribution model',
         helpText: 'Select the Engagement for report',
         options: Object.entries(engagementType).map(([value, label]) => ({label: label, value})),
       },
       {
         type: 'SELECT_SINGLE',
-        name: 'attribution_windows',
-        displayName: 'Action Attribution Windows',
+        name: 'attributionLookBackWindow',
+        displayName: 'Lookback window',
         helpText: 'Select the attribution to report on',
         integrations: {
           ga: false,
@@ -144,7 +145,6 @@ export class LinkedInRARConnector extends DataConnector<LinkedInRARAccount, Link
         otherParams = this.provider.buildParams(date, config);
         req = await this.provider.request(path, account.token, config.type, otherParams);
         res = req.data.elements;
-
         report = res.map((datum: any) => {
           datum.date = this.dateString(datum.dateRange.start);
           datum.endDate = this.dateString(datum.dateRange.end);

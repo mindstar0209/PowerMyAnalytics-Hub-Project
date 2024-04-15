@@ -116,6 +116,10 @@ export class DataResponse<T = any> {
   get length() {
     return (this.data as unknown as any[]).length;
   }
+
+  isIterable() {
+    return isIterable(this.data) || isAsyncIterable(this.data);
+  }
 }
 
 export class AsyncDataResponse extends DataResponse {

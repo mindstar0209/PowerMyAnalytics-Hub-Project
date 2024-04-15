@@ -11,7 +11,7 @@ import {dayTime, mysqlDate} from '@pma/shared/utils/date/date';
 import {sql} from '@pma-functions/core/src/services';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
-import {DataResponse, DataTypeEnum} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {memoryLog} from '@pma/shared/utils/inspect/memory';
 import {VALID_MEMORY_OPTIONS} from 'firebase-functions';
 
@@ -279,7 +279,7 @@ export function chunkId(chunk: Dictionary[], groupKeys?: string[]): string {
 
 export async function saveToFile(report: DataResponse, task: Task, bucket: Bucket, chunkGroupKeys?: string[]) {
   // Is the report a complex one, creating multiple tables?
-  const isIterableData = [DataTypeEnum.GENERATOR, DataTypeEnum.ASYNC_GENERATOR].includes(report.type);
+  const isIterableData = report.isIterable();
   const reportData: Dictionary<any[]> = isIterableData ? {'': report.data} : report.data;
 
   for (const [type, data] of Object.entries(reportData)) {

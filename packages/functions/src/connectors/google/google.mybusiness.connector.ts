@@ -125,7 +125,7 @@ export class GoogleMybusinessConnector extends DataConnector<
 
   canRun(task: Task, management: any): boolean {
     const counter = management.all || 0;
-    return counter < (3000 * 8) / 60; // 3000 requests per minute = 50 per second)   a batch starts every 8 minutes - and we allow 3000 per minute
+    return counter < (3000 * 20) / 60; // 3000 requests per minute = 50 per second)   a batch starts every 8 minutes - and we allow 3000 per minute
   }
 
   localPreRun(task: Task, management: any, exists = false): void {

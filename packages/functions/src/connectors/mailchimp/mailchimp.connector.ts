@@ -51,7 +51,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     'landing_pages',
     'customer_journeys',
   ];
-  tablesPriority = ['campaigns', 'lists', 'automations'];
+  tablesPriority = ['campaigns', 'lists', 'customer_journeys', 'automations'];
   noQueriesCustomErrors = {
     unsubscribes: 'Only "admin" or "owner" mailchimp accounts can view unsubscribes.',
   };

@@ -125,39 +125,47 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
         }
       });
 
+      const encounteredCustomDimensionsNames = new Set();
       for (const [key, label] of Object.entries(customDimensions)) {
         const name = fixKey(key);
-        schema.push({
-          name,
-          tables: ['insights'],
-          label,
-          description: '',
-          requestColumn: name,
-          dataType: 'STRING',
-          live: true,
-          semantics: {
-            conceptType: 'DIMENSION',
-            semanticType: 'TEXT',
-          },
-        });
+        if (!encounteredCustomDimensionsNames.has(name)) {
+          encounteredCustomDimensionsNames.add(name);
+          schema.push({
+            name,
+            tables: ['insights'],
+            label,
+            description: '',
+            requestColumn: name,
+            dataType: 'STRING',
+            live: true,
+            semantics: {
+              conceptType: 'DIMENSION',
+              semanticType: 'TEXT',
+            },
+          });
+        }
       }
 
+      const encounteredCustomMetricsNames = new Set();
       for (const [key, label] of Object.entries(customMetrics)) {
         const name = fixKey(key);
-        schema.push({
-          name,
-          tables: ['insights'],
-          label,
-          description: '',
-          requestColumn: name,
-          dataType: 'NUMBER',
-          live: true,
-          semantics: {
-            conceptType: 'METRIC',
-            semanticGroup: 'NUMERIC',
-            semanticType: 'NUMBER',
-          },
-        });
+        if (!encounteredCustomMetricsNames.has(name)) {
+          encounteredCustomMetricsNames.add(name);
+          schema.push({
+            name,
+            tables: ['insights'],
+            label,
+            description: '',
+            requestColumn: name,
+            dataType: 'NUMBER',
+            live: true,
+            semantics: {
+              conceptType: 'METRIC',
+              semanticGroup: 'NUMERIC',
+              semanticType: 'NUMBER',
+            },
+          });
+        }
       }
     }
 

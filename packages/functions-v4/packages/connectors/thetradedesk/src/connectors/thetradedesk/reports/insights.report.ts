@@ -105,7 +105,7 @@ export class TheTradeDeskInsightsReport extends ConnectorReport<TheTradeDeskAcco
   queries(account: TheTradeDeskAccount): Dictionary[] {
     const advertisers = account.advertisers ?? [];
 
-    return [{advertiser_id: advertisers[0].id}];
+    return [{schedule_advertiser_id: advertisers[0].id}];
   }
 
   reportQueries(account: TheTradeDeskAccount): Dictionary[] {

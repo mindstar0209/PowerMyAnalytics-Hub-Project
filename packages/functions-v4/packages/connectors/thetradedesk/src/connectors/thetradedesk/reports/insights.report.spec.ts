@@ -33,7 +33,7 @@ describe('TheTradeDeskInsightsReport', () => {
   it('should get correct queries', async () => {
     const queries = report.queries(account);
 
-    expect(queries).toEqual([{advertiser_id: 'xyz'}]);
+    expect(queries).toEqual([{schedule_advertiser_id: 'xyz'}]);
   });
 
   it('should get correct report queries', async () => {

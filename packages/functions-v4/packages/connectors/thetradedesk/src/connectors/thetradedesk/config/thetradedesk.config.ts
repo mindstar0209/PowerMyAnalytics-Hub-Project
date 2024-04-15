@@ -2,12 +2,9 @@ import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/conf
 import {TheTradeDeskAccount} from '../../../thetradedesk.account';
 import {accountsService} from '@pma-functions/core/src/services';
 import {TheTradeDeskAPIClient} from '../../../api/thetradedesk.api';
-import {ConfigItem} from '@pma/shared/types/connector';
 import {md5} from 'js-md5';
 
 export class TheTradeDeskConnectorConfig extends ConnectorConfig {
-  mainKeys = ['advertiser_id'];
-
   getName(account: TheTradeDeskAccount, config: any) {
     const accounts = account.advertisers ?? [];
     const adAccount = accounts.find(a => a.id === config.advertiser_id);
@@ -40,14 +37,6 @@ export class TheTradeDeskConnectorConfig extends ConnectorConfig {
       await accountsService.update(accountsService.id(account), {advertisersIdsHash, schedulerId, advertisers});
     }
 
-    return [
-      {
-        type: 'SELECT_MULTIPLE',
-        name: 'advertiser_id',
-        displayName: 'Advertisers',
-        helpText: 'Select the advertisers you want to report on',
-        options: advertisers.map(a => ({label: a.name, value: a.id})),
-      } as ConfigItem,
-    ];
+    return [];
   }
 }

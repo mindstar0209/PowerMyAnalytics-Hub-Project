@@ -60,7 +60,7 @@ export async function* interfaceGenerator(obj: {[Symbol.asyncIterator](): AsyncI
 }
 
 export function isIterable(obj: any) {
-  return typeof obj[Symbol.iterator] === 'function';
+  return !(typeof obj === 'string') && typeof obj[Symbol.iterator] === 'function';
 }
 
 export function isAsyncIterable(obj: any) {

@@ -1,8 +1,8 @@
 import {Task} from '@pma-functions/core/src/scheduler/scheduler';
-import {flatArrayList, isIterable, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
+import {flatArrayList, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {dayTime, isStartOfTheDay, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
-import {isAsyncIterable} from '@pma/shared/utils/generator/generator';
+import {isAsyncIterable, isIterable} from '@pma/shared/utils/generator/generator';
 
 const moment = require('moment-timezone');
 

@@ -470,7 +470,7 @@ export class HubspotAPIClient {
         const currentSec = Math.floor(Date.now() / 1000);
         if (lock) {
           if (currentSec === lock.sec) {
-            if (lock.count < 4) {
+            if (lock.count < 3) {
               return {sec: lock.sec, count: ++lock.count};
             } else {
               resolve(1000 - (Date.now() % 1000)); // wait the rest of the second

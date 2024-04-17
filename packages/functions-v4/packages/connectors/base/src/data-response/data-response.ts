@@ -152,16 +152,17 @@ export class PaginationComplexResponse {
 }
 
 export class DateSplitComplexResponse {
-  constructor(public start: Date, public end: Date, public resetAsync = false) {
-  }
+  constructor(public start: Date, public end: Date, public resetAsync = false) {}
+
+  defaultFormat = 'YYYY-MM-DDTHH:mm:ss.SSS[Z]';
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
     const dateSensitive = !isStartOfTheDay(this.end) || !isStartOfTheDay(this.start);
 
     newTask.dates = {
-      start: dateSensitive ? moment(this.start).format() : toShortISO(this.start),
-      end: dateSensitive ? moment(this.end).format() : toShortISO(this.end),
+      start: dateSensitive ? moment(this.start).format(this.defaultFormat) : toShortISO(this.start),
+      end: dateSensitive ? moment(this.end).format(this.defaultFormat) : toShortISO(this.end),
       exclusive: newTask.dates?.exclusive || false,
     };
 

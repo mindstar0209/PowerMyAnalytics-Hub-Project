@@ -28,6 +28,7 @@ import {Connector} from '../connector';
 import * as httpErrors from 'http-errors';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
 import {SubscriptionsService} from '@pma-functions/core/src/services/subscriptions/zoho.service';
+import {memoryLog} from '@pma/shared/utils/inspect/memory';
 
 export interface ReportDataConfig {
   type: string;
@@ -65,6 +66,7 @@ export class ConnectorReporter {
   ) {}
 
   async init() {
+    memoryLog('ConnectorReporter.init');
     await this.initDatabase();
 
     this.initReport();
@@ -95,6 +97,7 @@ export class ConnectorReporter {
 
       await this.initCoverage();
     }
+    memoryLog('After ConnectorReporter.init');
   }
 
   async initDatabase() {
@@ -563,6 +566,7 @@ export class ConnectorReporter {
   }
 
   async get(): Promise<ReportResponse> {
+    memoryLog('ConnectorReporter.get');
     let data = await this.getData();
 
     // Understand what fields are to be sent, and what fields are auxiliary
@@ -668,6 +672,8 @@ export class ConnectorReporter {
     if (this.params.options.compress) {
       data = data.map(d => schema.map(({name}) => d[name]));
     }
+
+    memoryLog('After ConnectorReporter.get');
 
     return {
       data,

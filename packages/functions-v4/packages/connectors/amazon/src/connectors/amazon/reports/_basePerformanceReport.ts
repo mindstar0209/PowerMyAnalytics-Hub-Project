@@ -19,6 +19,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {AmazonAdsReportDataConfig} from './_baseDimensionsReport';
 import {DateTime} from 'luxon';
 import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
+import {mapAsyncGenerator} from '@pma/shared/utils/generator/generator';
 
 export function formatDateFields(date: string, fromFormat: string, toFormat: string) {
   return DateTime.fromFormat(date, fromFormat).toFormat(toFormat);
@@ -29,7 +30,7 @@ export function buildV3Body(
   reportTypeId: string,
   groupBy: string[],
   date: DateRange,
-  filters?: any[]
+  filters?: any[],
 ) {
   const configuration: AmazonV3Configuration = {
     adProduct: 'SPONSORED_PRODUCTS',
@@ -72,15 +73,15 @@ export abstract class AmazonBasePerformanceReport extends ConnectorReport<Amazon
 
   fieldsMapper = new FieldsMapper(amazonFieldsLegacyToAPI);
 
-  buildData(report: any, campaignType: string) {
-    return report;
+  buildDatum(datum: Dictionary, campaignType: string) {
+    return datum;
   }
 
   abstract buildBody(
     config: AmazonAdsReportDataConfig,
     dateRange: DateRange,
     metrics: string[],
-    profileType?: string
+    profileType?: string,
   ): AmazonBody;
 
   abstract recordType: string;
@@ -89,7 +90,7 @@ export abstract class AmazonBasePerformanceReport extends ConnectorReport<Amazon
     account: AmazonAdsAccount,
     dateRange: DateRange,
     config: AmazonAdsReportDataConfig,
-    reportInfo: string
+    reportInfo: string,
   ): Promise<any> {
     const client = AmazonAuth.getClient(account);
     let reportStatus;
@@ -127,24 +128,25 @@ export abstract class AmazonBasePerformanceReport extends ConnectorReport<Amazon
     dateRange: DateRange,
     config: AmazonAdsReportDataConfig,
     reportInfo: string,
-    reportStatus: any
+    reportStatus: any,
   ) {
     const client = AmazonAuth.getClient(account);
 
-    const report = await client.downloadReport(reportStatus, config);
+    let report = await client.downloadReport(reportStatus, config);
 
     if (reportStatus.location) {
       // v2 report is only for one day
       const end = toShortISO(dateRange.end);
-      report.forEach(datum => {
+      report = mapAsyncGenerator(report, datum => {
         datum.date = end;
+        return datum;
       });
     }
 
-    this.buildData(report, config.campaignType);
-
+    report = mapAsyncGenerator(report, datum => this.buildDatum(datum, config.campaignType));
     return new DataResponse(report);
   }
+
   async report(account: AmazonAdsAccount, dateRange: DateRange, config: AmazonAdsReportDataConfig) {
     const client = AmazonAuth.getClient(account);
     let daysLimit = 60; // v2

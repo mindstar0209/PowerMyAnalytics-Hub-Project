@@ -10,7 +10,7 @@
   "dependencies": {
     "@pma-functions/connectors-base": "file:../base",
     "@pma-functions/core": "file:../../core",
-    "@pma-functions/utils-zip": "file:../../utils/zip",
+    "@pma-functions/utils-stream": "file:../../utils/stream",
     "@pma/shared": "file:../../../../shared",
     "luxon": "3.4.4",
     "node-fetch": "2.6.7"

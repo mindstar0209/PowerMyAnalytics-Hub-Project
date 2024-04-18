@@ -35,13 +35,12 @@ export class AmazonPerformancePlacementReport extends AmazonBasePerformanceRepor
     }
   }
 
-  buildData(report: any, campaignType: string): any {
+  buildDatum(datum: Dictionary, campaignType: string): Dictionary {
     if (campaignType === 'sp') {
-      report.forEach((datum: any) => {
-        datum.campaignStrategy = campaignBiddingStrategy[datum.biddingStrategy];
-        delete datum.biddingStrategy;
-      });
+      datum.campaignStrategy = campaignBiddingStrategy[datum.biddingStrategy];
+      delete datum.biddingStrategy;
     }
+    return datum;
   }
 
   queries(account: AmazonAdsAccount): Dictionary[] {

@@ -15,6 +15,8 @@ npx npm-check-updates --cwd packages/shared -u --reject $REJECT
 npx npm-check-updates --cwd packages/templates -u --reject $REJECT
 npx npm-check-updates --cwd packages/warehouse -u --reject $REJECT
 npx npm-check-updates --cwd packages/utils/zip -u --reject $REJECT
+npx npm-check-updates --cwd packages/utils/backfill -u --reject $REJECT
+npx npm-check-updates --cwd packages/utils/stream -u --reject $REJECT
 npx npm-check-updates --cwd packages/connectors/adroll -u --reject $REJECT
 npx npm-check-updates --cwd packages/connectors/amazon -u --reject $REJECT
 npx npm-check-updates --cwd packages/connectors/amazonmws -u --reject $REJECT

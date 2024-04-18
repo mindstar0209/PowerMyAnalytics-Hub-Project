@@ -7,6 +7,8 @@ import {Bucket, Storage} from '@google-cloud/storage';
 import fetch from 'node-fetch';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
+import * as fs from 'node:fs';
+import path from 'node:path';
 
 export const firestoreRules = `
 service cloud.firestore {
@@ -53,6 +55,10 @@ export function setupFirebaseTestEnvironment() {
     testEnvironmentContext.firestore = context.firestore();
     const storage = context.storage(); // Need to mock firebase storage object
     testEnvironmentContext.bucket = {
+      upload: (p: string, options: any) => {
+        const fileData = fs.readFileSync(p);
+        return storage.ref(options.destination).put(fileData);
+      },
       file: (p: string) => {
         const ref = storage.ref(p);
         let isExists = false;
@@ -101,4 +107,12 @@ export function setupFirebaseTestEnvironment() {
   });
 
   return testEnvironmentContext;
+}
+
+export async function setupLargeGZFile(bucket: Bucket) {
+  const gzFile = 'tests-assets/large-amazon-report-example.gz';
+  const localFilePath = path.join(__dirname, gzFile);
+  const destination = 'report.gz';
+  await bucket.upload(localFilePath, {destination});
+  return bucket.file(destination).publicUrl();
 }

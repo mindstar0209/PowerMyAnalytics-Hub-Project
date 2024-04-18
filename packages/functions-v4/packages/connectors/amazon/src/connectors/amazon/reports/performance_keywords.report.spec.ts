@@ -5,6 +5,7 @@ import path from 'path';
 import {setupMockStatusReport, testAmazonBaseReport} from './_basePerformanceReport.spec';
 import {DateRange} from '@pma-functions/shared/src/cache-live-range/cache-live-range';
 import {AmazonAdsReportDataConfig} from './_baseDimensionsReport';
+import {asyncGeneratorToArray} from '@pma/shared/utils/generator/generator';
 
 describe('AmazonPerformanceKeywordsReport', () => {
   const account = {
@@ -49,11 +50,12 @@ describe('AmazonPerformanceKeywordsReport', () => {
     setupMockStatusReport(() => data);
     config.campaignType = 'sp';
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+    const resData = await asyncGeneratorToArray(res.data);
 
-    expect(res.data[0]).not.toHaveProperty('targetId');
-    expect(res.data[0]).not.toHaveProperty('targetingExpression');
-    expect(res.data[0]).toHaveProperty('keywordId');
-    expect(res.data[0]).toHaveProperty('keywordText');
+    expect(resData[0]).not.toHaveProperty('targetId');
+    expect(resData[0]).not.toHaveProperty('targetingExpression');
+    expect(resData[0]).toHaveProperty('keywordId');
+    expect(resData[0]).toHaveProperty('keywordText');
   });
 
   it('should create report sb', async () => {
@@ -61,9 +63,10 @@ describe('AmazonPerformanceKeywordsReport', () => {
     setupMockStatusReport(() => data);
     config.campaignType = 'sb';
     const res = await report.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+    const resData = await asyncGeneratorToArray(res.data);
 
-    expect(res.data[0]).not.toHaveProperty('targetId');
-    expect(res.data[0]).toHaveProperty('keywordId');
-    expect(res.data[0]).toHaveProperty('keywordText');
+    expect(resData[0]).not.toHaveProperty('targetId');
+    expect(resData[0]).toHaveProperty('keywordId');
+    expect(resData[0]).toHaveProperty('keywordText');
   });
 });

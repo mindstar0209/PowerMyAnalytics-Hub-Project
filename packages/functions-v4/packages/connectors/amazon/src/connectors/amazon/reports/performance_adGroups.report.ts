@@ -35,13 +35,12 @@ export class AmazonPerformanceAdGroupsReport extends AmazonBasePerformanceReport
     }
   }
 
-  buildData(report: any, campaignType: string): any {
+  buildDatum(datum: Dictionary, campaignType: string): Dictionary {
     if (campaignType === 'sp') {
-      report.forEach((datum: any) => {
-        datum.campaignStrategy = campaignBiddingStrategy[datum.biddingStrategy];
-        delete datum.biddingStrategy;
-      });
+      datum.campaignStrategy = campaignBiddingStrategy[datum.biddingStrategy];
+      delete datum.biddingStrategy;
     }
+    return datum;
   }
 
   queries(account: AmazonAdsAccount): Dictionary[] {
@@ -51,7 +50,7 @@ export class AmazonPerformanceAdGroupsReport extends AmazonBasePerformanceReport
     const sbConfigs: any = adAccounts.map(a => ({profile_id: a.id, campaignType: 'sb'}));
     const sdPerformanceConfigs: any = adAccounts
       .filter(
-        a => amazonMWSMarketplaces[a.marketplaceId] && amazonMWSMarketplaces[a.marketplaceId].supportSponsoredDisplayAds
+        a => amazonMWSMarketplaces[a.marketplaceId] && amazonMWSMarketplaces[a.marketplaceId].supportSponsoredDisplayAds,
       )
       .map(a => [
         {profile_id: a.id, campaignType: 'sd', tactic: 'T00020'},

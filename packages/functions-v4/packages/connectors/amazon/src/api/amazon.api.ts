@@ -10,7 +10,7 @@ import {TryAgainSoonError} from '@pma-functions/shared/src/errors';
 import {amazonAdsRegions, amazonFieldsLegacyToAPI} from '../connectors/amazon/constants';
 import {FieldsMapper} from '@pma-functions/shared/src/fields-mapper/fields-mapper';
 import {AmazonAdsReportDataConfig} from '../connectors/amazon/reports/_baseDimensionsReport';
-import {RemoteUnZipper} from '@pma-functions/utils-zip/src/remote';
+import {chainStreams, streamAsyncGenerator, streamGzip, streamJSONArray, replaceStream} from '@pma-functions/utils-stream/src/stream';
 
 export class AmazonAPIClient {
   apiUrl = {account: 'https://api.amazon.com/user/profile'};
@@ -79,7 +79,7 @@ export class AmazonAPIClient {
     const adAccountsReq = await this.request(
       `${amazonAdsRegions[this.account.token.region].apiUrl}v2/profiles`,
       'GET',
-      this.baseHeaders
+      this.baseHeaders,
     );
 
     const adAccounts = adAccountsReq.data;
@@ -109,7 +109,7 @@ export class AmazonAPIClient {
     const adAccountsReq = await this.request(
       `${amazonAdsRegions[this.account.token.region].apiUrl}managerAccounts`,
       'GET',
-      this.baseHeaders
+      this.baseHeaders,
     );
 
     const managerAdAccounts = adAccountsReq.data.managerAccounts;
@@ -213,7 +213,7 @@ export class AmazonAPIClient {
         'Amazon-Advertising-API-Scope': profile_id,
         'Content-Type': 'application/json',
       },
-      body
+      body,
     );
 
     return new AsyncDataResponse(req.data.reportId);
@@ -227,7 +227,7 @@ export class AmazonAPIClient {
       {
         ...this.baseHeaders,
         'Amazon-Advertising-API-Scope': config.profile_id,
-      }
+      },
     );
     return req.data;
   }
@@ -247,10 +247,17 @@ export class AmazonAPIClient {
 
       downloadUrl = res.headers.get('location');
     }
-    const content = await new RemoteUnZipper(downloadUrl as string, 'gz').load();
-    console.info('done downloading');
-    const report = this.fixIds(content as string);
 
-    return this.fieldsMapper.buildData(JSON.parse(report as string));
+    const stream = chainStreams([
+      await streamGzip(downloadUrl) as any,
+      // Replace must include "," at the end, otherwise buffer can be split in the middle of the string
+      replaceStream(/"campaignId": ?(\d+),/g, '"campaignId":$1,"newCampaignId":"$1",'),
+      replaceStream(/"adGroupId": ?(\d+),/g, '"adGroupId":$1,"newAdGroupId":"$1",'),
+    ]);
+
+    const json = streamJSONArray(stream);
+    const generator = streamAsyncGenerator(json) as AsyncGenerator<any>;
+
+    return this.fieldsMapper.buildGenerator(generator);
   }
 }

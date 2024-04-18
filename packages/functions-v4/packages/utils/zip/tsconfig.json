@@ -4,5 +4,5 @@
     "outDir": "lib",
     "composite": true
   },
-  "include": ["zip/src/**/*", "zip/src/**/*.json"]
+  "include": ["src/**/*", "src/**/*.json"]
 }

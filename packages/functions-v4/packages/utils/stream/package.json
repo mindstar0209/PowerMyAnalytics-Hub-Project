@@ -1,0 +1,23 @@
+{
+  "name": "@pma-functions/utils-stream",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "jest --collect-coverage --silent --detectOpenHandles",
+    "build": "tsc --build tsconfig.json"
+  },
+  "main": "src/index.ts",
+  "dependencies": {
+    "stream-json": "1.8.0",
+    "replacestream": "4.0.3",
+    "stream-chain": "2.2.5",
+    "node-fetch": "2.6.7"
+  },
+  "devDependencies": {
+    "typescript": "4.9.5",
+    "@types/replacestream": "4.0.4",
+    "@types/stream-json": "1.7.7",
+    "@types/stream-chain": "2.0.4",
+    "@types/node-fetch": "2.6.11",
+    "@pma-functions/core": "file:../../core"
+  }
+}

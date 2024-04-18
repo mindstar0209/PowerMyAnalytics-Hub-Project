@@ -1,4 +1,5 @@
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {mapAsyncGenerator} from '@pma/shared/utils/generator/generator';
 
 export class FieldsMapper {
   private readonly reverseDictionary: Dictionary<string> = {};
@@ -12,15 +13,21 @@ export class FieldsMapper {
     return fields.map(f => this.dictionary[f] || f);
   }
 
+  private buildDatum(datum: Dictionary): Dictionary {
+    const fixed: Dictionary = {};
+    Object.keys(datum).forEach(key => {
+      fixed[this.reverseDictionary[key] || key] = datum[key]; // if key don't exists in the dictionary (for new fields) - use key
+    });
+
+    return fixed;
+  }
+
   // build data with reverse fields
   buildData(data: any[]) {
-    return data.map(datum => {
-      const fixed: Dictionary = {};
-      Object.keys(datum).forEach(key => {
-        fixed[this.reverseDictionary[key] || key] = datum[key]; // if key don't exists in the dictionary (for new fields) - use key
-      });
+    return data.map(datum => this.buildDatum(datum));
+  }
 
-      return fixed;
-    });
+  buildGenerator(generator: AsyncGenerator<Dictionary>) {
+    return mapAsyncGenerator(generator, datum => this.buildDatum(datum));
   }
 }

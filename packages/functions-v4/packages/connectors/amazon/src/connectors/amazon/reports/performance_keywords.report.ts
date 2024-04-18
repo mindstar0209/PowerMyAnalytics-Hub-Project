@@ -56,13 +56,12 @@ export class AmazonPerformanceKeywordsReport extends AmazonBasePerformanceReport
     }
   }
 
-  buildData(report: any, campaignType: string): any {
-    report.forEach((datum: any) => {
-      datum.keywordId = datum.targetId;
-      datum.keywordText = campaignType === 'sp' ? datum.targetingExpression : datum.keywordText;
-      delete datum.targetId;
-      delete datum.targetingExpression;
-    });
+  buildDatum(datum: Dictionary, campaignType: string): Dictionary {
+    datum.keywordId = datum.targetId;
+    datum.keywordText = campaignType === 'sp' ? datum.targetingExpression : datum.keywordText;
+    delete datum.targetId;
+    delete datum.targetingExpression;
+    return datum;
   }
 
   queries(account: AmazonAdsAccount): Dictionary[] {

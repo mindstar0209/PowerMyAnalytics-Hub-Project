@@ -2,7 +2,7 @@
   "name": "@pma-functions/utils-zip",
   "version": "1.0.0",
   "scripts": {
-    "test": "jest --collect-coverage --silent --detectOpenHandles --passWithNoTests",
+    "test": "jest --collect-coverage --silent --detectOpenHandles",
     "build": "tsc --build tsconfig.json"
   },
   "main": "src/index.ts",
@@ -17,6 +17,7 @@
     "typescript": "4.9.5",
     "@types/util.promisify": "1.0.8",
     "@types/yauzl": "2.10.3",
-    "@types/node-fetch": "2.6.11"
+    "@types/node-fetch": "2.6.11",
+    "@pma-functions/core": "file:../../core"
   }
 }

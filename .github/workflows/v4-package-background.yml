@@ -67,6 +67,7 @@ jobs:
           rm packages/functions-v4/packages/http/package.json
           rm packages/functions-v4/packages/monitoring/package.json
           rm packages/functions-v4/packages/templates/package.json
+          rm packages/functions-v4/packages/utils/stream/package.json
           rm packages/functions-v4/packages/utils/zip/package.json
           rm packages/functions-v4/packages/warehouse/package.json
 
@@ -88,11 +89,13 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+
       - name: Install @pma/shared dependencies
         working-directory: packages/shared
         run: |
           rm -f package-lock.json
           npm install --legacy-peer-deps
+      
 
       - name: Cache firebase emulators
         uses: actions/cache@v4

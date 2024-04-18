@@ -5,7 +5,7 @@ import {CodedError, TryAgainSoonError, UnrecoverableError} from '@pma-functions/
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
 import {flatArrayList, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
-import {DatabaseService} from '@pma-functions/database/src/database.service';
+import {DatabaseService, DB_RETRY_ERRORS} from '@pma-functions/database/src/database.service';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {dayTime, mysqlDate} from '@pma/shared/utils/date/date';
 import {sql} from '@pma-functions/core/src/services';
@@ -26,7 +26,7 @@ interface FileMetadata {
 
 export class DbScheduler extends Scheduler {
   schedule = null; // Database does not have a periodic schedule for new tasks
-  memory: (typeof VALID_MEMORY_OPTIONS)[5] = '4GB';
+  memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB';
 
   constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
     super('db', rtdb, firestore, storage);
@@ -80,6 +80,11 @@ export class DbScheduler extends Scheduler {
       if (e.code === 'ER_OPTION_PREVENTS_STATEMENT') {
         console.warn(e);
         throw new TryAgainSoonError('Database is in read only mode');
+      }
+
+      if (DB_RETRY_ERRORS.has(e.code)) {
+        console.warn(e);
+        throw new TryAgainSoonError(e.code);
       }
 
       if (e.code !== 'ER_NO_SUCH_TABLE') {

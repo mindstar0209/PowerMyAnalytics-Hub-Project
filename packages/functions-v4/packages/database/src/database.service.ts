@@ -11,7 +11,7 @@ import {OrganizationsService} from '@pma-functions/core/src/services/organizatio
 import {WebClient} from '@slack/web-api';
 import {memoryLog} from '@pma/shared/utils/inspect/memory';
 
-const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']); // ER_CON_COUNT_ERROR - retry on connections count is making the problem worse
+export const DB_RETRY_ERRORS = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']); // ER_CON_COUNT_ERROR - retry on connections count is making the problem worse
 
 const SCIENTIFIC_NUMBER = /^-?[1-9](?:\.\d+)?[Ee][-+]?\d+$/g;
 
@@ -207,7 +207,7 @@ export class DatabaseService {
     }
   }
 
-  query(rawSql: string, values: any[][] = [], log = true, options: Partial<QueryOptions> = {}): Promise<any[]> {
+  query(rawSql: string, values: any[][] = [], log = true, options: Partial<QueryOptions> = {}, allowRetry = true): Promise<any[]> {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this;
 
@@ -233,7 +233,7 @@ export class DatabaseService {
             // TODO handle somehow
           }
 
-          if (retryErrors.has(err.code)) {
+          if (DB_RETRY_ERRORS.has(err.code) && allowRetry) {
             // Retry query, hope that lock has lifted
             console.warn('Query', err.code);
             setTimeout(() => that.query(rawSql, values, log, options).then(resolve).catch(reject), 2000);
@@ -287,7 +287,7 @@ export class DatabaseService {
       where += additionalWhere;
     }
 
-    return this.query('DELETE FROM `' + table + '` WHERE ' + where);
+    return this.query('DELETE FROM `' + table + '` WHERE ' + where, [], true, {}, false);
   }
 
   async getTableColumns(table: string) {
@@ -325,7 +325,7 @@ export class DatabaseService {
         const value = datum[c];
 
         const cLower = c.toLowerCase();
-        let type = tableSchema[cLower];
+        const type = tableSchema[cLower];
         if (!(c in datum)) {
           // Do nothing
         } else if (value === undefined || value === null || value === '') {

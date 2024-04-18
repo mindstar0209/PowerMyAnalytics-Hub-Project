@@ -18,8 +18,9 @@ export class AmazonMWSSalesAndTraffic extends BaseReports {
   async report(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSByMarketplaceReportConfig) {
     const client = AmazonMWSAuth.getClient(account);
 
+    const params = SATParams(dateRange);
     // https://developer-docs.amazon.com/sp-api/docs/report-type-values-analytics
-    return client.spByMarketplaceReport(this.reportType, config.marketplace_id, SATParams);
+    return client.spByMarketplaceReport(this.reportType, config.marketplace_id, params);
   }
 
   async buildData(

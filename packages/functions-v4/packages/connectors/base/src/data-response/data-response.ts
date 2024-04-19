@@ -150,18 +150,18 @@ export class PaginationComplexResponse {
     return newTask;
   }
 }
+export  const dateSplitDefaultFormat = 'YYYY-MM-DDTHH:mm:ss.SSS[Z]';
 
 export class DateSplitComplexResponse {
-  constructor(public start: Date, public end: Date, public resetAsync = false) {
-  }
+  constructor(public start: Date, public end: Date, public resetAsync = false) {}
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);
     const dateSensitive = !isStartOfTheDay(this.end) || !isStartOfTheDay(this.start);
 
     newTask.dates = {
-      start: dateSensitive ? moment(this.start).format() : toShortISO(this.start),
-      end: dateSensitive ? moment(this.end).format() : toShortISO(this.end),
+      start: dateSensitive ? moment(this.start).format(dateSplitDefaultFormat) : toShortISO(this.start),
+      end: dateSensitive ? moment(this.end).format(dateSplitDefaultFormat) : toShortISO(this.end),
       exclusive: newTask.dates?.exclusive || false,
     };
 

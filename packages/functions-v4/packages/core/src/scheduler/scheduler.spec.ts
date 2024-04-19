@@ -29,7 +29,7 @@ describe('Scheduler', () => {
       return [];
     }
 
-    async createTasks(tasks: TaskLike[], isNewTasks = false, track = true) {
+    async enqueueTasks(tasks: TaskLike[]) {
       return 0;
     }
   }
@@ -146,6 +146,27 @@ describe('Scheduler', () => {
     const trackerSnap2 = await trackerRef.get();
     expect(trackerSnap2.val()).toEqual(1);
   });
+
+
+  it('Finished "postRun" task with extras should have tracker increased', async () => {
+    const scheduler = new MockSchedulerBase();
+    jest.spyOn(scheduler, 'run').mockImplementation(() => Promise.resolve([task, task, task]));
+
+    const task: Task = {refId: '123', dates: MOCK_DATES, tracker: '123-tracker'} as any;
+    await scheduler.trackTasks([task], true);
+
+    const trackerRef = scheduler.ref.child(task.tracker!);
+    const trackerSnap1 = await trackerRef.get();
+    expect(trackerSnap1.val()).toEqual(1);
+
+    const spy = jest.spyOn(scheduler, 'successPostRun');
+    await scheduler.wrapRun(task);
+    expect(spy).toHaveBeenCalled();
+
+    const trackerSnap2 = await trackerRef.get();
+    expect(trackerSnap2.val()).toEqual(3);
+  });
+
 
   it('Should rethrow when try again soon error', async () => {
     const scheduler = new MockSchedulerBase();

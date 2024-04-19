@@ -14,8 +14,8 @@ import {FirebaseDatabase, Reference} from '@firebase/database-types';
 import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {Bucket, Storage} from '@google-cloud/storage';
 import {wait} from '@pma/shared/utils/wait/wait';
+import * as admin from 'firebase-admin';
 import {getFunctions} from 'firebase-admin/functions';
-import {admin} from '../firebase';
 const blueBird = require('bluebird');
 
 // firebase gen2 functions
@@ -361,36 +361,13 @@ export abstract class Scheduler {
       await Promise.all(
         Object.entries(toUpdate).map(async ([k, v]) => {
           const trackerRef = this.ref.child(k);
-          let currentTracker, newTracker;
-          const update = () =>
-            trackerRef.transaction(value => {
-              currentTracker = value;
-              newTracker = (value || 0) + v;
-              return newTracker;
-            });
-          await retryPromise(update);
-          console.log('Current Tracker', currentTracker);
-          console.log('New Tracker', newTracker);
+          await trackerRef.set(admin.database.ServerValue.increment(v));
         })
       );
     }
   }
 
-  async createTasks(tasks: TaskLike[], isNewTasks = false, track = true) {
-    memoryLog('Creating', tasks.length, 'tasks');
-
-    if (tasks.length === 0) {
-      return 0;
-    }
-
-    // log new jobs if any
-    const newJobs = tasks.filter(t => !('jobId' in t));
-    await this.logNewJobs(newJobs);
-
-    if (track) {
-      await this.trackTasks(tasks, isNewTasks);
-    }
-
+  async enqueueTasks(tasks: TaskLike[]) {
     memoryLog('Enqueueing tasks', tasks.length);
     const queue = (name: string) => getFunctions().taskQueue(`${name}-tasks`);
 
@@ -414,6 +391,24 @@ export abstract class Scheduler {
     ); // connect EMFILE error, limit open sockets
 
     return succeeded;
+  }
+
+  async createTasks(tasks: TaskLike[], isNewTasks = false, track = true) {
+    memoryLog('Creating', tasks.length, 'tasks');
+
+    if (tasks.length === 0) {
+      return 0;
+    }
+
+    // log new jobs if any
+    const newJobs = tasks.filter(t => !('jobId' in t));
+    await this.logNewJobs(newJobs);
+
+    if (track) {
+      await this.trackTasks(tasks, isNewTasks);
+    }
+
+    return this.enqueueTasks(tasks);
   }
 
   async logNewJobs(jobs: Job[]) {

@@ -49,6 +49,7 @@ export interface Task extends Job {
 
   async?: any;
   page?: any;
+  predecessorId?: string | number;
 
   resets?: number;
   failed?: number;
@@ -84,7 +85,7 @@ export abstract class Scheduler {
     public path: string,
     protected rtdb: FirebaseDatabase,
     protected firestore: FirebaseFirestore,
-    protected storage: Storage
+    protected storage: Storage,
   ) {
     // Necessary due to storage not being recognized on deployment time, but is on production
     if ('bucket' in this.storage) {
@@ -120,9 +121,17 @@ export abstract class Scheduler {
     }
     const snapshot = await this.firestore.collection(task.collection).doc(task.refId).get();
     if (!snapshot.exists) {
-      throw new UnrecoverableError("Reference for task doesn't exist");
+      throw new UnrecoverableError('Reference for task doesn\'t exist');
     }
     return snapshot;
+  }
+
+  private trackTasksPredecessor(tasks: Task[], taskId?: string | number): void {
+    if (taskId) {
+      for (const task of tasks) {
+        task.predecessorId = taskId;
+      }
+    }
   }
 
   // TODO taskExecutionCount does not exist, created a bug: https://github.com/firebase/firebase-functions/issues/1340
@@ -151,6 +160,9 @@ export abstract class Scheduler {
     if (task.async) {
       auxiliary.async = task.async;
     }
+    if (task.predecessorId) {
+      auxiliary.predecessorId = task.predecessorId;
+    }
 
     let trackerValue: number | null = null;
     if (task.tracker) {
@@ -166,7 +178,7 @@ export abstract class Scheduler {
       start: dates.start ? toShortISO(dates.start) : undefined,
       end: dates.end ? toShortISO(dates.end) : undefined,
       auxiliary: JSON.stringify(auxiliary),
-      trackerValue,
+      trackerValue: typeof trackerValue === 'number' ? trackerValue : null,
     });
 
     const snapshot = await this.getTaskEntity(task);
@@ -178,9 +190,11 @@ export abstract class Scheduler {
     try {
       const tasks = await this.run(task, snapshot);
       updatePayload.extraTasks = tasks.length;
+      this.trackTasksPredecessor(tasks, log.insertId);
       await this.createTasks(tasks); // Create future tasks
 
       const postRunTasks = await this.successPostRun(task, this.manageRef); // Post run, check additional tasks
+      this.trackTasksPredecessor(postRunTasks, log.insertId);
       await this.createTasks(postRunTasks); // Create post run tasks
     } catch (e) {
       console.error(e);
@@ -348,7 +362,7 @@ export abstract class Scheduler {
           const chunkTrackers: Dictionary<number> = {};
           chunk.forEach(t => (chunkTrackers[t] = trackers[t]));
           return this.ref.update(chunkTrackers);
-        })
+        }),
       );
     } else {
       const toUpdate: Dictionary<number> = {};
@@ -387,7 +401,7 @@ export abstract class Scheduler {
           memoryLog('Enqueued', succeeded, 'tasks out of', tasks.length);
         }
       },
-      {concurrency: 1000}
+      {concurrency: 1000},
     ); // connect EMFILE error, limit open sockets
 
     return succeeded;
@@ -522,7 +536,7 @@ export abstract class Scheduler {
           schedule: this.schedule,
           timeZone: 'UTC',
         },
-        this.addPeriodicJobs.bind(this)
+        this.addPeriodicJobs.bind(this),
       );
     }
 

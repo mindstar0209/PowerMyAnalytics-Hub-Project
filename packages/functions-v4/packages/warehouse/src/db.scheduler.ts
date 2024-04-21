@@ -62,6 +62,21 @@ export class DbScheduler extends Scheduler {
     );
   }
 
+  async canRun(task: Task): Promise<boolean> {
+    const params = task.query?.params as DbTaskParams;
+    if (params.table.startsWith('hubspot')) {
+      // This check is only for hubspot to avoid deploying it for all connectors at once
+      const db = await this.getDatabase(task);
+      const usage = await db.query(`SHOW OPEN TABLES WHERE \`In_use\` > 0 AND \`Table\`="${params.table}"`);
+      if (usage.length > 0) {
+        console.log(`Table is locked with ${usage[0].In_use} connections`);
+        return false;
+      }
+    }
+
+    return true;
+  }
+
   async deleteExistingData(
     db: DatabaseService,
     params: DbTaskParams,

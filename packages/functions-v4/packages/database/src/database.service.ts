@@ -9,7 +9,7 @@ import {SQLGenerator} from './database.service.utils';
 import {decrypt} from '@pma-functions/encryption/src/encryption';
 import {OrganizationsService} from '@pma-functions/core/src/services/organizations/organizations.service';
 import {WebClient} from '@slack/web-api';
-import {memoryLog} from '@pma/shared/utils/inspect/memory';
+import {currentTotalMemory, memoryLog} from '@pma/shared/utils/inspect/memory';
 
 export const DB_RETRY_ERRORS = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']); // ER_CON_COUNT_ERROR - retry on connections count is making the problem worse
 
@@ -225,6 +225,7 @@ export class DatabaseService {
             status: err ? 'error' : 'success',
             truncated: executedSql,
             config: {database: that.config.database, host: that.config.host},
+            memory: currentTotalMemory()
           });
         }
 
@@ -253,7 +254,7 @@ export class DatabaseService {
       return Promise.resolve({});
     }
 
-    console.log('Inserting', list.length);
+    memoryLog('Inserting', list.length);
 
     const allKeys = this.getAllKeys(list);
 

@@ -28,6 +28,11 @@ export class DbScheduler extends Scheduler {
   schedule = null; // Database does not have a periodic schedule for new tasks
   memory: (typeof VALID_MEMORY_OPTIONS)[number] = '2GB';
 
+  // The database can't really handle too many big concurrent transactions
+  // This number should be as low as possible while also not stuffing the queue (20 chokes the queue)
+  // https://console.cloud.google.com/cloudtasks/queue/us-central1/db-tasks/tasks?project=power-my-analytics
+  maxConcurrentDispatches = 50;
+
   constructor(rtdb: FirebaseDatabase, firestore: FirebaseFirestore, storage: Storage) {
     super('db', rtdb, firestore, storage);
   }
@@ -99,7 +104,7 @@ export class DbScheduler extends Scheduler {
 
     try {
       await db.insert(table, data);
-      console.log('Updated the database');
+      memoryLog('Updated the database');
     } catch (e) {
       if (e.code === 'ER_DATA_TOO_LONG') {
         const field = e.message.split('\'')[1];
@@ -112,29 +117,26 @@ export class DbScheduler extends Scheduler {
     }
   }
 
-  chunkFilesData(files: File[], metadata: FileMetadata[]): File[][] {
+  *chunkFilesData(files: File[], metadata: FileMetadata[]): Generator<File[]> {
     // Smart chunks based on file sizes
-    const chunks = [];
     let chunk = [],
       chunkSize = 0;
     const printChunk = () => console.log('Chunk', chunk.length, (chunkSize / 1000 / 1000).toFixed(2) + 'MB');
     for (let i = 0; i < files.length; i++) {
       chunk.push(files[i]);
       chunkSize += Number(metadata[i].size);
-      if (chunkSize > 5 * 1000 * 1000) {
-        // 5MB GZIP compressed (more like 100MB uncompressed)
-        chunks.push(chunk);
+      if (chunkSize > 2 * 1000 * 1000) {
+        // 2MB GZIP compressed (more like 20MB uncompressed)
+        yield chunk;
         printChunk();
         chunk = [];
         chunkSize = 0;
       }
     }
     if (chunk.length > 0) {
-      chunks.push(chunk);
+      yield chunk;
       printChunk();
     }
-
-    return chunks;
   }
 
   async run(task: Task): Promise<Task[]> {
@@ -274,12 +276,12 @@ export function chunkDateRange(chunk: Dictionary[], params: DbTaskParams): DateR
   };
 }
 
-export function chunkId(chunk: Dictionary[], groupKeys?: string[]): string {
+export function chunkId(chunk: Dictionary[], chunkString: string, groupKeys?: string[]): string {
   if (groupKeys) {
     const keysValue = groupKeys.map(k => chunk.map(c => c[k]));
     return md5(JSON.stringify(keysValue));
   }
-  return md5(JSON.stringify(chunk));
+  return md5(chunkString);
 }
 
 export async function saveToFile(report: DataResponse, task: Task, bucket: Bucket, chunkGroupKeys?: string[]) {
@@ -311,21 +313,23 @@ export async function saveToFile(report: DataResponse, task: Task, bucket: Bucke
         const currentChunkDateRange: DateRange = chunkDateRange(chunk, task.params!);
         console.log('currentChunkDateRange', currentChunkDateRange);
 
-        const metadata: Dictionary<string> = {
+        const chunkStr = JSON.stringify(chunk);
+        const metadata: Dictionary<string|number> = {
           start: currentChunkDateRange.start.toISOString(),
           end: currentChunkDateRange.end.toISOString(),
+          realSize: chunkStr.length, // Real size of the data, before GZIP
         };
 
         if (chunk.length > 0) {
           // Save data to file
           memoryLog('Saving chunk');
-          const currentChunkId = chunkId(chunk, chunkGroupKeys);
+          const currentChunkId = chunkId(chunk, chunkStr, chunkGroupKeys);
 
           // Add query parameters and dataFreshness date
           chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
 
           const file = bucket.file(`${chunkBasePath}/${currentChunkId}.json`);
-          await file.save(JSON.stringify(chunk), {gzip: true, metadata: {metadata}});
+          await file.save(chunkStr, {gzip: true, metadata: {metadata}});
         }
       }
     }

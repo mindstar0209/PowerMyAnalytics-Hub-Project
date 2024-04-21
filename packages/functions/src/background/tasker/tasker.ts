@@ -634,7 +634,7 @@ export class Tasker {
           return !value || value === 0 ? null : value;
         });
       await retry(update);
-
+      console.log('onRunFinished Tracker', tracker, 'onRunFinished Task', task);
       if (tracker === null || tracker === undefined) {
         // prevent parallel postRuns
         return;

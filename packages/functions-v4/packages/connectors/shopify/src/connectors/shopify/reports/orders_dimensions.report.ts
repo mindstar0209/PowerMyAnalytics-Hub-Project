@@ -55,8 +55,8 @@ export class ShopifyOrdersDimensionsReport extends ShopifyBaseReport {
           ? o.customerJourneySummary.lastVisit.sourceType
             ? o.customerJourneySummary.lastVisit.sourceType
             : o.customerJourneySummary.lastVisit.source === 'direct'
-              ? o.referrer_source
-              : 'Unknown'
+            ? o.referrer_source
+            : 'Unknown'
           : 'Unknown';
       }
 

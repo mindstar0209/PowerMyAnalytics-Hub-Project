@@ -15,11 +15,7 @@ import {canSplitDateRange, equallySplitDateRange} from '@pma-functions/shared/sr
 import {ProviderAccount} from '@pma/shared/types/account';
 import {Readable} from 'node:stream';
 import {createInterface} from 'node:readline';
-import {
-  filterAsyncGenerator,
-  interfaceGenerator,
-  mapAsyncGenerator,
-} from '@pma/shared/utils/generator/generator';
+import {filterAsyncGenerator, interfaceGenerator, mapAsyncGenerator} from '@pma/shared/utils/generator/generator';
 
 export type ShopifyBaseReportConfig = ReportDataConfig;
 
@@ -80,7 +76,6 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
     if (!response.body) {
       throw new Error('Failed to get a readable stream from the response');
     }
-
     // Create a Readable stream from the response body
     const reader = Readable.from(response.body);
     const lines = createInterface({
@@ -88,7 +83,6 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
       crlfDelay: Infinity, // Handle CRLF and LF the same way
     });
     const linesGenerator = interfaceGenerator(lines);
-
     const nonEmptyLines = filterAsyncGenerator(linesGenerator, (row: any) => Boolean(row));
     return mapAsyncGenerator(nonEmptyLines, (row: any) => JSON.parse(row));
   }

@@ -4,7 +4,7 @@ import {ProviderAccount} from '@pma/shared/types/account';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {
   AsyncComplexResponse,
-  DataResponse,
+  DataResponse, DataTypeEnum,
   DateSplitComplexResponse,
   PaginationComplexResponse,
 } from '../../data-response/data-response';
@@ -21,6 +21,7 @@ import * as httpErrors from 'http-errors';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {escapeDBString} from '@pma-functions/shared/src/escape-db-string/escape-db-string';
 import {ReportFilter} from '@pma/shared/types/filter/filter';
+import {asyncGeneratorToArray} from "@pma/shared/utils/generator/generator";
 
 type ConnectorReportType = 'daily' | 'lifetime' | 'invariant';
 
@@ -142,7 +143,12 @@ export abstract class ConnectorReport<
     }
 
     // Data may be a generator
-    const data: any[] = Array.from(report.data);
+    let data: any[];
+    if (report.type === DataTypeEnum.ASYNC_GENERATOR){
+      data = await asyncGeneratorToArray(report.data);
+    } else {
+      data = Array.from(report.data);
+    }
 
     if (report.extras.length === 0) {
       return data;

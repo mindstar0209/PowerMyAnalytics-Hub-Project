@@ -1,6 +1,6 @@
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {SnapchatAccount, SnapchatSubAccount} from '../snapchat.account';
-import {admin} from '@pma-functions/core/src/firebase';
+import type * as admin from 'firebase-admin';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {wait} from '@pma/shared/utils/wait/wait';
 import fetch from 'node-fetch';

@@ -2,7 +2,7 @@ import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.ext
 import {AmazonMWSConnectorScheduler} from './amazonmws.scheduler';
 import {AmazonMWSConnector} from '../amazonmws.connector';
 import {ConnectorReportTask} from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
-import {admin} from '@pma-functions/core/src/firebase';
+import type * as admin from 'firebase-admin';
 
 describe('AmazonMWSConnectorScheduler', () => {
   const testEnvironment = setupFirebaseTestEnvironment();

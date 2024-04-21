@@ -11,7 +11,7 @@ import {TryAgainSoonError, UnrecoverableError} from '@pma-functions/shared/src/e
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import moment from 'moment-timezone';
-import {admin} from '@pma-functions/core/src/firebase';
+import type * as admin from 'firebase-admin';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {wait} from '@pma/shared/utils/wait/wait';
 import {md5} from 'js-md5';

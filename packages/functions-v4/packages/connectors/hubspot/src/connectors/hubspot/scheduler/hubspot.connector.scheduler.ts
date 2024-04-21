@@ -2,7 +2,7 @@ import {
   ConnectorReportTask,
   ConnectorScheduler,
 } from '@pma-functions/connectors-base/src/scheduler/connector.scheduler';
-import {admin} from '@pma-functions/core/src/firebase';
+import type * as admin from 'firebase-admin';
 
 export class HubspotConnectorScheduler extends ConnectorScheduler {
   tasksManagementParallelCounter = 4;

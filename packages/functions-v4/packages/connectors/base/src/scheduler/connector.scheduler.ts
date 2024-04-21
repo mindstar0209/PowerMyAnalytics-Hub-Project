@@ -18,11 +18,11 @@ import {v4 as uuid} from 'uuid';
 import {splitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import moment from 'moment-timezone';
 import {dbTask, saveToFile} from '@pma-functions/warehouse/src/db.scheduler';
-import {admin} from '@pma-functions/core/src/firebase';
+import type * as admin from 'firebase-admin';
 import {memoryLog} from '@pma/shared/utils/inspect/memory';
 import {cloneDeep} from 'lodash';
 import * as functions from 'firebase-functions';
-import {MAX_TIMEOUT_SECONDS} from 'firebase-functions';
+import {MAX_TIMEOUT_SECONDS, VALID_MEMORY_OPTIONS} from 'firebase-functions';
 import express, {RequestHandler} from 'express';
 import cors from 'cors';
 import {errorMiddleware} from '@pma-functions/http/src/error.middleware';
@@ -41,6 +41,8 @@ export interface ConnectorReportTask extends Task {
 
 export class ConnectorScheduler extends Scheduler {
   readonly accountParallelCounter: number | null = null;
+
+  memory: (typeof VALID_MEMORY_OPTIONS)[number] = '512MB';
 
   secrets = this.connector.secrets;
 

@@ -4,7 +4,7 @@ import {TikTokAccount, TikTokSubAccount} from '../tiktok.account';
 import {chunkArray} from '@pma/shared/utils/chunk-array/chunk-array';
 import {clientId, tokenHost} from '../auth/tiktok.auth';
 import {wait} from '@pma/shared/utils/wait/wait';
-import {admin} from '@pma-functions/core/src/firebase';
+import type * as admin from 'firebase-admin';
 import {FirebaseDatabase} from '@firebase/database-types';
 import {TikTokInsightsParams} from '../connectors/tiktok/reports/_baseInsightsReports';
 import {TikTokDimensionParams} from '../connectors/tiktok/reports/_baseDimensionsReport';

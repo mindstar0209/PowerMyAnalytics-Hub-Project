@@ -3,7 +3,7 @@ import {
   DateSplitComplexResponse,
   PaginationComplexResponse,
 } from '@pma-functions/connectors-base/src/data-response/data-response';
-import {admin} from '@pma-functions/core/src/firebase';
+import type * as admin from 'firebase-admin';
 import {HubspotAccount, HubSpotCustomObject, HubSpotCustomProperty} from '../hubspot.account';
 
 import {FirebaseDatabase} from '@firebase/database-types';

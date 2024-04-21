@@ -7,7 +7,7 @@ import {DocumentSnapshot, FirebaseFirestore} from '@firebase/firestore-types';
 import {Storage} from '@google-cloud/storage';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {dbTask, saveToFile} from '@pma-functions/warehouse/src/db.scheduler';
-import {admin} from '@pma-functions/core/src/firebase';
+import type * as admin from 'firebase-admin';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
 import fetch from 'node-fetch';

@@ -1,7 +1,7 @@
 import {HubSpotAuth} from './hubspot.auth';
 import {HubspotAPIClient} from '../api/hubspot.api';
 import {FirebaseDatabase} from '@firebase/database-types';
-import {admin} from '@pma-functions/core/src/firebase';
+import type * as admin from 'firebase-admin';
 import {setupFirebaseTestEnvironment} from '@pma-functions/core/src/firebase.extend-spec';
 
 class MockHubspotAPIClient {

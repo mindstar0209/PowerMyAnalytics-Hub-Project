@@ -1180,7 +1180,7 @@ export class Tasker {
     };
 
     const onRunFinishOpts: functions.RuntimeOptions = {
-      memory: '2GB',
+      memory: '512MB',
     };
 
     const runTasks = () => this.addRunsFromQueue();

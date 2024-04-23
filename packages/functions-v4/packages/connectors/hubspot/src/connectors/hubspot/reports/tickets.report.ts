@@ -7,7 +7,7 @@ import {
   HubSpotDefaultProperties,
   HubspotPropertiesIdPref,
   HubSpotReportDataConfig,
-  HubspotRoundingFields,
+  HubspotNumberFields,
 } from '../constants';
 import {collectCustomProperties} from './utils';
 
@@ -55,7 +55,7 @@ export class HubspotTicketsReport extends LifetimeConnectorReport<HubspotAccount
       datum.date = datum.createdate;
       datum[`${HubspotPropertiesIdPref[this.type]}hs_object_id`] = datum.hs_object_id; // unique name for object id
 
-      for (const field of HubspotRoundingFields) {
+      for (const field of HubspotNumberFields) {
         if (datum[field]) {
           // Convert these fields to numbers
           datum[field] = Number(datum.amount_in_home_currency);

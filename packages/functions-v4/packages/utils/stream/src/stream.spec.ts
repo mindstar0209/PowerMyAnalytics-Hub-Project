@@ -1,6 +1,14 @@
 import {setupFirebaseTestEnvironment, setupLargeGZFile} from '@pma-functions/core/src/firebase.extend-spec';
-import {streamAsyncGenerator, streamGzip, streamJSONArray, replaceStream, chainStreams} from './stream';
-import {sliceAsyncGenerator} from '@pma/shared/utils/generator/generator';
+import {
+  chainStreams,
+  replaceStream,
+  streamAsyncGenerator,
+  streamGzip,
+  streamHash,
+  streamJSONArray,
+  streamStringify,
+} from './stream';
+import {asyncGeneratorToArray, sliceAsyncGenerator} from '@pma/shared/utils/generator/generator';
 
 
 describe('stream', () => {
@@ -43,4 +51,20 @@ describe('stream', () => {
     }
     expect(counter).toEqual(383_580);
   }, 120_000);
+
+  it('should stringify string in a stream', async () => {
+    const data = [{a: 1}, {a: 2}, {a: 3}];
+    const stream = streamStringify(data);
+    const bufferArray = await asyncGeneratorToArray(streamAsyncGenerator(stream));
+    const textArray = bufferArray.map((buffer) => buffer.toString());
+    const text = textArray.join('');
+    expect(text).toEqual(JSON.stringify(data));
+  });
+
+  it('should hash a text stream correctly', async () => {
+    const data = ['a', 'b', 'c'];
+    const stream = streamStringify(data);
+    const hash = await streamHash(stream);
+    expect(hash).toEqual('c29a5747d698b2f95cdfd5ed6502f19d');
+  });
 });

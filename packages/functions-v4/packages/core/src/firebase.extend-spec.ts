@@ -4,11 +4,10 @@ import {SystemLogEntry, SystemLogsService} from './services/system-logs/system-l
 import {servicesInitFirebase} from './services';
 import {FirebaseFirestore} from '@firebase/firestore-types';
 import {Bucket, Storage} from '@google-cloud/storage';
-import fetch from 'node-fetch';
 import {FirebaseAuth} from '@firebase/auth-types';
 import {FirebaseDatabase} from '@firebase/database-types';
-import * as fs from 'node:fs';
 import path from 'node:path';
+import * as admin from 'firebase-admin';
 
 export const firestoreRules = `
 service cloud.firestore {
@@ -39,6 +38,11 @@ export interface TestEnvironmentContext {
   bucket: Bucket;
 }
 
+// Initialize admin SDK to interact with emulator
+process.env['FIRESTORE_EMULATOR_HOST'] = '127.0.0.1:5010';
+process.env['FIREBASE_STORAGE_EMULATOR_HOST'] = '127.0.0.1:5012';
+admin.initializeApp();
+
 export function setupFirebaseTestEnvironment() {
   const testEnvironmentContext: TestEnvironmentContext = {} as any;
   testEnvironmentContext.storage = {} as any as Storage;
@@ -53,41 +57,10 @@ export function setupFirebaseTestEnvironment() {
     testEnvironmentContext.auth = null as any;
     testEnvironmentContext.database = context.database() as FirebaseDatabase;
     testEnvironmentContext.firestore = context.firestore();
-    const storage = context.storage(); // Need to mock firebase storage object
-    testEnvironmentContext.bucket = {
-      upload: (p: string, options: any) => {
-        const fileData = fs.readFileSync(p);
-        return storage.ref(options.destination).put(fileData);
-      },
-      file: (p: string) => {
-        const ref = storage.ref(p);
-        let isExists = false;
-        return {
-          exists: () => {
-            return [isExists];
-          },
-          save: (data: any) => {
-            isExists = true;
-            if (typeof data === 'string') {
-              return ref.putString(data);
-            }
-            return ref.put(data);
-          },
-          publicUrl: () => ref.getDownloadURL(),
-          download: async () => {
-            const url = await ref.getDownloadURL();
-            const req = await fetch(url);
-            const buffer = await req.buffer();
-            return [buffer];
-          },
-          delete: () => ref.delete(),
-        };
-      },
-    } as any as Bucket;
 
-    testEnvironmentContext.storage = {
-      bucket: () => testEnvironmentContext.bucket,
-    } as any as Storage;
+    const storage = admin.storage();
+    testEnvironmentContext.storage = storage as any;
+    testEnvironmentContext.bucket = storage.bucket('test-bucket') as any;
 
     servicesInitFirebase(testEnvironmentContext.firestore);
 

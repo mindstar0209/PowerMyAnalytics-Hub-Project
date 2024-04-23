@@ -7,15 +7,12 @@ import {
 import {DataResponse, DateSplitComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import * as httpErrors from 'http-errors';
 import {TryAgainSoonResetAuxiliaryError} from '@pma-functions/shared/src/errors';
-import fetch from 'node-fetch';
 import {ShopifyAccount} from '../../../shopify.account';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ShopifyAuth} from '../../../auth/shopify.auth';
 import {canSplitDateRange, equallySplitDateRange} from '@pma-functions/shared/src/split-date-range/split-date-range';
 import {ProviderAccount} from '@pma/shared/types/account';
-import {Readable} from 'node:stream';
-import {createInterface} from 'node:readline';
-import {filterAsyncGenerator, interfaceGenerator, mapAsyncGenerator} from '@pma/shared/utils/generator/generator';
+import {request, streamAsyncGenerator, streamJSONLines} from '@pma-functions/utils-stream/src/stream';
 
 export type ShopifyBaseReportConfig = ReportDataConfig;
 
@@ -34,7 +31,7 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
     account: ShopifyAccount,
     dateRange: DateRange,
     config: ShopifyBaseReportConfig,
-    reportInfo: any
+    reportInfo: any,
   ): Promise<any> {
     const client = ShopifyAuth.getClient(account);
 
@@ -59,7 +56,7 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
           console.info('Data limit reached. Splitting request by date', dateRanges);
           return new DataResponse(
             [],
-            dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end, true))
+            dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end, true)),
           );
         }
 
@@ -72,19 +69,9 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
   }
 
   async downloadReport(url: string): Promise<AsyncGenerator> {
-    const response = await fetch(url);
-    if (!response.body) {
-      throw new Error('Failed to get a readable stream from the response');
-    }
-    // Create a Readable stream from the response body
-    const reader = Readable.from(response.body);
-    const lines = createInterface({
-      input: reader,
-      crlfDelay: Infinity, // Handle CRLF and LF the same way
-    });
-    const linesGenerator = interfaceGenerator(lines);
-    const nonEmptyLines = filterAsyncGenerator(linesGenerator, (row: any) => Boolean(row));
-    return mapAsyncGenerator(nonEmptyLines, (row: any) => JSON.parse(row));
+    const response = await request(url);
+    const lines = streamJSONLines(response.body);
+    return streamAsyncGenerator(lines);
   }
 
   async asyncReportData(
@@ -92,7 +79,7 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
     dateRange: DateRange,
     config: ShopifyBaseReportConfig,
     reportInfo: any,
-    reportStatus: any
+    reportStatus: any,
   ): Promise<DataResponse> {
     if (!reportStatus.url) {
       // done with no data
@@ -118,4 +105,5 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
 }
 
 @dateInvariantDecorator
-export abstract class ShopifyDateInvariantBaseReport extends ShopifyBaseReport {}
+export abstract class ShopifyDateInvariantBaseReport extends ShopifyBaseReport {
+}

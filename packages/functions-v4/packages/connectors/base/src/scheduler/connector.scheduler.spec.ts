@@ -90,6 +90,8 @@ describe('ConnectorScheduler', () => {
       testEnvironment.firestore,
       testEnvironment.storage,
     );
+    scheduler.bucket = testEnvironment.bucket;
+
     await accountsService.create('dummy-account', {
       name: 'Dummy',
       token: {

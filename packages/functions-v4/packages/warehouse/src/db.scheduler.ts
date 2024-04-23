@@ -14,9 +14,11 @@ import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {memoryLog} from '@pma/shared/utils/inspect/memory';
 import {VALID_MEMORY_OPTIONS} from 'firebase-functions';
+import {pipeline} from 'stream';
+import {streamHash, streamStringify} from '@pma-functions/utils-stream/src/stream';
+import {promisify} from 'node:util';
 
 const blueBird = require('bluebird');
-const md5 = require('js-md5');
 
 interface FileMetadata {
   start: string;
@@ -291,12 +293,12 @@ export function chunkDateRange(chunk: Dictionary[], params: DbTaskParams): DateR
   };
 }
 
-export function chunkId(chunk: Dictionary[], chunkString: string, groupKeys?: string[]): string {
+export async function chunkId(chunk: Dictionary[], groupKeys?: string[]): Promise<string> {
+  let data = chunk;
   if (groupKeys) {
-    const keysValue = groupKeys.map(k => chunk.map(c => c[k]));
-    return md5(JSON.stringify(keysValue));
+    data = groupKeys.map(k => chunk.map(c => c[k]));
   }
-  return md5(chunkString);
+  return streamHash(streamStringify(data));
 }
 
 export async function saveToFile(report: DataResponse, task: Task, bucket: Bucket, chunkGroupKeys?: string[]) {
@@ -310,6 +312,8 @@ export async function saveToFile(report: DataResponse, task: Task, bucket: Bucke
     memoryLog('Saving data to file');
     const chunks = chunkArrayIterator(data, 10000);
     for await (const fullChunk of chunks) {
+      memoryLog('Got chunk', fullChunk.length);
+
       let subTypes = [type];
       if (isIterableData) {
         const childTables = task.params!.childTables ?? [];
@@ -338,13 +342,17 @@ export async function saveToFile(report: DataResponse, task: Task, bucket: Bucke
         if (chunk.length > 0) {
           // Save data to file
           memoryLog('Saving chunk');
-          const currentChunkId = chunkId(chunk, chunkStr, chunkGroupKeys);
+          const currentChunkId = await chunkId(chunk, chunkGroupKeys);
 
           // Add query parameters and dataFreshness date
           chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
 
           const file = bucket.file(`${chunkBasePath}/${currentChunkId}.json`);
-          await file.save(chunkStr, {gzip: true, metadata: {metadata}});
+          console.log(file.name);
+          await promisify(pipeline)(
+            streamStringify(chunk),
+            file.createWriteStream({gzip: true, metadata: {metadata}})
+          );
         }
       }
     }

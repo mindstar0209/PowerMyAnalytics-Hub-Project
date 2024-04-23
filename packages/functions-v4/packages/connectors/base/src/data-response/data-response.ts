@@ -2,7 +2,7 @@ import {Task} from '@pma-functions/core/src/scheduler/scheduler';
 import {flatArrayList, mapGenerator} from '@pma-functions/shared/src/flat-array/flat-array';
 import {dayTime, isStartOfTheDay, toShortISO} from '@pma/shared/utils/date/date';
 import {cloneDeep} from 'lodash';
-import {isAsyncIterable, isIterable} from '@pma/shared/utils/generator/generator';
+import {isAsyncIterable, isIterable, mapAsyncGenerator} from '@pma/shared/utils/generator/generator';
 
 const moment = require('moment-timezone');
 
@@ -19,11 +19,11 @@ export function isDateTimeString(value: any): boolean {
 }
 
 export enum DataTypeEnum {
-  ARRAY='Array',
-  GENERATOR= 'Generator',
-  ASYNC_GENERATOR= 'AsyncGenerator',
-  OBJECT='Object',
-};
+  ARRAY = 'Array',
+  GENERATOR = 'Generator',
+  ASYNC_GENERATOR = 'AsyncGenerator',
+  OBJECT = 'Object',
+}
 
 export class DataResponse<T = any> {
   public type: DataTypeEnum;
@@ -72,7 +72,20 @@ export class DataResponse<T = any> {
   }
 
   map(callback: (value: any, index: number) => any): DataResponse {
-    this.data = (this.data as unknown as any[]).map(callback) as any;
+    switch (this.type) {
+      case DataTypeEnum.ARRAY:
+        this.data = (this.data as unknown as any[]).map(callback) as any;
+        break;
+      case DataTypeEnum.GENERATOR:
+        this.data = mapGenerator(this.data as Generator<any>, callback) as any;
+        break;
+      case DataTypeEnum.ASYNC_GENERATOR:
+        this.data = mapAsyncGenerator(this.data as AsyncGenerator<any>, callback) as any;
+        break;
+      default:
+        throw new Error('DataResponse.map: unsupported data type');
+    }
+
     return this;
   }
 
@@ -150,10 +163,12 @@ export class PaginationComplexResponse {
     return newTask;
   }
 }
-export  const dateSplitDefaultFormat = 'YYYY-MM-DDTHH:mm:ss.SSS[Z]';
+
+export const dateSplitDefaultFormat = 'YYYY-MM-DDTHH:mm:ss.SSS[Z]';
 
 export class DateSplitComplexResponse {
-  constructor(public start: Date, public end: Date, public resetAsync = false) {}
+  constructor(public start: Date, public end: Date, public resetAsync = false) {
+  }
 
   mutate(task: Task): Task {
     const newTask = cloneDeep(task);

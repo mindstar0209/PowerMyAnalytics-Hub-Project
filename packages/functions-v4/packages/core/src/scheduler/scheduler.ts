@@ -85,7 +85,7 @@ export abstract class Scheduler {
     public path: string,
     protected rtdb: FirebaseDatabase,
     protected firestore: FirebaseFirestore,
-    protected storage: Storage,
+    protected storage: Storage
   ) {
     // Necessary due to storage not being recognized on deployment time, but is on production
     if ('bucket' in this.storage) {
@@ -121,7 +121,7 @@ export abstract class Scheduler {
     }
     const snapshot = await this.firestore.collection(task.collection).doc(task.refId).get();
     if (!snapshot.exists) {
-      throw new UnrecoverableError('Reference for task doesn\'t exist');
+      throw new UnrecoverableError("Reference for task doesn't exist");
     }
     return snapshot;
   }
@@ -362,7 +362,7 @@ export abstract class Scheduler {
           const chunkTrackers: Dictionary<number> = {};
           chunk.forEach(t => (chunkTrackers[t] = trackers[t]));
           return this.ref.update(chunkTrackers);
-        }),
+        })
       );
     } else {
       const toUpdate: Dictionary<number> = {};
@@ -401,7 +401,7 @@ export abstract class Scheduler {
           memoryLog('Enqueued', succeeded, 'tasks out of', tasks.length);
         }
       },
-      {concurrency: 1000},
+      {concurrency: 1000}
     ); // connect EMFILE error, limit open sockets
 
     return succeeded;
@@ -536,7 +536,7 @@ export abstract class Scheduler {
           schedule: this.schedule,
           timeZone: 'UTC',
         },
-        this.addPeriodicJobs.bind(this),
+        this.addPeriodicJobs.bind(this)
       );
     }
 

@@ -11,7 +11,12 @@ import {OrganizationsService} from '@pma-functions/core/src/services/organizatio
 import {WebClient} from '@slack/web-api';
 import {currentTotalMemory, memoryLog} from '@pma/shared/utils/inspect/memory';
 
-export const DB_RETRY_ERRORS = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']); // ER_CON_COUNT_ERROR - retry on connections count is making the problem worse
+export const DB_RETRY_ERRORS = new Set([
+  'ER_LOCK_DEADLOCK',
+  'ER_LOCK_WAIT_TIMEOUT',
+  'PROTOCOL_CONNECTION_LOST',
+  'ECONNREFUSED',
+]); // ER_CON_COUNT_ERROR - retry on connections count is making the problem worse
 
 const SCIENTIFIC_NUMBER = /^-?[1-9](?:\.\d+)?[Ee][-+]?\d+$/g;
 
@@ -25,7 +30,11 @@ export class DatabaseService {
     DatabaseService.organizationsService = organizationsService;
   }
 
-  constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction, useTunnel = false) {
+  constructor(
+    public config: DatabaseServiceConfigModel,
+    private destructor?: CallableFunction,
+    useTunnel = false
+  ) {
     this.db = new Promise(async (resolve, reject) => {
       try {
         let port = config.port ?? 3306;
@@ -207,7 +216,13 @@ export class DatabaseService {
     }
   }
 
-  query(rawSql: string, values: any[][] = [], log = true, options: Partial<QueryOptions> = {}, allowRetry = true): Promise<any[]> {
+  query(
+    rawSql: string,
+    values: any[][] = [],
+    log = true,
+    options: Partial<QueryOptions> = {},
+    allowRetry = true
+  ): Promise<any[]> {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this;
 
@@ -225,7 +240,7 @@ export class DatabaseService {
             status: err ? 'error' : 'success',
             truncated: executedSql,
             config: {database: that.config.database, host: that.config.host},
-            memory: currentTotalMemory()
+            memory: currentTotalMemory(),
           });
         }
 

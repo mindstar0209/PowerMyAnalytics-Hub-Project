@@ -21,7 +21,10 @@ export class TikTokAPIClient {
 
   ref: admin.database.Reference = TikTokAPIClient.rtdb.ref().child('requests').child('tiktok');
 
-  constructor(private account: TikTokAccount, private fetch: any = nodeFetch) {} // override fetch for the API offline tests
+  constructor(
+    private account: TikTokAccount,
+    private fetch: any = nodeFetch
+  ) {} // override fetch for the API offline tests
 
   // 30 requests per second (all limits are per app) https://ads.tiktok.com/marketing_api/docs?rid=l4aeo3ekkob&id=1740029171730433
   async APILockRetryTime(): Promise<number> {

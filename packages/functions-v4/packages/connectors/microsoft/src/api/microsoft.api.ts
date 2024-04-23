@@ -6,8 +6,12 @@ import * as soap from 'soap';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as httpErrors from 'http-errors';
 import {AsyncDataResponse, DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {RemoteUnZipper} from '@pma-functions/utils-zip/src/remote';
-import {CSV2JSON} from '@pma-functions/shared/src/csv/csv-parser';
+import {
+  chainStreams,
+  SkipLinesStream,
+  SliceEndOfStream, streamAsyncGenerator,
+  streamFileFromZip,
+} from '@pma-functions/utils-stream/src/stream';
 
 const bingRequestOptions = {
   postProcess: (_xml: string) => {
@@ -17,7 +21,8 @@ const bingRequestOptions = {
 };
 
 export class MicrosoftAPIClient {
-  constructor(private account: MicrosoftAccount) {}
+  constructor(private account: MicrosoftAccount) {
+  }
 
   private handleReportError(e: any) {
     console.log(e.message);
@@ -76,21 +81,21 @@ export class MicrosoftAPIClient {
 
   private async getCustomerClient() {
     const client = await createCustomerManagementService(
-      'https://clientcenter.api.bingads.microsoft.com/Api/CustomerManagement/v13/CustomerManagementService.svc?singleWsdl'
+      'https://clientcenter.api.bingads.microsoft.com/Api/CustomerManagement/v13/CustomerManagementService.svc?singleWsdl',
     );
     return this.initClient(client);
   }
 
   private async getReportClient() {
     const client = await createReportingService(
-      'https://api.bingads.microsoft.com/Api/Advertiser/Reporting/v13/ReportingService.svc?singleWsdl'
+      'https://api.bingads.microsoft.com/Api/Advertiser/Reporting/v13/ReportingService.svc?singleWsdl',
     );
     return this.initClient(client);
   }
 
   private async getInsightsClient(accountId: string) {
     const client = await createAdInsightsService(
-      'https://adinsight.api.bingads.microsoft.com/Api/Advertiser/AdInsight/v13/AdInsightService.svc?singleWsdl'
+      'https://adinsight.api.bingads.microsoft.com/Api/Advertiser/AdInsight/v13/AdInsightService.svc?singleWsdl',
     );
     client.addSoapHeader({'tns:CustomerAccountId': accountId});
     return this.initClient(client);
@@ -118,7 +123,7 @@ export class MicrosoftAPIClient {
         ],
         PageInfo: {Index: 0, Size: 1000},
       },
-      bingRequestOptions
+      bingRequestOptions,
     );
 
     return res[0].Customers.Customer[0];
@@ -190,7 +195,7 @@ export class MicrosoftAPIClient {
     type: string,
     start: Date,
     end: Date,
-    fields: string[]
+    fields: string[],
   ): Promise<AsyncDataResponse> {
     if (fields.includes('FinalUrl') && !fields.includes('FinalUrlSuffix')) {
       fields.push('FinalUrlSuffix');
@@ -238,8 +243,15 @@ export class MicrosoftAPIClient {
   }
 
   async downloadReport(downloadUrl: string) {
-    let fileContent: string = (await new RemoteUnZipper(downloadUrl).load()) as string;
-    fileContent = fileContent.replace(/\r\n/g, '\n').split('\n').slice(10, -3).join('\n');
-    return new DataResponse(CSV2JSON(fileContent));
+    const textStream = await streamFileFromZip(downloadUrl);
+    const parser = require('csv-parser');
+    const jsonStream = chainStreams([
+      textStream as any,
+      new SkipLinesStream(10),
+      parser(),
+      new SliceEndOfStream(2),
+    ]);
+    const generator = streamAsyncGenerator(jsonStream);
+    return new DataResponse(generator);
   }
 }

@@ -15,7 +15,7 @@ const twitterAnalyticsConnectorScheduler = new TwitterAnalyticsConnectorSchedule
   twitterAnalyticsConnector,
   database('scheduler'),
   firestore(),
-  storage(),
+  storage()
 );
 
 twitter.analytics = {

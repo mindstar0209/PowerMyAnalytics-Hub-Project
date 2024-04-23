@@ -60,7 +60,7 @@ export class DbScheduler extends Scheduler {
           size: metadata.size,
         } as FileMetadata;
       },
-      {concurrency: 2500},
+      {concurrency: 2500}
     );
   }
 
@@ -83,7 +83,7 @@ export class DbScheduler extends Scheduler {
     db: DatabaseService,
     params: DbTaskParams,
     metadata: FileMetadata[],
-    query: Dictionary,
+    query: Dictionary
   ): Promise<void> {
     const deletionDateRange: DateRange = {
       start: new Date(metadata.map(r => r.start).reduce((a, b) => (a < b ? a : b), 'z')),
@@ -94,8 +94,8 @@ export class DbScheduler extends Scheduler {
         params.override === 'all'
           ? undefined
           : `${params.dateColumn} BETWEEN "${mysqlDate(deletionDateRange.start)}" AND "${mysqlDate(
-            deletionDateRange.end,
-          )}"`;
+              deletionDateRange.end
+            )}"`;
 
       await db.remove(params.table, flatten(query, true), where);
     } catch (e) {
@@ -124,7 +124,7 @@ export class DbScheduler extends Scheduler {
       memoryLog('Updated the database');
     } catch (e) {
       if (e.code === 'ER_DATA_TOO_LONG') {
-        const field = e.message.split('\'')[1];
+        const field = e.message.split("'")[1];
         const maxLength = data.map(d => String(d[field]).length).reduce((a, b) => Math.max(a, b), 0);
         throw new CodedError(e.code, e.message + ' - Max length found - ' + maxLength);
       }
@@ -228,7 +228,7 @@ export class DbScheduler extends Scheduler {
     const data = flatArrayList(filesJson);
     data.forEach((datum: any) => {
       if ('id' in datum) {
-        throw new UnrecoverableError('File can\'t contain `id`');
+        throw new UnrecoverableError("File can't contain `id`");
       }
     });
 
@@ -333,7 +333,7 @@ export async function saveToFile(report: DataResponse, task: Task, bucket: Bucke
         console.log('currentChunkDateRange', currentChunkDateRange);
 
         const chunkStr = JSON.stringify(chunk);
-        const metadata: Dictionary<string|number> = {
+        const metadata: Dictionary<string | number> = {
           start: currentChunkDateRange.start.toISOString(),
           end: currentChunkDateRange.end.toISOString(),
           realSize: chunkStr.length, // Real size of the data, before GZIP
@@ -349,10 +349,7 @@ export async function saveToFile(report: DataResponse, task: Task, bucket: Bucke
 
           const file = bucket.file(`${chunkBasePath}/${currentChunkId}.json`);
           console.log(file.name);
-          await promisify(pipeline)(
-            streamStringify(chunk),
-            file.createWriteStream({gzip: true, metadata: {metadata}})
-          );
+          await promisify(pipeline)(streamStringify(chunk), file.createWriteStream({gzip: true, metadata: {metadata}}));
         }
       }
     }

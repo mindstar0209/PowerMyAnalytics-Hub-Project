@@ -82,10 +82,9 @@ export function setupFirebaseTestEnvironment() {
   return testEnvironmentContext;
 }
 
-export async function setupLargeGZFile(bucket: Bucket) {
-  const gzFile = 'tests-assets/large-amazon-report-example.gz';
-  const localFilePath = path.join(__dirname, gzFile);
-  const destination = 'report.gz';
+export async function uploadTestFile(bucket: Bucket, filePath: string) {
+  const localFilePath = path.join(__dirname, filePath);
+  const destination = 'remote-file';
   await bucket.upload(localFilePath, {destination});
   return bucket.file(destination).publicUrl();
 }

@@ -31,7 +31,7 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
     account: ShopifyAccount,
     dateRange: DateRange,
     config: ShopifyBaseReportConfig,
-    reportInfo: any,
+    reportInfo: any
   ): Promise<any> {
     const client = ShopifyAuth.getClient(account);
 
@@ -56,7 +56,7 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
           console.info('Data limit reached. Splitting request by date', dateRanges);
           return new DataResponse(
             [],
-            dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end, true)),
+            dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end, true))
           );
         }
 
@@ -79,7 +79,7 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
     dateRange: DateRange,
     config: ShopifyBaseReportConfig,
     reportInfo: any,
-    reportStatus: any,
+    reportStatus: any
   ): Promise<DataResponse> {
     if (!reportStatus.url) {
       // done with no data
@@ -105,5 +105,4 @@ export abstract class ShopifyBaseReport extends ConnectorReport<ShopifyAccount, 
 }
 
 @dateInvariantDecorator
-export abstract class ShopifyDateInvariantBaseReport extends ShopifyBaseReport {
-}
+export abstract class ShopifyDateInvariantBaseReport extends ShopifyBaseReport {}

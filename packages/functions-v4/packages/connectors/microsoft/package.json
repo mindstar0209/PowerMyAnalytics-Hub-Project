@@ -11,8 +11,9 @@
     "@pma-functions/connectors-base": "file:../base",
     "@pma-functions/core": "file:../../core",
     "@pma/shared": "file:../../../../shared",
-    "@pma-functions/utils-zip": "file:../../utils/zip",
-    "soap": "0.45.0"
+    "@pma-functions/utils-stream": "file:../../utils/stream",
+    "soap": "0.45.0",
+    "csv-parser": "3.0.0"
   },
   "devDependencies": {
     "@firebase/database-types": "0.10.4",

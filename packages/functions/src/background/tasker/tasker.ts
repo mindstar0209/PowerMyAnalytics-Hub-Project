@@ -62,6 +62,7 @@ export class TaskerLock {
 
   // Counts the number of waiters for the lock
   lockWaitersCounter = this.lockMetric.meter.createCounter('tasker_memory_lock_waiters');
+
   isLocked(ms: number) {
     return Date.now() - ms < 60 * 1000;
   }
@@ -169,6 +170,7 @@ export class Tasker {
   private runnersByType: Dictionary<TaskManager> = {};
 
   private monitor: TaskerMonitor = new TaskerMonitor();
+
   constructor(private runners: TaskManager[]) {
     this.runners.forEach(runner => {
       this.runnersByType[runner.type] = runner;
@@ -219,14 +221,14 @@ export class Tasker {
   }
 
   async addRunsForever() {
-    const waitTime = 5000;
+    const waitTime = 10000;
     const startTime = Date.now();
     let maxRunTime = 0;
     while (true) {
       const addStart = Date.now();
       await this.addRunsFromQueue();
       maxRunTime = Math.max(Date.now() - addStart, maxRunTime);
-      // Run until 1 minute passes roughly
+      // Run until 9 minutes pass roughly
       if (Date.now() + waitTime + maxRunTime > startTime + 540000) {
         break;
       }
@@ -905,6 +907,7 @@ export class Tasker {
   }
 
   private static queueMeasured = false;
+
   static async gaugeQueue() {
     if (Tasker.queueMeasured) {
       console.log('queue already measured');
@@ -949,6 +952,7 @@ export class Tasker {
         }
       }
     }
+
     const now = Date.now();
 
     const {meter, shutdown} = TaskerMonitor.createOrGetMeter(500);
@@ -1052,6 +1056,7 @@ export class Tasker {
       await app?.delete();
     }
   }
+
   async cronCreateTasks(
     overrideOffset = false,
     type?: string,

@@ -8,6 +8,7 @@ import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/b
 import * as crypto from 'crypto';
 import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataResponse} from '../base/data-response/data-response';
+import {SHARE_A_SALE_API_VERSION} from '../../constants';
 
 export type ShareASaleAccount = ProviderAccountDocument;
 
@@ -75,7 +76,7 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<
     // ask dummy request to check credentials (bannerList is not in the 200 report requests limit)
     await this.request(token, {
       action: 'bannerList',
-      version: 2.9,
+      version: SHARE_A_SALE_API_VERSION,
       modifiedSince: new Date(),
       merchantId: token.merchantId,
       token: token.token,

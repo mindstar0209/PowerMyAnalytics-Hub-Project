@@ -2,6 +2,7 @@ import * as express from 'express';
 import fetch from 'node-fetch';
 import * as crypto from 'crypto';
 import {database} from 'firebase-admin';
+import {SHARE_A_SALE_API_VERSION} from '../../constants';
 
 const rtdb = database();
 const path = '/requests/buffer/shareASale';
@@ -18,7 +19,7 @@ export class ShareASaleController {
     const myMerchantID = '29056';
     const APISecretKey = process.env.SHARE_A_SALE_AFFILIATE_API_SECRET_KEY;
     const myTimeStamp = new Date().toUTCString();
-    const APIVersion = 2.9;
+    const APIVersion = SHARE_A_SALE_API_VERSION;
     const actionVerb = 'reference';
     const sig = `${APIToken}:${myTimeStamp}:${actionVerb}:${APISecretKey}`;
     const sigHash = crypto.createHash('sha256').update(sig).digest('hex');
@@ -30,7 +31,10 @@ export class ShareASaleController {
 
     const sub_date = new Date(body.data.subscription.created_time);
     sub_date.setTime(sub_date.getTime() + sub_date.getTimezoneOffset() * 60000 - 5 * 3600000); // Converting to America/New_York timezone
-    const sub_create_date = `${sub_date.getMonth() + 1}/${sub_date.getDate()}/${sub_date.getFullYear()}`;
+    const sub_create_date =
+      `${sub_date.getMonth() + 1}`.padStart(2, '0') +
+      `/${sub_date.getDate()}`.padStart(2, '0') +
+      `/${sub_date.getFullYear()}`;
     const url = `https://api.shareasale.com/w.cfm?merchantId=${myMerchantID}&token=${APIToken}&version=${APIVersion}&action=${actionVerb}&ordernumber=${subscriptionId}&transtype=sale&amount=${body.data.subscription.amount}&tracking=${body.event_id}&date=${sub_create_date}`;
 
     try {

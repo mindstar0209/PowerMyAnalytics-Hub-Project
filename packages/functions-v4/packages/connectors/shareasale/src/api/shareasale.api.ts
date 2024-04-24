@@ -6,6 +6,7 @@ import * as crypto from 'crypto';
 import {CSV2JSON} from '@pma-functions/shared/src/csv/csv-parser';
 import {UnrecoverableError} from '@pma-functions/shared/src/errors';
 import moment from 'moment-timezone';
+import {SHARE_A_SALE_API_VERSION} from '../constants';
 
 export class ShareASaleAPIClient {
   apiUrl = 'https://api.shareasale.com/w.cfm';
@@ -17,7 +18,7 @@ export class ShareASaleAPIClient {
       action,
       ...otherParams,
 
-      version: 2.9,
+      version: SHARE_A_SALE_API_VERSION,
       merchantId: this.account.token.merchantId,
       token: this.account.token.token,
     };

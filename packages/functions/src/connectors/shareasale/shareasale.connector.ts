@@ -4,6 +4,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {DataResponse} from '../base/data-response/data-response';
 import {ShareASaleAccount, ShareASaleOAuthProvider} from './shareasale.oauth';
 import {TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {SHARE_A_SALE_API_VERSION} from '../../constants';
 
 const moment = require('moment-timezone');
 
@@ -76,7 +77,7 @@ export class ShareASaleConnector extends DataConnector<
       case 'transactions':
         req = await this.provider.request(account.token, {
           action: 'transactiondetail',
-          version: 2.9,
+          version: SHARE_A_SALE_API_VERSION,
           dateStart: start,
           dateEnd: end,
           merchantId: account.token.merchantId,
@@ -96,7 +97,7 @@ export class ShareASaleConnector extends DataConnector<
       case 'balance':
         req = await this.provider.request(account.token, {
           action: 'balance',
-          version: 2.9,
+          version: SHARE_A_SALE_API_VERSION,
           merchantId: account.token.merchantId,
           token: account.token.token,
         });
@@ -112,7 +113,7 @@ export class ShareASaleConnector extends DataConnector<
 
         req = await this.provider.request(account.token, {
           action: 'weeklyprogress',
-          version: 2.9,
+          version: SHARE_A_SALE_API_VERSION,
           dateStart: end,
           lengthofreport: numOfDays,
           merchantId: account.token.merchantId,

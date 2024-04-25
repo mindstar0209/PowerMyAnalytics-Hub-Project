@@ -3,6 +3,7 @@ import fetch from 'node-fetch';
 import * as crypto from 'crypto';
 import {database} from 'firebase-admin';
 import {SHARE_A_SALE_API_VERSION} from '../../constants';
+import {admin} from '../../firebase';
 
 const rtdb = database();
 const path = '/requests/buffer/shareASale';
@@ -10,9 +11,22 @@ const path = '/requests/buffer/shareASale';
 export class ShareASaleController {
   static async handleRequest(req: express.Request, res: express.Response) {
     console.log('Share A Sale request received:');
-    console.log(req.body);
     const body = req.body;
-    const subscriptionId = body.data.subscription.subscription_id;
+    const subscriptionId = req.body?.data?.payment?.invoices?.[0]?.subscription_ids?.[0];
+    if (!subscriptionId) {
+      return res.status(404).send('No subscription ID included.');
+    }
+    const query: admin.firestore.Query = admin
+      .firestore()
+      .collection('organizations')
+      .where('billing.subscriptionId', '==', subscriptionId);
+    const orgsSnapshot = await query.get();
+    if (orgsSnapshot.empty) {
+      console.log('No organization found for the given subscriptionId:', subscriptionId);
+      res.status(404).send('No organization found for the given subscriptionId');
+    }
+    const orgsSnapshotData = orgsSnapshot.docs[0].data();
+    const sub_date = orgsSnapshotData.createdAt.toDate();
     const requestTimeStamp = body.created_time;
     const ref = rtdb.ref(path).child(`/${subscriptionId}`);
     const APIToken = process.env.SHARE_A_SALE_AFFILIATE_API_TOKEN;
@@ -29,15 +43,18 @@ export class ShareASaleController {
       'Content-Type': 'application/json',
     };
 
-    const sub_date = new Date(body.data.subscription.created_time);
     sub_date.setTime(sub_date.getTime() + sub_date.getTimezoneOffset() * 60000 - 5 * 3600000); // Converting to America/New_York timezone
     const sub_create_date =
       `${sub_date.getMonth() + 1}`.padStart(2, '0') +
       `/${sub_date.getDate()}`.padStart(2, '0') +
       `/${sub_date.getFullYear()}`;
-    const url = `https://api.shareasale.com/w.cfm?merchantId=${myMerchantID}&token=${APIToken}&version=${APIVersion}&action=${actionVerb}&ordernumber=${subscriptionId}&transtype=sale&amount=${body.data.subscription.amount}&tracking=${body.event_id}&date=${sub_create_date}`;
+    const url = `https://api.shareasale.com/w.cfm?merchantId=${myMerchantID}&token=${APIToken}&version=${APIVersion}&action=${actionVerb}&ordernumber=${subscriptionId}&transtype=sale&amount=${body.data.payment.amount}&tracking=${body.event_id}&date=${sub_create_date}`;
 
     try {
+      if (body.data.payment.status !== 'success') {
+        console.log(`Transaction failed, subscriptionId: ${subscriptionId}`);
+        res.status(400).send('Transaction failed');
+      }
       await ref.transaction(
         (currentData: any) => {
           if (currentData?.time === requestTimeStamp) {
@@ -85,5 +102,6 @@ export class ShareASaleController {
       console.log('Error', e);
       res.status(500).send('Server error');
     }
+    return;
   }
 }

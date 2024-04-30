@@ -93,9 +93,10 @@ export class AffiliatesController {
       );
       res.send(response);
       await this.logForOrg({subscriptionId, affiliateId, amount, type: transtype});
+      return;
     } catch (error) {
       console.error('Error fetching affiliate link:', error);
-      res.status(500).json({error: 'Error fetching affiliate link'});
+      return res.status(500).json({error: 'Error fetching affiliate link'});
     }
   };
 }

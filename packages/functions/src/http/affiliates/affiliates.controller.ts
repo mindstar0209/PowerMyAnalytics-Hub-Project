@@ -76,8 +76,8 @@ export class AffiliatesController {
         .firestore()
         .collection('organizations')
         .doc(orgId)
-        .set({leadAddedAt: admin.firestore.Timestamp.now()}, {merge: true});
-      console.log('Timestamp for leadAddedAt added successfully.');
+        .set({leadManuallyAddedAt: admin.firestore.Timestamp.now()}, {merge: true});
+      console.log('Timestamp for leadManuallyAddedAt added successfully.');
     } catch (error) {
       console.error(`Error adding timestamp for orgId: ${orgId}, subscriptionId: ${subscriptionId}:`, error);
       return res.status(500).send('Error updating organization data');

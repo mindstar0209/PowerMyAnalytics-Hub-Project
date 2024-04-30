@@ -53,13 +53,15 @@ function reportMaker(
     start: 0,
     end: Infinity,
   },
-  kind?: 'daily' | 'lifetime' | 'invariant'
+  kind?: 'daily' | 'lifetime' | 'invariant',
+  isCache?: boolean
 ) {
   class MockReport extends ConnectorReport {
     type = type;
     joins = joins;
     dataAvailabilityDays = dataAvailabilityDays;
     kind = kind || 'daily';
+    isCache = isCache || true;
   }
 
   return MockReport;
@@ -481,5 +483,93 @@ describe('ConnectorReporter V3 Compatability', () => {
 
     expect(data.length).toBeGreaterThan(0);
     expect(data[0]).toHaveProperty(expectedRequestField);
+  });
+
+  it('options live should set forcedLive to true', async () => {
+    const optionalLiveReport = new (reportMaker('optional_live'))();
+    connector.reports.pop();
+    connector.reports.push(optionalLiveReport);
+    const schemaItem = {
+      name: 'test',
+      requestColumn: 'test',
+      label: 'test',
+      tables: ['optional_live'],
+      dataType: 'STRING',
+      semantics: {conceptType: 'DIMENSION', semanticType: 'URL'},
+      description: 'test',
+      live: true,
+    } as SchemaItem;
+    const testParams = {
+      fields: new Set(['test']),
+      options: {live: true},
+      dateRange: {
+        start: new Date(0),
+        end: new Date(Infinity),
+      },
+      config: [],
+    };
+    const report = new ConnectorReporter(connector, organization, account, testParams, reqParams, [schemaItem]);
+    report.params = {} as any;
+    await report.init();
+
+    expect(report.forcedLive).toBeTruthy();
+  });
+
+  it('isCache false should set forcedLive to true', async () => {
+    const alwaysLiveReport = new (reportMaker('always_live', [], {} as any, 'lifetime', false))();
+    connector.reports.pop();
+    connector.reports.push(alwaysLiveReport);
+    const schemaItem = {
+      name: 'test',
+      requestColumn: 'test',
+      label: 'test',
+      tables: ['always_live'],
+      dataType: 'STRING',
+      semantics: {conceptType: 'DIMENSION', semanticType: 'URL'},
+      description: 'test',
+    } as SchemaItem;
+    const testParams = {
+      fields: new Set(['test']),
+      options: {live: true},
+      dateRange: {
+        start: new Date(0),
+        end: new Date(Infinity),
+      },
+      config: [],
+    };
+    const report = new ConnectorReporter(connector, organization, account, testParams, reqParams, [schemaItem]);
+    await report.init();
+
+    expect(report.forcedLive).toBeTruthy();
+  });
+
+  it('any live field in schema should set forcedLive to true', async () => {
+    const optionalLiveReport = new (reportMaker('schema_live'))();
+    connector.reports.pop();
+    connector.reports.push(optionalLiveReport);
+    const schemaItem = {
+      name: 'test',
+      requestColumn: 'test',
+      label: 'test',
+      tables: ['schema_live'],
+      dataType: 'STRING',
+      semantics: {conceptType: 'DIMENSION', semanticType: 'URL'},
+      description: 'test',
+      live: true,
+    } as SchemaItem;
+    const testParams = {
+      fields: new Set(['test']),
+      options: {live: true},
+      dateRange: {
+        start: new Date(0),
+        end: new Date(Infinity),
+      },
+      config: [],
+    };
+    const report = new ConnectorReporter(connector, organization, account, testParams, reqParams, [schemaItem]);
+
+    await report.init();
+
+    expect(report.forcedLive).toBeTruthy();
   });
 });

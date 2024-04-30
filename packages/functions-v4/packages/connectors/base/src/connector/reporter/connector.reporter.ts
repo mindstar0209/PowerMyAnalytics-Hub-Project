@@ -214,7 +214,7 @@ export class ConnectorReporter {
     // Check time travel / live
     const isDateSegmented = this.isDateSegmented();
     this.lifetimeReporting = !isDateSegmented && this.report instanceof LifetimeConnectorReport;
-    this.forcedLive = (this.params.options && this.params.options.live) || this.schema.reportSchema.some(c => c.live);
+    this.forcedLive = (this.params.options && this.params.options.live) || !this.report.isCache || this.schema.reportSchema.some(c => c.live);
     this.forcedCache = !this.report.isLive;
     this.isDateInvariant = this.report.kind === 'invariant';
 

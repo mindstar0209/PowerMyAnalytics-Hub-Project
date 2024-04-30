@@ -26,7 +26,7 @@ export class ShareASaleController {
       res.status(404).send('No organization found for the given subscriptionId');
     }
     const orgsSnapshotData = orgsSnapshot.docs[0].data();
-    const sub_date = orgsSnapshotData.createdAt.toDate();
+    const leadAddedAt = orgsSnapshotData.leadManuallyAddedAt?.toDate() || orgsSnapshotData.createdAt.toDate();
     const requestTimeStamp = body.created_time;
     const ref = rtdb.ref(path).child(`/${subscriptionId}`);
     const APIToken = process.env.SHARE_A_SALE_AFFILIATE_API_TOKEN;
@@ -43,12 +43,12 @@ export class ShareASaleController {
       'Content-Type': 'application/json',
     };
 
-    sub_date.setTime(sub_date.getTime() + sub_date.getTimezoneOffset() * 60000 - 5 * 3600000); // Converting to America/New_York timezone
-    const sub_create_date =
-      `${sub_date.getMonth() + 1}`.padStart(2, '0') +
-      `/${sub_date.getDate()}`.padStart(2, '0') +
-      `/${sub_date.getFullYear()}`;
-    const url = `https://api.shareasale.com/w.cfm?merchantId=${myMerchantID}&token=${APIToken}&version=${APIVersion}&action=${actionVerb}&ordernumber=${subscriptionId}&transtype=sale&amount=${body.data.payment.amount}&tracking=${body.event_id}&date=${sub_create_date}`;
+    leadAddedAt.setTime(leadAddedAt.getTime() + leadAddedAt.getTimezoneOffset() * 60000 - 5 * 3600000); // Converting to America/New_York timezone
+    const dateParam =
+      `${leadAddedAt.getMonth() + 1}`.padStart(2, '0') +
+      `/${leadAddedAt.getDate()}`.padStart(2, '0') +
+      `/${leadAddedAt.getFullYear()}`;
+    const url = `https://api.shareasale.com/w.cfm?merchantId=${myMerchantID}&token=${APIToken}&version=${APIVersion}&action=${actionVerb}&ordernumber=${subscriptionId}&transtype=sale&amount=${body.data.payment.amount}&tracking=${body.event_id}&date=${dateParam}`;
 
     try {
       if (body.data.payment.status !== 'success') {

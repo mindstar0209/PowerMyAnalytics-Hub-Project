@@ -6,7 +6,7 @@ import {Token} from 'simple-oauth2';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 import {PinterestV5Account, PinterestV5OAuthProvider} from './pinterestv5.oauth';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {
   pinterestV5AnalyticDefaultSortBy,
   pinterestV5AnalyticsBreakdowns,
@@ -49,6 +49,8 @@ export class PinterestV5AnalyticsConnector extends DataConnector<
   configMainKey = 'account_id';
 
   dontFetch = new Set<PinterestV5AnalyticsType>(['analytics_top_pins', 'analytics_top_video_pins']);
+
+  firstCronDays = 90;
 
   dateRangeSensitive: TypedDictionary<PinterestV5AnalyticsType, number> = {
     analytics: Infinity,
@@ -171,6 +173,28 @@ export class PinterestV5AnalyticsConnector extends DataConnector<
 
     let metrics: string[] = pinterestV5AnalyticsMetrics[config.type] || [];
 
+    const today = new Date();
+    const latest = new Date(new Date().toLocaleString('en-US'));
+
+    // can fetch only 90 days back from today
+    const earliest = new Date(today.getTime() - 89 * dayTime);
+
+    if (dateRange.start < earliest) {
+      dateRange.start = earliest;
+    }
+
+    if (dateRange.end > latest) {
+      dateRange.end = latest;
+    }
+
+    // if the date range is invalid, return empty data
+    if (dateRange.start > dateRange.end) {
+      return new DataResponse([]);
+    }
+
+    const start = toShortISO(new Date(dateRange.start).toISOString());
+    const end = toShortISO(new Date(dateRange.end).toISOString());
+
     switch (config.type) {
       case 'analytics':
         let configBreakdowns: string[] = [];
@@ -189,8 +213,8 @@ export class PinterestV5AnalyticsConnector extends DataConnector<
         }
 
         req = await this.provider.request('user_account/analytics', account.token, {
-          start_date: toShortISO(dateRange.start),
-          end_date: toShortISO(dateRange.end),
+          start_date: start,
+          end_date: end,
           ad_account_id: config.account_id,
           from_claimed_content: config.from_claimed_content || 'BOTH',
           pin_format: config.pin_format_type || 'ALL',
@@ -218,8 +242,8 @@ export class PinterestV5AnalyticsConnector extends DataConnector<
         const path = config.type.split('analytics_')[1];
 
         req = await this.provider.request(`user_account/analytics/${path}`, account.token, {
-          start_date: toShortISO(dateRange.start),
-          end_date: toShortISO(dateRange.end),
+          start_date: start,
+          end_date: end,
           ad_account_id: config.account_id,
           sort_by:
             (config.type === 'analytics_top_pins' ? config.pins_sort_by : config.video_pins_sort_by) ||

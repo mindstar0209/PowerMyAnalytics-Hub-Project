@@ -35,7 +35,7 @@
             [placeholder]="field.helpText"
             matInput />
 
-          <mat-select *ngSwitchCase="'SELECT_SINGLE'" [formControlName]="field.name">
+          <mat-select *ngSwitchCase="'SELECT_SINGLE'" [formControlName]="field.name" class="dropdown">
             <!-- Place the search input inside the mat-select component -->
             <ng-container *ngTemplateOutlet="searchInput"></ng-container>
             <mat-option *ngFor="let option of filteredOptions" [value]="option.value">{{ option.label }}</mat-option>

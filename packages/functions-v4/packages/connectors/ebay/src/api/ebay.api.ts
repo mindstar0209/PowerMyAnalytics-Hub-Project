@@ -34,7 +34,7 @@ export class EbayAPIClient {
     // pagination - maximum 1000 orders per request
     const extras = [];
     const nextOffset = json.offset + json.limit;
-    if (json.offset && json.total > nextOffset) {
+    if (nextOffset && json.total > nextOffset) {
       console.log('in pagination', nextOffset);
       extras.push(new PaginationComplexResponse(nextOffset));
     }

@@ -4,6 +4,7 @@ import * as crypto from 'crypto';
 import {database} from 'firebase-admin';
 import {SHARE_A_SALE_API_VERSION} from '../../constants';
 import {admin} from '../../firebase';
+import moment = require('moment-timezone');
 
 const rtdb = database();
 const path = '/requests/buffer/shareASale';
@@ -26,7 +27,7 @@ export class ShareASaleController {
       res.status(404).send('No organization found for the given subscriptionId');
     }
     const orgsSnapshotData = orgsSnapshot.docs[0].data();
-    const leadAddedAt = orgsSnapshotData.leadManuallyAddedAt?.toDate() || orgsSnapshotData.createdAt.toDate();
+    let leadAddedAt = orgsSnapshotData.leadManuallyAddedAt?.toDate() || orgsSnapshotData.createdAt.toDate();
     const requestTimeStamp = body.created_time;
     const ref = rtdb.ref(path).child(`/${subscriptionId}`);
     const APIToken = process.env.SHARE_A_SALE_AFFILIATE_API_TOKEN;
@@ -43,7 +44,7 @@ export class ShareASaleController {
       'Content-Type': 'application/json',
     };
 
-    leadAddedAt.setTime(leadAddedAt.getTime() + leadAddedAt.getTimezoneOffset() * 60000 - 5 * 3600000); // Converting to America/New_York timezone
+    leadAddedAt = moment(leadAddedAt).tz('America/New_York').toDate(); // Converting to America/New_York timezone
     const dateParam =
       `${leadAddedAt.getMonth() + 1}`.padStart(2, '0') +
       `/${leadAddedAt.getDate()}`.padStart(2, '0') +

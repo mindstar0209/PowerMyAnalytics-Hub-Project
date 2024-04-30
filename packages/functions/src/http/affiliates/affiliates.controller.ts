@@ -79,7 +79,7 @@ export class AffiliatesController {
         .set({leadAddedAt: admin.firestore.Timestamp.now()}, {merge: true});
       console.log('Timestamp for leadAddedAt added successfully.');
     } catch (error) {
-      console.error('Error adding timestamp:', error);
+      console.error(`Error adding timestamp for orgId: ${orgId}, subscriptionId: ${subscriptionId}:`, error);
       return res.status(500).send('Error updating organization data');
     }
 
@@ -87,12 +87,11 @@ export class AffiliatesController {
     const url = `https://www.shareasale.com/sale.cfm?tracking=${subscriptionId}&amount=${amount}&merchantID=29056&transtype=${transtype}&sscid=${sscid}&sscidmode=6`;
 
     try {
-      const fetchResponse = await fetch(url);
-      const responseData = await fetchResponse.json();
+      const response = await fetch(url);
       console.log(
         `New manual transaction for: subId: ${subscriptionId}, sscid: ${sscid}, amount: ${amount}, type: ${transtype}`
       );
-      res.send(responseData);
+      res.send(response);
       await this.logForOrg({subscriptionId, affiliateId, amount, type: transtype});
     } catch (error) {
       console.error('Error fetching affiliate link:', error);

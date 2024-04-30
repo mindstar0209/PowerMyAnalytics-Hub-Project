@@ -192,8 +192,8 @@ export class PinterestV5AnalyticsConnector extends DataConnector<
       return new DataResponse([]);
     }
 
-    const start = toShortISO(new Date(dateRange.start).toISOString());
-    const end = toShortISO(new Date(dateRange.end).toISOString());
+    const start = toShortISO(new Date(dateRange.start));
+    const end = toShortISO(new Date(dateRange.end));
 
     switch (config.type) {
       case 'analytics':

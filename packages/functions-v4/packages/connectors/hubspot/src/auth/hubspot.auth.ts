@@ -11,7 +11,7 @@ export class HubSpotAuth extends UserGrantAuth<HubspotAccount> {
    */
   additionalRedirectAuthFields = {
     // Warning Optional scopes should not be update it the UI app settings
-    optional_scope: 'social tickets e-commerce crm.objects.custom.read',
+    optional_scope: 'social tickets crm.objects.custom.read crm.objects.line_items.read',
   };
 
   constructor() {

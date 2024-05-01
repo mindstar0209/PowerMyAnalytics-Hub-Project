@@ -8,7 +8,7 @@ import {
   HubSpotForecastCategory,
   HubspotPropertiesIdPref,
   HubSpotReportDataConfig,
-  HubspotRoundingFields,
+  HubspotNumberFields,
 } from '../constants';
 import {collectCustomProperties} from './utils';
 import {ConfigItem} from '@pma/shared/types/connector';
@@ -50,7 +50,9 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
       datum.date = datum.createdate;
       datum[`${HubspotPropertiesIdPref[this.type]}hs_object_id`] = datum.hs_object_id; // unique name for object id
 
-      for (const field of HubspotRoundingFields) {
+      // You should consider changing 'hubspot_deals - hs_closed_amount' to be a text field.
+      // Parsing as a number does not retain its value - '68.800003051757813' is not equal to '68.80000305175781'
+      for (const field of HubspotNumberFields) {
         if (datum[field]) {
           // Convert these fields to numbers
           datum[field] = Number(datum.amount_in_home_currency);
@@ -72,12 +74,6 @@ export class HubspotDealsReport extends LifetimeConnectorReport<HubspotAccount, 
 
       datum.hs_is_closed = datum.hs_is_closed === 'true'; // make it boolean not string
       delete datum.hs_object_id;
-
-      if(datum.hs_closed_amount) {
-        // You should consider changing 'hubspot_deals - hs_closed_amount' to be a text field.
-        // Parsing as a number does not retain its value - '68.800003051757813' is not equal to '68.80000305175781'
-        datum.hs_closed_amount = Number(datum.hs_closed_amount);
-      }
 
       datum.custom = collectCustomProperties(datum, customPropertiesSet);
 

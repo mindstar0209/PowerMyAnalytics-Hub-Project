@@ -2,9 +2,12 @@
 // `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
+const siteKey = '6LcCEbwpAAAAAI2G93EiNd0fT5fogO5vGNMl-Q8j';
+
 export const environmentDev = {
   production: false,
   apiEndpoint: 'http://localhost:5100/power-my-analytics/us-central1', // replace with 127.0.0.1 if not accessible
+  recaptcha: {siteKey},
   firebase: {
     apiKey: 'AIzaSyAf9M-DtkkSoOk5n2vHsXgEDQPpVP_m--s',
     authDomain: 'power-my-analytics.firebaseapp.com',
@@ -20,6 +23,7 @@ export const environmentDev = {
 export const environmentProd = {
   production: true,
   apiEndpoint: 'https://us-central1-power-my-analytics.cloudfunctions.net',
+  recaptcha: {siteKey},
   firebase: {
     apiKey: 'AIzaSyAf9M-DtkkSoOk5n2vHsXgEDQPpVP_m--s',
     authDomain: 'power-my-analytics.firebaseapp.com',

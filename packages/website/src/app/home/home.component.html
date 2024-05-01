@@ -52,6 +52,7 @@
       <div class="home-section home-fineprint">
         <img src="assets/images/login-rating.svg" />
       </div>
+      <recaptcha [size]="'invisible'" [hide]="false" (captchaResponse)="onCaptchaResponse($event)"></recaptcha>
     </div>
   </div>
 </ng-container>

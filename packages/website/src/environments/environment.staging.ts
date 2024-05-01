@@ -1,6 +1,9 @@
 export const environment = {
   production: true,
   apiEndpoint: 'https://us-central1-pma-auth-dev.cloudfunctions.net',
+  recaptcha: {
+    siteKey: '6Lcs68MpAAAAAFwVeX0yR7OEvoNVHGcfmwzOHWPY',
+  },
   firebase: {
     apiKey: 'AIzaSyDkHaaYVA1M87-6sTDS5bAgsE4wXTVzNWs',
     authDomain: 'pma-auth-dev.firebaseapp.com',

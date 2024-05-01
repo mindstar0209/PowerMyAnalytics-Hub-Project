@@ -11,6 +11,7 @@
     "@pma-functions/database": "file:../database",
     "@pma-functions/shared": "file:../shared",
     "@pma-functions/connectors-base": "file:../connectors/base",
+    "@pma-functions/utils-stream": "file:../utils/stream",
     "@pma/shared": "file:../../../shared",
     "bluebird": "3.7.2"
   },

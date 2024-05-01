@@ -147,7 +147,6 @@ describe('Scheduler', () => {
     expect(trackerSnap2.val()).toEqual(1);
   });
 
-
   it('Finished "postRun" task with extras should have tracker increased', async () => {
     const scheduler = new MockSchedulerBase();
     jest.spyOn(scheduler, 'run').mockImplementation(() => Promise.resolve([task, task, task]));
@@ -166,7 +165,6 @@ describe('Scheduler', () => {
     const trackerSnap2 = await trackerRef.get();
     expect(trackerSnap2.val()).toEqual(3);
   });
-
 
   it('Should rethrow when try again soon error', async () => {
     const scheduler = new MockSchedulerBase();

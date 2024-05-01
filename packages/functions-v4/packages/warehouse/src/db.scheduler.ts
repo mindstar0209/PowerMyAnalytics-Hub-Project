@@ -14,9 +14,11 @@ import {chunkArrayIterator} from '@pma/shared/utils/chunk-array/chunk-array';
 import {DataResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {memoryLog} from '@pma/shared/utils/inspect/memory';
 import {VALID_MEMORY_OPTIONS} from 'firebase-functions';
+import {pipeline} from 'stream';
+import {streamHash, streamStringify} from '@pma-functions/utils-stream/src/stream';
+import {promisify} from 'node:util';
 
 const blueBird = require('bluebird');
-const md5 = require('js-md5');
 
 interface FileMetadata {
   start: string;
@@ -58,7 +60,7 @@ export class DbScheduler extends Scheduler {
           size: metadata.size,
         } as FileMetadata;
       },
-      {concurrency: 2500},
+      {concurrency: 2500}
     );
   }
 
@@ -81,7 +83,7 @@ export class DbScheduler extends Scheduler {
     db: DatabaseService,
     params: DbTaskParams,
     metadata: FileMetadata[],
-    query: Dictionary,
+    query: Dictionary
   ): Promise<void> {
     const deletionDateRange: DateRange = {
       start: new Date(metadata.map(r => r.start).reduce((a, b) => (a < b ? a : b), 'z')),
@@ -92,8 +94,8 @@ export class DbScheduler extends Scheduler {
         params.override === 'all'
           ? undefined
           : `${params.dateColumn} BETWEEN "${mysqlDate(deletionDateRange.start)}" AND "${mysqlDate(
-            deletionDateRange.end,
-          )}"`;
+              deletionDateRange.end
+            )}"`;
 
       await db.remove(params.table, flatten(query, true), where);
     } catch (e) {
@@ -122,7 +124,7 @@ export class DbScheduler extends Scheduler {
       memoryLog('Updated the database');
     } catch (e) {
       if (e.code === 'ER_DATA_TOO_LONG') {
-        const field = e.message.split('\'')[1];
+        const field = e.message.split("'")[1];
         const maxLength = data.map(d => String(d[field]).length).reduce((a, b) => Math.max(a, b), 0);
         throw new CodedError(e.code, e.message + ' - Max length found - ' + maxLength);
       }
@@ -226,7 +228,7 @@ export class DbScheduler extends Scheduler {
     const data = flatArrayList(filesJson);
     data.forEach((datum: any) => {
       if ('id' in datum) {
-        throw new UnrecoverableError('File can\'t contain `id`');
+        throw new UnrecoverableError("File can't contain `id`");
       }
     });
 
@@ -291,12 +293,12 @@ export function chunkDateRange(chunk: Dictionary[], params: DbTaskParams): DateR
   };
 }
 
-export function chunkId(chunk: Dictionary[], chunkString: string, groupKeys?: string[]): string {
+export async function chunkId(chunk: Dictionary[], groupKeys?: string[]): Promise<string> {
+  let data = chunk;
   if (groupKeys) {
-    const keysValue = groupKeys.map(k => chunk.map(c => c[k]));
-    return md5(JSON.stringify(keysValue));
+    data = groupKeys.map(k => chunk.map(c => c[k]));
   }
-  return md5(chunkString);
+  return streamHash(streamStringify(data));
 }
 
 export async function saveToFile(report: DataResponse, task: Task, bucket: Bucket, chunkGroupKeys?: string[]) {
@@ -310,6 +312,8 @@ export async function saveToFile(report: DataResponse, task: Task, bucket: Bucke
     memoryLog('Saving data to file');
     const chunks = chunkArrayIterator(data, 10000);
     for await (const fullChunk of chunks) {
+      memoryLog('Got chunk', fullChunk.length);
+
       let subTypes = [type];
       if (isIterableData) {
         const childTables = task.params!.childTables ?? [];
@@ -329,7 +333,7 @@ export async function saveToFile(report: DataResponse, task: Task, bucket: Bucke
         console.log('currentChunkDateRange', currentChunkDateRange);
 
         const chunkStr = JSON.stringify(chunk);
-        const metadata: Dictionary<string|number> = {
+        const metadata: Dictionary<string | number> = {
           start: currentChunkDateRange.start.toISOString(),
           end: currentChunkDateRange.end.toISOString(),
           realSize: chunkStr.length, // Real size of the data, before GZIP
@@ -338,13 +342,14 @@ export async function saveToFile(report: DataResponse, task: Task, bucket: Bucke
         if (chunk.length > 0) {
           // Save data to file
           memoryLog('Saving chunk');
-          const currentChunkId = chunkId(chunk, chunkStr, chunkGroupKeys);
+          const currentChunkId = await chunkId(chunk, chunkGroupKeys);
 
           // Add query parameters and dataFreshness date
           chunk.forEach(d => Object.assign(d, task.query, {dataFreshness: now}));
 
           const file = bucket.file(`${chunkBasePath}/${currentChunkId}.json`);
-          await file.save(chunkStr, {gzip: true, metadata: {metadata}});
+          console.log(file.name);
+          await promisify(pipeline)(streamStringify(chunk), file.createWriteStream({gzip: true, metadata: {metadata}}));
         }
       }
     }

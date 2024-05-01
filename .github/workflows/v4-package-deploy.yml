@@ -26,8 +26,8 @@ on:
       - 'packages/functions-v4/packages/connectors/base/**'
       - 'packages/functions-v4/packages/http/**'
       - 'packages/functions-v4/packages/warehouse/**'
-      - 'packages/functions-v4/packages/connectors/amazon/**'
       - 'packages/functions-v4/packages/utils/stream/**'
+      - 'packages/functions-v4/packages/connectors/amazon/**'
       - 'packages/functions-v4/packages/connectors/amazonmws/**'
       - 'packages/functions-v4/packages/connectors/applesearchads/**'
       - 'packages/functions-v4/packages/connectors/bigcommerce/**'
@@ -41,7 +41,6 @@ on:
       - 'packages/functions-v4/packages/connectors/hubspot/**'
       - 'packages/functions-v4/packages/connectors/mailchimp/**'
       - 'packages/functions-v4/packages/connectors/microsoft/**'
-      - 'packages/functions-v4/packages/utils/zip/**'
       - 'packages/functions-v4/packages/connectors/outbrain/**'
       - 'packages/functions-v4/packages/connectors/pinterest/**'
       - 'packages/functions-v4/packages/connectors/quora/**'
@@ -70,6 +69,7 @@ jobs:
         run: |
           rm package.json
           rm packages/functions-v4/packages/aggregators/package.json
+          rm packages/functions-v4/packages/utils/zip/package.json
 
       - name: Install dependencies
         working-directory: packages/functions-v4
@@ -89,13 +89,11 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-
       - name: Install @pma/shared dependencies
         working-directory: packages/shared
         run: |
           rm -f package-lock.json
           npm install --legacy-peer-deps
-      
 
       - name: Cache firebase emulators
         uses: actions/cache@v4

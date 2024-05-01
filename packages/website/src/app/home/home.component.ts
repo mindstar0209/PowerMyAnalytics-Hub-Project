@@ -5,6 +5,7 @@ import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ActivatedRoute} from '@angular/router';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {map, takeUntil, tap} from 'rxjs/operators';
+import {ReCaptchaService} from 'angular-recaptcha3';
 import {FetchPricingInfo} from '@core/store/app/app.actions';
 
 const textOptions = {
@@ -27,7 +28,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
   texts: Dictionary<string> = textOptions[''];
   isTrial = false;
 
-  constructor(private store: Store, private route: ActivatedRoute) {
+  constructor(private store: Store, private route: ActivatedRoute, private recaptchaService: ReCaptchaService) {
     super();
 
     // Sign in automatically if came to be redirected from here
@@ -62,6 +63,12 @@ export class HomeComponent extends BaseComponent implements OnInit {
   }
 
   signInWithGoogle(popup = true) {
-    this.store.dispatch(new SignInWithGoogle(popup));
+    this.recaptchaService.execute({action: 'login'}).then(token => {
+      if (token) this.store.dispatch(new SignInWithGoogle(popup));
+    });
+  }
+
+  onCaptchaResponse(event) {
+    this.recaptchaService.execute();
   }
 }

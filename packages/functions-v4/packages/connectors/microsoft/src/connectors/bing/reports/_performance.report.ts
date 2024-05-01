@@ -40,7 +40,7 @@ export abstract class BingPerformanceReport extends ConnectorReport<MicrosoftAcc
       const clashingPerformanceStatisticsFields = subsetFields(removeWhenUsePerformanceStatisticsFields, fields);
       if (performanceStatisticsRequestFields.length > 0 && clashingPerformanceStatisticsFields.length > 0) {
         throw new httpErrors.BadRequest(
-          "Can't report impression share fields together with TopVsOther, BidMatchType or DeviceOS field"
+          'Can\'t report impression share fields together with TopVsOther, BidMatchType or DeviceOS field',
         );
       }
       requestFields = requestFields.concat(performanceStatisticsRequestFields);
@@ -81,7 +81,7 @@ export abstract class BingPerformanceReport extends ConnectorReport<MicrosoftAcc
     account: MicrosoftAccount,
     dateRange: DateRange,
     config: BingPerformanceReportConfig,
-    reportInfo: string
+    reportInfo: string,
   ) {
     const client = MicrosoftAuth.getClient(account);
     const info = await client.getReportInfo(reportInfo);
@@ -151,7 +151,7 @@ export abstract class BingPerformanceReport extends ConnectorReport<MicrosoftAcc
     dateRange: DateRange,
     config: BingPerformanceReportConfig,
     reportInfo: string,
-    reportStatus: ReportRequestStatus
+    reportStatus: ReportRequestStatus,
   ) {
     if (!reportStatus.ReportDownloadUrl) {
       return new DataResponse([]);

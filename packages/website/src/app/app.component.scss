@@ -57,7 +57,6 @@ causes <mat-sidenav-content> to act as our scrolling element for desktop layouts
 
 #wrap-router {
   flex-grow: 1;
-  margin-bottom: 32px;
 }
 
 /* Select */
@@ -147,4 +146,9 @@ causes <mat-sidenav-content> to act as our scrolling element for desktop layouts
 
 ::ng-deep .custom-loading-dialog mat-dialog-container {
   border: 0px !important;
+}
+
+::ng-deep .cdk-overlay-backdrop {
+  backdrop-filter: blur(8px);
+  background: rgba(19, 19, 24, 0.66) !important;
 }

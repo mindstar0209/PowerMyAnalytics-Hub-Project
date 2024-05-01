@@ -165,7 +165,12 @@ export const HubSpotDefaultProperties: Dictionary<string[]> = {
   ],
 };
 
-export const HubspotRoundingFields: string[] = ['hs_closed_amount_in_home_currency', 'amount_in_home_currency'];
+export const HubspotNumberFields: string[] = [
+  'hs_closed_amount_in_home_currency',
+  'amount_in_home_currency',
+  'hs_closed_amount',
+  'hs_forecast_probability',
+];
 
 export const HubspotPropertiesIdPref: Dictionary = {
   contacts: '',

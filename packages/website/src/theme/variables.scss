@@ -12,15 +12,15 @@ $app-warn: mat.define-palette(mat.$red-palette);
 // Define custom palettes using PMA colors (http://mcg.mbitson.com)
 $app-primary-pma: (
   50: #ffeae2,
-  100: #fecbb7,
-  200: #fda888,
-  300: #fc8558,
-  400: #fc6b34,
+  100: #feece5,
+  200: #fdb99f,
+  300: #fd9770,
+  400: #fc7440,
   500: #fb5110,
-  600: #fa4a0e,
-  700: #fa400c,
-  800: #f93709,
-  900: #f82705,
+  600: #c9410d,
+  700: #c9411d,
+  800: #c9412d,
+  900: #c9413d,
   A100: #ffffff,
   A200: #ffeeec,
   A400: #ffc0b9,
@@ -45,12 +45,12 @@ $app-primary-pma: (
 
 $app-accent-pma: (
   50: #e0edff,
-  100: #b3d1ff,
-  200: #80b3ff,
-  300: #00a3ff,
-  400: #267dff,
+  100: #ebf3ff,
+  200: #99c2ff,
+  300: #66a3ff,
+  400: #3385ff,
   500: #0066ff,
-  600: #005eff,
+  600: #0052cc,
   700: #0053ff,
   800: #0049ff,
   900: #0055d6,
@@ -64,6 +64,39 @@ $app-accent-pma: (
     200: #000000,
     300: #000000,
     400: #ffffff,
+    500: #ffffff,
+    600: #ffffff,
+    700: #ffffff,
+    800: #ffffff,
+    900: #ffffff,
+    A100: #000000,
+    A200: #000000,
+    A400: #000000,
+    A700: #000000,
+  ),
+);
+
+$app-warn-pma: (
+  50: #ffeae2,
+  100: #fbe2e8,
+  200: #f79eb3,
+  300: #f26d8d,
+  400: #ee3d67,
+  500: #ea0c41,
+  600: #c90a3a,
+  700: #c90a4a,
+  800: #c90a5a,
+  900: #c90a6a,
+  A100: #ffffff,
+  A200: #fce5e9,
+  A400: #f9b2c1,
+  A700: #f89aa8,
+  contrast: (
+    50: #000000,
+    100: #000000,
+    200: #000000,
+    300: #000000,
+    400: #000000,
     500: #ffffff,
     600: #ffffff,
     700: #ffffff,
@@ -159,7 +192,7 @@ $color-blue: #0066ff;
 $color-blue-background: #0066ff1a;
 
 // Define font colors for light, dark modes and default in nav-side
-$font-color-light: #131318;
+$font-color-light: #0e1513;
 $font-color-dark: #dee1e2;
 $font-color-default: #8f8f8f;
 
@@ -207,3 +240,32 @@ $font-color-default: #8f8f8f;
     color: mat.get-color-from-palette($foreground, secondary-text) !important;
   }
 }
+
+// Define new color schemas
+
+$app-neutral-pma: (
+  100: #dfdfe0,
+  200: #a1a1a3,
+  300: #717173,
+  400: #424245,
+  500: #131318,
+);
+
+$app-tertiary-pma: (
+  100: #f7e9ff,
+  200: #d999ff,
+  300: #c566ff,
+  400: #b233ff,
+  500: #9f00ff,
+  600: #7f00cc,
+);
+
+$app-success-pma: (
+  100: #e6faf0,
+  200: #9fe4c2,
+  300: #70d6a3,
+  400: #41c985,
+  500: #10bb66,
+);
+
+$white: #fff;

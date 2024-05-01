@@ -509,7 +509,6 @@ describe('ConnectorReporter V3 Compatability', () => {
       config: [],
     };
     const report = new ConnectorReporter(connector, organization, account, testParams, reqParams, [schemaItem]);
-    report.params = {} as any;
     await report.init();
 
     expect(report.forcedLive).toBeTruthy();

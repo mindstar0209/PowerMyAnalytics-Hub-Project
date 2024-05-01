@@ -16,13 +16,14 @@ import {HubSpotReportDataConfig} from '../constants';
 import {dataFromFile} from '@pma/shared/utils/files/dataFromFile';
 import path from 'path';
 import {equallySplitTime} from '@pma-functions/shared/src/split-date-range/split-date-range';
+import {expect} from 'expect';
 
 describe('HubspotLineItemsReport', () => {
   const account = {
     id: '123456',
     timezone: 'Europe/London',
     customproperties: {line_items: [{name: 'lineItemId'}]},
-    scopes: ['e-commerce'],
+    scopes: ['e-commerce', 'crm.objects.line_items.read'],
   } as unknown as HubspotAccount;
 
   let report: HubspotLineItemsReport;
@@ -35,7 +36,7 @@ describe('HubspotLineItemsReport', () => {
     report = new HubspotLineItemsReport();
     dateRange = {start: new Date('2021-04-27'), end: new Date('2022-04-27')};
     data = dataFromFile(path.resolve(__dirname, 'test-assets/line_items.json'));
-    account.scopes = ['e-commerce'];
+    account.scopes = ['e-commerce', 'crm.objects.line_items.read'];
   });
 
   function setupMockReport(func: CallableFunction, secondFunc?: CallableFunction) {
@@ -119,6 +120,17 @@ describe('HubspotLineItemsReport', () => {
         filter: 'modified',
       },
     ]);
+  });
+
+  describe.each(['e-commerce', 'crm.objects.line_items.read'])('client for "%s" scope', (scope: string) => {
+    it('should be called', async () => {
+      account.scopes = [scope];
+      const reportSpyOn = setupMockReport(() => new DataResponse([]));
+
+      await report.report(account, dateRange, config);
+
+      expect(reportSpyOn).toHaveBeenCalled();
+    });
   });
 
   it('should get an empty report in case of missing scopes', async () => {

@@ -174,6 +174,7 @@ export class PinterestV5AnalyticsConnector extends DataConnector<
     let metrics: string[] = pinterestV5AnalyticsMetrics[config.type] || [];
 
     const today = new Date();
+    const latest = new Date(new Date().toLocaleString('en-US'));
 
     // can fetch only 90 days back from today
     const earliest = new Date(today.getTime() - 89 * dayTime);
@@ -182,8 +183,12 @@ export class PinterestV5AnalyticsConnector extends DataConnector<
       dateRange.start = earliest;
     }
 
+    if (dateRange.end > latest) {
+      dateRange.end = latest;
+    }
+
     // if the date range is invalid, return empty data
-    if (dateRange.start > dateRange.end) {
+    if (dateRange.start > dateRange.end || dateRange.start > today) {
       return new DataResponse([]);
     }
 

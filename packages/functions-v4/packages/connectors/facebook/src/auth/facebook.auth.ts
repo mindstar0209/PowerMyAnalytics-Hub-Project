@@ -15,8 +15,8 @@ export class FacebookAuth extends UserGrantAuth<FacebookAccount> {
       clientId: '1459933777609153',
       clientSecret: process.env.FACEBOOK_CLIENT_SECRET!,
       tokenHost: 'https://graph.facebook.com/',
-      tokenPath: 'v16.0/oauth/access_token',
-      authorizationHost: 'https://www.facebook.com/v16.0/',
+      tokenPath: 'v19.0/oauth/access_token',
+      authorizationHost: 'https://www.facebook.com/v19.0/',
       authorizationPath: 'dialog/oauth',
       authScope: [
         'email',

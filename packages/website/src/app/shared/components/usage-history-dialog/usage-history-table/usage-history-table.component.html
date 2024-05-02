@@ -4,13 +4,13 @@
   </ng-container>
 
   <ng-template #table>
-    <div class="table-wrapper">
+    <div class="table-wrapper content-wrapper">
       <table [dataSource]="dataSource" mat-table matSort>
         <ng-container matColumnDef="date">
           <th *matHeaderCellDef mat-header-cell>{{ t('date') }}</th>
           <td *matCellDef="let datum" mat-cell>
             <!-- {{ datum.date | date: 'medium' }} -->
-            {{ datum.date | date: 'medium':datum.accountTimezoneAbbreviation }} ({{ accountTimezone }})
+            {{ datum.date | date : 'medium' : datum.accountTimezoneAbbreviation }} ({{ accountTimezone }})
           </td>
         </ng-container>
         <ng-container matColumnDef="subType">
@@ -29,7 +29,7 @@
           <th *matHeaderCellDef mat-header-cell>{{ t('finishDate') }}</th>
           <td *matCellDef="let datum" mat-cell>
             <!-- {{ datum.finishDate | date: 'medium' }} -->
-            {{ datum.finishDate | date: 'medium':datum.accountTimezoneAbbreviation }} ({{ accountTimezone }})
+            {{ datum.finishDate | date : 'medium' : datum.accountTimezoneAbbreviation }} ({{ accountTimezone }})
           </td>
         </ng-container>
 

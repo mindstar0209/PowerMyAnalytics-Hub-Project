@@ -486,7 +486,7 @@ describe('ConnectorReporter V3 Compatability', () => {
     expect(data[0]).toHaveProperty(expectedRequestField);
   });
 
-  it('should not be forced live', async () => {
+  it('should not be forced live by default', async () => {
     const defaultReport = new (reportMaker('default_report'))();
     connector.reports.pop();
     connector.reports.push(defaultReport);

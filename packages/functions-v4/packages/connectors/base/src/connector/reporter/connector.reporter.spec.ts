@@ -61,7 +61,8 @@ function reportMaker(
     joins = joins;
     dataAvailabilityDays = dataAvailabilityDays;
     kind = kind || 'daily';
-    isCache = isCache || true;
+    isCache = isCache ?? true;
+    isLive = true;
   }
 
   return MockReport;
@@ -485,8 +486,8 @@ describe('ConnectorReporter V3 Compatability', () => {
     expect(data[0]).toHaveProperty(expectedRequestField);
   });
 
-  it('options live should set forcedLive to true', async () => {
-    const defaultReport =  new (reportMaker('default_report'))();
+  it('should not be forced live', async () => {
+    const defaultReport = new (reportMaker('default_report'))();
     connector.reports.pop();
     connector.reports.push(defaultReport);
     const schemaItem = {
@@ -555,7 +556,7 @@ describe('ConnectorReporter V3 Compatability', () => {
     } as SchemaItem;
     const testParams = {
       fields: new Set(['test']),
-      options: {live: true},
+      options: {},
       dateRange: {
         start: new Date(0),
         end: new Date(Infinity),
@@ -584,7 +585,7 @@ describe('ConnectorReporter V3 Compatability', () => {
     } as SchemaItem;
     const testParams = {
       fields: new Set(['test']),
-      options: {live: true},
+      options: {},
       dateRange: {
         start: new Date(0),
         end: new Date(Infinity),

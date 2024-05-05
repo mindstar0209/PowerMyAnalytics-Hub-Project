@@ -146,3 +146,107 @@ async function testAsync() {
 
   console.log('testAsync COMPLETED:', itemsResult);
 }
+function testGaps() {
+  let schema = [
+    {
+      name: 'date',
+      requestColumn: 'date',
+      label: 'Date',
+      tables: [
+        'campaigns_insights',
+        'daily_insights',
+        'event_by_device_insights',
+        'event_by_hostname_insights',
+        'events_insights',
+        'geo_insights',
+        'insights',
+        'items_insights',
+        'landing_pages_insights',
+        'pages_insights',
+        'traffics_insights',
+      ],
+      dataType: 'STRING',
+      semantics: {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY', semanticGroup: 'DATETIME'},
+      description: 'Year, month, and day.',
+      join: [],
+    },
+    {
+      name: 'sessions',
+      requestColumn: 'sessions',
+      label: 'Sessions',
+      tables: [
+        'campaigns_insights',
+        'daily_insights',
+        'event_by_device_insights',
+        'event_by_hostname_insights',
+        'events_insights',
+        'geo_insights',
+        'insights',
+        'landing_pages_insights',
+        'traffics_insights',
+      ],
+      dataType: 'NUMBER',
+      semantics: {conceptType: 'METRIC', semanticGroup: 'NUMERIC', semanticType: 'NUMBER'},
+      description: 'The number of sessions that began on your website or application.',
+      dummy: {mean: 61639, round: true},
+      join: [],
+    },
+  ];
+
+  let data = [
+    {date: '2024-03-25T00:00:00.000Z', sessions: 18},
+    {date: '2024-03-31T00:00:00.000Z', sessions: 18},
+    {date: '2024-04-01T00:00:00.000Z', sessions: 21},
+    {date: '2024-04-02T00:00:00.000Z', sessions: 20},
+    {date: '2024-04-06T00:00:00.000Z', sessions: 60},
+    {date: '2024-04-07T00:00:00.000Z', sessions: 25},
+    {date: '2024-04-08T00:00:00.000Z', sessions: 14},
+    {date: '2024-04-09T00:00:00.000Z', sessions: 7},
+    {date: '2024-04-10T00:00:00.000Z', sessions: 13},
+    {date: '2024-04-11T00:00:00.000Z', sessions: 13},
+    {date: '2024-04-12T00:00:00.000Z', sessions: 17},
+    {date: '2024-04-13T00:00:00.000Z', sessions: 18},
+    {date: '2024-04-14T00:00:00.000Z', sessions: 12},
+    {date: '2024-04-15T00:00:00.000Z', sessions: 15},
+    {date: '2024-04-16T00:00:00.000Z', sessions: 10},
+    {date: '2024-04-17T00:00:00.000Z', sessions: 8},
+    {date: '2024-04-18T00:00:00.000Z', sessions: 12},
+    {date: '2024-04-19T00:00:00.000Z', sessions: 15},
+    {date: '2024-04-20T00:00:00.000Z', sessions: 15},
+    {date: '2024-04-21T00:00:00.000Z', sessions: 42},
+    {date: '2024-04-22T00:00:00.000Z', sessions: 34},
+    {date: '2024-04-23T00:00:00.000Z', sessions: 12},
+    {date: '2024-04-24T00:00:00.000Z', sessions: 19},
+    {date: '2024-04-25T00:00:00.000Z', sessions: 26},
+    {date: '2024-04-26T00:00:00.000Z', sessions: 18},
+    {date: '2024-04-27T00:00:00.000Z', sessions: 23},
+    {date: '2024-04-28T00:00:00.000Z', sessions: 14},
+    {date: '2024-04-29T00:00:00.000Z', sessions: 46},
+    {date: '2024-04-30T00:00:00.000Z', sessions: 37},
+    {date: '2024-05-01T00:00:00.000Z', sessions: 19},
+    {date: '2024-05-02T00:00:00.000Z', sessions: 16},
+    {date: '2024-05-03T00:00:00.000Z', sessions: 17},
+  ];
+
+  let options = {
+    limit: 1000,
+    orderBy: 'date',
+    descending: false,
+    showHeader: true,
+    showHeaderColumns: true,
+    showAllTimeValues: true,
+    showNoData: true,
+    showGridLines: true,
+    showReadableDates: true,
+  };
+
+  let dateRange = {
+    start: '2024-03-24',
+    end: '2024-05-04',
+    predefinedRangeName: 'Last X days:35',
+    isIncludeToday: false,
+  };
+  let timezoneName = 'Europe/London';
+
+  console.log(api.addReportDataGaps(schema, data, options, dateRange, timezoneName));
+}

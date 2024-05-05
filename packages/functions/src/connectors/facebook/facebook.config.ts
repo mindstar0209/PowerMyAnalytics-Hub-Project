@@ -817,7 +817,7 @@ export const postMetrics = [
   'post_negative_feedback',
   'post_negative_feedback_unique',
   'post_negative_feedback_by_type',
-  'page_positive_feedback_by_type',
+  // 'page_positive_feedback_by_type',
   'page_negative_feedback_by_type_unique',
   // 'page_positive_feedback_by_type_unique',
   'post_engaged_fan',

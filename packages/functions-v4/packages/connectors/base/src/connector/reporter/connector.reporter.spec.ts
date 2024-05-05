@@ -486,6 +486,33 @@ describe('ConnectorReporter V3 Compatability', () => {
   });
 
   it('options live should set forcedLive to true', async () => {
+    const defaultReport =  new (reportMaker('default_report'))();
+    connector.reports.pop();
+    connector.reports.push(defaultReport);
+    const schemaItem = {
+      name: 'test',
+      requestColumn: 'test',
+      label: 'test',
+      tables: ['default_report'],
+      dataType: 'STRING',
+      semantics: {conceptType: 'DIMENSION', semanticType: 'URL'},
+      description: 'test',
+    } as SchemaItem;
+    const testParams = {
+      fields: new Set(['test']),
+      options: {},
+      dateRange: {
+        start: new Date(0),
+        end: new Date(Infinity),
+      },
+      config: [],
+    };
+    const report = new ConnectorReporter(connector, organization, account, testParams, reqParams, [schemaItem]);
+
+    expect(report.forcedLive).toBeFalsy();
+  });
+
+  it('options live should set forcedLive to true', async () => {
     const optionalLiveReport = new (reportMaker('optional_live'))();
     connector.reports.pop();
     connector.reports.push(optionalLiveReport);
@@ -497,7 +524,6 @@ describe('ConnectorReporter V3 Compatability', () => {
       dataType: 'STRING',
       semantics: {conceptType: 'DIMENSION', semanticType: 'URL'},
       description: 'test',
-      live: true,
     } as SchemaItem;
     const testParams = {
       fields: new Set(['test']),

@@ -940,13 +940,14 @@ function dateAdvanceTimezone(date: Date, timeGranularity: string, timezoneName: 
   let dateNextTimezone = moment.tz(dateString, timezoneName).toDate();
   // console.log('Sheets: ' + 'dateAdvanceTimezone:', date, dateNext, dateString, dateNextTimezone);
 
-  if (timeGranularity === 'YEAR_MONTH_DAY' && dateIsEqual(date, dateNextTimezone, timeGranularity)) {
-    // The date was not advanced. TODO: Re-write gap-filling code to avoid all of these timezone issues
-    dateNext = dateAdvance(date, timeGranularity);
-    dateNext = dateAdvance(dateNext, timeGranularity);
-    dateString = formatDate(dateNext);
-    dateNextTimezone = moment.tz(dateString, timezoneName).toDate();
-  }
+  // commenting out this fix. this done for older moment-tz version, seems to work without it.
+  // if (timeGranularity === 'YEAR_MONTH_DAY' && dateIsEqual(date, dateNextTimezone, timeGranularity)) {
+  //   // The date was not advanced. TODO: Re-write gap-filling code to avoid all of these timezone issues
+  //   dateNext = dateAdvance(date, timeGranularity);
+  //   dateNext = dateAdvance(dateNext, timeGranularity);
+  //   dateString = formatDate(dateNext);
+  //   dateNextTimezone = moment.tz(dateString, timezoneName).toDate();
+  // }
 
   return dateNextTimezone;
 }

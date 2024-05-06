@@ -5,7 +5,7 @@ import {auth, database, firestore, storage} from '@pma-functions/core/src/fireba
 describe('WooCommerce Connector', () => {
   const context: any = {
     connector: new WooCommerceConnector(database(), firestore(), auth(), storage()),
-    accountId: 'woocommerce-www-caffelab-it',
+    accountId: 'woocommerce-parts-hartness-com',
     organizationId: 'LythOlpWZHzQFv6XPeRV',
   };
 

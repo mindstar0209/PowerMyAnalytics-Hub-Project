@@ -55,21 +55,48 @@ export class AffiliatesController {
 
   static readonly newTransaction = async (req: Request, res: Response) => {
     const subscriptionId = req.body.subscriptionId;
-    const sscid = req.body.sscid;
-    const amount = req.body.amount || 0.0;
-    const transtype = req.body.transtype || 'lead';
-    const affiliateId = req.body.affiliateId || '';
+    if (!subscriptionId) {
+      return res.status(404).send('No subscription ID included.');
+    }
+    const query: admin.firestore.Query = admin
+      .firestore()
+      .collection('organizations')
+      .where('billing.subscriptionId', '==', subscriptionId);
+    const orgsSnapshot = await query.get();
+
+    if (orgsSnapshot.empty) {
+      console.log('No organization found for the given subscriptionId:', subscriptionId);
+      return res.status(404).send('No organization found for the given subscriptionId');
+    }
+
+    const orgId = orgsSnapshot.docs[0].id; // Get the document ID correctly
+
+    try {
+      await admin
+        .firestore()
+        .collection('organizations')
+        .doc(orgId)
+        .set({leadManuallyAddedAt: admin.firestore.Timestamp.now()}, {merge: true});
+      console.log('Timestamp for leadManuallyAddedAt added successfully.');
+    } catch (error) {
+      console.error(`Error adding timestamp for orgId: ${orgId}, subscriptionId: ${subscriptionId}:`, error);
+      return res.status(500).send('Error updating organization data');
+    }
+
+    const {sscid, amount = 0.0, transtype = 'lead', affiliateId = ''} = req.body;
     const url = `https://www.shareasale.com/sale.cfm?tracking=${subscriptionId}&amount=${amount}&merchantID=29056&transtype=${transtype}&sscid=${sscid}&sscidmode=6`;
 
     try {
       const response = await fetch(url);
       console.log(
-        `New manual transaction for: subId: ${subscriptionId} , sscid: ${sscid}, amount: ${amount}, type: ${transtype}`
+        `New manual transaction for: subId: ${subscriptionId}, sscid: ${sscid}, amount: ${amount}, type: ${transtype}`
       );
       res.send(response);
       await this.logForOrg({subscriptionId, affiliateId, amount, type: transtype});
+      return;
     } catch (error) {
-      res.status(500).json({error: 'Error fetching affiliate link'});
+      console.error('Error fetching affiliate link:', error);
+      return res.status(500).json({error: 'Error fetching affiliate link'});
     }
   };
 }

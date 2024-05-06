@@ -30,4 +30,12 @@ export class HubspotPagesReport extends ConnectorReport<HubspotAccount, HubSpotR
       return datum;
     });
   }
+
+  queries(account: HubspotAccount) {
+    return [];
+  }
+
+  reportQueries(account: HubspotAccount) {
+    return super.queries(account);
+  }
 }

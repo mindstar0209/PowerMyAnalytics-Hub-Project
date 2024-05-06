@@ -47,6 +47,4 @@ export class HubspotCustomObjectsReport extends ConnectorReport<HubspotAccount, 
 
     return new DataResponse([]);
   }
-
-  // TODO taskQueries should be empty
 }

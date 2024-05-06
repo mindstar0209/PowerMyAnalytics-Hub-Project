@@ -25,4 +25,12 @@ export class HubspotFormsDailyReport extends ConnectorReport<HubspotAccount, Hub
 
     return new DataResponse(report);
   }
+
+  queries(account: HubspotAccount) {
+    return [];
+  }
+
+  reportQueries(account: HubspotAccount) {
+    return super.queries(account);
+  }
 }

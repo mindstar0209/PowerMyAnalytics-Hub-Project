@@ -33,4 +33,12 @@ export class HubspotLandingPagesReport extends ConnectorReport<HubspotAccount, H
 
     return new DataResponse(report);
   }
+
+  queries(account: HubspotAccount) {
+    return [];
+  }
+
+  reportQueries(account: HubspotAccount) {
+    return super.queries(account);
+  }
 }

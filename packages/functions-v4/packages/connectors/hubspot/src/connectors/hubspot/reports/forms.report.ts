@@ -63,4 +63,12 @@ export class HubspotFormsReport extends ConnectorReport<HubspotAccount, HubSpotR
       form_type: form.formType,
     };
   }
+
+  queries(account: HubspotAccount) {
+    return [];
+  }
+
+  reportQueries(account: HubspotAccount) {
+    return super.queries(account);
+  }
 }

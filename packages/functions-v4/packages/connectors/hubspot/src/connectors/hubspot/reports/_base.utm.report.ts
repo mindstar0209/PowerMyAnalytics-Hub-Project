@@ -31,4 +31,12 @@ export abstract class HubspotBaseUtmContentReport extends ConnectorReport<Hubspo
 
     return new DataResponse(report);
   }
+
+  queries(account: HubspotAccount) {
+    return [];
+  }
+
+  reportQueries(account: HubspotAccount) {
+    return super.queries(account);
+  }
 }

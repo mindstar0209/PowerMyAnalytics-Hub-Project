@@ -12,7 +12,6 @@ export type ShipStationOrdersDimensionsReportConfig = ShipStationOrdersAndLineIt
 
 export class ShipStationOrdersDimensionsReport extends ShipStationOrdersAndLineItemsReport {
   type = 'orders_dimensions';
-  isCache = true;
 
   parent = new ShipStationOrdersAndLineItemsReport();
 

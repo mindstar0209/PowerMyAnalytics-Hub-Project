@@ -18,7 +18,6 @@ export class WooCommerceOrdersLineItemsReport extends ConnectorReport<
 
   isDateRangeExclusive = true;
 
-  isCache = false;
   isLive = false; // no live report live requests because it crash clients server
 
   async report(

@@ -11,7 +11,6 @@ export abstract class HubspotBaseUtmContentReport extends ConnectorReport<Hubspo
   abstract utmType: string;
 
   maxReportDays = Infinity;
-  isCache = false;
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);
@@ -31,5 +30,13 @@ export abstract class HubspotBaseUtmContentReport extends ConnectorReport<Hubspo
     });
 
     return new DataResponse(report);
+  }
+
+  queries(account: HubspotAccount) {
+    return [];
+  }
+
+  reportQueries(account: HubspotAccount) {
+    return super.queries(account);
   }
 }

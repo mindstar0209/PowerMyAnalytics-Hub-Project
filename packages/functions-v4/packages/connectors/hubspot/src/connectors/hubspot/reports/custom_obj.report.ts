@@ -7,10 +7,9 @@ import {HubSpotAuth} from '../../../auth/hubspot.auth';
 
 export class HubspotCustomObjectsReport extends ConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'custom_objects';
-  isCache = false;
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig): Promise<DataResponse> {
-    if (account.customObjects && config.fields && account.customObjects) {
+    if (account.customObjects && config.fields) {
       const client = HubSpotAuth.getClient(account);
       const customObjectName = Object.keys(account.customObjects).find(prefix => config.fields![0].startsWith(prefix));
       if (!customObjectName) return new DataResponse([]);

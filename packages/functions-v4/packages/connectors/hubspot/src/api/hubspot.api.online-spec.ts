@@ -15,7 +15,7 @@ describe('Hubspot API', () => {
   beforeAll(async () => {
     servicesInitFirebase(firestore());
     HubspotAPIClient.rtdb = database();
-    const accountSnapshot = await accountsService.get<HubspotAccount>('hubspot-1708946');
+    const accountSnapshot = await accountsService.get<HubspotAccount>('hubspot-21748317');
     account = await auth.getAccount(accountSnapshot);
     const startDate = new Date(new Date().setDate(new Date().getDate() - 7));
     dr = formatDateRange({

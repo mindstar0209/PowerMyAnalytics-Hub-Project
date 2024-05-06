@@ -8,8 +8,8 @@ import {HubSpotReportDataConfig} from '../constants';
 
 export class HubspotPagesReport extends ConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'pages';
+
   maxReportDays = Infinity;
-  isCache = false;
 
   async report(account: HubspotAccount, dateRange: DateRange, config: HubSpotReportDataConfig) {
     const client = HubSpotAuth.getClient(account);
@@ -29,5 +29,13 @@ export class HubspotPagesReport extends ConnectorReport<HubspotAccount, HubSpotR
 
       return datum;
     });
+  }
+
+  queries(account: HubspotAccount) {
+    return [];
+  }
+
+  reportQueries(account: HubspotAccount) {
+    return super.queries(account);
   }
 }

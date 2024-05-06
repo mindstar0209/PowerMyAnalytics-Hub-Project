@@ -284,7 +284,7 @@ export function testConnectorOnline(
       }
     });
 
-    if (report.isCache) {
+    if (!context.connector.isParent(report)) {
       const types = [report.type];
 
       describe.each(types as string[])('Indexes for %s', (type: string) => {

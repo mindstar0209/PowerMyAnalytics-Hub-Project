@@ -47,7 +47,6 @@ export abstract class ConnectorReport<
 
   readonly dateColumns: string[] = ['date']; // Allowed date columns. The first is default.
 
-  readonly isCache: boolean = true; // Save cache for this report in the database
   readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
 
   isLive = true; // Allow live requests for this report if needed

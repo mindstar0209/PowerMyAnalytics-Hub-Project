@@ -96,6 +96,14 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     return;
   }
 
+  getChildren(report: ConnectorReport) {
+    return this.reports.filter(r => r.parent && r.parent.type === report.type);
+  }
+
+  isParent(report: ConnectorReport) {
+    return this.getChildren(report).length > 0;
+  }
+
   reqConfig(req: express.Request) {
     console.log('req', req.method, JSON.stringify(req.body));
 

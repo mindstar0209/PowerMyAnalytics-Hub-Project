@@ -53,6 +53,14 @@ export function testConnector(context: {connector: Connector} & TestEnvironmentC
 
       expect(existingReports.length).toEqual(new Set(existingReports).size);
     });
+
+    it('should have truthy isLive for fallbackReport', () => {
+      const fallbackReport = context.connector.fallbackReport;
+
+      if (fallbackReport) {
+        expect(fallbackReport.isLive).toBeTruthy();
+      }
+    });
   });
 
   describe('Connector Joins', () => {

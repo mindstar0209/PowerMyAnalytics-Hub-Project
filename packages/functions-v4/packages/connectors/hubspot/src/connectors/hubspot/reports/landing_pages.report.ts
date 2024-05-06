@@ -9,8 +9,8 @@ import {DataResponse} from '@pma-functions/connectors-base/src/data-response/dat
 
 export class HubspotLandingPagesReport extends ConnectorReport<HubspotAccount, HubSpotReportDataConfig> {
   type = 'landing_pages';
+
   maxReportDays = Infinity;
-  isCache = false;
 
   joins = {landing_pages_dimensions: {isUnique: true, keys: ['landing_page_id']}};
 
@@ -32,5 +32,13 @@ export class HubspotLandingPagesReport extends ConnectorReport<HubspotAccount, H
     });
 
     return new DataResponse(report);
+  }
+
+  queries(account: HubspotAccount) {
+    return [];
+  }
+
+  reportQueries(account: HubspotAccount) {
+    return super.queries(account);
   }
 }

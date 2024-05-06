@@ -11,8 +11,6 @@ export type WooCommerceLineItemsReportConfig = ReportDataConfig;
 export class WooCommerceLineItemsReport extends WooCommerceOrdersLineItemsReport {
   type = 'line_items';
 
-  isCache = true;
-
   parent = new WooCommerceOrdersLineItemsReport();
 
   joins = {

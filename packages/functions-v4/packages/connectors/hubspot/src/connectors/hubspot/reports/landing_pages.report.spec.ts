@@ -28,6 +28,18 @@ describe('HubspotLandingPagesReport', () => {
     data = dataFromFile(path.resolve(__dirname, 'test-assets/landing_pages.json')).breakdowns;
   });
 
+  it('should get empty queries', async () => {
+    const queries = report.queries(account as any);
+
+    expect(queries).toEqual([]);
+  });
+
+  it('should get the correct report queries', async () => {
+    const queries = report.reportQueries(account as any);
+
+    expect(queries).toEqual([{account_id: '123456'}]);
+  });
+
   function setupMockReport(func: CallableFunction) {
     class MockHubspotAPI {
       async landingPages(...args: any[]) {

@@ -17,7 +17,6 @@ export class ShipStationOrdersAndLineItemsReport extends ConnectorReport<
 > {
   type = 'orders_and_line_items';
 
-  isCache = false;
   isLive = false;
   isOverrideDb = false; // do not delete by date range, replace by key. for updated entities.
 

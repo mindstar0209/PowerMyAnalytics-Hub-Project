@@ -15,7 +15,6 @@ export interface ShipStationLineItemsReportConfig extends ShipStationOrdersAndLi
 
 export class ShipStationLineItemsReport extends ShipStationOrdersAndLineItemsReport {
   type = 'line_items';
-  isCache = true;
 
   joins = {orders_dimensions: {isUnique: true, keys: ['orderId', 'account_id']}};
 

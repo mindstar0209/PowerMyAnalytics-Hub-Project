@@ -9,7 +9,6 @@ export type ShareASaleProgressLifetimeReportConfig = ReportDataConfig;
 
 export class ShareASaleProgressLifetimeReport extends ShareASaleProgressReport {
   type = 'progress_lifetime';
-  isCache = true;
 
   parent = new ShareASaleProgressReport();
 

@@ -9,8 +9,6 @@ export type WooCommerceOrdersDimensionsReportConfig = WooCommerceOrdersLineItems
 export class WooCommerceOrdersDimensionsReport extends WooCommerceOrdersLineItemsReport {
   type = 'orders_dimensions';
 
-  isCache = true;
-
   parent = new WooCommerceOrdersLineItemsReport();
 
   joins = {customers: {isUnique: true, keys: ['customer_id', 'siteId']}};

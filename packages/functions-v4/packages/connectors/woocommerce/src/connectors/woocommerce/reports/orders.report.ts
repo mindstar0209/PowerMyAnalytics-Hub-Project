@@ -11,8 +11,6 @@ export type WooCommerceOrdersReportConfig = ReportDataConfig;
 export class WooCommerceOrdersReport extends WooCommerceOrdersLineItemsReport {
   type = 'orders';
 
-  isCache = true;
-
   parent = new WooCommerceOrdersLineItemsReport();
 
   joins = {

@@ -8,7 +8,6 @@ export type ShareASaleProgressDailyReportConfig = ReportDataConfig;
 
 export class ShareASaleProgressDailyReport extends ShareASaleProgressReport {
   type = 'progress_daily';
-  isCache = true;
 
   parent = new ShareASaleProgressReport();
 

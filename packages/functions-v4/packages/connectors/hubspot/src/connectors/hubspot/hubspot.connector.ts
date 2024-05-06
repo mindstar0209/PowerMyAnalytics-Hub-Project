@@ -67,6 +67,8 @@ export class HubspotConnector extends Connector<HubspotAccount> {
     new HubspotLineItemsReport(),
   ];
 
+  fallbackReport = new HubspotCustomObjectsReport();
+
   dataStudioConfig = {
     appsScriptId: '1cjLWwVnL0VrEB8ZgNdaAH4nK1Oa1Jz5i-NN4_j_Ns_MXiybG4z5fbnYE',
     deploymentId: 'AKfycbxChM73nXmLYWEIk5QcfLY-tKlmYtBo0xOGTHumDhx6c7wANjiwxoVF1cXn3wxV_V64',
@@ -76,7 +78,6 @@ export class HubspotConnector extends Connector<HubspotAccount> {
   constructor(database: FirebaseDatabase, firestore: FirebaseFirestore, auth: FirebaseAuth, store: Storage) {
     super(database, firestore, auth, store);
     this.init();
-    this.fallbackReport = new HubspotCustomObjectsReport();
   }
 
   async formatReportData(data: Dictionary[]) {

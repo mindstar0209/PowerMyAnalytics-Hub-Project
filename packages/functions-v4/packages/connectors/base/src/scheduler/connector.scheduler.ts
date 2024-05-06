@@ -95,10 +95,6 @@ export class ConnectorScheduler extends Scheduler {
     return reporter;
   }
 
-  private getChildren(report: ConnectorReport) {
-    return this.connector.reports.filter(r => r.parent && r.parent.type === report.type);
-  }
-
   async run(task: ConnectorReportTask, snapshot: DocumentSnapshot<ProviderAccountDocument>): Promise<Task[]> {
     const account = await this.getAccount(snapshot);
 
@@ -324,7 +320,7 @@ export class ConnectorScheduler extends Scheduler {
     const params = this.buildJobParams(report);
 
     // Find child reports
-    const children = this.getChildren(report);
+    const children = this.connector.getChildren(report);
     if (children.length) {
       params.childTables = children.map(c => c.type);
     }
@@ -435,7 +431,7 @@ export class ConnectorScheduler extends Scheduler {
         // Create jobs only for requested report types
         const reportTypes = req.body.reportTypes as string[];
         if (reportTypes && reportTypes.length) {
-          const childTables = this.getChildren(report).map(child => child.type);
+          const childTables = this.connector.getChildren(report).map(child => child.type);
           const isReportTypesIncludesReportChildTables = reportTypes.some(type => childTables.includes(type));
 
           const isReportTypesIncludesReport = reportTypes.includes(report.type);

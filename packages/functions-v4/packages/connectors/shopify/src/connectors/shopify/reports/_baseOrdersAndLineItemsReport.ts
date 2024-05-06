@@ -13,7 +13,6 @@ export class BaseShopifyOrdersAndLineItemsReport extends ConnectorReport {
   isOverrideDb = false;
   isDateRangeExclusive = true;
   maxReportDays = Infinity;
-  isCache = false;
 
   async report(account: ShopifyAccount, dateRange: DateRange, config: ShopifyBaseReportConfig): Promise<DataResponse> {
     const client = ShopifyAuth.getClient(account);

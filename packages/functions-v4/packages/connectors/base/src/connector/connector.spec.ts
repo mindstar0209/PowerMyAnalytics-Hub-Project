@@ -127,6 +127,106 @@ describe('Connector', () => {
       expect(response.length).toEqual(configItems.length + 1);
     });
   });
+
+  describe('reports', () => {
+    it('regular report should get empty children array', async () => {
+      class DummyReport extends ConnectorReport {
+        type = 'test';
+        title = 'Test';
+        dateColumns = ['date1'];
+      }
+
+      class DummyConnector extends PreDummyConnector {
+        reports = [new DummyReport()];
+      }
+
+      const connector = new DummyConnector(
+        testEnvironment.database,
+        testEnvironment.firestore,
+        testEnvironment.auth,
+        testEnvironment.storage
+      );
+
+      expect(connector.getChildren(connector.reports[0]).length).toEqual(0);
+    });
+
+    it('parent report should get children array content', async () => {
+      class DummyParentReport extends ConnectorReport {
+        type = 'testParent';
+        title = 'Test Parent';
+        dateColumns = ['date1'];
+      }
+
+      class DummyReport extends ConnectorReport {
+        type = 'test';
+        title = 'Test';
+        dateColumns = ['date1'];
+        parent = new DummyParentReport();
+      }
+
+      class DummyConnector extends PreDummyConnector {
+        reports = [new DummyParentReport(), new DummyReport()];
+      }
+
+      const connector = new DummyConnector(
+        testEnvironment.database,
+        testEnvironment.firestore,
+        testEnvironment.auth,
+        testEnvironment.storage
+      );
+
+      expect(connector.getChildren(connector.reports[0]).length).toBeGreaterThan(0);
+    });
+
+    it('regular report should return isParent false', async () => {
+      class DummyReport extends ConnectorReport {
+        type = 'test';
+        title = 'Test';
+        dateColumns = ['date1'];
+      }
+
+      class DummyConnector extends PreDummyConnector {
+        reports = [new DummyReport()];
+      }
+
+      const connector = new DummyConnector(
+        testEnvironment.database,
+        testEnvironment.firestore,
+        testEnvironment.auth,
+        testEnvironment.storage
+      );
+
+      expect(connector.isParent(connector.reports[0])).toBeFalsy();
+    });
+
+    it('parent report should return isParent true', async () => {
+      class DummyParentReport extends ConnectorReport {
+        type = 'testParent';
+        title = 'Test Parent';
+        dateColumns = ['date1'];
+      }
+
+      class DummyReport extends ConnectorReport {
+        type = 'test';
+        title = 'Test';
+        dateColumns = ['date1'];
+        parent = new DummyParentReport();
+      }
+
+      class DummyConnector extends PreDummyConnector {
+        reports = [new DummyParentReport(), new DummyReport()];
+      }
+
+      const connector = new DummyConnector(
+        testEnvironment.database,
+        testEnvironment.firestore,
+        testEnvironment.auth,
+        testEnvironment.storage
+      );
+
+      expect(connector.isParent(connector.reports[0])).toBeTruthy();
+    });
+  });
 });
 
 describe('Compression Middleware Test', () => {

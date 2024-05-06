@@ -217,9 +217,8 @@ export class ConnectorReporter {
 
     const isLiveOption = this.params.options && this.params.options.live;
     const isSchemaLiveField = this.schema.reportSchema.some(c => c.live);
-    const isLiveAndNoCache = this.report.isLive && !this.report.isCache;
+    this.forcedLive = isLiveOption || isSchemaLiveField;
 
-    this.forcedLive = isLiveOption || isSchemaLiveField || isLiveAndNoCache;
     this.forcedCache = !this.report.isLive;
     this.isDateInvariant = this.report.kind === 'invariant';
 

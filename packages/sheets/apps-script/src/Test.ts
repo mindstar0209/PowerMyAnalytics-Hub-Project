@@ -146,7 +146,44 @@ async function testAsync() {
 
   console.log('testAsync COMPLETED:', itemsResult);
 }
-function testGaps() {
+function testGapsForAllTimezones() {
+  const rangeStart = '2024-03-24';
+  const rangeEnd = '2024-05-04';
+  const exceptions: any[] = [];
+
+  moment.tz.names().forEach((timezoneName: string) => {
+    try {
+      console.log(`test for timezoneName: ${timezoneName},`);
+      const test = testGaps(timezoneName, rangeStart, rangeEnd);
+      console.log(`test for timezoneName: ${timezoneName}, result: ${test}`);
+    } catch (e) {
+      const offset = moment.tz(timezoneName).format('Z');
+
+      const offsetHours = parseInt(offset.split(':')[0]);
+
+      exceptions.push({
+        timezone: timezoneName,
+        error: e,
+        gmtOffset: offset,
+        hourOffset: offsetHours,
+      });
+    }
+  });
+
+  if (exceptions.length > 0) {
+    console.log('Exceptions encountered:');
+    exceptions.forEach(exception => {
+      const offsetSign = exception.hourOffset >= 0 ? '+' : '-';
+      console.log(
+        `Timezone: ${exception.timezone} (GMT${exception.gmtOffset}, ${offsetSign}${Math.abs(
+          exception.hourOffset
+        )} hours), Error: ${exception.error}`
+      );
+    });
+  }
+}
+function testGaps(timezone: string, rangeStart: string, rangeEnd: string) {
+  // Add parameters to testGaps
   let schema = [
     {
       name: 'date',
@@ -246,7 +283,29 @@ function testGaps() {
     predefinedRangeName: 'Last X days:35',
     isIncludeToday: false,
   };
-  let timezoneName = 'Europe/London';
+  let timezoneName = timezone;
 
-  console.log(api.addReportDataGaps(schema, data, options, dateRange, timezoneName));
+  const startDate = moment.tz(rangeStart, timezoneName).toDate();
+  const endDate = moment.tz(rangeEnd, timezone).toDate();
+  const reportData = api.addReportDataGaps(schema, data, options, dateRange, timezoneName);
+  //@ts-ignore
+  const dataAmended = reportData.dataAmended;
+  if (!moment(startDate).isSame(dataAmended[0].date, 'day')) {
+    throw new Error('Sheets: ' + 'testGaps() start date mismatch');
+  }
+  if (!moment(endDate).isSame(dataAmended[dataAmended.length - 1].date, 'day')) {
+    throw new Error('Sheets: ' + 'testGaps() end date mismatch');
+  }
+
+  for (let i = 1; i < dataAmended.length; i++) {
+    const previousDateMoment = moment.tz(dataAmended[i - 1].date, timezoneName);
+    const currentDateMoment = moment.tz(dataAmended[i].date, timezoneName);
+
+    const expectedDateMoment = previousDateMoment.add(1, 'day');
+
+    if (!expectedDateMoment.isSame(currentDateMoment, 'day')) {
+      throw new Error('Sheets: ' + 'testGaps() gap detected');
+    }
+  }
+  return 'success';
 }

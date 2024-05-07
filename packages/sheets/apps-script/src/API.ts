@@ -1204,7 +1204,7 @@ class API extends OAuth {
           const dateGap = dateExpected;
 
           if (timeGranularity === 'YEAR_MONTH_DAY') {
-            datumNew[fieldNameDate] = dateGap;
+            datumNew[fieldNameDate] = moment.tz(dateGap, timezoneName);
           } else if (timeGranularity === 'YEAR_MONTH') {
             const month = (dateGap.getMonth() + 1).toString();
             datumNew[fieldNameDate] = dateGap.getFullYear().toString() + (month.length === 2 ? month : '0' + month);
@@ -1227,7 +1227,7 @@ class API extends OAuth {
         // Now add the current row of data, then advance date unless at end of date range
 
         if (timeGranularity === 'YEAR_MONTH_DAY') {
-          datum[fieldNameDate] = moment.tz(getProperDateString(datum[fieldNameDate]), timezoneName).toDate(); // Convert to date for consistency with added rows
+          datum[fieldNameDate] = moment.tz(getProperDateString(datum[fieldNameDate]), timezoneName).toDate();
         }
 
         options.descending ? dataAmended.unshift(datum) : dataAmended.push(datum);
@@ -1236,7 +1236,7 @@ class API extends OAuth {
         }
         //if (isDebugShowAllTime) { console.log('Sheets: ' + 'Compare current date to end date:', dateExpected, dateRangeEnd); }
 
-        if (!dateIsEqual(dateExpected, dateRangeEnd, timeGranularity)) {
+        if (!dateIsEqual(dateExpected, dateRangeEnd, timeGranularity, timezoneName)) {
           //dateExpected = dateAdvance(dateExpected, timeGranularity);
           dateExpected = dateAdvanceTimezone(dateExpected, timeGranularity, timezoneName);
           if (isDebugShowAllTime) {
@@ -1254,7 +1254,7 @@ class API extends OAuth {
       if (isDebugShowAllTime) {
         console.log('Sheets: ' + 'Amended data (compare end):', dateExpected, dateRangeEnd);
       }
-      while (!dateIsEqual(dateExpected, dateRangeEnd, timeGranularity) && dateExpected <= dateRangeEnd) {
+      while (!dateIsEqual(dateExpected, dateRangeEnd, timeGranularity, timezoneName) && dateExpected <= dateRangeEnd) {
         const datumNew: any = {};
 
         for (const f of schema) {

@@ -31,6 +31,7 @@ import {dayTime} from '../../../../shared/utils/date/date';
 import {accountsService} from '../../services';
 import * as express from 'express';
 import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
+import {stringify} from 'flatted';
 
 export type BingType =
   | 'account'
@@ -259,7 +260,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     try {
       result = await this.getAccountsReq(client);
     } catch (e) {
-      const serializedError = JSON.stringify(e);
+      const serializedError = stringify(e);
       console.error(serializedError);
       const authErrors = ['Authentication failed. Either supplied credentials are invalid or the account is inactive'];
 
@@ -500,9 +501,11 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
         return new DataResponse(report);
       } catch (e) {
-        console.error(JSON.stringify(e));
+        const serializedError = stringify(e);
+        console.error(serializedError);
+
         if (
-          JSON.stringify(e).indexOf(
+          serializedError.indexOf(
             'Authentication failed. Either supplied credentials are invalid or the account is inactive'
           ) > -1
         ) {
@@ -544,7 +547,19 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       return new AsyncDataResponse(reportId);
     } catch (e) {
       console.error(e);
-      console.error(JSON.stringify(e));
+
+      const serializedError = stringify(e);
+      console.error(serializedError);
+
+      const authErrors = [
+        'You can no longer use this personal Microsoft account to access Bing Ads. Please sign in using your work account instead.',
+      ];
+      for (const error of authErrors) {
+        if (serializedError.indexOf(error) > -1) {
+          throw new AuthorizationError(error);
+        }
+      }
+
       if (e.code && e.code > 0) {
         throw e;
       }

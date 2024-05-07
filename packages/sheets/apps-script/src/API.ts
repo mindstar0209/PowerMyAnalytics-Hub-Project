@@ -1204,7 +1204,7 @@ class API extends OAuth {
           const dateGap = dateExpected;
 
           if (timeGranularity === 'YEAR_MONTH_DAY') {
-            datumNew[fieldNameDate] = moment.tz(dateGap, timezoneName);
+            datumNew[fieldNameDate] = moment.tz(dateGap, timezoneName).toDate();
           } else if (timeGranularity === 'YEAR_MONTH') {
             const month = (dateGap.getMonth() + 1).toString();
             datumNew[fieldNameDate] = dateGap.getFullYear().toString() + (month.length === 2 ? month : '0' + month);
@@ -1285,7 +1285,7 @@ class API extends OAuth {
         const dateEnd = dateExpected;
 
         if (timeGranularity === 'YEAR_MONTH_DAY') {
-          datumNew[fieldNameDate] = dateEnd;
+          datumNew[fieldNameDate] = moment.tz(dateEnd, timezoneName).toDate();
         } else if (timeGranularity === 'YEAR_MONTH') {
           const month = (dateEnd.getMonth() + 1).toString();
           datumNew[fieldNameDate] = dateEnd.getFullYear().toString() + (month.length === 2 ? month : '0' + month);

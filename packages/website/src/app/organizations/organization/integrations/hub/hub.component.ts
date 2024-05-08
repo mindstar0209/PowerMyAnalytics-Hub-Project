@@ -1,4 +1,4 @@
-import {Component, ElementRef, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, OnInit, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
@@ -103,7 +103,7 @@ interface ReportErrorWithLink {
   templateUrl: './hub.component.html',
   styleUrls: ['./hub.component.scss'],
 })
-export class HubSheetsComponent extends BaseComponent implements OnInit {
+export class HubSheetsComponent extends BaseComponent implements OnInit, AfterViewInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.auth.user) user$: Observable<UserModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
@@ -133,7 +133,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   reportCsvName = 'export';
 
   // Current organization and user
-  organizationId;
+  organizationId: string;
   connectionsCount = 0;
   user: UserModel;
   userIsOwner = false;
@@ -238,7 +238,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   private gridApi;
   private gridColumnApi;
 
-  agGridCcolumnDefsDefault = {
+  agGridColumnDefsDefault = {
     flex: 1,
     cellClass: 'number-cell',
     resizable: true,
@@ -284,7 +284,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     // Events
     // onRowClicked: event => console.log('A row was clicked'),
     // onColumnResized: event => console.log('A column was resized'),
-    // cellClicked: event => console.log('A cell was cliked:', event),
+    // cellClicked: event => console.log('A cell was clicked:', event),
   };
 
   // Report data
@@ -302,7 +302,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
   // Exports
   exports: ExportModel[] = [];
-  isDeleteExportsForReport = true; // Wwhether to delete the exports that depend on a deleted report
+  isDeleteExportsForReport = true; // Whether to delete the exports that depend on a deleted report
 
   // Templates
   templates: TemplateDataExplorer[] = [];
@@ -328,74 +328,14 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     this.initSubscribeReports();
     this.initSubscribeReportEdit();
 
-    this.initSubscibeExports();
-
     this.pmaService.snackbar = this.snackBar;
+  }
+  ngAfterViewInit() {
+    this.initSubscribeExports();
     this.reportsData$.subscribe(state => {
       if (state.isInitialized) this.loaderDialog.close();
     });
   }
-
-  initSubscribeReportEditIframe() {
-    this.loaderDialog = this.dialog.open(ProgressComponent, {
-      panelClass: 'custom-loading-dialog',
-    });
-    // Observable of sanitized iframe URL
-    this.sanitizedIframeUrl$ = this.user$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      map((user: UserModel) => {
-        // Sanitize the iframe URL
-        const url = this.iframeUrlOrigin + '/?platform=hub&apiKey=' + user.apiToken;
-        const urlSanitized = this.sanitizer.bypassSecurityTrustResourceUrl(url);
-        // console.log('iframe URL sanitized:', urlSanitized);
-        return urlSanitized;
-      }),
-      takeUntil(this.ngUnsubscribe)
-    );
-
-    // Listen for data posted by child iframe
-    window.addEventListener(
-      'message',
-      event => {
-        // Only trust data from a specific sender
-        if (event.origin !== this.iframeUrlOrigin) {
-          console.log('Received message from untrusted source:', event.origin);
-          return;
-        }
-
-        // Handle message from iframe, either a status update or report data
-        const messageData = JSON.parse(event.data);
-
-        if ('status' in messageData) {
-          switch (messageData.status) {
-            case 'requestStart':
-              this.requestState = 'requestStarted';
-              break;
-
-            case 'requestError':
-              // Report request error
-              this.requestState = 'requestError';
-              this.requestErrorMessage = 'Error: ' + messageData.message;
-              break;
-
-            case 'requestData':
-              // Report data received, acknowledge receipt
-              // console.log('Acknowledge receipt of report data');
-              (event.source as WindowProxy).postMessage('I received the report data. Thanks.', event.origin);
-
-              // Prepare report data
-              this.reportData = JSON.parse(event.data) as ReportData;
-              this.prepareData({} as ReportDefinitionModel);
-              this.requestState = 'requestData';
-              break;
-          }
-        }
-      },
-      false
-    );
-  }
-
   initSubscribeReports() {
     // Get current user
     this.user$
@@ -439,20 +379,6 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       )
       .subscribe();
 
-    // Get active connectors sorted alphabetically
-    this.connectors$
-      .pipe(
-        filter(state => state && state.isInitialized),
-        map(state => state.collection),
-        tap((connectors: ConnectorModel[]) => {
-          this.connectorsFiltered = connectors
-            .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
-            .sort((a, b) => (a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1));
-        }),
-        takeUntil(this.ngUnsubscribe)
-      )
-      .subscribe();
-
     // Get reports and report groups
     this.reportsData$
       .pipe(
@@ -485,6 +411,20 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
           if (this.pageState === 'reportList') {
             this.filterReports();
           }
+        }),
+        takeUntil(this.ngUnsubscribe)
+      )
+      .subscribe();
+
+    // Get active connectors sorted alphabetically
+    this.connectors$
+      .pipe(
+        filter(state => state && state.isInitialized),
+        map(state => state.collection),
+        tap((connectors: ConnectorModel[]) => {
+          this.connectorsFiltered = connectors
+            .filter(c => c.provider !== 'google' || connectorsGoogle.findIndex(g => g === c.type) > -1)
+            .sort((a, b) => (a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1));
         }),
         takeUntil(this.ngUnsubscribe)
       )
@@ -527,12 +467,12 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       // console.log('Report state:', this.report);
     });
 
-    // Subscribe to report sub-title changes
+    // Subscribe to report subtitle changes
     this.subTitles$.subscribe(subTitles => {
       // Show first field plus a count of remaining fields, handle case of field label "Clicks (All) (insights)"
       let fieldsCleaned =
         subTitles.fields.indexOf('(') > 0
-          ? subTitles.fields.substr(0, subTitles.fields.indexOf('(') - 1)
+          ? subTitles.fields.slice(0, subTitles.fields.indexOf('(') - 1)
           : subTitles.fields;
       const fieldsCount = subTitles.fields.replace('(All)', '').split('(').length - 2;
 
@@ -548,7 +488,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
         const sort =
           optionsCleaning[0].indexOf('(') > 0
-            ? optionsCleaning[0].substr(0, optionsCleaning[0].indexOf('(') - 1)
+            ? optionsCleaning[0].slice(0, optionsCleaning[0].indexOf('(') - 1)
             : optionsCleaning[0];
         const limit = optionsCleaning[1];
         optionsCleaned = sort + ' | ' + limit;
@@ -562,7 +502,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
     });
   }
 
-  initSubscibeExports() {
+  initSubscribeExports() {
     // Get exports
     this.exportsData$
       .pipe(
@@ -620,7 +560,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
 
       // Custom formatters
       if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
-        // Dates were alredy formatted on Sheets side
+        // Dates were already formatted on Sheets side
       } else if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
         // Format currency
         valueFormatter = this.formatterMetricCurrency.bind(this);
@@ -699,9 +639,9 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       field.label.indexOf('(') > 0 ? field.label.split(' (').slice(0, 2).join(' (') : field.label
     ).replace(' [collection]', '');
 
-    // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visibile
+    // Optionally truncate the field name for the mat-chip-list so that the 'delete' button is visible
     if (isShortened) {
-      fieldNew = fieldNew.substr(0, 40);
+      fieldNew = fieldNew.slice(0, 40);
     }
 
     return fieldNew;
@@ -793,7 +733,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
   }
 
   sortNatural() {
-    // Sort by group when showing all groups, or by name when showing a specfic group
+    // Sort by group when showing all groups, or by name when showing a specific group
     if (this.filterGroupId === '') {
       this.sortBy('group');
     } else {
@@ -1252,7 +1192,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       this.report.filters
     );
 
-    // Keep orginal owner when editing
+    // Keep original owner when editing
     let reportUserId = this.user.uid;
     if (this.reportEditState === 'edit') {
       const reportDefinition = this.reports.find(r => r.id === this.reportEditId);
@@ -1517,7 +1457,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       true
     );
 
-    // Log exeuction
+    // Log execution
     if (report.id) {
       this.store.dispatch(
         new LogReportExecution(
@@ -1561,16 +1501,16 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
       urlEnd = message.length - 1;
     }
 
-    this.requestErrorWithLink.url = message.substr(urlStart, urlEnd - urlStart + 1);
+    this.requestErrorWithLink.url = message.slice(urlStart, urlEnd - urlStart + 1);
     this.requestErrorWithLink.urlLabel = 'Click here for more information';
-    this.requestErrorWithLink.textBefore = message.substr(0, urlStart).replace(/ \| /g, '');
+    this.requestErrorWithLink.textBefore = message.slice(0, urlStart).replace(/ \| /g, '');
     this.requestErrorWithLink.textAfter =
-      urlEnd === message.length - 1 ? '' : message.substr(urlEnd, message.length - urlEnd);
+      urlEnd === message.length - 1 ? '' : message.slice(urlEnd, message.length - urlEnd);
 
     // Remove Execution ID
     const indexExecutionId = this.requestErrorWithLink.textAfter.indexOf('(Execution ID');
     if (indexExecutionId > -1) {
-      this.requestErrorWithLink.textAfter = this.requestErrorWithLink.textAfter.substr(0, indexExecutionId);
+      this.requestErrorWithLink.textAfter = this.requestErrorWithLink.textAfter.slice(0, indexExecutionId);
     }
   }
 

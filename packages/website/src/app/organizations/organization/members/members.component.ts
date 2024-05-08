@@ -63,8 +63,11 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
     this.dataSource.paginator.firstPage();
   }
 
-  strContains(str1: string, str2: string) {
-    return str1.toLowerCase().indexOf(str2) > -1;
+  strContains(str1: string | null | undefined, str2: string | null | undefined) {
+    if (str1 == null || str2 == null) {
+      return false;
+    }
+    return str1.toLowerCase().indexOf(str2.toLowerCase()) > -1;
   }
 
   setBillingUsers(user: PublicUserData, isBilling: boolean = true) {

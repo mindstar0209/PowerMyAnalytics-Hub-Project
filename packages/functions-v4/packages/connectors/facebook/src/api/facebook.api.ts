@@ -16,7 +16,7 @@ import * as httpErrors from 'http-errors';
 import {DateRange} from '@pma/shared/interfaces/date-range';
 
 export class FacebookAPIClient {
-  apiUrl = 'https://graph.facebook.com/v17.0/';
+  apiUrl = 'https://graph.facebook.com/v19.0/';
 
   constructor(private account: FacebookAccount) {}
 

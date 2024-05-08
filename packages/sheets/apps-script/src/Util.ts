@@ -878,35 +878,8 @@ function getTimezoneOffsetFromName(timezoneName: string) {
     }
   }
 }
-
-function dateIsEqual(a: Date, b: Date, timeGranularity: string): boolean {
-  let aIso: string = '',
-    bIso: string = '';
-
-  switch (timeGranularity) {
-    case 'YEAR_MONTH':
-      aIso = a.toISOString().substr(0, 7);
-      bIso = b.toISOString().substr(0, 7);
-      break;
-    case 'YEAR_MONTH_DAY':
-      aIso = a.toISOString().substr(0, 10);
-      bIso = b.toISOString().substr(0, 10);
-      break;
-    case 'YEAR_MONTH_DAY_HOUR':
-      aIso = a.toISOString().substr(0, 13);
-      bIso = b.toISOString().substr(0, 13);
-      break;
-    case 'YEAR_MONTH_DAY_MINUTE':
-      aIso = a.toISOString().substr(0, 16);
-      bIso = b.toISOString().substr(0, 16);
-      break;
-    case 'YEAR_MONTH_DAY_SECOND':
-      aIso = a.toISOString().substr(0, 19);
-      bIso = b.toISOString().substr(0, 19);
-      break;
-  }
-
-  return aIso == bIso;
+function dateIsEqual(a: Date, b: Date, timeGranularity: string, timezoneName: string): boolean {
+  return moment.tz(a, timezoneName).isSame(moment.tz(b, timezoneName), timeGranularity);
 }
 
 function dateAdvance(date: Date, timeGranularity: string): Date {
@@ -940,7 +913,7 @@ function dateAdvanceTimezone(date: Date, timeGranularity: string, timezoneName: 
   let dateNextTimezone = moment.tz(dateString, timezoneName).toDate();
   // console.log('Sheets: ' + 'dateAdvanceTimezone:', date, dateNext, dateString, dateNextTimezone);
 
-  if (timeGranularity === 'YEAR_MONTH_DAY' && dateIsEqual(date, dateNextTimezone, timeGranularity)) {
+  if (timeGranularity === 'YEAR_MONTH_DAY' && dateIsEqual(date, dateNextTimezone, timeGranularity, timezoneName)) {
     // The date was not advanced. TODO: Re-write gap-filling code to avoid all of these timezone issues
     dateNext = dateAdvance(date, timeGranularity);
     dateNext = dateAdvance(dateNext, timeGranularity);

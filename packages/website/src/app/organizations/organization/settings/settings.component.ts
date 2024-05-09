@@ -212,10 +212,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
             this.setSettingValue('sql', 'hosting', 'self');
           }
 
-          if (!this.validNameRegex.test(this.organization.name)) {
-            this.store.dispatch(new SetOrganizationName(`${this.user.displayName}'s Hub`));
-            this.resetOrganizationName();
-          }
+          this.correctOrganizationName();
           // General organization settings
           this.settingInitialize('organization');
         }),
@@ -259,6 +256,14 @@ export class SettingsComponent extends BaseComponent implements OnInit {
         })
       )
       .subscribe();
+  }
+  correctOrganizationName() {
+    if (!this.validNameRegex.test(this.organization.name)) {
+      this.store.dispatch(new SetOrganizationName(`${this.user.displayName}'s Hub`));
+      this.resetOrganizationName();
+      return false;
+    }
+    return true;
   }
   resetOrganizationName() {
     this.form.patchValue({organizationName: this.organization.name});
@@ -354,9 +359,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   }
 
   setOrganizationName() {
-    if (!this.validNameRegex.test(this.organization.name)) {
-      this.store.dispatch(new SetOrganizationName(`${this.user.displayName}'s Hub`));
-      this.resetOrganizationName();
+    if (!this.correctOrganizationName()) {
       return;
     }
     const name = this.form.get('organizationName').value;

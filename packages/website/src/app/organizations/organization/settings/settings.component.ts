@@ -170,7 +170,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   // SQL warehouse setting
   isPlanEnterprise = false;
   isSqlConfigured = false;
-
+  validNameRegex = /^[A-Za-z0-9\p{L}!@#$'`]+(?:[ _-][A-Za-z0-9\p{L}!@#$'`]+)*$/u;
   constructor(
     private store: Store,
     private snackBar: MatSnackBar,
@@ -212,6 +212,10 @@ export class SettingsComponent extends BaseComponent implements OnInit {
             this.setSettingValue('sql', 'hosting', 'self');
           }
 
+          if (!this.validNameRegex.test(this.organization.name)) {
+            this.store.dispatch(new SetOrganizationName(`${this.user.displayName}'s Hub`));
+            this.resetOrganizationName();
+          }
           // General organization settings
           this.settingInitialize('organization');
         }),
@@ -350,6 +354,11 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   }
 
   setOrganizationName() {
+    if (!this.validNameRegex.test(this.organization.name)) {
+      this.store.dispatch(new SetOrganizationName(`${this.user.displayName}'s Hub`));
+      this.resetOrganizationName();
+      return;
+    }
     const name = this.form.get('organizationName').value;
     this.store.dispatch(new SetOrganizationName(name));
     this.showSaveButton = false;

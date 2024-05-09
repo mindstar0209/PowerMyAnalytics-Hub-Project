@@ -20,7 +20,13 @@ export class OrganizationNameDialogComponent extends BaseComponent implements On
 
   form: FormGroup = new FormGroup({
     name: new FormControl(null, {
-      validators: [Validators.required],
+      validators: [
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(50),
+        Validators.pattern(/^\S/),
+        Validators.pattern(/\S$/),
+      ],
     }),
   });
 
